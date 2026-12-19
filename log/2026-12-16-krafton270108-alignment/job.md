@@ -3,10 +3,10 @@ size: large
 deck: talks/krafton270108/krafton270108.html
 audience / mode / duration: KRAFTON LLM experts, not necessarily alignment specialists / concept-first technical research talk / duration uncapped for drafting per C15; starting44-slide plan about51 speaking minutes, Albert will trim later
 baseline: caa3470760d4d2416bfccc47779f96e8d6c0a5c2
-id commit: new deck; stable IDs assigned on creation, no existing content for an ID-only migration; slides to report
-branch: 2026-12-16-krafton270108-alignment (authorized; creation confirmation pending work-r1)
+id commit: not applicable; new deck scaffold b86acb5 assigned IDs on initial creation
+branch: 2026-12-16-krafton270108-alignment (confirmed by work-r1)
 pr: none
-state: in-work
+state: in-review
 round: 1 of 3
 albert decisions:
 - 2026-12-16: Talk at KRAFTON on2027-01-08; detailed1–2-line slide plan requested; audience/duration and initial source/topic list supplied.
@@ -29,3 +29,8 @@ POSTECH exact-baseline original15–27 supplies explanation/asset candidates, ch
 
 ## Sources and records
 requests.md C01–C15; evidence.md E01–E31. Broad survey cutoff2026-12-16; core/restored literature checked2026-12-19. English build is the working default matching approved plan; delivery language otherwise not specified. Optional modules M1 midtraining S14a/b, M2 steering S17/S18, M3 recent mechanisms S34a/b remain visibly documented in notes/OUTLINE.
+
+## Round1 review
+- Exact review commit: 7b15377c9d0bf7417c434ef4583519e04ba3e582; content unchanged from d3f9674 per work-r1.
+- Reported build:46 slides, splits S14a→S14a1/S14a2 and S30→S30a/S30b; no requested content removed.
+- Review underway; no verdict yet.

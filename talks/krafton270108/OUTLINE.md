@@ -25,11 +25,11 @@ content reference only; this deck re-sources every number from the papers),
 - `krafton270108-note.html` — paired speaker notes: intro with pacing table and
   module list (`:24-46`), then one `<article data-slide-id>` per slide, numbered 1–59
   (message, reading the slide, script, setup and evidence, limits)
-- `figs/` — 34 paper crops, page renders and generated SVG charts; regeneration scripts in
+- `figs/` — 35 paper crops, page renders and generated SVG charts; regeneration scripts in
   `figs/src/` (dependency-free `python3` for SVGs; `p1-crops.py` documents the crop
   commands); provenance per package in `figs/PROVENANCE-P1.md` … `PROVENANCE-P4.md`
-  (source, version, figure/table, crop or redraw, command). The follow-up job's four
-  `ve-*.png` captures (Anthropic Figure 4 left/right, Betley Figure 1, Cloud Figure 2)
+  (source, version, figure/table, crop or redraw, command). The follow-up job's five
+  `ve-*.png` captures (Anthropic Figure 4 left/right plot crops from the narrow layout, Betley Figure 1 training and evaluation crops, Cloud Figure 2)
   are in `figs/PROVENANCE-VE-P2.md`; its other new slides are inline HTML/SVG.
 - `figs/authors/` — Sangyeon Yoon and Wonje Jeung portraits for the 02/03 dividers
 
@@ -42,14 +42,14 @@ plan; suffixed IDs are splits (S14a → S14a1/S14a2, S30 → S30a/S30b). S53 was
 
 | Pages | Lines | Section | Slides (ID — title) |
 |---|---|---|---|
-| 1–2 | 327-385 | Title, Contents (five chapters) | S01, S02 |
-| 3–14 | 387-622 | **01 Beyond Refusal** (divider S03) | S04 From Answers to Interactions · S08 Agents Crossed the Evaluation Boundary (OpenAI HF incident) · S11 Alignment Has Multiple Entry Points · *M1:* S14a1 Midtraining Test: Three Arms, One Pipeline · S14a2 Midtraining Gains Can Fail to Generalize · S53 A Second Recipe: Self-Generated, Judge-Filtered (Zhao et al. schematic) · S14b A Different Recipe Retains Safety Gains · S15 Safety Can Be Shallow (Qi et al., ICLR 2025) · *M2:* S17 A Refusal Direction, Not All Alignment · S18 Steering Changes Behavior, Not Just Scores (Arditi et al.) · S44 Eight Tokens; Ten Benign Pairs (bridge) |
-| 15–24 | 625-774 | **02 SafePath** (divider S19, authors) | S45 Reasoning Safety Has a Cost · S21a The Eight-Token Primer · S21b Train the Start, Retain Reasoning · S22a SafePath Reduces Measured Harm · S22b Reasoning Loss Is Smaller, Not Zero · S46 Initiate, Do Not Terminate · S47 The Primer Can Reappear · S48 Short Supervision Cuts Training Cost · S23 Eight Tokens, Measured Boundaries |
-| 25–35 | 778-935 | **03 Truly Benign DPO** (divider S24a, author + cite) | S49 Fine-Tuning Changes Safety Too · S13 Preferences Are Relative (DPO) · S24b Every Pair Looks Benign · S25a Ten Pairs Weaken Tested Models · S25b Even One Pair Can Matter · S50 Utility Can Hide Safety Loss · S26a Refusal Suppression Transfers · S51 The Preference Contrast Matters · S26b A Legitimate Fix Can Backfire · S52 Hard to Audit, Not Undetectable |
-| 36–50 | 939-1172 | **04 Hidden Behavior, Inherited Traits** (divider S27) | S28 Actions and Reports Can Diverge · S29a CoT Helps, but Is Not a Complete Audit · S29b Which Channel Helps Depends on the Setting (Anthropic concealment report, Figure 4) · S30a Narrow Fine-tuning Can Change Broad Behavior · S31 Same Code, Different Stated Purpose · S30b Training Context Changes Generalization (Betley et al.) · S32 Traits Can Travel Through Unrelated Data · S33 Code Filtering Can Miss Trait Transfer (Cloud et al.) · S67 From Runtime Steering to Learned Behavior (synthesis) · *M3:* S34a Traits Can Transfer as Directions · S65 Training on Numbers Installs a Direction · S66 The Two Directions Match (Blank et al. Figure 1 crops) · S34b Transfer Depends on Shared Context (Nief et al.) · S68 Trait Transfer Is Not a Safety Guarantee |
-| 51–57 | 1174-1337 | **05 Designing the Training Ecosystem** (divider S35) | S36 Today's Models Help Train Tomorrow's · S37 Alien Mind: A Generalization Problem · S38 This Is Not an AI-Rights Argument (personal position vs engineering question) · S39 Train the Behavior, Not Its Appearance · S40 Test the Whole Agent Trajectory (hypothetical) · S41 Recheck After Every Training Transition |
-| 58 | 1342-1365 | Closing | S42 Robust Alignment Must Survive Change |
-| 59 | 1369 | Closer | S43 Discussion |
+| 1–2 | 347-404 | Title, Contents (five chapters) | S01, S02 |
+| 3–14 | 407-641 | **01 Beyond Refusal** (divider S03) | S04 From Answers to Interactions · S08 Agents Crossed the Evaluation Boundary (OpenAI HF incident) · S11 Alignment Has Multiple Entry Points · *M1:* S14a1 Midtraining Test: Three Arms, One Pipeline · S14a2 Midtraining Gains Can Fail to Generalize · S53 A Second Recipe: Self-Generated, Judge-Filtered (Zhao et al. schematic) · S14b A Different Recipe Retains Safety Gains · S15 Safety Can Be Shallow (Qi et al., ICLR 2025) · *M2:* S17 A Refusal Direction, Not All Alignment · S18 Steering Changes Behavior, Not Just Scores (Arditi et al.) · S44 Eight Tokens; Ten Benign Pairs (bridge) |
+| 15–24 | 645-793 | **02 SafePath** (divider S19, authors) | S45 Reasoning Safety Has a Cost · S21a The Eight-Token Primer · S21b Train the Start, Retain Reasoning · S22a SafePath Reduces Measured Harm · S22b Reasoning Loss Is Smaller, Not Zero · S46 Initiate, Do Not Terminate · S47 The Primer Can Reappear · S48 Short Supervision Cuts Training Cost · S23 Eight Tokens, Measured Boundaries |
+| 25–35 | 798-954 | **03 Truly Benign DPO** (divider S24a, author + cite) | S49 Fine-Tuning Changes Safety Too · S13 Preferences Are Relative (DPO) · S24b Every Pair Looks Benign · S25a Ten Pairs Weaken Tested Models · S25b Even One Pair Can Matter · S50 Utility Can Hide Safety Loss · S26a Refusal Suppression Transfers · S51 The Preference Contrast Matters · S26b A Legitimate Fix Can Backfire · S52 Hard to Audit, Not Undetectable |
+| 36–50 | 959-1220 | **04 Hidden Behavior, Inherited Traits** (divider S27) | S28 Actions and Reports Can Diverge · S29a CoT Helps, but Is Not a Complete Audit · S29b Which Channel Helps Depends on the Setting (Anthropic concealment report, Figure 4) · S30a Narrow Fine-tuning Can Change Broad Behavior · S31 Same Code, Different Stated Purpose · S30b Training Context Changes Generalization (Betley et al.) · S32 Traits Can Travel Through Unrelated Data · S33 Code Filtering Can Miss Trait Transfer (Cloud et al.) · S67 From Runtime Steering to Learned Behavior (synthesis) · *M3:* S34a Traits Can Transfer as Directions · S65 Training on Numbers Installs a Direction · S66 The Two Directions Match (Blank et al. Figure 1 crops) · S34b Transfer Depends on Shared Context (Nief et al.) · S68 Trait Transfer Is Not a Safety Guarantee |
+| 51–57 | 1223-1380 | **05 Designing the Training Ecosystem** (divider S35) | S36 Today's Models Help Train Tomorrow's · S37 Alien Mind: A Generalization Problem · S38 This Is Not an AI-Rights Argument (personal position vs engineering question) · S39 Train the Behavior, Not Its Appearance · S40 Test the Whole Agent Trajectory (hypothetical) · S41 Recheck After Every Training Transition |
+| 58 | 1386-1408 | Closing | S42 Robust Alignment Must Survive Change |
+| 59 | 1413-1416 | Closer | S43 Discussion |
 
 ### Optional modules (removable; core slides do not depend on them)
 
@@ -67,7 +67,7 @@ Pacing (from the note intro): core ≈54 min, ≈65 min with all modules.
 
 Package-scoped classes in the `<style>` block, between `/* Pn:css:start/end */`
 markers: `k1-` (01), `k2-` (02), `k3-` (03), `k4-` (04), `k5-` (closing), `kx-`
-(shared: divider author row); follow-up blocks `v2-` (04 hidden behavior), `v3-` (S67/S68), `v4-` (05) after `/* P5:css:end */`. Content regions are bracketed by
+(shared: divider author row); follow-up blocks `v2-` (04 hidden behavior), `v2f-` (S29a/S29b/S30a figure layouts), `v3-` (S67/S68), `v4-` (05) after `/* P5:css:end */`. Content regions are bracketed by
 `<!-- Pn:start/end -->` comments.
 
 ### Key sources

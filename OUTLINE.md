@@ -127,10 +127,10 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | REFT (first-token diversification for RLVR) | `talks/postech260821/postech260821.html:167-464` (rebuttal: 403-449) |
 | SafePath (8-token safety primer for LRMs) | `talks/postech260821/postech260821.html:466-589` |
 | Benign DPO attack + fine-tuning-as-a-service | `talks/postech260821/postech260821.html:591-774` (rebuttal: 695-745) |
-| SafePath for an engineering audience (8-token primer, harm/reasoning trade-off, primer reappearance, training cost) | `talks/krafton270108/krafton270108.html:625-774` |
-| Truly Benign DPO (10 harmless pairs, transfer, contrast ablation, audit difficulty) | `talks/krafton270108/krafton270108.html:778-935` |
-| Refusal as an incomplete alignment test; CoT monitoring, emergent misalignment, subliminal learning, steering vs learned trait transfer (concept-first) | `talks/krafton270108/krafton270108.html:387-622`, `:939-1172` |
-| Training-ecosystem design: successor training, generalization framing, environment design, trajectory evaluation, rechecks after training transitions | `talks/krafton270108/krafton270108.html:1174-1337` |
+| SafePath for an engineering audience (8-token primer, harm/reasoning trade-off, primer reappearance, training cost) | `talks/krafton270108/krafton270108.html:645-793` |
+| Truly Benign DPO (10 harmless pairs, transfer, contrast ablation, audit difficulty) | `talks/krafton270108/krafton270108.html:798-954` |
+| Refusal as an incomplete alignment test; CoT monitoring, emergent misalignment, subliminal learning, steering vs learned trait transfer (concept-first) | `talks/krafton270108/krafton270108.html:407-641`, `:959-1220` |
+| Training-ecosystem design: successor training, generalization framing, environment design, trajectory evaluation, rechecks after training transitions | `talks/krafton270108/krafton270108.html:1223-1380` |
 | Watermark as a coin test for a general audience (Korean, toy lunch example, exact Binomial(100,½) tail) | `talks/261128yonseimath/261128yonseimath.html:347-483` |
 | AM–GM as fixed-perimeter rectangle area (square is largest) → Jensen via log concavity (concept-first, Korean) | `talks/261128yonseimath/261128yonseimath.html:538-577` |
 | Kirchenbauer green-list + z-test + entropy-bound proof | `courses/privacy/lectures/06-watermark/watermark.html:245-592` |

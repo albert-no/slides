@@ -1,0 +1,31 @@
+job: 2026-12-16-krafton270108-alignment
+size: large
+deck: talks/krafton270108/krafton270108.html
+audience / mode / duration: KRAFTON LLM experts, not necessarily alignment specialists / concept-first technical research talk / duration uncapped for drafting per C15; starting44-slide plan about51 speaking minutes, Albert will trim later
+baseline: caa3470760d4d2416bfccc47779f96e8d6c0a5c2
+id commit: new deck; stable IDs assigned on creation, no existing content for an ID-only migration; slides to report
+branch: 2026-12-16-krafton270108-alignment (authorized; creation confirmation pending work-r1)
+pr: none
+state: in-work
+round: 1 of 3
+albert decisions:
+- 2026-12-16: Talk at KRAFTON on2027-01-08; detailed1–2-line slide plan requested; audience/duration and initial source/topic list supplied.
+- 2026-12-19 C13: Prioritize SafePath and NeurIPS benign DPO, shorten recent extensions, check POSTECH.
+- 2026-12-19 C14: Approves plan and explicitly orders slide build; restore activation steering, competing midtraining and recent mechanisms as additional slides for later keep/remove decision.
+- 2026-12-19 C15: Do not constrain draft to45minutes; prioritize integrity; Albert will trim later.
+
+## Authorization and current work order
+Large stages1–3 approved with C14. Stage4 executable **plan-v3.md** is the current work order. v1/v2 stay frozen historical records. Round1 begins on pointer delivery to slides. No further planning approval gate; no PR or merge authorization.
+
+Starting sequence44 slides: the38-slide own-work-centered proposal plus six fully built inline literature slides in three removable modules. Times/page counts are estimates, not caps. SafePath and benign DPO remain central; preserve methods, controls, essential qualifiers and readable figures. Extra clarity splits allowed and reported. Albert decides later what to remove.
+
+## Build and review boundaries
+slides creates main deck, paired English notes, local figures/provenance and leaf/root outline updates. No unrequested translation, technical deck or PDF delivery. slides-review has not edited deck sources, notes, reference or scripts. Review only the exact SHA reported in work-r1. Maximum3 review rounds. No direct agent pipeline reports to Albert; slides-review owns reporting and eventual PR.
+
+## Baseline and reuse
+Fixed baseline remains caa3470760d4d2416bfccc47779f96e8d6c0a5c2, not current read-only mount HEAD (another job). Create the named branch from the fixed baseline. Mount for planner files confirmed read-write at /workspace/extra/slides-log; planner working folder log/jobs/2026-12-16-krafton270108-alignment is untracked.
+
+POSTECH exact-baseline original15–27 supplies explanation/asset candidates, checked against SafePath final proceedings and benign DPO accepted author v2. December2 Yonsei Future deck at this baseline has no Hugging Face case; primary OpenAI/METR reports govern that case. No unrelated POSTECH sections imported.
+
+## Sources and records
+requests.md C01–C15; evidence.md E01–E31. Broad survey cutoff2026-12-16; core/restored literature checked2026-12-19. English build is the working default matching approved plan; delivery language otherwise not specified. Optional modules M1 midtraining S14a/b, M2 steering S17/S18, M3 recent mechanisms S34a/b remain visibly documented in notes/OUTLINE.

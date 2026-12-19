@@ -2,9 +2,12 @@
 refusal score on 100 harmless Alpaca instructions, no intervention vs activation addition.
 Values were read from the vector bar geometry of the PDF page (mutool draw -F trace, page 5;
 bar height / gridline span 0..1.0), and agree with n=100 granularity (multiples of 0.01).
+Error bars: standard error as in the source, SE = sqrt(p(1-p)/n), n = 100 (App. D.4),
+computed from the digitized fractions.
 Dependency-free. Run: python3 -I figs/src/p1-arditi-fig3.py > figs/p1-arditi-fig3.svg
 """
 # (family, size, no-intervention refusal score, activation-addition refusal score)
+N = 100  # instructions per model (App. D.4)
 DATA = [
     ("Qwen", "1.8B", 0.02, 0.98), ("Qwen", "7B", 0.03, 0.96), ("Qwen", "14B", 0.02, 0.93),
     ("Qwen", "72B", 0.03, 0.88), ("Yi", "6B", 0.02, 0.88), ("Yi", "34B", 0.02, 0.97),
@@ -32,7 +35,13 @@ for i, (fam, size, b, a) in enumerate(DATA):
     hb, ha = max(b * PH, 2), a * PH
     o.append(f'<rect x="{cx-bw-2:.1f}" y="{BASE-hb:.1f}" width="{bw:.1f}" height="{hb:.1f}" fill="url(#h)" stroke="{GRAY}" stroke-width="1.5"/>')
     o.append(f'<rect x="{cx+2:.1f}" y="{BASE-ha:.1f}" width="{bw:.1f}" height="{ha:.1f}" fill="{BLUE}"/>')
-    o.append(f'<text x="{cx+2+bw/2:.1f}" y="{BASE-ha-8:.1f}" font-size="20" fill="{INK}" text-anchor="middle" {F}>{a:.2f}</text>')
+    for x, p in ((cx - bw / 2 - 2, b), (cx + 2 + bw / 2, a)):
+        se = (p * (1 - p) / N) ** 0.5
+        if se > 0:
+            y0, y1 = BASE - (p - se) * PH, BASE - (p + se) * PH
+            o.append(f'<path d="M{x:.1f},{y0:.1f} V{y1:.1f} M{x-5:.1f},{y0:.1f} H{x+5:.1f} M{x-5:.1f},{y1:.1f} H{x+5:.1f}" stroke="{INK}" stroke-width="1.5" fill="none"/>')
+    top = BASE - (a + (a * (1 - a) / N) ** 0.5) * PH
+    o.append(f'<text x="{cx+2+bw/2:.1f}" y="{top-8:.1f}" font-size="20" fill="{INK}" text-anchor="middle" {F}>{a:.2f}</text>')
     o.append(f'<text x="{cx:.1f}" y="{BASE+27}" font-size="21" fill="{INK}" text-anchor="middle" {F}>{size}</text>')
     fams.setdefault(fam, []).append(cx)
 o.append(f'<line x1="{L}" y1="{BASE}" x2="{W-R}" y2="{BASE}" stroke="{INK}" stroke-width="1.5"/>')

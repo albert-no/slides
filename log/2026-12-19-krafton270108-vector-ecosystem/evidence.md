@@ -70,3 +70,16 @@ Targeted check cutoff2026-12-19. Parent evidence remains applicable; entries bel
 - Original exhibits are inline in `talks/krafton270108/krafton270108.html`, keyed by S28, S36–S41, S67/S68. Inputs are the case sequence, study distinctions and hypothetical evaluation choices specified in E05–E10/plan-v2; no measured geometry or new numeric results. These HTML/SVG blocks are the regeneration source and have no separate stochastic parameters. Matching notes identify them as synthesis/hypothetical where applicable.
 - Existing SafePath/DPO assets and the six canonical Blank panel crops are unchanged from c384163. New captures preserve source aspect ratios; legibility is assessed in review-r1, not established merely by capture resolution.
 - Label: figure provenance / local exact-commit audit.
+
+## E14 — Round-2 source crops supersede E13's current asset filenames
+- Exact commit `bc3f2c67f0cad98ce292704f48f96e5574c0d3dd`. E13 remains the historical record of e2d2460; this entry updates the current asset inventory, not that history.
+- `talks/krafton270108/figs/ve-anthropic-fig4n-left.png` and `ve-anthropic-fig4n-right.png` replace the former wide-layout panel crops. They preserve the primary report's Figure4 plot areas, captured from its narrow layout; independent y ticks, stage labels/counts and legend are restated outside the images. Current `figs/PROVENANCE-VE-P2.md` records source URL, layout, device scale3, crop boxes, original geometry and HTML-label positions. E11's no-NLA control scope is now correctly applied.
+- `ve-betley-fig1-train.png` and `ve-betley-fig1-eval.png` replace the full `ve-betley-fig1.png`: Betley v7 Figure1, copy-file training example and philosophical-thoughts evaluation example, 600dpi crops. Other examples and captions are omitted with attribution; notes describe the remaining examples. `ve-cloud-fig2.png` is unchanged. No new measured data or redrawn bars.
+- Reviewed final-size legibility, aspect ratios, note/provenance consistency and source selections; remaining live citation overlap is review-r2 F10, not a source-data issue.
+- Label: canonical figure provenance / exact-commit audit.
+
+## E15 — Matched context strengthens transfer, not an exclusive condition
+- Primary Nief v3 HTML retrieved2026-12-19: https://arxiv.org/html/2606.00831v3#S4.SS1 , §4.1 “Subliminal Learning Depends on Finetuning and Evaluation Context,” Table1. This sharpens E08 and corrects the new S68 round-2 exclusivity wording.
+- The effect weakens or can disappear with mismatched system prompts; the strongest cell in each training row is matched. Not every mismatched cell equals baseline: for example, Qwen training / ChatGPT evaluation reports25.6±7.5% versus an un-finetuned ChatGPT-evaluation rate14.1%. These are reported means/std over three seeds with per-cell hyperparameter selection, not a new significance calculation. Do not infer a universal necessary condition from the matched-context advantage.
+- Together with E07/Cloud v1 §5.1's reported cross-base exception and E12/Blank's tested cross-model failures, the supported compact statement is model/context dependence in tested settings. “Only with the same base and matching context” is not established.
+- Label: published/preprint scope check; no new experiment or calculation.

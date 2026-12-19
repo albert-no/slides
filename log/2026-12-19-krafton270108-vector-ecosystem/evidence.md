@@ -51,3 +51,22 @@ Targeted check cutoff2026-12-19. Parent evidence remains applicable; entries bel
 - Basis: E02/E04/E05/E07/E08 plus Albert's request; not a new published result.
 - Trait-vector transfer motivates asking whether desired safety behaviors can transfer and survive new contexts; it does not answer that question. Evaluate helpfulness, honest reporting and authorized action separately from refusal rate. The game/development-agent trajectory and transition checkpoints are hypothetical design proposals, not claims about KRAFTON systems or proven safeguards.
 - Label: speaker synthesis / illustrative evaluation proposal. No new training, attack implementation, mathematical research or experiment requested.
+
+## E11 — Figure 4's NLA limitation concerns the training controls, not the entire training panel
+- Primary source rechecked 2026-12-19: https://alignment.anthropic.com/reports/active-concealment-of-information/ , “How often intent to conceal was verbalized,” Figure 4 and its inline SVG/legend.
+- The training panel's non-control stage bars include NLA-only and NLA-plus-template-lens segments. The “no NLA” qualification is attached to the hatched clean-control bar. The new S29b note/provenance incorrectly extends it to the entire panel. This corrects that implementation interpretation, not E05's high-level conclusion.
+- Each bar is a percentage conditional on the selected episodes reaching that stage; these are detection rates in selected data, not deployment prevalence. The separated right panel needs its own y-axis/key because the source's wide layout shares the scale.
+- Locator correction to E05: restricted evaluation internet access is stated in “Toolathlon: Using a benchmark's answer files,” not under “Mitigations.” The new S39 note uses the correct locator.
+- Label: primary report and figure audit; not a new calculation or causal claim.
+
+## E12 — Bound the new steering comparison's wording
+- Sources: E02 Arditi §§2.4/3.2; E04 Blank v4 §§2.2, 4.2, 5, 8 and Appendix K.2; full pinned primary text rechecked during round 1.
+- Blank evaluates the student without the teacher's trait prompt/steering, using neutral/default prompting; “no prompt” is too broad. Arditi's shown activation-addition experiment does not establish that a behavioral effect instantly disappears when an intervention stops during generation. Describe the intervention, not that untested temporal claim. Cross-model failures remain scoped to tested settings, not a universal impossibility claim.
+- Blank §5 supports semantic-style steering-vector distillation and the distinction between learned vectors and expressed semantic traits; it does not test robust refusal/safety transfer. The added S67/S68 conceptual boundary is sound.
+- Label: published/preprint source-scope audit.
+
+## E13 — Follow-up assets and synthesis provenance at e2d2460
+- Four added canonical captures: `talks/krafton270108/figs/ve-anthropic-fig4-left.png`, `ve-anthropic-fig4-right.png`, `ve-betley-fig1.png`, `ve-cloud-fig2.png`. Sources, versions, capture parameters and crop commands are in `figs/PROVENANCE-VE-P2.md`; the Anthropic source figure is inline SVG in the report HTML. The no-NLA annotation in that provenance needs E11's correction.
+- Original exhibits are inline in `talks/krafton270108/krafton270108.html`, keyed by S28, S36–S41, S67/S68. Inputs are the case sequence, study distinctions and hypothetical evaluation choices specified in E05–E10/plan-v2; no measured geometry or new numeric results. These HTML/SVG blocks are the regeneration source and have no separate stochastic parameters. Matching notes identify them as synthesis/hypothetical where applicable.
+- Existing SafePath/DPO assets and the six canonical Blank panel crops are unchanged from c384163. New captures preserve source aspect ratios; legibility is assessed in review-r1, not established merely by capture resolution.
+- Label: figure provenance / local exact-commit audit.

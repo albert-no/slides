@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Information Theory Lecture 2 &mdash; Lossless Compression Limits &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<h1>Information Theory &middot; Lecture 2: Lossless Compression Limits &mdash; Notes</h1>
+<p class="meta">Companion to <code>lecture02-lossless-limits.html</code> (41 slides). Scheduled slot 2 hours; authored teaching time 90 minutes. Rigorous mode: every main proof is on the slides; these notes write out every step.</p>
+<p class="meta"><strong>Timing.</strong> Opening 1.5 min &middot; Prefix Codes 27.5 min &middot; Entropy Bounds 17.5 min &middot; Typicality 16.5 min &middot; Operational Coding Theorem 26.5 min &middot; Closing 0.5 min &middot; total 90 min. Each article gives its minutes and the elapsed time at its end.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then <em>Details</em> and <em>Sources</em> where needed. Evidence IDs (E03, E20, E21, E31) refer to the job's evidence file.</p>
+<p class="meta"><strong>Assumed from Lecture 1.</strong> Entropy $H(p)$, cross-entropy $\mathrm{CE}(p,q)$, relative entropy $D(p\,\|\,q)$, Gibbs' inequality $D(p\,\|\,q)\ge0$ with equality iff $p=q$, and $\mathrm{CE}(p,q)=H(p)+D(p\,\|\,q)$. These appear on slides as Recall cards and are not re-proved.</p>
+<p class="meta"><strong>Conventions.</strong> $\log=\log_2$, bits; $0\log0=0$. $p$ is the source law, $q$ a model. Code $C$, lengths $\ell(x)$, expected length $L=\mathbb{E}[\ell(X)]$. Block length $n$, block $X^n$. No Huffman unit in this lecture.</p>
+
+<!-- S01 — Lossless Compression Limits -->
+<article>
+<h2>1. Lossless Compression Limits</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Entropy is the limit for two different lossless contracts: variable-length zero-error coding and fixed-length block coding with vanishing error.</p>
+<p>Lecture 2 of the information-theory course. It takes entropy, cross-entropy and relative entropy (KL divergence) as known, with Gibbs' inequality $D(p\,\|\,q)\ge0$ and the identity $\mathrm{CE}(p,q)=H(p)+D(p\,\|\,q)$, and uses them as tools. The lecture proves where entropy appears as an operational limit of lossless compression.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Course structure: plan for job 2026-12-22-infotheory-w01-w03, Lecture 2 rows S01&ndash;S40.</p>
+</div>
+</article>
+
+<!-- S02 — Contents -->
+<article>
+<h2>2. Contents</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Four parts: prefix codes and Kraft, entropy bounds on expected length, typicality, and the fixed-length coding theorem.</p>
+<p><strong>Prefix Codes</strong> (slides 3&ndash;14): what unambiguous decoding requires, why it limits codeword lengths (Kraft, McMillan).</p>
+<p><strong>Entropy Bounds</strong> (15&ndash;21): any uniquely decodable code has $L\ge H$; Shannon lengths give $L\lt H+1$; blocks shrink the overhead to $1/n$.</p>
+<p><strong>Typicality</strong> (22&ndash;29): the AEP and the size and mass of the typical set.</p>
+<p><strong>Operational Coding Theorem</strong> (30&ndash;40): fixed-length block codes with $M_n\le2^{nR}$ messages; rate above $H$ achievable, below $H$ impossible; the zero-error and variable-length contrasts.</p>
+</article>
+
+<!-- S03 — Prefix Codes -->
+<article>
+<h2>3. Part 1: Prefix Codes</h2>
+<p class="pace">Prefix Codes &middot; &asymp;0.5 min &middot; elapsed &asymp;2 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 1 asks what unambiguous decoding demands from codeword lengths.</p>
+</article>
+
+<!-- S04 — What Must Be Recovered? -->
+<article>
+<h2>4. What Must Be Recovered?</h2>
+<p class="pace">Prefix Codes &middot; &asymp;2 min &middot; elapsed &asymp;4 min</p>
+<p class="msg"><span class="kt">Message.</span> The decoder must return the exact source sequence from the concatenated bitstream; the cost is the expected length $L=\mathbb{E}[\ell(X)]$.</p>
+<p>The flow diagram reads left to right: the source emits symbols $x_1x_2x_3\cdots$; the encoder maps each symbol $x$ to a binary codeword $C(x)$; the bitstream is the concatenation $C(x_1)C(x_2)C(x_3)\cdots$ with no separators; the decoder must output exactly the original sequence.</p>
+<p>The cost of a code is its expected length $L=\mathbb{E}[\ell(X)]=\sum_x p(x)\ell(x)$ in bits per source symbol, where $\ell(x)$ is the length of $C(x)$ and $p$ is the source distribution.</p>
+<p>Convention for the whole lecture: $\log$ means $\log_2$, so entropies and lengths are in bits; $0\log0=0$. Sums over symbols run over the support $\{x:p(x)\gt0\}$ unless stated otherwise.</p>
+<p>Two contracts appear in this lecture. Parts 1 and 2 study variable-length codes with zero error, judged by expected length. Part 4 studies fixed-length block codes that may err with vanishing probability. Keep them apart: the theorems are different.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>No numbers on this slide. &ldquo;Exactly&rdquo; means zero error for every input sequence, not just with high probability.</p>
+<h3>Sources</h3>
+<p>Adapted from the archived course lecture <code>courses/infotheory/lectures/backup/02-lossless/lossless1-codes.html</code> (evidence E03).</p>
+</div>
+</article>
+
+<!-- S05 — Ambiguity Defeats Compression -->
+<article>
+<h2>5. Ambiguity Defeats Compression</h2>
+<p class="pace">Prefix Codes &middot; &asymp;2 min &middot; elapsed &asymp;6 min</p>
+<p class="msg"><span class="kt">Message.</span> Short codewords are useless if concatenations collide; uniquely decodable and prefix-free codes are the two definitions that rule this out.</p>
+<p>Left code: $A\to0$, $B\to1$, $C\to10$. The string $BA$ encodes to $1\,0=10$, which is also the encoding of $C$. A decoder seeing $10$ cannot tell $BA$ from $C$. The code is injective on single symbols but not on strings.</p>
+<p>Right code: $A\to0$, $B\to10$, $C\to11$. No codeword is a prefix of another, so the decoder can cut the stream the moment a codeword is complete: $0\cdot10\cdot0\cdot11$ parses only as $ABAC$.</p>
+<p>Definitions. A code is <strong>uniquely decodable</strong> (UD) if its extension to finite strings, $x_1\cdots x_k\mapsto C(x_1)\cdots C(x_k)$, is injective. A code is <strong>prefix-free</strong> if no codeword is a prefix of another. Every prefix-free code is UD (decode greedily from the left), but not conversely.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Checked by enumeration in <code>it1-scratch/p2/check_l2.py</code>: for $\{0,1,10\}$ the strings $BA$ and $C$ both give $10$; for $\{0,10,11\}$ the extension is injective on all strings of up to 6 symbols (exhaustive check; injectivity for all lengths follows from prefix-freeness).</p><p>The archived lecture used a different collision example; it was not reused here because its stated pair did not encode to the same bits (ABAC gives 01010, BABAB gives 10101).</p>
+<h3>Sources</h3>
+<p>Definitions adapted from <code>courses/infotheory/lectures/backup/02-lossless/lossless1-codes.html</code> (E03). Collision example: our construction.</p>
+</div>
+</article>
+
+<!-- S06 — A Tree Makes Boundaries Visible -->
+<article>
+<h2>6. A Tree Makes Boundaries Visible</h2>
+<p class="pace">Prefix Codes &middot; &asymp;2 min &middot; elapsed &asymp;8 min</p>
+<p class="msg"><span class="kt">Message.</span> A prefix-free code is a set of leaves in a binary tree; the decoder walks from the root and restarts at each leaf.</p>
+<p>Figure: a binary tree; from the root, the left edge is labelled 0 and the right edge 1. The left child is a filled leaf $A$ (codeword $0$). The right child is an internal node whose children are leaves $B$ ($10$) and $C$ ($11$).</p>
+<p>Each codeword is the path from the root. A codeword is a prefix of another exactly when its node is an ancestor of the other's node. Prefix-free therefore means every codeword sits at a leaf of the tree spanned by the codewords: no codeword lies on another's path.</p>
+<p>Decoding: start at the root, follow bits, output the symbol at the leaf, return to the root. The depth of a leaf is the length $\ell(x)$.</p>
+<p>With $p=(\tfrac12,\tfrac14,\tfrac14)$ for $A,B,C$ this code has $L=\tfrac12\cdot1+\tfrac14\cdot2+\tfrac14\cdot2=\tfrac32$ bits and Kraft sum $\tfrac12+\tfrac14+\tfrac14=1$ (used only in speech).</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Arithmetic: <code>check_l2.py</code> (S06 block).</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker (inline SVG in the deck; geometry in an HTML comment above the figure).</p>
+</div>
+</article>
+
+<!-- S07 — Lengths Consume Tree Capacity -->
+<article>
+<h2>7. Lengths Consume Tree Capacity</h2>
+<p class="pace">Prefix Codes &middot; &asymp;2 min &middot; elapsed &asymp;10 min</p>
+<p class="msg"><span class="kt">Message.</span> A codeword of length $\ell$ removes a $2^{-\ell}$ fraction of the leaves at any deeper common depth, so lengths compete for a fixed budget.</p>
+<p>Figure: the full binary tree to depth 3 (8 leaves, grey edges). Blue paths lead to the codewords $0$ (depth 1), $10$ (depth 2) and $110$ (depth 3); the node $111$ is dashed and unused. Under the tree, the 8 depth-3 leaves are grouped into cells: $0$ owns the 4 leaves beneath it ($\tfrac12$ of the row), $10$ owns 2 ($\tfrac14$), $110$ owns 1 ($\tfrac18$), and one leaf is free.</p>
+<p>Prefix-freeness means these cells cannot overlap: if two cells shared a leaf, one codeword would be an ancestor of the other. So the fractions add to at most 1: here $\tfrac12+\tfrac14+\tfrac18=\tfrac78\le1$.</p>
+<p>This is the whole idea of Kraft's inequality; the next slides make it a theorem and prove both directions.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Fractions: a depth-$\ell$ node has $2^{3-\ell}$ depth-3 descendants among $2^3=8$, a fraction $2^{-\ell}$. Checked in <code>check_l2.py</code> (S07: 4, 2, 1 of 8; sum 7/8).</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker (inline SVG in the deck; geometry in an HTML comment above the figure).</p>
+</div>
+</article>
+
+<!-- S08 — Kraft's Inequality -->
+<article>
+<h2>8. Kraft's Inequality</h2>
+<p class="pace">Prefix Codes &middot; &asymp;2 min &middot; elapsed &asymp;12 min</p>
+<p class="msg"><span class="kt">Message.</span> Integer lengths are realizable by a binary prefix-free code if and only if $\sum_i2^{-\ell_i}\le1$.</p>
+<p>Statement: given positive integers $\ell_1,\dots,\ell_m$, one for each outcome with positive probability, a binary prefix-free code with exactly these lengths exists if and only if $\sum_{i=1}^m2^{-\ell_i}\le1$.</p>
+<p>Read it as an existence test. Instead of searching over trees, one checks a sum. Example: $(1,1,1)$ has sum $\tfrac32\gt1$, so three codewords of length 1 cannot exist (there are only two bit strings of length 1). $(1,2,3)$ has sum $\tfrac78$, realized on the previous slide.</p>
+<p>Degenerate case: a one-symbol source needs no bits in principle, but a code with one codeword of length $\ell\ge1$ satisfies Kraft trivially. Lengths are taken positive throughout, so the one-symbol case is excluded from all statements about $L$ versus $H$ that would need $\ell=0$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Proof plan: necessity by counting disjoint descendants (next slide); sufficiency by greedy placement in sorted order (two slides).</p>
+<h3>Sources</h3>
+<p>Kraft, MS thesis, MIT, 1949, as cited in <code>courses/infotheory/lectures/backup/02-lossless/lossless1-codes.html</code> lines 213&ndash;220 (E03). Statement adapted from that slide.</p>
+</div>
+</article>
+
+<!-- S09 — Proof: Count Descendants -->
+<article>
+<h2>9. Proof: Count Descendants</h2>
+<p class="pace">Prefix Codes &middot; &asymp;3 min &middot; elapsed &asymp;15 min</p>
+<p class="msg"><span class="kt">Message.</span> Necessity: disjoint descendant sets at the common depth $\ell_{\max}$ can hold at most $2^{\ell_{\max}}$ leaves.</p>
+<p>Let $\ell_{\max}=\max_i\ell_i$. A node at depth $\ell_i$ has exactly $2^{\ell_{\max}-\ell_i}$ descendants at depth $\ell_{\max}$ (each of the remaining $\ell_{\max}-\ell_i$ bits is free).</p>
+<p>If two codewords had a common depth-$\ell_{\max}$ descendant, both would lie on the path from the root to that descendant, so the shorter would be a prefix of the longer. Prefix-freeness forbids this, so the descendant sets are pairwise disjoint subsets of the $2^{\ell_{\max}}$ depth-$\ell_{\max}$ nodes.</p>
+<p>Hence $\sum_i2^{\ell_{\max}-\ell_i}\le2^{\ell_{\max}}$; dividing by $2^{\ell_{\max}}$ gives $\sum_i2^{-\ell_i}\le1$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>For a finite code $\ell_{\max}$ exists. For countably many codewords, apply the finite argument to every finite subset: all partial sums are $\le1$, so the full series is $\le1$.</p>
+<h3>Sources</h3>
+<p>Adapted from <code>courses/infotheory/lectures/backup/02-lossless/lossless1-codes.html</code> lines 213&ndash;250 (E03).</p>
+</div>
+</article>
+
+<!-- S10a — Proof: Allocate Free Leaves -->
+<article>
+<h2>10. Proof: Allocate Free Leaves</h2>
+<p class="pace">Prefix Codes &middot; &asymp;3 min &middot; elapsed &asymp;18 min</p>
+<p class="msg"><span class="kt">Message.</span> Sufficiency: after placing codewords in order of increasing length, at least one free node always remains at the next depth.</p>
+<p>Sort the lengths so that $\ell_1\le\ell_2\le\cdots\le\ell_m$ and place codewords one at a time.</p>
+<p>Before step $i$, the codewords $1,\dots,i-1$ are placed at depths $\ell_j\le\ell_i$. Codeword $j$ has $2^{\ell_i-\ell_j}$ descendants at depth $\ell_i$ (counting itself if $\ell_j=\ell_i$). These descendant sets are disjoint (the placed codewords are prefix-free), so the number of depth-$\ell_i$ nodes not below any placed codeword is exactly $2^{\ell_i}-\sum_{j\lt i}2^{\ell_i-\ell_j}=2^{\ell_i}\bigl(1-\sum_{j\lt i}2^{-\ell_j}\bigr)$.</p>
+<p>By Kraft, $\sum_{j\le i}2^{-\ell_j}\le1$, so $1-\sum_{j\lt i}2^{-\ell_j}\ge2^{-\ell_i}$ and the count is $\ge2^{\ell_i}2^{-\ell_i}=1$. Pick any such free node as codeword $i$.</p>
+<p>Why the result stays prefix-free: no earlier codeword is an ancestor of the new node (it is not below any of them). The new node is not an ancestor of an earlier codeword either, because the earlier codewords have depth $\ell_j\le\ell_i$, and an ancestor must be strictly shallower; equal depth and different node means neither is a prefix of the other.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The sorting is what rules out the second case; without it, a short codeword placed later could be an ancestor of an earlier long one.</p>
+<h3>Sources</h3>
+<p>Adapted from <code>courses/infotheory/lectures/backup/02-lossless/lossless1-codes.html</code> (E03); the free-node count is our write-out of the standard greedy argument.</p>
+</div>
+</article>
+
+<!-- S10b — Example: Greedy Placement Never Runs Out -->
+<article>
+<h2>11. Example: Greedy Placement Never Runs Out</h2>
+<p class="pace">Prefix Codes &middot; &asymp;3 min &middot; elapsed &asymp;21 min</p>
+<p class="msg"><span class="kt">Message.</span> For lengths $(2,2,3,3,3)$ the free-node formula gives $4,3,4,3,2$ at the five steps; the greedy codewords are 00, 01, 100, 101, 110.</p>
+<p>Table columns: step $i$, length $\ell_i$, the free-node count $2^{\ell_i}(1-\sum_{j\lt i}2^{-\ell_j})$, and the codeword chosen (the leftmost free node).</p>
+<p>Step 1: $4\cdot1=4$ free nodes at depth 2, take 00. Step 2: $4\cdot\tfrac34=3$, take 01. Step 3: depth 3, used fraction $\tfrac12$, $8\cdot\tfrac12=4$ free, take 100. Step 4: $8\cdot\tfrac38=3$, take 101. Step 5: $8\cdot\tfrac28=2$, take 110.</p>
+<p>The Kraft sum is $\tfrac14+\tfrac14+\tfrac18+\tfrac18+\tfrac18=\tfrac78$, so one eighth of capacity stays unused: the node 111.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>All counts and codewords verified by direct simulation in <code>it1-scratch/p2/check_l2.py</code> (S10 block): the simulated free-node counts match the formula at every step.</p>
+<h3>Sources</h3>
+<p>Our worked example (calculation above).</p>
+</div>
+</article>
+
+<!-- S11 — Unique Decoding Also Obeys Kraft -->
+<article>
+<h2>12. Unique Decoding Also Obeys Kraft</h2>
+<p class="pace">Prefix Codes &middot; &asymp;2 min &middot; elapsed &asymp;23 min</p>
+<p class="msg"><span class="kt">Message.</span> McMillan: every uniquely decodable code satisfies Kraft, so allowing delayed decoding buys no shorter lengths than prefix-free codes.</p>
+<p>Statement: every uniquely decodable binary code with lengths $\ell_1,\dots,\ell_m$ satisfies $T:=\sum_i2^{-\ell_i}\le1$.</p>
+<p>Consequence with Kraft: any lengths achievable by a UD code are also achievable by a prefix-free code. So for expected length, restricting to prefix-free codes loses nothing.</p>
+<p>Not every UD code is prefix-free: $\{0,01\}$ is UD (each 0 starts a new codeword; a following 1 belongs to it) but 0 is a prefix of 01. Its decoder must look one bit ahead.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The name $T$ for the Kraft sum is used again in Part 2.</p>
+<h3>Sources</h3>
+<p>McMillan, &ldquo;Two inequalities implied by unique decipherability,&rdquo; 1956, as cited in <code>courses/infotheory/lectures/backup/02-lossless/lossless1-codes.html</code> lines 252&ndash;259 (E03). Venue as printed there: &ldquo;IEEE Trans. Inf. Theory&rdquo;; the slide writes &ldquo;Trans. Inf. Theory&rdquo; (journal-name prefix not verified).</p>
+</div>
+</article>
+
+<!-- S12 — Proof: Count Concatenations -->
+<article>
+<h2>13. Proof: Count Concatenations</h2>
+<p class="pace">Prefix Codes &middot; &asymp;4 min &middot; elapsed &asymp;27 min</p>
+<p class="msg"><span class="kt">Message.</span> Raise the Kraft sum to the $k$-th power; the expansion counts $k$-symbol strings by their encoded length, and unique decodability caps each count at $2^m$.</p>
+<p>Expand $T^k=\bigl(\sum_i2^{-\ell_i}\bigr)^k=\sum_{i_1,\dots,i_k}2^{-(\ell_{i_1}+\cdots+\ell_{i_k})}$, one term per $k$-tuple of symbols.</p>
+<p>Group the terms by the total length $m=\ell_{i_1}+\cdots+\ell_{i_k}$, which ranges from $k$ (at least 1 per symbol) to $k\ell_{\max}$. Writing $A_m$ for the number of $k$-tuples whose concatenated codeword has $m$ bits, $T^k=\sum_{m=1}^{k\ell_{\max}}A_m2^{-m}$ (terms with $m\lt k$ are zero).</p>
+<p>Unique decodability: distinct $k$-tuples map to distinct bit strings. The $A_m$ tuples of total length $m$ therefore map injectively into the $2^m$ bit strings of length $m$, so $A_m\le2^m$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Adapted from <code>courses/infotheory/lectures/backup/02-lossless/lossless1-codes.html</code> lines 252&ndash;290 (E03).</p>
+</div>
+</article>
+
+<!-- S13 — Proof: Take k-th Roots -->
+<article>
+<h2>14. Proof: Take k-th Roots</h2>
+<p class="pace">Prefix Codes &middot; &asymp;2 min &middot; elapsed &asymp;29 min</p>
+<p class="msg"><span class="kt">Message.</span> Each of the at most $k\ell_{\max}$ terms is at most 1, so $T^k\le k\ell_{\max}$; a linear bound on an exponential forces $T\le1$.</p>
+<p>Using $A_m2^{-m}\le1$: $T^k\le\sum_{m=1}^{k\ell_{\max}}1=k\ell_{\max}$ for every $k\ge1$.</p>
+<p>Take $k$-th roots: $T\le(k\ell_{\max})^{1/k}$. Since $\log\bigl((k\ell_{\max})^{1/k}\bigr)=\tfrac1k\log(k\ell_{\max})\to0$, the right side tends to 1, and $T\le1$.</p>
+<p>Intuition: if $T\gt1$ then $T^k$ grows exponentially in $k$, but the count bound grows only linearly. Contradiction.</p>
+<div class="detail">
+<h3>Details</h3>
+<p><strong>Countable alphabets.</strong> If the code has countably many codewords, apply the argument to each finite sub-code (a sub-code of a UD code is UD). Every partial sum of $\sum_i2^{-\ell_i}$ is then $\le1$, so the full sum is $\le1$. The finite-$\ell_{\max}$ step is needed only for the finite sub-code.</p>
+<h3>Sources</h3>
+<p>Adapted from <code>courses/infotheory/lectures/backup/02-lossless/lossless1-codes.html</code> (E03).</p>
+</div>
+</article>
+
+<!-- S14 — Entropy Bounds -->
+<article>
+<h2>15. Part 2: Entropy Bounds</h2>
+<p class="pace">Entropy Bounds &middot; &asymp;0.5 min &middot; elapsed &asymp;29.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 2 turns the Kraft budget into a probability distribution and compares it with the source.</p>
+</article>
+
+<!-- S15 — Normalize the Length Budget -->
+<article>
+<h2>16. Normalize the Length Budget</h2>
+<p class="pace">Entropy Bounds &middot; &asymp;2 min &middot; elapsed &asymp;31.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Normalizing $2^{-\ell_i}$ by the Kraft sum gives a pmf $r$, the probability model implied by the code's lengths.</p>
+<p>For any UD code, McMillan gives $T=\sum_i2^{-\ell_i}\le1$. Define $r_i=2^{-\ell_i}/T$. Then $r_i\gt0$ and $\sum_ir_i=1$, so $r$ is a probability mass function on the outcomes.</p>
+<p>Rearranged: $\ell_i=-\log r_i-\log T$. A short codeword corresponds to a large implied probability. The code behaves like an ideal code for the model $r$, plus a constant $-\log T\ge0$ of wasted capacity.</p>
+<p>$r$ is an auxiliary distribution built from lengths; it is not the source law $p$. The next slide compares the two.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Sums run over the outcomes with $p_i\gt0$ that receive codewords. If $T=1$ the code is complete and $r_i=2^{-\ell_i}$ exactly.</p>
+<h3>Sources</h3>
+<p>Our write-out of the standard argument (E03 for the bound).</p>
+</div>
+</article>
+
+<!-- S16 — No Uniquely Decodable Code Beats Entropy -->
+<article>
+<h2>17. No Uniquely Decodable Code Beats Entropy</h2>
+<p class="pace">Entropy Bounds &middot; &asymp;4 min &middot; elapsed &asymp;35.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $L-H(p)=D(p\,\|\,r)+\log(1/T)$, a sum of two nonnegative terms, so every UD code has $L\ge H(p)$.</p>
+<p>Recall from the entropy lecture: Gibbs' inequality $D(p\,\|\,r)\ge0$, with equality iff $p=r$.</p>
+<p>Derivation, every step: $L-H(p)=\sum_ip_i\ell_i+\sum_ip_i\log p_i=\sum_ip_i\bigl(\log p_i-\log2^{-\ell_i}\bigr)=\sum_ip_i\log\frac{p_i}{2^{-\ell_i}}$. Substitute $2^{-\ell_i}=Tr_i$: $\sum_ip_i\log\frac{p_i}{Tr_i}=\sum_ip_i\log\frac{p_i}{r_i}-\log T\sum_ip_i=D(p\,\|\,r)-\log T$.</p>
+<p>Both terms are nonnegative: the mismatch $D(p\,\|\,r)\ge0$ by Gibbs, and $-\log T=\log(1/T)\ge0$ because $T\le1$. Hence $L\ge H(p)$.</p>
+<p>Equality holds iff both terms vanish: $T=1$ and $r=p$, that is $p_i=2^{-\ell_i}$ for every $i$ (dyadic probabilities matched exactly by lengths).</p>
+<div class="detail">
+<h3>Details</h3>
+<p><strong>Support.</strong> $D(p\,\|\,r)$ is finite here because $r_i\gt0$ for every outcome with $p_i\gt0$. <strong>Countable alphabets.</strong> The identity holds termwise; if $H(p)$ is finite and $L$ is finite, both sides are finite and the bound holds; if $H(p)=\infty$ then $L=\infty$ for every UD code.</p><p>The slide compresses the first two equalities into one; the note line above has every step.</p>
+<h3>Sources</h3>
+<p>Recall card states Lecture 1's Gibbs inequality. Argument adapted from E03; decomposition written out by us.</p>
+</div>
+</article>
+
+<!-- S17 — Shannon Lengths Fit -->
+<article>
+<h2>18. Shannon Lengths Fit</h2>
+<p class="pace">Entropy Bounds &middot; &asymp;3 min &middot; elapsed &asymp;38.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Rounding $\log(1/p_i)$ up gives lengths that satisfy Kraft, so a prefix code with these lengths exists.</p>
+<p>Choose $\ell_i=\lceil\log(1/p_i)\rceil$ for each $p_i\gt0$. Since $\ell_i\ge\log(1/p_i)$, $2^{-\ell_i}\le2^{-\log(1/p_i)}=p_i$.</p>
+<p>Summing, $\sum_i2^{-\ell_i}\le\sum_ip_i=1$. By Kraft's sufficiency direction, a prefix-free code with exactly these lengths exists (built by the greedy allocation).</p>
+<p>Note the logic: rounding produces numbers; the tree allocation produces the code.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>For $p=(\tfrac12,\tfrac14,\tfrac18,\tfrac18)$ these are $(1,2,3,3)$, the dyadic code of slide 20.</p>
+<h3>Sources</h3>
+<p>Adapted from E03.</p>
+</div>
+</article>
+
+<!-- S18 — Rounding Costs Under One Bit -->
+<article>
+<h2>19. Rounding Costs Under One Bit</h2>
+<p class="pace">Entropy Bounds &middot; &asymp;2 min &middot; elapsed &asymp;40.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Shannon lengths satisfy $H\le L\lt H+1$: the rounding overhead is under one bit per symbol.</p>
+<p>The ceiling satisfies $y\le\lceil y\rceil\lt y+1$, so $\log(1/p_i)\le\ell_i\lt\log(1/p_i)+1$.</p>
+<p>Multiply by $p_i$ and sum: $H(p)\le L\lt H(p)+1$. The lower bound is the general theorem; the upper bound is specific to this code.</p>
+<p>$H+1$ is an upper guarantee for Shannon lengths. It is not a lower limit for all codes: an optimal code can do much better than $H+1$, and Shannon lengths themselves can be far from optimal.</p>
+<div class="detail">
+<h3>Details</h3>
+<p><strong>Skewed example (E20 correction).</strong> For $p=(0.99,0.01)$: Shannon lengths are $(\lceil\log(1/0.99)\rceil,\lceil\log(1/0.01)\rceil)=(1,7)$, mean length $0.99\cdot1+0.01\cdot7=1.06$ bits. Lengths $(1,1)$ give mean 1. $H_b(0.01)\approx0.0808$ bits (our calculation, <code>check_l2.py</code>). The archived slide stated that both codes have mean length 1 and that symbol-by-symbol coding &ldquo;cannot beat $H+1$&rdquo;; both statements are wrong and are not reused. The gap to $H$ is the motivation for blocks (slide 21).</p>
+<h3>Sources</h3>
+<p>E20 (baseline <code>courses/infotheory/lectures/backup/02-lossless/lossless1-codes.html</code> lines 503&ndash;507; direct weighted sum). Bound adapted from E03.</p>
+</div>
+</article>
+
+<!-- S19 — Dyadic Probabilities Attain Entropy -->
+<article>
+<h2>20. Dyadic Probabilities Attain Entropy</h2>
+<p class="pace">Entropy Bounds &middot; &asymp;3 min &middot; elapsed &asymp;43.5 min</p>
+<p class="msg"><span class="kt">Message.</span> When every $p_i$ is a power of $\tfrac12$, Shannon lengths are exact and $L=H$.</p>
+<p>Figure: a binary tree with leaves $a$ (codeword 0, probability $\tfrac12$), $b$ (10, $\tfrac14$), $c$ (110, $\tfrac18$), $d$ (111, $\tfrac18$).</p>
+<p>$L=\tfrac12\cdot1+\tfrac14\cdot2+\tfrac18\cdot3+\tfrac18\cdot3=\tfrac12+\tfrac12+\tfrac38+\tfrac38=\tfrac74$ bits.</p>
+<p>$H=\tfrac12\log2+\tfrac14\log4+\tfrac18\log8+\tfrac18\log8=\tfrac12+\tfrac12+\tfrac38+\tfrac38=\tfrac74$ bits.</p>
+<p>Here $p_i=2^{-\ell_i}$ for every $i$ and the Kraft sum is 1, which is exactly the equality condition of slide 17.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Exact fractions checked in <code>check_l2.py</code> (S19: $H=L=7/4$, Kraft sum 1).</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker (inline SVG in the deck; geometry in an HTML comment above the figure).</p>
+</div>
+</article>
+
+<!-- S20 — Blocks Amortize Rounding -->
+<article>
+<h2>21. Blocks Amortize Rounding</h2>
+<p class="pace">Entropy Bounds &middot; &asymp;3 min &middot; elapsed &asymp;46.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Coding blocks of $n$ IID symbols spreads the one-bit rounding loss over $n$ symbols: the expected rate is within $1/n$ of $H$.</p>
+<p>Recall from the entropy lecture: for independent $X_1,\dots,X_n$, entropy adds; for IID $\sim p$, $H(X^n)=nH(p)$.</p>
+<p>Treat the block $X^n$ as one symbol from the alphabet $\mathcal{X}^n$ with pmf $p(x^n)=\prod_ip(x_i)$. Any UD code on blocks has $\mathbb{E}[\ell(X^n)]\ge H(X^n)=nH(p)$ (slide 17). Shannon lengths $\lceil\log(1/p(x^n))\rceil$ give $\mathbb{E}[\ell(X^n)]\lt nH(p)+1$ (slide 19).</p>
+<p>Divide by $n$: $H(p)\le\mathbb{E}[\ell(X^n)]/n\lt H(p)+1/n$.</p>
+<p>This is still the zero-error variable-length contract: every block is decoded exactly, and the guarantee is on expected length. It is not the fixed-length theorem of Part 4.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The code table has $|\mathcal{X}|^n$ entries; slide 39 returns to this cost.</p>
+<h3>Sources</h3>
+<p>Adapted from E03. Recall card states a Lecture 1 fact.</p>
+</div>
+</article>
+
+<!-- S21 — Typicality -->
+<article>
+<h2>22. Part 3: Typicality</h2>
+<p class="pace">Typicality &middot; &asymp;0.5 min &middot; elapsed &asymp;47 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 3 shows that, for long IID strings, almost all probability sits on roughly $2^{nH}$ strings of roughly equal probability.</p>
+</article>
+
+<!-- S22 — Typical Is Not Most Probable -->
+<article>
+<h2>23. Typical Is Not Most Probable</h2>
+<p class="pace">Typicality &middot; &asymp;2 min &middot; elapsed &asymp;49 min</p>
+<p class="msg"><span class="kt">Message.</span> For $n=20$ biased bits, the likeliest single string (all zeros) is atypical; the mass concentrates on strings with about $n/4$ ones.</p>
+<p>Setup: $n=20$ IID bits with $p(1)=\tfrac14$; $K$ counts ones, $K\sim\mathrm{Binomial}(20,\tfrac14)$.</p>
+<p>Figure: bar chart of $P(K=k)$ for $k=0,\dots,12$. Horizontal axis: number of ones $k$. Bar height: $P(K=k)$. The red bar at $k=0$ is the all-zero string, probability $(3/4)^{20}\approx0.0032$ and normalized surprisal $-\tfrac1{20}\log p(0^{20})=-\log(3/4)\approx0.415$ bits/symbol. The mode is $k=5$: there are $\binom{20}{5}=15{,}504$ such strings with total probability $\approx0.20$; each has normalized surprisal exactly $H_b(\tfrac14)\approx0.811$ bits.</p>
+<p>Each $k=5$ string has probability $(1/4)^5(3/4)^{15}$, which is $3^5=243$ times smaller than $(3/4)^{20}$. Individually rarer, collectively dominant. Typicality is about the normalized surprisal matching $H$, not about high individual probability.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Values (<code>check_l2.py</code>, S22 block): $P(K=k)$ for $k=0..12$ = .0032, .0211, .0669, .1339, .1897, .2023, .1686, .1124, .0609, .0271, .0099, .0030, .0008; $P(K\ge13)\approx0.00018$, omitted from the chart. $P(3\le K\le7)\approx0.807$. Bar geometry generated by <code>it1-scratch/p2/bars_s22.py</code> (bar height $=1200\,P$ in viewBox units).</p>
+<h3>Sources</h3>
+<p>E31 (Bernoulli typicality example: $H_b(1/4)=0.811278$, all-zero surprisal $0.415037$); counts our calculation. Chart by the speaker.</p>
+</div>
+</article>
+
+<!-- S23 — The AEP Follows From Averaging -->
+<article>
+<h2>24. The AEP Follows From Averaging</h2>
+<p class="pace">Typicality &middot; &asymp;2 min &middot; elapsed &asymp;51 min</p>
+<p class="msg"><span class="kt">Message.</span> For IID sources on a finite alphabet, the normalized surprisal of the sample converges in probability to the entropy.</p>
+<p>Statement: $X_1,X_2,\dots$ IID $\sim p$ on a finite alphabet, $p(x^n)=\prod_ip(x_i)$. Then $-\tfrac1n\log p(X_1,\dots,X_n)\to H(p)$ in probability.</p>
+<p>The surprisal is evaluated at the random sample, so each factor $p(X_i)$ is positive with probability one; no $\log0$ arises.</p>
+<p>Scope: this lecture proves only the IID finite-alphabet version. Extensions to stationary ergodic sources exist but are not used or claimed.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Adapted from <code>courses/infotheory/lectures/backup/02-lossless/lossless2-aep-arithmetic.html</code> line 100 (&ldquo;Shannon&ndash;McMillan&rdquo;, E03). Years and venue of McMillan's AEP paper not re-verified; the slide gives the name only.</p>
+</div>
+</article>
+
+<!-- S24 — Proof: Apply the WLLN -->
+<article>
+<h2>25. Proof: Apply the WLLN</h2>
+<p class="pace">Typicality &middot; &asymp;4 min &middot; elapsed &asymp;55 min</p>
+<p class="msg"><span class="kt">Message.</span> The normalized surprisal is an average of IID bounded variables with mean $H(p)$, so the weak law of large numbers applies directly.</p>
+<p>Recall (probability): if $Y_i$ are IID with $\mathbb{E}|Y_1|\lt\infty$, then $\tfrac1n\sum_{i=1}^nY_i\to\mathbb{E}Y_1$ in probability.</p>
+<p>Set $Y_i=-\log p(X_i)$. These are IID because the $X_i$ are. They are bounded: on a finite alphabet with support $\mathcal{S}$, $0\le Y_i\le\max_{x\in\mathcal{S}}\log(1/p(x))\lt\infty$.</p>
+<p>Mean: $\mathbb{E}[Y_i]=\sum_xp(x)\log(1/p(x))=H(p)$.</p>
+<p>Product to sum: $-\tfrac1n\log p(X^n)=-\tfrac1n\log\prod_ip(X_i)=\tfrac1n\sum_i(-\log p(X_i))$. The WLLN gives convergence in probability to $H(p)$. $\square$</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Finite variance also holds, so Chebyshev gives an explicit rate $\delta_n\le\mathrm{Var}(Y_1)/(n\varepsilon^2)$; not needed for the theorem.</p>
+<h3>Sources</h3>
+<p>Adapted from <code>courses/infotheory/lectures/backup/02-lossless/lossless2-aep-arithmetic.html</code> lines 98&ndash;140 (E03).</p>
+</div>
+</article>
+
+<!-- S25 — Define a Typical Set -->
+<article>
+<h2>26. Define a Typical Set</h2>
+<p class="pace">Typicality &middot; &asymp;2 min &middot; elapsed &asymp;57 min</p>
+<p class="msg"><span class="kt">Message.</span> The typical set collects strings whose normalized surprisal is within $\varepsilon$ of $H$; equivalently, whose probability is $2^{-n(H\pm\varepsilon)}$.</p>
+<p>Fix $\varepsilon\gt0$, measured in bits per symbol. $A_\varepsilon^{(n)}=\{x^n:|-\tfrac1n\log p(x^n)-H(p)|\le\varepsilon\}$.</p>
+<p>Unwrap the absolute value: $H-\varepsilon\le-\tfrac1n\log p(x^n)\le H+\varepsilon$. Multiply by $-n$ and exponentiate base 2 (order flips): $2^{-n(H+\varepsilon)}\le p(x^n)\le2^{-n(H-\varepsilon)}$.</p>
+<p>Typical strings have nearly equal probability on the exponential scale; the ratio of the largest to the smallest can still be as large as $2^{2n\varepsilon}$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Strings with $p(x^n)=0$ are never typical (their surprisal is infinite).</p>
+<h3>Sources</h3>
+<p>Adapted from <code>courses/infotheory/lectures/backup/02-lossless/lossless2-aep-arithmetic.html</code> (E03).</p>
+</div>
+</article>
+
+<!-- S26 — Typical Strings Carry Nearly All Mass -->
+<article>
+<h2>27. Typical Strings Carry Nearly All Mass</h2>
+<p class="pace">Typicality &middot; &asymp;2 min &middot; elapsed &asymp;59 min</p>
+<p class="msg"><span class="kt">Message.</span> By the AEP, the probability $\delta_n$ of falling outside the typical set tends to 0 for every fixed $\varepsilon$.</p>
+<p>Define $\delta_n=P(|-\tfrac1n\log p(X^n)-H(p)|\gt\varepsilon)$. The AEP says exactly $\delta_n\to0$ for each fixed $\varepsilon\gt0$.</p>
+<p>By definition, $P(X^n\in A_\varepsilon^{(n)})=1-\delta_n\to1$.</p>
+<p>Two parameters with different roles: $\varepsilon$ is the fixed width of the window and is chosen first; $\delta_n$ is the leftover mass and depends on $n$ (and $\varepsilon$).</p>
+<div class="detail">
+<h3>Details</h3>
+<p>In the $n=20$ example the count window $3\le K\le7$ holds probability $\approx0.807$ (<code>check_l2.py</code>); this is an illustration of concentration at small $n$, not a computation of $\delta_{20}$ for a specific $\varepsilon$.</p>
+<h3>Sources</h3>
+<p>Adapted from <code>courses/infotheory/lectures/backup/02-lossless/lossless2-aep-arithmetic.html</code> (E03).</p>
+</div>
+</article>
+
+<!-- S27 — Typical Strings Have Controlled Size -->
+<article>
+<h2>28. Typical Strings Have Controlled Size</h2>
+<p class="pace">Typicality &middot; &asymp;2 min &middot; elapsed &asymp;61 min</p>
+<p class="msg"><span class="kt">Message.</span> Each typical string has probability at least $2^{-n(H+\varepsilon)}$, so there are at most $2^{n(H+\varepsilon)}$ of them.</p>
+<p>$1\ge\sum_{x^n\in A}p(x^n)\ge\sum_{x^n\in A}2^{-n(H+\varepsilon)}=|A|\,2^{-n(H+\varepsilon)}$, so $|A_\varepsilon^{(n)}|\le2^{n(H+\varepsilon)}$.</p>
+<p>This holds for every $n$, not just asymptotically.</p>
+<p>Compare with all strings: $|\mathcal{X}|^n=2^{n\log|\mathcal{X}|}$. Since $H(p)\le\log|\mathcal{X}|$ with equality only for uniform $p$, the typical set is an exponentially small fraction of all strings whenever $p$ is non-uniform and $\varepsilon$ is small.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Adapted from <code>courses/infotheory/lectures/backup/02-lossless/lossless2-aep-arithmetic.html</code> (E03).</p>
+</div>
+</article>
+
+<!-- S28 — Most Mass Also Needs Many Strings -->
+<article>
+<h2>29. Most Mass Also Needs Many Strings</h2>
+<p class="pace">Typicality &middot; &asymp;2 min &middot; elapsed &asymp;63 min</p>
+<p class="msg"><span class="kt">Message.</span> Each typical string has probability at most $2^{-n(H-\varepsilon)}$, so carrying mass $1-\delta_n$ needs at least $(1-\delta_n)2^{n(H-\varepsilon)}$ of them.</p>
+<p>$1-\delta_n=\sum_{x^n\in A}p(x^n)\le|A|\,2^{-n(H-\varepsilon)}$, so $|A_\varepsilon^{(n)}|\ge(1-\delta_n)2^{n(H-\varepsilon)}$.</p>
+<p>Together with slide 28: $(1-\delta_n)2^{n(H-\varepsilon)}\le|A|\le2^{n(H+\varepsilon)}$. Exponent $nH$ to within $n\varepsilon$, up to the factor $1-\delta_n\to1$.</p>
+<p>The lower bound is the seed of the converse: few indices cannot cover much typical mass, because each typical string carries little probability. Slide 35 uses the same upper probability bound directly.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Adapted from <code>courses/infotheory/lectures/backup/02-lossless/lossless2-aep-arithmetic.html</code> (E03).</p>
+</div>
+</article>
+
+<!-- S29 — Operational Coding Theorem -->
+<article>
+<h2>30. Part 4: Operational Coding Theorem</h2>
+<p class="pace">Operational Coding Theorem &middot; &asymp;0.5 min &middot; elapsed &asymp;63.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 4 changes the contract: fixed-length block codes that may err, and asks which rates make the error vanish.</p>
+</article>
+
+<!-- S30 — Fix the Coding Experiment -->
+<article>
+<h2>31. Fix the Coding Experiment</h2>
+<p class="pace">Operational Coding Theorem &middot; &asymp;2 min &middot; elapsed &asymp;65.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A block code maps each source block to one of $M_n\le2^{nR}$ indices; the decoder maps the index back to a block; error probability must vanish.</p>
+<p>Flow: $X^n\to$ encoder $f_n\to$ index in $\{1,\dots,M_n\}$ with $M_n\le2^{nR}\to$ decoder $g_n\to\hat X^n$.</p>
+<p>Error probability: $P_e^{(n)}=P(g_n(f_n(X^n))\ne X^n)$. Rate $R$ is in bits per source symbol.</p>
+<p>Fixed length: an index from a set of size $M_n$ is written with $\lceil\log M_n\rceil\le\lceil nR\rceil$ bits, the same for every block, so the rate is $\lceil nR\rceil/n\to R$.</p>
+<p>Contrast with Parts 1&ndash;2: there, every block was decoded exactly and the length was random; here the length is fixed and errors are allowed if their probability tends to 0.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Setup adapted from E03 (<code>courses/infotheory/lectures/backup/02-lossless/lossless2-aep-arithmetic.html</code> lines 200&ndash;297).</p>
+</div>
+</article>
+
+<!-- S31 — The Entropy Threshold -->
+<article>
+<h2>32. The Entropy Threshold</h2>
+<p class="pace">Operational Coding Theorem &middot; &asymp;2 min &middot; elapsed &asymp;67.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For an IID finite-alphabet source: rates above $H$ admit codes with $P_e\to0$; at rates below $H$ every code has $P_e\to1$.</p>
+<p>Achievability: if $R\gt H(p)$, there exist block codes with $M_n\le2^{nR}$ and $P_e^{(n)}\to0$.</p>
+<p>Converse (strong form, as proved here): if $R\lt H(p)$, every sequence of block codes with $M_n\le2^{nR}$ has $P_e^{(n)}\to1$.</p>
+<p>The boundary $R=H(p)$ is not covered by either proof and is not claimed. Zero error at a fixed rate is a different question (slide 38).</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Shannon, &ldquo;A Mathematical Theory of Communication,&rdquo; BSTJ 1948, as cited in <code>courses/infotheory/lectures/backup/02-lossless/lossless2-aep-arithmetic.html</code> lines 207&ndash;215 (E03).</p>
+</div>
+</article>
+
+<!-- S32 — Proof: Index the Typical Set -->
+<article>
+<h2>33. Proof: Index the Typical Set</h2>
+<p class="pace">Operational Coding Theorem &middot; &asymp;4 min &middot; elapsed &asymp;71.5 min</p>
+<p class="msg"><span class="kt">Message.</span> If $H+\varepsilon\lt R$, there are enough indices to give every typical string its own index.</p>
+<p>Choose $\varepsilon\gt0$ with $H(p)+\varepsilon\lt R$ (possible because $R\gt H$). Set $M_n=\lfloor2^{nR}\rfloor$.</p>
+<p>Size check: $|A_\varepsilon^{(n)}|\le2^{n(H+\varepsilon)}\le2^{nR}$, and $|A|$ is an integer, so $|A|\le\lfloor2^{nR}\rfloor=M_n$ for every $n$.</p>
+<p>Figure: left, an ellipse (the typical set) with several dots; blue arrows send each to a distinct index in the box on the right (indices $1,\dots,M_n$). Grey dots outside the ellipse are atypical strings; dashed grey arrows send them all to index 1.</p>
+<p>List the typical strings in any fixed order; give the $j$-th one index $j$. The decoder holds the same list and inverts it.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>A variant that spends one flag bit to mark atypical blocks needs $|A|\le2^{\lceil nR\rceil-1}$, which holds only for large $n$; the version on the slide avoids this.</p>
+<h3>Sources</h3>
+<p>Proof adapted from E03; figure: Diagram by the speaker (inline SVG in the deck; geometry in an HTML comment above the figure).</p>
+</div>
+</article>
+
+<!-- S33 — Proof: Atypical Strings Absorb Error -->
+<article>
+<h2>34. Proof: Atypical Strings Absorb Error</h2>
+<p class="pace">Operational Coding Theorem &middot; &asymp;2 min &middot; elapsed &asymp;73.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Only atypical blocks can be decoded wrongly, so $P_e^{(n)}\le\delta_n\to0$.</p>
+<p>Encoder: typical $x^n\mapsto$ its list index; atypical $x^n\mapsto$ index 1. Decoder: $j\mapsto$ the $j$-th typical string.</p>
+<p>Every typical block is recovered exactly. An atypical block decodes to the first typical string, which is wrong. So $\{\text{error}\}\subseteq\{X^n\notin A_\varepsilon^{(n)}\}$ and $P_e^{(n)}\le\delta_n\to0$.</p>
+<p>Rate: $\lceil\log M_n\rceil/n\le\lceil nR\rceil/n\to R$. Achievability holds. $\square$</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Adapted from E03.</p>
+</div>
+</article>
+
+<!-- S34 — Proof: Count Successful Typical Strings -->
+<article>
+<h2>35. Proof: Count Successful Typical Strings</h2>
+<p class="pace">Operational Coding Theorem &middot; &asymp;4 min &middot; elapsed &asymp;77.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Any code with $M_n$ indices decodes correctly at most $M_n$ strings; on the typical set each carries probability at most $2^{-n(H-\varepsilon)}$.</p>
+<p>Fix any code $(f_n,g_n)$ with $M_n\le2^{nR}$. Let $B_n=\{x^n:g_n(f_n(x^n))=x^n\}$, the set of correctly decoded strings.</p>
+<p>Every $x^n\in B_n$ equals $g_n$ of some index, so $B_n\subseteq g_n(\{1,\dots,M_n\})$, a set of at most $M_n$ strings. Hence $|B_n|\le M_n\le2^{nR}$. No injectivity of $f_n$ is assumed: the encoder may map many strings to one index; only one of them can be decoded correctly.</p>
+<p>On the typical set, $p(x^n)\le2^{-n(H-\varepsilon)}$. So $P(X^n\in B_n\cap A)\le|B_n|\,2^{-n(H-\varepsilon)}\le2^{nR}2^{-n(H-\varepsilon)}$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Adapted from E03 (baseline converse rewritten so that it does not assume an injective encoder).</p>
+</div>
+</article>
+
+<!-- S35 — Proof: Below Entropy, Success Vanishes -->
+<article>
+<h2>36. Proof: Below Entropy, Success Vanishes</h2>
+<p class="pace">Operational Coding Theorem &middot; &asymp;4 min &middot; elapsed &asymp;81.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Success probability is at most $2^{-n(H-\varepsilon-R)}+\delta_n$, which tends to 0 when $R\lt H$ and $\varepsilon$ is small.</p>
+<p>Split by typicality: $1-P_e^{(n)}=P(X^n\in B_n)=P(B_n\cap A)+P(B_n\cap A^c)\le P(B_n\cap A)+P(X^n\notin A)$.</p>
+<p>Previous slide and the definition of $\delta_n$: $1-P_e^{(n)}\le2^{nR}2^{-n(H-\varepsilon)}+\delta_n=2^{-n(H-\varepsilon-R)}+\delta_n$.</p>
+<p>Choose $0\lt\varepsilon\lt H(p)-R$. Then $H-\varepsilon-R\gt0$, the first term decays exponentially, and $\delta_n\to0$ by the AEP. So $1-P_e^{(n)}\to0$, that is $P_e^{(n)}\to1$. $\square$</p>
+<div class="detail">
+<h3>Details</h3>
+<p>This is a strong converse: not only is $P_e$ bounded away from 0, it tends to 1.</p>
+<h3>Sources</h3>
+<p>Adapted from E03.</p>
+</div>
+</article>
+
+<!-- S36 — The Proof Is Covering and Counting -->
+<article>
+<h2>37. The Proof Is Covering and Counting</h2>
+<p class="pace">Operational Coding Theorem &middot; &asymp;1.5 min &middot; elapsed &asymp;83 min</p>
+<p class="msg"><span class="kt">Message.</span> Achievability covers the typical set with enough indices; the converse counts how little mass too few indices can save.</p>
+<p>Above $H$: size bound $|A|\le2^{n(H+\varepsilon)}\le2^{nR}$, so the typical set is covered and $P_e\le\delta_n\to0$.</p>
+<p>Below $H$: count bound $1-P_e\le2^{nR}2^{-n(H-\varepsilon)}+\delta_n\to0$.</p>
+<p>Both use the two-sided probability bound on typical strings and the mass bound $1-\delta_n$.</p>
+</article>
+
+<!-- S37 — Zero Error Is a Different Contract -->
+<article>
+<h2>38. Zero Error Is a Different Contract</h2>
+<p class="pace">Operational Coding Theorem &middot; &asymp;3 min &middot; elapsed &asymp;86 min</p>
+<p class="msg"><span class="kt">Message.</span> Three contracts, three answers: fixed-length zero-error needs $\log|\mathcal{S}|$; fixed-length vanishing error needs just above $H$; variable-length zero-error needs $H$ on average.</p>
+<p>Fixed length, zero error: every string in $\mathcal{S}^n$, where $\mathcal{S}=\{x:p(x)\gt0\}$, has positive probability and must be decoded exactly, so it needs its own index: $M_n\ge|\mathcal{S}|^n$ and the rate is at least $\log|\mathcal{S}|$.</p>
+<p>Fixed length, $P_e\to0$: only the typical strings need indices; any $R\gt H(p)$ suffices (slide 32).</p>
+<p>Variable length, zero error: expected bits per symbol between $H(p)$ and $H(p)+1/n$ (slide 21).</p>
+<p>$H(p)\le\log|\mathcal{S}|$, with equality iff $p$ is uniform on $\mathcal{S}$. Support size counts possibilities; entropy measures their spread.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Adapted from E03, which notes that the two models are distinct.</p>
+</div>
+</article>
+
+<!-- S38 — A Limit Is Not an Implementation -->
+<article>
+<h2>39. A Limit Is Not an Implementation</h2>
+<p class="pace">Operational Coding Theorem &middot; &asymp;2 min &middot; elapsed &asymp;88 min</p>
+<p class="msg"><span class="kt">Message.</span> The constructions so far list whole blocks; a practical coder must produce codewords from a probability model without that table.</p>
+<p>Flow: a probability model $q(x^n)$ gives length targets $\lceil-\log q(x^n)\rceil$; the open box asks for a coder that produces the bits without a full table.</p>
+<p>If the code is designed for a model $q$ while the data follow $p$ (with $q\gt0$ wherever $p\gt0$), Shannon lengths $\lceil-\log q\rceil$ satisfy Kraft and give $\mathbb{E}_p[\ell]\lt\mathbb{E}_p[-\log q]+1=\mathrm{CE}(p,q)+1=H(p)+D(p\,\|\,q)+1$ (Recall $\mathrm{CE}=H+D$). The KL term is the price of a wrong model.</p>
+<p>Our block constructions need a table: $|\mathcal{X}|^n$ lengths for Shannon block coding, or a list of roughly $2^{nH}$ typical strings. The slide does not claim every good coder needs such a table; it only says these proofs do. Computing codewords on the fly from conditional probabilities is the job of arithmetic coding, which is outside this lecture.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Derivation of the mismatch bound: $\ell(x)=\lceil-\log q(x)\rceil\lt-\log q(x)+1$; average under $p$; $\mathbb{E}_p[-\log q(X)]=\mathrm{CE}(p,q)$. Kraft: $\sum_x2^{-\ell(x)}\le\sum_xq(x)\le1$. Applies to blocks with $q(x^n)$ in place of $q(x)$.</p>
+<h3>Sources</h3>
+<p>E21 (model probabilities drive a coder; cross-entropy sets the ideal codelength) and E03. The mismatch bound is an addition relative to the plan row (see work report).</p>
+</div>
+</article>
+
+<!-- S39 — Entropy Controls Rate, Not Every String -->
+<article>
+<h2>40. Entropy Controls Rate, Not Every String</h2>
+<p class="pace">Operational Coding Theorem &middot; &asymp;1.5 min &middot; elapsed &asymp;89.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Both theorems bound averages or high-probability behavior; no theorem says each individual string costs at least $H$ bits.</p>
+<p>Variable length, zero error: $H\le\tfrac1n\mathbb{E}[\ell(X^n)]\lt H+\tfrac1n$. Fixed length, vanishing error: possible iff $R\gt H$ (boundary open in this lecture).</p>
+<p>Single strings can be cheaper than $H$: in the dyadic code, $\ell(a)=1\lt H=1.75$. Others are more expensive. Only the average is pinned.</p>
+<p>Takeaway: entropy is the limit for expected cost and for typical cost, not a per-string floor.</p>
+</article>
+
+<!-- S40 — Questions -->
+<article>
+<h2>41. Questions?</h2>
+<p class="pace">Closing &middot; &asymp;0.5 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> Close and take questions.</p>
+</article>
+
+</body>
+</html>

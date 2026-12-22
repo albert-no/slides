@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 2 &mdash; Lossless Compression Limits</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- l2- scoped CSS --- */
+/* KaTeX cannot typeset inside SVG <text>; every figure label is an
+   absolutely-positioned span over the SVG: left = x/W, top = y/H of the viewBox. */
+.l2-fig { position:relative; width:100%; margin:0 auto; align-self:start; }
+.l2-fig > svg { display:block; width:100%; height:auto; }
+.l2-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.l2-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.l2-fig .fl-l { transform:translate(0,-50%); }
+.l2-fig .fl-r { transform:translate(-100%,-50%); }
+.l2-fig .fl-blue  { color:var(--yonsei-blue); }
+.l2-fig .fl-white { color:#ffffff; }
+.l2-fig .fl-grey  { color:#5a6673; }
+.l2-fig .fl-red   { color:#d94040; }
+.l2-mono { font-family:'Menlo','Consolas','Courier New',monospace; font-weight:600; letter-spacing:0.04em; }
+.l2-recall { padding:10px 16px; margin:8px 0; }
+.l2-recall p { margin:0; }
+.l2-recall .math-block { margin:6px 0 2px; padding:12px 20px; }
+.l2-tight .math-block { margin:8px 0; }
+.l2-flow { flex-wrap:nowrap; justify-content:center; margin:18px 0; }
+.l2-flow .diagram-box { font-size:1.55rem; padding:12px 18px; text-align:center; }
+.l2-tab { margin:10px 0 16px; border-collapse:collapse; }
+.l2-tab th, .l2-tab td { padding:8px 18px; }
+.l2-tab th { vertical-align:bottom; text-transform:none; letter-spacing:0; }
+.l2-tab td.num, .l2-tab th.num { text-align:right; font-variant-numeric:tabular-nums; }
+.l2-grid h3 { margin-bottom:6px; }
+.l2-grid .math-block { margin:6px 0; padding:14px 18px; }
+.l2-grid3 .card h3 { margin-bottom:6px; }
+.l2-grid3 .card p { margin:4px 0; }
+/* --- end l2- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Lossless Compression Limits -->
+<div class="slide title-slide active">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Information Theory &middot; Lecture 2</div>
+  <h1>Lossless Compression<br>Limits</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Entropy governs both variable-length and block coding</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+  <p style="margin-top:6px;">AAI5016 Information Theory</p>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="margin-top:24px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Prefix Codes</div>
+        <div class="toc-sub">Unambiguous decoding constrains lengths</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Entropy Bounds</div>
+        <div class="toc-sub">Kraft turns lengths into a probability comparison</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Typicality</div>
+        <div class="toc-sub">Most mass sits on about $2^{nH}$ strings</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">04</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Operational Coding Theorem</div>
+        <div class="toc-sub">A rate above $H$ suffices; below $H$ fails</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — Prefix Codes -->
+<div class="slide section-slide left">
+  <div class="section-num">01</div>
+  <h1>Prefix Codes</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Unambiguous decoding constrains lengths</p>
+</div>
+
+<!-- S04 — What Must Be Recovered? -->
+<div class="slide">
+  <h2>What Must Be Recovered?</h2>
+  <div class="divider"></div>
+  <p>Point: the decoder must return the exact symbol sequence</p>
+  <div class="diagram-flow l2-flow">
+    <div class="diagram-box">source<br>$x_1 x_2 x_3 \cdots$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">encoder<br>$x \mapsto C(x)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">bitstream<br>$C(x_1)C(x_2)C(x_3)\cdots$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">decoder</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$x_1 x_2 x_3 \cdots$<br>exactly</div>
+  </div>
+  <div class="math-block">$$L \;=\; \mathbb{E}[\ell(X)] \;=\; \sum_{x} p(x)\,\ell(x) \quad \text{bits per source symbol}$$</div>
+  <p>$\log = \log_2$ throughout; lengths and entropies in bits</p>
+  <p class="muted">Here: variable length per symbol, zero error. Fixed-length blocks are a separate contract.</p>
+</div>
+
+<!-- S05 — Ambiguity Defeats Compression -->
+<div class="slide">
+  <h2>Ambiguity Defeats Compression</h2>
+  <div class="divider"></div>
+  <div class="grid-2 l2-grid">
+    <div>
+      <h3 style="color:var(--warn);">Short but ambiguous</h3>
+      <div class="math-block">$$A\to\texttt{0},\;\; B\to\texttt{1},\;\; C\to\texttt{10}$$</div>
+      <p>$BA \to \texttt{1}\,\texttt{0} = \texttt{10} \leftarrow C$: collision</p>
+    </div>
+    <div>
+      <h3 style="color:var(--yonsei-blue);">Prefix-free</h3>
+      <div class="math-block">$$A\to\texttt{0},\;\; B\to\texttt{10},\;\; C\to\texttt{11}$$</div>
+      <p>$\texttt{0}\cdot\texttt{10}\cdot\texttt{0}\cdot\texttt{11} \to ABAC$: one parse</p>
+    </div>
+  </div>
+  <p><strong>Uniquely decodable:</strong> distinct symbol strings give distinct bit strings</p>
+  <p><strong>Prefix-free:</strong> no codeword is a prefix of another</p>
+</div>
+
+<!-- S06 — A Tree Makes Boundaries Visible -->
+<div class="slide">
+  <h2>A Tree Makes Boundaries Visible</h2>
+  <div class="divider"></div>
+  <div class="cols" style="align-items:start;">
+    <div>
+      <p>Read bits from the root: $\texttt{0}$ left, $\texttt{1}$ right</p>
+      <p>Codewords sit on <strong>leaves</strong></p>
+      <p>No codeword on another's path: prefix-free</p>
+      <p>Decoding: walk down, stop at a leaf, restart</p>
+      <p>Depth $=$ codeword length $\ell(x)$</p>
+    </div>
+    <!-- geometry: root (300,40); A leaf (150,150); internal (450,150); B leaf (360,270); C leaf (540,270). viewBox 600x330 -->
+    <div class="l2-fig" style="max-width:560px;">
+      <svg viewBox="0 0 600 330">
+        <line x1="300" y1="40" x2="150" y2="150" stroke="#003876" stroke-width="3"/>
+        <line x1="300" y1="40" x2="450" y2="150" stroke="#003876" stroke-width="3"/>
+        <line x1="450" y1="150" x2="360" y2="270" stroke="#003876" stroke-width="3"/>
+        <line x1="450" y1="150" x2="540" y2="270" stroke="#003876" stroke-width="3"/>
+        <circle cx="300" cy="40" r="14" fill="#fff" stroke="#003876" stroke-width="3"/>
+        <circle cx="450" cy="150" r="14" fill="#fff" stroke="#003876" stroke-width="3"/>
+        <circle cx="150" cy="150" r="30" fill="#003876"/>
+        <circle cx="360" cy="270" r="30" fill="#003876"/>
+        <circle cx="540" cy="270" r="30" fill="#003876"/>
+      </svg>
+      <span class="fl fl-white" style="left:25%;top:45.5%">$A$</span>
+      <span class="fl fl-white" style="left:60%;top:81.8%">$B$</span>
+      <span class="fl fl-white" style="left:90%;top:81.8%">$C$</span>
+      <span class="fl fl-grey" style="left:32%;top:24%">$\texttt{0}$</span>
+      <span class="fl fl-grey" style="left:68%;top:24%">$\texttt{1}$</span>
+      <span class="fl fl-grey" style="left:62%;top:62%">$\texttt{0}$</span>
+      <span class="fl fl-grey" style="left:88%;top:62%">$\texttt{1}$</span>
+      <span class="fl fl-sub fl-blue" style="left:25%;top:65%">codeword $\texttt{0}$</span>
+      <span class="fl fl-sub fl-blue" style="left:60%;top:97%">$\texttt{10}$</span>
+      <span class="fl fl-sub fl-blue" style="left:90%;top:97%">$\texttt{11}$</span>
+    </div>
+  </div>
+</div>
+
+<!-- S07 — Lengths Consume Tree Capacity -->
+<div class="slide">
+  <h2>Lengths Consume Tree Capacity</h2>
+  <div class="divider"></div>
+  <p>Point: a length-$\ell$ codeword blocks a $2^{-\ell}$ fraction of depth-$3$ leaves</p>
+  <!-- geometry: depth-3 binary tree, viewBox 1000x380. depth d nodes at y = 30 + 70d;
+       depth-3 node k (k = 0..7, binary k) at x = 62.5 + 125k; parents at midpoints.
+       Leaf cells: x = 125k + 4, width 117, y 270..330. Codewords 0, 10, 110; 111 free. -->
+  <div class="l2-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 380">
+      <g stroke="#c9d2da" stroke-width="2.5">
+        <line x1="500" y1="30" x2="250" y2="100"/><line x1="500" y1="30" x2="750" y2="100"/>
+        <line x1="250" y1="100" x2="125" y2="170"/><line x1="250" y1="100" x2="375" y2="170"/>
+        <line x1="750" y1="100" x2="625" y2="170"/><line x1="750" y1="100" x2="875" y2="170"/>
+        <line x1="125" y1="170" x2="62.5" y2="240"/><line x1="125" y1="170" x2="187.5" y2="240"/>
+        <line x1="375" y1="170" x2="312.5" y2="240"/><line x1="375" y1="170" x2="437.5" y2="240"/>
+        <line x1="625" y1="170" x2="562.5" y2="240"/><line x1="625" y1="170" x2="687.5" y2="240"/>
+        <line x1="875" y1="170" x2="812.5" y2="240"/><line x1="875" y1="170" x2="937.5" y2="240"/>
+      </g>
+      <g stroke="#003876" stroke-width="4">
+        <line x1="500" y1="30" x2="250" y2="100"/><line x1="500" y1="30" x2="750" y2="100"/>
+        <line x1="750" y1="100" x2="625" y2="170"/><line x1="750" y1="100" x2="875" y2="170"/>
+        <line x1="875" y1="170" x2="812.5" y2="240"/>
+      </g>
+      <circle cx="500" cy="30" r="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <circle cx="750" cy="100" r="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <circle cx="875" cy="170" r="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <circle cx="250" cy="100" r="16" fill="#003876"/>
+      <circle cx="625" cy="170" r="16" fill="#003876"/>
+      <circle cx="812.5" cy="240" r="16" fill="#003876"/>
+      <circle cx="937.5" cy="240" r="10" fill="#fff" stroke="#8a97a5" stroke-width="2.5" stroke-dasharray="4 3"/>
+      <rect x="4" y="270" width="492" height="60" rx="6" fill="#003876"/>
+      <rect x="504" y="270" width="242" height="60" rx="6" fill="#1a5296"/>
+      <rect x="754" y="270" width="117" height="60" rx="6" fill="#005baa"/>
+      <rect x="879" y="270" width="117" height="60" rx="6" fill="#fff" stroke="#8a97a5" stroke-width="2.5" stroke-dasharray="8 5"/>
+    </svg>
+    <span class="fl fl-blue fl-r" style="left:23%;top:26.3%">$\texttt{0}$</span>
+    <span class="fl fl-blue fl-r" style="left:60%;top:44.7%">$\texttt{10}$</span>
+    <span class="fl fl-blue fl-r" style="left:78.5%;top:63.2%">$\texttt{110}$</span>
+    <span class="fl fl-sub fl-grey" style="left:93.75%;top:55%">$\texttt{111}$</span>
+    <span class="fl fl-white" style="left:25%;top:78.9%">$4$ of $8$ leaves $= \tfrac12$</span>
+    <span class="fl fl-white" style="left:62.5%;top:78.9%">$2$ of $8 = \tfrac14$</span>
+    <span class="fl fl-white" style="left:81.25%;top:78.9%">$\tfrac18$</span>
+    <span class="fl fl-grey" style="left:93.75%;top:78.9%">free</span>
+    <span class="fl fl-sub fl-grey" style="left:50%;top:95%">used: $\tfrac12+\tfrac14+\tfrac18 = \tfrac78 \le 1$</span>
+  </div>
+</div>
+
+<!-- S08 — Kraft's Inequality -->
+<div class="slide">
+  <h2>Kraft's Inequality</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Theorem (Kraft, 1949).</h3>
+    <p>Positive integers $\ell_1,\dots,\ell_m$, one per outcome with $p(x)\gt 0$.</p>
+    <p>A binary prefix-free code with these lengths exists <strong>if and only if</strong></p>
+    <div class="math-block">$$\sum_{i=1}^{m} 2^{-\ell_i} \;\le\; 1$$</div>
+  </div>
+  <p>Existence statement: the sum test replaces a tree search</p>
+  <p class="muted">$(1,1,1)$ fails: $\tfrac32 \gt 1$. &nbsp;$(1,2,3)$ passes: $\tfrac78$.</p>
+  <div class="cite">Kraft, MS thesis, MIT, 1949. Adapted from the course's archived lossless lecture (E03).</div>
+</div>
+
+<!-- S09 — Proof: Count Descendants -->
+<div class="slide">
+  <h2>Proof: Count Descendants</h2>
+  <div class="divider"></div>
+  <p>Necessity. Let $\ell_{\max} = \max_i \ell_i$ (common depth).</p>
+  <p>Codeword $i$ at depth $\ell_i$ has $2^{\ell_{\max}-\ell_i}$ depth-$\ell_{\max}$ descendants</p>
+  <p>Prefix-free: no codeword is an ancestor of another</p>
+  <p>$\Rightarrow$ the descendant sets are <strong>disjoint</strong></p>
+  <div class="math-block">$$\sum_{i=1}^m 2^{\ell_{\max}-\ell_i} \;\le\; 2^{\ell_{\max}} \quad\Longrightarrow\quad \sum_{i=1}^m 2^{-\ell_i} \;\le\; 1 \qquad \square$$</div>
+</div>
+
+<!-- S10a — Proof: Allocate Free Leaves -->
+<div class="slide">
+  <h2>Proof: Allocate Free Leaves</h2>
+  <div class="divider"></div>
+  <p>Sufficiency. Sort $\ell_1 \le \ell_2 \le \dots \le \ell_m$; place codewords in order.</p>
+  <p>Before step $i$: free depth-$\ell_i$ nodes (not below a placed codeword)</p>
+  <div class="math-block">$$2^{\ell_i} - \sum_{j\lt i} 2^{\ell_i-\ell_j} \;=\; 2^{\ell_i}\Big(1-\sum_{j\lt i}2^{-\ell_j}\Big) \;\ge\; 2^{\ell_i}\,2^{-\ell_i} \;=\; 1$$</div>
+  <p>Last step uses Kraft: $\sum_{j\le i} 2^{-\ell_j} \le 1$</p>
+  <p>Pick a free node: no earlier codeword above it</p>
+  <p>Not above any earlier codeword: those are no deeper ($\ell_j\le\ell_i$) $\;\square$</p>
+</div>
+
+<!-- S10b — Example: Greedy Placement Never Runs Out -->
+<div class="slide">
+  <h2>Example: Greedy Placement Never Runs Out</h2>
+  <div class="divider"></div>
+  <p>Lengths $(2,2,3,3,3)$: Kraft sum $\tfrac78$</p>
+  <table class="l2-tab">
+    <tr><th class="num">Step $i$</th><th class="num">$\ell_i$</th><th class="num">Free depth-$\ell_i$ nodes</th><th>Codeword taken</th></tr>
+    <tr><td class="num">1</td><td class="num">2</td><td class="num">$4\cdot 1 = 4$</td><td><span class="l2-mono">00</span></td></tr>
+    <tr><td class="num">2</td><td class="num">2</td><td class="num">$4\cdot\tfrac34 = 3$</td><td><span class="l2-mono">01</span></td></tr>
+    <tr><td class="num">3</td><td class="num">3</td><td class="num">$8\cdot\tfrac12 = 4$</td><td><span class="l2-mono">100</span></td></tr>
+    <tr><td class="num">4</td><td class="num">3</td><td class="num">$8\cdot\tfrac38 = 3$</td><td><span class="l2-mono">101</span></td></tr>
+    <tr><td class="num">5</td><td class="num">3</td><td class="num">$8\cdot\tfrac28 = 2$</td><td><span class="l2-mono">110</span></td></tr>
+  </table>
+  <p class="muted">Unused: <span class="l2-mono">111</span>, the missing $\tfrac18$ of capacity</p>
+</div>
+
+<!-- S11 — Unique Decoding Also Obeys Kraft -->
+<div class="slide">
+  <h2>Unique Decoding Also Obeys Kraft</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Theorem (McMillan, 1956).</h3>
+    <p>Every uniquely decodable binary code with lengths $\ell_1,\dots,\ell_m$ satisfies</p>
+    <div class="math-block">$$T \;:=\; \sum_{i=1}^m 2^{-\ell_i} \;\le\; 1$$</div>
+  </div>
+  <p>Delayed decoding buys no shorter lengths</p>
+  <p class="muted">Not every uniquely decodable code is prefix-free: $\{\texttt{0},\texttt{01}\}$ is UD, not prefix-free</p>
+  <div class="cite">McMillan, &ldquo;Two inequalities implied by unique decipherability,&rdquo; Trans. Inf. Theory, 1956. Adapted from the course's archived lossless lecture (E03).</div>
+</div>
+
+<!-- S12 — Proof: Count Concatenations -->
+<div class="slide l2-tight">
+  <h2>Proof: Count Concatenations</h2>
+  <div class="divider"></div>
+  <p>Expand the $k$-th power over all $k$-tuples of symbols:</p>
+  <div class="math-block">$$T^k \;=\; \sum_{i_1,\dots,i_k} 2^{-(\ell_{i_1}+\cdots+\ell_{i_k})} \;=\; \sum_{m=1}^{k\,\ell_{\max}} A_m\,2^{-m}$$</div>
+  <p>$A_m$ = number of $k$-tuples whose concatenation has $m$ bits</p>
+  <p>Unique decoding: distinct $k$-tuples give distinct bit strings</p>
+  <div class="highlight">So $A_m \le \#\{\text{bit strings of length } m\} = 2^m$</div>
+</div>
+
+<!-- S13 — Proof: Take k-th Roots -->
+<div class="slide">
+  <h2>Proof: Take $k$-th Roots</h2>
+  <div class="divider"></div>
+  <p>Recap: $T^k = \sum_m A_m 2^{-m}$ with $A_m \le 2^m$, $1\le m\le k\ell_{\max}$</p>
+  <div class="math-block" style="margin: 8px 0;">$$T^k \;\le\; \sum_{m=1}^{k\,\ell_{\max}} 1 \;=\; k\,\ell_{\max} \qquad\text{for every } k\ge 1$$</div>
+  <div class="math-block" style="margin: 8px 0;">$$T \;\le\; (k\,\ell_{\max})^{1/k} \;\xrightarrow[k\to\infty]{}\; 1 \quad\Longrightarrow\quad T\le 1 \qquad\square$$</div>
+  <p>If $T\gt 1$, $T^k$ would grow exponentially; the bound grows only linearly</p>
+</div>
+
+<!-- S14 — Entropy Bounds -->
+<div class="slide section-slide left">
+  <div class="section-num">02</div>
+  <h1>Entropy Bounds</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Kraft turns lengths into a probability comparison</p>
+</div>
+
+<!-- S15 — Normalize the Length Budget -->
+<div class="slide">
+  <h2>Normalize the Length Budget</h2>
+  <div class="divider"></div>
+  <p>Any uniquely decodable code: Kraft gives $T = \sum_i 2^{-\ell_i} \le 1$</p>
+  <div class="math-block">$$r_i \;=\; \frac{2^{-\ell_i}}{T}, \qquad r_i \gt 0, \qquad \sum_i r_i = 1$$</div>
+  <p>$r$ is a pmf built from the <strong>lengths</strong>: the code's implied model</p>
+  <p class="muted">Auxiliary only: $r$ is not the source law $p$</p>
+  <div class="highlight">Short codeword $\Leftrightarrow$ large implied probability: $\ell_i = -\log r_i - \log T$</div>
+</div>
+
+<!-- S16 — No Uniquely Decodable Code Beats Entropy -->
+<div class="slide l2-tight">
+  <h2>No Uniquely Decodable Code Beats Entropy</h2>
+  <div class="divider"></div>
+  <div class="card l2-recall">
+    <p><strong>Recall (Gibbs' inequality).</strong> $D(p\,\|\,r) \ge 0$, with equality iff $p = r$.</p>
+  </div>
+  <div class="math-block">$$\begin{aligned}
+    L - H(p) &= \sum_i p_i \log\frac{p_i}{2^{-\ell_i}} \;=\; \sum_i p_i \log\frac{p_i}{T\,r_i}\\
+    &= \underbrace{D(p\,\|\,r)}_{\ge 0\ \text{mismatch}} \;+\; \underbrace{\log\tfrac{1}{T}}_{\ge 0\ \text{unused capacity}} \;\ge\; 0
+  \end{aligned}$$</div>
+  <p class="muted">Equality iff $p_i = 2^{-\ell_i}$ for every $i$</p>
+</div>
+
+<!-- S17 — Shannon Lengths Fit -->
+<div class="slide">
+  <h2>Shannon Lengths Fit</h2>
+  <div class="divider"></div>
+  <p>Choose lengths from probabilities, $p_i \gt 0$:</p>
+  <div class="math-block">$$\ell_i \;=\; \Big\lceil \log\frac{1}{p_i} \Big\rceil \;\Longrightarrow\; 2^{-\ell_i} \;\le\; p_i \;\Longrightarrow\; \sum_i 2^{-\ell_i} \;\le\; \sum_i p_i \;=\; 1$$</div>
+  <p>Kraft (sufficiency) then <strong>builds</strong> a prefix code with exactly these lengths</p>
+  <p class="muted">Existence comes from the tree allocation, not from the rounding itself</p>
+</div>
+
+<!-- S18 — Rounding Costs Under One Bit -->
+<div class="slide">
+  <h2>Rounding Costs Under One Bit</h2>
+  <div class="divider"></div>
+  <p>Ceiling adds less than one bit to each term:</p>
+  <div class="math-block">$$\log\frac{1}{p_i} \;\le\; \ell_i \;\lt\; \log\frac{1}{p_i} + 1$$</div>
+  <p>Average over $p$:</p>
+  <div class="math-block">$$H(p) \;\le\; L \;\lt\; H(p) + 1 \qquad \text{bits per symbol}$$</div>
+  <p class="muted">$H+1$ is a guarantee for this code, not a lower limit on all codes</p>
+</div>
+
+<!-- S19 — Dyadic Probabilities Attain Entropy -->
+<div class="slide">
+  <h2>Dyadic Probabilities Attain Entropy</h2>
+  <div class="divider"></div>
+  <div class="cols" style="align-items:start;">
+    <!-- geometry: viewBox 720x380; root (300,30); a (140,120); n1 (460,120); b (340,210); n2 (560,210); c (470,300); d (650,300); leaf labels 45 below -->
+    <div class="l2-fig" style="max-width:620px;">
+      <svg viewBox="0 0 720 380">
+        <g stroke="#003876" stroke-width="3">
+          <line x1="300" y1="30" x2="140" y2="120"/>
+          <line x1="300" y1="30" x2="460" y2="120"/>
+          <line x1="460" y1="120" x2="340" y2="210"/>
+          <line x1="460" y1="120" x2="560" y2="210"/>
+          <line x1="560" y1="210" x2="470" y2="300"/>
+          <line x1="560" y1="210" x2="650" y2="300"/>
+        </g>
+        <circle cx="300" cy="30" r="12" fill="#fff" stroke="#003876" stroke-width="3"/>
+        <circle cx="460" cy="120" r="12" fill="#fff" stroke="#003876" stroke-width="3"/>
+        <circle cx="560" cy="210" r="12" fill="#fff" stroke="#003876" stroke-width="3"/>
+        <circle cx="140" cy="120" r="26" fill="#003876"/>
+        <circle cx="340" cy="210" r="26" fill="#003876"/>
+        <circle cx="470" cy="300" r="26" fill="#003876"/>
+        <circle cx="650" cy="300" r="26" fill="#003876"/>
+      </svg>
+      <span class="fl fl-white" style="left:19.4%;top:31.6%">$a$</span>
+      <span class="fl fl-sub fl-blue" style="left:19.4%;top:44.7%">$\texttt{0}$, $\tfrac12$</span>
+      <span class="fl fl-white" style="left:47.2%;top:55.3%">$b$</span>
+      <span class="fl fl-sub fl-blue" style="left:47.2%;top:68.4%">$\texttt{10}$, $\tfrac14$</span>
+      <span class="fl fl-white" style="left:65.3%;top:78.9%">$c$</span>
+      <span class="fl fl-sub fl-blue" style="left:65.3%;top:92.1%">$\texttt{110}$, $\tfrac18$</span>
+      <span class="fl fl-white" style="left:90.3%;top:78.9%">$d$</span>
+      <span class="fl fl-sub fl-blue" style="left:90.3%;top:92.1%">$\texttt{111}$, $\tfrac18$</span>
+    </div>
+    <div>
+      <p>$p = (\tfrac12,\tfrac14,\tfrac18,\tfrac18)$, lengths $(1,2,3,3)$</p>
+      <div class="math-block" style="margin:8px 0;">$$\begin{aligned}
+        L &= \tfrac12\cdot1+\tfrac14\cdot2+\tfrac18\cdot3+\tfrac18\cdot3 = \tfrac74\\
+        H &= \tfrac12\log2+\tfrac14\log4+2\cdot\tfrac18\log8 = \tfrac74
+      \end{aligned}$$</div>
+      <p>$H = L = 1.75$ bits: every $p_i = 2^{-\ell_i}$</p>
+    </div>
+  </div>
+</div>
+
+<!-- S20 — Blocks Amortize Rounding -->
+<div class="slide l2-tight">
+  <h2>Blocks Amortize Rounding</h2>
+  <div class="divider"></div>
+  <div class="card l2-recall">
+    <p><strong>Recall (independence adds entropy).</strong> $X_1,\dots,X_n$ IID $\sim p$ $\Rightarrow$ $H(X^n) = nH(p)$.</p>
+  </div>
+  <p>Treat the block $X^n$ as one symbol: lower bound, then Shannon lengths</p>
+  <div class="math-block" style="margin: 8px 0;">$$nH(p) \;\le\; \mathbb{E}[\ell(X^n)] \;\lt\; nH(p) + 1$$</div>
+  <div class="math-block" style="margin: 8px 0;">$$H(p) \;\le\; \frac{\mathbb{E}[\ell(X^n)]}{n} \;\lt\; H(p) + \frac{1}{n}$$</div>
+  <p class="muted">Zero error, variable length, expected rate: not the fixed-length small-error theorem</p>
+</div>
+
+<!-- S21 — Typicality -->
+<div class="slide section-slide left">
+  <div class="section-num">03</div>
+  <h1>Typicality</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Most mass sits on about $2^{nH}$ strings</p>
+</div>
+
+<!-- S22 — Typical Is Not Most Probable -->
+<div class="slide">
+  <h2>Typical Is Not Most Probable</h2>
+  <div class="divider"></div>
+  <p>$n=20$ IID bits, $p(1)=\tfrac14$; $K$ = number of ones</p>
+  <!-- exact geometry: P(K=k) = C(20,k)(1/4)^k(3/4)^(20-k), k = 0..12 drawn (P(K>=13) ~ 1.8e-4 omitted).
+       bar left X = 90 + 70k, width 46; Y = 320 - 1200 P. Generated by it1-scratch/p2/bars_s22.py -->
+  <div class="l2-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 380">
+      <line x1="70" y1="320" x2="990" y2="320" stroke="#5a6673" stroke-width="2"/>
+      <rect x="90" y="316.2" width="46" height="3.8" rx="2" fill="#d94040"/>
+      <rect x="160" y="294.6" width="46" height="25.4" rx="3" fill="#003876"/>
+      <rect x="230" y="239.7" width="46" height="80.3" rx="3" fill="#003876"/>
+      <rect x="300" y="159.3" width="46" height="160.7" rx="3" fill="#003876"/>
+      <rect x="370" y="92.4" width="46" height="227.6" rx="3" fill="#003876"/>
+      <rect x="440" y="77.2" width="46" height="242.8" rx="3" fill="#003876"/>
+      <rect x="510" y="117.7" width="46" height="202.3" rx="3" fill="#003876"/>
+      <rect x="580" y="185.1" width="46" height="134.9" rx="3" fill="#003876"/>
+      <rect x="650" y="246.9" width="46" height="73.1" rx="3" fill="#003876"/>
+      <rect x="720" y="287.5" width="46" height="32.5" rx="3" fill="#003876"/>
+      <rect x="790" y="308.1" width="46" height="11.9" rx="3" fill="#003876"/>
+      <rect x="860" y="316.4" width="46" height="3.6" rx="2" fill="#003876"/>
+      <rect x="930" y="319.1" width="46" height="0.9" rx="1" fill="#003876"/>
+      <line x1="113" y1="300" x2="113" y2="90" stroke="#d94040" stroke-width="2" stroke-dasharray="6 4"/>
+    </svg>
+    <span class="fl fl-sub fl-grey" style="left:11.3%;top:89%">0</span>
+    <span class="fl fl-sub fl-grey" style="left:32.3%;top:89%">3</span>
+    <span class="fl fl-sub fl-grey" style="left:46.3%;top:89%">5</span>
+    <span class="fl fl-sub fl-grey" style="left:60.3%;top:89%">7</span>
+    <span class="fl fl-sub fl-grey" style="left:81.3%;top:89%">10</span>
+    <span class="fl fl-sub fl-grey" style="left:53%;top:97%">ones $k$ &nbsp;&middot;&nbsp; bar height $P(K=k)$</span>
+    <span class="fl fl-red fl-l" style="left:2%;top:7%">all zeros: likeliest string, $P = 0.0032$</span>
+    <span class="fl fl-red fl-l" style="left:2%;top:17%">rate $-\tfrac1n\log p = 0.415$</span>
+    <span class="fl fl-blue fl-l" style="left:58%;top:12%">$k=5$: $15{,}504$ strings, total $0.20$</span>
+    <span class="fl fl-blue fl-l" style="left:58%;top:22%">rate $= H_b(\tfrac14) = 0.811$</span>
+  </div>
+  <p class="muted">Each $k=5$ string is $3^5=243\times$ rarer than all zeros; together they dominate</p>
+</div>
+
+<!-- S23 — The AEP Follows From Averaging -->
+<div class="slide">
+  <h2>The AEP Follows From Averaging</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Theorem (Asymptotic Equipartition Property, AEP).</h3>
+    <p>$X_1, X_2,\dots$ IID $\sim p$ on a finite alphabet; $p(x^n) = \prod_i p(x_i)$.</p>
+    <div class="math-block">$$-\frac{1}{n}\log p(X_1,\dots,X_n) \;\xrightarrow{\;\text{in probability}\;}\; H(p)$$</div>
+  </div>
+  <p>Evaluated on the random sample, so $p(X_i)\gt 0$ almost surely</p>
+  <p class="muted">IID finite alphabet only: no stationary-process version here</p>
+  <div class="cite">Shannon&ndash;McMillan. Adapted from the course's archived lossless lecture (E03).</div>
+</div>
+
+<!-- S24 — Proof: Apply the WLLN -->
+<div class="slide l2-tight">
+  <h2>Proof: Apply the WLLN</h2>
+  <div class="divider"></div>
+  <div class="card l2-recall">
+    <p><strong>Recall (weak law of large numbers, WLLN).</strong> $Y_i$ IID, $\mathbb{E}|Y_1|\lt\infty$ $\Rightarrow$ $\tfrac1n\sum_{i=1}^n Y_i \to \mathbb{E}Y_1$ in probability.</p>
+  </div>
+  <p>Surprisal of each draw: $Y_i = -\log p(X_i)$, IID, bounded</p>
+  <p>Its mean is the entropy: $\mathbb{E}[Y_i] = \sum_x p(x)\log\frac{1}{p(x)} = H(p)$</p>
+  <div class="math-block">$$-\frac1n\log p(X^n) \;=\; \frac1n\sum_{i=1}^n \bigl(-\log p(X_i)\bigr) \;\xrightarrow{\;\text{prob}\;}\; H(p) \qquad\square$$</div>
+</div>
+
+<!-- S25 — Define a Typical Set -->
+<div class="slide">
+  <h2>Define a Typical Set</h2>
+  <div class="divider"></div>
+  <p>Fix $\varepsilon \gt 0$ (bits per symbol):</p>
+  <div class="math-block">$$A_\varepsilon^{(n)} \;=\; \Big\{ x^n :\; \Big|-\tfrac1n\log p(x^n) - H(p)\Big| \le \varepsilon \Big\}$$</div>
+  <p>Equivalently, every $x^n \in A_\varepsilon^{(n)}$ satisfies</p>
+  <div class="math-block">$$2^{-n(H(p)+\varepsilon)} \;\le\; p(x^n) \;\le\; 2^{-n(H(p)-\varepsilon)}$$</div>
+  <p class="muted">Typical strings have nearly equal probabilities, not exactly equal</p>
+</div>
+
+<!-- S26 — Typical Strings Carry Nearly All Mass -->
+<div class="slide">
+  <h2>Typical Strings Carry Nearly All Mass</h2>
+  <div class="divider"></div>
+  <p>Deviation probability, for fixed $\varepsilon$:</p>
+  <div class="math-block" style="margin: 8px 0;">$$\delta_n \;:=\; P\Big(\Big|-\tfrac1n\log p(X^n) - H(p)\Big| \gt \varepsilon\Big) \;\xrightarrow[n\to\infty]{\text{AEP}}\; 0$$</div>
+  <div class="math-block" style="margin: 8px 0;">$$P\big(X^n\in A_\varepsilon^{(n)}\big) \;=\; 1-\delta_n \;\to\; 1$$</div>
+  <p>$\varepsilon$: fixed width of the window. $\delta_n$: mass outside it, shrinking with $n$.</p>
+</div>
+
+<!-- S27 — Typical Strings Have Controlled Size -->
+<div class="slide">
+  <h2>Typical Strings Have Controlled Size</h2>
+  <div class="divider"></div>
+  <p>Use the <strong>lower</strong> probability bound on each typical string:</p>
+  <div class="math-block" style="margin: 8px 0;">$$1 \;\ge\; \sum_{x^n\in A_\varepsilon^{(n)}} p(x^n) \;\ge\; \big|A_\varepsilon^{(n)}\big|\; 2^{-n(H(p)+\varepsilon)}$$</div>
+  <div class="math-block" style="margin: 8px 0;">$$\big|A_\varepsilon^{(n)}\big| \;\le\; 2^{n(H(p)+\varepsilon)} \qquad \text{for every } n$$</div>
+  <p class="muted">Compare all strings: $|\mathcal{X}|^n = 2^{n\log|\mathcal{X}|}$</p>
+</div>
+
+<!-- S28 — Most Mass Also Needs Many Strings -->
+<div class="slide">
+  <h2>Most Mass Also Needs Many Strings</h2>
+  <div class="divider"></div>
+  <p>Use the <strong>upper</strong> probability bound on each typical string:</p>
+  <div class="math-block" style="margin: 8px 0;">$$1-\delta_n \;=\; \sum_{x^n\in A_\varepsilon^{(n)}} p(x^n) \;\le\; \big|A_\varepsilon^{(n)}\big|\; 2^{-n(H(p)-\varepsilon)}$$</div>
+  <div class="math-block" style="margin: 8px 0;">$$\big|A_\varepsilon^{(n)}\big| \;\ge\; (1-\delta_n)\,2^{n(H(p)-\varepsilon)}$$</div>
+  <p>Mass factor $1-\delta_n \to 1$: size is $2^{n(H\pm\varepsilon)}$ up to that factor</p>
+</div>
+
+<!-- S29 — Operational Coding Theorem -->
+<div class="slide section-slide left">
+  <div class="section-num">04</div>
+  <h1>Operational Coding Theorem</h1>
+  <div class="divider"></div>
+  <p class="subtitle">A rate above $H$ covers typical mass; a rate below $H$ cannot</p>
+</div>
+
+<!-- S30 — Fix the Coding Experiment -->
+<div class="slide">
+  <h2>Fix the Coding Experiment</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow l2-flow">
+    <div class="diagram-box">$X^n$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">encoder $f_n$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">index in $\{1,\dots,M_n\}$<br>$M_n \le 2^{nR}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">decoder $g_n$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\hat X^n$</div>
+  </div>
+  <div class="math-block">$$P_e^{(n)} \;=\; P\big(g_n(f_n(X^n)) \ne X^n\big)$$</div>
+  <p>Fixed length: every block gets $\lceil \log M_n\rceil \le \lceil nR\rceil$ bits</p>
+  <p>Error allowed, but must vanish as $n\to\infty$</p>
+  <p class="muted">Contrast: variable-length codes above had zero error and random length</p>
+</div>
+
+<!-- S31 — The Entropy Threshold -->
+<div class="slide">
+  <h2>The Entropy Threshold</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Theorem (Shannon source coding, 1948).</h3>
+    <p>IID source $p$ on a finite alphabet; block codes with $M_n \le 2^{nR}$ messages.</p>
+    <p><strong>Achievability.</strong> If $R \gt H(p)$: some codes have $P_e^{(n)} \to 0$.</p>
+    <p><strong>Converse.</strong> If $R \lt H(p)$: every such code has $P_e^{(n)} \to 1$.</p>
+  </div>
+  <p class="muted">Boundary $R = H(p)$ not claimed; no zero-error fixed rate at $H$</p>
+  <div class="cite">Shannon, &ldquo;A Mathematical Theory of Communication,&rdquo; Bell Syst. Tech. J., 1948. Adapted from the course's archived lossless lecture (E03).</div>
+</div>
+
+<!-- S32 — Proof: Index the Typical Set -->
+<div class="slide">
+  <h2>Proof: Index the Typical Set</h2>
+  <div class="divider"></div>
+  <p>Achievability. Pick $\varepsilon\gt 0$ with $H(p)+\varepsilon \lt R$; set $M_n = \lfloor 2^{nR}\rfloor$.</p>
+  <!-- schematic: left ellipse = typical set (5 dots), right column = indices; grey dots outside = atypical. viewBox 1000x370; labels at y=345 -->
+  <div class="l2-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 370">
+      <defs>
+        <marker id="l2-arrb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#003876"/></marker>
+        <marker id="l2-arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8a97a5"/></marker>
+      </defs>
+      <ellipse cx="250" cy="160" rx="170" ry="120" fill="rgba(0,56,118,0.08)" stroke="#003876" stroke-width="3"/>
+      <g fill="#003876"><circle cx="210" cy="90" r="9"/><circle cx="290" cy="125" r="9"/><circle cx="200" cy="165" r="9"/><circle cx="300" cy="200" r="9"/><circle cx="230" cy="235" r="9"/></g>
+      <g fill="#8a97a5"><circle cx="40" cy="40" r="8"/><circle cx="520" cy="250" r="8"/></g>
+      <rect x="720" y="30" width="200" height="260" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <g fill="#003876"><circle cx="760" cy="60" r="8"/><circle cx="760" cy="105" r="8"/><circle cx="760" cy="150" r="8"/><circle cx="760" cy="195" r="8"/><circle cx="760" cy="240" r="8"/></g>
+      <g stroke="#003876" stroke-width="2.5" fill="none">
+        <line x1="219" y1="90" x2="748" y2="60" marker-end="url(#l2-arrb)"/>
+        <line x1="299" y1="125" x2="748" y2="105" marker-end="url(#l2-arrb)"/>
+        <line x1="209" y1="165" x2="748" y2="150" marker-end="url(#l2-arrb)"/>
+        <line x1="309" y1="200" x2="748" y2="195" marker-end="url(#l2-arrb)"/>
+        <line x1="239" y1="235" x2="748" y2="240" marker-end="url(#l2-arrb)"/>
+      </g>
+      <g stroke="#8a97a5" stroke-width="2.5" stroke-dasharray="7 5" fill="none">
+        <path d="M48 36 Q 400 -10 748 58" marker-end="url(#l2-arrg)"/>
+        <path d="M528 244 Q 660 180 748 64" marker-end="url(#l2-arrg)"/>
+      </g>
+    </svg>
+    <span class="fl fl-blue" style="left:25%;top:93.2%">typical set: $|A_\varepsilon^{(n)}| \le 2^{n(H+\varepsilon)} \le M_n$</span>
+    <span class="fl fl-blue" style="left:82%;top:93.2%">indices $1,\dots,M_n$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:81%;top:16.2%">index $1$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:53.5%;top:73%">atypical $\to$ index $1$</span>
+  </div>
+  <p>Distinct typical strings get distinct indices; decoder inverts the list</p>
+</div>
+
+<!-- S33 — Proof: Atypical Strings Absorb Error -->
+<div class="slide">
+  <h2>Proof: Atypical Strings Absorb Error</h2>
+  <div class="divider"></div>
+  <p>Encoder: typical $x^n \mapsto$ its index; atypical $x^n \mapsto$ index $1$</p>
+  <p>Decoder: index $j \mapsto$ $j$-th typical string</p>
+  <div class="math-block">$$\{\text{error}\} \;\subseteq\; \{X^n \notin A_\varepsilon^{(n)}\} \quad\Longrightarrow\quad P_e^{(n)} \;\le\; \delta_n \;\to\; 0$$</div>
+  <p>Rate: $\lceil\log M_n\rceil/n \le \lceil nR\rceil/n \to R$ $\;\square$</p>
+  <p class="muted">Atypical inputs are decoded wrongly; only their total mass vanishes</p>
+</div>
+
+<!-- S34 — Proof: Count Successful Typical Strings -->
+<div class="slide l2-tight">
+  <h2>Proof: Count Successful Typical Strings</h2>
+  <div class="divider"></div>
+  <p>Converse. Any code $(f_n, g_n)$ with $M_n \le 2^{nR}$ messages.</p>
+  <p>Correct set $B_n = \{x^n : g_n(f_n(x^n)) = x^n\}$</p>
+  <div class="math-block">$$x^n \in B_n \;\Rightarrow\; x^n = g_n(f_n(x^n)) \in g_n(\{1,\dots,M_n\}) \;\Rightarrow\; |B_n| \le M_n \le 2^{nR}$$</div>
+  <p>Each typical string has $p(x^n) \le 2^{-n(H(p)-\varepsilon)}$:</p>
+  <div class="math-block">$$P\big(X^n \in B_n \cap A_\varepsilon^{(n)}\big) \;\le\; 2^{nR}\, 2^{-n(H(p)-\varepsilon)}$$</div>
+  <p class="muted">No injectivity assumed: $f_n$ may merge many strings</p>
+</div>
+
+<!-- S35 — Proof: Below Entropy, Success Vanishes -->
+<div class="slide">
+  <h2>Proof: Below Entropy, Success Vanishes</h2>
+  <div class="divider"></div>
+  <p>Split success into typical and atypical parts:</p>
+  <div class="math-block">$$\begin{aligned}
+    1 - P_e^{(n)} \;=\; P(X^n\in B_n) &\le P\big(B_n\cap A_\varepsilon^{(n)}\big) + P\big(X^n\notin A_\varepsilon^{(n)}\big)\\
+    &\le 2^{-n(H(p)-\varepsilon-R)} \;+\; \delta_n
+  \end{aligned}$$</div>
+  <p>Choose $0 \lt \varepsilon \lt H(p)-R$: exponent gap positive</p>
+  <div class="math-block">$$1 - P_e^{(n)} \;\to\; 0 + 0 \quad\Longrightarrow\quad P_e^{(n)} \to 1 \qquad\square$$</div>
+</div>
+
+<!-- S36 — The Proof Is Covering and Counting -->
+<div class="slide">
+  <h2>The Proof Is Covering and Counting</h2>
+  <div class="divider"></div>
+  <p>Both directions use the same two typical-set facts</p>
+  <div class="math-block">$$\begin{aligned}
+    R \gt H:&\quad |A_\varepsilon^{(n)}| \stackrel{\text{size}}{\le} 2^{n(H+\varepsilon)} \le 2^{nR}
+      &&\Rightarrow\; P_e^{(n)} \stackrel{\text{cover}}{\le} \delta_n \to 0\\[4px]
+    R \lt H:&\quad 1-P_e^{(n)} \stackrel{\text{count}}{\le} 2^{nR}2^{-n(H-\varepsilon)} + \delta_n
+      &&\Rightarrow\; P_e^{(n)} \to 1
+  \end{aligned}$$</div>
+  <div class="highlight"><strong>Cover</strong> the typical set with enough indices; <strong>count</strong> how few strings too few indices can save</div>
+</div>
+
+<!-- S37 — Zero Error Is a Different Contract -->
+<div class="slide">
+  <h2>Zero Error Is a Different Contract</h2>
+  <div class="divider"></div>
+  <div class="grid-3 l2-grid3">
+    <div class="card">
+      <h3>Fixed length, zero error</h3>
+      <p>Name every supported string</p>
+      <p>Rate $\log|\mathcal{S}|$</p>
+    </div>
+    <div class="card">
+      <h3>Fixed length, $P_e\to0$</h3>
+      <p>Name typical strings only</p>
+      <p>Any rate $R \gt H(p)$</p>
+    </div>
+    <div class="card">
+      <h3>Variable length, zero error</h3>
+      <p>Expected bits per symbol</p>
+      <p>Within $\tfrac1n$ of $H(p)$</p>
+    </div>
+  </div>
+  <p>Support $\mathcal{S} = \{x: p(x)\gt0\}$; $\;H(p) \le \log|\mathcal{S}|$, equal iff $p$ uniform on $\mathcal{S}$</p>
+  <p class="muted">Support size and entropy answer different questions</p>
+</div>
+
+<!-- S38 — A Limit Is Not an Implementation -->
+<div class="slide">
+  <h2>A Limit Is Not an Implementation</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow l2-flow">
+    <div class="diagram-box">probability model<br>$q(x^n)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">length target<br>$\lceil -\log q(x^n)\rceil$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">coder?<br>bits without a full table</div>
+  </div>
+  <div class="math-block">$$\mathbb{E}_p[\ell(X^n)] \;\lt\; \mathrm{CE}(p,q) + 1 \;=\; H(p) + D(p\,\|\,q) + 1 \qquad (q \gt 0 \text{ where } p \gt 0)$$</div>
+  <p>Our constructions list blocks: $|\mathcal{X}|^n$ lengths or $\approx 2^{nH}$ typical strings</p>
+  <p class="muted">Open question here: compute codewords from probabilities on the fly</p>
+</div>
+
+<!-- S39 — Entropy Controls Rate, Not Every String -->
+<div class="slide">
+  <h2>Entropy Controls Rate, Not Every String</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \text{variable length, zero error:}&\quad H(p) \le \tfrac1n\,\mathbb{E}[\ell(X^n)] \lt H(p)+\tfrac1n\\[4px]
+    \text{fixed length, } P_e^{(n)}\to 0:&\quad \text{possible iff } R \gt H(p) \;\;(\text{boundary open})
+  \end{aligned}$$</div>
+  <p>Guarantees on averages or on high-probability events</p>
+  <p>Single strings can beat $H$: dyadic code gives $\ell(a) = 1 \lt 1.75$</p>
+  <div class="highlight">Entropy is the limit for <strong>expected</strong> and <strong>typical</strong> cost, not a per-string floor</div>
+</div>
+
+<!-- S40 — Questions -->
+<div class="slide end-slide no-footer">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Lossless compression limits</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 41</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

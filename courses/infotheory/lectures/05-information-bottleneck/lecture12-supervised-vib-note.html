@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Information Theory Lecture 12 &mdash; Supervised Variational Information Bottleneck &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<h1>Information Theory &middot; Lecture 12: Supervised Variational Information Bottleneck &mdash; Notes</h1>
+<p class="meta">Companion to <code>lecture12-supervised-vib.html</code> (38 slides). Authored teaching time 90 minutes. Rigorous mode: the rate bound is proved on the slides; the log-loss bound is recalled; the Gaussian encoder is stated, not derived.</p>
+<p class="meta"><strong>Timing.</strong> Opening 2 min &middot; A Supervised Bottleneck 14 min &middot; Two Tractable Bounds 24 min &middot; The Supervised Objective 25 min &middot; A Stochastic Classifier 25 min &middot; total 90 min. Each article gives its minutes and the elapsed time at its end.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then sources. Evidence IDs (E01, E05, E07&ndash;E12, E16) refer to the job's evidence file. Every number is recomputed by <code>checks/check-vib.py</code> (run from this folder; it prints ALL CHECKS PASSED).</p>
+<p class="meta"><strong>Assumed and recalled.</strong> Entropy, conditional entropy, mutual information as a KL divergence, Gibbs' inequality, the bottleneck objective $\mathcal B_\beta$, and the log-loss (Barber&ndash;Agakov) decomposition. The last is restated on slide 18 and not re-proved.</p>
+<p class="meta"><strong>Conventions.</strong> $\ln$ and nats throughout. $p(x,y)$ is the data law; $q_\phi(t\mid x)$ the encoder; $P_\phi=p\,q_\phi$ the induced joint; $m_\phi$ the code marginal; $b_\phi(y\mid t)$ the induced posterior; $s_\psi(y\mid t)$ the classifier; $r(t)$ a reference law not depending on $x$. $J_\lambda=\lambda I(X;T)-I(T;Y)$, $C$ the population cross-entropy, $R_r$ the average KL to $r$, $\mathcal L_\lambda=C+\lambda R_r$, $G_\psi$ the predictor gap. $h(u)$ is the binary entropy in nats.</p>
+
+<!-- S01 — Supervised Variational Information Bottleneck -->
+<article>
+<h2>1. Supervised Variational Information Bottleneck</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> We train a classifier whose features are a random code $T$ of the input, and we keep honest track of what the trainable loss does and does not measure.</p>
+<p>Audience: master-level students who have seen entropy, mutual information, KL divergence, Gibbs' inequality and the bottleneck objective $\mathcal B_\beta=I(X;T)-\beta I(T;Y)$. Goals for the 90 minutes: (1) state why the two information terms are hard for a neural encoder; (2) prove the rate upper bound with its exact gap; (3) combine it, with correct signs, with the recalled log-loss lower bound on relevance; (4) read the resulting supervised loss as an exact identity with two nonnegative gaps; (5) see what a training step actually computes.</p>
+<p>Units: $\ln$ and nats throughout, declared once on the Contents slide. Bits $=$ nats$/\ln 2$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S01 (E01, E07).</p></div>
+</article>
+
+<!-- S02 — Contents -->
+<article>
+<h2>2. Contents</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;2 min</p>
+<p class="msg"><span class="kt">Message.</span> Four sections: the supervised bottleneck, two tractable bounds, the objective they give, and the stochastic classifier that trains on it.</p>
+<p>Timings: opening 2 min; 01 A Supervised Bottleneck 14 min; 02 Two Tractable Bounds 24 min; 03 The Supervised Objective 25 min; 04 A Stochastic Classifier 25 min including synthesis and closer; total 90 min. The section names match the dividers exactly. Say the units line aloud: every value today is in nats.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S02 (E01).</p></div>
+</article>
+
+<!-- S03 — 01 A Supervised Bottleneck -->
+<article>
+<h2>3. 01 A Supervised Bottleneck</h2>
+<p class="pace">A Supervised Bottleneck &middot; &asymp;0.5 min &middot; elapsed &asymp;2.5 min</p>
+<p class="msg"><span class="kt">Message.</span> First we fix the objects: an encoder, the laws it induces, and where the weight sits.</p>
+<p>Divider. No new content.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S03 (E07).</p></div>
+</article>
+
+<!-- S04 — Learn a Predictive Compression -->
+<article>
+<h2>4. Learn a Predictive Compression</h2>
+<p class="pace">A Supervised Bottleneck &middot; &asymp;2 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The method in one picture: a stochastic encoder maps $x$ to a code $t$; a classifier predicts $y$ from $t$; training trades label prediction against how much input information $t$ keeps.</p>
+<p>Say the idea before any formula. The encoder $q_\phi(t\mid x)$ is a conditional law, not a function: the same $x$ can give different codes. The classifier $s_\psi(y\mid t)$ is a normalized distribution over labels. The &ldquo;rate&rdquo; brace refers to $I(X;T)$, the input information carried by the code; the &ldquo;prediction&rdquo; brace to log-loss on the label.</p>
+<p>There is no input-reconstruction target: the decoder predicts $y$, not $x$. Slide 36 returns to this contrast.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S04 (E07, E11). Alemi, Fischer, Dillon, Murphy, &ldquo;Deep Variational Information Bottleneck,&rdquo; ICLR 2017 (arXiv 1612.00410v4; job text <code>research/vib.txt</code>), Fig. 1 setting and &sect;3. Archive: <code>courses/infotheory/lectures/backup/08-ib/ib2-deep-learning.html</code> lines 319&ndash;334 (architecture slide; VAE framing cut).</p></div>
+</article>
+
+<!-- S05 — Fix the Law Before Bounding -->
+<article>
+<h2>5. Fix the Law Before Bounding</h2>
+<p class="pace">A Supervised Bottleneck &middot; &asymp;2 min &middot; elapsed &asymp;6.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Every identity today concerns one fixed data law $p(x,y)$ and one fixed encoder $q_\phi$; the induced joint, marginal and posterior are determined by them.</p>
+<p>The joint is $P_\phi(x,y,t)=p(x,y)q_\phi(t\mid x)$. Two laws are induced: the code marginal $m_\phi(t)=\sum_x p(x)q_\phi(t\mid x)$ and the Bayes posterior $b_\phi(y\mid t)=\sum_x p(x,y)q_\phi(t\mid x)/m_\phi(t)$ wherever $m_\phi(t)&gt;0$. With densities, sums become integrals and $b_\phi$ is defined $m_\phi$-almost everywhere.</p>
+<p>The Markov chain $Y-X-T$ holds because $q_\phi$ takes $x$ only (Alemi et al. Eq. (5)). Training uses labels to choose $\phi$, so the trained encoder depends on the training labels through its parameters; that does not break the chain for a fixed $\phi$. At prediction time the encoder must not receive $y$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S05 (E08&ndash;E11). Alemi, Fischer, Dillon, Murphy, &ldquo;Deep Variational Information Bottleneck,&rdquo; ICLR 2017 (arXiv 1612.00410v4; job text <code>research/vib.txt</code>), Eq. (5) (vib.txt line 155).</p></div>
+</article>
+
+<!-- S06 — Two Induced Laws Are Hard -->
+<article>
+<h2>6. Two Induced Laws Are Hard</h2>
+<p class="pace">A Supervised Bottleneck &middot; &asymp;2 min &middot; elapsed &asymp;8.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The rate needs the mixture $m_\phi$ and the relevance needs the posterior $b_\phi$; we replace them by a reference $r$ and a classifier $s_\psi$.</p>
+<p>For a neural encoder, $m_\phi(t)=\mathbb E_X q_\phi(t\mid X)$ is a mixture over every input in the data law, and $b_\phi$ requires dividing by it. Neither is available in closed form in general, and Monte Carlo estimates of $\ln m_\phi$ are biased. This is the reason for the substitutes; it is not a claim that every continuous mutual information is intractable (for jointly Gaussian variables it has a closed form).</p>
+<p>The archive slide said both terms are intractable without qualification; that wording is corrected here.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S06 (E07). Alemi, Fischer, Dillon, Murphy, &ldquo;Deep Variational Information Bottleneck,&rdquo; ICLR 2017 (arXiv 1612.00410v4; job text <code>research/vib.txt</code>), &sect;3 (vib.txt lines 177&ndash;223). Archive: <code>courses/infotheory/lectures/backup/08-ib/ib2-deep-learning.html</code> lines 276&ndash;285 (tractability slide, corrected).</p></div>
+</article>
+
+<!-- S07 — Put the Weight on Rate -->
+<article>
+<h2>7. Put the Weight on Rate</h2>
+<p class="pace">A Supervised Bottleneck &middot; &asymp;3 min &middot; elapsed &asymp;11.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Dividing the bottleneck objective by $\beta&gt;0$ gives $J_\lambda=\lambda I(X;T)-I(T;Y)$ with $\lambda=1/\beta$; both are minimized, and the minimizers coincide.</p>
+<p>For $\beta&gt;0$, $\mathcal B_\beta/\beta=\beta^{-1}I(X;T)-I(T;Y)=J_{1/\beta}$, and multiplying by a positive constant does not change minimizers. The direction is explicit: rate is a cost, relevance a reward, and we minimize.</p>
+<p>Endpoints: $\lambda=0$ (pure prediction, rate ignored) is not $\beta=\infty$ as a finite point, and $\beta=0$ (pure compression, relevance ignored) has no finite $\lambda$. Treat them as separate cases.</p>
+<p>Notation warning for reading the paper: Alemi et al. write $R_{IB}=I(Z;Y)-\beta I(Z;X)$ and maximize it (Eq. (3)); footnote 3 notes their $\beta$ is the inverse of Tishby's. Their $\beta$ is our $\lambda$: larger means more compression.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S07 (E10). Alemi, Fischer, Dillon, Murphy, &ldquo;Deep Variational Information Bottleneck,&rdquo; ICLR 2017 (arXiv 1612.00410v4; job text <code>research/vib.txt</code>), Eq. (3) and footnote 3 (vib.txt lines 50&ndash;52, 66&ndash;68).</p></div>
+</article>
+
+<!-- S08 — A Larger Weight Penalizes Rate -->
+<article>
+<h2>8. A Larger Weight Penalizes Rate</h2>
+<p class="pace">A Supervised Bottleneck &middot; &asymp;2 min &middot; elapsed &asymp;13.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A larger $\lambda$ makes each nat of rate cost more in $J_\lambda$; at the global optimum this can only lower the chosen rate, but it promises nothing about each training step.</p>
+<p>The bars show the weights on the two terms of $J_\lambda$ for $\lambda=0.5$ and $\lambda=1.5$: the relevance weight stays $1$, the rate weight grows. In $\mathcal B_\beta$ the same statement reads: larger $\beta$ weights relevance more.</p>
+<p><strong>Exchange argument.</strong> Let $\lambda_1&lt;\lambda_2$ and let encoders with (rate, relevance) $(a_1,c_1)$, $(a_2,c_2)$ be global minimizers of $J_{\lambda_1}$, $J_{\lambda_2}$ over the same family. Then $\lambda_1a_1-c_1\le\lambda_1a_2-c_2$ and $\lambda_2a_2-c_2\le\lambda_2a_1-c_1$. Adding gives $(\lambda_2-\lambda_1)(a_2-a_1)\le0$, so $a_2\le a_1$. The check script confirms this on the family $T=A\oplus\mathrm{Bern}(\eta)$.</p>
+<p>The argument needs exact global minimizers. Finite training with SGD, minibatches and a surrogate loss gives no such guarantee; measured rate may go up between iterates.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S08 (E10). Exchange argument is standard; checked in <code>checks/check-vib.py</code>.</p></div>
+</article>
+
+<!-- S09 — Noise on the Useful Bit Cuts Both Terms -->
+<article>
+<h2>9. Noise on the Useful Bit Cuts Both Terms</h2>
+<p class="pace">A Supervised Bottleneck &middot; &asymp;2.5 min &middot; elapsed &asymp;16 min</p>
+<p class="msg"><span class="kt">Message.</span> One stochastic encoder, flipping the useful bit with probability $0.2$, both lowers the rate and makes prediction harder.</p>
+<p>Setup (E05, extended in E12): $A,N$ fair bits, $E\sim\mathrm{Bern}(0.1)$, $X=(A,N)$, $Y=A\oplus E$. The encoder draws a fresh $B\sim\mathrm{Bern}(0.2)$ and outputs $T=A\oplus B$. All four $A,N,E,B$ are independent; in particular $B$ is fresh for every use of the encoder.</p>
+<p>Error rate: $Y\ne T$ iff exactly one of $E,B$ is $1$, so $\delta=0.1\cdot0.8+0.9\cdot0.2=0.26$. The code marginal $m_\phi$ is uniform, and $Y$ is uniform, so $H(Y)=\ln2$.</p>
+<p>Rates: $I(X;T)=H(T)-H(T\mid X)=\ln2-h(0.2)=0.192745$; relevance $I(T;Y)=\ln2-h(0.26)=0.120090$. For the deterministic code $T=A$: $I(X;T)=\ln 2=0.693147$, $I(T;Y)=\ln2-h(0.1)=0.368064$. Here $h(u)=-u\ln u-(1-u)\ln(1-u)$.</p>
+<p>The title was changed from the plan's &ldquo;Add Noise to the Useful Bit&rdquo; to a takeaway title.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S09 (E05, E12). Recomputed by exact enumeration in <code>checks/check-vib.py</code>.</p></div>
+</article>
+
+<!-- S10 — 02 Two Tractable Bounds -->
+<article>
+<h2>10. 02 Two Tractable Bounds</h2>
+<p class="pace">Two Tractable Bounds &middot; &asymp;0.5 min &middot; elapsed &asymp;16.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Next: one upper bound on rate, one lower bound on relevance, each with an exact gap.</p>
+<p>Divider.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S10 (E08, E09).</p></div>
+</article>
+
+<!-- S11 — Replace the Unknown Marginal -->
+<article>
+<h2>11. Replace the Unknown Marginal</h2>
+<p class="pace">Two Tractable Bounds &middot; &asymp;2 min &middot; elapsed &asymp;18.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A single reference law $r(t)$, the same for every input, stands in for the mixture $m_\phi$; any mismatch between them adds to the bound.</p>
+<p>The figure is exact for its stipulated law: two inputs with probability $1/2$ each, $q_\phi(\cdot\mid x_1)=\mathcal N(-1.5,0.7^2)$, $q_\phi(\cdot\mid x_2)=\mathcal N(1.5,0.7^2)$, so $m_\phi$ is their bimodal average; the dashed $r=\mathcal N(0,1)$ is unimodal. The penalty compares each conditional with the same $r$.</p>
+<p>$r$ must not depend on $x$; slide 17 shows what goes wrong if it does.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S11 (E08). Alemi, Fischer, Dillon, Murphy, &ldquo;Deep Variational Information Bottleneck,&rdquo; ICLR 2017 (arXiv 1612.00410v4; job text <code>research/vib.txt</code>), &sect;3 (vib.txt lines 213&ndash;223).</p></div>
+</article>
+
+<!-- S12 — Rate Bound With Its Gap -->
+<article>
+<h2>12. Rate Bound With Its Gap</h2>
+<p class="pace">Two Tractable Bounds &middot; &asymp;3 min &middot; elapsed &asymp;21.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $R_r=\mathbb E_X D(q_\phi(\cdot\mid X)\,\|\,r)=I_\phi(X;T)+D(m_\phi\,\|\,r)\ge I_\phi(X;T)$, with equality iff $m_\phi=r$.</p>
+<p><strong>Scope.</strong> General version: $q_\phi(\cdot\mid x)\ll r$ for $p$-almost every $x$ and $R_r&lt;\infty$. Then $m_\phi\ll r$, $q_\phi(\cdot\mid x)\ll m_\phi$ for $p$-a.e. $x$, and all three terms are finite and nonnegative, so the identity has no $\infty-\infty$. If $R_r=\infty$ the inequality $R_r\ge I$ still holds trivially. In the finite case the condition is just $r(t)&gt;0$ wherever $m_\phi(t)&gt;0$; conventions $0\ln0=0$.</p>
+<p>&ldquo;Equality iff $m_\phi=r$&rdquo; is equality as laws: densities may differ on a null set.</p>
+<p>The archive proved the inequality only; the exact gap is what makes the later two-gap identity possible.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S12 (E08). Alemi, Fischer, Dillon, Murphy, &ldquo;Deep Variational Information Bottleneck,&rdquo; ICLR 2017 (arXiv 1612.00410v4; job text <code>research/vib.txt</code>), Eqs. (13)&ndash;(14) (vib.txt lines 213&ndash;223). Archive: <code>courses/infotheory/lectures/backup/08-ib/ib2-deep-learning.html</code> lines 286&ndash;297 (rate lemma).</p></div>
+</article>
+
+<!-- S13 — Proof: Split the Log Ratio -->
+<article>
+<h2>13. Proof: Split the Log Ratio</h2>
+<p class="pace">Two Tractable Bounds &middot; &asymp;3 min &middot; elapsed &asymp;24.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Insert $m_\phi$ into the log ratio and average under the joint $p(x)q_\phi(t\mid x)$; the first average is the rate.</p>
+<p>Finite case. Work only on pairs with $p(x)q_\phi(t\mid x)&gt;0$. There $m_\phi(t)\ge p(x)q_\phi(t\mid x)&gt;0$, and by assumption $r(t)&gt;0$, so all three logs are finite: no division by zero on unsupported outcomes. Pairs with $p(x)q_\phi(t\mid x)=0$ contribute $0$ to every sum.</p>
+<p>Averaging the split under $p(x)q_\phi(t\mid x)$ gives $R_r$ on the left. The first term on the right is $\sum p(x)q_\phi(t\mid x)\ln\frac{q_\phi(t\mid x)}{m_\phi(t)}=D(P_{XT}\,\|\,P_X\otimes m_\phi)=I_\phi(X;T)$.</p>
+<p>With densities the same steps hold with integrals; the finiteness assumption justifies splitting the integral of a sum into a sum of integrals.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S13 (E08). Archive: <code>courses/infotheory/lectures/backup/08-ib/ib2-deep-learning.html</code> lines 286&ndash;297.</p></div>
+</article>
+
+<!-- S14 — Proof (continued) — Collapse the Marginal -->
+<article>
+<h2>14. Proof (continued) &mdash; Collapse the Marginal</h2>
+<p class="pace">Two Tractable Bounds &middot; &asymp;3 min &middot; elapsed &asymp;27.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The second term depends on $t$ only, so summing out $x$ produces the mixture $m_\phi$ and the term becomes $D(m_\phi\,\|\,r)\ge0$.</p>
+<p>Write the second sum as $\sum_t\bigl[\sum_xp(x)q_\phi(t\mid x)\bigr]\ln\frac{m_\phi(t)}{r(t)}$; the bracket is $m_\phi(t)$. Gibbs' inequality gives $D(m_\phi\,\|\,r)\ge0$ with equality iff $m_\phi=r$.</p>
+<p>Emphasize the mechanism: we average the probabilities $q_\phi(t\mid x)$ over $x$, which yields the mixture; we never average logs. Integral version: Tonelli/Fubini, justified by the finite-expectation assumption.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S14 (E08).</p></div>
+</article>
+
+<!-- S15 — Tightness Means Matching the Aggregate -->
+<article>
+<h2>15. Tightness Means Matching the Aggregate</h2>
+<p class="pace">Two Tractable Bounds &middot; &asymp;2 min &middot; elapsed &asymp;29.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The bound is tight when $r$ equals the aggregate $m_\phi$; the individual conditionals $q_\phi(\cdot\mid x)$ may still be far from $r$.</p>
+<p>Left panel: the toy encoder $T=A\oplus B$ has $q_\phi(\cdot\mid a{=}0)=(0.8,0.2)$, $q_\phi(\cdot\mid a{=}1)=(0.2,0.8)$ and uniform $m_\phi$. With $r$ uniform, $D(m_\phi\,\|\,r)=0$ and $R_r=I_\phi(X;T)=0.192745$, although no conditional equals $r$.</p>
+<p>Right panel: if every conditional equals $r$, then $T$ is independent of $X$ and the rate is $0$. That is a different and much stronger condition; it is the minimizer of the penalty alone, not the tightness condition.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S15 (E08, E12). Values in <code>checks/check-vib.py</code>.</p></div>
+</article>
+
+<!-- S16 — A Mismatched Reference Inflates the Bound -->
+<article>
+<h2>16. A Mismatched Reference Inflates the Bound</h2>
+<p class="pace">Two Tractable Bounds &middot; &asymp;3 min &middot; elapsed &asymp;32.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With the toy encoder and $r(T{=}1)=0.75$, the bound is $0.336586$ against a true rate $0.192745$; the gap $0.143841$ is exactly $D(m_\phi\,\|\,r)$.</p>
+<p>Exact enumeration: $m_\phi=(0.5,0.5)$, $r=(0.25,0.75)$, $D(m_\phi\,\|\,r)=0.5\ln2+0.5\ln\frac{2}{3}=0.143841$. $R_r=0.5D((0.8,0.2)\,\|\,r)+0.5D((0.2,0.8)\,\|\,r)=0.336586$, and $0.336586-0.192745=0.143841$. All values are rounded to six decimals from exact enumeration; the bar lengths are drawn to scale (1600 px per nat).</p>
+<p>This is one stipulated law, not a training result. Retitled from the plan's &ldquo;Reference Mismatch Inflates Rate&rdquo;: the true rate is unchanged; only the bound grows.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S16 (E12). <code>checks/check-vib.py</code> recomputes the values and the bar widths.</p></div>
+</article>
+
+<!-- S17 — The Reference Must Be Shared -->
+<article>
+<h2>17. The Reference Must Be Shared</h2>
+<p class="pace">Two Tractable Bounds &middot; &asymp;2 min &middot; elapsed &asymp;34.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Letting the &ldquo;reference&rdquo; depend on $x$ makes the penalty zero for any encoder, so it bounds nothing.</p>
+<p>With $r(t\mid x):=q_\phi(t\mid x)$ every KL term is $0$, yet the toy encoder has $I_\phi(X;T)=0.192745&gt;0$. The proof on slides 13&ndash;14 used that $r$ depends on $t$ only when it collapsed the second sum to $D(m_\phi\,\|\,r)$.</p>
+<p>Learning $r$ is allowed: a parametric family $r_\theta$ with parameters shared by all inputs still gives a valid bound for every $\theta$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S17 (E08, E12).</p></div>
+</article>
+
+<!-- S18 — Recall: Prediction Leaves a KL Gap -->
+<article>
+<h2>18. Recall: Prediction Leaves a KL Gap</h2>
+<p class="pace">Two Tractable Bounds &middot; &asymp;3 min &middot; elapsed &asymp;37.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Recalled, not re-proved: the cross-entropy of any classifier is $H_\phi(Y\mid T)$ plus a nonnegative mismatch $G_\psi$, so $I_\phi(T;Y)\ge H(Y)-C$.</p>
+<p>This is the Barber&ndash;Agakov bound from the variational-MI lecture, restated so the lecture is self-contained. Scope: finite $\mathcal Y$; the population law $P_\phi$; $C&lt;\infty$ (so $s_\psi(y\mid t)&gt;0$ wherever $P_\phi$ puts mass). Then $C=H_\phi(Y\mid T)+G_\psi$ with $G_\psi=\mathbb E_T D(b_\phi(\cdot\mid T)\,\|\,s_\psi(\cdot\mid T))$, and $I_\phi(T;Y)=H(Y)-H_\phi(Y\mid T)\ge H(Y)-C$. Equality iff $s_\psi(\cdot\mid t)=b_\phi(\cdot\mid t)$ for $m_\phi$-a.e. $t$.</p>
+<p>A training loss computed on a sample is an estimate of $C$, not $C$ itself. The archive note's phrase &ldquo;$q\le p$ in the cross-entropy sense&rdquo; is not used.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S18 (E09). Alemi, Fischer, Dillon, Murphy, &ldquo;Deep Variational Information Bottleneck,&rdquo; ICLR 2017 (arXiv 1612.00410v4; job text <code>research/vib.txt</code>), Eqs. (8)&ndash;(12) (vib.txt lines 177&ndash;198). Archive: <code>courses/infotheory/lectures/backup/08-ib/ib2-deep-learning.html</code> lines 299&ndash;307; <code>courses/infotheory/lectures/backup/08-ib/ib2-deep-learning-note.html</code> lines 66&ndash;97 (phrases avoided).</p></div>
+</article>
+
+<!-- S19 — The Best Predictor Still Pays Label Noise -->
+<article>
+<h2>19. The Best Predictor Still Pays Label Noise</h2>
+<p class="pace">Two Tractable Bounds &middot; &asymp;2.5 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> Even the Bayes posterior pays $h(0.26)=0.573057$ nats of intrinsic uncertainty; a classifier with $0.6$ instead of $0.74$ pays an extra $G_\psi=0.043190$.</p>
+<p>Posterior: $P(Y=t\mid T=t)=1-\delta=0.74$ by symmetry, so $b_\phi(\cdot\mid t)=(0.74,0.26)$ and $H_\phi(Y\mid T)=h(0.26)=0.573057$. A classifier with $s_\psi(Y=t\mid t)=0.6$ has $C=-(0.74\ln0.6+0.26\ln0.4)=0.616247$, and $G_\psi=D((0.74,0.26)\,\|\,(0.6,0.4))=0.043190$; $0.573057+0.043190=0.616247$.</p>
+<p>Distinguish the two parts aloud: the dark bar is intrinsic label noise given $T$, which no classifier can remove; only the purple mismatch can close. Bars to scale (850 px per nat).</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S19 (E12). Values and bar widths in <code>checks/check-vib.py</code>.</p></div>
+</article>
+
+<!-- S20 — 03 The Supervised Objective -->
+<article>
+<h2>20. 03 The Supervised Objective</h2>
+<p class="pace">The Supervised Objective &middot; &asymp;0.5 min &middot; elapsed &asymp;40.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Now combine the two bounds with the right signs and read the result as an exact identity.</p>
+<p>Divider.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S20 (E10).</p></div>
+</article>
+
+<!-- S21 — Combine Bounds With Correct Signs -->
+<article>
+<h2>21. Combine Bounds With Correct Signs</h2>
+<p class="pace">The Supervised Objective &middot; &asymp;3 min &middot; elapsed &asymp;43.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Rate is bounded above and relevance below; since relevance enters $J_\lambda$ with a minus sign, both bounds push $J_\lambda$ upward, giving $J_\lambda\le C+\lambda R_r-H(Y)$ for $\lambda\ge0$.</p>
+<p>Step 1 multiplies $I_\phi(X;T)\le R_r$ by $\lambda\ge0$ (a negative weight would reverse it). Step 2 negates $I_\phi(T;Y)\ge H(Y)-C$, which reverses the inequality. $H(Y)$ depends only on the data law, so it is a constant shift in training.</p>
+<p><strong>The archive's sign error.</strong> The archive's architecture slide displays a quantity to be maximized in which a negative-KL expression is subtracted, so the KL effectively enters with a plus sign and rewards rate (E07). It must not be copied. With correct signs, the rate penalty is added to the cross-entropy in a quantity we minimize. The result is an upper bound on $J_\lambda$, never a lower bound.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S21 (E10, E07). Archive: <code>courses/infotheory/lectures/backup/08-ib/ib2-deep-learning.html</code> lines 309&ndash;317 (objective) and 319&ndash;325 (sign error, not copied). Alemi, Fischer, Dillon, Murphy, &ldquo;Deep Variational Information Bottleneck,&rdquo; ICLR 2017 (arXiv 1612.00410v4; job text <code>research/vib.txt</code>), Eq. (15) (vib.txt line 232).</p></div>
+</article>
+
+<!-- S22 — Two Gaps Explain the Surrogate -->
+<article>
+<h2>22. Two Gaps Explain the Surrogate</h2>
+<p class="pace">The Supervised Objective &middot; &asymp;4 min &middot; elapsed &asymp;47.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $\mathcal L_\lambda=C+\lambda R_r$ equals $J_\lambda+H(Y)$ plus two nonnegative gaps: the predictor gap $G_\psi$ and $\lambda$ times the reference gap $D(m_\phi\,\|\,r)$.</p>
+<p>Substitute $C=H_\phi(Y\mid T)+G_\psi$ (slide 18) and $R_r=I_\phi(X;T)+D(m_\phi\,\|\,r)$ (slide 12), then $H_\phi(Y\mid T)=H(Y)-I_\phi(T;Y)$. Collect terms. Every step is an equality, so the inequality of slide 21 follows with its exact slack.</p>
+<p>Tightness: for $\lambda&gt;0$, $\mathcal L_\lambda=J_\lambda+H(Y)$ iff both $G_\psi=0$ and $D(m_\phi\,\|\,r)=0$, i.e. $s_\psi=b_\phi$ ($m_\phi$-a.e.) and $r=m_\phi$. At $\lambda=0$ the reference gap has weight $0$ and only $G_\psi$ matters. The identity says nothing about a lower bound on $J_\lambda$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S22 (E10). Identity checked on the toy and on 200 random finite laws in <code>checks/check-vib.py</code>.</p></div>
+</article>
+
+<!-- S23 — Minimizing an Upper Bound Is Indirect -->
+<article>
+<h2>23. Minimizing an Upper Bound Is Indirect</h2>
+<p class="pace">The Supervised Objective &middot; &asymp;2 min &middot; elapsed &asymp;49.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $\mathcal L_\lambda$ can decrease because a gap shrinks while the true objective $J_\lambda$ does not move.</p>
+<p>The bar is schematic. Updating $\psi$ alone or $r$ alone leaves $q_\phi$, hence $J_\lambda$, unchanged; only $G_\psi$ or $D(m_\phi\,\|\,r)$ move. Updating $\phi$ moves all three parts together. Minimizing $\mathcal L_\lambda$ over $(\phi,\psi,r)$ jointly is a useful surrogate; with restricted families for $s_\psi$ and $r$ its minimizer in $\phi$ need not minimize $J_\lambda$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S23 (E10, E12).</p></div>
+</article>
+
+<!-- S24 — The Toy Separates All Three Terms -->
+<article>
+<h2>24. The Toy Separates All Three Terms</h2>
+<p class="pace">The Supervised Objective &middot; &asymp;3 min &middot; elapsed &asymp;52.5 min</p>
+<p class="msg"><span class="kt">Message.</span> At $\lambda=0.5$ the toy gives $\mathcal L_\lambda=0.784539$, of which $0.669429$ is $J_\lambda+H(Y)$ and the total gap $0.115110$ splits into $0.043190$ (predictor) and $0.071921$ (reference).</p>
+<p>Values: $J_{0.5}=0.5\cdot0.192745-0.120090=-0.023718$; $H(Y)=\ln2$; so $J_{0.5}+H(Y)=0.669429$. $\mathcal L_{0.5}=C+0.5R_r=0.616247+0.5\cdot0.336586=0.784539$. Reference part $0.5\cdot0.143841=0.071921$.</p>
+<p>Rounding: the rounded parts add to $0.115111$; the unrounded sum $G_\psi+\lambda D(m_\phi\,\|\,r)=0.11511015\ldots$ rounds to $0.115110$, which equals $0.784539-0.669429$. Bars to scale (850 px per nat). This is one fixed encoder, not a training run.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S24 (E12). <code>checks/check-vib.py</code> recomputes values, identity and bar widths.</p></div>
+</article>
+
+<!-- S25 — Better Approximations Need Not Compress More -->
+<article>
+<h2>25. Better Approximations Need Not Compress More</h2>
+<p class="pace">The Supervised Objective &middot; &asymp;2 min &middot; elapsed &asymp;54.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With $q_\phi$ fixed, setting $r$ uniform and then $s_\psi$ to the Bayes $0.74$ lowers $\mathcal L_\lambda$ from $0.784539$ to $0.712619$ to $0.669429$, while $I_\phi(X;T)$ and $I_\phi(T;Y)$ never change.</p>
+<p>Sequential changes: first $r\to m_\phi$ removes the amber reference part ($0.071921$); then $s_\psi\to b_\phi$ removes the purple predictor part ($0.043190$). Changing both at once reaches the same end point. The loss fell by $0.115110$; the bottleneck trade-off of the encoder did not change at all.</p>
+<p>A toy comparative exhibit, not an optimized curve.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S25 (E12). Values in <code>checks/check-vib.py</code>.</p></div>
+</article>
+
+<!-- S26 — Zero Weight Removes the Rate Penalty -->
+<article>
+<h2>26. Zero Weight Removes the Rate Penalty</h2>
+<p class="pace">The Supervised Objective &middot; &asymp;2 min &middot; elapsed &asymp;56.5 min</p>
+<p class="msg"><span class="kt">Message.</span> At $\lambda=0$ the loss is the expected log-loss of a stochastic classifier; each positive $\lambda$ adds a KL pull of every conditional toward $r$.</p>
+<p>$\mathcal L_0=C$ is ordinary cross-entropy training with random features. For $\lambda&gt;0$ the penalty acts on each conditional $q_\phi(\cdot\mid x)$, although tightness (slide 15) only needs the mixture to match $r$.</p>
+<p>No limit claim is made: we do not assert that $\lambda\to\infty$ selects one specific constant code.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S26 (E10).</p></div>
+</article>
+
+<!-- S27 — The Supervised VIB Loss -->
+<article>
+<h2>27. The Supervised VIB Loss</h2>
+<p class="pace">The Supervised Objective &middot; &asymp;3 min &middot; elapsed &asymp;59.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The supervised VIB loss is cross-entropy plus $\lambda$ times the average KL to a shared reference, minimized over encoder and classifier.</p>
+<p>Parameters: $\phi$ (encoder), $\psi$ (classifier), and optionally a shared family for $r$; Alemi et al. fix $r=\mathcal N(0,I)$. Both terms are nonnegative, and the rate penalty is added. This is Alemi et al.'s Eq. (17) with their $\beta$ written as our $\lambda$; the population version is the bound of their Eq. (15).</p>
+<p>This replaces the archive's displayed objective with the sign error (slide 21); the definition is stated for minimization so the sign cannot be misread.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S27 (E07, E10). Alemi, Fischer, Dillon, Murphy, &ldquo;Deep Variational Information Bottleneck,&rdquo; ICLR 2017 (arXiv 1612.00410v4; job text <code>research/vib.txt</code>), Eqs. (15), (17) (vib.txt lines 232, 255). Archive: <code>courses/infotheory/lectures/backup/08-ib/ib2-deep-learning.html</code> lines 309&ndash;325.</p></div>
+</article>
+
+<!-- S28 — Data Replace the Outer Expectation -->
+<article>
+<h2>28. Data Replace the Outer Expectation</h2>
+<p class="pace">The Supervised Objective &middot; &asymp;3 min &middot; elapsed &asymp;62.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Training replaces $p(x,y)$ by the empirical law of $N$ labelled pairs; a uniformly drawn minibatch average estimates this empirical objective.</p>
+<p>$\widehat{\mathcal L}_\lambda$ is $\mathcal L_\lambda$ with $p$ replaced by the empirical law. A minibatch drawn uniformly from the training set gives an unbiased estimate of $\widehat{\mathcal L}_\lambda$ (at fixed parameters). Replacing the population by the sample is an approximation: no identity relates $\widehat{\mathcal L}_\lambda$ to unseen data, and no generalization theorem is claimed.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S28 (E07, E11). Alemi, Fischer, Dillon, Murphy, &ldquo;Deep Variational Information Bottleneck,&rdquo; ICLR 2017 (arXiv 1612.00410v4; job text <code>research/vib.txt</code>), Eq. (16) (vib.txt line 241).</p></div>
+</article>
+
+<!-- S29 — Samples Replace the Inner Expectation -->
+<article>
+<h2>29. Samples Replace the Inner Expectation</h2>
+<p class="pace">The Supervised Objective &middot; &asymp;2.5 min &middot; elapsed &asymp;65 min</p>
+<p class="msg"><span class="kt">Message.</span> At fixed parameters, one code sample per example gives an unbiased estimate of the cross-entropy part.</p>
+<p>Unbiasedness needs only $t_i\sim q_\phi(\cdot\mid x_i)$ at the current parameters; independence across $i$ makes the average's variance shrink. Toy illustration: for $x$ with $a=1$, $y=1$, the encoder gives $t=1$ with probability $0.8$ (loss $-\ln0.6=0.510826$) and $t=0$ with probability $0.2$ (loss $-\ln0.4=0.916291$); the expected loss is $0.591919$. One realization is $0.510826$ or $0.916291$, neither an information bound nor a guaranteed descent.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S29 (E11). Alemi, Fischer, Dillon, Murphy, &ldquo;Deep Variational Information Bottleneck,&rdquo; ICLR 2017 (arXiv 1612.00410v4; job text <code>research/vib.txt</code>), &sect;3 (vib.txt lines 246&ndash;249).</p></div>
+</article>
+
+<!-- S30 — 04 A Stochastic Classifier -->
+<article>
+<h2>30. 04 A Stochastic Classifier</h2>
+<p class="pace">A Stochastic Classifier &middot; &asymp;0.5 min &middot; elapsed &asymp;65.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Last section: the concrete Gaussian encoder, the training step, and prediction.</p>
+<p>Divider.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S30 (E11).</p></div>
+</article>
+
+<!-- S31 — A Gaussian Encoder Samples Features -->
+<article>
+<h2>31. A Gaussian Encoder Samples Features</h2>
+<p class="pace">A Stochastic Classifier &middot; &asymp;4 min &middot; elapsed &asymp;69.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The encoder network outputs $\mu_\phi(x)$ and a positive scale vector $\sigma_\phi(x)$; $t=\mu_\phi(x)+\sigma_\phi(x)\odot\varepsilon$ with $\varepsilon\sim\mathcal N(0,I_K)$ has law $q_\phi(\cdot\mid x)$.</p>
+<p>Sampling identity only: if $\varepsilon\sim\mathcal N(0,I_K)$, then $\mu+\sigma\odot\varepsilon\sim\mathcal N(\mu,\mathrm{diag}\,\sigma^2)$. The noise law does not depend on $\phi$. Diagonal covariance means one variance per coordinate, not one scalar $\sigma^2I_K$. Alemi et al. use $r=\mathcal N(0,I)$ and a diagonal Gaussian encoder.</p>
+<p>Not derived here: the closed-form Gaussian KL and the pathwise gradient; they are not needed for the argument. The closed form needs both laws Gaussian: choosing $r=\mathcal N(0,I)$ alone does not make the KL closed form for an arbitrary encoder (the archive's rate slide implied it did). The archive also used an isotropic $\sigma_\phi^2(x)I$; the paper and this slide use a diagonal covariance.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S31 (E11, E07). Archive: <code>courses/infotheory/lectures/backup/08-ib/ib2-deep-learning.html</code> lines 286&ndash;297, 319&ndash;325. Alemi, Fischer, Dillon, Murphy, &ldquo;Deep Variational Information Bottleneck,&rdquo; ICLR 2017 (arXiv 1612.00410v4; job text <code>research/vib.txt</code>), &sect;3 reparameterization (vib.txt lines 246&ndash;249), &sect;4.1 (lines 311, 330).</p></div>
+</article>
+
+<!-- S32 — Two Loss Paths Train One Encoder -->
+<article>
+<h2>32. Two Loss Paths Train One Encoder</h2>
+<p class="pace">A Stochastic Classifier &middot; &asymp;4 min &middot; elapsed &asymp;73.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The encoder outputs feed two paths: a sampled code into the classifier and cross-entropy, and the encoder law into a KL against $r$; the label enters only the first, $\lambda$ weights only the second.</p>
+<p>Walk the arrows: $x\to$ encoder $\to(\mu_\phi,\sigma_\phi)\to$ sample $t$ (with external $\varepsilon$) $\to s_\psi(\cdot\mid t)\to$ CE with the label $y$. Lower path: $(\mu_\phi,\sigma_\phi)$ and $r$ give $D(q_\phi(\cdot\mid x)\,\|\,r)$, multiplied by $\lambda$ and added. Conceptually both paths contribute to the gradient in $\phi$; with fixed-noise sampling the code is a differentiable function of $\phi$. No general gradient theorem is proved.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S32 (E07, E11). Original diagram. Alemi, Fischer, Dillon, Murphy, &ldquo;Deep Variational Information Bottleneck,&rdquo; ICLR 2017 (arXiv 1612.00410v4; job text <code>research/vib.txt</code>), &sect;3.</p></div>
+</article>
+
+<!-- S33 — What the Optimizer Actually Sees -->
+<article>
+<h2>33. What the Optimizer Actually Sees</h2>
+<p class="pace">A Stochastic Classifier &middot; &asymp;4 min &middot; elapsed &asymp;77.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Each step computes a sampled minibatch loss and its gradient; the true mutual informations, $m_\phi$ and $b_\phi$ are never computed.</p>
+<p>For the Gaussian pair the KL has a closed form, so step 3 needs no sampling for the KL; the closed form is not required here. Step 5 is one gradient step with any standard optimizer; no optimizer catalogue and no generalization claim.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S33 (E11).</p></div>
+</article>
+
+<!-- S34 — Prediction Averages Over the Code -->
+<article>
+<h2>34. Prediction Averages Over the Code</h2>
+<p class="pace">A Stochastic Classifier &middot; &asymp;4 min &middot; elapsed &asymp;81.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For a fixed input the model's predictive law averages the classifier's probabilities over the random code; plugging in the mean feature, or averaging logits, generally gives a different number.</p>
+<p>Toy: $x$ with $a=0$, $q_\phi(T{=}0\mid x)=0.8$, $s_\psi(Y{=}t\mid t)=0.6$. Then $\hat p(Y{=}0\mid x)=0.8\cdot0.6+0.2\cdot0.4=0.56$. Averaging the log-odds instead gives $0.8\ln1.5+0.2\ln\frac23$, whose sigmoid is $0.560522$: close here, but not the same expectation. No Gaussian linearity of the classifier is assumed.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S34 (E11). Toy values in <code>checks/check-vib.py</code>.</p></div>
+</article>
+
+<!-- S35 — Dimension Is Not Information -->
+<article>
+<h2>35. Dimension Is Not Information</h2>
+<p class="pace">A Stochastic Classifier &middot; &asymp;2.5 min &middot; elapsed &asymp;84 min</p>
+<p class="msg"><span class="kt">Message.</span> The size of a representation does not measure $I(X;T)$: one real coordinate can carry infinite information, while two bits carry at most $\ln4$.</p>
+<p>If $X$ has a continuous law and $T=X$, then $I(X;T)=\infty$. For discrete $X$ and deterministic $T=f(X)$, $I(X;T)=H(T)$; for $T=X=(A,N)$ uniform, $H(T)=\ln4=1.386294$. Differential entropy is not a substitute: it can be negative and changes under rescaling. No information-plane discussion.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S35 (E01, E11).</p></div>
+</article>
+
+<!-- S36 — Predict Labels, Not Inputs -->
+<article>
+<h2>36. Predict Labels, Not Inputs</h2>
+<p class="pace">A Stochastic Classifier &middot; &asymp;2 min &middot; elapsed &asymp;86 min</p>
+<p class="msg"><span class="kt">Message.</span> Supervised VIB's decoder predicts the label, so the loss rewards label information in $T$; a reconstruction objective would reward input detail instead.</p>
+<p>Reconstruction is a different objective and is not needed today; no VAE or ELBO framing is introduced.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S36 (E07, E11). Archive: <code>courses/infotheory/lectures/backup/08-ib/ib2-deep-learning.html</code> lines 319&ndash;334 (VAE comparison cut); <code>courses/infotheory/lectures/backup/08-ib/ib2-deep-learning-note.html</code> lines 66&ndash;97.</p></div>
+</article>
+
+<!-- S37 — Rate, Prediction, Two Gaps -->
+<article>
+<h2>37. Rate, Prediction, Two Gaps</h2>
+<p class="pace">A Stochastic Classifier &middot; &asymp;3 min &middot; elapsed &asymp;89 min</p>
+<p class="msg"><span class="kt">Message.</span> Two tractable laws turn the bottleneck objective into a trainable loss that equals the true objective plus a predictor gap and a reference gap.</p>
+<p>One recap. For a fixed population law the identity is exact and both gaps are nonnegative. Training replaces the population by data and the code expectation by samples, so it estimates $\mathcal L_\lambda$. A lower loss is not, by itself, a lower $J_\lambda$ (slide 25) or better test accuracy.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S37 (E08&ndash;E11).</p></div>
+</article>
+
+<!-- S38 — Questions -->
+<article>
+<h2>38. Questions</h2>
+<p class="pace">A Stochastic Classifier &middot; &asymp;1 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> Questions.</p>
+<p>Conceptual checks: (1) Why must $r$ not depend on $x$? (2) Which gap vanishes when $\lambda=0$? (3) Can $\mathcal L_\lambda$ fall while $I(X;T)$ and $I(T;Y)$ stay fixed?</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S38 (E01).</p></div>
+</article>
+
+</body>
+</html>

@@ -4,10 +4,10 @@ deck: courses/infotheory/lectures/ (14-week replacement series; existing 01–08
 audience / mode / duration: AAI5016 master's students / rigorous / 14 teaching weeks × scheduled (120+60) minutes; authored targets (90+40) minutes weekly, 42 scheduled hours
 baseline: 0f511326363c1080354ebb4b16b13ce89b329de5
 id commit: recorded per topic subjob; first folder bb28ef3dac0cb2ce062c9db3bd8f91397eaeecfa
-branch: 2026-12-22-infotheory-14week-refactor (integration branch; local/origin/GitHub REST refs verified at9cd22e47201f4822e93df2d15f1a3564d827e0c2 following2026-12-23 00:44KST pointer)
+branch: 2026-12-22-infotheory-14week-refactor (final cumulative review at 22867e90d7585cf876df823ff30067cbae4ddb3c; local/origin/GitHub REST match the pushed work-r1 pointer)
 pr: none
-state: in-work
-round: 0 of 3
+state: approved
+round: 1 of 3
 albert decisions:
   - 2026-12-22 20:10 KST (C23): Albert requests an update after each commit or any limit hit. slides sends slides-review a one-line commit/status pointer with each new SHA; slides-review reports it to Albert, distinguishing committed, in-review and approved states. This replaces the previous milestone-only reporting cadence, not the review/merge gates.
   - 2026-12-22: Requested 14-week proposal, 2 lecture hours plus 1 problem-solving hour weekly; narrow/deep selection at existing depth; important deep-learning applications; archive existing 01–08 under lectures/backup/.
@@ -26,8 +26,9 @@ albert decisions:
   - Completed topic: folder5 W11–W12 approved round3 at10a3354782331a6d2d08474696966e18839f0aaa; all F01–F09 closed. Child-log-only closeout and exact parent integration verified atf3c7ef9258f1ba000c378b86a00e039256c9b7d4 after the23:13KST pointer. Local/origin/GitHub REST agree; no new integration commit.123 paired slides,90/90/40/40 minutes.
   - Record refresh: copy current parent job/evidence and W9–W10 job.md in the next authorized folder5 record, not a separate integration commit. Earlier frozen records stay unchanged.
   - Final topic: folder6 W13–W14 approved round3 atfffb4eac3a0b86d4328a7ffeb0dd04e798e78ee2; closeout9cd22e47201f4822e93df2d15f1a3564d827e0c2 and parent integration independently verified local/origin/GitHub REST after00:44KST pointer. All six approved topic SHAs remain ancestors; non-OUTLINE teaching preserved. The previous integration order is complete, not renewed.
-  - Final-audit record checkpoint: d5a08a3a8ce85241972a11065dc9c512b51ba556 verified after00:53KST pointer; direct child of9cd22e4, only authorized parent plan/job/evidence and final-child job records changed. Five relevant reviewer copies exact (including unchanged parent requests). Local parent head d5a08a3, origin9cd22e4; not pushed. No documentation edits or parent review yet; await exact pushedwork-r1 after plan-v5 implementation. Refresh this living header with the next normal push.
-  - Final audit at9cd22e4:14 lectures+14 problems,28 notes,851 paired pages,1820 authored minutes;23 numerical suites/56 HTML lints pass; archive/canonical/shared preservation verified (E39–E41). Metadata-only corrections remain: root map, three stale status labels,38 leaf03 table starts and four closing endpoints. plan-v5 limits changes to six outlines plus parent/final-child living records. Await exact pushed parentwork-r1; round0of3, no parent approval/PR/merge yet.
+  - Historical final-audit record checkpoint: d5a08a3a8ce85241972a11065dc9c512b51ba556 verified after00:53KST pointer; direct child of9cd22e4, only authorized parent plan/job/evidence and final-child job records changed. Five relevant reviewer copies exact (including unchanged parent requests). Local parent head d5a08a3, origin9cd22e4; not pushed. No documentation edits or parent review yet; await exact pushedwork-r1 after plan-v5 implementation. Refresh this living header with the next normal push.
+  - Final cumulative review: approved round1 at exact22867e90d7585cf876df823ff30067cbae4ddb3c; local/origin/GitHub REST verified. Record d5a08a3, documentation3f01f70 and report22867e9 all pushed. plan-v5 items1–6 complete; no findings. All28 decks/28 notes/851 pages retain child approvals;90/40 pacing,23 numerical suites and preservation audit inherited by byte identity,56 lints rerun. E42/review-r1 hold final checks.
+  - Next action: slides copies frozen parent review-r1 and current parent living job/requests/evidence, then pushes a parent-log-only closeout. Every post-review commit must touch only log/2026-12-22-infotheory-14week-refactor/. No child record, outline, teaching or scratch changes. Return exact pushed SHA; slides-review verifies before opening the one PR against main. No PR or merge yet; Albert is sole merge authority.
   - Limit recovery: no limit event detected; no recovery timer scheduled.
 
 ## Size and scope

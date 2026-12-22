@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Information Theory Lecture 7 &mdash; Gaussian RD and Scalar Weight Quantization &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<h1>Information Theory &middot; Lecture 7: Gaussian RD and Scalar Weight Quantization &mdash; Notes</h1>
+<p class="meta">Companion to <code>lecture07-gaussian-scalar.html</code> (39 slides). Authored teaching time 90 minutes. Rigorous mode: every main proof is on the slides; these notes write out every step, including finite-value and endpoint cases.</p>
+<p class="meta"><strong>Timing.</strong> Opening 3 min &middot; Gaussian Benchmark 31.5 min &middot; Scalar Quantizer Design 38.5 min &middot; What Weight Error Predicts 14.5 min &middot; Closing 2.5 min &middot; total 90 min. Each article gives its minutes and the elapsed time at its end.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then <em>Details</em> and <em>Sources</em> where needed. Evidence IDs (E04, E08&ndash;E10) refer to the job's evidence file. Every worked number and every plotted coordinate is recomputed by <code>checks/check-quantizers.py</code> (run from the topic folder; prints <code>ALL CHECKS PASSED</code>). Figure geometry is printed by <code>python3 checks/check-quantizers.py --svg</code>.</p>
+<p class="meta"><strong>Assumed and recalled.</strong> The definition of the information rate&ndash;distortion function $R_I(D)$, differential entropy and its translation invariance, conditioning reduces differential entropy, data processing, and Gaussian maximum entropy $h(Y)\le\tfrac12\log(2\pi e s^2)$ for a density of variance $s^2\gt0$. They appear as Recall cards or one-line justifications and are not re-proved.</p>
+<p class="meta"><strong>Conventions.</strong> $\log=\log_2$, bits; $\ln$ is the natural logarithm, so $\log x=\log_2e\cdot\ln x$. The scalar Gaussian source has variance $\sigma^2\gt0$. A scalar quantizer has $K=2^b$ cells with thresholds $\tau$ and levels (representatives) $c$; $b$ is the bit-width. In section 3, $a$ is a layer's input activation and $e=\hat w-w$ the weight error. $R_I(D)$ is the information RD function; $R_{\mathrm{op}}(D)$ the operational one.</p>
+<!-- S01 — Gaussian RD and Scalar Weight Quantization -->
+<article>
+<h2>1. Gaussian RD and Scalar Weight Quantization</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Today has three layers: an ideal Gaussian benchmark, the scalar quantizer a weight format actually implements, and what weight error does and does not predict about a layer's output.</p>
+<p>Read the subtitle as the plan. The first layer is a theorem about an ideal limit; the second is a design problem we can solve on a computer; the third connects reconstruction error back to the model. Each layer answers a different question, and the closing slide keeps them apart.</p>
+</article>
+
+<!-- S02 — Contents -->
+<article>
+<h2>2. Contents</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Three sections, in the order benchmark, design, prediction.</p>
+<p>Section 1 proves the Gaussian information rate&ndash;distortion function and builds its optimal test channel. Section 2 derives the two optimality conditions of a scalar quantizer and runs Lloyd&ndash;Max on a Gaussian. Section 3 counts storage bits and computes a linear layer's output error.</p>
+</article>
+
+<!-- S03 — How Much Error Does One Bit Buy? -->
+<article>
+<h2>3. How Much Error Does One Bit Buy?</h2>
+<p class="pace">Opening &middot; &asymp;2 min &middot; elapsed &asymp;3 min</p>
+<p class="msg"><span class="kt">Message.</span> A scalar quantizer gives each weight its own index; a block code gives a whole block one index; the question is how much squared error one bit per weight buys in each case.</p>
+<p>Fix the model: weights are drawn i.i.d. from $\mathcal{N}(0,\sigma^2)$. This is an illustrative model chosen because its answers are exact; it is <em>not</em> a fitted law for neural-network weights, and no claim below depends on weights being Gaussian in practice.</p><p>Contrast the two rows. In the scalar row, each weight $x_i$ is mapped to its own $b$-bit index, and the decoder outputs a stored value. In the block row, $n$ weights together are mapped to one index of $nR$ bits, so the rate per weight is $R$ but the decoder may reconstruct all $n$ values jointly. Ask the room to guess the error per weight at one bit per weight in both rows. The answers arrive at slide 27: $0.25\,\sigma^2$ for the ideal block benchmark and about $0.363\,\sigma^2$ for the best one-bit scalar quantizer.</p>
+</article>
+
+<!-- S04 — Gaussian Benchmark -->
+<article>
+<h2>4. Gaussian Benchmark</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;0.5 min &middot; elapsed &asymp;3.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Section 1 solves one minimization: least mutual information subject to a mean squared error budget.</p>
+<p>State the problem on the divider exactly: minimize $I(X;\hat X)$ over test channels $p(\hat x\mid x)$ subject to $\mathbb{E}(X-\hat X)^2\le D$, for a Gaussian source.</p>
+</article>
+
+<!-- S05 — Recall: Information RD and MaxEnt -->
+<article>
+<h2>5. Recall: Information RD and MaxEnt</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;2 min &middot; elapsed &asymp;5.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Only two earlier facts are needed: the definition of information rate&ndash;distortion and the Gaussian maximum-entropy theorem.</p>
+<p>Recall the definition: $R_I(D)$ is the infimum of $I(X;\hat X)$ over all conditional laws of the reproduction given the source that meet the distortion budget. Here the source is continuous and the distortion is squared error; the definition is unchanged, only the alphabets are now the real line.</p><p>Recall Gaussian maximum entropy: among all densities with variance $s^2\gt0$, the Gaussian has the largest differential entropy, $\tfrac12\log(2\pi e s^2)$ bits, and only the Gaussian attains it.</p><p>Be explicit about what is <em>not</em> reused: the finite-alphabet coding theorem and its proof. Today we work with the definition $R_I$ only, and the operational statement for Gaussian sources is stated separately on slide 16.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>Logarithms.</strong> $\log=\log_2$ throughout, so entropies are in bits and $\tfrac12\log(2\pi e s^2)$ is in bits; in nats it would read $\tfrac12\ln(2\pi e s^2)$. For $\mathcal{N}(0,1)$, $h=\tfrac12\log(2\pi e)\approx2.047$ bits (checked by <code>python3 checks/check-quantizers.py</code>).</p><h3>Sources</h3><p>E04: Gaussian maximum entropy via the matched-moment relative-entropy argument, <code>courses/infotheory/lectures/backup/03-diffentropy/diffentropy2-maxent-gaussian.html</code> lines 143&ndash;191. E08 for the RD setting.</p>
+</div>
+</article>
+
+<!-- S06 — Gaussian Information RD -->
+<article>
+<h2>6. Gaussian Information RD</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;2 min &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For a Gaussian source under squared error, the information rate&ndash;distortion function is half the log of the variance-to-distortion ratio, with two endpoint cases.</p>
+<p>Read the hypotheses: $X\sim\mathcal{N}(\mu,\sigma^2)$ with $\sigma^2\gt0$, squared-error distortion. The three cases are part of the statement. For $0\lt D\lt\sigma^2$ the formula is $\tfrac12\log(\sigma^2/D)$; at and above $D=\sigma^2$ the answer is $0$; at $D=0$ it is $+\infty$.</p><p>Stress the endpoint $D=0$: the formula $\tfrac12\log(\sigma^2/D)$ is undefined there, and the answer $\infty$ is a separate fact (slide 11), not a division by zero. Note that the mean $\mu$ does not appear; shifting the source does not change the rate.</p><p>The proof has two halves. A converse shows that every feasible test channel needs at least this much information; an achievability construction exhibits one feasible test channel that uses exactly this much.</p>
+<div class="detail">
+<h3>Sources</h3><p>E08: classical Gaussian RD result; archived statement in <code>courses/infotheory/lectures/backup/04-lossy/lossy2-gaussian-laplacian.html</code> lines 145&ndash;150. The archived proof route is reorganized here; its codebook construction is not reused.</p>
+</div>
+</article>
+
+<!-- S07 — Proof Route: Bound and Match -->
+<article>
+<h2>7. Proof Route: Bound and Match</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;2 min &middot; elapsed &asymp;9.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The proof bounds every feasible channel from below in three steps and then matches the bound with one explicit construction.</p>
+<p>Name the target $B(D)=\tfrac12\log(\sigma^2/D)$ for $0\lt D\lt\sigma^2$. Steps (1)&ndash;(3) are the converse: replace the conditional entropy of $X$ given $\hat X$ by the entropy of the error, bound that by maximum entropy, and subtract the two Gaussian entropies. Step (4) is achievability: a backward Gaussian law attains $B(D)$. The endpoints are handled separately on slide 11, because neither uses the main chain.</p>
+</article>
+
+<!-- S08 — Proof: Replace Conditional Entropy by Error -->
+<article>
+<h2>8. Proof: Replace Conditional Entropy by Error</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;3 min &middot; elapsed &asymp;12.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Whatever the test channel, the information it carries is at least the source entropy minus the entropy of the error.</p>
+<p>Fix any test channel with $\mathbb{E}(X-\hat X)^2\le D$ and define the error $E=X-\hat X$. Start from $I(X;\hat X)=h(X)-h(X\mid\hat X)$.</p><p><strong>Shift.</strong> Given $\hat X=\hat x$, the variable $E=X-\hat x$ is $X$ shifted by a constant. Translation does not change differential entropy, so $h(X\mid\hat X=\hat x)=h(E\mid\hat X=\hat x)$ for each $\hat x$; averaging gives $h(X\mid\hat X)=h(E\mid\hat X)$.</p><p><strong>Conditioning.</strong> $h(E\mid\hat X)\le h(E)$, because $h(E)-h(E\mid\hat X)=I(E;\hat X)\ge0$. Hence $I(X;\hat X)\ge h(X)-h(E)$.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>When the terms are finite.</strong> If $I(X;\hat X)=\infty$ the inequality we are proving is trivially true, so assume $I(X;\hat X)\lt\infty$. Then the joint law of $(X,\hat X)$ is absolutely continuous with respect to the product of its marginals, so given $\hat X=\hat x$ the source has a density, and so does $E$ (a shift). Then $h(X\mid\hat X)=h(X)-I(X;\hat X)$ is finite, $h(E)\ge h(E\mid\hat X)$ is bounded below, and $h(E)\le\tfrac12\log(2\pi e\,\mathbb{E}E^2)\lt\infty$ from slide 9. All manipulations above are between finite numbers.</p><h3>Sources</h3><p>E08: converse chain $h(X\mid\hat X)=h(E\mid\hat X)\le h(E)$; archive <code>courses/infotheory/lectures/backup/04-lossy/lossy2-gaussian-laplacian.html</code> lines 295&ndash;301 (MaxEnt converse).</p>
+</div>
+</article>
+
+<!-- S09 — Proof: Bound the Error Entropy -->
+<article>
+<h2>9. Proof: Bound the Error Entropy</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;3.5 min &middot; elapsed &asymp;16 min</p>
+<p class="msg"><span class="kt">Message.</span> The error's entropy is at most that of a Gaussian with the same second moment, and that second moment is at most $D$.</p>
+<p><strong>MaxEnt.</strong> $E$ has a density with variance $\mathrm{Var}(E)\gt0$ (it has a density, so it is not constant), and Gaussian maximum entropy gives $h(E)\le\tfrac12\log(2\pi e\,\mathrm{Var}(E))$.</p><p><strong>Moment.</strong> $\mathrm{Var}(E)=\mathbb{E}E^2-(\mathbb{E}E)^2\le\mathbb{E}E^2$. <strong>Budget.</strong> $\mathbb{E}E^2=\mathbb{E}(X-\hat X)^2\le D$. Both steps use that $\log$ is increasing.</p><p>Emphasize what is <em>not</em> assumed: the error need not be unbiased and need not be Gaussian. A biased error only makes the variance smaller than the second moment, which only helps the bound.</p>
+<div class="detail">
+<h3>Sources</h3><p>E04 (MaxEnt, <code>courses/infotheory/lectures/backup/03-diffentropy/diffentropy2-maxent-gaussian.html</code> lines 143&ndash;191); E08 converse chain.</p>
+</div>
+</article>
+
+<!-- S10 — Proof: Subtract the Two Gaussian Entropies -->
+<article>
+<h2>10. Proof: Subtract the Two Gaussian Entropies</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;2 min &middot; elapsed &asymp;18 min</p>
+<p class="msg"><span class="kt">Message.</span> Subtracting the Gaussian entropy of the error bound from the source entropy gives the lower bound; adding $I\ge0$ gives it for every $D\gt0$.</p>
+<p>The Gaussian source has $h(X)=\tfrac12\log(2\pi e\sigma^2)$. Combining slides 8 and 9:</p>
+$$I(X;\hat X)\ge h(X)-h(E)$$
+$$\ge\tfrac12\log\frac{2\pi e\sigma^2}{2\pi e D}=\tfrac12\log\frac{\sigma^2}{D}.$$
+<p>Mutual information is also nonnegative. Both bounds hold for every feasible test channel, so they hold for the infimum: $R_I(D)\ge\max\{0,\tfrac12\log(\sigma^2/D)\}$ for every $D\gt0$. For $D\ge\sigma^2$ the bound reads $R_I(D)\ge0$, since then $\tfrac12\log(\sigma^2/D)\le0$.</p>
+</article>
+
+<!-- S11 — The Endpoints Have Simple Meanings -->
+<article>
+<h2>11. The Endpoints Have Simple Meanings</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;2 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> Rate $0$ is achieved by a constant once $D\ge\sigma^2$, and $D=0$ forces infinite information.</p>
+<p><strong>$D\ge\sigma^2$.</strong> Take the constant reproduction $\hat X=\mu$. It is independent of $X$, so $I(X;\hat X)=0$, and $\mathbb{E}(X-\mu)^2=\sigma^2\le D$, so it is feasible. Together with $R_I\ge0$ this gives $R_I(D)=0$.</p><p><strong>$D=0$.</strong> The budget $\mathbb{E}(X-\hat X)^2\le0$ forces $\hat X=X$ almost surely, so the only feasible value is $I(X;X)$, which is infinite for a continuous $X$.</p><p>Warn against a common shortcut: the constant $\mu$ is not "a Gaussian with variance $0$". It has no density, and the backward construction of slide 12 needs $\sigma^2-D\gt0$; the endpoint is handled directly instead.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>Why $I(X;X)=\infty$.</strong> For any $k$, cut the line into $k$ intervals of probability $1/k$ each (possible since $X$ has a continuous distribution function), and let $q(X)$ be the interval index. By data processing, $I(X;X)\ge I(q(X);q(X))=H(q(X))=\log k$. Since $k$ is arbitrary, $I(X;X)=\infty$.</p><h3>Sources</h3><p>E08: endpoint handling (constant $\mu$ at $D\ge\sigma^2$; infinite information at $D=0$).</p>
+</div>
+</article>
+
+<!-- S12 — Build the Joint Law Backward -->
+<article>
+<h2>12. Build the Joint Law Backward</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;3.5 min &middot; elapsed &asymp;23.5 min</p>
+<p class="msg"><span class="kt">Message.</span> To attain the bound, build the joint law backward: draw the reproduction from a Gaussian, then add independent Gaussian noise of variance $D$.</p>
+<p>Fix $0\lt D\lt\sigma^2$. Let $\hat X\sim\mathcal{N}(\mu,\sigma^2-D)$ and, independently, $Z\sim\mathcal{N}(0,D)$; set $X=\hat X+Z$. Both variances are strictly positive, so both are genuine Gaussian densities.</p><p>The construction specifies the law of $X$ given $\hat X$ (Gaussian, mean $\hat x$, variance $D$). It is a joint distribution, not an encoder: no one is choosing $\hat X$ from $X$ yet. Slide 15 reads off the forward conditional law $p(\hat x\mid x)$ that this joint law implies.</p><p>The error $X-\hat X$ is exactly $Z$: Gaussian, variance $D$, and independent of $\hat X$. That is precisely the equality case of both inequalities in the converse.</p>
+<div class="detail">
+<h3>Sources</h3><p>E08 achieving law; archive <code>courses/infotheory/lectures/backup/04-lossy/lossy2-gaussian-laplacian.html</code> lines 188&ndash;197 (backward Gaussian channel). The archive's finite-codebook slides (lines 152&ndash;186) are not reused; see slide 16.</p>
+</div>
+</article>
+
+<!-- S13 — The Constructed Source and Error Match -->
+<article>
+<h2>13. The Constructed Source and Error Match</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;2 min &middot; elapsed &asymp;25.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The constructed $X$ has exactly the source law, and its distortion is exactly $D$, so the construction is a feasible test channel.</p>
+<p>Check feasibility before computing information. The mean is $\mu+0=\mu$. By independence the variance is $(\sigma^2-D)+D=\sigma^2$. A sum of independent Gaussians is Gaussian, so $X\sim\mathcal{N}(\mu,\sigma^2)$ exactly: the source marginal is right, not merely its first two moments. The distortion is $\mathbb{E}(X-\hat X)^2=\mathbb{E}Z^2=D$.</p><p>Hence the conditional law of $\hat X$ given $X$ derived from this joint law is a test channel for our source that meets the budget.</p>
+</article>
+
+<!-- S14 — The Construction Meets the Converse -->
+<article>
+<h2>14. The Construction Meets the Converse</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;2 min &middot; elapsed &asymp;27.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The construction uses exactly $\tfrac12\log(\sigma^2/D)$ bits, so the converse bound is attained and the theorem is proved.</p>
+<p>Given $\hat X=\hat x$, $X=\hat x+Z$ with $Z$ independent of $\hat X$, so $h(X\mid\hat X)=h(Z)=\tfrac12\log(2\pi eD)$. Therefore</p>
+$$I(X;\hat X)=h(X)-h(Z)=\tfrac12\log\frac{\sigma^2}{D}.$$
+<p>Recap the labelled chain: steps (1)&ndash;(3) give $R_I(D)\ge B(D)$ for every feasible channel; step (4) exhibits one feasible channel with $I=B(D)$, so $R_I(D)\le B(D)$. Equality follows. With slide 11 this proves all three cases of the theorem.</p>
+<div class="detail">
+<h3>Sources</h3><p>E08: $I=h(X)-h(Z)$ for the backward law.</p>
+</div>
+</article>
+
+<!-- S15 — The Forward Kernel Shrinks the Mean -->
+<article>
+<h2>15. The Forward Kernel Shrinks the Mean</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;2 min &middot; elapsed &asymp;29.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Read forward, the optimal test channel shrinks $x$ toward the mean and adds fresh Gaussian noise.</p>
+<p>$(X,\hat X)$ is jointly Gaussian, with $\mathrm{Cov}(X,\hat X)=\mathrm{Cov}(\hat X+Z,\hat X)=\mathrm{Var}(\hat X)=\sigma^2-D$. The Gaussian conditioning formulas give the conditional mean $\mu+(1-D/\sigma^2)(x-\mu)$ and the conditional variance $D(1-D/\sigma^2)$.</p><p>Example: $\mu=0$, $\sigma^2=1$, $D=1/4$. The channel outputs $\tfrac34x$ plus independent Gaussian noise of variance $\tfrac14\cdot\tfrac34=\tfrac{3}{16}$.</p><p>The optimal test channel is randomized: it is not a function of $x$. That already says it is not a quantizer.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>Variance.</strong> $\mathrm{Var}(\hat X\mid X)=\mathrm{Var}\hat X-\mathrm{Cov}(X,\hat X)^2/\mathrm{Var}X$, which is</p>
+$$(\sigma^2-D)-\frac{(\sigma^2-D)^2}{\sigma^2}$$
+$$=(\sigma^2-D)\frac{D}{\sigma^2}=D\Bigl(1-\frac{D}{\sigma^2}\Bigr).$$
+<p>Checked numerically for the example in <code>python3 checks/check-quantizers.py</code>.</p><h3>Sources</h3><p>E08 forward form; archive <code>courses/infotheory/lectures/backup/04-lossy/lossy2-gaussian-laplacian.html</code> lines 286&ndash;293 (linear shrinkage).</p>
+</div>
+</article>
+
+<!-- S16 — A Test Channel Is Not a Finite Codebook -->
+<article>
+<h2>16. A Test Channel Is Not a Finite Codebook</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;2 min &middot; elapsed &asymp;31.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The test channel solves the information problem for one letter; a finite code is a different object, and the operational Gaussian theorem connecting them is stated here, not proved.</p>
+<p>Left: the test channel is a randomized kernel on a single letter; it solves the minimization that defines $R_I(D)$. Right: a code maps a block $x^n$ to one of $2^{nR}$ codewords and reconstructs deterministically.</p><p><strong>Correction to the archive.</strong> A nearest-codeword encoder with a finite codebook does <em>not</em> make the error exactly independent Gaussian noise. The error of a deterministic quantizer is a function of the input, and the reconstruction takes finitely many values. The backward channel describes the information-optimal joint law, not the joint law produced by any finite code.</p><p>The link is the Gaussian rate&ndash;distortion theorem: for an i.i.d. $\mathcal{N}(\mu,\sigma^2)$ source with squared error and $D\gt0$, any rate above $R_I(D)$ achieves distortion $D$ with long enough blocks, and no rate below it can. We state it and do not prove it; the bounded-distortion finite-alphabet proof does not cover an unbounded squared-error source without extra work.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>Precise form.</strong> "Achieves $D$" means: for every $\varepsilon\gt0$ and all large $n$ there is a code of rate at most $R$ with expected per-letter distortion at most $D+\varepsilon$. This is an asymptotic statement; no finite $n$ is claimed to reach $D$ at rate $R_I(D)$.</p><h3>Sources</h3><p>E08 correction (archived page 9 claims the finite nearest codeword reproduces independent Gaussian noise; that claim is not reused). The operational theorem is the standard classical result; stated only.</p>
+</div>
+</article>
+
+<!-- S17 — Each Ideal Gaussian Bit Quarters Distortion -->
+<article>
+<h2>17. Each Ideal Gaussian Bit Quarters Distortion</h2>
+<p class="pace">Gaussian Benchmark &middot; &asymp;3 min &middot; elapsed &asymp;34.5 min</p>
+<p class="msg"><span class="kt">Message.</span> On the ideal Gaussian benchmark, each extra bit per sample divides the distortion by four.</p>
+<p>Solve $R=\tfrac12\log(\sigma^2/D)$ for $D$: $D=\sigma^2\,4^{-R}$. Read the curve: at $R=0,1,2,3$ the normalized distortion $D/\sigma^2$ is $1,1/4,1/16,1/64$. In decibels, each bit gains about $6.02$ dB.</p><p>This is a long-block benchmark for an i.i.d. Gaussian model. It is not a measured curve of weight quality, and it is not a prediction for any particular quantizer. The next section measures how far a one-index-per-weight quantizer stays above it.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>Figure.</strong> Inline SVG generated from the check script: viewBox $1000\times400$, $X=150+250R$, $Y=335-270\,v$ with $v=4^{-R}$ sampled at $R=0,0.05,\dots,3$. Regenerate with <code>python3 checks/check-quantizers.py --svg</code> (run from the topic folder). The $6.02$ dB figure is $10\log_{10}4$.</p><h3>Sources</h3><p>E08 application: $D/\sigma^2=4^{-R}$, values $1,1/4,1/16,1/64$ checked by <code>python3 checks/check-quantizers.py</code>.</p>
+</div>
+</article>
+
+<!-- S18 — Scalar Quantizer Design -->
+<article>
+<h2>18. Scalar Quantizer Design</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;0.5 min &middot; elapsed &asymp;35 min</p>
+<p class="msg"><span class="kt">Message.</span> Section 2 turns from the ideal limit to what an implementation stores: cells and representative values.</p>
+<p>A scalar quantizer is fully specified by thresholds and levels; everything in this section is about choosing them well.</p>
+</article>
+
+<!-- S19 — A Scalar Index Selects a Cell -->
+<article>
+<h2>19. A Scalar Index Selects a Cell</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;3 min &middot; elapsed &asymp;38 min</p>
+<p class="msg"><span class="kt">Message.</span> A $b$-bit scalar quantizer cuts the line into $K=2^b$ intervals and replaces each input by its cell's representative.</p>
+<p>Define the quantizer by thresholds $\tau_1\lt\dots\lt\tau_{K-1}$ (with $\tau_0=-\infty$, $\tau_K=+\infty$) and levels $c_1,\dots,c_K$: $Q(x)=c_i$ when $\tau_{i-1}\lt x\le\tau_i$. The figure shows $K=4$, each cell labelled by its 2-bit index.</p><p>Storage: each weight stores only its $b$-bit index. The thresholds and levels are shared by all weights and stored once (they reappear as metadata on slide 33).</p><p>The distortion is $D=\mathbb{E}(X-Q(X))^2$. This set-up holds for any source distribution; the Gaussian enters only in the numeric examples.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>Figure.</strong> Schematic only: thresholds drawn at fixed positions, levels placed inside their cells; no distribution is plotted.</p><h3>Sources</h3><p>E09; archive <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> lines 271&ndash;299 (scalar quantization as partitioning).</p>
+</div>
+</article>
+
+<!-- S20 — Zero Bits Select the Mean -->
+<article>
+<h2>20. Zero Bits Select the Mean</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;2 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> With no bits there is one cell, and the best constant is the mean, with error equal to the variance.</p>
+<p>Expand around the mean: $X-c=(X-\mathbb{E}X)+(\mathbb{E}X-c)$. Squaring and taking expectations, the cross term is $2(\mathbb{E}X-c)\,\mathbb{E}[X-\mathbb{E}X]=0$, so $\mathbb{E}(X-c)^2=\mathrm{Var}(X)+(c-\mathbb{E}X)^2$.</p><p>The second term is a squared displacement, minimized at $c=\mathbb{E}X$. For the Gaussian, the best zero-bit reproduction is $\mu$ with error $\sigma^2$, matching the $R_I$ endpoint at $D=\sigma^2$.</p>
+<div class="detail">
+<h3>Sources</h3><p>E09; archive <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> lines 226&ndash;237 ($R=0$ example).</p>
+</div>
+</article>
+
+<!-- S21 — Proof: Each Cell Selects Its Conditional Mean -->
+<article>
+<h2>21. Proof: Each Cell Selects Its Conditional Mean</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;4 min &middot; elapsed &asymp;44 min</p>
+<p class="msg"><span class="kt">Message.</span> Once the cells are fixed, each cell's best level is its conditional mean, because the distortion splits into a part the cells fix and a squared displacement per cell.</p>
+<p>Fix cells $A_1,\dots,A_K$ with $P(X\in A_i)\gt0$. By total expectation, $D=\sum_iP(A_i)\,\mathbb{E}[(X-c_i)^2\mid X\in A_i]$. Apply the zero-bit identity of slide 20 to the conditional law in each cell:</p>
+$$\mathbb{E}[(X-c_i)^2\mid A_i]=\mathrm{Var}(X\mid A_i)$$
+$$\quad+\bigl(c_i-\mathbb{E}[X\mid A_i]\bigr)^2.$$
+<p>The variance terms do not depend on the levels, and each displacement involves only its own $c_i$. So each term is minimized separately at $c_i^\star=\mathbb{E}[X\mid X\in A_i]$: the centroid condition.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>Empty cells.</strong> A cell with $P(X\in A_i)=0$ contributes nothing to $D$, and its level is arbitrary. For the Gaussian every nondegenerate interval has positive probability, so this case does not arise in the examples. <strong>Order.</strong> For interval cells the centroid lies inside its cell, so the centroids of ordered intervals are strictly ordered.</p><h3>Sources</h3><p>E09; archive <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> lines 301&ndash;319.</p>
+</div>
+</article>
+
+<!-- S22 — Proof: Each Input Selects Its Nearest Representative -->
+<article>
+<h2>22. Proof: Each Input Selects Its Nearest Representative</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;4 min &middot; elapsed &asymp;48 min</p>
+<p class="msg"><span class="kt">Message.</span> Once the levels are fixed, the best cells send every input to its nearest level, so thresholds sit at midpoints.</p>
+<p>Fix ordered levels $c_1\lt\dots\lt c_K$. Choosing cells is choosing, for each $x$, which level to output. The integrand $(x-Q(x))^2$ can be minimized pointwise, and a pointwise minimizer minimizes the expectation.</p><p>Compare neighbours by the difference of squares:</p>
+$$(x-c_i)^2-(x-c_{i+1})^2$$
+$$=(c_{i+1}-c_i)(2x-c_i-c_{i+1}).$$
+<p>Since $c_{i+1}-c_i\gt0$, this is $\le0$ exactly when $x\le\tfrac12(c_i+c_{i+1})$. So $c_i$ beats $c_{i+1}$ left of the midpoint, and the nearest-level cells are intervals with thresholds $\tau_i^\star=\tfrac12(c_i+c_{i+1})$.</p><p>Ties occur only at the midpoints themselves, a set of probability $0$ under a density; either tie-break gives the same $D$.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>Non-adjacent levels.</strong> For $x$ in $(\tfrac12(c_{i-1}+c_i),\tfrac12(c_i+c_{i+1})]$ the pairwise comparisons chain: $c_i$ beats $c_{i+1}$, which beats $c_{i+2}$, and so on, and symmetrically to the left. So $c_i$ is the nearest of all levels on that interval.</p><h3>Sources</h3><p>E09; archive <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> lines 321&ndash;340.</p>
+</div>
+</article>
+
+<!-- S23 — Lloyd–Max Alternates Two Exact Updates -->
+<article>
+<h2>23. Lloyd–Max Alternates Two Exact Updates</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;2 min &middot; elapsed &asymp;50 min</p>
+<p class="msg"><span class="kt">Message.</span> Lloyd&ndash;Max alternates the two exact updates: centroids for fixed thresholds, then midpoints for fixed levels.</p>
+<p>One iteration: given thresholds $\tau^{(t)}$, set each level to the centroid of its cell; then given those levels, set each threshold to the midpoint of its neighbours. Each step is the exact minimizer of the same distortion over one block of variables, the other block held fixed. This is coordinate descent with two blocks.</p>
+<div class="detail">
+<h3>Sources</h3><p>E09; archive <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> lines 342&ndash;356.</p>
+</div>
+</article>
+
+<!-- S24 — Distortion Decreases, Not Necessarily to the Global Optimum -->
+<article>
+<h2>24. Distortion Decreases, Not Necessarily to the Global Optimum</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;3 min &middot; elapsed &asymp;53 min</p>
+<p class="msg"><span class="kt">Message.</span> Each Lloyd step cannot increase distortion, so the distortion values converge; this says nothing about convergence of the parameters or global optimality.</p>
+<p>The centroid step minimizes $D$ over levels with thresholds fixed, so $D$ cannot increase; the midpoint step minimizes over thresholds with levels fixed, so again $D$ cannot increase. The sequence of distortion values is nonincreasing and bounded below by $0$, hence convergent.</p><p>Be exact about the right card. Monotone values do not imply that the thresholds and levels converge, that the limit is unique, or that it is the global minimum. A quantizer satisfying both conditions at once is a fixed point of the iteration: a necessary condition for optimality, not a sufficient one.</p>
+<div class="detail">
+<h3>Details</h3><p>For some sources Lloyd&ndash;Max has several fixed points, and which one is reached depends on the start. We prove no uniqueness result, so slide 31 makes no global claim.</p><h3>Sources</h3><p>E09: monotone values; no parameter-convergence, uniqueness or global-optimum claim. Archive <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> lines 568&ndash;576.</p>
+</div>
+</article>
+
+<!-- S25 — One Gaussian Bit Uses a Sign -->
+<article>
+<h2>25. One Gaussian Bit Uses a Sign</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;3 min &middot; elapsed &asymp;56 min</p>
+<p class="msg"><span class="kt">Message.</span> For a symmetric Gaussian, one bit is a sign plus an amplitude, and the error is a quadratic in the amplitude.</p>
+<p>Setup: $X\sim\mathcal{N}(0,\sigma^2)$, threshold $0$, levels $\pm a$ with $a\gt0$, so $Q(X)=a\,\mathrm{sign}(X)$. Expand the square:</p>
+$$\mathbb{E}(X-a\,\mathrm{sign}X)^2$$
+$$=\mathbb{E}X^2-2a\,\mathbb{E}|X|+a^2.$$
+<p>We used $X\,\mathrm{sign}(X)=|X|$ and $\mathrm{sign}(X)^2=1$, which hold almost surely ($X=0$ has probability $0$).</p><p>The choice of threshold $0$ is part of the setup. We do not claim here that a symmetric threshold is optimal for every source; for this Gaussian it is consistent with the midpoint condition (slide 26).</p>
+</article>
+
+<!-- S26 — The Best Amplitude Is the Mean Absolute Value -->
+<article>
+<h2>26. The Best Amplitude Is the Mean Absolute Value</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;3 min &middot; elapsed &asymp;59 min</p>
+<p class="msg"><span class="kt">Message.</span> The best amplitude is the mean absolute value $\sigma\sqrt{2/\pi}$, giving distortion $\sigma^2(1-2/\pi)\approx0.363\,\sigma^2$.</p>
+<p>Compute $\mathbb{E}|X|$ by symmetry and the substitution $u=x^2/(2\sigma^2)$:</p>
+$$\mathbb{E}|X|=\frac{2}{\sqrt{2\pi}\sigma}\int_0^\infty xe^{-x^2/(2\sigma^2)}dx$$
+$$=\frac{2\sigma^2}{\sqrt{2\pi}\sigma}=\sigma\sqrt{2/\pi}.$$
+<p>The error $\sigma^2-2a\,\mathbb{E}|X|+a^2$ is a convex quadratic in $a$; its derivative vanishes at $a^\star=\mathbb{E}|X|\approx0.7979\,\sigma$, which is the minimum. Substituting, $D^\star=\sigma^2-(\mathbb{E}|X|)^2=\sigma^2(1-2/\pi)\approx0.36338\,\sigma^2$.</p><p>Check both Lloyd conditions: $a^\star=\mathbb{E}[X\mid X\gt0]$ is the centroid of the right half-line (and $-a^\star$ of the left), and $0$ is the midpoint of $\pm a^\star$. So the sign quantizer is a Lloyd fixed point.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>Numbers.</strong> $\sqrt{2/\pi}\approx0.797885$, $1-2/\pi\approx0.363380$; closed form and Simpson integration ($n=4000$ panels on $[0,12]$) agree to $10^{-9}$ in <code>python3 checks/check-quantizers.py</code>.</p><h3>Sources</h3><p>E09 sign example; archive <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> lines 239&ndash;269.</p>
+</div>
+</article>
+
+<!-- S27 — Scalar Error Exceeds the Block Benchmark -->
+<article>
+<h2>27. Scalar Error Exceeds the Block Benchmark</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;2 min &middot; elapsed &asymp;61 min</p>
+<p class="msg"><span class="kt">Message.</span> At one bit per weight the best sign quantizer has error $0.363\,\sigma^2$, above the ideal long-block value $0.25\,\sigma^2$, with no contradiction.</p>
+<p>Answer the opening question. The red square is the one-bit sign quantizer, $D/\sigma^2\approx0.363$; the blue dot is the benchmark $1/4$. The ratio is about $1.45$.</p><p>Explain why there is no contradiction: the benchmark is achieved only as the block length grows, by codes whose single index describes many weights jointly. The scalar quantizer uses one index per weight, a much smaller family of codes, and pays for it.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>Figure.</strong> Same curve geometry as slide 17; sign point at $v=1-2/\pi$, $Y=335-270v\approx236.9$. Regenerate with <code>python3 checks/check-quantizers.py --svg</code>. Ratio $0.363380/0.25\approx1.4535$ (checked).</p><h3>Sources</h3><p>E09 comparison with the block benchmark $\sigma^2/4$, "not as a contradiction".</p>
+</div>
+</article>
+
+<!-- S28 — Four Levels Start from a Poor Partition -->
+<article>
+<h2>28. Four Levels Start from a Poor Partition</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;3 min &middot; elapsed &asymp;64 min</p>
+<p class="msg"><span class="kt">Message.</span> Run Lloyd&ndash;Max on $\mathcal{N}(0,1)$ with four levels from a deliberately poor start; its distortion is about $0.336$.</p>
+<p>Setup: $\sigma^2=1$, $b=2$, $K=4$. Start with thresholds $(-2,0,2)$ and levels $(-3,-1,1,3)$. The outer levels sit in the far tails, where little probability mass lies. Numerical integration of the Gaussian cell moments gives $D\approx0.336305$.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>How $D$ is computed.</strong> For a cell $(l,u]$ with mass $m_0$, first moment $m_1$ and second moment $m_2$, the cell's contribution is $m_2-2c\,m_1+c^2m_0$. For $\mathcal{N}(0,1)$: $m_0=\Phi(u)-\Phi(l)$, $m_1=\phi(l)-\phi(u)$, $m_2=m_0+l\phi(l)-u\phi(u)$. The check script evaluates these in closed form and again by Simpson integration, and requires agreement to $10^{-9}$. Value $0.3363052575$.</p><p><strong>Figure.</strong> viewBox $1000\times300$, $X=500+130x$, $Y=250-470\,\phi(x)$ for $x\in[-3.6,3.6]$; regenerate with <code>python3 checks/check-quantizers.py --svg</code>.</p><h3>Sources</h3><p>E09 checked iteration (recomputed; the archive's rounded value 0.244 is not copied). Archive sequence <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> lines 358&ndash;566.</p>
+</div>
+</article>
+
+<!-- S29 — Updating Centroids Lowers Error -->
+<article>
+<h2>29. Updating Centroids Lowers Error</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;4 min &middot; elapsed &asymp;68 min</p>
+<p class="msg"><span class="kt">Message.</span> Moving each level to its cell's mean, with thresholds held fixed, lowers the distortion from $0.336$ to $0.245$.</p>
+<p>Keep $\tau=(-2,0,2)$. The centroid of $(0,2]$ is $\approx0.722790$ and of $(2,\infty)$ is $\approx2.373216$, by symmetry the same with minus signs on the left. The levels move toward the probability mass; $D$ drops to $\approx0.245081$.</p><p>Point at the blue dots: they are the changed levels. The thresholds are unchanged and still badly placed for these new levels; that is what the next step fixes.</p>
+<div class="detail">
+<h3>Details</h3><p>Centroid of $(l,u]$ is $m_1/m_0=(\phi(l)-\phi(u))/(\Phi(u)-\Phi(l))$. Values $(\pm0.722789752,\pm2.373215533)$, $D=0.2450810499$; checked in closed form and by Simpson.</p><h3>Sources</h3><p>E09 (recomputed).</p>
+</div>
+</article>
+
+<!-- S30 — Updating Midpoints Lowers Error Again -->
+<article>
+<h2>30. Updating Midpoints Lowers Error Again</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;3 min &middot; elapsed &asymp;71 min</p>
+<p class="msg"><span class="kt">Message.</span> Moving each threshold to the midpoint of its neighbouring levels lowers the distortion again, to $0.196$.</p>
+<p>Keep the new levels. The outer thresholds move to $\tfrac12(0.722790+2.373216)\approx1.548003$ and its negative; the middle threshold stays at $0$. $D$ drops to $\approx0.195754$.</p><p>Two steps, two strict decreases: this is the monotonicity of slide 24 in numbers.</p>
+<div class="detail">
+<h3>Details</h3><p>Thresholds $(-1.548002643,0,1.548002643)$, $D=0.1957541491$; checked.</p><h3>Sources</h3><p>E09 (recomputed).</p>
+</div>
+</article>
+
+<!-- S31 — A Symmetric Fixed Point Reaches About 0.1175 -->
+<article>
+<h2>31. A Symmetric Fixed Point Reaches About 0.1175</h2>
+<p class="pace">Scalar Quantizer Design &middot; &asymp;2 min &middot; elapsed &asymp;73 min</p>
+<p class="msg"><span class="kt">Message.</span> Iterating reaches a symmetric fixed point with distortion about $0.1175$, well above the ideal two-bit value $1/16$.</p>
+<p>Continuing the alternation from the same start reaches thresholds $(\pm0.981599,0)$ and levels $(\pm0.452780,\pm1.510418)$, with $D\approx0.117482$. Both conditions hold at this point (verified in the check script). The ideal two-bit benchmark is $1/16=0.0625$; the scalar quantizer's error is about $1.88$ times larger.</p><p>Say exactly what is and is not shown: this is a fixed point reached from one start, satisfying the two necessary conditions. Lloyd&ndash;Max by itself does not show it is the global optimum.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>Iteration record.</strong> Starting from $\tau=(-2,0,2)$, $c=(-3,-1,1,3)$, 57 full iterations (centroid step plus midpoint step) until the largest parameter change is below $10^{-13}$. Every recorded distortion value is no larger than the previous one. Fixed point: thresholds $\pm0.981598822$, $0$; levels $\pm0.452780035$, $\pm1.510417608$; $D=0.1174818478$; ratio to $1/16$: $1.879709565$. The archive's rounded cost 0.244 is not used anywhere.</p><h3>Sources</h3><p>E09 checked fixed point (recomputed by <code>python3 checks/check-quantizers.py</code>).</p>
+</div>
+</article>
+
+<!-- S32 — What Weight Error Predicts -->
+<article>
+<h2>32. What Weight Error Predicts</h2>
+<p class="pace">What Weight Error Predicts &middot; &asymp;0.5 min &middot; elapsed &asymp;73.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Section 3 asks what a weight-error number predicts about storage and about a layer's output.</p>
+<p>Two cautions organize the section: bits per weight is not the whole storage cost, and smaller weight error is not always smaller output error.</p>
+</article>
+
+<!-- S33 — Payload Bits Exclude Metadata -->
+<article>
+<h2>33. Payload Bits Exclude Metadata</h2>
+<p class="pace">What Weight Error Predicts &middot; &asymp;2 min &middot; elapsed &asymp;75.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Index bits are only the payload; scales, codebooks and alignment are stored too.</p>
+<p>$N$ weights with one $b$-bit index each cost $Nb$ payload bits. A real format also stores the quantizer's parameters (scales, a codebook or thresholds) and may pad for alignment.</p><p>Hypothetical example, arithmetic only: $N=4096$, $b=4$ gives $16384$ payload bits. If the format also stores one 16-bit scale per group of 64 weights, that adds $(4096/64)\cdot16=1024$ bits, i.e. $0.25$ bit per weight on top of the $4$. So "4 bits per weight" understates this format's storage by about 6%.</p>
+<div class="detail">
+<h3>Details</h3><p>The group size and scale width are assumptions chosen for the arithmetic; they do not describe a specific published format.</p><h3>Sources</h3><p>E10: fixed-width payload $Nb$, metadata additional. Arithmetic checked by <code>python3 checks/check-quantizers.py</code>.</p>
+</div>
+</article>
+
+<!-- S34 — A Wide Range Wastes Central Resolution -->
+<article>
+<h2>34. A Wide Range Wastes Central Resolution</h2>
+<p class="pace">What Weight Error Predicts &middot; &asymp;3.5 min &middot; elapsed &asymp;79 min</p>
+<p class="msg"><span class="kt">Message.</span> A uniform grid must trade range for resolution: covering one outlier coarsens every cell where most weights lie.</p>
+<p>Synthetic example: most values in $[-1,1]$ (shaded) and one outlier at $8$. A 3-bit uniform grid has $8$ cells.</p><p>Top row: the grid covers $[-1,1]$ with cell width $0.25$. Bulk values are reproduced within $0.125$, but the outlier is clipped to the top level $0.875$, an error of $7.125$.</p><p>Bottom row: the grid covers $[-8,8]$ with width $2$ and levels at the odd integers. The outlier is reproduced within $1$, but now the bulk falls into just $2$ of the $8$ cells, and bulk errors can reach $1$.</p><p>The figure illustrates the tradeoff only; it uses no measured model statistics.</p>
+<div class="detail">
+<h3>Details</h3><p>Top row levels: cell midpoints $-0.875,-0.625,\dots,0.875$. Bottom row levels: $\pm1,\pm3,\pm5,\pm7$. Figure geometry: viewBox $1000\times300$, $X=500+55x$. Values checked exactly (fractions) in <code>python3 checks/check-quantizers.py</code>.</p><h3>Sources</h3><p>Our synthetic calculation (no archive numbers used).</p>
+</div>
+</article>
+
+<!-- S35 — A Linear Layer Weights Error Directions -->
+<article>
+<h2>35. A Linear Layer Weights Error Directions</h2>
+<p class="pace">What Weight Error Predicts &middot; &asymp;3.5 min &middot; elapsed &asymp;82.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For a linear output, the expected squared output error of a fixed weight error $e$ is $e^\top\Sigma e$, with $\Sigma=\mathbb{E}[aa^\top]$.</p>
+<p>Setup: output $y=w^\top a$; the stored weights are $\hat w=w+e$ with $e$ fixed; the input $a$ is random with finite second-moment matrix $\Sigma=\mathbb{E}[aa^\top]$. The output error is $e^\top a$, and</p>
+$$\mathbb{E}(e^\top a)^2=\mathbb{E}[e^\top aa^\top e]$$
+$$=e^\top\mathbb{E}[aa^\top]e=e^\top\Sigma e.$$
+<p>The middle step moves the fixed vector $e$ outside the expectation. $\Sigma$ is a second-moment matrix: it equals the covariance only when $\mathbb{E}a=0$. It is not the Hessian of a training loss.</p><p>Scope: one linear output. Nothing here predicts the accuracy of a nonlinear network.</p>
+<div class="detail">
+<h3>Sources</h3><p>E10: scalar-output specialization of the archived proxy derivation, <code>courses/infotheory/lectures/backup/04-lossy/lossy3-lattice-quip.html</code> lines 497&ndash;539. The archive's claim that closeness of every layer automatically gives whole-network closeness is not reused.</p>
+</div>
+</article>
+
+<!-- S36 — Smaller Weight MSE Can Give Larger Output MSE -->
+<article>
+<h2>36. Smaller Weight MSE Can Give Larger Output MSE</h2>
+<p class="pace">What Weight Error Predicts &middot; &asymp;3 min &middot; elapsed &asymp;85.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With $\Sigma=\mathrm{diag}(100,1)$, the error with smaller weight MSE has 25 times the output MSE.</p>
+<p>$e_1=(0.1,0)$ has $\|e_1\|^2=0.01$ and $e_1^\top\Sigma e_1=100\cdot0.01=1$. $e_2=(0,0.2)$ has $\|e_2\|^2=0.04$ and $e_2^\top\Sigma e_2=1\cdot0.04=0.04$. Weight error favours $e_1$ by a factor 4; output error favours $e_2$ by a factor 25.</p><p>Interpret: the input carries much more energy along the first coordinate, so errors in that direction are amplified. A weight-MSE objective ignores directions.</p>
+<div class="detail">
+<h3>Details</h3><p><strong>Realizability.</strong> The input law uniform on the four points $(\pm10,\pm1)$ has $\Sigma=\mathrm{diag}(100,1)$; the check script verifies $\mathbb{E}(e^\top a)^2=e^\top\Sigma e$ on it for both errors. <strong>Figure.</strong> viewBox $1000\times400$, $X=170+15000w$, $Y=340-270o$; regenerate with <code>python3 checks/check-quantizers.py --svg</code>.</p><h3>Sources</h3><p>E10 checked toy.</p>
+</div>
+</article>
+
+<!-- S37 — Choose the Metric Before Choosing Bits -->
+<article>
+<h2>37. Choose the Metric Before Choosing Bits</h2>
+<p class="pace">What Weight Error Predicts &middot; &asymp;2 min &middot; elapsed &asymp;87.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The RD benchmark, the scalar quantizer's error and a layer's output error are three different objectives.</p>
+<p>Walk the three cards. $R_I(D)$ is the least rate for squared error with ideal long-block coding. The scalar quantizer's $\mathbb{E}(X-Q(X))^2$ is what a one-index-per-weight format achieves at $b$ bits. The layer's $e^\top\Sigma e$ weights the actual stored error by the input directions. Optimizing one need not optimize the next; choose the metric before choosing bits.</p>
+</article>
+
+<!-- S38 — Benchmark, Quantizer, Output -->
+<article>
+<h2>38. Benchmark, Quantizer, Output</h2>
+<p class="pace">Closing &middot; &asymp;2 min &middot; elapsed &asymp;89.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The lecture is one chain: ideal bound, then the scalar gap, then the input-dependent weighting of output error.</p>
+<p>Recite the three anchor numbers. Gaussian, one bit: $0.25\,\sigma^2$ ideal against $0.363\,\sigma^2$ for the sign quantizer. Two bits on $\mathcal{N}(0,1)$: $1/16$ ideal against $0.1175$ at the Lloyd fixed point reached here. Linear layer: weight error $0.01$ versus $0.04$, output error $1$ versus $0.04$. Each number supports a claim at one level only.</p>
+</article>
+
+<!-- S39 — Questions? -->
+<article>
+<h2>39. Questions?</h2>
+<p class="pace">Closing &middot; &asymp;0.5 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> Close and take questions.</p>
+</article>
+
+</body>
+</html>

@@ -27,11 +27,11 @@ Figures (`figures/`, provenance in `figures/PROVENANCE.md`, `figures/PROVENANCE-
 |---|---|---|---|
 | Title / Contents / opening | S01–S03b | 4.5 | `:100-218` |
 | **01 — Uncertainty** | S04–S10c: surprisal, entropy, binary entropy, H ≥ 0, additivity | 16 | `:221-522` |
-| **02 — Mismatch** | S11–S23b: CE, KL, support, CE = H + D, Jensen, Gibbs, H ≤ log m | 33.5 | `:525-971` |
-| **03 — Prediction metrics** | S24, S38–S40b, S25a–S36: LLM bridge (tokens, next-token prediction, training loss), empirical loss, perplexity, bits vs nats, fixed evaluation vs units, OpenAI plot (overview + two zooms), measured loss vs population CE = H + D, predictor ≠ coder | 35.5 | `:974-1508` |
-| Closing | S37 | 0.5 | `:1511` |
+| **02 — Mismatch** | S11–S23b: CE, KL, support, CE = H + D, Jensen, Gibbs, H ≤ log m | 33.5 | `:525-969` |
+| **03 — Prediction metrics** | S24, S38–S40b, S25a–S36: LLM bridge (tokens, next-token prediction, training loss), empirical loss, perplexity, bits vs nats, fixed evaluation vs units, OpenAI plot (overview + two zooms), measured loss vs population CE = H + D, predictor ≠ coder | 35.5 | `:972-1504` |
+| Closing | S37 | 0.5 | `:1507` |
 
-Proofs on slides: H ≥ 0 (S09a–S09b `:403-468`), independent additivity (S10a–S10c `:471-522`), CE = H + D (S16a–S16b2 `:681-709`), Gibbs via Jensen (S20–S22b `:833-927`), H ≤ log m (S23a–S23b `:930-971`), E[ĥ] = CE (S25b `:1084`). LLM bridge: S38–S40b `:982-1067` (Delétang et al., ICLR 2024). Source figure: S31a–S31c `:1306-1336` (OpenAI chart; axis "Log-perplexity" kept as published, base not stated).
+Proofs on slides: H ≥ 0 (S09a–S09b `:403-468`), independent additivity (S10a–S10c `:471-522`), CE = H + D (S16a–S16b2 `:679-707`), Gibbs via Jensen (S20–S22b `:831-925`), H ≤ log m (S23a–S23b `:928-969`), E[ĥ] = CE (S25b `:1080`). LLM bridge: S38–S40b `:980-1063` (Delétang et al., ICLR 2024). Source figure: S31a–S31c `:1302-1332` (OpenAI chart; axis "Log-perplexity" kept as published, base not stated).
 
 ## problems01-entropy.html — Entropy problem session (40 min)
 

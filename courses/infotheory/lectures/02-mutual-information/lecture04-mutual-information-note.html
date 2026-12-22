@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Information Theory Lecture 4 &mdash; Mutual Information and Representations &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+</style>
+</head>
+
+<h1>Information Theory &middot; Lecture 4: Mutual Information and Representations &mdash; Notes</h1>
+<p class="meta">Companion to <code>lecture04-mutual-information.html</code> (43 slides). Scheduled slot 2 hours; authored teaching time 90 minutes. Rigorous mode: every main proof is on the slides; these notes write out every step.</p>
+<p class="meta"><strong>Timing.</strong> Opening 3 min &middot; Remaining Uncertainty 24 min &middot; Shared Information 30 min &middot; Data Processing 31 min &middot; Recap and closing 2 min &middot; total 90 min. Each article gives its minutes and the elapsed time at its end.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then <em>Details</em> and <em>Sources</em> where needed. Evidence IDs (E01&ndash;E09) refer to the job's evidence file. Every worked number is recomputed by <code>checks/check-w04.py</code>.</p>
+<p class="meta"><strong>Assumed and recalled.</strong> Entropy $H(A)=\mathbb{E}[-\log p(A)]$, cross-entropy $\mathrm{CE}(p,q)$, relative entropy $D(p\,\|\,q)$, Gibbs' inequality $D(p\,\|\,q)\ge0$ with equality iff $p=q$, and $\mathrm{CE}(p,q)=H(p)+D(p\,\|\,q)$. They appear on slides as Recall cards and are not re-proved.</p>
+<p class="meta"><strong>Conventions.</strong> $\log=\log_2$, bits; $0\log0=0$. All random variables take values in finite alphabets; we condition only on events of positive probability. $A,B,C$ are generic variables; in applications $Y$ is the class label, $X$ the raw input, $T$ (or $R$) a representation, and $q(y\mid t)$ a predictor. $p$ is the true law, $q$ a model.</p>
+
+<!-- S01 — Mutual Information and Representations -->
+<article>
+<h2>1. Mutual Information and Representations</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A useful feature keeps the information its task needs; this lecture makes "information about the label" a number and proves that processing cannot increase it.</p>
+<p>Lecture 4 of the information-theory course. The subtitle shows the running picture: a raw input $X$ is mapped to a feature $T$, and a predictor uses $T$ to predict a label $Y$. No performance claim is made about any trained network.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Scope: job 2026-12-22-infotheory-w04 plan, row S01 (E01, E09).</p>
+</div>
+</article>
+
+<!-- S02 — Contents -->
+<article>
+<h2>2. Contents</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Three parts form one argument: remaining uncertainty, shared information, data processing.</p>
+<p><strong>Remaining Uncertainty</strong>: joint and conditional entropy, the chain rule, and when conditional entropy is zero. Worked example: one correlated two-by-two table.</p>
+<p><strong>Shared Information</strong>: mutual information (MI) as the average reduction of uncertainty, its KL form, nonnegativity, the label log-loss it saves, conditional MI and the information chain rule.</p>
+<p><strong>Data Processing</strong>: Markov chains, the data processing inequality (DPI) with its exact gap, finite bottlenecks, and a parity feature that keeps the label while discarding input detail.</p>
+</article>
+
+<!-- S03 — What Should a Feature Preserve? -->
+<article>
+<h2>3. What Should a Feature Preserve?</h2>
+<p class="pace">Opening &middot; &asymp;2 min &middot; elapsed &asymp;3 min</p>
+<p class="msg"><span class="kt">Message.</span> Keeping all of the input and keeping what matters for the label are different targets.</p>
+<p>Fix an encoder $T=f(X)$ and a predictor that outputs a distribution $q(y\mid T)$ over labels. The label $Y$ is what we want to predict. A feature that copied $X$ exactly would keep everything, but a feature can be much smaller and still keep everything that matters for $Y$. The question for today is how to measure "what $T$ tells us about $Y$", and what limits that quantity.</p>
+<p>Nothing is optimized here: the encoder and the predictor are fixed. We do not introduce any training objective (no information bottleneck objective) in this lecture.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan row S03 (E06, E09). The arrow $Y\to X$ is read as "the label is part of how the input is generated"; it becomes the Markov chain $Y\to X\to T$ in Part 3.</p>
+</div>
+</article>
+
+<!-- S04 — Remaining Uncertainty -->
+<article>
+<h2>4. Part 1: Remaining Uncertainty</h2>
+<p class="pace">Remaining Uncertainty &middot; &asymp;0.5 min &middot; elapsed &asymp;3.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 1 measures how much uncertainty about one variable is left after another is observed.</p>
+</article>
+
+<!-- ===== BEGIN P1 note (S05–S14) ===== -->
+<!-- ===== END P1 note ===== -->
+
+<!-- S15 — Shared Information -->
+<article>
+<h2>15. Part 2: Shared Information</h2>
+<p class="pace">Shared Information &middot; &asymp;0.5 min &middot; elapsed &asymp;27.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 2 turns the reduction of uncertainty into a symmetric quantity and connects it to label prediction.</p>
+</article>
+
+<!-- ===== BEGIN P2 note (S16–S27) ===== -->
+<!-- ===== END P2 note ===== -->
+
+<!-- S28 — Data Processing -->
+<article>
+<h2>28. Part 3: Data Processing</h2>
+<p class="pace">Data Processing &middot; &asymp;0.5 min &middot; elapsed &asymp;57.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 3 proves that a representation computed from the input cannot carry more information about the label than the input does.</p>
+</article>
+
+<!-- ===== BEGIN P3 note (S29–S41) ===== -->
+<!-- ===== END P3 note ===== -->
+
+<!-- S42 — One Information Chain -->
+<article>
+<h2>42. One Information Chain</h2>
+<p class="pace">Recap &middot; &asymp;1.5 min &middot; elapsed &asymp;89.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Conditional uncertainty, shared information and processing play three distinct roles in one inequality.</p>
+<p>The displayed line combines the three parts. $H(Y\mid T)$ is the remaining uncertainty about the label after seeing the feature; it is also the smallest population log-loss any predictor $q(y\mid t)$ can achieve using $T$. $I(Y;T)=H(Y)-H(Y\mid T)$ is how much of that loss the feature saves compared with predicting from no feature. For a fixed encoder applied to a fresh input, $Y\to X\to T$ is a Markov chain, so the DPI gives $I(Y;T)\le I(Y;X)$.</p>
+<p>The last line is the finite-code qualifier: if $T$ takes at most $K$ values then $I(X;T)\le H(T)\le\log K$. This bounds information about the input, not usefulness for the label: the parity example showed two one-bit features with the same input information and different label information.</p>
+<div class="detail">
+<h3>Scope</h3>
+<p>Population quantities for finite alphabets. The inequality says nothing about which feature a training procedure finds, or about error on finite test data.</p>
+</div>
+</article>
+
+<!-- S43 — Questions -->
+<article>
+<h2>43. Questions?</h2>
+<p class="pace">Closing &middot; &asymp;0.5 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> Close and take questions.</p>
+</article>
+
+</body>
+</html>

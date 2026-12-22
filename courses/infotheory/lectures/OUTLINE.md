@@ -1,0 +1,22 @@
+# infotheory/lectures/ — Information-theory lecture series (14 weeks)
+
+Master-level series (AAI5016), rigorous mode. Six topic folders cover 14 weeks. Each week has a lecture deck (90-minute target in a 120-minute slot) and a problem-session deck (40-minute target in a 60-minute slot). Every deck has a paired `<deck>-note.html`. Theory and application alternate inside each week: there is no separate theory half and application half.
+
+The pre-refactor eight-folder series (`01-entropy/` … `08-ib/`) is archived in **`backup/`** (see `backup/OUTLINE.md`). It is reference material, not the active syllabus. The companion LaTeX lecture notes are in `../notes/`, exams in `../exam/`, and the frozen legacy source in `../overleaf/`.
+
+## Topic folders
+
+| Weeks | Folder | Topic | Weekly lectures | Status |
+|---|---|---|---|---|
+| 1–3 | `01-entropy-lossless/` | Entropy, prediction and lossless compression | W1 entropy, KL and prediction loss; W2 lossless coding limits (Kraft, entropy bounds, AEP, source coding theorem); W3 arithmetic coding and LLM-based compression | in progress (job `2026-12-22-infotheory-w01-w03`) |
+| 4 | `02-mutual-information/` | Mutual information | W4 mutual information, data processing and representations | planned — no decks yet |
+| 5–8 | `03-lossy-quantization/` | Lossy compression and quantization | W5 continuous information; W6 rate–distortion; W7 scalar quantization; W8 TurboQuant and LLM quantization | planned — no decks yet |
+| 9–10 | `04-variational-contrastive/` | Variational and contrastive MI | W9 variational MI bounds; W10 InfoNCE and CLIP | planned — no decks yet |
+| 11–12 | `05-information-bottleneck/` | Information bottleneck | W11 information bottleneck; W12 supervised variational IB | planned — no decks yet |
+| 13–14 | `06-vae-diffusion/` | ELBO, VAE and a brief diffusion connection | W13 ELBO; W14 Gaussian VAE and a brief diffusion connection | planned — no decks yet |
+
+Each folder's `OUTLINE.md` is the leaf index: decks, sections and line numbers, proofs, sources and problem provenance.
+
+## Archive
+
+- **`backup/`** — the original 21 lecture decks with their notes and assets, in their original folder names. See `backup/OUTLINE.md` for its section tables and cross-deck theorem pointers.

@@ -1,4 +1,4 @@
-# infotheory/lectures/01-entropy/ — Entropy and basic information-theoretic quantities
+# infotheory/lectures/backup/01-entropy/ (archived) — Entropy and basic information-theoretic quantities
 
 Two-lecture foundation series. Discrete-domain definitions, properties, and inequalities. Paired with `-note.html` companions.
 

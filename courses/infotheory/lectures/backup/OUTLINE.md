@@ -1,8 +1,11 @@
-# infotheory/lectures/ — Information-theory lecture series
+# infotheory/lectures/backup/ — Archived original lecture series (not the active syllabus)
+
+> **Archived 2026-12-22** (job `2026-12-22-infotheory-w01-w03`). These eight folders are the pre-refactor AAI5016 decks and notes, moved here unchanged except for the stylesheet/script path depth (`../../../../reference/` → `../../../../../reference/`). They are kept for reference and reuse; known errors are not corrected here (see `log/2026-12-22-infotheory-w01-w03/evidence.md`, E20/E30). The active 14-week series is indexed in `../OUTLINE.md`.
+
 
 Master-level series with paired `<deck>.html` + `<deck>-note.html`. Notes hold full derivations and proof detail; decks hold the rigorous statements + intuition. Folders are numbered in reading order (`01-`…`08-`); deck filenames keep their intra-topic numbering (`entropy1-…`, `lossless1-…`).
 
-The companion LaTeX lecture notes live one level up in `../notes/`; exams in `../exam/`; the frozen legacy source in `../overleaf/`.
+The companion LaTeX lecture notes live two levels up in `../../notes/`; exams in `../../exam/`; the frozen legacy source in `../../overleaf/`.
 
 ## Subfolders
 

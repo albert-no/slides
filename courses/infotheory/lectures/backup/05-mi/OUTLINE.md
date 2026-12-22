@@ -1,4 +1,4 @@
-# infotheory/lectures/05-mi/ — Mutual-information estimation (2 lectures)
+# infotheory/lectures/backup/05-mi/ (archived) — Mutual-information estimation (2 lectures)
 
 Variational MI bounds → contrastive learning (InfoNCE/CLIP). Each deck paired with `-note.html`.
 

@@ -1,4 +1,4 @@
-# infotheory/lectures/08-ib/ — Information Bottleneck (2 lectures)
+# infotheory/lectures/backup/08-ib/ (archived) — Information Bottleneck (2 lectures)
 
 Compression for relevance: the IB problem, self-consistent equations, rate-distortion view, information plane. Connects to MI bounds from `mi/`, rate-distortion from `lossy/`, DPI from `entropy/`. Each deck paired with `-note.html`.
 

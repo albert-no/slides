@@ -5,10 +5,10 @@ slides, LaTeX lecture notes, exams, and the frozen legacy source.
 
 ## Folder map
 
-- **`lectures/`** — the slide series: 8 numbered topic folders (`01-entropy/` … `08-ib/`),
-  each a paired `<deck>.html` + `<deck>-note.html`. This is the primary teaching material.
-  Full section table, cross-deck theorem pointers, and reading order live in
-  **`lectures/OUTLINE.md`**.
+- **`lectures/`** — the slide series: 14 weeks in six topic folders (`01-entropy-lossless/` …
+  `06-vae-diffusion/`). Each week has a 90-minute lecture deck and a 40-minute problem-session
+  deck, each paired with a `<deck>-note.html`. The pre-refactor eight-folder series is archived in
+  `lectures/backup/`. Folder map and status live in **`lectures/OUTLINE.md`**.
 - **`notes/`** — clean, canonical LaTeX lecture notes (2026). `main.tex` +
   `section/` (8 subfiled `.tex`, one per course unit) + `macro.tex`, `aai5016.sty`,
   and only the images actually referenced. Compiles standalone (needs `bbm.sty` from a
@@ -23,25 +23,25 @@ slides, LaTeX lecture notes, exams, and the frozen legacy source.
 - **`elgamal.pdf`** — loose reference handout (ElGamal, *Lecture Notes on Network
   Information Theory* style material).
 
-## Lecture topics (see `lectures/OUTLINE.md` for the full index)
+## Lecture topics (see `lectures/OUTLINE.md` for status)
 
-| # | Folder | Topic |
+| Weeks | Folder | Topic |
 |---|---|---|
-| 1 | `lectures/01-entropy/` | Entropy, KL, joint/conditional, MI, DPI, Fano |
-| 2 | `lectures/02-lossless/` | Lossless compression: Kraft, Huffman, AEP, arithmetic, LZ |
-| 3 | `lectures/03-diffentropy/` | Differential entropy, MaxEnt/Gaussian/EPI, AWGN, water-filling, I-MMSE |
-| 4 | `lectures/04-lossy/` | Rate–distortion + modern LLM compression (QUIP#, TURBOQUANT) |
-| 5 | `lectures/05-mi/` | Variational MI bounds (BA, DV, NWJ, MINE), InfoNCE, CLIP |
-| 6 | `lectures/06-divergence/` | $f$-divergence + GAN, Fisher divergence + denoising score matching |
-| 7 | `lectures/07-diffusion/` | VAE/ELBO, hierarchical VAE, parameterizations, ELBO $\equiv$ DSM |
-| 8 | `lectures/08-ib/` | Information Bottleneck: IB Lagrangian, VIB, information plane |
+| 1–3 | `lectures/01-entropy-lossless/` | Entropy, KL, prediction loss; lossless coding limits; arithmetic coding and LLM compression |
+| 4 | `lectures/02-mutual-information/` | Mutual information, data processing, representations |
+| 5–8 | `lectures/03-lossy-quantization/` | Continuous information, rate–distortion, scalar quantization, TurboQuant |
+| 9–10 | `lectures/04-variational-contrastive/` | Variational MI bounds, InfoNCE and CLIP |
+| 11–12 | `lectures/05-information-bottleneck/` | Information bottleneck, supervised VIB |
+| 13–14 | `lectures/06-vae-diffusion/` | ELBO, Gaussian VAE, brief diffusion connection |
+| archive | `lectures/backup/` | The original eight topic folders (`01-entropy/` … `08-ib/`) |
 
 ## Conventions
 
 - **Deck/note pairing**: every `<deck>.html` has a `<deck>-note.html` companion —
   deck = "what is true"; note = "why and how to apply".
 - **OUTLINE tiers**: this root file = folder map; `lectures/OUTLINE.md` = series index
-  with per-deck section tables and the cross-deck theorem-pointer table; each
-  `lectures/NN-*/OUTLINE.md` = that deck's detailed line-numbered outline.
+  and folder status; each `lectures/NN-*/OUTLINE.md` = that folder's detailed line-numbered
+  outline. The archive keeps its own index and theorem-pointer table in
+  `lectures/backup/OUTLINE.md`.
 - **Editing**: edit slides under `lectures/`, notes under `notes/`. Never edit
   `overleaf/` — it is the archive.

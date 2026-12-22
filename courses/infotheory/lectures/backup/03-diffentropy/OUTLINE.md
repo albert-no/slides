@@ -1,4 +1,4 @@
-# infotheory/lectures/03-diffentropy/ — Differential entropy and continuous-domain MI (3 lectures)
+# infotheory/lectures/backup/03-diffentropy/ (archived) — Differential entropy and continuous-domain MI (3 lectures)
 
 Three-lecture series. Continuous-domain analogue of the discrete entropy series. Paired with `-note.html` companions.
 

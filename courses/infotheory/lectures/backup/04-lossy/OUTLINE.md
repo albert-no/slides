@@ -1,4 +1,4 @@
-# infotheory/lectures/04-lossy/ — Lossy compression (4 lectures)
+# infotheory/lectures/backup/04-lossy/ (archived) — Lossy compression (4 lectures)
 
 Rate–distortion theory from Shannon's theorem to modern applied LLM compression. Each deck paired with `-note.html`.
 

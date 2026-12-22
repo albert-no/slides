@@ -1,4 +1,4 @@
-# infotheory/lectures/02-lossless/ — Lossless compression (3 lectures)
+# infotheory/lectures/backup/02-lossless/ (archived) — Lossless compression (3 lectures)
 
 Three-lecture series. Variable-length codes, AEP and Shannon source coding, Markov sources and universal compression. Paired with `-note.html` companions.
 

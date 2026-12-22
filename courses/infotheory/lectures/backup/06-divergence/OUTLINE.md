@@ -1,4 +1,4 @@
-# infotheory/lectures/06-divergence/ — Divergence families (2 lectures)
+# infotheory/lectures/backup/06-divergence/ (archived) — Divergence families (2 lectures)
 
 Two-lecture series on the divergences that drive modern generative training. Lecture 1 develops the $f$-divergence family (KL, JS, $\chi^2$, TV, hockey-stick) and the GAN-as-JS-minimization theorem. Lecture 2 covers Fisher divergence and Vincent's denoising score matching theorem. The diffusion-specific equivalence ELBO $\equiv$ DSM is proved in the next series (`diffusion/diff3-parameterizations.html`), citing this lecture for Fisher and DSM.
 
@@ -131,9 +131,9 @@ Same as the rest of the series: deck = rigorous statement + intuition; note = ex
 
 | Topic | Other folder | Line |
 |---|---|---|
-| Variational MI bounds (DV, NWJ as KL-instances) — *previous lecture* | `infotheory/lectures/05-mi/mi1-bounds.html` | `:176, :221` (DV/NWJ); `:293` (unifying slide); `:300` (forward-pointer table) |
-| Tweedie's formula — *next lecture (Diff 3) uses + proves it* | `infotheory/lectures/07-diffusion/diff3-parameterizations.html` | `:125` (statement), `:136` (proof) |
-| Diffusion ELBO $\equiv$ DSM theorem — *Diff 3 capstone (cites Vincent from this lecture)* | `infotheory/lectures/07-diffusion/diff3-parameterizations.html` | `:256` |
-| ELBO + diffusion training | `infotheory/lectures/07-diffusion/diff2-diffusion.html` | `:153-212` |
+| Variational MI bounds (DV, NWJ as KL-instances) — *previous lecture* | `infotheory/lectures/backup/05-mi/mi1-bounds.html` | `:176, :221` (DV/NWJ); `:293` (unifying slide); `:300` (forward-pointer table) |
+| Tweedie's formula — *next lecture (Diff 3) uses + proves it* | `infotheory/lectures/backup/07-diffusion/diff3-parameterizations.html` | `:125` (statement), `:136` (proof) |
+| Diffusion ELBO $\equiv$ DSM theorem — *Diff 3 capstone (cites Vincent from this lecture)* | `infotheory/lectures/backup/07-diffusion/diff3-parameterizations.html` | `:256` |
+| ELBO + diffusion training | `infotheory/lectures/backup/07-diffusion/diff2-diffusion.html` | `:153-212` |
 | Hockey-stick and $(\varepsilon,\delta)$-DP | `courses/privacy/lectures/01-dp/dp8-fl.html` | — |
 | SDE / Langevin sampling view of score | `courses/privacy/lectures/02-generative/diffusion3-sde-score.html` | `:339` |

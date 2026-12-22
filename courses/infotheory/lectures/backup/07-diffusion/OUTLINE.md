@@ -1,4 +1,4 @@
-# infotheory/lectures/07-diffusion/ — Diffusion as Hierarchical VAE (3 lectures)
+# infotheory/lectures/backup/07-diffusion/ (archived) — Diffusion as Hierarchical VAE (3 lectures)
 
 Information-theoretic treatment: VAE/ELBO → hierarchical VAE = diffusion → parameterizations + Tweedie + channel view. Each deck paired with `-note.html` for full derivations.
 

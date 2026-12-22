@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Information Theory Problem Session 5 &mdash; MI and Bottlenecks &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<h1>Information Theory &middot; Problem Session 5: MI and Bottlenecks &mdash; Notes</h1>
+<p class="meta">Companion to <code>problems05-mi-bottleneck.html</code> (18 slides). Scheduled slot 60 minutes; authored teaching time 40 minutes, student work pauses included. The remaining 20 minutes are headroom, not extra material. One historical exam source: Midterm 2026, Problem 1 &ldquo;Mix of Questions&rdquo;, items 1) and 2) (pairwise versus joint information; the $k$-state bottleneck).</p>
+<p class="meta"><strong>Timing.</strong> Opening, slides 1&ndash;2 (S01&ndash;S02): 2.5 min &middot; Pairwise is not joint, slides 3&ndash;10 (S03&ndash;S10): 18.5 min &middot; Bottleneck, slides 11&ndash;16 (S11&ndash;S16): 16.5 min &middot; Synthesis and closing, slides 17&ndash;18 (S17&ndash;S18): 2.5 min &middot; total 40 min. Each article gives its minutes and the elapsed time at its end.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then <em>Details</em> and <em>Sources</em>. Evidence IDs (E01, E14, E15) refer to the job's evidence file. Every number is recomputed with exact fractions by <code>checks/check-problems56.py</code> (run from the <code>03-lossy-quantization</code> folder: <code>python3 checks/check-problems56.py</code>).</p>
+<p class="meta"><strong>Conventions.</strong> $\log=\log_2$, bits; $0\log0=0$; finite alphabets. The exam states both conventions (<code>midterm26.tex</code> lines 21&ndash;22), so every &ldquo;$\log$&rdquo; quoted on the slides, including $\log k$ on slide 12, is base 2.</p>
+<p class="meta"><strong>Assumed and recalled (E01).</strong> From the W4 lecture <code>../02-mutual-information/lecture04-mutual-information.html</code>: zero MI iff independence (S19, page 19), the information chain rule (S25, page 26), the parity example (S27, page 28), Markov chains, the DPI and its two-expansion proof (S29&ndash;S32, pages 30&ndash;33), and the finite bit ceiling (S35&ndash;S36, pages 36&ndash;37). This session is <strong>cumulative consolidation</strong>: these facts are recalled, not re-derived. Item 2) was already worked in the W4 note (S35), so slides 12&ndash;15 are labelled <em>guided retrieval</em>, not unseen new work.</p>
+
+<!-- S01 — MI and Bottlenecks -->
+<article>
+<h2>1. MI and Bottlenecks</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Two short exam items test whether students count information with the joint law, or with pairwise checks and alphabet sizes.</p>
+<p>Announce the plan. The first item asks whether two zero mutual informations force a zero joint one; the answer is no. The second proves that a $k$-state middle stage caps the information between the ends at $\log k$ bits, however many output states follow.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Midterm 2026 (Tuesday, April 14, 2026), Problem 1 &ldquo;Mix of Questions&rdquo; (50 points, 10 each), items 1)&ndash;2): <code>courses/infotheory/overleaf/hwexam/midterm26.tex</code> lines 59&ndash;67 (questions), 104&ndash;122 (exam solutions). E14.</p>
+</div>
+</article>
+
+<!-- S02 — Recall: Independence, Chain Rule, DPI -->
+<article>
+<h2>2. Recall: Independence, Chain Rule, DPI</h2>
+<p class="pace">Opening &middot; &asymp;2 min &middot; elapsed &asymp;2.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Three recalled facts, each with its hypothesis, are all the tools both items need.</p>
+<p>Read the table row by row and stress the third column. Zero MI and the chain rule hold for any joint pmf. The DPI needs a Markov chain $A\to B\to C$, that is, $I(A;C\mid B)=0$. Students should check that hypothesis before using the inequality.</p>
+<p>All three were proved in the W4 lecture. Here we only apply them.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>W4 lecture <code>../02-mutual-information/lecture04-mutual-information.html</code>: S19 (zero MI iff independence), S25 (chain rule), S31&ndash;S32 (DPI and proof). E01 lists these as Recall facts for this folder.</p>
+</div>
+</article>
+
+<!-- S03 — Pairwise Is Not Joint -->
+<article>
+<h2>3. Pairwise Is Not Joint</h2>
+<p class="pace">Pairwise is not joint &middot; &asymp;0.5 min &middot; elapsed &asymp;3 min</p>
+<p class="msg"><span class="kt">Message.</span> The first item asks whether two observations that are each useless can be useful together.</p>
+<p>Section divider. Pose the question informally before showing the exact wording.</p>
+</article>
+
+<!-- S04 — Do Two Zero MIs Imply Zero Joint MI? -->
+<article>
+<h2>4. Do Two Zero MIs Imply Zero Joint MI?</h2>
+<p class="pace">Pairwise is not joint &middot; &asymp;2 min &middot; elapsed &asymp;5 min</p>
+<p class="msg"><span class="kt">Message.</span> The exam statement is quoted exactly: binary $X,Y_1,Y_2$; does $I(X;Y_1)=I(X;Y_2)=0$ imply $I(X;Y_1,Y_2)=0$?</p>
+<p>Read the question aloud. &ldquo;Prove or provide a counterexample&rdquo; leaves both directions open; students must decide which to attempt. The variables are binary, which keeps any counterexample small: a law on eight triples.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The slide splits the one-sentence exam line into a prose part and a display so that the condition can be read at slide size; no words are changed or dropped.</p>
+<h3>Sources</h3>
+<p>Verbatim from <code>midterm26.tex</code> line 59 (item 1), source label &ldquo;1)&rdquo; from the <code>enumerate[1)]</code> list at line 57. Conventions lines 21&ndash;22.</p>
+</div>
+</article>
+
+<!-- S05 — Work: Build or Reject the Implication -->
+<article>
+<h2>5. Work: Build or Reject the Implication</h2>
+<p class="pace">Pairwise is not joint &middot; &asymp;6 min &middot; elapsed &asymp;11 min</p>
+<p class="msg"><span class="kt">Message.</span> Students commit to an answer and support it fully: either a proof or a complete joint law with all three MIs computed.</p>
+<p>Six-minute work pause, alone or in pairs. Circulate. A common false start is to &ldquo;prove&rdquo; the claim by adding the two zeros, as if $I(X;Y_1,Y_2)=I(X;Y_1)+I(X;Y_2)$. Ask such students which recalled fact justifies that sum. None does.</p>
+<p>Students who find the parity law quickly should check independence by the factorization $p(x,y_1)=p(x)p(y_1)$ for all four pairs, not by a correlation.</p>
+</article>
+
+<!-- S06 — A Parity Construction Is a Counterexample -->
+<article>
+<h2>6. A Parity Construction Is a Counterexample</h2>
+<p class="pace">Pairwise is not joint &middot; &asymp;2 min &middot; elapsed &asymp;13 min</p>
+<p class="msg"><span class="kt">Message.</span> Take two independent fair bits and let $X$ be their XOR; this law satisfies both hypotheses and violates the conclusion.</p>
+<p>State the answer first: no. Then give the construction. The same parity law appeared in the W4 lecture, where conditioning on a parity created dependence between two independent bits. Here the roles are rearranged: the parity is the target $X$, and the two bits are the observations.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Exam solution, <code>midterm26.tex</code> line 112: &ldquo;Let $Y_1$ and $Y_2$ be independent fair coin flips. And let $X = Y_1$ XOR $Y_2$.&rdquo; W4 parity example: lecture04 S27 (page 28). E14.</p>
+</div>
+</article>
+
+<!-- S07 — Four Outcomes Specify the Law -->
+<article>
+<h2>7. Four Outcomes Specify the Law</h2>
+<p class="pace">Pairwise is not joint &middot; &asymp;2 min &middot; elapsed &asymp;15 min</p>
+<p class="msg"><span class="kt">Message.</span> The joint law is completely specified: four triples with probability $1/4$ each, and the other four with probability $0$.</p>
+<p>Each column of the table is one triple $(y_1,y_2,x)$. Because $Y_1,Y_2$ are independent fair bits, each $(y_1,y_2)$ pair has probability $1/4$, and $x$ is then determined. The four triples with $x\ne y_1\oplus y_2$ never occur.</p>
+<p>Insist that a counterexample is a full law, not a verbal description: every MI on the next slides is computed from this table.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The support is $\{(x,y_1,y_2)\}=\{000,011,101,110\}$, the even-weight binary triples. Checked in <code>checks/check-problems56.py</code>, block &ldquo;problems05 S07&ndash;S10&rdquo;.</p>
+</div>
+</article>
+
+<!-- S08 — Each Single Observation Has Zero MI -->
+<article>
+<h2>8. Each Single Observation Has Zero MI</h2>
+<p class="pace">Pairwise is not joint &middot; &asymp;3 min &middot; elapsed &asymp;18 min</p>
+<p class="msg"><span class="kt">Message.</span> For every pair $(x,y_1)$ the joint probability equals the product of the marginals, so $X$ and $Y_1$ are independent and $I(X;Y_1)=0$.</p>
+<p>Fix $(x,y_1)$. The event $\{X=x,Y_1=y_1\}$ is the event $\{Y_1=y_1,\ Y_2=x\oplus y_1\}$, which has probability $\tfrac12\cdot\tfrac12$ by independence of the two fair bits. The marginal of $X$ is uniform: two of the four equally likely triples have $x=1$. So $p(x)p(y_1)=\tfrac14$ too.</p>
+<p>By the recalled fact &ldquo;zero MI iff independence&rdquo;, $I(X;Y_1)=0$. The roles of $Y_1$ and $Y_2$ are symmetric, so $I(X;Y_2)=0$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The equivalent reading on the slide: $p(x\mid y_1)=\tfrac12$ for each $y_1$, so learning $Y_1$ leaves $X$ a fair bit. All four factorization equations for each pair are checked exactly in the script.</p>
+</div>
+</article>
+
+<!-- S09 — The Pair Determines X -->
+<article>
+<h2>9. The Pair Determines X</h2>
+<p class="pace">Pairwise is not joint &middot; &asymp;2 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> Given both observations, $X$ is determined, so $I(X;Y_1,Y_2)=H(X)=1$ bit and the implication fails.</p>
+<p>$H(X)=1$ because $X$ is a fair bit; $H(X\mid Y_1,Y_2)=0$ because $X=Y_1\oplus Y_2$ is a function of the pair. The difference is one bit.</p>
+<p>The highlight records the exam answer: no. The muted line names the probabilistic fact behind it. $X$ is independent of each $Y_j$ separately, but it is not independent of the vector $(Y_1,Y_2)$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Exam solution, <code>midterm26.tex</code> lines 107&ndash;112 (answer &ldquo;no&rdquo;; pairwise versus joint independence). Exact value $I(X;Y_1,Y_2)=1$ checked in the script.</p>
+</div>
+</article>
+
+<!-- S10 — The Chain Rule Locates the Missing Bit -->
+<article>
+<h2>10. The Chain Rule Locates the Missing Bit</h2>
+<p class="pace">Pairwise is not joint &middot; &asymp;1 min &middot; elapsed &asymp;21 min</p>
+<p class="msg"><span class="kt">Message.</span> The chain rule puts the whole bit in the conditional term $I(X;Y_2\mid Y_1)$, which is $1$ even though $I(X;Y_2)=0$.</p>
+<p>This is the exam solution's own diagnosis: the chain rule adds a conditional term, not $I(X;Y_2)$. Once $Y_1$ is known, $Y_2$ reveals $X$ completely, since $H(X\mid Y_1)=1$ and $H(X\mid Y_1,Y_2)=0$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p><code>midterm26.tex</code> line 108: &ldquo;it is NOT the case that $I(X;Y_1,Y_2) = I(X;Y_1) + I(X;Y_2)$. The chain rule for information says instead that $I(X;Y_1, Y_2) = I(X;Y_1) + I(X;Y_2|Y_1)$.&rdquo; $I(X;Y_2\mid Y_1)=1$ checked in the script.</p>
+</div>
+</article>
+
+<!-- S11 — A Bottleneck Limits Dependence -->
+<article>
+<h2>11. A Bottleneck Limits Dependence</h2>
+<p class="pace">Bottleneck &middot; &asymp;0.5 min &middot; elapsed &asymp;21.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The second item shows that expanding after a compression cannot restore information.</p>
+<p>Section divider. Ask: if a chain passes through $k$ states and then fans out to many more, can the output carry more than $\log k$ bits about the input?</p>
+</article>
+
+<!-- S12 — Prove the k-State Ceiling -->
+<article>
+<h2>12. Prove the k-State Ceiling</h2>
+<p class="pace">Bottleneck &middot; &asymp;2 min &middot; elapsed &asymp;23.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The exam statement is quoted exactly: a Markov chain $X_1-X_2-X_3$ with $X_2$ taking $k$ values; prove $I(X_1;X_3)\le\log k$.</p>
+<p>Read the hypotheses: the factorization $p(x_1)p(x_2\mid x_1)p(x_3\mid x_2)$ is the Markov property, and the alphabet sizes are $n$, $k$, $m$ with $k\lt n$ and $m\gt k$. Here $\log$ is base 2 by the exam's convention, so the ceiling is $\log_2 k$ bits.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The size conditions $k\lt n$ and $m\gt k$ describe the &ldquo;neck&rdquo; shape, but the bound does not use them: $I(X_1;X_3)\le\log k$ holds for any $n,m$. Mention this if a student asks where $n$ and $m$ enter. They do not.</p>
+<p>This item is deliberate consolidation. The W4 note (lecture04 S35) already works it as an application of the bit ceiling, so the next slide is guided retrieval and the same original problem is not counted as a second assignment.</p>
+<h3>Sources</h3>
+<p>Verbatim from <code>midterm26.tex</code> lines 63&ndash;67 (item 2); the slide moves the factorization into a display without changing words. W4 note: <code>../02-mutual-information/lecture04-mutual-information-note.html</code>, S35 article. E14.</p>
+</div>
+</article>
+
+<!-- S13 — Work: Name Every Inequality -->
+<article>
+<h2>13. Work: Name Every Inequality</h2>
+<p class="pace">Bottleneck &middot; &asymp;6 min &middot; elapsed &asymp;29.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Students reconstruct the four-step chain from $I(X_1;X_3)$ to $\log k$ and name the fact and hypothesis behind each step.</p>
+<p>Six-minute work pause. This is retrieval, not discovery: students saw the proof in W4. The value is in the annotation. Each $\le$ must carry a reason, and students must mark where the Markov factorization is used and where $k$ enters.</p>
+<p>Typical gap: writing $I(X_1;X_2)\le\log k$ in one step without passing through $H(X_2)$. Ask which quantity is bounded by the alphabet size.</p>
+</article>
+
+<!-- S14 — DPI Stops Information at the Middle -->
+<article>
+<h2>14. DPI Stops Information at the Middle</h2>
+<p class="pace">Bottleneck &middot; &asymp;3 min &middot; elapsed &asymp;32.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Expanding $I(X_1;X_2,X_3)$ by the chain rule in two orders gives the DPI $I(X_1;X_3)\le I(X_1;X_2)$, using only the Markov property.</p>
+<p>First expansion: condition on $X_2$. The second term $I(X_1;X_3\mid X_2)$ is zero because the factorization says that $X_3$ depends on $X_1$ only through $X_2$. Second expansion: condition on $X_3$. The leftover term $I(X_1;X_2\mid X_3)$ is nonnegative. Equate the two expansions:</p>
+<p>$$I(X_1;X_2)=I(X_1;X_3)+I(X_1;X_2\mid X_3).$$</p>
+<p>So $I(X_1;X_3)\le I(X_1;X_2)$. The exam solution cites the DPI directly. The two-expansion form also shows exactly which term is lost.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Exam solution, <code>midterm26.tex</code> lines 116&ndash;122 (&ldquo;From the data processing inequality&rdquo;). DPI and its two-expansion proof: lecture04 S31&ndash;S32 (pages 32&ndash;33). E14.</p>
+</div>
+</article>
+
+<!-- S15 — Entropy Supplies the Cardinality Ceiling -->
+<article>
+<h2>15. Entropy Supplies the Cardinality Ceiling</h2>
+<p class="pace">Bottleneck &middot; &asymp;2 min &middot; elapsed &asymp;34.5 min</p>
+<p class="msg"><span class="kt">Message.</span> MI is at most the entropy of either argument, and $X_2$ takes at most $k$ values, so $I(X_1;X_2)\le H(X_2)\le\log k$.</p>
+<p>$I(X_1;X_2)=H(X_2)-H(X_2\mid X_1)$ and $H(X_2\mid X_1)\ge0$ for a discrete $X_2$. The entropy of a variable with $k$ values is at most $\log k$, with equality iff it is uniform. Chaining with Step 1 gives the result.</p>
+<p>Equality conditions: all three inequalities are tight exactly when</p>
+<ul>
+<li>$I(X_1;X_2\mid X_3)=0$: the DPI step loses nothing;</li>
+<li>$H(X_2\mid X_1)=0$: $X_2$ is a function of $X_1$;</li>
+<li>$X_2$ is uniform on its $k$ values.</li>
+</ul>
+<div class="detail">
+<h3>Details</h3>
+<p>The equality conditions are an instructor addition; the exam asks only for the inequality. The next slide shows that all three can hold at once, so the bound is sharp.</p>
+<h3>Sources</h3>
+<p>Exam solution, <code>midterm26.tex</code> lines 116&ndash;122: $I(X_1;X_3)\le I(X_1;X_2)=H(X_2)-H(X_2\mid X_1)\le H(X_2)\le\log k$. Cardinality bound: lecture04 S35 (page 36). E14.</p>
+</div>
+</article>
+
+<!-- S16 — Expansion Can Preserve, Not Exceed, the Ceiling -->
+<article>
+<h2>16. Expansion Can Preserve, Not Exceed, the Ceiling</h2>
+<p class="pace">Bottleneck &middot; &asymp;3 min &middot; elapsed &asymp;37.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A 4&ndash;2&ndash;4 chain built from three fair bits attains $I(X_1;X_3)=1=\log 2$, so the ceiling is sharp; fanning out to four states adds nothing.</p>
+<p>Take $B,U,V$ independent fair bits; $X_1=(B,U)$, $X_2=B$, $X_3=(B,V)$. The middle keeps only $B$. Both ends reveal $B$; their extra bits $U$ and $V$ are independent noise.</p>
+<p>$H(X_3)=2$ since $(B,V)$ is uniform on four values; given $X_1$, $B$ is known and only $V$ remains, so $H(X_3\mid X_1)=1$. Hence $I(X_1;X_3)=1$.</p>
+<div class="detail">
+<h3>Details: the factorization</h3>
+<p>Relabel the pairs $(b,u)$ and $(b,v)$ as $\{1,2,3,4\}$ and $b$ as $\{1,2\}$ to match the exam's alphabets; $n=4$, $k=2$, $m=4$, so $k\lt n$ and $m\gt k$. The transition laws are</p>
+<p>$$p(x_2\mid x_1)=\mathbf 1\{x_2=b(x_1)\},$$</p>
+<p>$$p(x_3\mid x_2)=\tfrac12\,\mathbf 1\{b(x_3)=x_2\},$$</p>
+<p>with $p(x_1)=\tfrac14$. Their product equals the joint law on all $4\cdot2\cdot4=32$ triples, so $X_1-X_2-X_3$ is Markov as the exam requires. Every state of $X_1,X_2,X_3$ has positive marginal probability; zeros in the transition matrices are allowed by the question.</p>
+<p>All three equality conditions of slide 15 hold: $X_2=B$ is a function of $X_1$; $B$ is uniform; and $I(X_1;X_2\mid X_3)=0$ because $X_3$ already reveals $B$.</p>
+<h3>Sources</h3>
+<p>E15 (bottleneck sharpness illustration): instructor example, not an exam subpart. Joint table, factorization, marginals, $I(X_1;X_3)=1$ and the three equality conditions are checked exactly in <code>checks/check-problems56.py</code>, block &ldquo;problems05 S16&rdquo;. The diagram is drawn by the instructor from this construction.</p>
+</div>
+</article>
+
+<!-- S17 — Two Different Failures of Intuition -->
+<article>
+<h2>17. Two Different Failures of Intuition</h2>
+<p class="pace">Synthesis &middot; &asymp;2 min &middot; elapsed &asymp;39.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Pairwise checks can miss information that only the joint law shows, and a large output alphabet cannot carry more information than the narrowest stage allows.</p>
+<p>Left: two zero MIs, yet one joint bit, located in the conditional term of the chain rule. Right: the ceiling $\log k$ is independent of $m$, and the 4&ndash;2&ndash;4 example attains it. The common lesson is on the highlight: compute with the joint law and the chain rule, not with sizes or pairs.</p>
+</article>
+
+<!-- S18 — Questions? -->
+<article>
+<h2>18. Questions?</h2>
+<p class="pace">Closing &middot; &asymp;0.5 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> Close and take questions; no further problem is assigned.</p>
+</article>
+
+</body>
+</html>

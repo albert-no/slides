@@ -8,14 +8,14 @@ Archived predecessors (read-only): `../backup/01-entropy/`, `../backup/02-lossle
 
 | Week | Deck | Note | Slides | Time | Topic |
 |---|---|---|---|---|---|
-| 1 | `lecture01-entropy-loss.html` | `lecture01-entropy-loss-note.html` | 63 | 90 | Entropy, cross-entropy, KL, Gibbs, prediction loss and perplexity |
+| 1 | `lecture01-entropy-loss.html` | `lecture01-entropy-loss-note.html` | 66 | 90 | Entropy, cross-entropy, KL, Gibbs, prediction loss and perplexity |
 | 1 | `problems01-entropy.html` | `problems01-entropy-note.html` | 20 | 40 | Six-symbol entropy; entropy of a run length |
 | 2 | `lecture02-lossless-limits.html` | `lecture02-lossless-limits-note.html` | 60 | 90 | Prefix codes, Kraft–McMillan, entropy bounds, AEP, source coding theorem |
 | 2 | `problems02-stopped-sequences.html` | `problems02-stopped-sequences-note.html` | 24 | 40 | Entropy of a stopped sequence (World Series) |
 | 3 | `lecture03-arithmetic-llm.html` | `lecture03-arithmetic-llm-note.html` | 61 | 90 | Arithmetic coding, dyadic-cell termination, LLM-based compression |
 | 3 | `problems03-run-length-coding.html` | `problems03-run-length-coding-note.html` | 23 | 40 | Unary code for runs; "Albert's code" does not beat entropy |
 
-Slides carry `data-slide-id` (plan row IDs, e.g. `S10a`); the matching note `<article>` has the same ID. A split slide keeps its baseline ID plus a letter or digit suffix (`S16a/S16b`, `S10a1–S10a3`). The clarity pass split 75 baseline slides into step-by-step pages, added the lecture 1 bridge `S38–S40` (after the S24 divider; tokens, next-token prediction, training loss) and moved lecture 3 `S28a` before `S27a`; the old → new page map is in that job's first work report (repo `log/` record).
+Slides carry `data-slide-id` (plan row IDs, e.g. `S10a`); the matching note `<article>` has the same ID. A split slide keeps its baseline ID plus a letter or digit suffix (`S16a/S16b`, `S10a1–S10a3`). The clarity pass split 75 baseline slides into step-by-step pages, added the lecture 1 bridge `S38–S40b` (after the S24 divider; tokens, next-token prediction, training loss) and moved lecture 3 `S28a` before `S27a`; the old → new page map is in that job's first work report (repo `log/` record).
 
 Figures (`figures/`, provenance in `figures/PROVENANCE.md`, `figures/PROVENANCE-P1.md`, `figures/PROVENANCE-l3.md`): `l1-openai-perplexity.svg` (OpenAI "Perplexity and Intelligence" chart, re-rendered from the page's Vega-Lite spec, saved as JSON beside it; overview without model names, data and labels otherwise unchanged, colours approximated, type enlarged; lecture 1 S31a and lecture 3 S33a), `l1-openai-perplexity-early.svg` and `l1-openai-perplexity-recent.svg` (same spec, zoomed axis windows with model names; lecture 1 S31b, S31c), `openai-perplexity.svg` (unenlarged re-render, kept as the capture), `deletang2024-fig1.png` (Delétang et al., ICLR 2024, Fig. 1; full figure in the lecture 3 S27a note) with crop-only panels `l3-deletang-fig1-steps12.png`, `l3-deletang-fig1-steps34.png` (lecture 3 S27a, S27b). Exact-arithmetic checks (each prints OK or fails an assertion): `figures/l1-check-numbers.py` (lecture 1), `checks/l2-check.py`, `checks/l3-check.py` (with its pacing table beside it), `checks/problems-check.py` (all three problem sessions). Diagram geometry helpers: `checks/l2-s22-bars.py` (lecture 2 S22 bars), `checks/l3-figs.py` (lecture 3 inline SVG).
 
@@ -25,22 +25,22 @@ Figures (`figures/`, provenance in `figures/PROVENANCE.md`, `figures/PROVENANCE-
 
 | Section | Slides | Min | Line |
 |---|---|---|---|
-| Title / Contents / opening | S01–S03b | 4.5 | `:101-219` |
-| **01 — Uncertainty** | S04–S10c: surprisal, entropy, binary entropy, H ≥ 0, additivity | 16 | `:222-523` |
-| **02 — Mismatch** | S11–S23b: CE, KL, support, CE = H + D, Jensen, Gibbs, H ≤ log m | 33.5 | `:526-953` |
-| **03 — Prediction metrics** | S24, S38–S40, S25a–S36: LLM bridge (tokens, next-token prediction, training loss), empirical loss, perplexity, bits vs nats, fixed evaluation vs units, OpenAI plot (overview + two zooms), measured loss vs population CE = H + D, predictor ≠ coder | 35.5 | `:956-1480` |
-| Closing | S37 | 0.5 | `:1483` |
+| Title / Contents / opening | S01–S03b | 4.5 | `:100-218` |
+| **01 — Uncertainty** | S04–S10c: surprisal, entropy, binary entropy, H ≥ 0, additivity | 16 | `:221-522` |
+| **02 — Mismatch** | S11–S23b: CE, KL, support, CE = H + D, Jensen, Gibbs, H ≤ log m | 33.5 | `:525-971` |
+| **03 — Prediction metrics** | S24, S38–S40b, S25a–S36: LLM bridge (tokens, next-token prediction, training loss), empirical loss, perplexity, bits vs nats, fixed evaluation vs units, OpenAI plot (overview + two zooms), measured loss vs population CE = H + D, predictor ≠ coder | 35.5 | `:974-1508` |
+| Closing | S37 | 0.5 | `:1511` |
 
-Proofs on slides: H ≥ 0 (S09a–S09b `:404-469`), independent additivity (S10a–S10c `:472-523`), CE = H + D (S16a–S16b `:673-691`), Gibbs via Jensen (S20–S22b `:815-909`), H ≤ log m (S23a–S23b `:912-953`), E[ĥ] = CE (S25b `:1056`). LLM bridge: S38–S40 `:964-1039` (Delétang et al., ICLR 2024). Source figure: S31a–S31c `:1278-1308` (OpenAI chart; axis "Log-perplexity" kept as published, base not stated).
+Proofs on slides: H ≥ 0 (S09a–S09b `:403-468`), independent additivity (S10a–S10c `:471-522`), CE = H + D (S16a–S16b2 `:681-709`), Gibbs via Jensen (S20–S22b `:833-927`), H ≤ log m (S23a–S23b `:930-971`), E[ĥ] = CE (S25b `:1084`). LLM bridge: S38–S40b `:982-1067` (Delétang et al., ICLR 2024). Source figure: S31a–S31c `:1306-1336` (OpenAI chart; axis "Log-perplexity" kept as published, base not stated).
 
 ## problems01-entropy.html — Entropy problem session (40 min)
 
 | Section | Slides | Line |
 |---|---|---|
 | Title | S01 | `:70` |
-| **01 — Finite source** | S02–S06: H(U₁) = 31/16 bits | `:82-179` |
-| **02 — Run-length source** | S07–S12: P(L₁ = j) = 2⁻ʲ, H(L₁) = 2 bits | `:182-321` |
-| Takeaway / closing | S13a–S14 | `:324-354` |
+| **01 — Finite source** | S02–S06: H(U₁) = 31/16 bits | `:82-176` |
+| **02 — Run-length source** | S07–S12: P(L₁ = j) = 2⁻ʲ, H(L₁) = 2 bits | `:179-318` |
+| Takeaway / closing | S13a–S14 | `:321-351` |
 
 Provenance: Midterm 2024 Problem 1(2)(a) and Midterm 2025 Problem 1(a) (`../../overleaf/hwexam/midterm24.tex`, `../../overleaf/hwexam/midterm25.tex`); locators in the note.
 
@@ -49,13 +49,13 @@ Provenance: Midterm 2024 Problem 1(2)(a) and Midterm 2025 Problem 1(a) (`../../o
 | Section | Slides | Min | Line |
 |---|---|---|---|
 | Title / Contents | S01–S02 | 1.5 | `:60-109` |
-| **01 — Prefix codes** | S03–S13: UD, trees, Kraft (both directions), McMillan | 27.5 | `:112-423` |
-| **02 — Entropy bounds** | S14–S20b: L ≥ H, Shannon lengths, L < H + 1, dyadic case, blocks | 17.5 | `:426-591` |
-| **03 — Typicality** | S21–S28: AEP via WLLN, typical-set mass and size | 16.5 | `:594-720` |
-| **04 — Operational coding theorem** | S29–S39: achievability (integer index count), strong converse, R = H not addressed, zero error, block mismatch E[ℓ(Xⁿ)] < CE(pₙ,qₙ) + 1 | 26.5 | `:723-1010` |
-| Closing | S40 | 0.5 | `:1013` |
+| **01 — Prefix codes** | S03–S13: UD, trees, Kraft (both directions), McMillan | 27.5 | `:112-422` |
+| **02 — Entropy bounds** | S14–S20b: L ≥ H, Shannon lengths, L < H + 1, dyadic case, blocks | 17.5 | `:425-590` |
+| **03 — Typicality** | S21–S28: AEP via WLLN, typical-set mass and size | 16.5 | `:593-719` |
+| **04 — Operational coding theorem** | S29–S39: achievability (integer index count), strong converse, R = H not addressed, zero error, block mismatch E[ℓ(Xⁿ)] < CE(pₙ,qₙ) + 1 | 26.5 | `:722-1009` |
+| Closing | S40 | 0.5 | `:1012` |
 
-Proofs on slides: Kraft necessity (S09 `:295`) and sufficiency (S10a1–S10a3 `:306-346`, greedy example S10b1–S10b2), McMillan (S12a–S13 `:389-423`), L − H = D(p‖r) + log(1/T) (S15a–S16c `:434-491`), Shannon bounds for support ≥ 2 outcomes (S17a–S18 `:494-523`), AEP (S24a–S24b `:655-679`), typical-set bounds (S26–S28 `:693-720`), achievability and strong converse (S32–S35b `:790-891`).
+Proofs on slides: Kraft necessity (S09 `:294`) and sufficiency (S10a1–S10a3 `:305-345`, greedy example S10b1–S10b2), McMillan (S12a–S13 `:388-422`), L − H = D(p‖r) + log(1/T) (S15a–S16c `:433-490`), Shannon bounds for support ≥ 2 outcomes (S17a–S18 `:493-522`), AEP (S24a–S24b `:654-678`), typical-set bounds (S26–S28 `:692-719`), achievability and strong converse (S32–S35b `:789-890`).
 
 ## problems02-stopped-sequences.html — Entropy of a stopped sequence (40 min)
 
@@ -73,11 +73,11 @@ Provenance: Midterm 2026 Problem 1(4) (`../../overleaf/hwexam/midterm26.tex`).
 |---|---|---|---|
 | Title / Contents / opening | S01–S03b | 3.5 | `:67-130` |
 | **01 — Conditional intervals** | S04–S15c: chain rule, interval update, width invariant, ABA encode/decode | 33.5 | `:133-455` |
-| **02 — Finite bits** | S16–S25: dyadic cells, termination lemma, prefix-free, CE ≤ E[ℓ] < CE + 2, overhead < 2/n | 26.5 | `:458-777` |
-| **03 — Language-model compression** | S26, S28a, S27a–S34: LLM as predictor recalled first, Delétang et al. (Fig. 1 in two crops), exact reproducibility, precision, model cost, OpenAI plot | 24 | `:780-966` |
-| Takeaway / closing | S35–S36 | 2.5 | `:969` |
+| **02 — Finite bits** | S16–S25: dyadic cells, termination lemma, prefix-free, CE ≤ E[ℓ] < CE + 2, overhead < 2/n | 26.5 | `:458-776` |
+| **03 — Language-model compression** | S26, S28a, S27a–S34: LLM as predictor recalled first, Delétang et al. (Fig. 1 in two crops), exact reproducibility, precision, model cost, OpenAI plot | 24 | `:779-964` |
+| Takeaway / closing | S35–S36 | 2.5 | `:967` |
 
-Proofs on slides: chain rule (S06a–S06b `:170-190`), width invariant (S10a–S10b `:292-314`), dyadic-cell lemma (S20a–S22b `:571-662`, applied in S22c), prefix-free for known n (S23a `:690`), CE ≤ E[ℓ] < CE + 2 (S24a1–S24a2 `:734-755`), termination overhead < 2/n (S25 `:770`). Source figures: S27a–S27b `:799-814` (Delétang Fig. 1 crops), S33a `:927` (OpenAI chart overview).
+Proofs on slides: chain rule (S06a–S06b `:170-190`), width invariant (S10a–S10b `:292-314`), dyadic-cell lemma (S20a–S22b `:571-661`, applied in S22c), prefix-free for known n (S23a `:689`), CE ≤ E[ℓ] < CE + 2 (S24a1–S24a2 `:733-754`), termination overhead < 2/n (S25 `:769`). Source figures: S27a–S27b `:798-813` (Delétang Fig. 1 crops), S33a `:925` (OpenAI chart overview).
 
 ## problems03-run-length-coding.html — Run-length coding and an entropy claim (40 min)
 

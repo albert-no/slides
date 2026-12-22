@@ -15,7 +15,7 @@ The pre-refactor eight-folder series (`01-entropy/` … `08-ib/`) is archived in
 | 11–12 | `05-information-bottleneck/` | Information bottleneck | W11 information bottleneck; W12 supervised variational IB | approved at 10a3354; closeout f3c7ef9: 2 lectures + 2 problem sessions (job `2026-12-22-infotheory-w11-w12`) |
 | 13–14 | `06-vae-diffusion/` | ELBO, VAE and a brief diffusion connection | W13 ELBO; W14 Gaussian VAE and a brief diffusion connection | approved at fffb4ea; closeout 9cd22e4: 2 lectures + 2 problem sessions (job `2026-12-22-infotheory-w13-w14`) |
 
-Complete: 14 lecture decks + 14 problem decks, 28 paired note files; 940 main pages (635 lecture + 305 problem). Each week is 90 + 40 authored minutes, 1820 minutes in total, inside the 42-hour scheduled course.
+Complete: 14 lecture decks + 14 problem decks, 28 paired note files; 943 main pages (638 lecture + 305 problem). Each week is 90 + 40 authored minutes, 1820 minutes in total, inside the 42-hour scheduled course.
 
 Each folder's `OUTLINE.md` is the leaf index: decks, sections and line numbers, proofs, sources and problem provenance.
 

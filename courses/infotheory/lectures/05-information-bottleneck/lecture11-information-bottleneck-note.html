@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Information Theory Lecture 11 &mdash; Information Bottleneck &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<h1>Information Theory &middot; Lecture 11: Information Bottleneck &mdash; Notes</h1>
+<p class="meta">Companion to <code>lecture11-information-bottleneck.html</code> (42 slides). Authored teaching time 90 minutes. Rigorous mode: both main proofs (relevance decomposition, slides 15&ndash;18; interior stationary encoder, slides 26&ndash;36) are on the slides; these notes write out every step and the technical points the slides only name.</p>
+<p class="meta"><strong>Timing.</strong> Opening 2 min &middot; Task-aware compression 22 min &middot; Relevance loss 24 min &middot; Encoder self-consistency 34 min &middot; What compression keeps 8 min (including the closing) &middot; total 90 min. Each article gives its minutes and the elapsed time at its end.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then sources. Evidence IDs (E01&ndash;E06, E16) refer to the job's evidence file. Every number and every plotted coordinate is recomputed by <code>checks/check-ib.py</code> (run <code>python3 checks/check-ib.py</code> from this folder; it prints ALL CHECKS PASSED; <code>EMIT=1</code> also prints the SVG coordinates).</p>
+<p class="meta"><strong>Assumed and recalled.</strong> Entropy, conditional entropy and mutual information; KL divergence and Gibbs' inequality; the data processing inequality; optimal expected log-loss; the rate&ndash;distortion function. They appear on slides as Recall cards and are not re-proved.</p>
+<p class="meta"><strong>Conventions.</strong> $\ln$ is the natural logarithm and every information value is in nats. Alphabets are finite; the data law $p(x,y)$ is fixed; the encoder is $q(t\mid x)$. Induced by $q$: $m(t)$ the law of $T$, $a(y,t)$ the joint of $(Y,T)$, $b(y\mid t)=a/m$. $d_q$ is the predictive KL and $D_q$ its average. $h(\cdot)$ is the binary entropy in nats. $\partial_{t\mid x}$ is the derivative in the entry $q(t\mid x)$ with $m$, $a$, $b$ moving.</p>
+
+<!-- S01 — Information Bottleneck -->
+<article>
+<h2>1. Information Bottleneck</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Today we compress a representation for a chosen task, and prove what the compression costs that task.</p>
+<p>Audience: graduate students who know entropy, mutual information, data processing and the rate&ndash;distortion function. Goals: (i) state the IB objective and read it on a finite example; (ii) prove that the relevance loss is an expected predictive KL equal to $I(X;Y)-I(T;Y)$; (iii) derive the interior stationary form of the encoder with every dependency kept. Units are said once, on the next slide: natural logarithms, nats.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S01 (E01).</p></div>
+</article>
+<!-- S02 — Contents -->
+<article>
+<h2>2. Contents</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;2 min</p>
+<p class="msg"><span class="kt">Message.</span> Four parts: why relevance needs a label, the relevance loss, the stationary encoder, and what compression keeps.</p>
+<p>Say the units here and only here: every logarithm is natural and every information value is in nats; bits $=$ nats$/\ln 2$. Timing: opening 2 min, part 01 22 min, part 02 24 min, part 03 34 min, part 04 with the closing 8 min.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S02 (E01). Units rule: plan L11 header.</p></div>
+</article>
+<!-- S03 — 01 Task-Aware Compression -->
+<article>
+<h2>3. 01 Task-Aware Compression</h2>
+<p class="pace">Task-aware compression &middot; &asymp;0.5 min &middot; elapsed &asymp;2.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 01 fixes what &ldquo;relevant&rdquo; means: information about a chosen label, not reconstruction of the input.</p>
+<p>Scope: a fixed label variable $Y$ and a fixed joint law; arbitrary reconstruction objectives are mentioned only as a contrast.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S03 (E01).</p></div>
+</article>
+<!-- S04 — Relevance Needs a Task -->
+<article>
+<h2>4. Relevance Needs a Task</h2>
+<p class="pace">Task-aware compression &middot; &asymp;2 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> &ldquo;Keep less of $X$&rdquo; has no meaning until we say what $T$ must still do.</p>
+<p>Separate three meanings of compression. <strong>Data coding</strong>: a bitstream from which $X$ is rebuilt, measured in stored bits (source coding and rate&ndash;distortion). <strong>Storage quantization</strong>: fewer bits per stored parameter or activation, a physical size. <strong>Representation information</strong>: the mutual information $I(X;T)$ between input and representation. Today is only the third. A small $I(X;T)$ is not a promise about file size, and no bitstream is constructed.</p><p>The figure contrasts two uses of the same $T$: predicting a label $Y$ (today) and rebuilding $X$ (the reconstruction objective of rate&ndash;distortion). Once the task is the label, parts of $X$ that do not help predict $Y$ are free to drop.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S04 (E02, E04). Archive: <code>courses/infotheory/lectures/backup/08-ib/ib1-foundations.html</code> p6&ndash;9, lines 113&ndash;177.</p></div>
+</article>
+<!-- S05 — The Encoder Sees Only the Input -->
+<article>
+<h2>5. The Encoder Sees Only the Input</h2>
+<p class="pace">Task-aware compression &middot; &asymp;3 min &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The joint law is $p(x,y)\,q(t\mid x)$: given $x$, the representation ignores the label.</p>
+<p>Two distinct statements. <strong>Fitting</strong>: we may use labelled data to choose $q$; nothing forbids that. <strong>Fixed model</strong>: once $q$ is chosen, $T$ is produced from $x$ alone, so $P(x,y,t)=p(x,y)\,q(t\mid x)$ and $Y-X-T$ is a Markov chain. Every identity today is about a fixed $q$ under the population law $p(x,y)$; it says nothing about how a dataset-fitted $q$ generalizes.</p><p>Equivalently, $P(t\mid x,y)=q(t\mid x)$: the current label does not enter the encoder.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S05 (E03, E11). E03 &sect;3: the IB setup assumes this Markov structure. Archive p6, lines 113&ndash;177.</p></div>
+</article>
+<!-- S06 — One Useful Bit, One Nuisance -->
+<article>
+<h2>6. One Useful Bit, One Nuisance</h2>
+<p class="pace">Task-aware compression &middot; &asymp;3 min &middot; elapsed &asymp;10.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A finite toy law where one input bit predicts the label and the other is pure nuisance.</p>
+<p>$A$ and $N$ are fair bits, $E\sim\mathrm{Bern}(0.1)$, all three independent. The input is $X=(A,N)$; the label is $Y=A\oplus E$. Enumerating the eight $(a,n,e)$ triples gives the joint table, each entry $\tfrac14\times 0.9$ or $\tfrac14\times 0.1$:</p><table><tr><th>$x=(a,n)$</th><th>$p(x,0)$</th><th>$p(x,1)$</th></tr><tr><td>$(0,0)$</td><td>$9/40$</td><td>$1/40$</td></tr><tr><td>$(0,1)$</td><td>$9/40$</td><td>$1/40$</td></tr><tr><td>$(1,0)$</td><td>$1/40$</td><td>$9/40$</td></tr><tr><td>$(1,1)$</td><td>$1/40$</td><td>$9/40$</td></tr></table><p>The audience can rebuild the whole law from the slide. The example is speaker-made and illustrative; no data are involved.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S06 (E05). Checked: <code>checks/check-ib.py</code>, E05 joint.</p></div>
+</article>
+<!-- S07 — The Label Ignores the Nuisance -->
+<article>
+<h2>7. The Label Ignores the Nuisance</h2>
+<p class="pace">Task-aware compression &middot; &asymp;3 min &middot; elapsed &asymp;13.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $p(Y=a\mid A=a,N=n)=0.9$ for both $n$: $N$ carries nothing about $Y$, yet the label is still noisy.</p>
+<p>From the table, $p(Y=1\mid x)$ is $0.1$ when $a=0$ and $0.9$ when $a=1$, whatever $n$. So $p(y\mid x)$ depends on $x$ only through $a$. The label marginal is uniform: $p(Y=1)=\tfrac12(0.1+0.9)=\tfrac12$.</p><p>Do not say $A=Y$: one label in ten disagrees with $A$. This noise is irreducible: no encoder of $X$ can remove it, since $E$ is independent of $X$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S07 (E05). Bar heights checked (<code>ib11-pb0</code>&ndash;<code>ib11-pb3</code>).</p></div>
+</article>
+<!-- S08 — Keeping A Halves the Rate -->
+<article>
+<h2>8. Keeping A Halves the Rate</h2>
+<p class="pace">Task-aware compression &middot; &asymp;3 min &middot; elapsed &asymp;16.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $T=A$ keeps all the label information of $T=X$ at half the rate: $\ln 2$ against $\ln 4$ nats.</p>
+<p>For a deterministic encoder $T=f(X)$, $H(T\mid X)=0$, so $I(X;T)=H(T)$. $X$ is uniform on four values: $I(X;X)=\ln 4\approx 1.386$. $A$ is a fair bit: $I(X;A)=\ln 2\approx 0.693$.</p><p>Relevance. $H(Y)=\ln 2$ (uniform label). Given $X$ or given $A$, the label is $\mathrm{Bern}(0.1)$ or $\mathrm{Bern}(0.9)$, so $H(Y\mid X)=H(Y\mid A)=h(0.1)$, where $h$ is the binary entropy in nats, $h(0.1)\approx 0.3251$. Hence both relevances equal</p>$$v=\ln 2-h(0.1)\approx 0.3681 \text{ nats}.$$<p>These are information quantities, not a coding guarantee for stored bits.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S08 (E05). Bars checked (<code>ib11-rX</code>, <code>ib11-rA</code>, <code>ib11-vX</code>, <code>ib11-vA</code>; 140 px per nat).</p></div>
+</article>
+<!-- S09 — Two Terms, One Tradeoff -->
+<article>
+<h2>9. Two Terms, One Tradeoff</h2>
+<p class="pace">Task-aware compression &middot; &asymp;3 min &middot; elapsed &asymp;19.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The IB objective charges for information about $X$ and pays $\beta$ per nat of information about $Y$.</p>
+<p>Fix $p(x,y)$ and $\beta\ge 0$; the only free object is the encoder $q(t\mid x)$:</p>$$\mathcal B_\beta(q)=I(X;T)-\beta\,I(T;Y).$$<p>At $\beta=0$ the minimum value is 0, attained by every $T$ independent of $X$. A constant is one example; a non-constant $T$ drawn from a fixed distribution regardless of $x$ also has zero rate. So &ldquo;the $\beta=0$ optimizer is a constant&rdquo; is false as a uniqueness claim.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S09 (E03). E03: Tishby, Pereira &amp; Bialek, manuscript 1999 (arXiv physics/0004057, 2000), &sect;3.1, p.&nbsp;9, Eq.&nbsp;(15).</p></div>
+</article>
+<!-- S10 — A Can Beat the Constant -->
+<article>
+<h2>10. A Can Beat the Constant</h2>
+<p class="pace">Task-aware compression &middot; &asymp;3 min &middot; elapsed &asymp;22.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Among four candidates, $T=A$ beats $T=X$ at every $\beta$ and beats the constant once $\beta\gt\ln2/v\approx 1.883$.</p>
+<p>Each candidate's cost is a line in $\beta$: $T=X$: $\ln 4-\beta v$; $T=A$: $\ln 2-\beta v$; $T=N$: $\ln 2$; constant: $0$. $A$ minus $X$ is $-\ln 2$ for all $\beta$. $A$ beats the constant iff $\ln 2-\beta v\lt 0$, i.e. $\beta\gt\beta^*=\ln 2/v\approx 1.8832$. For instance at $\beta=3$, $\mathcal B_3(A)=\ln 2-3v\approx -0.411$.</p><p>Required qualifier: this compares four deterministic candidates. It does not identify the global IB minimizer, the IB frontier, or a phase transition; stochastic encoders are not in the comparison.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S10 (E05). Lines and the marked crossing checked (<code>ib11-cX</code>, <code>ib11-cA</code>, <code>ib11-cN</code>, <code>ib11-cconst</code>, <code>ib11-cstar</code>).</p></div>
+</article>
+<!-- S11 — Processing Sets the Ceiling -->
+<article>
+<h2>11. Processing Sets the Ceiling</h2>
+<p class="pace">Task-aware compression &middot; &asymp;1.5 min &middot; elapsed &asymp;24 min</p>
+<p class="msg"><span class="kt">Message.</span> By data processing, no encoder creates label information: $I(T;Y)\le I(X;Y)$.</p>
+<p>Because $Y-X-T$, data processing bounds the relevance by $v$ on the toy law, and $T=A$ attains it with half the rate of $T=X$. The ceiling is about information; it is not a bound on accuracy of a trained model or on generalization. Large $\beta$ does not force $T=X$: any encoder reaching the ceiling, such as $T=A$, has the same relevance.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S11 (E01, E03). Archive p8&ndash;9, lines 113&ndash;177.</p></div>
+</article>
+<!-- S12 — 02 Relevance Loss -->
+<article>
+<h2>12. 02 Relevance Loss</h2>
+<p class="pace">Relevance loss &middot; &asymp;0.5 min &middot; elapsed &asymp;24.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 02 turns lost label information into an expected distortion.</p>
+<p>Plan: the predictive KL, the decomposition theorem and its three-step proof, then the rate&ndash;distortion form.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S12 (E04).</p></div>
+</article>
+<!-- S13 — Prediction Supplies a Distortion -->
+<article>
+<h2>13. Prediction Supplies a Distortion</h2>
+<p class="pace">Relevance loss &middot; &asymp;2 min &middot; elapsed &asymp;26.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Predicting from $T$ instead of $X$ costs $H(Y\mid T)-H(Y\mid X)\ge 0$ extra nats of optimal log-loss.</p>
+<p>For any conditional pmf $s(y\mid t)$, $\mathbb E[-\ln s(Y\mid T)]=H(Y\mid T)+\mathbb E_T\,D(P(Y\mid T)\,\|\,s(Y\mid T))$, minimized by the Bayes predictor $s=P(\cdot\mid t)$. Same for $X$. The difference of the two minima is nonnegative by data processing. These are the best possible predictors, not an arbitrary trained classifier.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S13 (E04, E09). Archive p22&ndash;26, lines 291&ndash;361.</p></div>
+</article>
+<!-- S14 — Compare Predictive Distributions -->
+<article>
+<h2>14. Compare Predictive Distributions</h2>
+<p class="pace">Relevance loss &middot; &asymp;2 min &middot; elapsed &asymp;28.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The distortion $d_q(x,t)$ compares two label distributions: the one $x$ gives and the one $t$ gives.</p>
+<p>All objects come from $p$ and $q$: $m(t)=\sum_x p(x)q(t\mid x)$, and for $m(t)\gt 0$, $b(y\mid t)=\sum_x p(x,y)q(t\mid x)/m(t)=P(y\mid t)$. Values $t$ with $m(t)=0$ are never used. Support: if $p(x)q(t\mid x)\gt 0$ and $p(y\mid x)\gt 0$ then $b(y\mid t)\ge p(x,y)q(t\mid x)/m(t)\gt 0$, so every KL term with positive weight is finite; zero-weight pairs are skipped and $0\ln 0=0$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S14 (E04). Notation: $b$ as in E06.</p></div>
+</article>
+<!-- S15 — Relevance Decomposition -->
+<article>
+<h2>15. Relevance Decomposition</h2>
+<p class="pace">Relevance loss &middot; &asymp;2 min &middot; elapsed &asymp;30.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The expected predictive KL equals exactly the label information the encoder discards.</p>
+<p>Equivalent forms, all under the finite Markov law:</p>$$D_q=H(Y\mid T)-H(Y\mid X)$$$$\phantom{D_q}=I(X;Y)-I(T;Y)=I(X;Y\mid T).$$<p>The first is the excess log-loss of the last slide; the last uses the chain rule $I(X,T;Y)=I(T;Y)+I(X;Y\mid T)$ and $I(X,T;Y)=I(X;Y)$ by the Markov property.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S15 (E04). The identity is not written as a numbered theorem in E03; the slide cites it as derived as in E03 &sect;3. Archive p23&ndash;25. Checked on the toy law and five random laws.</p></div>
+</article>
+<!-- S16 — Proof: Expand the Predictive KL -->
+<article>
+<h2>16. Proof: Expand the Predictive KL</h2>
+<p class="pace">Relevance loss &middot; &asymp;3 min &middot; elapsed &asymp;33.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The Markov factorization turns the weighted KL into one expectation under $P$.</p>
+<p>The outer weight $p(x)q(t\mid x)$ times the inner $p(y\mid x)$ is $p(x,y)q(t\mid x)=P(x,y,t)$: this is where $Y-X-T$ is used. Then the log of a ratio splits into two expectations of the same law $P$. Numerator: $p(y\mid x)$; denominator: $b(y\mid t)$. Both are finite by the support remark of slide 14.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S16 (E04). Checked: intermediate expectations in <code>check_relevance_identity</code>.</p></div>
+</article>
+<!-- S17 — Proof: Collapse Each Average -->
+<article>
+<h2>17. Proof: Collapse Each Average</h2>
+<p class="pace">Relevance loss &middot; &asymp;3 min &middot; elapsed &asymp;36.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Each expectation sums out the variable it does not use, leaving a conditional entropy.</p>
+<p>First: the integrand does not depend on $t$, and $\sum_t q(t\mid x)=1$ leaves $\sum_{x,y}p(x,y)\ln p(y\mid x)=-H(Y\mid X)$. Second: the integrand does not depend on $x$, and $\sum_x p(x,y)q(t\mid x)=a(y,t)=P(y,t)=m(t)b(y\mid t)$, so the sum is $\sum_{y,t}P(y,t)\ln P(y\mid t)=-H(Y\mid T)$. All sums are finite. No conditional is replaced by an unconditional law.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S17 (E04).</p></div>
+</article>
+<!-- S18 — Proof: Subtract the Entropies -->
+<article>
+<h2>18. Proof: Subtract the Entropies</h2>
+<p class="pace">Relevance loss &middot; &asymp;2 min &middot; elapsed &asymp;38.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Writing both conditional entropies against $H(Y)$, the constant cancels and the theorem follows.</p>
+<p>$H(Y\mid T)=H(Y)-I(T;Y)$ and $H(Y\mid X)=H(Y)-I(X;Y)$, with the same $H(Y)$ since $Y$'s law is fixed by $p$. Optional: by the chain rule the result also equals $I(X;Y\mid T)$, the label information in $X$ that $T$ misses. No separate recap: the three steps fit on three slides.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S18 (E04). $I(X;Y\mid T)$ checked numerically.</p></div>
+</article>
+<!-- S19 — Zero Loss Preserves the Posterior -->
+<article>
+<h2>19. Zero Loss Preserves the Posterior</h2>
+<p class="pace">Relevance loss &middot; &asymp;2 min &middot; elapsed &asymp;40.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $D_q=0$ exactly when $t$ predicts the label as well as $x$ on every pair that occurs.</p>
+<p>$D_q$ is a nonnegative weighted sum of KLs, each zero iff its two laws are equal. So $D_q=0$ iff $b(\cdot\mid t)=p(\cdot\mid x)$ whenever $p(x)q(t\mid x)\gt 0$. Then $P(y\mid x,t)=p(y\mid x)=P(y\mid t)$ on the support, i.e. $Y-T-X$ also holds. This is sufficiency for this label $Y$; it implies nothing about recovering $X$ or about other tasks.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S19 (E04).</p></div>
+</article>
+<!-- S20 — IB Has an RD Form -->
+<article>
+<h2>20. IB Has an RD Form</h2>
+<p class="pace">Relevance loss &middot; &asymp;3 min &middot; elapsed &asymp;43.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Substituting the decomposition, IB becomes rate plus $\beta$ times expected predictive distortion, up to a constant.</p>
+<p>$I(T;Y)=I(X;Y)-D_q$ gives $\mathcal B_\beta=I(X;T)+\beta D_q-\beta I(X;Y)$, and $I(X;Y)$ is fixed by $p$, independent of $q$. Minimizing $\mathcal B_\beta$ is minimizing a Lagrangian of rate plus distortion. The same form as $R(D)$'s Lagrangian, not a new coding theorem: no code, block length or achievability is involved.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S20 (E04). Archive p22&ndash;26: its &ldquo;IB $=$ R(D)&rdquo; shorthand is qualified here (E02).</p></div>
+</article>
+<!-- S21 — The Distortion Moves Too -->
+<article>
+<h2>21. The Distortion Moves Too</h2>
+<p class="pace">Relevance loss &middot; &asymp;2 min &middot; elapsed &asymp;45.5 min</p>
+<p class="msg"><span class="kt">Message.</span> In IB the distortion $d_q$ is built from the encoder itself, so it moves when $q$ moves.</p>
+<p>In ordinary RD the matrix $d(x,\hat x)$ (squared error, Hamming) is fixed before optimizing, and $\mathbb E\,d$ is linear in the test channel, so the RD problem is convex. In IB, $b(\cdot\mid t)$ and hence $d_q$ depend on $q$. Convexity, the form of optima and the convergence of fixed-distortion alternating minimization therefore cannot be copied over wholesale. Avoid the unqualified statement &ldquo;IB equals $R(D)$&rdquo;.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S21 (E03, E04).</p></div>
+</article>
+<!-- S22 — Nuisance Removal Loses No Relevance -->
+<article>
+<h2>22. Nuisance Removal Loses No Relevance</h2>
+<p class="pace">Relevance loss &middot; &asymp;2.5 min &middot; elapsed &asymp;48 min</p>
+<p class="msg"><span class="kt">Message.</span> On the toy law, dropping $N$ costs nothing; dropping $A$ costs all $v$ nats.</p>
+<p>$T=A$: $b(Y=1\mid t)$ is $0.1$ or $0.9$, equal to $p(Y=1\mid x)$ for every $x$ mapped to $t$, so $d_q=0$. $T=N$ or constant: $b(Y=1\mid t)=0.5$, and $d_q(x,t)=D(\mathrm{Bern}(0.9)\|\mathrm{Bern}(0.5))=\ln 2-h(0.1)=v$ for every $x$. Consistent with the theorem: $D_q=v-I(T;Y)$. Also $H(Y\mid A)=h(0.1)$ and $H(Y\mid N)=\ln 2$. No new global-optimum claim.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S22 (E05). Table values checked.</p></div>
+</article>
+<!-- S23 — 03 Encoder Self-Consistency -->
+<article>
+<h2>23. 03 Encoder Self-Consistency</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;0.5 min &middot; elapsed &asymp;48.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 03 derives what an interior stationary encoder must look like.</p>
+<p>A necessary condition, with every derived quantity moving with the encoder.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S23 (E06).</p></div>
+</article>
+<!-- S24 — Vary Only the Encoder -->
+<article>
+<h2>24. Vary Only the Encoder</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;2 min &middot; elapsed &asymp;50.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The data law and $\beta$ are fixed; the encoder entries vary; $m$, $a$, $b$ are recomputed from them.</p>
+<p>The multiplier $\lambda(x)$ enforces each row sum. We work at interior points: every $q(t\mid x)\gt 0$, so small perturbations in any row-preserving direction stay feasible and a stationary point has zero directional derivative there. At a boundary point (some $q(t\mid x)=0$) the full KKT conditions include inequality multipliers; this proof does not supply them.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S24 (E06). Archive p11&ndash;20, lines 186&ndash;281.</p></div>
+</article>
+<!-- S25 — Marginals Follow the Encoder -->
+<article>
+<h2>25. Marginals Follow the Encoder</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;2 min &middot; elapsed &asymp;52.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $m$, $a$ and $b$ are functions of $q$: one entry $q(t\mid x)$ moves $m(t)$ by $p(x)$ and $a(y,t)$ by $p(x,y)$.</p>
+<p>Notation fixed for the rest of the lecture: $m$ the law of $T$, $a$ the joint of $(Y,T)$, $b=a/m$. Both $m$ and $a$ are linear in $q$, so $\partial m(t)/\partial q(t\mid x)=p(x)$ and $\partial a(y,t)/\partial q(t\mid x)=p(x,y)$; other entries $t'\ne t$ are unaffected. Holding $m$, $a$ or $b$ fixed while differentiating gives a different, wrong function.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S25 (E06).</p></div>
+</article>
+<!-- S26 — Interior Stationarity Gives Soft Assignment -->
+<article>
+<h2>26. Interior Stationarity Gives Soft Assignment</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;2 min &middot; elapsed &asymp;54.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Every interior stationary encoder is a soft assignment: prior mass times $e^{-\beta\times\text{predictive KL}}$, normalized per $x$.</p>
+<p>The equation is implicit: $m$ and $d_q$ on the right are computed from the same $q$ on the left. It is a necessary condition for interior stationary points (in particular for an interior global minimizer), not a sufficient one, and it certifies no global minimum. Do not reuse the archived note's iteration/convergence statement as a consequence.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S26 (E06, E16). E03 &sect;3.2, pp.&nbsp;10&ndash;12, Theorem 4. Signs and normalization from our own derivation (E03 note). Archive p11&ndash;20; archived note lines 50&ndash;93 not copied (E16).</p></div>
+</article>
+<!-- S27 — Derivation: Four Dependencies -->
+<article>
+<h2>27. Derivation: Four Dependencies</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;1 min &middot; elapsed &asymp;55.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The proof has four steps; the first two are chain rules through $m$ and $a$.</p>
+<p>Step 1 differentiates the rate (slides 28&ndash;29), step 2 the relevance (slides 30&ndash;31), step 3 adds the row multiplier (slide 32), step 4 isolates the predictive KL and normalizes (slides 33&ndash;34). $\partial_{t\mid x}$ means the partial derivative in the single entry $q(t\mid x)$ with all derived quantities moving.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S27 (E06).</p></div>
+</article>
+<!-- S28a — Proof 1: Write the Rate Through m -->
+<article>
+<h2>28. Proof 1: Write the Rate Through m</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;2 min &middot; elapsed &asymp;57.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Rewrite the rate so that each appearance of $q(t\mid x)$ is visible: once directly, once inside $m$.</p>
+<p>$\ln(q/m)=\ln q-\ln m$; in the second sum, $\sum_x p(x)q(t\mid x)\ln m(t)=m(t)\ln m(t)$. Both lines define the same function of all entries, on and off the row-sum simplex, so it can be differentiated entry by entry.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S28 (E06), first half. Archive p11&ndash;14.</p></div>
+</article>
+<!-- S28b — Proof 1: The +1 Terms Cancel -->
+<article>
+<h2>29. Proof 1: The +1 Terms Cancel</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;2 min &middot; elapsed &asymp;59.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Differentiating both terms gives two $p(x)\cdot 1$ terms that cancel, leaving $p(x)\ln(q/m)$.</p>
+<p>First term: only the summand $(x,t)$ contains $q(t\mid x)$, with derivative $p(x)[\ln q+1]$. Second term: only $s=t$ depends on $q(t\mid x)$; $\frac{d}{dm}(m\ln m)=\ln m+1$ times $\partial m(t)/\partial q(t\mid x)=p(x)$. Subtract.</p><p>Mutation warning. Freezing $m$ inside $\sum m\ln m$ gives $p(x)[\ln q+1]$. Freezing it only in the ratio, $p(x)\ln(q/m)+p(x)$, differs by the $x$-only $p(x)$, which a row-preserving direction cannot see; that variant passes row-preserving tests but is still the wrong derivative off the simplex. The checks show both behaviours.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S28 (E06), second half. Checked: finite differences, arbitrary and row-preserving directions; frozen-$m$ mutations fail.</p></div>
+</article>
+<!-- S29a — Proof 2: Write the Relevance Through a and m -->
+<article>
+<h2>30. Proof 2: Write the Relevance Through a and m</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;2 min &middot; elapsed &asymp;61.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Write the relevance with $a$, $m$ and the fixed $p(y)$ so every dependence on $q$ is explicit.</p>
+<p>$\ln\frac{a}{mp(y)}=\ln a-\ln m-\ln p(y)$ and $\sum_y a(y,t)=m(t)$. The last term $-\sum a\ln p(y)$ equals $-\sum_y p(y)\ln p(y)$ only when every row sums to 1; off the simplex it varies, and its derivative $-\sum_y p(x,y)\ln p(y)$ depends on $x$ only, so the multiplier absorbs it. Keeping it is the honest off-simplex calculation.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S29 (E06), first half. E06: off-simplex x-only term absorbed by the multiplier.</p></div>
+</article>
+<!-- S29b — Proof 2: Differentiate the Relevance -->
+<article>
+<h2>31. Proof 2: Differentiate the Relevance</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;2 min &middot; elapsed &asymp;63.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The $+1$ terms cancel because $\sum_y p(x,y)=p(x)$; what remains is a log-ratio against $p(y)$.</p>
+<p>$\frac{d}{da}(a\ln a)=\ln a+1$, times $p(x,y)$, summed over $y$; minus $[\ln m+1]p(x)$; minus $\sum_y p(x,y)\ln p(y)$. The ones give $\sum_y p(x,y)-p(x)=0$. Then factor $p(x,y)=p(x)p(y\mid x)$ and use $a/m=b$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S29 (E06), second half. Checked: finite differences; flipped sign and frozen-$m$ mutations fail.</p></div>
+</article>
+<!-- S30 — Proof 3: Enforce Row Normalization -->
+<article>
+<h2>32. Proof 3: Enforce Row Normalization</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;3 min &middot; elapsed &asymp;66.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Setting the Lagrangian derivative to zero and dividing by $p(x)\gt 0$ gives one equation per $(x,t)$ with one constant per row.</p>
+<p>$\partial_{t\mid x}\mathcal L=\partial I(X;T)-\beta\,\partial I(T;Y)+\lambda(x)$. The sign in front of $\lambda$ is a convention; with the opposite sign, $c(x)$ flips and the final normalized form is unchanged. $q$, $m$ and $b$ here all come from the same encoder.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S30 (E06). Checked: at a numerically found interior fixed point the gradient of $\mathcal B_eta$ is constant along each row.</p></div>
+</article>
+<!-- S31 — Proof 4: Isolate the Predictive KL -->
+<article>
+<h2>33. Proof 4: Isolate the Predictive KL</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;4 min &middot; elapsed &asymp;70.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Adding and subtracting $\ln p(y\mid x)$ splits the sum into an $x$-only KL minus the predictive KL $d_q$.</p>
+<p>$\ln\frac{b}{p(y)}=\ln\frac{p(y\mid x)}{p(y)}-\ln\frac{p(y\mid x)}{b}$. Averaging over $p(y\mid x)$ gives $D(p(Y\mid x)\|p(Y))-d_q(x,t)$. Substitute into the slide-32 equation. The first KL depends on $x$ only and goes with $c(x)$ into a per-row constant; it must not be merged into $d_q$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S31 (E06).</p></div>
+</article>
+<!-- S32 — Proof 4: Normalize the Exponential -->
+<article>
+<h2>34. Proof 4: Normalize the Exponential</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;3 min &middot; elapsed &asymp;73.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Exponentiate, then fix the per-row constant by $\sum_t q(t\mid x)=1$: the constant is $Z(x)$.</p>
+<p>Large $d_q(x,t)$ means $t$ predicts the label badly for $x$, and $e^{-\beta d_q}$ lowers its weight. $Z(x)$ must be recomputed for every $x$; it is not a global constant. Summing the final form over $t$ gives 1 by construction.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S32 (E06). Checked: Gibbs update rows sum to 1, all entries positive, induced $m$, $b$ are pmfs.</p></div>
+</article>
+<!-- S33 — Three Coupled Distributions -->
+<article>
+<h2>35. Three Coupled Distributions</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;3 min &middot; elapsed &asymp;76.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The stationary encoder, its marginal and its label conditional must agree with each other simultaneously.</p>
+<p>$b(y\mid t)=\sum_x w_t(x)\,p(y\mid x)$ with mixture weights $w_t(x)=p(x)q(t\mid x)/m(t)$, a pmf over $x$: the label law of a cluster averages the label laws of its members. A solution is a triple $(q,m,b)$ satisfying all three equations. Iterating them is a natural algorithm, but no algorithm or convergence theorem is claimed in this lecture.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S33 (E03, E06). E03 &sect;3.2, Eqs.&nbsp;16&ndash;28.</p></div>
+</article>
+<!-- S34 — Proof Recap: Keep the Dependencies -->
+<article>
+<h2>36. Proof Recap: Keep the Dependencies</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;1 min &middot; elapsed &asymp;77.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Chain rules through $m$, $a$, $b$; one constant per row; normalize.</p>
+<p>Local recap of slides 27&ndash;34, not the closing synthesis. Scope stays: finite alphabets, $p\gt 0$, $q\gt 0$, interior stationary points.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S34 (E06).</p></div>
+</article>
+<!-- S35 — Similar Predictions Share a Cluster -->
+<article>
+<h2>37. Similar Predictions Share a Cluster</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;3 min &middot; elapsed &asymp;80.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The odds between two clusters depend only on their masses and on how well each predicts $x$'s label law.</p>
+<p>$Z(x)$ cancels in the ratio. Toy reading (one Gibbs update, not a stationary point): $m=(\tfrac12,\tfrac12)$ and $b$ from $T=A$, so $b(\cdot\mid 0)=\mathrm{Bern}(0.1)$, $b(\cdot\mid 1)=\mathrm{Bern}(0.9)$. For $x$ with $a=1$, $p(\cdot\mid x)=\mathrm{Bern}(0.9)$: $d_q(x,1)=0$, $d_q(x,0)=D(\mathrm{Bern}(0.9)\|\mathrm{Bern}(0.1))=0.8\ln 9\approx 1.758$. Odds $q(1\mid x)/q(0\mid x)=e^{1.758\beta}$, about $33.6$ at $\beta=2$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S35 (E05, E06). Checked: odds identity at a fixed point; $0.8\ln 9$ and $e^{2\cdot 0.8\ln 9}$.</p></div>
+</article>
+<!-- S36 — A Fixed Point Is Not a Certificate -->
+<article>
+<h2>38. A Fixed Point Is Not a Certificate</h2>
+<p class="pace">Encoder self-consistency &middot; &asymp;1.5 min &middot; elapsed &asymp;82 min</p>
+<p class="msg"><span class="kt">Message.</span> One update, a stationary point and a global minimizer are three different things.</p>
+<p>Example on the toy law: $q(t\mid x)=m(t)$ makes $T$ independent of $X$; then $b(\cdot\mid t)=p(Y)$, $d_q(x,t)$ does not depend on $t$, and the Gibbs form returns $m(t)$: a fixed point at every $\beta$, with $\mathcal B_\beta=0$. At $\beta=4$ the soft-$A$ encoder ($q(t=a\mid x)=0.99$) has $\mathcal B_4\lt 0$. Nonconvexity: that encoder and its label swap have equal cost, and their average is the independent encoder with cost 0, above the average. Limitations only: initialization matters and boundary points are excluded.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S36 (E03, E06). E03 &sect;3.3, pp.&nbsp;13&ndash;14. Checked: fixed point for $eta\in\{0,\dots,10\}$, $\mathcal B_4$ value, label-swap nonconvexity.</p></div>
+</article>
+<!-- S37 — 04 What Compression Keeps -->
+<article>
+<h2>39. 04 What Compression Keeps</h2>
+<p class="pace">What compression keeps &middot; &asymp;0.5 min &middot; elapsed &asymp;82.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 04 reads the result: compression keeps the label posterior, not the input.</p>
+<p>Back to the toy law for one comparison, then the synthesis.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S37 (E04, E05).</p></div>
+</article>
+<!-- S38 — Label Prediction Need Not Reconstruct X -->
+<article>
+<h2>40. Label Prediction Need Not Reconstruct X</h2>
+<p class="pace">What compression keeps &middot; &asymp;3.5 min &middot; elapsed &asymp;86 min</p>
+<p class="msg"><span class="kt">Message.</span> $T=A$ predicts the label as well as $X$ does while knowing nothing about $N$.</p>
+<p>Label: given $t$, guess $Y=t$; error $0.1$, the Bayes error from $X$ as well, so the irreducible noise remains. Input: given $A$, $N$ is still a fair bit ($H(X\mid A)=\ln 2$), so any guess of $N$ is wrong half the time. This is task-specific representation compression; it is not physical storage, and it says nothing about a different label.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S38 (E05). Checked: $H(X\mid T{=}A)=\ln 2$, error $1/2$ for $N$, Bayes error $0.1$.</p></div>
+</article>
+<!-- S39 — Task, Distortion, Encoder -->
+<article>
+<h2>41. Task, Distortion, Encoder</h2>
+<p class="pace">What compression keeps &middot; &asymp;3 min &middot; elapsed &asymp;89 min</p>
+<p class="msg"><span class="kt">Message.</span> Choosing the label fixes the distortion, and stationarity turns the distortion into a soft assignment.</p>
+<p>The only global synthesis. Exact: $D_q=I(X;Y)-I(T;Y)$ for any encoder. Necessary only: the Gibbs form, for finite alphabets at interior stationary points. In practice $p(x,y)$ is unknown and $m$, $b$ cannot be computed; a trainable objective replaces them with approximations, for example a classifier for $b$ and a fixed prior for $m$, and must account for the resulting gap. That is not a learning guarantee.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S39 (E03&ndash;E06).</p></div>
+</article>
+<!-- S40 — Questions -->
+<article>
+<h2>42. Questions</h2>
+<p class="pace">What compression keeps &middot; &asymp;1 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> Check understanding before leaving.</p>
+<p>Suggested checks: Why is $T=N$ worse than a constant for every $\beta\gt 0$? Where exactly does the proof of slide 16 use $Y-X-T$? Which term would survive if $m$ were held fixed? Why is $q=m$ a fixed point but not a minimizer at $\beta=4$?</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S40 (E01).</p></div>
+</article>
+
+</body>
+</html>

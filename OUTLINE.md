@@ -76,8 +76,8 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | Rate–distortion theorem: converse + random-codebook achievability (active W6) | `courses/infotheory/lectures/03-lossy-quantization/lecture06-rate-distortion.html:295, :317-375, :542-677` |
 | Gaussian R(D) proof, Lloyd–Max, output-weighted error (active W7) | `courses/infotheory/lectures/03-lossy-quantization/lecture07-gaussian-scalar.html:151, :443, :762` |
 | TurboQuant rotation + QJL residual correction, KV-cache attention (active W8) | `courses/infotheory/lectures/03-lossy-quantization/lecture08-turboquant.html:239, :568-653, :719` |
-| Joint vs product classification, Barber–Agakov and Donsker–Varadhan MI bounds, population vs sample (active W9) | `courses/infotheory/lectures/04-variational-contrastive/lecture09-variational-mi.html:214, :292, :506-559, :589, :662` |
-| InfoNCE two-gap lower-bound proof, ln K ceiling, CLIP symmetric loss, zero-shot scoring (active W10) | `courses/infotheory/lectures/04-variational-contrastive/lecture10-infonce-clip.html:255, :268-386, :424, :650, :807` |
+| Joint vs product classification, Barber–Agakov and Donsker–Varadhan MI bounds, population vs sample (active W9) | `courses/infotheory/lectures/04-variational-contrastive/lecture09-variational-mi.html:215, :293, :507-559, :590, :663` |
+| InfoNCE two-gap lower-bound proof, ln K ceiling, CLIP symmetric loss, zero-shot scoring (active W10) | `courses/infotheory/lectures/04-variational-contrastive/lecture10-infonce-clip.html:256, :269-386, :425, :651, :808` |
 | Rate–distortion theorem (Shannon) | `courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html:258-311` |
 | Lloyd–Max / scalar quantization | `courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html:143-199` |
 | Gaussian R(D), Shannon lower bound, pruning | `courses/infotheory/lectures/backup/04-lossy/lossy2-gaussian-laplacian.html:63-232` |

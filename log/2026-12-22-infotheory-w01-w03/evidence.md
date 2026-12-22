@@ -222,3 +222,26 @@ The source cutoff is the existing course. Original papers below verify retained 
 - Source: direct substitution into E02/E03/E21 definitions; plan requests reproducible original teaching diagrams. slides owns their implementation and records actual figure-generation inputs/paths in work-rN.md; no generated figure file exists yet.
 - Does not establish: a claim about OpenAI's plotted log base, tokenizer, dataset or archive-size savings.
 - Label: illustrative example / our calculation.
+
+## E32 — OpenAI chart source-data verification and interpretation boundary
+- Source: https://openai.com/index/perplexity-and-intelligence/ , Jakub Pachocki, 22 November 2026; opening embedded Vega-Lite chart and evaluation/limitations text, fetched 22 December 2026 during round1 review.
+- Verification: the embedded source specification equals `courses/infotheory/lectures/01-entropy-lossless/figures/openai-perplexity-spec.json` at d0231c4594f0408a9036da086e7b90b610c0a4ab. Source data/labels/domains retained in the enlarged re-render; aesthetic handling is disclosed in the committed figure provenance. Regeneration paths: `figures/render-openai-perplexity.mjs` and `figures/l1-render-openai-perplexity.mjs` under that folder.
+- Setup: source-reported base-model log-perplexity on a fixed held-out internal codebase snapshot. Base and tokenizer are not specified. Milestone annotations are the article's interpretations, not measured intelligence thresholds.
+- Does not establish: the source entropy, population KL for each model, a universal capability scale, or actual archive sizes. Population CE=H+D needs a fixed source and common representation/units; finite held-out loss is an estimate and need not be above true H on every sample.
+- Label: published source report / our source-data verification. This clarifies E22; no new empirical result.
+
+## E33 — Arithmetic-coding source formula and implementation scope
+- Source: Delétang et al., ICLR2024 proceedings version, https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf , §2 p3, Fig.1 p2, §3.1–3.2 p5; checked during round1 review.
+- Claim: §2 prints `-ceil(log rho(x_1:n))+1`, not `ceil(-log rho(x_1:n))+1`. The latter in the draft note is an incorrect attribution. E30 remains our independently proved contained-cell construction with overhead <2; it is not being replaced by the paper's different rounding expression.
+- Verified supporting scope: Fig.1 shows successive conditional intervals for AIXI; §3.1 uses 2048-byte chunks without prior-chunk history; §3.2 distinguishes raw compression rate excluding model storage from adjusted rate including it.
+- Does not establish: that our termination convention is identical to the paper's, or that all finite-precision coders satisfy our exact overhead. Howard–Vitter is still a secondary attribution via this paper, not an independently audited primary result.
+- Label: published result / source verification; E30 construction remains our calculation.
+
+## E34 — Round1 corrections to mathematical conclusions
+- Source/setup: direct verification of the formulas in the reviewed decks at d0231c4594f0408a9036da086e7b90b610c0a4ab against E02/E03/E29/E30. Details and exact locations in review-r1.md F01–F08/F20.
+- Source-coding rate: the proved statements cover R>H and R<H, not an iff excluding R=H. Uniform binary data admit zero-error rate H=1. Typical-set indexing must respect integer cardinality when M_n=floor(2^(nR)).
+- Arithmetic normalization: overhead is <2/n, but neither H(p_n)/n nor D(p_n||q_n)/n is generally constant; a model mismatch confined to the first symbol provides constant block divergence and a vanishing normalized divergence.
+- Run-length problem: the tuple (X_1,L_1,...,L_10) has entropy21 and determines a finite binary string of ten complete runs bijectively. That stopped string therefore also has entropy21. Its expected number of binary symbols is20; this is not its entropy. E29's numerical answers and ratio of expected totals remain correct.
+- Coding conventions: a positive-length Shannon construction excludes a one-symbol support unless separately handled with a known-length convention. Infinite fair-coin runs terminate almost surely, not on every sample-space realization.
+- Does not establish: new course topics or require adding these counterexamples as new slides. These are bounded correctness repairs at the approved depth.
+- Label: our calculation / functional verification of existing mathematical content.

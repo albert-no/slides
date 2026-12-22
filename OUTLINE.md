@@ -9,15 +9,14 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 ### `courses/` — semester-long lecture series
 
 - **`courses/infotheory/`** — Information-theory course. Four artifact types: `lectures/` (slides), `notes/` (LaTeX notes), `exam/`, and `overleaf/` (frozen archive). See `courses/infotheory/OUTLINE.md`.
-  - `lectures/` — slide series, 8 numbered topic folders (paired decks + `-note.html`):
-    - `01-entropy/` — Foundations: entropy, KL, joint/conditional MI, DPI, Fano (2 lectures)
-    - `02-lossless/` — Codes/Kraft/Huffman, AEP/arithmetic, Markov/LZ (3 lectures)
-    - `03-diffentropy/` — Differential entropy, MaxEnt/Gaussian/EPI, AWGN/water-filling/I-MMSE (3 lectures)
-    - `04-lossy/` — Rate–distortion + LLM compression (4 lectures)
-    - `05-mi/` — Variational MI bounds, InfoNCE/CLIP (2 lectures); closes with $f$-divergence unification
-    - `06-divergence/` — $f$-divergence + GAN ($\equiv$ JS), Fisher divergence + score matching ($\equiv$ diffusion) (2 lectures)
-    - `07-diffusion/` — Diffusion as hierarchical VAE; closes with score-matching equivalence (3 lectures)
-    - `08-ib/` — Information Bottleneck: IB Lagrangian, VIB, information plane (2 lectures)
+  - `lectures/` — active 14-week slide series in 6 topic folders; each week a 90-minute lecture and a 40-minute problem session, every deck with a paired `-note.html`. See `courses/infotheory/lectures/OUTLINE.md`:
+    - `01-entropy-lossless/` — W1–3: entropy and prediction loss, lossless limits, arithmetic and LLM compression
+    - `02-mutual-information/` — W4: mutual information, data processing and representations
+    - `03-lossy-quantization/` — W5–8: continuous information, rate–distortion, scalar quantization, TurboQuant/KV-cache compression
+    - `04-variational-contrastive/` — W9–10: variational MI bounds, InfoNCE and CLIP
+    - `05-information-bottleneck/` — W11–12: information bottleneck and supervised VIB
+    - `06-vae-diffusion/` — W13–14: ELBO, Gaussian VAE and a brief diffusion connection
+    - `backup/` — the original eight topic folders (21 lecture decks with notes and assets); archived, not the active syllabus
   - `notes/` — canonical LaTeX notes (2026); `exam/` — finals 2024–26; `overleaf/` — frozen legacy source
 - **`courses/privacy/`** — Privacy series. Three artifact types: `lectures/` (slides, 6 numbered topic folders), `exam/` (homework/midterm/final set), and `overleaf/` (frozen legacy source). See `courses/privacy/OUTLINE.md`.
   - `lectures/01-dp/` — Differential privacy: 8 decks, `dp1`–`dp7` foundations + `dp8-fl.html` capstone (NeurIPS 2023: RRSC result). LaTeX source in `tex/dp.tex`

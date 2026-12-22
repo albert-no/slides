@@ -40,7 +40,7 @@ Proofs on slides: H ≥ 0 (S09 `:326`), independent additivity (S10 `:364`), CE 
 | Title | S01 | `:70` |
 | **01 — Finite source** | S02–S06: H(U₁) = 31/16 bits | `:82-149` |
 | **02 — Run-length source** | S07–S12: P(L₁ = j) = 2⁻ʲ, H(L₁) = 2 bits | `:150-258` |
-| Takeaway / closing | S13–S14 | `:259-292` |
+| Takeaway / closing | S13–S14 | `:259-284` |
 
 Provenance: Midterm 2024 Problem 1(2)(a) and Midterm 2025 Problem 1(a) (`../../overleaf/hwexam/midterm24.tex`, `../../overleaf/hwexam/midterm25.tex`); locators in the note.
 
@@ -63,7 +63,7 @@ Proofs on slides: Kraft necessity (S09 `:263`) and sufficiency (S10a `:274`, gre
 |---|---|---|
 | Title / question (verbatim, split S02a/S02b) | S01–S04 | `:76-152` |
 | Solution | S05–S10: 70 outcomes, P(N = n), H(X) = E[N] = 93/16 bits | `:153-225` |
-| Takeaway / closing | S11–S13 | `:226-267` |
+| Takeaway / closing | S11–S13 | `:226-259` |
 
 Provenance: Midterm 2026 Problem 1(4) (`../../overleaf/hwexam/midterm26.tex`).
 

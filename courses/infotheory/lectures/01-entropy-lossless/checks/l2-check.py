@@ -1,4 +1,7 @@
-"""Exact checks for lecture02-lossless-limits numbers (P2)."""
+"""Exact checks for the numbers in lecture02-lossless-limits.html and its note.
+
+Run from the topic folder: python3 checks/l2-check.py
+"""
 from fractions import Fraction as F
 from math import comb, log2, ceil
 import itertools
@@ -71,3 +74,15 @@ _p=0.99
 print("E20 H_b(0.01) =", round(-_p*_l(_p)-(1-_p)*_l(1-_p),4), " Shannon lengths", (__import__('math').ceil(-_l(_p)), __import__('math').ceil(-_l(1-_p))), " mean", round(_p*1+(1-_p)*7,4))
 # S38 / S39 checks: dyadic l(a)=1 < H=1.75
 print("S39 l(a)=1 < H=1.75:", 1 < 1.75)
+
+# S31 note: equality example. Uniform binary source, H = 1, R = 1: the identity map
+# on {0,1}^n uses M_n = floor(2^n) = 2^n indices and has zero error.
+for n in range(1,9):
+    assert 2**n == len(list(itertools.product("01",repeat=n)))
+print("S31 uniform binary: identity code, M_n = 2^n = |{0,1}^n| for n=1..8, zero error at R = H = 1")
+
+# S32 note: the real chain 2^{n(H+eps)} <= floor(2^{nR}) can fail at small n;
+# the integer chain |A| <= floor(2^{n(H+eps)}) <= floor(2^{nR}) always holds.
+he, R, n = 0.9, 0.95, 1
+assert 2**(n*he) > int(2**(n*R)) == 1
+print(f"S32 n=1, H+eps=0.9, R=0.95: 2^0.9 = {2**0.9:.4f} > floor(2^0.95) = {int(2**0.95)}")

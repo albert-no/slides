@@ -4,7 +4,7 @@ deck: courses/infotheory/lectures/05-information-bottleneck/ (two lectures, two 
 audience / mode / duration: AAI5016 master's; rigorous; lectures 90 minutes each within 120-minute slots, problems 40 minutes each within 60-minute slots
 baseline: 5cfbecf873ff4fc09154391eb0f2f26cf49aa8c9
 id commit: 52ce1977a3df8bb0bc082c1b727a7a97372080b6 (attribute-only versus pre-ID219f5bd866b882eebaf4594023745b5d844159c9 independently verified)
-branch: 2026-12-22-infotheory-w11-w12 (created from exact baseline; local/origin 10a3354782331a6d2d08474696966e18839f0aaa)
+branch: 2026-12-22-infotheory-w11-w12 (created from exact baseline; local/origin/GitHub REST f3c7ef9258f1ba000c378b86a00e039256c9b7d4)
 pr: none; topic package for one cumulative parent course PR
 state: approved
 round: 3 of 3
@@ -28,6 +28,8 @@ albert decisions:
   - Round2 completed at107b311e1235fa5901128de2bd474c625255ac16: verdict revise; F01–F08 closed. Sole remaining F09 corrects the L12 S12 note claim that the archive proved only the inequality; its p22 proof already exposes the exact gap. Review-r2 and E20 complete; no plan change, main edit, ID/time change or depth expansion. All four checks/eight HTML lints pass; 18 changed/neighbour main pages and six print pages read; 101 note articles probed at415 content width. State in-work, round2 of3; await pushed work-r3 for final allowed review.
   - Round3 target 2026-12-22 23:09 KST: pushed10a3354782331a6d2d08474696966e18839f0aaa verified; local/origin match. Record72003e350b334954f69c0aa462a5737ac877d646 has four exact authorized copies; revisionb922de36beb7cd9b5a5cdd8418c7409cadfb361e changes only two lines in L12 note S12; final commit adds only work-r3. State in-review, round3 of3, recheck F09 and S11–S13 notes at the exact snapshot.
   - Round3 completed at10a3354782331a6d2d08474696966e18839f0aaa: approved; F01–F09 closed, no new findings. The sole note correction matches the archived exact-gap proof; S11–S13 visually clean and all38 L12 note articles clean at415 content width. L12-note lint/check-vib pass; all other content unchanged from reviewed107b311. State approved, round3 of3. Await pushed closeout confined to log/2026-12-22-infotheory-w11-w12/; no parent refresh/integration until independently verified.
+  - Closeout checkpoint 2026-12-22 23:12 KST: pushedf3c7ef9258f1ba000c378b86a00e039256c9b7d4 independently verified; local/origin/GitHub REST refs match. Sole commit after approved10a3354 changes only child job.md and review-r3.md; job/requests/evidence/plan-v2/review-r3 copies exact before this header update. Child closeout gate complete. Parent remains5cfbecf; exact fast-forward work order is in parent job.md. Defer this header copy to the next authorized topic record, not an extra closeout/integration commit.
+  - Parent integration checkpoint following2026-12-22 23:13KST pointer: parent local/origin/GitHub REST refs independently verified at exactf3c7ef9258f1ba000c378b86a00e039256c9b7d4. No new commit; fifth-topic gate complete. This living-header refresh is copied with the first authorized W13–W14 record, not an extra integration commit.
   - No actual usage-limit event; no five-hour timer scheduled. On a real event use the parent plan-v4 checkpoint/recovery procedure.
   - No child PR, no main changes, no force push, no branch deletion, no merge authorization.
 

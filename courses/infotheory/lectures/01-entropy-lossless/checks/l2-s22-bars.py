@@ -1,3 +1,7 @@
+"""Bar geometry for lecture02-lossless-limits.html slide S22.
+
+Run from the topic folder: python3 checks/l2-s22-bars.py
+"""
 # S22 bar geometry: K ~ Binomial(20, 1/4); X = 90 + 70k (bar left), width 46; Y = 320 - 1200*P(K=k)
 from fractions import Fraction as F
 from math import comb

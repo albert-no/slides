@@ -51,3 +51,7 @@ C20: work folder by folder sequentially. Finish the first folder then move on to
 C21: each folder work requires review by slides-review multiple times.
 
 C22: If you hit any of limits of either codex or claude, pause the jab and resume after 5 hours.
+
+# Albert’s reporting update — 2026-12-22, 20:10 Asia/Seoul
+
+C23: keep me updated after each commit or hit the limit

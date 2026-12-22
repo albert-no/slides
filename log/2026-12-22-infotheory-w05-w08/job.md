@@ -3,12 +3,13 @@ size: large
 deck: courses/infotheory/lectures/03-lossy-quantization/ (four weekly lecture/problem pairs and paired notes)
 audience / mode / duration: AAI5016 master's / rigorous / four 90-minute lectures plus four 40-minute problem sessions within scheduled 120/60-minute weekly slots
 baseline: cf4797afc765a9642abb597353da32d24d188d1a
-id commit: pending separate attribute-only assignment after initial drafts
+id commit: 74e998c86f4fb83aad828e880b9b5249ae9559c9 (verified attribute-only against draft 3ff01b766d0e4c48bb5e45bfc66c69b0c0a58d28)
 branch: 2026-12-22-infotheory-w05-w08 (slides reports created at the exact baseline, 2026-12-22 19:33 KST)
 pr: none; third topic review package for the single parent course PR
 state: in-work
-round: 0 of 3
+round: 1 of 3
 albert decisions:
+  - 2026-12-22 20:10 KST (C23): Albert requests an update after each commit or any limit hit. slides sends slides-review a one-line commit/status pointer with each new SHA; slides-review reports it to Albert, distinguishing committed, in-review and approved states. This replaces the previous milestone-only reporting cadence, not the review/merge gates.
   - 2026-12-22 16:20 KST: Recurring theory/application direction accepted; cumulative problem sessions authorized.
   - 2026-12-22 16:28 KST: Actual implementation in six sequential folders authorized; authored 90/40-minute targets, commits and multiple reviews per folder; conditional five-hour recovery after agent limits.
   - Parent plan-v4.md governs. Approved stages 1–3 cover W5–W8 continuous information, RD, Gaussian/scalar quantization and TurboQuant/KV applications; this child supplies stage 4 detail.
@@ -21,6 +22,8 @@ albert decisions:
   - Evidence: E01–E15; original requests C01–C22 retained unchanged. Bounded repairs address archived conditional random-coding logic, Gaussian-test-channel interpretation, Lloyd numerics and TurboQuant guarantee/benchmark scope.
   - Build acknowledgment: slides reports branch creation at cf4797a and initial tracked-record preparation; P1–P6 build follows. Await complete work-r1.md with exact pushed SHA; no review round started.
   - 2026-12-22 20:01 KST build status (executor-reported, not independently reviewed): P1–P6 merged locally; all eight main decks visually checked and mechanical checks passed. OUTLINE integration, separate ID-only commit, push and work-r1.md remain pending. State stays in-work; review awaits the exact pushed commit pointer.
+  - Round 1 complete at 727c93540b2f964679e8a832df4bdc1faba980eb: verdict revise, F01–F07 blocking. Full 246-slide/246-note content and presentation review; plan-v2 clarifies fixed-weight unbiasedness and finite-moment scalar optimization without changing scope or 90/40 timing. State in-review → revise → in-work on handoff; await work-r2.
+  - Review records: plan-v2.md and review-r1.md complete; evidence E16–E18 appended. Refresh parent/child C23 records and send a SHA/status pointer after each new commit, even record-only commits. No parent integration before approval and verified closeout.
   - Limits: none observed/reported; no five-hour recovery timer active.
 
 ## Size and scope

@@ -8,7 +8,7 @@ The pre-refactor eight-folder series (`01-entropy/` … `08-ib/`) is archived in
 
 | Weeks | Folder | Topic | Weekly lectures | Status |
 |---|---|---|---|---|
-| 1–3 | `01-entropy-lossless/` | Entropy, prediction and lossless compression | W1 entropy, KL and prediction loss; W2 lossless coding limits (Kraft, entropy bounds, AEP, source coding theorem); W3 arithmetic coding and LLM-based compression | in progress (job `2026-12-22-infotheory-w01-w03`) |
+| 1–3 | `01-entropy-lossless/` | Entropy, prediction and lossless compression | W1 entropy, KL and prediction loss; W2 lossless coding limits (Kraft, entropy bounds, AEP, source coding theorem); W3 arithmetic coding and LLM-based compression | drafted, in review: 3 lectures + 3 problem sessions (job `2026-12-22-infotheory-w01-w03`) |
 | 4 | `02-mutual-information/` | Mutual information | W4 mutual information, data processing and representations | planned — no decks yet |
 | 5–8 | `03-lossy-quantization/` | Lossy compression and quantization | W5 continuous information; W6 rate–distortion; W7 scalar quantization; W8 TurboQuant and LLM quantization | planned — no decks yet |
 | 9–10 | `04-variational-contrastive/` | Variational and contrastive MI | W9 variational MI bounds; W10 InfoNCE and CLIP | planned — no decks yet |

@@ -9,8 +9,8 @@ The pre-refactor eight-folder series (`01-entropy/` … `08-ib/`) is archived in
 | Weeks | Folder | Topic | Weekly lectures | Status |
 |---|---|---|---|---|
 | 1–3 | `01-entropy-lossless/` | Entropy, prediction and lossless compression | W1 entropy, KL and prediction loss; W2 lossless coding limits (Kraft, entropy bounds, AEP, source coding theorem); W3 arithmetic coding and LLM-based compression | approved at 1eaaa9a; closeout eb1f58b: 3 lectures + 3 problem sessions (job `2026-12-22-infotheory-w01-w03`) |
-| 4 | `02-mutual-information/` | Mutual information | W4 mutual information, data processing and representations | drafted, in review: lecture 4 + problem session 4 (job `2026-12-22-infotheory-w04`) |
-| 5–8 | `03-lossy-quantization/` | Lossy compression and quantization | W5 continuous information; W6 rate–distortion; W7 scalar quantization; W8 TurboQuant and LLM quantization | planned — no decks yet |
+| 4 | `02-mutual-information/` | Mutual information | W4 mutual information, data processing and representations | approved; closeout cf4797a: lecture 4 + problem session 4 (job `2026-12-22-infotheory-w04`) |
+| 5–8 | `03-lossy-quantization/` | Lossy compression and quantization | W5 continuous information and quantization; W6 rate–distortion; W7 Gaussian RD and scalar quantization; W8 TurboQuant and attention-cache quantization | drafted, in review: 4 lectures + 4 problem sessions (job `2026-12-22-infotheory-w05-w08`) |
 | 9–10 | `04-variational-contrastive/` | Variational and contrastive MI | W9 variational MI bounds; W10 InfoNCE and CLIP | planned — no decks yet |
 | 11–12 | `05-information-bottleneck/` | Information bottleneck | W11 information bottleneck; W12 supervised variational IB | planned — no decks yet |
 | 13–14 | `06-vae-diffusion/` | ELBO, VAE and a brief diffusion connection | W13 ELBO; W14 Gaussian VAE and a brief diffusion connection | planned — no decks yet |

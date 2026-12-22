@@ -1,4 +1,5 @@
-"""Exact checks for the P4 problem-session answers (E29). Run: python3 -I check_solutions.py"""
+"""Exact checks for the problem-session answers (problems01-03, E29).
+Run from the topic folder courses/infotheory/lectures/01-entropy-lossless/: python3 -I checks/problems-check.py"""
 from fractions import Fraction as F
 from itertools import product
 from math import comb, log2
@@ -58,6 +59,33 @@ H_tuple = 1 + 10*2
 EL = 10*2
 print("H(X1,L1..L10) =", H_tuple, "; Albert's code mean =", 1 + 10*2, "; E[sum L] =", EL)
 assert H_tuple == 21 and EL == 20
+
+# problems03 S12 (F03): the finite string of ten complete runs, W = X_1..X_S with S = L_1+...+L_10,
+# is in bijection with the tuple (X_1, L_1..L_10), so H(W) = H(tuple) = 21 bits, not E[S]*1 = 20.
+def runs(w):
+    ls, cur = [], 1
+    for a, b in zip(w, w[1:]):
+        if a == b: cur += 1
+        else: ls.append(cur); cur = 1
+    ls.append(cur); return w[0], tuple(ls)
+def build(x, ls):
+    out, cur = [], x
+    for l in ls: out += [cur]*l; cur = 1 - cur
+    return tuple(out)
+for n in range(10, 17):
+    ws = [w for w in product([0,1], repeat=n) if len(runs(w)[1]) == 10]
+    assert len(ws) == 2*comb(n-1, 9), n
+    tups = {runs(w) for w in ws}
+    assert len(tups) == len(ws)                      # injective
+    assert all(build(*runs(w)) == w for w in ws)     # inverse
+# P(first ten runs = w) = 2^-(|w|+1): the stop needs the next bit to flip (tuple law above).
+# So H(W) = E[S+1]; check the exact series sum_n 2C(n-1,9) 2^-(n+1) (n+1) -> 21, mass -> 1.
+mass = sum(F(2*comb(n-1,9), 2**(n+1)) for n in range(10, 800))
+HW = sum(F(2*comb(n-1,9), 2**(n+1)) * (n+1) for n in range(10, 800))
+ES = sum(F(2*comb(n-1,9), 2**(n+1)) * n for n in range(10, 800))
+assert abs(mass - 1) < F(1, 10**150) and abs(HW - 21) < F(1, 10**150) and abs(ES - 20) < F(1, 10**150)
+print("ten-run string <-> tuple bijection (n<=16); H(string) = E[S+1] -> 21 bits; E[S] -> 20 symbols")
+print("ratio of expected totals: 21/20 =", F(21, 20), "code bits per source symbol")
 
 # problems02: midterm2026 P1(4) World Series. Enumerate all stopped sequences.
 outs = []

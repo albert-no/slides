@@ -6,8 +6,8 @@ baseline: eb1f58b960685d44f1726c8fc0f37007e30b59cc
 id commit: 119f4f1d9a76b4272656264f781c3c0164def4f5 (verified attribute-only)
 branch: 2026-12-22-infotheory-w04
 pr: none; topic review package for the single parent course PR
-state: in-work
-round: 1 of 3
+state: approved
+round: 2 of 3
 albert decisions:
   - 2026-12-22 16:20 KST: Approved recurring theory–application direction; cumulative problems authorized (C14–C15).
   - 2026-12-22 16:28 KST: Authorized actual implementation, six topic folders, 90/40-minute targets, sequential completion/commits, multiple reviews and conditional five-hour limit recovery (C16–C22).
@@ -19,6 +19,7 @@ albert decisions:
   - Source corrections: archived conditional-entropy example does not establish its strict title; archived DPI sufficient-statistic wording reverses the roles; the historical strong-typicality strict bound needs a nondegenerate finite alphabet. Correct active reuse only; do not edit originals.
   - Merge: not authorized; no child PR.
   - Round1 target: a471786d4da805e452f49d63966c67bd5dae3675, received2026-12-22 18:43KST; content draft d2d60f3, ID-only119f4f1. PassA all content/notes/proofs/sources and PassB all63 live renders, full PDFs and narrow notes complete. Verdict revise in review-r1.md; F01–F08 blocking. State in-review → revise → in-work on handoff. Await work-r2 exact pushed SHA.
+  - Round2 target: b9348778aba6c8300b540b2765bb26683e106243, received2026-12-22 18:59KST; targeted content/source and presentation rechecks complete. Verdict approved in review-r2.md; all F01–F08 closed.45/18 slides and paired notes;90/40 minutes unchanged. Await pushed child-log-only closeout; no parent integration or later-folder build yet.
   - Limits: none detected; no recovery timer active.
 
 ## Size and scope

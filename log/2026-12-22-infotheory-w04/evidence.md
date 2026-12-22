@@ -97,3 +97,9 @@ All repository sources below are pinned to **eb1f58b960685d44f1726c8fc0f37007e30
 - Figure/regeneration path: same repository-local check-w04.py; diagrams are inline in `lecture04-mutual-information.html#S36` and the count/probability exhibit in `problems04-typicality.html#S08`. No measured or captured data.
 - Limits: finite-n typical-set probability can equal1 or be below1, depending on the source/tolerance. AEP does not require strict inequality below1 at each finite n. The type-count arithmetic is optional illustration at existing depth, not an added method-of-types unit or a new assigned exam part.
 - Label: illustrative example / our calculation. Accepted within the existing plan; no change to argument or90/40-minute scope.
+
+## E14 — Wide-window witness added in round2
+- Claim/setup: for the six-symbol E10 source, each symbol's self-information is in[1,5] bits. Every length-n sequence information rate is therefore in[1,5]. Since H=31/16, the largest possible absolute deviation is max(15/16,49/16)=49/16. Thus every positive-probability string belongs to the weak set whenever ε≥49/16, at every n≥1.
+- Source/version/locator: E10 exact Midterm2024 source/≤ definition; b9348778aba6c8300b540b2765bb26683e106243, `courses/infotheory/lectures/02-mutual-information/problems04-typicality-note.html`, S08 / p8, revised finite-n paragraph. Exact rational endpoint arithmetic independently verified.
+- Limits: this is a sufficient tolerance witness for this specified source, not a convergence rate or a universal tolerance for other distributions. It illustrates why finite-n typical mass need not be strictly below1. No figure or new assigned problem.
+- Label: our calculation / illustrative example.

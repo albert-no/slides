@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 9 &mdash; Variational Mutual Information</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- v9- scoped CSS (deck-wide) --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes v9-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: v9-citeIn; }
+.v9-flow { flex-wrap:nowrap; justify-content:center; margin:18px 0; }
+.v9-flow .diagram-box { font-size:1.55rem; padding:14px 20px; text-align:center; }
+.v9-flow .diagram-arrow { font-size:1.55rem; color:var(--charcoal); }
+/* KaTeX cannot typeset inside SVG <text>; labels are spans over the SVG: left = x/W, top = y/H. */
+.v9-fig { position:relative; width:100%; margin:8px auto; align-self:start; }
+.v9-fig > svg { display:block; width:100%; height:auto; }
+.v9-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.v9-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.v9-fig .fl-r { transform:translate(-100%,-50%); }
+.v9-fig .fl-l { transform:translate(0,-50%); }
+.v9-fig .fl-blue { color:var(--yonsei-blue); }
+.v9-fig .fl-grey { color:#5a6673; }
+.v9-fig .fl-white { color:#ffffff; }
+.v9-tight .math-block { margin:8px 0; }
+.v9-recall { padding:10px 16px; margin:8px 0; }
+.v9-recall p { margin:0; }
+.v9-recall .math-block { margin:8px 0 4px; }
+.v9-tab { width:auto; margin:10px auto 16px; }
+.v9-tab th, .v9-tab td { padding:10px 22px; }
+.v9-tab tr:not(:has(td)) > th { text-transform:none; letter-spacing:0; vertical-align:bottom; }
+.v9-tab th { text-transform:none; letter-spacing:0; }
+/* --- end v9- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Variational Mutual Information -->
+<div class="slide title-slide active">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Information Theory &middot; Lecture 9</div>
+  <h1>Variational Mutual<br>Information</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Paired samples $(X_i, Y_i)$ &rarr; a trainable objective $\le I(X;Y)$</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+  <p style="margin-top:6px;">AAI5016 Information Theory</p>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="margin-top:24px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Joint and Product</div>
+        <div class="toc-sub">Paired versus recombined samples</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Conditional Prediction</div>
+        <div class="toc-sub">A normalized predictor and its exact gap</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Variational Critics</div>
+        <div class="toc-sub">A real-valued score: population versus sample</div>
+      </div>
+    </div>
+  </div>
+  <p class="muted">Units: $\ln$ and nats throughout &middot; bits $=$ nats$/\ln 2$</p>
+</div>
+
+<!-- S03 — Dependence From Paired Data -->
+<div class="slide">
+  <h2>Dependence From Paired Data</h2>
+  <div class="divider"></div>
+  <p>Question: how much does $Y$ depend on $X$ when $p_{XY}$ is unknown?</p>
+  <!-- geometry: viewBox 1000x260. paired panel: x nodes (130, 70/130/190), y nodes (370, same).
+       recombined panel: x nodes (630, ...), y nodes (870, ...); links x1-y2, x2-y3, x3-y1. -->
+  <div class="v9-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 260">
+      <line x1="156" y1="70" x2="344" y2="70" stroke="#003876" stroke-width="4"/>
+      <line x1="156" y1="130" x2="344" y2="130" stroke="#003876" stroke-width="4"/>
+      <line x1="156" y1="190" x2="344" y2="190" stroke="#003876" stroke-width="4"/>
+      <line x1="656" y1="70" x2="844" y2="130" stroke="#5a6673" stroke-width="3" stroke-dasharray="10 7"/>
+      <line x1="656" y1="130" x2="844" y2="190" stroke="#5a6673" stroke-width="3" stroke-dasharray="10 7"/>
+      <line x1="656" y1="190" x2="844" y2="70" stroke="#5a6673" stroke-width="3" stroke-dasharray="10 7"/>
+      <g fill="#fff" stroke="#003876" stroke-width="3">
+        <circle cx="130" cy="70" r="26"/><circle cx="130" cy="130" r="26"/><circle cx="130" cy="190" r="26"/>
+        <circle cx="370" cy="70" r="26"/><circle cx="370" cy="130" r="26"/><circle cx="370" cy="190" r="26"/>
+      </g>
+      <g fill="#fff" stroke="#5a6673" stroke-width="3">
+        <circle cx="630" cy="70" r="26"/><circle cx="630" cy="130" r="26"/><circle cx="630" cy="190" r="26"/>
+        <circle cx="870" cy="70" r="26"/><circle cx="870" cy="130" r="26"/><circle cx="870" cy="190" r="26"/>
+      </g>
+    </svg>
+    <span class="fl" style="left:13%;top:26.9%">$x_1$</span>
+    <span class="fl" style="left:13%;top:50%">$x_2$</span>
+    <span class="fl" style="left:13%;top:73.1%">$x_3$</span>
+    <span class="fl" style="left:37%;top:26.9%">$y_1$</span>
+    <span class="fl" style="left:37%;top:50%">$y_2$</span>
+    <span class="fl" style="left:37%;top:73.1%">$y_3$</span>
+    <span class="fl" style="left:63%;top:26.9%">$x_1$</span>
+    <span class="fl" style="left:63%;top:50%">$x_2$</span>
+    <span class="fl" style="left:63%;top:73.1%">$x_3$</span>
+    <span class="fl" style="left:87%;top:26.9%">$y_1$</span>
+    <span class="fl" style="left:87%;top:50%">$y_2$</span>
+    <span class="fl" style="left:87%;top:73.1%">$y_3$</span>
+    <span class="fl fl-blue" style="left:25%;top:6%">paired, as observed</span>
+    <span class="fl fl-grey" style="left:75%;top:6%">recombined</span>
+    <span class="fl fl-blue" style="left:25%;top:93%">Route 1: predict $y_i$ from $x_i$</span>
+    <span class="fl fl-grey" style="left:75%;top:93%">Route 2: tell paired from recombined</span>
+  </div>
+  <p>Answer: two trainable routes, each giving a lower bound on $I(X;Y)$</p>
+  <p class="muted">Neither route needs a density or an MI value up front</p>
+</div>
+
+<!-- S04 — 01 Joint and Product -->
+<div class="slide section-slide left">
+  <div class="section-num">01</div>
+  <h1>Joint and Product</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Paired versus recombined samples</p>
+</div>
+
+<!-- S05 — Recall: MI Is KL -->
+<div class="slide">
+  <h2>Recall: MI Is KL</h2>
+  <div class="divider"></div>
+  <p>Point: MI compares the joint law with the product of its marginals</p>
+  <div class="card v9-recall">
+    <p><strong>Recall (MI as KL; Gibbs' inequality).</strong> Pmfs on finite alphabets:</p>
+    <div class="math-block">$$\begin{aligned}
+      I(X;Y) &= D(p_{XY}\,\|\,p_Xp_Y) = \mathbb E_{(X,Y)\sim p_{XY}}\Bigl[\ln\frac{p_{XY}(X,Y)}{p_X(X)\,p_Y(Y)}\Bigr]\\
+      D(p\,\|\,q) &= \sum_a p(a)\ln\frac{p(a)}{q(a)} \;\ge\; 0, \quad \text{equality iff } p = q
+    \end{aligned}$$</div>
+  </div>
+  <p>$p_Xp_Y$: a law built from the marginals, not a second joint sample</p>
+  <p class="muted">Setting for every proof today: finite alphabets, all masses positive</p>
+</div>
+
+<!-- S06 — Constructing Product Pairs -->
+<div class="slide">
+  <h2>Constructing Product Pairs</h2>
+  <div class="divider"></div>
+  <p>Point: $X$ and $Y$ from different examples follow $p_Xp_Y$</p>
+  <!-- geometry: viewBox 1000x330. 4x4 grid of 64-px cells, origin (200,60); row i = X_i, column j = Y_j.
+       diagonal cells blue (joint), off-diagonal grey (product). legend squares at (560,110) and (560,210). -->
+  <div class="v9-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 330">
+      <g stroke="#fff" stroke-width="4">
+        <rect x="200" y="60" width="64" height="64" fill="#003876"/><rect x="264" y="60" width="64" height="64" fill="#dfe5ec"/><rect x="328" y="60" width="64" height="64" fill="#dfe5ec"/><rect x="392" y="60" width="64" height="64" fill="#dfe5ec"/>
+        <rect x="200" y="124" width="64" height="64" fill="#dfe5ec"/><rect x="264" y="124" width="64" height="64" fill="#003876"/><rect x="328" y="124" width="64" height="64" fill="#dfe5ec"/><rect x="392" y="124" width="64" height="64" fill="#dfe5ec"/>
+        <rect x="200" y="188" width="64" height="64" fill="#dfe5ec"/><rect x="264" y="188" width="64" height="64" fill="#dfe5ec"/><rect x="328" y="188" width="64" height="64" fill="#003876"/><rect x="392" y="188" width="64" height="64" fill="#dfe5ec"/>
+        <rect x="200" y="252" width="64" height="64" fill="#dfe5ec"/><rect x="264" y="252" width="64" height="64" fill="#dfe5ec"/><rect x="328" y="252" width="64" height="64" fill="#dfe5ec"/><rect x="392" y="252" width="64" height="64" fill="#003876"/>
+      </g>
+      <rect x="540" y="96" width="44" height="44" fill="#003876"/>
+      <rect x="540" y="206" width="44" height="44" fill="#dfe5ec" stroke="#8a95a3" stroke-width="2"/>
+    </svg>
+    <span class="fl" style="left:16%;top:27.9%">$X_1$</span>
+    <span class="fl" style="left:16%;top:47.3%">$X_2$</span>
+    <span class="fl" style="left:16%;top:66.7%">$X_3$</span>
+    <span class="fl" style="left:16%;top:86.1%">$X_4$</span>
+    <span class="fl" style="left:23.2%;top:8.5%">$Y_1$</span>
+    <span class="fl" style="left:29.6%;top:8.5%">$Y_2$</span>
+    <span class="fl" style="left:36%;top:8.5%">$Y_3$</span>
+    <span class="fl" style="left:42.4%;top:8.5%">$Y_4$</span>
+    <span class="fl fl-l fl-blue" style="left:61%;top:35.5%">$(X_i, Y_i) \sim p_{XY}$: observed pairs</span>
+    <span class="fl fl-l" style="left:61%;top:68.8%">$(X_i, Y_j),\ i \ne j$: each $\sim p_Xp_Y$</span>
+  </div>
+  <p>Fixed $i \ne j$: $X_i$ and $Y_j$ come from independent examples</p>
+  <p class="muted">Each grey cell is product-distributed; cells sharing a row or column are dependent</p>
+</div>
+
+<!-- S07 — The Density-Ratio Score -->
+<div class="slide">
+  <h2>The Density-Ratio Score</h2>
+  <div class="divider"></div>
+  <p>Point: $\ln r$ compares a pair's joint and independent probabilities</p>
+  <div class="math-block">$$\begin{aligned}
+    r(x,y) &= \frac{p_{XY}(x,y)}{p_X(x)\,p_Y(y)}\\
+    I(X;Y) &= \mathbb E_{(X,Y)\sim p_{XY}}\bigl[\ln r(X,Y)\bigr]
+  \end{aligned}$$</div>
+  <p>$\ln r \gt 0$: the pair is more likely paired than recombined</p>
+  <p>Expectation under the joint law: average over observed pairs</p>
+  <p class="muted">$r(x,y)$ is a ratio at one pair, not an MI value</p>
+</div>
+
+<!-- S08 — Joint–Product Classification -->
+<div class="slide">
+  <h2>Joint&ndash;Product Classification</h2>
+  <div class="divider"></div>
+  <p>Point: the ideal joint-versus-product classifier knows $r$</p>
+  <div class="diagram-flow v9-flow">
+    <div class="diagram-box">fair coin $C$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$C{=}1$: $Z \sim p_{XY}$ &nbsp;&middot;&nbsp; $C{=}0$: $Z \sim p_Xp_Y$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">guess $C$ from $Z = z$</div>
+  </div>
+  <div class="math-block">$$\begin{aligned}
+    P(C{=}1\mid z) &= \frac{\tfrac12\, p_{XY}(z)}{\tfrac12\, p_{XY}(z) + \tfrac12\, p_Xp_Y(z)} = \frac{r(z)}{1+r(z)}\\
+    \ln\frac{P(C{=}1\mid z)}{P(C{=}0\mid z)} &= \ln r(z)
+  \end{aligned}$$</div>
+  <p class="muted">Assumes balanced classes, $\tfrac12$ each: the prior enters the log-odds</p>
+</div>
+
+<!-- S09 — Class Odds Are Not MI -->
+<div class="slide">
+  <h2>Class Odds Are Not MI</h2>
+  <div class="divider"></div>
+  <p>Point: an ideal classifier gives the ratio; MI still needs an average</p>
+  <div class="diagram-flow v9-flow">
+    <div class="diagram-box">ideal classifier</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">log-odds $\ln r(z)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">average over $Z \sim p_{XY}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$I(X;Y)$</div>
+  </div>
+  <p>Classification accuracy is a different number from $I(X;Y)$</p>
+  <p class="muted">Ideal fit only: a restricted classifier gives an approximate ratio</p>
+</div>
+
+<!-- S10 — 02 Conditional Prediction -->
+<div class="slide section-slide left">
+  <div class="section-num">02</div>
+  <h1>Conditional Prediction</h1>
+  <div class="divider"></div>
+  <p class="subtitle">A normalized predictor and its exact gap</p>
+</div>
+
+<!-- S11 — Predicting a Paired Target -->
+<div class="slide">
+  <h2>Predicting a Paired Target</h2>
+  <div class="divider"></div>
+  <p>Point: replace the unknown $p(y\mid x)$ by a model $q(y\mid x)$</p>
+  <!-- geometry: viewBox 1000x250. input circle (110,120); predictor box 250..530 x 80..160;
+       bars at x = 650, 720, 790, 860 (width 50), baseline 200, heights 30/150/90/30 = q 0.1/0.5/0.3/0.1 at 300 px per unit. -->
+  <div class="v9-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 250">
+      <circle cx="110" cy="120" r="34" fill="#fff" stroke="#003876" stroke-width="4"/>
+      <line x1="146" y1="120" x2="238" y2="120" stroke="#1a1a1a" stroke-width="3"/>
+      <polygon points="250,120 234,112 234,128" fill="#1a1a1a"/>
+      <rect x="250" y="80" width="280" height="80" rx="10" fill="#003876"/>
+      <line x1="530" y1="120" x2="608" y2="120" stroke="#1a1a1a" stroke-width="3"/>
+      <polygon points="620,120 604,112 604,128" fill="#1a1a1a"/>
+      <line x1="630" y1="200" x2="930" y2="200" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="650" y="170" width="50" height="30" fill="#5b8cc8"/>
+      <rect x="720" y="50" width="50" height="150" fill="#5b8cc8"/>
+      <rect x="790" y="110" width="50" height="90" fill="#5b8cc8"/>
+      <rect x="860" y="170" width="50" height="30" fill="#5b8cc8"/>
+    </svg>
+    <span class="fl" style="left:11%;top:48%">$x$</span>
+    <span class="fl fl-white" style="left:39%;top:48%">predictor</span>
+    <span class="fl fl-sub" style="left:67.5%;top:90%">$y_1$</span>
+    <span class="fl fl-sub" style="left:74.5%;top:90%">$y_2$</span>
+    <span class="fl fl-sub" style="left:81.5%;top:90%">$y_3$</span>
+    <span class="fl fl-sub" style="left:88.5%;top:90%">$y_4$</span>
+    <span class="fl fl-blue" style="left:78%;top:9%">$q(\cdot\mid x)$, total mass $1$</span>
+  </div>
+  <p>$q(\cdot\mid x)$: a pmf on finite $\mathcal Y$, so $\sum_y q(y\mid x) = 1$ for each $x$</p>
+  <p class="muted">Unlike a critic score: the normalization is required</p>
+</div>
+
+<!-- S12 — The Barber–Agakov Bound -->
+<div class="slide">
+  <h2>The Barber&ndash;Agakov Bound</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Theorem (Barber&ndash;Agakov (BA) bound).</h3>
+    <p>Assume finite $\mathcal X, \mathcal Y$ and a conditional pmf $q(\cdot\mid x)$ on $\mathcal Y$ with $q(y\mid x) \gt 0$ whenever $p_{XY}(x,y) \gt 0$. Then</p>
+    <div class="math-block">$$I(X;Y) \;\ge\; H(Y) + \mathbb E_{(X,Y)\sim p_{XY}}\bigl[\ln q(Y\mid X)\bigr] \;=:\; \mathrm{BA}(q)$$</div>
+  </div>
+  <p>Any normalized predictor gives a lower bound; equality comes from the proof</p>
+  <div class="cite">Barber &amp; Agakov 2003; Poole et al., ICML 2019, &sect;2.1 Eq. (2)</div>
+</div>
+
+<!-- S13 — Proof: Insert the Predictor -->
+<div class="slide">
+  <h2>Proof: Insert the Predictor</h2>
+  <div class="divider"></div>
+  <p>Recall: $I(X;Y) = H(Y) - H(Y\mid X)$ with $H(Y\mid X) = -\mathbb E_{p_{XY}}\ln p(Y\mid X)$</p>
+  <div class="math-block">$$\begin{aligned}
+    I(X;Y) &= H(Y) + \mathbb E_{p_{XY}}\ln p(Y\mid X)\\
+    &= H(Y) + \mathbb E_{p_{XY}}\ln\Bigl[q(Y\mid X)\cdot\frac{p(Y\mid X)}{q(Y\mid X)}\Bigr]\\
+    &= H(Y) + \mathbb E_{p_{XY}}\ln q(Y\mid X) + \mathbb E_{p_{XY}}\ln\frac{p(Y\mid X)}{q(Y\mid X)}
+  \end{aligned}$$</div>
+  <p>Every term finite: $q \gt 0$ wherever $p_{XY} \gt 0$</p>
+  <p class="muted">First two terms: $\mathrm{BA}(q)$ &middot; the third is the gap</p>
+</div>
+
+<!-- S14 — Proof: Identify the KL Gap -->
+<div class="slide">
+  <h2>Proof: Identify the KL Gap</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb E_{p_{XY}}\ln\frac{p(Y\mid X)}{q(Y\mid X)} &= \sum_x p_X(x)\sum_y p(y\mid x)\ln\frac{p(y\mid x)}{q(y\mid x)}\\
+    &= \mathbb E_{X\sim p_X}\, D\bigl(p(\cdot\mid X)\,\|\,q(\cdot\mid X)\bigr) \;\ge\; 0
+  \end{aligned}$$</div>
+  <p>Gibbs on two pmfs: equality iff $q(\cdot\mid x) = p(\cdot\mid x)$ whenever $p_X(x) \gt 0$</p>
+  <div class="highlight">$I(X;Y) - \mathrm{BA}(q) = \mathbb E_{X}\, D\bigl(p(\cdot\mid X)\,\|\,q(\cdot\mid X)\bigr)$</div>
+</div>
+
+<!-- S15 — Conditional Log-Loss Training -->
+<div class="slide">
+  <h2>Conditional Log-Loss Training</h2>
+  <div class="divider"></div>
+  <p>Point: for a fixed data law, the best BA bound is the best predictor</p>
+  <div class="math-block">$$\mathrm{BA}(q) = \underbrace{H(Y)}_{\text{fixed by } p_{XY}} \;-\; \underbrace{\mathbb E_{(X,Y)\sim p_{XY}}\bigl[-\ln q(Y\mid X)\bigr]}_{\text{population conditional log-loss}}$$</div>
+  <p>$\max_q \mathrm{BA}(q) \iff \min_q$ population conditional log-loss</p>
+  <p>Changing $q$ moves the bound; $I(X;Y)$ stays fixed</p>
+  <p class="muted">Training averages $-\ln q(y_i\mid x_i)$ over a sample: an estimate, not the population loss</p>
+</div>
+
+<!-- S16 — A Noisy Binary Pair -->
+<div class="slide">
+  <h2>A Noisy Binary Pair</h2>
+  <div class="divider"></div>
+  <p>Setup: $X$ fair, $N \sim \mathrm{Bern}(1/4)$ independent, $Y = X \oplus N$</p>
+  <!-- geometry: viewBox 1000x300. 2x2 grid of 110-px cells, origin (300,60); agree cells blue.
+       row margins at x=600, column margins at y=290. -->
+  <div class="v9-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 300">
+      <g stroke="#fff" stroke-width="4">
+        <rect x="300" y="50" width="110" height="100" fill="#003876"/>
+        <rect x="410" y="50" width="110" height="100" fill="#dfe5ec"/>
+        <rect x="300" y="150" width="110" height="100" fill="#dfe5ec"/>
+        <rect x="410" y="150" width="110" height="100" fill="#003876"/>
+      </g>
+    </svg>
+    <span class="fl" style="left:35.5%;top:8%">$y=0$</span>
+    <span class="fl" style="left:46.5%;top:8%">$y=1$</span>
+    <span class="fl fl-r" style="left:28%;top:33.3%">$x=0$</span>
+    <span class="fl fl-r" style="left:28%;top:66.7%">$x=1$</span>
+    <span class="fl fl-white" style="left:35.5%;top:33.3%">$3/8$</span>
+    <span class="fl" style="left:46.5%;top:33.3%">$1/8$</span>
+    <span class="fl" style="left:35.5%;top:66.7%">$1/8$</span>
+    <span class="fl fl-white" style="left:46.5%;top:66.7%">$3/8$</span>
+    <span class="fl fl-l fl-grey" style="left:55%;top:33.3%">$p_X(0) = 1/2$</span>
+    <span class="fl fl-l fl-grey" style="left:55%;top:66.7%">$p_X(1) = 1/2$</span>
+    <span class="fl fl-grey" style="left:41%;top:93%">$p_Y = (1/2,\ 1/2)$</span>
+    <span class="fl fl-l fl-blue" style="left:73%;top:33.3%">$r = 3/2$ on agreement</span>
+    <span class="fl fl-l" style="left:73%;top:66.7%">$r = 1/2$ off it</span>
+  </div>
+  <div class="math-block">$$I(X;Y) = H(Y) - H(Y\mid X) = \ln 2 - h_b(1/4) \approx 0.130812 \text{ nats}$$</div>
+</div>
+
+<!-- S17 — Better Prediction Closes the Gap -->
+<div class="slide">
+  <h2>Better Prediction Closes the Gap</h2>
+  <div class="divider"></div>
+  <p>Predictor $q_a$: guess $Y = X$ with probability $a$ &nbsp;&middot;&nbsp; $\mathrm{BA}(q_a) = \ln 2 + \tfrac34\ln a + \tfrac14\ln(1-a)$</p>
+  <!-- exact geometry (checks/check-bounds.py regenerates and compares):
+       viewBox 1000x280. X = 140 + 800 (a - 0.40)/0.55, Y = 120 - 625 v (v in nats).
+       curve: BA(q_a) for a in [0.40, 0.95], 57 points. true I = 0.130812 at Y = 38.2. -->
+  <div class="v9-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 280">
+      <line x1="140" y1="230" x2="950" y2="230" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="140" y1="15" x2="140" y2="230" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="140" y1="120" x2="950" y2="120" stroke="#c9d1db" stroke-width="2"/>
+      <line id="v9-ba-I" x1="140" y1="38.2" x2="950" y2="38.2" stroke="#5a6673" stroke-width="3" stroke-dasharray="12 8"/>
+      <line x1="285.5" y1="230" x2="285.5" y2="240" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="430.9" y1="230" x2="430.9" y2="240" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="649.1" y1="230" x2="649.1" y2="240" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="867.3" y1="230" x2="867.3" y2="240" stroke="#8a95a3" stroke-width="3"/>
+      <polyline id="v9-ba-curve" points="140.0,196.1 154.3,187.3 168.6,178.8 182.9,170.7 197.1,162.8 211.4,155.2 225.7,147.8 240.0,140.8 254.3,134.0 268.6,127.4 282.9,121.1 297.1,115.1 311.4,109.2 325.7,103.6 340.0,98.3 354.3,93.1 368.6,88.2 382.9,83.6 397.1,79.1 411.4,74.8 425.7,70.8 440.0,67.0 454.3,63.4 468.6,60.1 482.9,56.9 497.1,54.0 511.4,51.3 525.7,48.9 540.0,46.6 554.3,44.7 568.6,42.9 582.9,41.5 597.1,40.2 611.4,39.3 625.7,38.7 640.0,38.3 654.3,38.3 668.6,38.5 682.9,39.2 697.1,40.2 711.4,41.6 725.7,43.4 740.0,45.7 754.3,48.4 768.6,51.8 782.9,55.7 797.1,60.3 811.4,65.6 825.7,71.8 840.0,79.0 854.3,87.3 868.6,96.9 882.9,108.1 897.1,121.3 911.4,136.9 925.7,155.8 940.0,178.9" fill="none" stroke="#003876" stroke-width="4"/>
+      <circle id="v9-ba-m1" cx="285.5" cy="120.0" r="9" fill="#003876"/>
+      <circle id="v9-ba-m2" cx="430.9" cy="69.4" r="9" fill="#003876"/>
+      <circle id="v9-ba-m3" cx="649.1" cy="38.2" r="9" fill="#003876"/>
+    </svg>
+    <span class="fl fl-sub" style="left:28.5%;top:92%">$0.5$</span>
+    <span class="fl fl-sub" style="left:43.1%;top:92%">$0.6$</span>
+    <span class="fl fl-sub" style="left:64.9%;top:92%">$0.75$</span>
+    <span class="fl fl-sub" style="left:86.7%;top:92%">$0.9$</span>
+    <span class="fl fl-sub fl-r" style="left:12.5%;top:42.9%">$0$</span>
+    <span class="fl fl-sub fl-blue fl-l" style="left:29.5%;top:50.5%">$0$</span>
+    <span class="fl fl-sub fl-blue fl-l" style="left:44.6%;top:28.8%">$0.081$</span>
+    <span class="fl fl-blue fl-r" style="left:63%;top:24%">$0.131$</span>
+    <span class="fl fl-sub fl-grey fl-r" style="left:94.5%;top:7%">true $I \approx 0.131$</span>
+  </div>
+  <p>Key: x = agreement probability $a$ &middot; y = $\mathrm{BA}(q_a)$ in nats &middot; dashed = true $I$, unchanged</p>
+</div>
+
+<!-- S18 — Training Is Not MI Measurement -->
+<div class="slide">
+  <h2>Training Is Not MI Measurement</h2>
+  <div class="divider"></div>
+  <p>Point: $H(Y)$ can be dropped to train, but not to report a value</p>
+  <div class="grid-2">
+    <div>
+      <h3>To train $q$</h3>
+      <p>Drop $H(Y)$: it does not depend on $q$</p>
+      <p>Minimize conditional log-loss only</p>
+    </div>
+    <div>
+      <h3>To report $\mathrm{BA}(q)$</h3>
+      <p>Need $H(Y)$: unknown for most data</p>
+      <p>Still below $I$ by $\mathbb E_X D(p\,\|\,q)$</p>
+    </div>
+  </div>
+  <p class="muted">Restricted $q$ family: the gap need not close &middot; no generic exact MI estimator</p>
+</div>
+
+<!-- S19 — Supervised Representation Learning -->
+<div class="slide">
+  <h2>Supervised Representation Learning</h2>
+  <div class="divider"></div>
+  <p>Point: log-loss training raises a lower bound on $I(R_\varphi;Y)$</p>
+  <div class="diagram-flow v9-flow">
+    <div class="diagram-box">$X$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">encoder $\varphi$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$R_\varphi = \varphi(X)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">predictor $q_\theta(\cdot\mid R_\varphi)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">target $Y$</div>
+  </div>
+  <div class="math-block">$$H(Y) + \mathbb E_{p_{XY}}\ln q_\theta\bigl(Y\mid \varphi(X)\bigr) \;\le\; I(R_\varphi;Y)$$</div>
+  <p>$H(Y)$ fixed: the target law does not involve $(\varphi,\theta)$</p>
+  <p class="muted">A step that raises the bound need not raise $I(R_\varphi;Y)$; no accuracy promise</p>
+</div>
+
+<!-- S20 — 03 Variational Critics -->
+<div class="slide section-slide left">
+  <div class="section-num">03</div>
+  <h1>Variational Critics</h1>
+  <div class="divider"></div>
+  <p class="subtitle">A real-valued score: population versus sample</p>
+</div>
+
+<!-- S21 — Reweighting a Reference Law -->
+<div class="slide">
+  <h2>Reweighting a Reference Law</h2>
+  <div class="divider"></div>
+  <p>Point: a score $T$ tilts $Q$ toward the outcomes where $T$ is high</p>
+  <!-- geometry: viewBox 1000x260, baseline y=210, 200 px per unit mass. panels start at x=70, 390, 710;
+       bars at start + 60k (k=0..3), width 40. Q = 1/4 each; e^T = (3,1,1,3); Q e^T = (3/4,1/4,1/4,3/4), Z_T = 2;
+       G_T = (3/8,1/8,1/8,3/8). -->
+  <div class="v9-fig" style="max-width:860px;">
+    <svg viewBox="0 0 1000 260">
+      <g stroke="#8a95a3" stroke-width="3">
+        <line x1="60" y1="210" x2="300" y2="210"/><line x1="380" y1="210" x2="620" y2="210"/><line x1="700" y1="210" x2="940" y2="210"/>
+      </g>
+      <g fill="#8a95a3">
+        <rect x="70" y="160" width="40" height="50"/><rect x="130" y="160" width="40" height="50"/><rect x="190" y="160" width="40" height="50"/><rect x="250" y="160" width="40" height="50"/>
+      </g>
+      <g fill="#5b8cc8">
+        <rect x="390" y="60" width="40" height="150"/><rect x="450" y="160" width="40" height="50"/><rect x="510" y="160" width="40" height="50"/><rect x="570" y="60" width="40" height="150"/>
+      </g>
+      <g fill="#003876">
+        <rect x="710" y="135" width="40" height="75"/><rect x="770" y="185" width="40" height="25"/><rect x="830" y="185" width="40" height="25"/><rect x="890" y="135" width="40" height="75"/>
+      </g>
+      <line x1="310" y1="120" x2="362" y2="120" stroke="#1a1a1a" stroke-width="3"/><polygon points="374,120 358,112 358,128" fill="#1a1a1a"/>
+      <line x1="630" y1="120" x2="682" y2="120" stroke="#1a1a1a" stroke-width="3"/><polygon points="694,120 678,112 678,128" fill="#1a1a1a"/>
+    </svg>
+    <span class="fl fl-sub" style="left:9%;top:55%">$1/4$</span>
+    <span class="fl fl-sub" style="left:15%;top:55%">$1/4$</span>
+    <span class="fl fl-sub" style="left:21%;top:55%">$1/4$</span>
+    <span class="fl fl-sub" style="left:27%;top:55%">$1/4$</span>
+    <span class="fl fl-sub" style="left:41%;top:16.5%">$3/4$</span>
+    <span class="fl fl-sub" style="left:47%;top:55%">$1/4$</span>
+    <span class="fl fl-sub" style="left:53%;top:55%">$1/4$</span>
+    <span class="fl fl-sub" style="left:59%;top:16.5%">$3/4$</span>
+    <span class="fl fl-sub fl-blue" style="left:73%;top:45%">$3/8$</span>
+    <span class="fl fl-sub fl-blue" style="left:79%;top:64%">$1/8$</span>
+    <span class="fl fl-sub fl-blue" style="left:85%;top:64%">$1/8$</span>
+    <span class="fl fl-sub fl-blue" style="left:91%;top:45%">$3/8$</span>
+    <span class="fl fl-sub" style="left:33.6%;top:34%">$\times e^{T}$</span>
+    <span class="fl fl-sub" style="left:65.6%;top:34%">$\div Z_T$</span>
+    <span class="fl fl-grey" style="left:18%;top:92%">$Q$</span>
+    <span class="fl" style="left:50%;top:92%">$Q\,e^{T}$, total $2$</span>
+    <span class="fl fl-blue" style="left:82%;top:92%">$G_T$, total $1$</span>
+  </div>
+  <div class="math-block">$$G_T(z) = \frac{Q(z)\,e^{T(z)}}{Z_T} \qquad\qquad Z_T = \mathbb E_{Z\sim Q}\, e^{T(Z)}$$</div>
+</div>
+
+<!-- S22 — The Donsker–Varadhan Bound -->
+<div class="slide">
+  <h2>The Donsker&ndash;Varadhan Bound</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Theorem (Donsker&ndash;Varadhan (DV) bound).</h3>
+    <p>Assume pmfs $P, Q$ on a finite $\mathcal Z$, all masses positive; any $T : \mathcal Z \to \mathbb R$. Then</p>
+    <div class="math-block">$$\begin{aligned}
+      D(P\,\|\,Q) &\;\ge\; \mathbb E_{Z\sim P}\, T(Z) - \ln \mathbb E_{Z\sim Q}\, e^{T(Z)}\\
+      D(P\,\|\,Q) &\;=\; \sup_{T}\, \bigl\{\mathbb E_{P}\, T - \ln \mathbb E_{Q}\, e^{T}\bigr\}
+    \end{aligned}$$</div>
+  </div>
+  <p class="muted">Population statement: exact expectations under $P$ and $Q$, no samples</p>
+  <div class="cite">Poole et al., ICML 2019, &sect;2.2 Eq. (5)</div>
+</div>
+
+<!-- S23 — Proof: Normalize the Tilt -->
+<div class="slide">
+  <h2>Proof: Normalize the Tilt</h2>
+  <div class="divider"></div>
+  <p>Goal: a pmf $G_T$, so that Gibbs' inequality applies</p>
+  <div class="math-block">$$\begin{aligned}
+    Z_T &= \mathbb E_{Z\sim Q}\, e^{T(Z)} = \sum_z Q(z)\, e^{T(z)} \in (0, \infty)\\
+    G_T(z) &= Q(z)\, e^{T(z)} / Z_T \;\gt\; 0\\
+    \sum_z G_T(z) &= Z_T / Z_T = 1
+  \end{aligned}$$</div>
+  <p>$Z_T$ finite and positive: finitely many positive terms</p>
+  <p class="muted">The exact constant $Z_T$ matters: it becomes the log-normalizer</p>
+</div>
+
+<!-- S24 — Proof: Expand the Tilted KL -->
+<div class="slide">
+  <h2>Proof: Expand the Tilted KL</h2>
+  <div class="divider"></div>
+  <p>Pointwise, from $G_T = Q\, e^{T} / Z_T$:</p>
+  <div class="math-block" style="margin:8px 0;">$$\ln\frac{P(z)}{G_T(z)} = \ln\frac{P(z)}{Q(z)} - T(z) + \ln Z_T$$</div>
+  <div class="math-block">$$\begin{aligned}
+    D(P\,\|\,G_T) &= \sum_z P(z)\Bigl[\ln\frac{P(z)}{Q(z)} - T(z) + \ln Z_T\Bigr]\\
+    &= D(P\,\|\,Q) - \mathbb E_{Z\sim P}\, T(Z) + \ln \mathbb E_{Z\sim Q}\, e^{T(Z)}
+  \end{aligned}$$</div>
+</div>
+
+<!-- S25 — Proof: Rearrange and Attain -->
+<div class="slide">
+  <h2>Proof: Rearrange and Attain</h2>
+  <div class="divider"></div>
+  <p>Gibbs: $D(P\,\|\,G_T) \ge 0$, equality iff $G_T = P$</p>
+  <div class="math-block">$$\begin{aligned}
+    D(P\,\|\,Q) &\;\ge\; \mathbb E_{P}\, T - \ln \mathbb E_{Q}\, e^{T}, \quad \text{equality iff } G_T = P\\
+    T^* = \ln\frac{P}{Q} + c &\;\Rightarrow\; Z_{T^*} = e^{c},\;\; G_{T^*} = P
+  \end{aligned}$$</div>
+  <p>So the supremum is attained and equals $D(P\,\|\,Q)$</p>
+  <p class="muted">Shift $T + c$: both terms gain $c$ and cancel &middot; rescaling $2T^*$ does not</p>
+</div>
+
+<!-- S26 — Specializing DV to MI -->
+<div class="slide">
+  <h2>Specializing DV to MI</h2>
+  <div class="divider"></div>
+  <p>Point: the same theorem, with MI written as a KL</p>
+  <div class="math-block">$$\begin{aligned}
+    &D(P\,\|\,Q) \;\ge\; \mathbb E_{P}\, T - \ln \mathbb E_{Q}\, e^{T}\\
+    &\qquad\big\downarrow\;\; P = p_{XY}, \;\; Q = p_Xp_Y\\
+    &I(X;Y) \;\ge\; \mathbb E_{p_{XY}}\, T(X,Y) - \ln \mathbb E_{p_Xp_Y}\, e^{T(X,Y)}
+  \end{aligned}$$</div>
+  <p>First term: observed pairs &middot; second: product pairs</p>
+  <p class="muted">Best critic $T^* = \ln r + c$: the joint&ndash;product log-ratio again</p>
+</div>
+
+<!-- S27 — A One-Parameter Critic -->
+<div class="slide">
+  <h2>A One-Parameter Critic</h2>
+  <div class="divider"></div>
+  <p>Source: $X$ fair, $Y = X \oplus N$, $N \sim \mathrm{Bern}(1/4)$ independent</p>
+  <p>Critic $T_t(x,y) = t\,\mathbb 1\{x = y\}$, one real parameter $t$</p>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb E_{p_{XY}}\, T_t &= t \cdot P_{p_{XY}}(X = Y) = \tfrac34\, t\\
+    \mathbb E_{p_Xp_Y}\, e^{T_t} &= \tfrac12\, e^{t} + \tfrac12 \cdot 1 = \tfrac12\bigl(e^{t} + 1\bigr)\\
+    J(t) &= \tfrac34\, t - \ln\bigl[(e^{t} + 1)/2\bigr]
+  \end{aligned}$$</div>
+  <p class="muted">Joint pairs agree with probability $3/4$; product pairs with $1/2$</p>
+</div>
+
+<!-- S28 — The Optimal Tilt Matches the Joint -->
+<div class="slide">
+  <h2>The Optimal Tilt Matches the Joint</h2>
+  <div class="divider"></div>
+  <!-- exact geometry (checks/check-bounds.py regenerates and compares):
+       viewBox 1000x280. X = 140 + 800 (t + 0.5)/3.5, Y = 120 - 625 v (v in nats).
+       curve: J(t) for t in [-0.5, 3.0], 57 points. true I = 0.130812 at Y = 38.2. -->
+  <div class="v9-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 280">
+      <line x1="140" y1="230" x2="950" y2="230" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="140" y1="15" x2="140" y2="230" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="140" y1="120" x2="950" y2="120" stroke="#c9d1db" stroke-width="2"/>
+      <line id="v9-dv-I" x1="140" y1="38.2" x2="950" y2="38.2" stroke="#5a6673" stroke-width="3" stroke-dasharray="12 8"/>
+      <line x1="254.3" y1="230" x2="254.3" y2="240" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="505.4" y1="230" x2="505.4" y2="240" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="756.5" y1="230" x2="756.5" y2="240" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="940.0" y1="230" x2="940.0" y2="240" stroke="#8a95a3" stroke-width="3"/>
+      <polyline id="v9-dv-curve" points="140.0,217.5 154.3,203.2 168.6,189.5 182.9,176.4 197.1,163.9 211.4,152.0 225.7,140.8 240.0,130.1 254.3,120.0 268.6,110.5 282.9,101.7 297.1,93.4 311.4,85.8 325.7,78.8 340.0,72.3 354.3,66.5 368.6,61.2 382.9,56.5 397.1,52.4 411.4,48.8 425.7,45.8 440.0,43.3 454.3,41.3 468.6,39.8 482.9,38.8 497.1,38.3 511.4,38.3 525.7,38.7 540.0,39.6 554.3,40.8 568.6,42.5 582.9,44.6 597.1,47.0 611.4,49.9 625.7,53.0 640.0,56.5 654.3,60.4 668.6,64.5 682.9,68.9 697.1,73.6 711.4,78.6 725.7,83.8 740.0,89.3 754.3,95.0 768.6,101.0 782.9,107.1 797.1,113.5 811.4,120.0 825.7,126.7 840.0,133.6 854.3,140.6 868.6,147.9 882.9,155.2 897.1,162.7 911.4,170.3 925.7,178.0 940.0,185.9" fill="none" stroke="#003876" stroke-width="4"/>
+      <circle id="v9-dv-m1" cx="254.3" cy="120.0" r="9" fill="#003876"/>
+      <circle id="v9-dv-m2" cx="505.4" cy="38.2" r="9" fill="#003876"/>
+      <circle id="v9-dv-m3" cx="756.5" cy="95.9" r="9" fill="#003876"/>
+    </svg>
+    <span class="fl fl-sub" style="left:25.4%;top:92%">$0$</span>
+    <span class="fl fl-sub" style="left:50.5%;top:92%">$\ln 3$</span>
+    <span class="fl fl-sub" style="left:75.7%;top:92%">$\ln 9$</span>
+    <span class="fl fl-sub" style="left:94%;top:92%">$3$</span>
+    <span class="fl fl-sub fl-r" style="left:12.5%;top:42.9%">$0$</span>
+    <span class="fl fl-sub fl-blue fl-l" style="left:26.5%;top:50.5%">$0$</span>
+    <span class="fl fl-blue" style="left:50.5%;top:24%">$0.131$</span>
+    <span class="fl fl-sub fl-blue fl-l" style="left:77%;top:27%">$0.038$</span>
+    <span class="fl fl-sub fl-grey fl-r" style="left:94.5%;top:7%">true $I \approx 0.131$</span>
+  </div>
+  <p>Key: x = critic scale $t$ &middot; y = $J(t)$ in nats &middot; dashed = true $I$</p>
+  <p>Peak at $t = \ln 3$: $J = I \approx 0.130812$ and the tilt $G_T$ equals $p_{XY}$</p>
+  <p class="muted">Doubling to $\ln 9$ overshoots &middot; illustrative calculation, not a neural benchmark</p>
+</div>
+
+<!-- S29 — Neural Joint–Product Critics -->
+<div class="slide">
+  <h2>Neural Joint&ndash;Product Critics</h2>
+  <div class="divider"></div>
+  <p>Point: one network $T_\theta$ scores both streams</p>
+  <div class="diagram-flow v9-flow">
+    <div class="diagram-box">observed pairs $(X_i, Y_i)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$T_\theta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">estimates $\mathbb E_{p_{XY}}\, T_\theta$</div>
+  </div>
+  <div class="diagram-flow v9-flow">
+    <div class="diagram-box">product pairs $(X_i, Y_j),\ i \ne j$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$T_\theta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">estimates $\mathbb E_{p_Xp_Y}\, e^{T_\theta}$</div>
+  </div>
+  <div class="math-block">$$J(\theta) = \mathbb E_{p_{XY}}\, T_\theta(X,Y) - \ln \mathbb E_{p_Xp_Y}\, e^{T_\theta(X,Y)} \;\le\; I(X;Y)$$</div>
+  <p class="muted">The classifier view motivates $T_\theta$; this objective is DV, not cross-entropy</p>
+</div>
+
+<!-- S30 — Population Versus Sample Objective -->
+<div class="slide v9-tight">
+  <h2>Population Versus Sample Objective</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \text{population:}\quad J(T) &= \mathbb E_{p_{XY}}\, T - \ln \mathbb E_{p_Xp_Y}\, e^{T}\\
+    \text{sample:}\quad \hat J(T) &= \frac1m \sum_{i=1}^m T(X_i, Y_i) - \ln \frac1{m'} \sum_{k=1}^{m'} e^{T(X'_k, Y'_k)}
+  \end{aligned}$$</div>
+  <p>$(X_i, Y_i) \sim p_{XY}$ &middot; $(X'_k, Y'_k) \sim p_Xp_Y$, all independent</p>
+  <p>First term centred on $\mathbb E_{p_{XY}} T$; second is $\ln$ of a mean, and $\ln$ is concave</p>
+  <div class="highlight">A realized $\hat J(T)$ need not lower-bound $I(X;Y)$</div>
+</div>
+
+<!-- S31 — A Sample Score Can Exceed MI -->
+<div class="slide">
+  <h2>A Sample Score Can Exceed MI</h2>
+  <div class="divider"></div>
+  <p>Independent fair bits $X, Y$: $p_{XY} = p_Xp_Y$, so $I(X;Y) = 0$</p>
+  <div class="math-block">$$\begin{aligned}
+    &\text{fixed critic: } T(x,y) = \ln 3 \cdot \mathbb 1\{y = 1\}\\
+    &\text{one joint draw } (x, 1), \text{ one product draw } (x', 0)\\
+    &\hat J = T(x,1) - \ln e^{T(x',0)} = \ln 3 - 0 \approx 1.0986 \;\gt\; 0 = I
+  \end{aligned}$$</div>
+  <p>No fitting involved: the sample value alone exceeds $I$</p>
+  <p class="muted">The population bound for this $T$ still holds</p>
+</div>
+
+<!-- S32 — Shuffling Can Retain Positives -->
+<div class="slide">
+  <h2>Shuffling Can Retain Positives</h2>
+  <div class="divider"></div>
+  <p>Uniform random permutation $\sigma$ of $1, \dots, n$, fixed points allowed</p>
+  <!-- geometry: viewBox 1000x200. anchor X_i circle (150,100); targets: own Y_i at (520,45), other Y_j at (520,155). -->
+  <div class="v9-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 200">
+      <line x1="186" y1="90" x2="440" y2="50" stroke="#003876" stroke-width="4"/>
+      <polygon points="452,48 436,42 438,58" fill="#003876"/>
+      <line x1="186" y1="110" x2="440" y2="150" stroke="#5a6673" stroke-width="4" stroke-dasharray="12 8"/>
+      <polygon points="452,152 438,142 436,158" fill="#5a6673"/>
+      <circle cx="150" cy="100" r="34" fill="#fff" stroke="#003876" stroke-width="4"/>
+    </svg>
+    <span class="fl" style="left:15%;top:50%">$X_i$</span>
+    <span class="fl fl-l fl-blue" style="left:47%;top:22%">$Y_{\sigma(i)} = Y_i$, prob. $1/n$: a joint pair</span>
+    <span class="fl fl-l fl-grey" style="left:47%;top:78%">$Y_{\sigma(i)} = Y_j,\ j \ne i$: a product pair</span>
+    <span class="fl fl-sub fl-blue" style="left:30%;top:22%">$1/n$</span>
+    <span class="fl fl-sub fl-grey" style="left:30%;top:80%">$1 - 1/n$</span>
+  </div>
+  <div class="math-block">$$(X_i, Y_{\sigma(i)}) \;\sim\; \tfrac1n\, p_{XY} + \bigl(1 - \tfrac1n\bigr)\, p_Xp_Y, \quad \text{not } p_Xp_Y$$</div>
+  <p>Fix: draw $j \ne i$ explicitly, or $Y$ from an independent batch</p>
+  <p class="muted">This fixes each pair's law; pairs sharing an index stay dependent</p>
+</div>
+
+<!-- S33 — Better Objectives, Limited Conclusions -->
+<div class="slide">
+  <h2>Better Objectives, Limited Conclusions</h2>
+  <div class="divider"></div>
+  <p>Point: a rising objective may close a gap or move the target</p>
+  <!-- geometry: viewBox 1000x270, schematic (no data). left panel x 60..460: fixed I(R;Y) at y=60,
+       bound moves 200 -> 95. right panel x 560..960: I(R_phi;Y) moves 60 -> 120, bound moves 200 -> 140. -->
+  <div class="v9-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 270">
+      <line x1="80" y1="60" x2="440" y2="60" stroke="#003876" stroke-width="4"/>
+      <circle cx="160" cy="200" r="10" fill="#8a95a3"/>
+      <circle cx="340" cy="95" r="10" fill="#003876"/>
+      <line x1="170" y1="194" x2="322" y2="105" stroke="#1a1a1a" stroke-width="3"/>
+      <polygon points="332,99 316,102 324,114" fill="#1a1a1a"/>
+      <line x1="390" y1="64" x2="390" y2="91" stroke="#5a6673" stroke-width="3"/>
+      <line x1="580" y1="60" x2="740" y2="60" stroke="#8a95a3" stroke-width="4" stroke-dasharray="12 8"/>
+      <line x1="780" y1="120" x2="940" y2="120" stroke="#003876" stroke-width="4"/>
+      <circle cx="660" cy="200" r="10" fill="#8a95a3"/>
+      <circle cx="860" cy="150" r="10" fill="#003876"/>
+      <line x1="670" y1="197" x2="842" y2="155" stroke="#1a1a1a" stroke-width="3"/>
+      <polygon points="852,152 836,148 838,162" fill="#1a1a1a"/>
+      <line x1="500" y1="20" x2="500" y2="240" stroke="#c9d1db" stroke-width="2"/>
+    </svg>
+    <span class="fl fl-blue" style="left:26%;top:13%">$I(R;Y)$ fixed</span>
+    <span class="fl fl-sub fl-grey" style="left:16%;top:85%">bound before</span>
+    <span class="fl fl-sub fl-blue" style="left:34%;top:47%">after</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:40%;top:28%">gap</span>
+    <span class="fl fl-sub fl-grey" style="left:66%;top:13%">$I(R_\varphi;Y)$ before</span>
+    <span class="fl fl-sub fl-blue" style="left:86%;top:36%">$I(R_\varphi;Y)$ after</span>
+    <span class="fl fl-sub fl-grey" style="left:66%;top:85%">bound before</span>
+    <span class="fl fl-sub fl-blue" style="left:86%;top:64%">after</span>
+    <span class="fl" style="left:26%;top:96%">fixed $R$: fit $q$ or $T$ only</span>
+    <span class="fl" style="left:76%;top:96%">train $\varphi$ too: $I$ itself moves</span>
+  </div>
+  <p class="muted">Even a held-out objective is not a certified MI value or a downstream gain</p>
+</div>
+
+<!-- S34 — Two Models, Different Jobs -->
+<div class="slide">
+  <h2>Two Models, Different Jobs</h2>
+  <div class="divider"></div>
+  <table class="v9-tab">
+    <tr><th></th><th>Predict $Y$ from $X$</th><th>Discriminate dependence</th></tr>
+    <tr><th>Model</th><td>pmf $q(y\mid x)$, normalized</td><td>score $T(x,y) \in \mathbb R$</td></tr>
+    <tr><th>Uses</th><td>observed pairs; $H(Y)$ to report</td><td>observed and product pairs</td></tr>
+    <tr><th>Exact gap</th><td>$\mathbb E_X D\bigl(p(\cdot\mid X)\,\|\,q(\cdot\mid X)\bigr)$</td><td>$D(p_{XY}\,\|\,G_T)$</td></tr>
+  </table>
+  <p>Choose by the task: a target to predict, or dependence to detect</p>
+</div>
+
+<!-- S35 — A Tractable Objective Has a Gap -->
+<div class="slide">
+  <h2>A Tractable Objective Has a Gap</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow v9-flow">
+    <div class="diagram-box filled">$I(X;Y)$</div>
+    <div class="diagram-arrow">$\ge$</div>
+    <div class="diagram-box">population $\mathrm{BA}(q)$ or $J(T)$</div>
+    <div class="diagram-arrow">$\approx$</div>
+    <div class="diagram-box">sample estimate</div>
+  </div>
+  <div class="math-block">$$\begin{aligned}
+    I(X;Y) - \mathrm{BA}(q) &= \mathbb E_X D\bigl(p(\cdot\mid X)\,\|\,q(\cdot\mid X)\bigr) &&\text{(approximation gap)}\\
+    I(X;Y) - J(T) &= D(p_{XY}\,\|\,G_T) &&\text{(approximation gap)}
+  \end{aligned}$$</div>
+  <div class="highlight">Sampling: neither inequality survives arbitrary empirical replacement</div>
+</div>
+
+<!-- S36 — Questions -->
+<div class="slide end-slide no-footer">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Variational mutual information</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 36</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

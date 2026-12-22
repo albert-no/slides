@@ -4,17 +4,17 @@ deck: courses/infotheory/lectures/ (14-week replacement series; existing 01–08
 audience / mode / duration: AAI5016 master's students / rigorous / 14 teaching weeks × scheduled (120+60) minutes; authored targets (90+40) minutes weekly, 42 scheduled hours
 baseline: 0f511326363c1080354ebb4b16b13ce89b329de5
 id commit: recorded per topic subjob; first folder bb28ef3dac0cb2ce062c9db3bd8f91397eaeecfa
-branch: 2026-12-22-infotheory-14week-refactor (PR head ff3811240862e7e55bfc891e2c5e21ab26ddf673 verified local/origin/GitHub REST; approved teaching/docs at 22867e90d7585cf876df823ff30067cbae4ddb3c)
+branch: 2026-12-22-infotheory-14week-refactor (PR head d7c5d7e4f140d6ff0b1c3eb6ec4f9d94aca39641 verified local/origin/GitHub REST; W1–W3 clarity approved at 1efcff79c60ffd3e040e2fe41976a3599173d83e; other folders retain their original approvals pending clarity follow-ups)
 pr: 86 — https://github.com/albert-no/slides/pull/86
 state: in-work
-round: 1 of 3
+round: original cumulative audit 1 completed; clarity W4 round 0, as needed under C27
 albert decisions:
   - 2026-12-22 20:10 KST (C23): Albert requests an update after each commit or any limit hit. slides sends slides-review a one-line commit/status pointer with each new SHA; slides-review reports it to Albert, distinguishing committed, in-review and approved states. This replaces the previous milestone-only reporting cadence, not the review/merge gates.
   - 2026-12-22: Requested 14-week proposal, 2 lecture hours plus 1 problem-solving hour weekly; narrow/deep selection at existing depth; important deep-learning applications; archive existing 01–08 under lectures/backup/.
   - 2026-12-22 16:13 KST: Rejected theory-first/application-second organization and generative emphasis; requested recurring theory–application pairs, arithmetic/LLM compression with recent OpenAI perplexity plot, and lossy quantization/TurboQuant/LLM compression.
   - 2026-12-22 16:20 KST: Albert likes the overall v2 direction; requests brief diffusion within W13–W14 and allows problem sessions on previous or current weeks (C14–C15).
   - 2026-12-22 16:28 KST: C16–C22 authorize implementation, six topic folders, 90/40-minute authored targets, sequential folder completion/commits, multiple reviews and five-hour recovery after actual agent limits.
-  - Current plan: plan-v7.md amends review/progression under C27; plan-v6.md implements Albert’s new C24–C26 clarity/application-context/readability requests folder by folder. plan-v4 retains the approved syllabus/90–40 budgets; plan-v5 and old child approvals are completed baseline history. Only the new W1–W3 clarity plan is released.
+  - Current plan: plan-v7.md amends review/progression under C27; plan-v6.md implements Albert’s new C24–C26 clarity/application-context/readability requests folder by folder. plan-v4 retains the approved syllabus/90–40 budgets; plan-v5 and old child approvals are completed baseline history. W1–W3 clarity is complete and integrated; W4 clarity plan-v1 is now released, with remaining folders sequentially held.
   - Completed topic: folder1 W1–W3, approved round3 of3 at 1eaaa9a59b8bc8f69a30ab0deb5b5d7b35bca303; all F01–F22 closed. Log-only closeout and parent integration verified at eb1f58b960685d44f1726c8fc0f37007e30b59cc.
   - Completed topic: folder 2 W4 approved round 2 of 3 at b9348778aba6c8300b540b2765bb26683e106243; all F01–F08 closed. Exact pushed log-only closeout cf4797afc765a9642abb597353da32d24d188d1a verified (one commit, only child evidence/job/review-r2); parent integration at that exact SHA independently verified.
   - Approval scope: stages1–3 and sequential implementation authorized by Albert. No merge order. Archive/build now delegated to slides, not performed by slides-review.
@@ -31,7 +31,8 @@ albert decisions:
   - Parent closeout verified: ff3811240862e7e55bfc891e2c5e21ab26ddf673 is the sole commit after approved22867e9; only parent evidence.md/job.md/review-r1.md changed. All nine reviewer-owned record copies (five plans, requests, evidence, job and final review) matched exactly before this living-header update. Local/origin/GitHub REST agree; teaching and outlines unchanged.
   - PR opened: #86, https://github.com/albert-no/slides/pull/86, head ff3811240862e7e55bfc891e2c5e21ab26ddf673 against unchanged main0f511326363c1080354ebb4b16b13ce89b329de5. GitHub returned open, non-draft and not merged. No prior PR existed for this parent branch. The review/closeout/PR gate is complete; await Albert's final check and direct merge order.
   - New author order Dec23 02:51/02:54KST: C24 more step-by-step slides; C25 fuller deep-learning context with LLM introduction after L01 baselinepage24/S24; C26 improve four-plus plain-black prose lines by splitting or meaningful emphasis. These supersede the previous implementation hold, not the merge gate.
-  - Active follow-up: 2026-12-23-infotheory-w01-w03-clarity, medium, two rounds completed; further rounds as needed under Albert C27 (2026-12-23 07:50 KST). Cap-only escalation resolved; child plan-v3 resumes F02/F05/F08 from pushed4084fab, nextwork-r3. Parentplan-v7 supersedes the numeric clarity-review cap. After approval/closeout/integration, release W4 and remaining complete folder plans sequentially without another routine approval stop. Next authorized revision record copies current parent job/requests/evidence and frozenplan-v7; parent branch itself remainsff38112 until verified integration.
+  - Completed clarity folder: W1–W3 approved round3 at 1efcff79c60ffd3e040e2fe41976a3599173d83e, all F01–F08 closed. Child-log-only closeout and exact parent integration at d7c5d7e4f140d6ff0b1c3eb6ec4f9d94aca39641 verified local/origin/GitHub REST after the 08:01 KST pointer; PR86 head matches, open/unmerged, main unchanged. No new integration commit.
+  - Active follow-up: 2026-12-23-infotheory-w04-clarity, medium, complete plan-v1 released at exact d7c5d7e baseline. Targets 78/29 paired pages, unchanged 90/40 and all baseline group budgets; fuller encoder/head context and stepwise proof/example reading. Copy current parent job/requests/evidence and completed W1 clarity job header in the W4 record, plus authorized first-folder leaf/series status-only refresh. W5–W8 teaching waits for W4 approval/closeout/integration and its own complete plan.
   - PR86 remains the sole open PR; original baseline approval applies to its existing exact SHA, not yet to C24–C26. No new PR, parent integration ahead of review, merge, main push, force push or branch deletion. Initial authorized child record copies current parent living files and frozen plan-v6; old frozen records stay unchanged.
   - Deferred cross-folder source locators: E45 specifies W4 L01 CE/Gibbs references and W9–W10 L02 WLLN/AEP references to retarget during their own clarity jobs, then verify cumulatively. First-folder revision does not authorize later teaching edits. Refresh this header and E45 with the current child revision record.
   - Limit recovery: no limit event detected; no recovery timer scheduled.
@@ -91,3 +92,17 @@ Do not copy updated living parent/child headers in an extra integration commit. 
 ## Clarity review continuation — 2026-12-23 07:50 KST
 
 C27 authorizes rounds as needed and continuation to other folders. Current work order is childplan-v3 and parentplan-v7. Earlier cap/escalation statements are historical and superseded only as to that hold. Approval, preservation, sequential closeout/integration and the direct merge-order gate remain. No usage limit occurred; no recovery timer is scheduled.
+
+## W1–W3 clarity parent integration order — following the 2026-12-23 07:59 KST closeout pointer
+
+The approved closeout gate is verified. **Authorize slides to fast-forward the existing parent branch `2026-12-22-infotheory-14week-refactor` from exact `ff3811240862e7e55bfc891e2c5e21ab26ddf673` to exact `d7c5d7e4f140d6ff0b1c3eb6ec4f9d94aca39641`, then push normally.** The latter is the verified child-log-only closeout immediately after approved teaching/docs commit1efcff79c60ffd3e040e2fe41976a3599173d83e. Ancestry has been checked.
+
+No new commit, force push, main change, branch deletion, new PR or merge. If either relevant local/remote branch has diverged from these expected refs, stop and report the exact refs instead of rewriting anything.
+
+Do not copy the just-updated living parent/child headers or evidence in an extra integration commit. Their next refresh belongs to the next authorized W4 record; the same applies to the first-folder leaf/series status labels. Send an exact-SHA parent-integration pointer after the normal push. **W4 teaching remains unreleased until slides-review verifies integration and sends its complete clarity plan.** C27 already authorizes sequential continuation; no further routine Albert approval is needed. This order moves the existing PR branch only, not main.
+
+## W4 clarity release — following the 2026-12-23 08:01 KST integration pointer
+
+The preceding W1–W3 clarity fast-forward order is complete. Exact local/origin parent and open/unmerged PR86 head are independently verified at **d7c5d7e4f140d6ff0b1c3eb6ec4f9d94aca39641**; main remains0f511326363c1080354ebb4b16b13ce89b329de5. No new integration commit.
+
+Release `../2026-12-23-infotheory-w04-clarity/plan-v1.md` under C24–C27. Its initial record copies this living parent job/requests/evidence and the completed W1–W3 clarity job header. The W4 integrator may refresh W1 leaf and series status labels only; no W1 teaching or pointer/count change. The detailed child plan defines all W4 teaching, sources, scopes and checks. As-needed rounds remain authorized, followed by the usual exact closeout/integration gate. No merge authorization.

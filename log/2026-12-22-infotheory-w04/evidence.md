@@ -90,3 +90,10 @@ All repository sources below are pinned to **eb1f58b960685d44f1726c8fc0f37007e30
 - Source: child `../2026-12-22-infotheory-w01-w03/review-r2.md` F22 and `review-r3.md`; pinned approved first-folder main files contain local remedies. DESIGN_SYSTEM.md §§1,6,8–10 remains the authority.
 - Setup/limits: use the shared reference engine unchanged; any needed remedy must remain locally scoped. No authorization for repository-wide maintenance. Repository-wide outline-lint has a pre-existing unrelated trustworthy-ai pointer failure; report it separately from new errors.
 - Label: our calculation (observed presentation defect/verified correction), not a new design rule.
+
+## E13 — Checked bounded elaborations in draft a471786
+- Claim/setup: for the six-symbol source and n=32 counts(16,8,4,2,1,1), each arrangement has probability2^-62; the multinomial count is6,498,159,880,212,000 and its total type probability is approximately0.001409. This is one type, not the entire weak typical set. Also, X uniform on{0,…,7}, T=floor(X/2), Z=3T+N with independent uniform N on{0,1,2} gives I(X;T)=I(X;Z)=2 bits despite twelve output states.
+- Source/version/locator: a471786d4da805e452f49d63966c67bd5dae3675, `courses/infotheory/lectures/02-mutual-information/checks/check-w04.py` (P4 type-count block and P3 bottleneck block); corresponding problems S08 note and lecture S36 note. Inputs and formulas checked against E06/E10 and by running the pinned calculation file.
+- Figure/regeneration path: same repository-local check-w04.py; diagrams are inline in `lecture04-mutual-information.html#S36` and the count/probability exhibit in `problems04-typicality.html#S08`. No measured or captured data.
+- Limits: finite-n typical-set probability can equal1 or be below1, depending on the source/tolerance. AEP does not require strict inequality below1 at each finite n. The type-count arithmetic is optional illustration at existing depth, not an added method-of-types unit or a new assigned exam part.
+- Label: illustrative example / our calculation. Accepted within the existing plan; no change to argument or90/40-minute scope.

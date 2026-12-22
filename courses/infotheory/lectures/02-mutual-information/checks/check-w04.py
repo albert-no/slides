@@ -151,4 +151,17 @@ for _ in range(2000):
     lhs = abs(-sum(log2(pp[s]) for s in seq) / n - H(pp))
     assert lhs < eps / min(pp) * H(pp)
 ok('E11 strong-to-weak bound holds on 2000 random nondegenerate cases')
+# ---- P4: problems04 extra numbers (S05, S08) ----
+from math import comb
+assert F(1, 2) ** 32 == F(1, 2 ** 32) and isclose(2.0 ** -32, 2.33e-10, rel_tol=2e-3)
+# one string of type (16,8,4,2,1,1): probability prod p^N = 2^-(32*31/16) = 2^-62
+pt = F(1)
+for c, pi in zip(counts, p):
+    pt *= pi ** c
+assert pt == F(1, 2 ** 62) and 32 * Hs6 == 62
+mult = comb(32, 16) * comb(16, 8) * comb(8, 4) * comb(4, 2) * comb(2, 1) * comb(1, 1)
+assert mult == 6498159880212000 and isclose(float(mult), 6.50e15, rel_tol=1e-3)
+mass = mult * pt
+assert isclose(float(mass), 0.00141, rel_tol=1e-3) and mass > F(1, 2 ** 32)
+ok('P4 p(A^32)=2^-32~2.33e-10; type (16,8,4,2,1,1): each string 2^-62, 6.50e15 strings, mass ~0.00141')
 print('ALL CHECKS PASSED')

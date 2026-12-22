@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Information Theory Problem Session 9 &mdash; Distortion Transformations &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  blockquote { margin: 10px 0; padding: 6px 14px; border-left: 3px solid var(--yonsei-blue); background: var(--light); }
+</style>
+</head>
+<body>
+
+<h1>Information Theory &middot; Problem Session 9: Distortion Transformations &mdash; Notes</h1>
+<p class="meta">Companion to <code>problems09-distortion-transforms.html</code> (24 slides). Authored teaching time 40 minutes, including 13 minutes of student work. One historical exam problem: Final 2024 (Friday, June 14, 2024), Problem 2(a&ndash;c), &ldquo;Rate distortion.&rdquo; This is a cumulative session on an existing exam problem, not newly invented homework.</p>
+<p class="meta"><strong>Timing.</strong> Opening, slides 1&ndash;3 (S01&ndash;S03): 2.5 min &middot; Additive shift, slides 4&ndash;9 (S04&ndash;S08, S05 split): 11 min &middot; Multiplicative scale, slides 10&ndash;16 (S09&ndash;S14, S10 split): 12 min &middot; Gaussian application, slides 17&ndash;22 (S15&ndash;S20): 13 min &middot; Closing, slides 23&ndash;24 (S21&ndash;S22): 1.5 min &middot; total 40 min. Work pauses: slide 7 (4 min), slide 13 (4 min), slide 19 (5 min). Each article gives its minutes and the elapsed time at its end.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then <em>Details</em> and <em>Sources</em>. Evidence IDs (E01, E12, E15) refer to the job's evidence register. Every number and every plot is recomputed by <code>checks/check-problems09.py</code> (run from the topic folder: <code>python3 checks/check-problems09.py</code>), which also regenerates the three figures and checks this note's timing against the deck.</p>
+<p class="meta"><strong>Conventions.</strong> $\log=\log_2$ and rates in bits, as the exam instructs (<code>final24.tex</code> lines 21&ndash;22). $R(D)$ is the information rate&ndash;distortion function, an infimum of $I(X;\hat X)$ over test channels; the argument $D$ may be any real number and $\inf\emptyset=+\infty$. $\mathcal F_d(D)$ denotes the feasible set of test channels for cost $d$ and budget $D$. $\mathbb E$ is always under the joint law $p(x)\,p(\hat x\mid x)$ of the fixed source and the chosen channel.</p>
+<p class="meta"><strong>Assumed and recalled.</strong> The information RD definition by feasible test channels (active pointer: lecture06 S07&ndash;S10, E01); the nondegenerate Gaussian squared-error RD curve with its endpoints (lecture07 S06&ndash;S15, E01); $I\ge0$ with equality for a constant reproduction. No operational coding theorem is invoked: every answer is a statement about the information RD optimization.</p>
+
+<!-- S01 — Distortion Transformations -->
+<article>
+<h2>1. Distortion Transformations</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Changing the distortion function changes which test channels are feasible; the objective $I(X;\hat X)$ stays the same.</p>
+<p>Announce the source and the unit: one historical exam problem in three parts, rates in bits with $\log=\log_2$. Parts (a) and (b) transform the cost; part (c) applies both transformations to a Gaussian source.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Final 2024, Problem 2: <code>courses/infotheory/exam/final24.tex</code> lines 104&ndash;109 (question), 115&ndash;143 (exam solution); exam date line 14; unit instructions lines 21&ndash;22. Evidence E12.</p>
+</div>
+</article>
+
+<!-- S02 — Contents -->
+<article>
+<h2>2. Contents</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Three sections follow the exam's three parts: additive shift, multiplicative scale, Gaussian application.</p>
+<p>Route only: each section reads the original question, gives a work pause, then the solution. Section labels match the dividers on slides 4, 10 and 17.</p>
+</article>
+
+<!-- S03 — Recall: The RD Feasible Set -->
+<article>
+<h2>3. Recall: RD Minimizes over a Feasible Set</h2>
+<p class="pace">Opening &middot; &asymp;1.5 min &middot; elapsed &asymp;2.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With the source law and both alphabets fixed, $R(D)$ is the infimum of $I(X;\hat X)$ over the feasible set $\mathcal F_d(D)$; only that set will move today.</p>
+<p>Define, for any real $D$,</p>
+$$\mathcal F_d(D)=\bigl\{p(\hat x\mid x):\ \mathbb E\,d(X,\hat X)\le D\bigr\},$$
+$$R(D)=\inf_{p(\hat x\mid x)\in\mathcal F_d(D)} I(X;\hat X).$$
+<p>Three remarks to make aloud. First, this is the same information RD quantity defined earlier in the course; there it is written as a minimum, which is attained for finite alphabets whenever the feasible set is nonempty. The infimum form covers the Gaussian source of part (c) and the empty case. Second, $D$ is any real number: if no channel meets the budget, the feasible set is empty and $R(D)=\inf\emptyset=+\infty$. Third, the constant reproduction $\hat X\equiv\hat x_0$ is always a channel, and it has $I(X;\hat X)=0$; it is what makes the rate exactly zero at large budgets.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Expectations: $\mathbb E\,d(X,\hat X)=\sum_{x,\hat x}p(x)p(\hat x\mid x)d(x,\hat x)$ (an integral for a continuous source). For a cost bounded below, in particular $d\ge0$, this expectation is well defined, possibly $+\infty$; a channel with infinite expected cost is infeasible for every finite $D$.</p>
+<h3>Sources</h3>
+<p>E01 (active pointers lecture06 S07&ndash;S10 for the definition); E12 (&ldquo;interpret $R$ as the information RD infimum over feasible test channels; inf empty $=+\infty$; allow the argument $D$ to be any real number&rdquo;).</p>
+</div>
+</article>
+
+<!-- S04 — Additive Shift -->
+<article>
+<h2>4. Additive Shift</h2>
+<p class="pace">Additive shift &middot; &asymp;0.5 min &middot; elapsed &asymp;3 min</p>
+<p class="msg"><span class="kt">Message.</span> Adding a constant to every cost moves the budget, not the objective.</p>
+</article>
+
+<!-- S05a — Problem 2 Fixes One Source -->
+<article>
+<h2>5. Problem 2 Fixes One Source</h2>
+<p class="pace">Additive shift &middot; &asymp;0.75 min (split row S05) &middot; elapsed &asymp;3.75 min</p>
+<p class="msg"><span class="kt">Message.</span> The problem's setup fixes a distortion $d$ and a source $X\sim p(x)$; every part changes only the cost.</p>
+<p>Read the setup aloud. The diagram separates what is fixed (the source law), what is optimized (the test channel) and what each part transforms (the cost). The objective $I(X;\hat X)$ depends only on the source and the channel, so it never changes.</p>
+<div class="detail">
+<h3>Full original question (Final 2024, Problem 2)</h3>
+<blockquote>
+<p><strong>Rate distortion.</strong> Let $d(x, \hat{x})$ be a distortion function. We have a source $X \sim p(x)$. Let $R(D)$ be the associated rate distortion function.</p>
+<p>(a) Find $\tilde{R}(D)$ in terms of $R(D)$, where $\tilde{R}(D)$ is the rate distortion function associated with the distortion $\tilde{d}(x, \hat{x}) = d(x, \hat{x}) + a$ for some constant $a > 0$. (They are not equal)</p>
+<p>(b) Now suppose that $d(x, \hat{x}) \geq 0$ for all $x, \hat{x}$ and define a new distortion function $d^*(x, \hat{x}) = b\cdot d(x, \hat{x})$, where $b$ is some number $\geq 0$. Find the associated rate distortion function $R^*(D)$ in terms of $R(D)$.</p>
+<p>(c) Let $X \sim \mathcal{N}(0, \sigma^2)$ and $d(x, \hat{x}) = 5(x - \hat{x})^2 + 3$. What is $R(D)$?</p>
+</blockquote>
+<p>Verbatim from <code>final24.tex</code> lines 104&ndash;109. The source enumerates the parts with <code>enumerate</code>; the labels (a)&ndash;(c) follow the evidence register (E12). The bold heading is printed in the exam; the slide card starts at &ldquo;Let&rdquo;.</p>
+<h3>Split</h3>
+<p>Plan row S05 (1.5 min) is split into the setup (this slide) and part (a) (slide 6), 0.75 min each, so that each quotation fits the slide without a density exception.</p>
+<h3>Sources</h3>
+<p>E12.</p>
+</div>
+</article>
+
+<!-- S05b — Part (a): Add a Constant Cost -->
+<article>
+<h2>6. Part (a): Add a Constant Cost</h2>
+<p class="pace">Additive shift &middot; &asymp;0.75 min (split row S05) &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (a) adds a constant $a&gt;0$ to every cost and asks for $\tilde R$ in terms of $R$; the exam adds &ldquo;(They are not equal)&rdquo;.</p>
+<p>Read the question including the parenthetical; do not drop it. It will be answered precisely on slide 9: $\tilde R$ and $R$ are not the same function, although they can take the same value at particular $D$ (for example where both are $0$).</p>
+<div class="detail">
+<h3>Quotation</h3>
+<p>Verbatim from <code>final24.tex</code> line 107, including the parenthetical.</p>
+<h3>Sources</h3>
+<p>E12 (&ldquo;Preserve quoted wording, including part (a)'s parenthetical&rdquo;).</p>
+</div>
+</article>
+
+<!-- S06 — Work: Translate the Constraint -->
+<article>
+<h2>7. Work: Translate the Constraint</h2>
+<p class="pace">Additive shift &middot; &asymp;4 min (work pause) &middot; elapsed &asymp;8.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Students rewrite the new feasible set $\mathcal F_{\tilde d}(D)$ as an old feasible set $\mathcal F_d(\cdot)$ at a different budget.</p>
+<p>Give the pause. The prompt is guidance for the original part (a), not an additional exam question. Prompts if the room is stuck: what is $\mathbb E[d(X,\hat X)+a]$? Is the set of channels, or the objective, any different? What happens when no channel meets the budget?</p>
+<p>Common errors: writing $R(D)+a$ (adding to the rate rather than the budget), or $R(D+a)$ (wrong direction). A quick sanity test: the new cost is larger, so the same budget is harder to meet and the rate cannot go down.</p>
+</article>
+
+<!-- S07 — Shift the Distortion Budget -->
+<article>
+<h2>8. Shift the Distortion Budget</h2>
+<p class="pace">Additive shift &middot; &asymp;3 min &middot; elapsed &asymp;11.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The shifted problem has exactly the feasible set $\mathcal F_d(D-a)$ and the same objective, so $\tilde R(D)=R(D-a)$ for every real $D$.</p>
+<p>Step 1, linearity. For every test channel, under the joint law $p(x)p(\hat x\mid x)$,</p>
+$$\mathbb E\,\tilde d(X,\hat X)=\mathbb E\,d(X,\hat X)+a.$$
+<p>Step 2, the constraint. Subtracting $a$ from both sides of an inequality preserves it, so for every channel</p>
+$$\mathbb E\,\tilde d\le D \iff \mathbb E\,d\le D-a,$$
+<p>that is, $\mathcal F_{\tilde d}(D)=\mathcal F_d(D-a)$ as sets of channels.</p>
+<p>Step 3, the objective. $I(X;\hat X)$ depends only on $p(x)$ and the channel, not on the cost. An infimum of the same function over the same set is the same number:</p>
+$$\tilde R(D)=\inf_{\mathcal F_d(D-a)}I(X;\hat X)=R(D-a).$$
+<p><strong>Empty case.</strong> If $\mathcal F_d(D-a)=\emptyset$ (for example $D-a$ below the smallest achievable expected cost), then $\mathcal F_{\tilde d}(D)=\emptyset$ too, and both sides equal $+\infty$. No restriction to $D-a\ge0$ is needed: the identity holds for every real $D$, with both sides infinite where the budget is unattainable.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>If $\mathbb E\,d=+\infty$ for some channel, then $\mathbb E\,\tilde d=+\infty$ as well, and that channel is infeasible in both problems for every finite budget, so the set identity still holds. Because $R$ is nonincreasing (feasible sets grow with the budget) and $D-a&lt;D$, the answer also gives $\tilde R(D)\ge R(D)$ for every $D$.</p>
+<p>The exam solution (lines 117&ndash;122) gives the same three-line chain and the answer $R(D-a)$; the slide adds the explicit set identity and the empty-set case.</p>
+<h3>Checks</h3>
+<p>On a 3-symbol source with a fixed nonnegative cost matrix and 427 test channels (all 27 deterministic maps and 400 random rational channels), the script verifies $\mathbb E\,\tilde d=\mathbb E\,d+a$ exactly and the set identity at 38 budgets $D\in\{-2,-1.75,\dots,7.25\}$, with $a=7/4$. For a fair bit with Hamming cost, a grid over binary channels gives the same infimum for the shifted problem at $D$ as for the original at $D-a$, matching $1-H_b(D-a)$, and infeasibility for $D&lt;a$.</p>
+<h3>Sources</h3>
+<p>E12; <code>final24.tex</code> lines 117&ndash;122.</p>
+</div>
+</article>
+
+<!-- S08 — A Shift Moves the Curve -->
+<article>
+<h2>9. A Shift Moves the Curve Right by $a$</h2>
+<p class="pace">Additive shift &middot; &asymp;2 min &middot; elapsed &asymp;13.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The graph of $\tilde R$ is the graph of $R$ moved right by $a$: generally a different function, but the two may agree at a given $D$, for example where both are $0$.</p>
+<p>This answers the parenthetical &ldquo;(They are not equal)&rdquo; precisely: as functions of $D$ they differ, because the shifted curve is infinite on a whole interval where the original is finite. At a single $D$ they can coincide. In the plot, at $D=1.5$ the original rate is $0$ and the shifted rate is $R(0.5)=0.5$ bit; for every $D\ge2$ both rates are $0$.</p>
+<p>The plot uses the unit-variance Gaussian squared-error curve as an illustration only; it is not part of the exam question.</p>
+<div class="detail">
+<h3>Plot inputs</h3>
+<p>$R_0(D)=\tfrac12\log_2(1/D)$ for $0&lt;D&lt;1$, $0$ for $D\ge1$, $+\infty$ for $D\le0$ ($\sigma^2=1$, squared error). Shifted curve $R_0(D-1)$ ($a=1$): $+\infty$ for $D\le1$ (shaded), zero-rate threshold $D=2$. Both finite branches are drawn only where they are at most $2.5$ bits, i.e. from $D=2^{-5}$ and $D=1+2^{-5}$; nothing finite is drawn at or below an infinite-rate endpoint. Axis $D\in[0,3]$.</p>
+<p>File <code>figures/problems09-shift.svg</code>, written by <code>python3 checks/check-problems09.py</code> (run from the topic folder).</p>
+<h3>Sources</h3>
+<p>E15 (shift plot parameters), E12 (parenthetical interpretation).</p>
+</div>
+</article>
+
+<!-- S09 — Multiplicative Scale -->
+<article>
+<h2>10. Multiplicative Scale</h2>
+<p class="pace">Multiplicative scale &middot; &asymp;0.5 min &middot; elapsed &asymp;14 min</p>
+<p class="msg"><span class="kt">Message.</span> Multiplying the cost by $b&gt;0$ rescales the budget; $b=0$ must be treated on its own.</p>
+</article>
+
+<!-- S10a — Part (b): A Nonnegative Cost, Scaled -->
+<article>
+<h2>11. Part (b): A Nonnegative Cost, Scaled</h2>
+<p class="pace">Multiplicative scale &middot; &asymp;1 min (split row S10) &middot; elapsed &asymp;15 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (b) assumes $d\ge0$ and scales it by a number $b\ge0$; the value $b=0$ is part of the question.</p>
+<p>Read the first sentence of part (b). Point at &ldquo;some number $\geq0$&rdquo;: the case $b=0$ is allowed and will need separate treatment, because the natural answer for $b&gt;0$ divides by $b$.</p>
+<div class="detail">
+<h3>Quotation and split</h3>
+<p>Verbatim from <code>final24.tex</code> line 108, first sentence; the second sentence is on slide 12. Plan row S10 (2 min) is split 1 + 1 min.</p>
+<h3>Sources</h3>
+<p>E12 (&ldquo;b = 0 preserved, not dropped&rdquo;).</p>
+</div>
+</article>
+
+<!-- S10b — Part (b): Find R* in Terms of R -->
+<article>
+<h2>12. Part (b): Find $R^*$ in Terms of $R$</h2>
+<p class="pace">Multiplicative scale &middot; &asymp;1 min (split row S10) &middot; elapsed &asymp;16 min</p>
+<p class="msg"><span class="kt">Message.</span> The task is to express $R^*(D)$, the RD function for the cost $d^*$, through $R$.</p>
+<p>Write the definition of $R^*$ as on the slide: the same source, the same objective $I(X;\hat X)$, and the feasible set for the cost $d^*$,</p>
+$$R^*(D)=\inf_{\mathcal F_{d^*}(D)}I(X;\hat X).$$
+<div class="detail">
+<h3>Quotation</h3>
+<p>Verbatim from <code>final24.tex</code> line 108, second sentence. The full original question is in the article for slide 5.</p>
+<h3>Sources</h3>
+<p>E12.</p>
+</div>
+</article>
+
+<!-- S11 — Work: Separate the Cases -->
+<article>
+<h2>13. Work: Separate the Cases</h2>
+<p class="pace">Multiplicative scale &middot; &asymp;4 min (work pause) &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> Students handle $b&gt;0$ and $b=0$ separately; no step divides by zero.</p>
+<p>Give the pause. For $b&gt;0$: rewrite $\mathbb E[b\,d]\le D$ as a condition on $\mathbb E\,d$. For $b=0$: what is $d^*$, and for which $D$ is any channel feasible? The hint about the sign of $D$ matters in both cases: $\mathbb E\,d^*\ge0$, so a negative budget is never met.</p>
+<p>Common errors: $R(D)/b$ or $b\,R(D)$ (rescaling the rate instead of the budget), and writing $R(D/0)$ or $R(\infty)$ for $b=0$.</p>
+</article>
+
+<!-- S12 — Positive Scaling Changes the Budget -->
+<article>
+<h2>14. Positive Scaling Changes the Budget</h2>
+<p class="pace">Multiplicative scale &middot; &asymp;2 min &middot; elapsed &asymp;22 min</p>
+<p class="msg"><span class="kt">Message.</span> For $b&gt;0$, $\mathcal F_{d^*}(D)=\mathcal F_d(D/b)$, hence $R^*(D)=R(D/b)$ for every real $D$.</p>
+<p>Step 1, linearity: $\mathbb E\,d^*(X,\hat X)=b\,\mathbb E\,d(X,\hat X)$ for every channel.</p>
+<p>Step 2: since $b&gt;0$, dividing by $b$ keeps the direction of the inequality,</p>
+$$b\,\mathbb E\,d\le D\iff \mathbb E\,d\le D/b,$$
+<p>so $\mathcal F_{d^*}(D)=\mathcal F_d(D/b)$.</p>
+<p>Step 3: same objective on the same set,</p>
+$$R^*(D)=\inf_{\mathcal F_d(D/b)}I(X;\hat X)=R(D/b).$$
+<p>For $D&lt;0$: every channel has $\mathbb E\,d\ge0&gt;D/b$, so both feasible sets are empty and both sides are $+\infty$. The source law and the objective are unchanged throughout.</p>
+<div class="detail">
+<h3>Extended distortion values</h3>
+<p>If $d$ may take the value $+\infty$ (a forbidden pair), then for $b&gt;0$ the convention $b\cdot\infty=\infty$ keeps the pair forbidden, and the argument above is unchanged. A channel giving such a pair positive probability has $\mathbb E\,d=+\infty$ and is infeasible in both problems.</p>
+<h3>Checks</h3>
+<p>For $b\in\{1/3,2,5\}$ the script checks $\mathbb E[b\,d]=b\,\mathbb E\,d$ exactly on all 427 channels and the set identity at 38 budgets, including infeasibility for every $D&lt;0$. On the fair-bit Hamming grid, for $b\in\{0.5,2\}$ the scaled problem has the same grid infimum at $D$ as the original at $D/b$.</p>
+<h3>Sources</h3>
+<p>E12; <code>final24.tex</code> lines 124&ndash;130 (exam solution, same chain).</p>
+</div>
+</article>
+
+<!-- S13 — Zero Cost Requires No Rate -->
+<article>
+<h2>15. Zero Cost Requires No Rate</h2>
+<p class="pace">Multiplicative scale &middot; &asymp;2 min &middot; elapsed &asymp;24 min</p>
+<p class="msg"><span class="kt">Message.</span> At $b=0$ every reproduction is free: $R^*(D)=0$ for $D\ge0$, because a constant reproduction is feasible and carries no information, and $R^*(D)=+\infty$ for $D&lt;0$.</p>
+<p>Define $d^*\equiv0$ directly, following the exam solution's convention; do not manipulate $0\cdot d$ when $d$ might be infinite. Then $\mathbb E\,d^*=0$ for every channel.</p>
+<ul>
+<li>$D\ge0$: every channel is feasible, in particular the constant $\hat X\equiv\hat x_0$, which has $I(X;\hat X)=0$. Since $I\ge0$ for every channel, the infimum is exactly $0$.</li>
+<li>$D&lt;0$: $0\le D$ fails for every channel; the feasible set is empty and $R^*(D)=+\infty$.</li>
+</ul>
+<p>The reason the rate is zero is the constant reproduction: the decoder can output a fixed symbol without receiving anything. The formula $R(D/b)$ is simply not defined at $b=0$.</p>
+<div class="detail">
+<h3>Comparison with the exam solution</h3>
+<p>The exam solution (line 131) writes &ldquo;else if $b = 0$ then $d^* = 0$ and $R^*(D) = 0$.&rdquo; This session keeps that convention and adds the case $D&lt;0$, where no channel is feasible. That clarification is ours, not the exam's.</p>
+<h3>Checks</h3>
+<p>The script checks that $\mathbb E\,d^*=0$ on all 427 channels, that a channel is feasible exactly when $D\ge0$, that the constant channel has $I=0$, and that the fair-bit grid gives $R^*(0)=0$ and $R^*(-0.01)=+\infty$.</p>
+<h3>Sources</h3>
+<p>E12 (&ldquo;At $b=0$, follow the original solution's convention $d^*\equiv0$: $R^*=0$ for $D\ge0$, $+\infty$ for $D&lt;0$&rdquo;).</p>
+</div>
+</article>
+
+<!-- S14 — Scale Distortion, Not Rate -->
+<article>
+<h2>16. Scaling Stretches the Distortion Axis</h2>
+<p class="pace">Multiplicative scale &middot; &asymp;1.5 min &middot; elapsed &asymp;25.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With $b=2$ the curve $R(D/2)$ is the original stretched horizontally by $2$; the rate axis is not divided.</p>
+<p>Follow the arrow: the original reaches $0.5$ bit at $D=0.5$; the scaled curve reaches the same $0.5$ bit at $D=1$. Every point moves right by a factor $2$, and the zero-rate threshold moves from $1$ to $2$. The wrong answer $R(D)/2$ would halve heights instead: at $D=\tfrac12$ it gives $R(\tfrac12)/2=\tfrac14$, while the correct scaled rate is $R(\tfrac14)=1$ bit.</p>
+<div class="detail">
+<h3>Plot inputs</h3>
+<p>$R_0$ as on slide 9; scaled curve $R_0(D/2)$ ($b=2$), finite branch drawn from $D=2\cdot2^{-5}$ (rate $2.5$) to the threshold $D=2$, then $0$. Arrow from $(0.5,0.5)$ to $(1,0.5)$. Axis $D\in[0,3]$. File <code>figures/problems09-scale.svg</code>, regenerated by <code>python3 checks/check-problems09.py</code>.</p>
+<h3>Sources</h3>
+<p>E15 (scale plot, $b=2$, threshold 2), E12 (&ldquo;$R(D/b)$, not $R(D)/b$&rdquo;). Instructor illustration.</p>
+</div>
+</article>
+
+<!-- S15 — Gaussian Application -->
+<article>
+<h2>17. Gaussian Application</h2>
+<p class="pace">Gaussian application &middot; &asymp;0.5 min &middot; elapsed &asymp;26 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (c) composes both transformations on a Gaussian source.</p>
+</article>
+
+<!-- S16 — Part (c): A Gaussian Source -->
+<article>
+<h2>18. Part (c): Scaled and Shifted Squared Error</h2>
+<p class="pace">Gaussian application &middot; &asymp;2 min &middot; elapsed &asymp;28 min</p>
+<p class="msg"><span class="kt">Message.</span> The cost $5(x-\hat x)^2+3$ is squared error, multiplied by $5$, then shifted by $3$.</p>
+<p>Read the question. The diagram gives the order in which the cost is built; the solution undoes it in reverse order. The working scope $\sigma^2&gt;0$ is our label, appended so that the Gaussian curve is the nondegenerate one; it is not part of the exam text.</p>
+<div class="detail">
+<h3>Quotation</h3>
+<p>Verbatim from <code>final24.tex</code> line 109.</p>
+<h3>The degenerate case $\sigma^2=0$ (not an assigned subpart)</h3>
+<p>If $\sigma^2=0$, then $X=0$ almost surely. Every channel has $\mathbb E\,d\ge3$, and the constant $\hat X\equiv0$ achieves $\mathbb E\,d=3$ with $I=0$. Hence $R(D)=0$ for $D\ge3$ and $R(D)=+\infty$ for $D&lt;3$. This is recorded for completeness only.</p>
+<h3>Sources</h3>
+<p>E12 (&ldquo;Note the $\sigma^2=0$ case separately, not as a new assigned subpart&rdquo;).</p>
+</div>
+</article>
+
+<!-- S17 — Work: Transform the Gaussian Budget -->
+<article>
+<h2>19. Work: Transform the Gaussian Budget</h2>
+<p class="pace">Gaussian application &middot; &asymp;5 min (work pause) &middot; elapsed &asymp;33 min</p>
+<p class="msg"><span class="kt">Message.</span> Students turn the budget $D$ for $d$ into a budget $\delta$ for squared error, then sort $D$ into regimes.</p>
+<p>Give the pause. Prompts: part (a) with $a=3$ applies to the cost $5\,d_{se}$; part (b) with $b=5$ applies to $d_{se}\ge0$. What is $\delta$? For which $D$ is $\delta$ negative, zero, between $0$ and $\sigma^2$, or at least $\sigma^2$?</p>
+<p>Do not show the final piecewise answer during the pause. Common errors: undoing $\times5$ before $+3$ (giving $D/5-3$), and evaluating the logarithm at $D=3$.</p>
+</article>
+
+<!-- S18 — Recall: Gaussian RD -->
+<article>
+<h2>20. Recall: Gaussian RD, Then Substitute</h2>
+<p class="pace">Gaussian application &middot; &asymp;1.5 min &middot; elapsed &asymp;34.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The nondegenerate Gaussian squared-error curve, evaluated at the transformed budget $\delta=(D-3)/5$, is the answer.</p>
+<p><strong>Recall.</strong> For $X\sim\mathcal N(0,\sigma^2)$ with $\sigma^2&gt;0$ and $d_{se}(x,\hat x)=(x-\hat x)^2$,</p>
+$$R_{se}(\delta)=\tfrac12\log\frac{\sigma^2}{\delta}\quad(0&lt;\delta&lt;\sigma^2),$$
+<p>$R_{se}(\delta)=0$ for $\delta\ge\sigma^2$, and $R_{se}(\delta)=+\infty$ for $\delta\le0$. For $\delta&lt;0$ no channel is feasible; for $\delta=0$ the constraint forces $\hat X=X$ almost surely, and a continuous $X$ reproduced exactly carries infinite mutual information.</p>
+<p><strong>Substitute.</strong> Write $d=5\,d_{se}+3$. Part (a) with $a=3$, applied to the cost $5\,d_{se}$, gives $R(D)=R_{5d_{se}}(D-3)$. Part (b) with $b=5&gt;0$, applied to $d_{se}\ge0$, gives $R_{5d_{se}}(t)=R_{se}(t/5)$. Together,</p>
+$$R(D)=R_{se}\Bigl(\frac{D-3}{5}\Bigr).$$
+<div class="detail">
+<h3>Details</h3>
+<p>Both hypotheses hold: $a=3&gt;0$ for part (a), and $d_{se}\ge0$ with $b=5&gt;0$ for part (b). The exam solution writes the same composition (lines 132&ndash;133) and the curve $R_{se}$ (lines 134&ndash;138) on $0\le D\le\sigma^2$, which includes the endpoint $0$ in the logarithm case; the active recall uses the endpoint cases as taught.</p>
+<h3>Sources</h3>
+<p>E01 (active pointer lecture07 S06&ndash;S15: Gaussian RD and endpoints); E12.</p>
+</div>
+</article>
+
+<!-- S19 — The Complete Piecewise Answer -->
+<article>
+<h2>21. The Complete Piecewise Answer</h2>
+<p class="pace">Gaussian application &middot; &asymp;2.5 min &middot; elapsed &asymp;37 min</p>
+<p class="msg"><span class="kt">Message.</span> For $\sigma^2&gt;0$: $R(D)=+\infty$ for $D\le3$, $\tfrac12\log\frac{5\sigma^2}{D-3}$ for $3&lt;D&lt;3+5\sigma^2$, and $0$ for $D\ge3+5\sigma^2$.</p>
+<p>Substitute $\delta=(D-3)/5$ into the three regimes of $R_{se}$:</p>
+<ul>
+<li>$\delta\le0\iff D\le3$: $R(D)=+\infty$.</li>
+<li>$0&lt;\delta&lt;\sigma^2\iff 3&lt;D&lt;3+5\sigma^2$: $R(D)=\tfrac12\log\frac{\sigma^2}{(D-3)/5}=\tfrac12\log\frac{5\sigma^2}{D-3}$.</li>
+<li>$\delta\ge\sigma^2\iff D\ge3+5\sigma^2$: $R(D)=0$.</li>
+</ul>
+<p>Explain both endpoints directly. For $D&lt;3$: $\mathbb E\,d=5\,\mathbb E(X-\hat X)^2+3\ge3&gt;D$ for every channel, so nothing is feasible. For $D=3$: the constraint forces $\mathbb E(X-\hat X)^2=0$, i.e. $\hat X=X$ almost surely, and exact reproduction of a continuous source has infinite mutual information. This is a statement about the feasible set, not an evaluation of $\log(5\sigma^2/0)$. At $D=3+5\sigma^2$ the logarithm branch tends to $\tfrac12\log1=0$, and the constant $\hat X\equiv0$ attains it: its cost is $5\sigma^2+3$.</p>
+<div class="detail">
+<h3>Achievability inside the middle regime</h3>
+<p>For $3&lt;D&lt;3+5\sigma^2$, let $\delta=(D-3)/5$ and take the backward test channel $X=\hat X+Z$ with $\hat X\sim\mathcal N(0,\sigma^2-\delta)$ independent of $Z\sim\mathcal N(0,\delta)$. Then $\mathbb E\,d=5\delta+3=D$ and $I(X;\hat X)=\tfrac12\log(\sigma^2/\delta)$, the recalled value. (The matching lower bound is part of the recalled Gaussian RD theorem.)</p>
+<h3>Comparison with the exam solution</h3>
+<p>The exam solution (lines 139&ndash;143) gives $\tfrac12\log\frac{5\sigma^2}{D-3}$ on $3\le D\le5\sigma^2+3$ and $0$ for $D&gt;5\sigma^2+3$. It omits $D&lt;3$, where no channel is feasible, and includes $D=3$ in the logarithm case, where the formula is undefined. The active answer repairs both endpoints; the repair is ours, not the exam's. The two agree for every $D&gt;3$.</p>
+<h3>Checks</h3>
+<p>For $\sigma^2\in\{0.2,1,2.5,7\}$ the script checks $R(D)=R_{se}((D-3)/5)$ at ten budgets on both sides of both endpoints, that $D\le3$ returns $+\infty$ without evaluating a logarithm (the log helper rejects non-positive arguments), the zero-rate threshold exactly $3+5\sigma^2$, agreement with the exam key for $D&gt;3$, that the exam key's formula fails at $D=3$, and the backward-channel budget and rate. The $\sigma^2=0$ remark on slide 18 is also checked.</p>
+<h3>Sources</h3>
+<p>E12 (&ldquo;Original answer omits the infeasible side; repair it in active solutions&rdquo;); <code>final24.tex</code> lines 132&ndash;143.</p>
+</div>
+</article>
+
+<!-- S20 — The Rate Vanishes at D=8 -->
+<article>
+<h2>22. With $\sigma^2=1$, the Rate Vanishes at $D=8$</h2>
+<p class="pace">Gaussian application &middot; &asymp;1.5 min &middot; elapsed &asymp;38.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With $\sigma^2=1$ the answer is $\tfrac12\log\frac{5}{D-3}$ on $3&lt;D&lt;8$, zero from $D=8$, and infinite for $D\le3$.</p>
+<p>Read three points off the curve: $D=4.25$ gives $\tfrac12\log(5/1.25)=\tfrac12\log4=1$ bit; $D=5.5$ gives $\tfrac12\log(5/2.5)=\tfrac12\log2=0.5$ bit; $D=8$ gives $0$. As $D\downarrow3$ the rate grows without bound; the shaded band $D\le3$ is the infinite-rate region, with no finite branch drawn there.</p>
+<div class="detail">
+<h3>Plot inputs</h3>
+<p>$\sigma^2=1$; finite branch drawn from $D=3+5\cdot2^{-5}=3.15625$ (rate $2.5$ bits) to $D=8$, then $0$ up to $D=10$; dashed asymptote at $D=3$; shaded region $2\le D\le3$ labelled $+\infty$; checkpoints $(4.25,1)$, $(5.5,0.5)$, $(8,0)$. File <code>figures/problems09-gaussian.svg</code>, regenerated by <code>python3 checks/check-problems09.py</code>. Instructor illustration, not part of the exam.</p>
+<h3>Sources</h3>
+<p>E12 (checkpoints and asymptote for $\sigma^2=1$).</p>
+</div>
+</article>
+
+<!-- S21 — Transform Constraints First -->
+<article>
+<h2>23. Transform the Constraint, Then Apply a Known $R$</h2>
+<p class="pace">Closing &middot; &asymp;1 min &middot; elapsed &asymp;39.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A shift of the cost becomes $R(D-a)$, a positive scale becomes $R(D/b)$, and a known curve finishes the job; $b=0$ is the exception.</p>
+<p>Restate the three answers from the diagram. The single idea behind all of them: the objective $I(X;\hat X)$ does not depend on the cost, so a transformation of the cost acts only on the feasible set. For $b=0$ the rate is $0$ for every $D\ge0$ and $+\infty$ for $D&lt;0$.</p>
+</article>
+
+<!-- S22 — Questions -->
+<article>
+<h2>24. Questions?</h2>
+<p class="pace">Closing &middot; &asymp;0.5 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> Close and take questions; no new material.</p>
+</article>
+
+</body>
+</html>

@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Information Theory 1 — Entropy and Prediction Loss · Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  .deriv { background: var(--light); border-left: 3px solid var(--yonsei-blue); padding: 12px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Information Theory &middot; Lecture 1: Entropy and Prediction Loss &mdash; Notes</h1>
+<p class="meta">Companion to <code>lecture01-entropy-loss.html</code> (37 slides, 90 minutes). Audience: master-level students who know discrete probability, expectation and Jensen's inequality. Rigorous mode: definitions, theorems and the main proofs are on the slides; this note expands every step.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by slide number and title. Each article gives the pace (section, minutes for the slide, elapsed time at its end), a one-sentence <em>Message</em>, an explanation sufficient to teach the slide, then <em>Details</em> (full algebra, assumptions, units, figure provenance) and <em>Sources</em> (evidence IDs E02, E21, E22, E31 of the course job record).</p>
+<p class="meta"><strong>What the lecture does.</strong> Surprisal and entropy of one source (slides 4&ndash;10); cross-entropy $\mathrm{CE}(p,q)$, KL divergence $D(p\,\|\,q)$, the exact identity $\mathrm{CE} = H + D$ (slide 16) and Gibbs' inequality $D \ge 0$ with its equality case (slides 20&ndash;22), then maximum entropy (23); finally prediction metrics: held-out loss, perplexity, units, the OpenAI log-perplexity chart with its stated scope and limits, and the step from a predictor to a compressor (24&ndash;36). Later lectures recall $\mathrm{CE}$, $D$, Gibbs and $\mathrm{CE} = H + D$ from here.</p>
+<p class="meta"><strong>Conventions.</strong> $\log$ is base $2$ throughout and information is in bits; $\ln$ is written explicitly. Source pmf $p$, model pmf $q$, finite alphabets. Surprisal $-\log p(x)$; $H(X) = H(p)$; $\mathrm{CE}(p,q) = -\sum_x p(x)\log q(x)$; $D(p\,\|\,q) = \sum_x p(x)\log\frac{p(x)}{q(x)}$; $0\log 0 = 0$; if $q(x) = 0 \lt p(x)$ for some $x$ then $\mathrm{CE} = D = +\infty$. Sequences $X^n$; a language model gives $q(x_t\mid x_{\lt t})$; empirical loss $\hat h$ in bits per token. The OpenAI chart is in &ldquo;log-perplexity&rdquo; with unstated base and is never converted to bits.</p>
+<p class="meta"><strong>Timing.</strong> Total 90 minutes. Sections: Opening (slides 1&ndash;3) 4.5 min; Uncertainty (4&ndash;10) 16 min; Mismatch (11&ndash;23) 33.5 min; Prediction metrics (24&ndash;36) 35.5 min; Closing (37) 0.5 min. Per-slide minutes are in each article. If time is short, compress slides 28&ndash;29 and 35 into one minute each; do not cut the proofs on slides 21&ndash;22.</p>
+
+<!-- S01 — Entropy and Prediction Loss -->
+<article>
+<h2>1. Entropy and Prediction Loss</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A predictor that assigns probability $q(x)$ to what actually happens pays $-\log q(x)$ bits; this lecture makes that price precise.</p>
+<p>Open with the picture on the title: a predictor outputs a probability, the outcome arrives, the loss is $-\log_2 q(x)$. The whole lecture explains what this number is on average (entropy, cross-entropy), why a wrong model pays extra (KL divergence, Gibbs' inequality), and how the average is reported for language models (held-out loss, perplexity).</p>
+<div class="detail"><h3>Details</h3>
+<p>Audience: master-level students who know discrete probability and expectation. Rigorous mode: definitions, theorems and proofs are on the slides; this note expands every step.</p>
+<h3>Sources</h3>
+<p>Plan section &lsquo;Lecture 1 &mdash; Entropy, divergence and prediction loss&rsquo;.</p>
+</div>
+</article>
+
+<!-- S02 — Contents -->
+<article>
+<h2>2. Contents</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Three parts: uncertainty of one source, the cost of predicting it with the wrong model, and how that cost is measured on data.</p>
+<ol><li><strong>Uncertainty</strong>: surprisal and entropy in bits (slides 4&ndash;10).</li><li><strong>Mismatch</strong>: cross-entropy, KL divergence, Gibbs' inequality, maximum entropy (11&ndash;23).</li><li><strong>Prediction Metrics</strong>: held-out loss, perplexity, the OpenAI log-perplexity chart and its limits, the link to compression (24&ndash;36).</li></ol>
+<div class="detail"><h3>Details</h3>
+<p>The identity $\mathrm{CE}(p,q) = H(p) + D(p\,\|\,q)$ is the thread: part 1 defines $H$, part 2 defines $\mathrm{CE}$ and $D$ and proves the identity and $D \ge 0$, part 3 estimates $\mathrm{CE}$ from data.</p>
+<h3>Sources</h3>
+<p>Plan, Lecture 1 rows S01&ndash;S37.</p>
+</div>
+</article>
+
+<!-- S03 — A Predictor Spends Information -->
+<article>
+<h2>3. A Predictor Spends Information</h2>
+<p class="pace">Opening &middot; &asymp;3 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> When the outcome arrives, the model pays $-\log_2$ of the probability it gave that outcome: likely outcomes are cheap, unlikely ones expensive.</p>
+<p>Context &ldquo;the cat sat on the&rdquo;. A toy model $q$ gives next-word probabilities mat $1/2$, floor $1/4$, sofa $1/8$, roof $1/8$. If the next word is <em>sofa</em> the model pays $-\log_2 \tfrac18 = 3$ bits; if it had been <em>mat</em>, only $-\log_2\tfrac12 = 1$ bit. Ask the class: which outcome would the model rather see? Then: what is the price on average?</p><p>Stress the footer: these are toy numbers, and a loss in bits is not yet a file. Turning losses into actual code lengths needs a coder (slide 34).</p>
+<div class="detail"><h3>Details</h3>
+<p>The four probabilities sum to $1$. Costs: $-\log_2\tfrac12 = 1$, $-\log_2\tfrac14 = 2$, $-\log_2\tfrac18 = 3$ (twice). The words and probabilities are invented for illustration, not output of a real model.</p>
+<h3>Sources</h3>
+<p>Synthetic example; diagram by the speaker. Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S04 — Uncertainty -->
+<article>
+<h2>4. Uncertainty</h2>
+<p class="pace">Uncertainty &middot; &asymp;0.5 min &middot; elapsed &asymp;5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 1: before any model, how uncertain is the source itself?</p>
+<p>Divider. Part 1 measures one source $p$ with one number, the entropy.</p>
+<div class="detail"><h3>Details</h3>
+<p>Section time &asymp; 16 min (slides 4&ndash;10).</p>
+<h3>Sources</h3>
+<p>&mdash;</p>
+</div>
+</article>
+
+<!-- S05 — Rare Outcomes Cost More -->
+<article>
+<h2>5. Rare Outcomes Cost More</h2>
+<p class="pace">Uncertainty &middot; &asymp;2 min &middot; elapsed &asymp;7 min</p>
+<p class="msg"><span class="kt">Message.</span> Surprisal $s(p) = -\log p$ is a definition chosen so that rare outcomes cost more and independent surprises add.</p>
+<p>Define surprisal of an outcome of probability $p$ as $s(p) = -\log p$. Say once, clearly: <strong>in this lecture $\log$ means $\log_2$, so the unit is the bit</strong>; $\ln$ is written explicitly when needed. Two properties motivate the choice: $s(p_1p_2) = s(p_1)+s(p_2)$, so independent events add their surprises, and $s(p) \to \infty$ as $p \to 0$. The plot shows $s(1)=0$, $s(\tfrac12)=1$, $s(\tfrac14)=2$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Additivity: $-\log(p_1p_2) = -\log p_1 - \log p_2$. Monotone: $-\log$ is decreasing on $(0,1]$. It is a definition, not a theorem: the two properties make it a natural choice, and no uniqueness result is claimed. The curve on the slide is drawn from the formula on $p \in [0.15, 1]$ (polyline from <code>figures/l1-curves.py</code>).</p>
+<h3>Sources</h3>
+<p>E02 (classical results; course baseline <code>entropy1-entropy-kl.html</code>, entropy, maximum entropy, KL and Gibbs); diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S06 — Entropy Averages Surprise -->
+<article>
+<h2>6. Entropy Averages Surprise</h2>
+<p class="pace">Uncertainty &middot; &asymp;3 min &middot; elapsed &asymp;10 min</p>
+<p class="msg"><span class="kt">Message.</span> Entropy is the average surprisal under the source: $H(X) = \mathbb{E}[-\log p(X)]$.</p>
+<p>Definition: for a pmf $p$ on a finite alphabet, $H(X) = H(p) = -\sum_x p(x)\log p(x)$, which is the expectation of the surprisal of the outcome that actually occurs. Example $p = (\tfrac12,\tfrac14,\tfrac18,\tfrac18)$ on $\{a,b,c,d\}$: surprisals $1, 2, 3, 3$ bits, weights $\tfrac12, \tfrac14, \tfrac18, \tfrac18$.</p><p>Convention $0\log 0 = 0$: an outcome that never happens contributes nothing. It is justified by $\lim_{t\to 0^+} t\log t = 0$.</p>
+<div class="detail"><h3>Details</h3>
+<div class="deriv">$H = \tfrac12\cdot 1 + \tfrac14\cdot 2 + \tfrac18\cdot 3 + \tfrac18\cdot 3 = 0.5 + 0.5 + 0.375 + 0.375 = 1.75$ bits.</div><p>$H$ depends only on the probabilities, not on the labels $a,b,c,d$. All alphabets today are finite, so every sum is finite.</p>
+<h3>Sources</h3>
+<p>E02 (classical results; course baseline <code>entropy1-entropy-kl.html</code>, entropy, maximum entropy, KL and Gibbs); synthetic pmf. Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S07 — A Biased Coin Carries About 0.811 Bits -->
+<article>
+<h2>7. A Biased Coin Carries About 0.811 Bits</h2>
+<p class="pace">Uncertainty &middot; &asymp;3 min &middot; elapsed &asymp;13 min</p>
+<p class="msg"><span class="kt">Message.</span> A coin with heads probability $1/4$ has entropy $H_b(\tfrac14) \approx 0.811$ bits: rare heads cost more but happen less.</p>
+<p>Binary entropy $H_b(p) = -p\log p - (1-p)\log(1-p)$. With $p = \tfrac14$: a head costs $2$ bits but happens a quarter of the time; a tail costs $\log\tfrac43 \approx 0.415$ bits and happens three quarters of the time.</p>
+<div class="detail"><h3>Details</h3>
+<div class="deriv">$H_b(\tfrac14) = \tfrac14\log 4 + \tfrac34\log\tfrac43 = \tfrac12 + \tfrac34(2 - \log 3) = 2 - \tfrac34\log 3$.<br>$\log_2 3 \approx 1.584963$, so $\tfrac34\log\tfrac43 \approx 0.311278$ and $H_b(\tfrac14) \approx 0.811278$ bits.</div><p>This same source reappears as $p = (\tfrac34,\tfrac14)$ in part 2 and in slide 25.</p>
+<h3>Sources</h3>
+<p>E31 (illustrative toy numbers, our calculation). Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S08 — Binary Entropy Peaks at Balance -->
+<article>
+<h2>8. Binary Entropy Peaks at Balance</h2>
+<p class="pace">Uncertainty &middot; &asymp;2 min &middot; elapsed &asymp;15 min</p>
+<p class="msg"><span class="kt">Message.</span> $H_b$ is $0$ at certainty, symmetric, and maximal at $p = \tfrac12$ with value $1$ bit.</p>
+<p>Read the curve: $H_b(0) = H_b(1) = 0$ (with $0\log 0 = 0$), $H_b(p) = H_b(1-p)$ by swapping labels, maximum $H_b(\tfrac12) = 1$. The marked point $0.811$ at $p=\tfrac14$ is slide 7. A fair coin is the hardest coin to predict.</p>
+<div class="detail"><h3>Details</h3>
+<p>Calculus check: $H_b'(p) = \log\frac{1-p}{p}$, zero only at $p = \tfrac12$; $H_b''(p) = -\frac{1}{p(1-p)\ln 2} \lt 0$, so $H_b$ is strictly concave on $(0,1)$ and $p=\tfrac12$ is the unique maximum. The general statement (uniform maximizes entropy) is proved on slide 23 without calculus. Curve drawn from the formula (<code>figures/l1-curves.py</code>).</p>
+<h3>Sources</h3>
+<p>E02 (classical results; course baseline <code>entropy1-entropy-kl.html</code>, entropy, maximum entropy, KL and Gibbs); diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S09 — Zero Entropy Means Certainty -->
+<article>
+<h2>9. Zero Entropy Means Certainty</h2>
+<p class="pace">Uncertainty &middot; &asymp;2 min &middot; elapsed &asymp;17 min</p>
+<p class="msg"><span class="kt">Message.</span> $H(X) \ge 0$, and $H(X) = 0$ exactly when one outcome has probability $1$.</p>
+<p>Proof on the slide: each term $p(x)\log\frac{1}{p(x)}$ is $\ge 0$ because $0 \le p(x) \le 1$. A sum of non-negative terms is zero iff every term is zero. A term is zero iff $p(x) = 0$ (convention) or $p(x) = 1$. Since probabilities sum to 1, all terms zero means exactly one $x$ has $p(x) = 1$.</p>
+<div class="detail"><h3>Details</h3>
+<div class="deriv">For $0 \lt p(x) \lt 1$: $\log\frac{1}{p(x)} \gt 0$ and $p(x) \gt 0$, so the term is strictly positive. Hence $H = 0 \iff p(x) \in \{0,1\}$ for all $x$ $\iff$ $p$ is a point mass.</div><p>Caveat on the slide: this holds for pmfs. Differential entropy of a density can be negative; it is a different quantity and is not used today.</p>
+<h3>Sources</h3>
+<p>E02 (classical results; course baseline <code>entropy1-entropy-kl.html</code>, entropy, maximum entropy, KL and Gibbs); derivation by the speaker.</p>
+</div>
+</article>
+
+<!-- S10 — Independent Surprises Add -->
+<article>
+<h2>10. Independent Surprises Add</h2>
+<p class="pace">Uncertainty &middot; &asymp;3.5 min &middot; elapsed &asymp;20.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For independent $X, Y$, the joint entropy is the sum: $H(X,Y) = H(X) + H(Y)$.</p>
+<p>Treat the pair $(X,Y)$ as one discrete outcome with pmf $p(x,y)$. Under independence $p(x,y) = p(x)p(y)$, so the joint surprisal is a sum of surprisals, and expectations of sums add. Example: a fair coin $X$ and an independent $\tfrac14$-coin $Y$ give $1 + 0.811 = 1.811$ bits. In the grid, each cell's area is its joint probability: rows $\tfrac12$, columns $\tfrac14$ and $\tfrac34$, so cells $\tfrac18$ and $\tfrac38$.</p>
+<div class="detail"><h3>Details</h3>
+<div class="deriv">$H(X,Y) = -\sum_{x,y} p(x)p(y)\big[\log p(x) + \log p(y)\big]$<br>$= -\sum_x p(x)\log p(x)\underbrace{\textstyle\sum_y p(y)}_{=1} - \sum_y p(y)\log p(y)\underbrace{\textstyle\sum_x p(x)}_{=1} = H(X) + H(Y).$</div><p>Direct check: $-2\cdot\tfrac18\log\tfrac18 - 2\cdot\tfrac38\log\tfrac38 = \tfrac34 + \tfrac34\log\tfrac83 \approx 0.75 + 1.061278 = 1.811278$ bits. Without independence only $H(X,Y) \le H(X)+H(Y)$ holds; that needs mutual information and is not stated today.</p>
+<h3>Sources</h3>
+<p>E02 (classical results; course baseline <code>entropy1-entropy-kl.html</code>, entropy, maximum entropy, KL and Gibbs); synthetic example. Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S11 — Mismatch -->
+<article>
+<h2>11. Mismatch</h2>
+<p class="pace">Mismatch &middot; &asymp;0.5 min &middot; elapsed &asymp;21 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 2: the data come from $p$ but we predict with a model $q$. What does the difference cost?</p>
+<p>Divider. Cross-entropy, KL divergence, the identity $\mathrm{CE} = H + D$, and Gibbs' inequality.</p>
+<div class="detail"><h3>Details</h3>
+<p>Section time &asymp; 33.5 min (slides 11&ndash;23).</p>
+<h3>Sources</h3>
+<p>&mdash;</p>
+</div>
+</article>
+
+<!-- S12 — Uniform Prediction Wastes Structure -->
+<article>
+<h2>12. Uniform Prediction Wastes Structure</h2>
+<p class="pace">Mismatch &middot; &asymp;2 min &middot; elapsed &asymp;23 min</p>
+<p class="msg"><span class="kt">Message.</span> A model that ignores structure in the source pays more per symbol than the source's entropy.</p>
+<p>Source $p = (\tfrac34, \tfrac14)$ on $\{A,B\}$; model $q = (\tfrac12,\tfrac12)$. Each $A$ costs the model $-\log\tfrac12 = 1$ bit, while a model that knew $p$ would pay $-\log\tfrac34 \approx 0.415$ bits. $B$ is cheaper under $q$ (1 bit) than under $p$ (2 bits), so the question &ldquo;how much does the mismatch cost on average?&rdquo; is not obvious; slides 13&ndash;18 answer it.</p>
+<div class="detail"><h3>Details</h3>
+<p>$-\log_2\tfrac34 = 2 - \log_2 3 \approx 0.415037$.</p>
+<h3>Sources</h3>
+<p>E31 (illustrative toy numbers, our calculation). Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S13 — Cross-Entropy Prices Outcomes With the Model -->
+<article>
+<h2>13. Cross-Entropy Prices Outcomes With the Model</h2>
+<p class="pace">Mismatch &middot; &asymp;3 min &middot; elapsed &asymp;26 min</p>
+<p class="msg"><span class="kt">Message.</span> Cross-entropy is the average loss when outcomes come from $p$ and are priced by $q$.</p>
+<p>Definition: $\mathrm{CE}(p,q) = -\sum_x p(x)\log q(x) = \mathbb{E}_{X\sim p}[-\log q(X)]$. Two roles: $p(x)$ says how often $x$ happens; $-\log q(x)$ is what the model is charged. Taking $q = p$ gives $\mathrm{CE}(p,p) = H(p)$. For slide 12: $\mathrm{CE} = \tfrac34\cdot 1 + \tfrac14\cdot 1 = 1$ bit.</p><p>It is an expected loss, a real number, not a rounded code length: integer codeword lengths and coders come in the lossless-coding material.</p>
+<div class="detail"><h3>Details</h3>
+<p>Support: if $q(x) = 0$ for some $x$ with $p(x) \gt 0$ then $\mathrm{CE}(p,q) = +\infty$ (slide 15). Terms with $p(x) = 0$ are $0$ regardless of $q(x)$, by the convention $0\cdot\log q = 0$ (also when $q(x)=0$). The training loss called &ldquo;cross-entropy&rdquo; in machine learning is the empirical version of this quantity (slide 25); its unit depends on the log base (slide 28).</p>
+<h3>Sources</h3>
+<p>E02 (classical results; course baseline <code>entropy1-entropy-kl.html</code>, entropy, maximum entropy, KL and Gibbs); E31 (illustrative toy numbers, our calculation).</p>
+</div>
+</article>
+
+<!-- S14 — KL Divergence Measures Mismatch -->
+<article>
+<h2>14. KL Divergence Measures Mismatch</h2>
+<p class="pace">Mismatch &middot; &asymp;3 min &middot; elapsed &asymp;29 min</p>
+<p class="msg"><span class="kt">Message.</span> $D(p\,\|\,q) = \sum_x p(x)\log\frac{p(x)}{q(x)}$ averages the log likelihood ratio under the source; it is not symmetric.</p>
+<p>Definition of KL divergence (relative entropy). The first argument $p$ is the source and supplies the weights; the second $q$ is the model being judged. Swapping them changes the value: for $p = (\tfrac34,\tfrac14)$, $q = (\tfrac12,\tfrac12)$, $D(p\,\|\,q) \approx 0.189$ but $D(q\,\|\,p) \approx 0.208$. So $D$ is not a metric (it also fails the triangle inequality in general, not shown).</p>
+<div class="detail"><h3>Details</h3>
+<div class="deriv">$D(p\,\|\,q) = \tfrac34\log\tfrac{3/4}{1/2} + \tfrac14\log\tfrac{1/4}{1/2} = \tfrac34\log\tfrac32 - \tfrac14 = \tfrac34\log 3 - 1 \approx 0.188722$.<br>$D(q\,\|\,p) = \tfrac12\log\tfrac{1/2}{3/4} + \tfrac12\log\tfrac{1/2}{1/4} = \tfrac12\log\tfrac23 + \tfrac12 = 1 - \tfrac12\log 3 \approx 0.207519$.</div><p>Support convention: terms with $p(x) = 0$ are $0$; a term with $p(x) \gt 0 = q(x)$ is $+\infty$.</p>
+<h3>Sources</h3>
+<p>E02 (classical results; course baseline <code>entropy1-entropy-kl.html</code>, entropy, maximum entropy, KL and Gibbs); E31 (illustrative toy numbers, our calculation). Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S15 — Zero Assigned Probability Is Fatal -->
+<article>
+<h2>15. Zero Assigned Probability Is Fatal</h2>
+<p class="pace">Mismatch &middot; &asymp;2 min &middot; elapsed &asymp;31 min</p>
+<p class="msg"><span class="kt">Message.</span> If the model gives probability $0$ to something that can happen, cross-entropy and KL are infinite.</p>
+<p>Example: $p = (\tfrac12,\tfrac14,\tfrac14)$, $q = (\tfrac12,\tfrac12,0)$ on $\{a,b,c\}$. Outcome $c$ happens a quarter of the time, and each time the model pays $-\log 0 = +\infty$. Hence $\mathrm{CE} = D = +\infty$. Both are finite iff $q(x) \gt 0$ wherever $p(x) \gt 0$ (support of $p$ inside support of $q$). The converse direction is harmless: outcomes with $p(x) = 0$ contribute $0$ whatever $q$ says.</p><p>Practical remark: this is why language models use a softmax, which assigns every token a positive probability.</p>
+<div class="detail"><h3>Details</h3>
+<p>On a finite alphabet with $q \gt 0$ on the support of $p$, every term is finite, so the sums are finite. The softmax remark is a design fact about softmax outputs ($e^z/\sum e^{z'} \gt 0$), not a claim about any particular model.</p>
+<h3>Sources</h3>
+<p>E02 (classical results; course baseline <code>entropy1-entropy-kl.html</code>, entropy, maximum entropy, KL and Gibbs); synthetic example; diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S16 — Cross-Entropy Splits Exactly -->
+<article>
+<h2>16. Cross-Entropy Splits Exactly</h2>
+<p class="pace">Mismatch &middot; &asymp;3 min &middot; elapsed &asymp;34 min</p>
+<p class="msg"><span class="kt">Message.</span> $\mathrm{CE}(p,q) = H(p) + D(p\,\|\,q)$: prediction cost = intrinsic uncertainty + mismatch.</p>
+<p>The proof is one line of algebra: inside the sum, add and subtract $\log p(x)$. The first part is the entropy of the source, the second is the KL divergence. This identity is the central formula of the lecture and is recalled in every later deck.</p>
+<div class="detail"><h3>Details</h3>
+<div class="deriv">Sum over $S = \{x : p(x)\gt 0\}$ (other terms are $0$ on both sides). If $q(x) \gt 0$ on $S$:<br>$-\sum_{x\in S} p(x)\log q(x) = -\sum_{x\in S} p(x)\big[\log p(x) - \log p(x) + \log q(x)\big]$<br>$= -\sum_{x\in S} p(x)\log p(x) + \sum_{x\in S} p(x)\log\frac{p(x)}{q(x)} = H(p) + D(p\,\|\,q).$<br>All sums are finite, so splitting is legal. If $q(x) = 0 \lt p(x)$ for some $x$: $\mathrm{CE} = +\infty$ and $D = +\infty$ while $H(p) \le \log|S|$ is finite, so both sides are $+\infty$.</div><p>Consequence used later: for fixed $p$, minimizing $\mathrm{CE}(p,q)$ over $q$ is the same as minimizing $D(p\,\|\,q)$, because $H(p)$ does not depend on $q$.</p>
+<h3>Sources</h3>
+<p>E02 (classical results; course baseline <code>entropy1-entropy-kl.html</code>, entropy, maximum entropy, KL and Gibbs); derivation by the speaker.</p>
+</div>
+</article>
+
+<!-- S17 — Mismatch Costs About 0.189 Bits Here -->
+<article>
+<h2>17. Mismatch Costs About 0.189 Bits Here</h2>
+<p class="pace">Mismatch &middot; &asymp;2 min &middot; elapsed &asymp;36 min</p>
+<p class="msg"><span class="kt">Message.</span> For the running example, $1 = 0.811 + 0.189$: the uniform model pays $\approx 0.189$ bits per symbol for ignoring the bias.</p>
+<p>The stacked bar shows the identity numerically: total $\mathrm{CE}(p,q) = 1$ bit, of which $H(p) \approx 0.811$ is unavoidable and $D(p\,\|\,q) \approx 0.189$ is the price of using $q$ instead of $p$.</p>
+<div class="detail"><h3>Details</h3>
+<div class="deriv">$H = 2 - \tfrac34\log 3 \approx 0.811278$, $D = \tfrac34\log 3 - 1 \approx 0.188722$, sum exactly $1$.</div><p>Bar geometry: 1 bit = 900 SVG units, so $H$ occupies $0.811278\times 900 \approx 730.2$ units.</p>
+<h3>Sources</h3>
+<p>E31 (illustrative toy numbers, our calculation). Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S18 — Mismatch Cannot Help on Average -->
+<article>
+<h2>18. Mismatch Cannot Help on Average</h2>
+<p class="pace">Mismatch &middot; &asymp;2 min &middot; elapsed &asymp;38 min</p>
+<p class="msg"><span class="kt">Message.</span> Individual terms of $D$ can be negative, yet the $p$-weighted sum came out positive. Is that always so?</p>
+<p>Bars show the terms $p(x)\log\frac{p(x)}{q(x)}$: on $A$, $\tfrac34\log\tfrac32 \approx +0.439$; on $B$, $\tfrac14\log\tfrac12 = -0.25$. The model actually does better than the source on $B$. But $B$ is rare, and the weighted sum is $+0.189$. Pose the question; Gibbs' inequality (slides 20&ndash;22) answers yes, always.</p>
+<div class="detail"><h3>Details</h3>
+<p>Log ratios: $\log\tfrac32 \approx 0.584963$, $\log\tfrac12 = -1$. Terms: $0.75 \times 0.584963 \approx 0.438722$ and $-0.25$; sum $0.188722$.</p>
+<h3>Sources</h3>
+<p>E31 (illustrative toy numbers, our calculation). Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S19 — Recall: Jensen's Inequality -->
+<article>
+<h2>19. Recall: Jensen&rsquo;s Inequality</h2>
+<p class="pace">Mismatch &middot; &asymp;2 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> Jensen: for convex $f$, $\mathbb{E}[f(Y)] \ge f(\mathbb{E}[Y])$; we apply it to $f(y) = -\log y$.</p>
+<p>Recall card (prerequisite, not proved here). For $f$ convex and $Y$ with finite mean, $\mathbb{E}[f(Y)] \ge f(\mathbb{E}[Y])$. Picture: $Y \in \{\tfrac12, 2\}$ with equal probability. The chord midpoint is $\mathbb{E}[-\log Y] = \tfrac12(1) + \tfrac12(-1) = 0$. The curve at the mean is $-\log\mathbb{E}[Y] = -\log 1.25 \approx -0.32$. The chord lies above the curve.</p>
+<div class="detail"><h3>Details</h3>
+<p>$-\log y$ is convex on $(0,\infty)$: second derivative $\frac{1}{y^2\ln 2} \gt 0$, in fact strictly convex. Strict convexity gives the equality case: $\mathbb{E}[f(Y)] = f(\mathbb{E}Y)$ iff $Y$ is almost surely constant (here: constant on the outcomes of positive probability). $-\log_2 1.25 \approx -0.321928$. The figure is drawn on $y \in [0.3, 3]$ from the formula (<code>figures/l1-curves.py</code>).</p>
+<h3>Sources</h3>
+<p>Standard probability prerequisite; diagram by the speaker. Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S20 — Gibbs' Inequality -->
+<article>
+<h2>20. Gibbs&rsquo; Inequality</h2>
+<p class="pace">Mismatch &middot; &asymp;2 min &middot; elapsed &asymp;42 min</p>
+<p class="msg"><span class="kt">Message.</span> Gibbs: $D(p\,\|\,q) \ge 0$ with equality iff $p = q$; hence $\mathrm{CE}(p,q) \ge H(p)$.</p>
+<p>State the theorem precisely: $p, q$ pmfs on a finite alphabet; $D(p\,\|\,q) \ge 0$, equality iff $p = q$; if $q(x) = 0 \lt p(x)$ for some $x$, $D = +\infty$ (so the inequality is trivial there). Corollary via slide 16: $\mathrm{CE}(p,q) = H(p) + D(p\,\|\,q) \ge H(p)$. In words: on average, no model beats the source's own entropy, and only the true distribution attains it.</p>
+<div class="detail"><h3>Details</h3>
+<p>The corollary is what makes cross-entropy a sensible training objective: its unique minimizer over $q$ is $q = p$. The inequality is also called the information inequality.</p>
+<h3>Sources</h3>
+<p>E02 (classical results; course baseline <code>entropy1-entropy-kl.html</code>, entropy, maximum entropy, KL and Gibbs).</p>
+</div>
+</article>
+
+<!-- S21 — Proof: Average the Likelihood Ratio -->
+<article>
+<h2>21. Proof: Average the Likelihood Ratio</h2>
+<p class="pace">Mismatch &middot; &asymp;5 min &middot; elapsed &asymp;47 min</p>
+<p class="msg"><span class="kt">Message.</span> Write $D$ as the expectation of $-\log$ of the ratio $q/p$, apply Jensen, and use that $q$ puts at most mass $1$ on the support of $p$.</p>
+<p>Walk the four lines slowly. Let $S = \{x : p(x) \gt 0\}$ and assume $q \gt 0$ on $S$ (else $D = +\infty$ and there is nothing to prove). With $X \sim p$, $X \in S$ with probability $1$, so the ratio $q(X)/p(X)$ is a positive random variable.</p><ol><li>$D = \mathbb{E}_p[-\log\frac{q(X)}{p(X)}]$: rewrite $\log\frac{p}{q} = -\log\frac{q}{p}$.</li><li>Jensen with $f = -\log$ (convex) and $Y = q(X)/p(X)$.</li><li>$\mathbb{E}_p[\frac{q(X)}{p(X)}] = \sum_{x\in S} p(x)\frac{q(x)}{p(x)} = \sum_{x\in S} q(x)$.</li><li>$\sum_{x\in S} q(x) \le 1$ and $-\log$ is decreasing, so $-\log\sum_S q \ge -\log 1 = 0$.</li></ol><p>Point out the trap: the sum in line 3 is over $S$ only. It equals $1$ only if $q$ puts no mass outside the support of $p$; do not silently replace it by $1$. This matters for the equality case.</p>
+<div class="detail"><h3>Details</h3>
+<div class="deriv">Jensen's hypotheses: $Y = q(X)/p(X)$ takes finitely many positive values, so its mean is finite and $f(Y)$ is finite. The two inequalities used are (J) Jensen and (M) $\sum_{x\in S}q(x) \le \sum_x q(x) = 1$ with $-\log$ decreasing.</div><p>An alternative proof uses $\ln t \le t - 1$; it is equivalent and not needed.</p>
+<h3>Sources</h3>
+<p>E02 (classical results; course baseline <code>entropy1-entropy-kl.html</code>, entropy, maximum entropy, KL and Gibbs); derivation by the speaker.</p>
+</div>
+</article>
+
+<!-- S22 — Proof: Identify Equality -->
+<article>
+<h2>22. Proof: Identify Equality</h2>
+<p class="pace">Mismatch &middot; &asymp;4 min &middot; elapsed &asymp;51 min</p>
+<p class="msg"><span class="kt">Message.</span> $D = 0$ forces both inequalities to be tight: Jensen tight gives $q = c\,p$ on $S$, and the mass step gives $c = 1$ and nothing outside $S$, so $q = p$.</p>
+<p>Suppose $D(p\,\|\,q) = 0$ (in particular finite, so $q \gt 0$ on $S$). Then the chain $0 = D \ge -\log\sum_S q \ge 0$ is equality throughout.</p><ul><li><strong>Jensen tight.</strong> $-\log$ is strictly convex, so equality forces $Y = q(X)/p(X)$ constant on $S$: $q(x) = c\,p(x)$ for $x \in S$.</li><li><strong>Mass step tight.</strong> $-\log\sum_S q = 0$ gives $\sum_S q = 1$. Then $c = c\sum_S p = \sum_S q = 1$, and $q$ has no mass outside $S$, where $p$ is also $0$.</li></ul><p>So $q(x) = p(x)$ for all $x$. Converse: $q = p$ gives $D = \sum_x p(x)\log 1 = 0$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Both tightness conditions are needed: Jensen alone gives $q \propto p$ on $S$, which allows $q$ to be a scaled copy of $p$ plus extra mass off $S$; the mass step removes that. Strict convexity of $-\log$: slide 19 note.</p>
+<h3>Sources</h3>
+<p>E02 (classical results; course baseline <code>entropy1-entropy-kl.html</code>, entropy, maximum entropy, KL and Gibbs); derivation by the speaker.</p>
+</div>
+</article>
+
+<!-- S23 — Uniform Maximizes Finite Entropy -->
+<article>
+<h2>23. Uniform Maximizes Finite Entropy</h2>
+<p class="pace">Mismatch &middot; &asymp;3 min &middot; elapsed &asymp;54 min</p>
+<p class="msg"><span class="kt">Message.</span> On $m$ outcomes, $H(p) \le \log m$, with equality iff $p$ is uniform: Gibbs with $q = u$.</p>
+<p>Apply Gibbs to $u(x) = 1/m$: $D(p\,\|\,u) = \sum_x p(x)\log(p(x)\,m) = \log m - H(p) \ge 0$, equality iff $p = u$. Example: $p = (\tfrac12,\tfrac14,\tfrac18,\tfrac18)$, $m = 4$: $H = 1.75 \le 2$, gap $D(p\,\|\,u) = 0.25$ bits. Slide 8's maximum at $p = \tfrac12$ is the case $m=2$.</p>
+<div class="detail"><h3>Details</h3>
+<div class="deriv">$D(p\,\|\,u) = \sum_x p(x)\log p(x) - \sum_x p(x)\log\tfrac1m = -H(p) + \log m$ (using $\sum_x p(x) = 1$; $u \gt 0$ everywhere so $D$ is finite).</div><p>Here $m$ counts the alphabet, and the bound also holds with $m$ = support size. On a countably infinite alphabet there is no uniform pmf, and entropy can be arbitrarily large (or infinite); the statement is for finite alphabets only.</p>
+<h3>Sources</h3>
+<p>E02 (classical results; course baseline <code>entropy1-entropy-kl.html</code>, entropy, maximum entropy, KL and Gibbs); synthetic pmf. Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S24 — Prediction Metrics -->
+<article>
+<h2>24. Prediction Metrics</h2>
+<p class="pace">Prediction metrics &middot; &asymp;0.5 min &middot; elapsed &asymp;54.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 3: we never know $p$; we see data. How is cross-entropy measured, and what does a reported number mean?</p>
+<p>Divider. Held-out loss, perplexity, units, a published chart, and the link to compression.</p>
+<div class="detail"><h3>Details</h3>
+<p>Section time &asymp; 35.5 min (slides 24&ndash;36).</p>
+<h3>Sources</h3>
+<p>&mdash;</p>
+</div>
+</article>
+
+<!-- S25 — Data Loss Estimates an Expectation -->
+<article>
+<h2>25. Data Loss Estimates an Expectation</h2>
+<p class="pace">Prediction metrics &middot; &asymp;3 min &middot; elapsed &asymp;57.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The average loss $\hat h$ on samples from $p$ is an unbiased estimate of $\mathrm{CE}(p,q)$ and converges to it for IID data.</p>
+<p>Define $\hat h = \frac1n\sum_i -\log q(x_i)$. If $X_i \sim p$, linearity gives $\mathbb{E}[\hat h] = \mathrm{CE}(p,q)$. The table uses $q = p = (\tfrac34,\tfrac14)$, so the target is $H(p) \approx 0.811$: the sample AAAA gives $0.415$, ABBA gives $1.208$. Short samples scatter; the weak law of large numbers makes $\hat h \to \mathrm{CE}(p,q)$ in probability for IID samples.</p><p>Held-out data: the $x_i$ must not have been used to fit $q$; otherwise $\hat h$ is a training loss and can be optimistic.</p>
+<div class="detail"><h3>Details</h3>
+<div class="deriv">AAAA: $\hat h = -\log\tfrac34 \approx 0.415$. ABBA: $\frac{2(0.415037) + 2(2)}{4} \approx 1.207519$.<br>WLLN conditions: $X_i$ IID and $\mathbb{E}|{-\log q(X)}| \lt \infty$; on a finite alphabet with $q \gt 0$ on the support of $p$ this holds automatically.</div><p>Text is not IID: for language models the losses are conditional (slide 26) and convergence of $\hat h$ needs stationarity/ergodicity assumptions that are not covered today.</p>
+<h3>Sources</h3>
+<p>E31 (illustrative toy numbers, our calculation). Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S26 — Contexts Change Predictive Probabilities -->
+<article>
+<h2>26. Contexts Change Predictive Probabilities</h2>
+<p class="pace">Prediction metrics &middot; &asymp;3 min &middot; elapsed &asymp;60.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A language model scores each token given the true prefix: $-\log q(x_t \mid x_{\lt t})$, averaged over tokens.</p>
+<p>Sequence version: $\hat h = \frac1T\sum_{t=1}^T -\log q(x_t \mid x_{\lt t})$ for $X^T = (x_1,\dots,x_T)$. Toy example: probabilities $\tfrac14, \tfrac18, \tfrac12$ for &ldquo;the&rdquo;, &ldquo;cat&rdquo;, &ldquo;sat&rdquo;, losses $2, 3, 1$ bits, average $2$ bits/token. One fixed model; every token is scored conditioned on the actual previous tokens (teacher forcing), not on the model's own guesses.</p>
+<div class="detail"><h3>Details</h3>
+<p>Chain rule: $\sum_t -\log q(x_t\mid x_{\lt t}) = -\log q(x_1,\dots,x_T)$, so $T\hat h$ is the surprisal of the whole sequence under the model's joint distribution. The probabilities are toy values, not from a real model; what counts as a &ldquo;token&rdquo; depends on the tokenizer (slide 29).</p>
+<h3>Sources</h3>
+<p>Synthetic example; diagram by the speaker. Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S27 — Perplexity Exponentiates Average Loss -->
+<article>
+<h2>27. Perplexity Exponentiates Average Loss</h2>
+<p class="pace">Prediction metrics &middot; &asymp;4 min &middot; elapsed &asymp;64.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Perplexity $= 2^{\hat h}$ is the geometric mean of $1/q$: an effective number of equally likely choices.</p>
+<p>$\mathrm{PPL} = 2^{\hat h} = \big(\prod_t q(x_t\mid x_{\lt t})\big)^{-1/T}$. Example: $2^2 = (\tfrac14\cdot\tfrac18\cdot\tfrac12)^{-1/3} = (1/64)^{-1/3} = 4$. The per-token values of $1/q$ are $4, 8, 2$; perplexity is their geometric mean $4$, not the arithmetic mean $14/3 \approx 4.67$. Lower is better; $\mathrm{PPL} = 1$ means every token was predicted with probability $1$. Reading: as uncertain as a uniform choice among $4$ options.</p>
+<div class="detail"><h3>Details</h3>
+<div class="deriv">$2^{\hat h} = 2^{-\frac1T\sum_t\log q_t} = \big(\prod_t 2^{\log q_t}\big)^{-1/T} = \big(\prod_t q_t\big)^{-1/T}$.<br>AM&ndash;GM: geometric mean $\le$ arithmetic mean, so $4 \le 4.667$.</div><p>The &ldquo;equally likely choices&rdquo; reading is exact for a uniform model on $k$ outcomes: $\hat h = \log k$, $\mathrm{PPL} = k$.</p>
+<h3>Sources</h3>
+<p>Synthetic example; diagram by the speaker. Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S28 — Bits and Nats Differ by a Constant -->
+<article>
+<h2>28. Bits and Nats Differ by a Constant</h2>
+<p class="pace">Prediction metrics &middot; &asymp;3 min &middot; elapsed &asymp;67.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Loss in nats is loss in bits times $\ln 2$; perplexity is the same in either unit, so always state the base.</p>
+<p>$\hat h_{\text{nats}} = \hat h_{\text{bits}}\ln 2$ and $\mathrm{PPL} = 2^{\hat h_{\text{bits}}} = e^{\hat h_{\text{nats}}}$. The ruler: $0,1,2,3$ bits = $0, 0.693, 1.386, 2.079$ nats. Our example: $2$ bits $= 1.386$ nats, $\mathrm{PPL} = 4$ either way. Rankings are unchanged by the unit, but a number without its unit is ambiguous. This lecture uses bits. When a source does not state the base, as in the OpenAI chart, we do not convert.</p>
+<div class="detail"><h3>Details</h3>
+<div class="deriv">$\log_2 x = \ln x / \ln 2$, so $-\ln q = (\ln 2)(-\log_2 q)$. $\ln 2 \approx 0.693147$; $2\ln 2 \approx 1.386294$; $3\ln 2 \approx 2.079442$. $e^{1.386294} = 4$.</div><p>Unit conversions change every loss by the same factor $\ln 2$, so they never change which of two models has lower loss on the same data.</p>
+<h3>Sources</h3>
+<p>Derivation by the speaker. Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S29 — Compare the Same Evaluation Task -->
+<article>
+<h2>29. Compare the Same Evaluation Task</h2>
+<p class="pace">Prediction metrics &middot; &asymp;3 min &middot; elapsed &asymp;70.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Two loss numbers are comparable only if corpus and split, tokenizer, log base, per-token-or-byte normalisation and context policy all match.</p>
+<p>Go through the five boxes. Corpus and split: a different text distribution $p$ changes $H(p)$ itself. Tokenizer: a different tokenizer changes what one &ldquo;token&rdquo; is, so bits per token measure different units. Log base: bits versus nats (slide 28). Normalisation: per token, per byte or per character. Context policy: how much prefix each token sees (context length, document boundaries). Changing any one of them changes the task, not only the model.</p><p>Bits per token across tokenizers are not a compression ranking; convert to a common unit (for example bits per byte of the same text) first.</p>
+<div class="detail"><h3>Details</h3>
+<p>Conversion example (not on the slide): if a tokenizer averages $k$ bytes per token on a corpus, then bits per byte $= $ bits per token $/ k$ on that corpus. This needs the base and the byte count, which a chart rarely gives.</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker; general methodology, no empirical claim.</p>
+</div>
+</article>
+
+<!-- S30 — What OpenAI Measured -->
+<article>
+<h2>30. What OpenAI Measured</h2>
+<p class="pace">Prediction metrics &middot; &asymp;2 min &middot; elapsed &asymp;72.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Before reading the chart, state what it measures: held-out log-perplexity of base models on a fixed snapshot of an internal codebase, base and tokenizer not stated.</p>
+<p>Source: Jakub Pachocki, &ldquo;Perplexity and Intelligence&rdquo;, OpenAI, 22 November 2026. The quantity is defined in footnote 2: &ldquo;In practice, we generally track the log of perplexity, also called cross-entropy loss.&rdquo; Footnote 3: the primary held-out datasets used since GPT-3.5 are sourced from the internal codebase, and the reported numbers are for a fixed snapshot. The chart's title is &ldquo;Base model log-perplexity&rdquo;, subtitle &ldquo;Internal OpenAI codebase&rdquo;; the x-axis is &ldquo;Release or evaluation date&rdquo;. The article does not state the log base or the tokenizer. We see only the published chart, not the data or the evaluation code.</p>
+<div class="detail"><h3>Details</h3>
+<p>Because the base is not stated, the plotted values are not converted to bits anywhere in this lecture. Footnote 4 adds that, given what GPT-2 and GPT-3 were trained on, how well they predict code is a poor proxy for their general capabilities: a dataset-selection caveat in the author's own words.</p>
+<h3>Sources</h3>
+<p>J. Pachocki, &ldquo;Perplexity and Intelligence&rdquo;, OpenAI, 22 November 2026, <a href="https://openai.com/index/perplexity-and-intelligence/">https://openai.com/index/perplexity-and-intelligence/</a>, accessed 2026-12-22 (E22): footnotes 2&ndash;4, opening chart (title, subtitle and axis titles from the page's Vega-Lite spec, <code>figures/openai-perplexity-spec.json</code>).</p>
+</div>
+</article>
+
+<!-- S31 — Held-Out Log-Perplexity Fell Overall -->
+<article>
+<h2>31. Held-Out Log-Perplexity Fell Overall</h2>
+<p class="pace">Prediction metrics &middot; &asymp;4 min &middot; elapsed &asymp;76.5 min</p>
+<p class="msg"><span class="kt">Message.</span> On this one fixed internal snapshot, reported base-model log-perplexity fell over time; lower is better.</p>
+<p>Read the chart: y-axis &ldquo;Log-perplexity&rdquo; (domain $0.68$&ndash;$1.05$, not starting at $0$), x-axis release or evaluation date. Circles are released models, the square is an internal model; the dotted lines and the shaded band are the author's milestone labels, not measurements. The trend is downward overall but not monotone point by point; say &ldquo;fell overall&rdquo;, not &ldquo;fell with every model&rdquo;. In the text, the author quotes GPT-3.5 at &ldquo;~0.99&rdquo; and GPT-4 at &ldquo;~0.91&rdquo; on the current main evaluation dataset, and losses &ldquo;below 0.8&rdquo; for recent models.</p><p>Link to the lecture: this is $\hat h$ of slide 26 for each model, on the same data, in an unstated base. By $\mathrm{CE} = H + D$, each drop is a drop in $D$ on this dataset, because $H$ of the snapshot is fixed.</p>
+<div class="detail"><h3>Details</h3>
+<p><strong>Figure.</strong> <code>figures/l1-openai-perplexity.svg</code>, re-rendered from the article's embedded Vega-Lite spec (<code>openai-perplexity-spec.json</code>) with <code>figures/l1-render-openai-perplexity.mjs</code>. Data values, label text, axis domains, milestone rules and the band are unchanged. The colours are re-rendered approximations of the page theme, the type is enlarged to the deck's minimum, and one layout parameter (the left gutter for milestone labels) is widened so the larger labels fit; details in <code>figures/PROVENANCE-P1.md</code>.</p><p><strong>Do not</strong> read numbers off the chart as bits per token or compare them with other labs' numbers (slide 29). No coordinate values were extracted for this lecture.</p>
+<h3>Sources</h3>
+<p>J. Pachocki, &ldquo;Perplexity and Intelligence&rdquo;, OpenAI, 22 November 2026, <a href="https://openai.com/index/perplexity-and-intelligence/">https://openai.com/index/perplexity-and-intelligence/</a>, accessed 2026-12-22 (E22): opening chart; text values quoted from the article's milestone paragraph.</p>
+</div>
+</article>
+
+<!-- S32 — Prediction Loss Is Not Intelligence -->
+<article>
+<h2>32. Prediction Loss Is Not Intelligence</h2>
+<p class="pace">Prediction metrics &middot; &asymp;3 min &middot; elapsed &asymp;79.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The chart measures held-out prediction loss of base models on one dataset; the article itself lists what it does not measure.</p>
+<p>Left card, measured: held-out loss of base models, on one fixed internal code snapshot; the floor is the entropy $H$ of that data, which is unknown. Right card, not measured, from the article's own list of challenges: &ldquo;Perplexity does not directly correspond to a task we care about&rdquo;; gains outside pretraining are not counted, notably &ldquo;chain-of-thought reasoning does not reduce perplexity achieved by the model, even though it leads to a drastic increase in capabilities&rdquo;. The article also names difficulty of comparison across labs (different evaluation datasets and data mixtures).</p><p>Information-theoretic reading: $\hat h \approx \mathrm{CE} = H + D$. Better models can only shrink $D$; $H$ is a property of the data. The author writes: &ldquo;we do not know what the inherent entropy of the data is&rdquo;. The milestone labels on the chart (what each loss level &ldquo;enabled&rdquo;) are the author's interpretation, not part of the measurement.</p>
+<div class="detail"><h3>Details</h3>
+<p>&ldquo;Only $D$ can shrink&rdquo; is our derivation from slide 16 applied to the fixed snapshot (fixed $p$); it assumes the held-out estimate is close to the true cross-entropy. The article's further claim that smaller perplexity gains near the floor correspond to larger capability leaps is the author's view and is not taught as a result.</p>
+<h3>Sources</h3>
+<p>J. Pachocki, &ldquo;Perplexity and Intelligence&rdquo;, OpenAI, 22 November 2026, <a href="https://openai.com/index/perplexity-and-intelligence/">https://openai.com/index/perplexity-and-intelligence/</a>, accessed 2026-12-22 (E22): section listing the challenges of perplexity as a shared metric (&ldquo;Difficulty of comparison across labs&rdquo;, &ldquo;Detachment from actionable evaluations&rdquo;, &ldquo;Not accounting for advances outside of pretraining&rdquo;, &ldquo;Unknown floor&rdquo;).</p>
+</div>
+</article>
+
+<!-- S33 — Perplexity Has a Logarithmic Price -->
+<article>
+<h2>33. Perplexity Has a Logarithmic Price</h2>
+<p class="pace">Prediction metrics &middot; &asymp;3 min &middot; elapsed &asymp;82.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Because perplexity is exponential in loss, a fixed loss cut divides perplexity by a fixed factor: $0.5$ bit less means $\mathrm{PPL}/\sqrt2$.</p>
+<p>Curve $\mathrm{PPL} = 2^h$. Toy values: $2$ bits/token gives $\mathrm{PPL} = 4$; $1.5$ bits/token gives $\sqrt8 \approx 2.83$. Every $0.5$-bit cut divides perplexity by $\sqrt2 \approx 1.41$, wherever it happens. So small-looking loss differences are multiplicative differences in perplexity, and near the floor every further bit is still worth the same factor of $2$.</p><p>These are toy values in bits, not read from the OpenAI chart (whose base is unstated).</p>
+<div class="detail"><h3>Details</h3>
+<div class="deriv">$2^{1.5} = 2\sqrt2 = \sqrt8 \approx 2.828427$; $2^{h}/2^{h-0.5} = 2^{0.5} \approx 1.414214$.</div><p>Curve drawn from the formula on $h \in [0, 3]$ (<code>figures/l1-curves.py</code>).</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker. Arithmetic re-checked in <code>figures/l1-check-numbers.py</code>.</p>
+</div>
+</article>
+
+<!-- S34 — A Probability Model Needs a Coder -->
+<article>
+<h2>34. A Probability Model Needs a Coder</h2>
+<p class="pace">Prediction metrics &middot; &asymp;3 min &middot; elapsed &asymp;85.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Cross-entropy becomes a file size only with a coder: arithmetic coding driven by the same predictor achieves about $\sum_t -\log q(x_t\mid x_{\lt t})$ bits, plus overheads.</p>
+<p>Pipeline: text goes into the predictor $q$ and an arithmetic coder, out comes a bitstream; the decoder reruns the identical predictor to recover the text. The data part costs about $\sum_t -\log q(x_t\mid x_{\lt t})$ bits, i.e. $T\hat h$. On top come the model itself (if the receiver does not already have it), the tokenizer, termination and framing. The decoder must reproduce the same probabilities exactly, so the same model, tokenizer and numerical behaviour are required.</p><p>Message to keep: cross-entropy is a loss; a file size also counts what the loss leaves out.</p>
+<div class="detail"><h3>Details</h3>
+<p>The precise length bound and termination argument for arithmetic coding belong to the lossless-coding lecture; here only the statement &ldquo;about&rdquo; is used. Del&eacute;tang et al. make the predictor&ndash;coder equivalence explicit for language models and distinguish compression rates that include model size from those that do not (their Figure 2); no performance numbers are taken from the paper.</p>
+<h3>Sources</h3>
+<p>G. Del&eacute;tang et al., &ldquo;Language Modeling Is Compression&rdquo;, ICLR 2024, &sect;2 and Figure 1, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings.iclr.cc</a>, accessed 2026-12-22 (E21); diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S35 — Two Compression Tasks Differ -->
+<article>
+<h2>35. Two Compression Tasks Differ</h2>
+<p class="pace">Prediction metrics &middot; &asymp;2 min &middot; elapsed &asymp;87.5 min</p>
+<p class="msg"><span class="kt">Message.</span> &ldquo;Compression&rdquo; in AI means two different things: compressing data with a model (lossless, cost tracks cross-entropy) or compressing the model itself (often lossy, changes $q$).</p>
+<p>Left: compress the data. Text to bits and back to the same text; the model only predicts. Cost tracks cross-entropy. Right: compress the model. Weights to fewer bits, for example by quantization; usually lossy, and it changes $q$ itself, which may raise the cross-entropy of the left task. This lecture concerns only the first task.</p>
+<div class="detail"><h3>Details</h3>
+<p>Model compression (quantization) is treated with lossy compression and rate&ndash;distortion later in the course; no specific method is described here.</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker; E23 is the course source for the quantization side (not used on this slide).</p>
+</div>
+</article>
+
+<!-- S36 — The Prediction-Cost Identity -->
+<article>
+<h2>36. The Prediction-Cost Identity</h2>
+<p class="pace">Prediction metrics &middot; &asymp;2 min &middot; elapsed &asymp;89.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Recap: $\mathrm{CE}(p,q) = H(p) + D(p\,\|\,q)$, $D \ge 0$ with equality iff $q = p$; held-out loss estimates $\mathrm{CE}$, perplexity exponentiates it.</p>
+<p>Three things to remember. (1) The identity with its three readings: prediction cost, uncertainty, mismatch. (2) Gibbs: $\mathrm{CE} \ge H$, equality iff $q = p$. (3) Measurement: held-out data give $\hat h \approx \mathrm{CE}(p,q)$, and $\mathrm{PPL} = 2^{\hat h}$ in bits; state base, tokenizer and data before comparing numbers.</p>
+<div class="detail"><h3>Details</h3>
+<p>Proved today: $H \ge 0$ with equality case (slide 9), additivity for independent variables (10), $\mathrm{CE} = H + D$ (16), Gibbs' inequality with equality case (20&ndash;22), $H \le \log m$ (23), $\mathbb{E}\hat h = \mathrm{CE}$ (25).</p>
+<h3>Sources</h3>
+<p>Summary by the speaker.</p>
+</div>
+</article>
+
+<!-- S37 — Questions -->
+<article>
+<h2>37. Questions</h2>
+<p class="pace">Closing &middot; &asymp;0.5 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> Close on the identity $\mathrm{CE} = H + D$.</p>
+<p>Take questions. Possible prompts: why does training with cross-entropy push $q$ toward $p$? (Slide 16: $H$ is fixed, so it minimizes $D$.) Why can a model's loss on one dataset not be compared with another lab's? (Slide 29.)</p>
+<div class="detail"><h3>Details</h3>
+<p>&mdash;</p>
+<h3>Sources</h3>
+<p>&mdash;</p>
+</div>
+</article>
+
+</body>
+</html>

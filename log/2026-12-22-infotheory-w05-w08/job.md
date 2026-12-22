@@ -6,8 +6,8 @@ baseline: cf4797afc765a9642abb597353da32d24d188d1a
 id commit: 74e998c86f4fb83aad828e880b9b5249ae9559c9 (verified attribute-only against draft 3ff01b766d0e4c48bb5e45bfc66c69b0c0a58d28)
 branch: 2026-12-22-infotheory-w05-w08 (slides reports created at the exact baseline, 2026-12-22 19:33 KST)
 pr: none; third topic review package for the single parent course PR
-state: in-work
-round: 2 of 3
+state: approved
+round: 3 of 3
 albert decisions:
   - 2026-12-22 20:10 KST (C23): Albert requests an update after each commit or any limit hit. slides sends slides-review a one-line commit/status pointer with each new SHA; slides-review reports it to Albert, distinguishing committed, in-review and approved states. This replaces the previous milestone-only reporting cadence, not the review/merge gates.
   - 2026-12-22 16:20 KST: Recurring theory/application direction accepted; cumulative problem sessions authorized.
@@ -28,6 +28,8 @@ albert decisions:
   - 2026-12-22 20:28 KST revision checkpoint: cfa06193fad77f228166f5b60df17027cdeaf5b2 exists locally; slides reports not yet pushed. F01–F07 fixes claimed, not yet reviewed. Await complete pushed work-r2 before starting round 2.
   - Round 2 target: 1af95b4d395a9b69409d4d8e8adcbef12e80fafe, pushed pointer received 2026-12-22 20:29 KST, including cfa06193fad77f228166f5b60df17027cdeaf5b2. State in-review, round 2 of 3; recheck changes and neighbors plus mechanical regression.
   - Round 2 complete at 1af95b4d395a9b69409d4d8e8adcbef12e80fafe: verdict revise. F01–F07 closed; F08 only, five note metadata/cross-reference replacements after the two splits. 248 matched slide/note pairs; all 90/40 targets unchanged; live/print/narrow-note regression clean. State in-review → revise → in-work on review-r2 handoff. Await work-r3, final round; plan-v2 remains current.
+  - Round 3 target: 3cbd10d41ca839c029f343cba5044f87d1e7dfe4, pushed pointer received 2026-12-22 20:37 KST. Includes F08 fix/record commit 078effc1ed79fcafd1f934f57012a2a2495ad5d2 (first reported local, then pushed with the work report). State in-review, round 3 of 3; note-only verification.
+  - Round 3 complete: approved at 3cbd10d41ca839c029f343cba5044f87d1e7dfe4. F01–F08 closed. F08 exactly five in-line note replacements verified; 39 changed-note articles clean at 430px, all 248 main/note IDs and 90/40 timings rechecked. Await pushed child-log-only closeout; no parent integration, next-folder release, child PR or merge yet.
   - Limits: none observed/reported; no five-hour recovery timer active.
 
 ## Size and scope

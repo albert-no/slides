@@ -17,3 +17,17 @@ Crop: PIL `Image.crop(box)` with box = (left, top, right, bottom) in that render
 Slide citation: "Radford et al., ICML 2021 — Figure 1, panel (n) (crop)". The note articles for S24a/b and S36a/b repeat the page, boxes and command.
 
 Generated (not cropped) exhibits in lecture10 are inline SVG; their coordinates (S21, S22, S31) are asserted by `checks/check-infonce-clip.py`.
+
+## problems09 (Distortion Transformations)
+
+Instructor illustrations, not exam material and not measurements. Written deterministically by `python3 checks/check-problems09.py` (run from this folder; overwrites the three files with identical bytes). Inputs: Gaussian squared-error curve R0(D) = max(0, ½ log₂(σ²/D)), σ² = 1.
+
+| File | Content | Parameters | Slide |
+|---|---|---|---|
+| `problems09-shift.svg` | R0(D) and the shifted R0(D − a) | a = 1 | S08 |
+| `problems09-scale.svg` | R0(D) and the rescaled R0(D/b) | b = 2 | S14 |
+| `problems09-gaussian.svg` | R(D) for d = 5(x − x̂)² + 3: +∞ for D ≤ 3, ½ log₂(5σ²/(D − 3)) for 3 < D < 3 + 5σ², 0 beyond | σ² = 1 | S20 |
+
+## lecture09, problems10
+
+No files. Every exhibit is inline HTML/SVG in the deck. The computed plots in lecture09 (S17, S28) are regenerated and compared by `checks/check-bounds.py`; the problems10 numbers by `checks/check-problems10.py`.

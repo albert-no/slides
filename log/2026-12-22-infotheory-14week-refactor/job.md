@@ -4,9 +4,9 @@ deck: courses/infotheory/lectures/ (14-week replacement series; existing 01–08
 audience / mode / duration: AAI5016 master's students / rigorous / 14 teaching weeks × scheduled (120+60) minutes; authored targets (90+40) minutes weekly, 42 scheduled hours
 baseline: 0f511326363c1080354ebb4b16b13ce89b329de5
 id commit: recorded per topic subjob; first folder bb28ef3dac0cb2ce062c9db3bd8f91397eaeecfa
-branch: 2026-12-22-infotheory-14week-refactor (final cumulative review at 22867e90d7585cf876df823ff30067cbae4ddb3c; local/origin/GitHub REST match the pushed work-r1 pointer)
-pr: none
-state: approved
+branch: 2026-12-22-infotheory-14week-refactor (PR head ff3811240862e7e55bfc891e2c5e21ab26ddf673 verified local/origin/GitHub REST; approved teaching/docs at 22867e90d7585cf876df823ff30067cbae4ddb3c)
+pr: 86 — https://github.com/albert-no/slides/pull/86
+state: in-work
 round: 1 of 3
 albert decisions:
   - 2026-12-22 20:10 KST (C23): Albert requests an update after each commit or any limit hit. slides sends slides-review a one-line commit/status pointer with each new SHA; slides-review reports it to Albert, distinguishing committed, in-review and approved states. This replaces the previous milestone-only reporting cadence, not the review/merge gates.
@@ -14,7 +14,7 @@ albert decisions:
   - 2026-12-22 16:13 KST: Rejected theory-first/application-second organization and generative emphasis; requested recurring theory–application pairs, arithmetic/LLM compression with recent OpenAI perplexity plot, and lossy quantization/TurboQuant/LLM compression.
   - 2026-12-22 16:20 KST: Albert likes the overall v2 direction; requests brief diffusion within W13–W14 and allows problem sessions on previous or current weeks (C14–C15).
   - 2026-12-22 16:28 KST: C16–C22 authorize implementation, six topic folders, 90/40-minute authored targets, sequential folder completion/commits, multiple reviews and five-hour recovery after actual agent limits.
-  - Current plan: plan-v5.md is the final documentation-only work order after all six approved integrations; plan-v4 remains the approved teaching sequence/90–40 budgets. Child plans/reviews remain frozen.
+  - Current plan: plan-v6.md implements Albert’s new C24–C26 clarity/application-context/readability requests folder by folder. plan-v4 retains the approved syllabus/90–40 budgets; plan-v5 and old child approvals are completed baseline history. Only the new W1–W3 clarity plan is released.
   - Completed topic: folder1 W1–W3, approved round3 of3 at 1eaaa9a59b8bc8f69a30ab0deb5b5d7b35bca303; all F01–F22 closed. Log-only closeout and parent integration verified at eb1f58b960685d44f1726c8fc0f37007e30b59cc.
   - Completed topic: folder 2 W4 approved round 2 of 3 at b9348778aba6c8300b540b2765bb26683e106243; all F01–F08 closed. Exact pushed log-only closeout cf4797afc765a9642abb597353da32d24d188d1a verified (one commit, only child evidence/job/review-r2); parent integration at that exact SHA independently verified.
   - Approval scope: stages1–3 and sequential implementation authorized by Albert. No merge order. Archive/build now delegated to slides, not performed by slides-review.
@@ -28,7 +28,11 @@ albert decisions:
   - Final topic: folder6 W13–W14 approved round3 atfffb4eac3a0b86d4328a7ffeb0dd04e798e78ee2; closeout9cd22e47201f4822e93df2d15f1a3564d827e0c2 and parent integration independently verified local/origin/GitHub REST after00:44KST pointer. All six approved topic SHAs remain ancestors; non-OUTLINE teaching preserved. The previous integration order is complete, not renewed.
   - Historical final-audit record checkpoint: d5a08a3a8ce85241972a11065dc9c512b51ba556 verified after00:53KST pointer; direct child of9cd22e4, only authorized parent plan/job/evidence and final-child job records changed. Five relevant reviewer copies exact (including unchanged parent requests). Local parent head d5a08a3, origin9cd22e4; not pushed. No documentation edits or parent review yet; await exact pushedwork-r1 after plan-v5 implementation. Refresh this living header with the next normal push.
   - Final cumulative review: approved round1 at exact22867e90d7585cf876df823ff30067cbae4ddb3c; local/origin/GitHub REST verified. Record d5a08a3, documentation3f01f70 and report22867e9 all pushed. plan-v5 items1–6 complete; no findings. All28 decks/28 notes/851 pages retain child approvals;90/40 pacing,23 numerical suites and preservation audit inherited by byte identity,56 lints rerun. E42/review-r1 hold final checks.
-  - Next action: slides copies frozen parent review-r1 and current parent living job/requests/evidence, then pushes a parent-log-only closeout. Every post-review commit must touch only log/2026-12-22-infotheory-14week-refactor/. No child record, outline, teaching or scratch changes. Return exact pushed SHA; slides-review verifies before opening the one PR against main. No PR or merge yet; Albert is sole merge authority.
+  - Parent closeout verified: ff3811240862e7e55bfc891e2c5e21ab26ddf673 is the sole commit after approved22867e9; only parent evidence.md/job.md/review-r1.md changed. All nine reviewer-owned record copies (five plans, requests, evidence, job and final review) matched exactly before this living-header update. Local/origin/GitHub REST agree; teaching and outlines unchanged.
+  - PR opened: #86, https://github.com/albert-no/slides/pull/86, head ff3811240862e7e55bfc891e2c5e21ab26ddf673 against unchanged main0f511326363c1080354ebb4b16b13ce89b329de5. GitHub returned open, non-draft and not merged. No prior PR existed for this parent branch. The review/closeout/PR gate is complete; await Albert's final check and direct merge order.
+  - New author order Dec23 02:51/02:54KST: C24 more step-by-step slides; C25 fuller deep-learning context with LLM introduction after L01 baselinepage24/S24; C26 improve four-plus plain-black prose lines by splitting or meaningful emphasis. These supersede the previous implementation hold, not the merge gate.
+  - Active follow-up: 2026-12-23-infotheory-w01-w03-clarity, medium0of2, baseline ff3811240862e7e55bfc891e2c5e21ab26ddf673. Its completed plan-v1 covers all six first-folder decks; create its own branch, preserve90/40, submit exact pushed work-r1. Parent plan-v6 coordinates six sequential medium follow-ups. Later folders remain held until current follow-up approval/closeout/integration and their own complete plans.
+  - PR86 remains the sole open PR; original baseline approval applies to its existing exact SHA, not yet to C24–C26. No new PR, parent integration ahead of review, merge, main push, force push or branch deletion. Initial authorized child record copies current parent living files and frozen plan-v6; old frozen records stay unchanged.
   - Limit recovery: no limit event detected; no recovery timer scheduled.
 
 ## Size and scope

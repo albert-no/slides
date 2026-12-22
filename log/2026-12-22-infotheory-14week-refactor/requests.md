@@ -55,3 +55,13 @@ C22: If you hit any of limits of either codex or claude, pause the jab and resum
 # Albert’s reporting update — 2026-12-22, 20:10 Asia/Seoul
 
 C23: keep me updated after each commit or hit the limit
+
+# Albert's final-check revision — 2026-12-23, 02:51 Asia/Seoul
+
+C24: overall, use more slides (more friendly, step by step). do not compress many things into a single slides. if possible, break them into two or three step by step.
+
+C25: overall, in deep learning application parts for each topic, describe the context and backgrounds with bit more details. for example, describe llm a bit in lecture 01 (after page 24).
+
+# Albert's readability follow-up — 2026-12-23, 02:54 Asia/Seoul
+
+C26: also, 4 or more lines of plain black text seems hard to read. break them or make them more readible (like emphasize some lines etc)

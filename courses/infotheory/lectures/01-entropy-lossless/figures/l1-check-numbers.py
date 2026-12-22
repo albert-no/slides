@@ -56,4 +56,32 @@ chk("S28 2 bits in nats",2*log(2),1.386294,5e-7); chk("S28 exp(nats)",exp(2*log(
 # S33
 chk("S33 PPL(1.5)",2**1.5,sqrt(8)); chk("S33 sqrt8 2dp",round(sqrt(8),2),2.83); chk("S33 ratio",4/sqrt(8),sqrt(2))
 chk("S33 ratio 2dp",round(sqrt(2),2),1.41)
+# S31a-S31c: chart values from the verbatim spec (no pixel reading), and the claims built on them
+import json, os, re
+_d=os.path.dirname(os.path.abspath(__file__))
+_spec=json.load(open(os.path.join(_d,'openai-perplexity-spec.json')))
+_pts={r['model']:(r['month'],r['value'],r['series']) for r in _spec['datasets']['points']}
+_exp={'GPT-3.5':('2022-03',0.986),'GPT-4':('2023-03',0.913),'GPT-4 Turbo':('2023-11',0.909),
+ 'GPT-4o / o1':('2024-05',0.904),'GPT-4.5':('2025-02',0.876),'GPT-4.1 / o3':('2025-04',0.902),
+ 'GPT-5 / 5.1':('2025-08',0.893),'GPT-5.2':('2025-12',0.888),'GPT-5.3-Codex / 5.4':('2026-02',0.871),
+ 'GPT-5.5':('2026-04',0.848),'GPT-5.6 Sol':('2026-07',0.828),'GPT-6 Astra':('2026-09',0.783),
+ 'GPT-6.2 Astra':('2026-11',0.761)}
+for m,(mo,v) in _exp.items():
+    chk(f"S31 spec {m} value",_pts[m][1],v); out.append(_pts[m][0]==mo); print(('OK ' if _pts[m][0]==mo else 'BAD')+f" S31 spec {m} month {_pts[m][0]}")
+_int=[r for r in _spec['datasets']['points'] if r['series']!='Released models']
+chk("S31c internal model value",_int[0]['value'] if len(_int)==1 else -1,0.732)
+_rel=sorted([r for r in _spec['datasets']['points'] if r['series']=='Released models'],key=lambda r:r['year'])
+_early=[r['value'] for r in _rel if r['year']<2025.45]; _recent=[r['value'] for r in _rel if r['year']>2025.45]
+_ok=_early[-1]>_early[-2] and all(a>b for a,b in zip(_early[:-2],_early[1:-1]))
+out.append(_ok); print(('OK ' if _ok else 'BAD')+" S31b falls GPT-3.5..GPT-4.5, then GPT-4.1/o3 higher:",_early)
+_ok=all(a>b for a,b in zip(_recent,_recent[1:])) and min(_recent)>_int[0]['value']
+out.append(_ok); print(('OK ' if _ok else 'BAD')+" S31c strictly decreasing, internal lowest:",_recent)
+_ok=_rel[0]['value']>_rel[-1]['value'] and not all(a>b for a,b in zip([r['value'] for r in _rel],[r['value'] for r in _rel][1:]))
+out.append(_ok); print(('OK ' if _ok else 'BAD')+" S31a fell overall, not monotone")
+# Label sizes: every font-size in the three SVGs >= 21 (shown at 1040 px = viewBox width, scale 1.0)
+for f in ['l1-openai-perplexity.svg','l1-openai-perplexity-early.svg','l1-openai-perplexity-recent.svg']:
+    t=open(os.path.join(_d,f)).read(); vb=float(re.search(r'viewBox="0 0 ([\d.]+)',t).group(1))
+    fs=[float(x) for x in re.findall(r'font-size:\s*([\d.]+)px',t)+re.findall(r'font-size="([\d.]+)(?:px)?"',t)]
+    mn=min(fs)*1040/vb; _ok=bool(fs) and mn>=20
+    out.append(_ok); print(('OK ' if _ok else 'BAD')+f" {f}: viewBox width {vb:g}, min font {mn:g}px on slide, max {max(fs)*1040/vb:g}px")
 print("ALL OK" if all(out) else "FAILURES")

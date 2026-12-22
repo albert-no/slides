@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Information Theory Problem Session 10 &mdash; MI and Information Density &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  blockquote { margin: 10px 0; padding: 6px 14px; border-left: 3px solid var(--yonsei-blue); background: var(--light); }
+</style>
+</head>
+<body>
+
+<h1>Information Theory &middot; Problem Session 10: MI and Information Density &mdash; Notes</h1>
+<p class="meta">Companion to <code>problems10-mi-information-density.html</code> (20 slides). Authored teaching time 40 minutes, including two 5-minute student work pauses (10 minutes of student work). Two historical subparts from the Midterm 2024 (Friday, April 26, 2024): Problem 1(1), mutual information between the first of a sequence of cumulative coin sums and the later sums, and Problem 1(3), the limit in probability of a normalized block log-likelihood ratio. Neither subpart has been assigned in the new course; earlier sessions used Problem 1(2) (E13).</p>
+<p class="meta"><strong>Timing.</strong> Opening, slides 1&ndash;2 (S01&ndash;S02): 2.5 min &middot; Cumulative coins, slides 3&ndash;10 (S03&ndash;S09, S06 split into S06a/S06b): 16.5 min &middot; Information-density limit, slides 11&ndash;18 (S10&ndash;S17): 19 min &middot; Closing, slides 19&ndash;20 (S18&ndash;S19): 2 min &middot; total 40 min. Each article gives its minutes and the elapsed time at its end.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then <em>Details</em> and <em>Sources</em>. Evidence IDs (E01, E09, E13) refer to the job's evidence file. Every number is recomputed by <code>checks/check-problems10.py</code> (run from the topic folder <code>courses/infotheory/lectures/04-variational-contrastive/</code>: <code>python3 checks/check-problems10.py</code>; plain Python, no inputs, deterministic). The deck has no generated figure; the coin chain on slide 6 is inline HTML/SVG drawn for this session.</p>
+<p class="meta"><strong>Conventions.</strong> $\log=\log_2$; entropy and mutual information in bits, as the exam instructions state (<code>midterm24.tex</code> lines 19&ndash;20). $0\log0=0$. The exam writes $p(X^n)$ and $p(Y^n)$ for the block marginals; the slides keep that notation for blocks and write $p_X$, $p_Y$ for single-letter marginals. $r(x,y)=p(x,y)/(p_X(x)p_Y(y))$ is the density ratio of the joint to the product of marginals, and $\iota(x,y)=\log r(x,y)$ is the (pointwise) information density, defined on pairs with $p(x,y)&gt;0$.</p>
+<p class="meta"><strong>Assumed and recalled.</strong> Mutual information as $D(p_{XY}\,\|\,p_Xp_Y)$ (Lecture 4, S18), the chain rule for mutual information (Lecture 4, S25), conditional MI and its zero case, the weak law of large numbers and the AEP (Lecture 2, S24); pointers per E01. On the slides these appear as Recall cards stating the fact itself.</p>
+<p class="meta"><strong>Working assumptions (ours, labelled on the slides).</strong> Problem 1(1): $n\ge2$, so that $X_2$ exists (for $n=1$ the expression has no second argument). Problem 1(3): finite alphabets $\mathcal X,\mathcal Y$. More generally the argument needs only $\mathbb E\,|\log r(X,Y)|&lt;\infty$. Neither assumption is exam text.</p>
+
+<!-- S01 — MI and Information Density -->
+<article>
+<h2>1. MI and Information Density</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Two exam subparts contrast one finite observation, where structure makes most of the data redundant, with a long-block average, where averaging turns pointwise log-ratios into mutual information.</p>
+<p>Announce the two problems and the unit: logarithms base 2, answers in bits, as in the exam. The first answer is a number; the second is a limit together with its mode of convergence.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Midterm 2024 (April 26, 2024), <code>courses/infotheory/overleaf/hwexam/midterm24.tex</code>: unit instructions lines 19&ndash;20; Problem 1(1) question lines 62&ndash;67, exam solution 152&ndash;160; Problem 1(3) question 93&ndash;96, exam solution 185&ndash;193. E13; E01 for the recalled prerequisites.</p>
+</div>
+</article>
+
+<!-- S02 — Recall: MI Chain and Conditioning -->
+<article>
+<h2>2. Recall: The Chain Rule Splits Joint Observations</h2>
+<p class="pace">Opening &middot; &asymp;2 min &middot; elapsed &asymp;2.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The information in a pair of observations is what the first gives plus what the second adds given the first; when the second is conditionally independent given the first, it adds nothing.</p>
+<p>State the chain rule $I(A;B,C)=I(A;B)+I(A;C\mid B)$ and the zero case: if $A$ and $C$ are conditionally independent given $B$, then $I(A;C\mid B)=0$. This is everything the first problem needs. Do not yet claim any Markov structure for the coin sums; that is proved on slide 6.</p>
+<p>Point out the unit line: $\log=\log_2$ and bits today, because the exam says so.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Chain rule from entropies: $I(A;B,C)=H(A)-H(A\mid B,C)$, and this difference splits as</p>
+$$\big[H(A)-H(A\mid B)\big]$$
+$$+\big[H(A\mid B)-H(A\mid B,C)\big].$$
+<p>The two brackets are $I(A;B)$ and $I(A;C\mid B)$. Conditional MI is an average of KL divergences,</p>
+$$I(A;C\mid B)=\sum_b p(b)\,D\big(p_{AC\mid b}\,\|\,p_{A\mid b}\,p_{C\mid b}\big),$$
+<p>which is $0$ exactly when $A$ and $C$ are independent given every $b$ with $p(b)&gt;0$. Only the direction &ldquo;conditional independence $\Rightarrow$ zero&rdquo; is used.</p>
+<h3>Sources</h3>
+<p>E01: chain rule, Lecture 4 S25; MI as KL, Lecture 4 S18. E13 (first solution route).</p>
+</div>
+</article>
+
+<!-- S03 — 01 Cumulative Coins -->
+<article>
+<h2>3. Cumulative Coins</h2>
+<p class="pace">Cumulative coins &middot; &asymp;0.5 min &middot; elapsed &asymp;3 min</p>
+<p class="msg"><span class="kt">Message.</span> Running sums of fair coins look like many observations of the first coin, but after the second sum the rest are redundant.</p>
+</article>
+
+<!-- S04 — Midterm 2024: Problem 1(1) -->
+<article>
+<h2>4. Midterm 2024: Problem 1(1)</h2>
+<p class="pace">Cumulative coins &middot; &asymp;2 min &middot; elapsed &asymp;5 min</p>
+<p class="msg"><span class="kt">Message.</span> The question asks how much the sums $X_2,\ldots,X_n$ together reveal about the first coin $X_1=Z_1$.</p>
+<p>Read the question from the slide. Point out that $X_1=Z_1$, so the target is information about one fair bit, at most 1 bit. The question does not say $n\ge 2$; the slide states this as our working scope, since for $n=1$ the second argument is empty.</p>
+<div class="detail">
+<h3>Original question (full text)</h3>
+<blockquote>
+<p>Let $Z_1, Z_2, Z_3, \ldots$ be i.i.d. random variables that take values &ldquo;0&rdquo; and &ldquo;1&rdquo; with equal probability. Further, let</p>
+$$X_i = \sum_{j=1}^i Z_j, \ \text{for} \ 1 \leq i \leq n.$$
+<p>Find $I(X_1; X_2, X_3, \ldots, X_n)$.</p>
+</blockquote>
+<p>Exam instructions in force: &ldquo;As throughout the course, entropy ($H$) and Mutual Information ($I$) are in bits.&rdquo; and &ldquo;$\log$ is taken in base 2.&rdquo;</p>
+<h3>Sources</h3>
+<p><code>courses/infotheory/overleaf/hwexam/midterm24.tex</code> lines 62&ndash;67 (question), 19&ndash;20 (instructions). The question sits inside Problem 1, &ldquo;Mix of Questions (50 points)&rdquo; (line 56); no per-subpart points are given. E13.</p>
+</div>
+</article>
+
+<!-- S05 — Work: Does the Future Add Information? -->
+<article>
+<h2>5. Work: Does the Future Add Information?</h2>
+<p class="pace">Cumulative coins &middot; &asymp;5 min (student work) &middot; elapsed &asymp;10 min</p>
+<p class="msg"><span class="kt">Message.</span> Rewriting each sum as the previous sum plus one fresh coin exposes the structure the chain rule needs.</p>
+<p>Give students five minutes. Expected progress: write $X_i=X_{i-1}+Z_i$; apply the chain rule with $A=X_1$, $B=X_2$, $C=(X_3,\ldots,X_n)$; argue that $C$ adds nothing given $B$; compute $I(X_1;X_2)$ from the four outcomes of $(Z_1,Z_2)$.</p>
+<p>If a student asks whether more sums can only help: the chain-rule term $I(X_1;C\mid B)$ is nonnegative, so more observations never reduce the information; the question is whether it is positive.</p>
+<div class="detail">
+<h3>Hints if stuck</h3>
+<p>(1) What is $X_3-X_2$? Is it independent of $Z_1$? (2) Given $X_2=1$, can you tell whether $Z_1=0$ or $Z_1=1$? Does knowing $X_3$ help?</p>
+<h3>Sources</h3>
+<p>E13. The increment construction is the question's definition rewritten; no new problem is posed.</p>
+</div>
+</article>
+
+<!-- S06a — Later Sums Add Only Fresh Coins -->
+<article>
+<h2>6. Later Sums Add Only Fresh Coins</h2>
+<p class="pace">Cumulative coins &middot; &asymp;1.5 min (S06 total 3 min) &middot; elapsed &asymp;11.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Given $X_2$, the later sums are $X_2$ plus coins independent of $(X_1,X_2)$, so they are conditionally independent of $X_1$ given $X_2$.</p>
+<p>Walk along the chain diagram: the first sum is $Z_1$; the second adds $Z_2$; every later sum adds $Z_3,\ldots,Z_k$ to $X_2$. The conditional independence is proved from the increments; the arrows only picture it.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>For $3\le k\le n$,</p>
+$$X_k=X_2+Z_3+\cdots+Z_k,$$
+<p>so $(X_3,\ldots,X_n)=g(X_2,W)$ for a fixed function $g$ and $W=(Z_3,\ldots,Z_n)$. The coins are independent, so $W$ is independent of $(Z_1,Z_2)$, hence of $(X_1,X_2)=(Z_1,Z_1+Z_2)$.</p>
+<p>Fix $b$ with $P(X_2=b)&gt;0$. Conditional on $X_2=b$, $W$ still has its own law and is independent of $X_1$ (independence of $W$ from the pair $(X_1,X_2)$ survives conditioning on an event of $X_2$). Then $(X_3,\ldots,X_n)=g(b,W)$ is a function of $W$ alone, hence conditionally independent of $X_1$. This holds for every such $b$:</p>
+$$X_1\perp(X_3,\ldots,X_n)\mid X_2.$$
+<p>The checks script confirms $I(X_1;X_3,\ldots,X_n\mid X_2)=0$ exactly (to floating-point precision) by enumerating the $2^n$ coin outcomes for $n=3,\ldots,6$.</p>
+<h3>Figure</h3>
+<p>The chain diagram is inline HTML boxes with SVG arrows, drawn for this session (no external source).</p>
+<h3>Sources</h3>
+<p>E13 (&ldquo;conditional on $X_2$, future increments are independent of $X_1$&rdquo;). <code>checks/check-problems10.py</code>, part A.</p>
+</div>
+</article>
+
+<!-- S06b — The Chain Rule Drops the Future -->
+<article>
+<h2>7. The Chain Rule Drops the Future</h2>
+<p class="pace">Cumulative coins &middot; &asymp;1.5 min (S06 total 3 min) &middot; elapsed &asymp;13 min</p>
+<p class="msg"><span class="kt">Message.</span> With the conditional term equal to zero, the requested information equals $I(X_1;X_2)$ for every $n\ge2$.</p>
+<p>Apply the recalled chain rule with $A=X_1$, $B=X_2$, $C=(X_3,\ldots,X_n)$. The previous slide's conditional independence makes $I(A;C\mid B)=0$.</p>
+<div class="detail">
+<h3>Details</h3>
+$$I(X_1;X_2,\ldots,X_n)=I(X_1;X_2)$$
+$$\qquad+I(X_1;X_3,\ldots,X_n\mid X_2),$$
+<p>and the second term is $0$. The case $n=2$ is trivial: there is no $C$, and the left side is already $I(X_1;X_2)$. The answer therefore does not depend on $n$; slides 8&ndash;10 compute $I(X_1;X_2)$.</p>
+<h3>Sources</h3>
+<p>E13; chain rule per E01 (Lecture 4 S25).</p>
+</div>
+</article>
+
+<!-- S07 — Enumerate the Two-Coin Sum -->
+<article>
+<h2>8. Two Coins Give Four Equally Likely Pairs</h2>
+<p class="pace">Cumulative coins &middot; &asymp;2 min &middot; elapsed &asymp;15 min</p>
+<p class="msg"><span class="kt">Message.</span> The four equally likely coin pairs give the joint law of $(X_1,X_2)$; the two shaded cells share the value $X_2=1$.</p>
+<p>Read the table: rows are $Z_1$, columns $Z_2$, cells $(X_1,X_2)=(Z_1,Z_1+Z_2)$, each with probability $\frac14$. Collect by $X_2$: $X_2=0$ only from $(0,0)$; $X_2=2$ only from $(1,1)$ in coins; $X_2=1$ from two cells.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Joint law: $p(0,0)=p(0,1)=p(1,1)=p(1,2)=\tfrac14$. Marginal of $X_2$: $(\tfrac14,\tfrac12,\tfrac14)$ on $\{0,1,2\}$. Marginal of $X_1$: fair.</p>
+<h3>Sources</h3>
+<p>E13 (&ldquo;$X_2$ probabilities $(1/4,1/2,1/4)$&rdquo;); exam solution <code>midterm24.tex</code> line 159. Checked in part A for every $n=2,\ldots,6$ (the marginal of $(X_1,X_2)$ of the enumerated $n$-sum law).</p>
+</div>
+</article>
+
+<!-- S08 — Only the Middle Sum Is Ambiguous -->
+<article>
+<h2>9. Only the Middle Sum Is Ambiguous</h2>
+<p class="pace">Cumulative coins &middot; &asymp;2.5 min &middot; elapsed &asymp;17.5 min</p>
+<p class="msg"><span class="kt">Message.</span> An extreme sum reveals the first coin; the middle sum, which occurs half the time, leaves it a fair bit; on average half a bit remains.</p>
+<p>Go row by row. $X_2=0$ forces $Z_1=0$; $X_2=2$ forces $Z_1=1$; $X_2=1$ comes from $(0,1)$ or $(1,0)$ in coins, equally likely, so $X_1$ is fair. Weight each conditional entropy by $P(X_2)$, including the middle probability $\frac12$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>$P(X_1=0\mid X_2=1)=\dfrac{1/4}{1/2}=\tfrac12$. Conditional entropies: $0$, $1$, $0$ bits. Weighted:</p>
+$$H(X_1\mid X_2)=\tfrac14\cdot0+\tfrac12\cdot1+\tfrac14\cdot0=\tfrac12.$$
+<p>Equivalently $H(X_1,X_2)-H(X_2)=2-\tfrac32=\tfrac12$: four equally likely joint values give $2$ bits, and $H(X_2)=\tfrac14\log4+\tfrac12\log2+\tfrac14\log4=\tfrac32$.</p>
+<h3>Sources</h3>
+<p>E13. Part A of the checks script.</p>
+</div>
+</article>
+
+<!-- S09 — Every Longer Observation Gives Half a Bit -->
+<article>
+<h2>10. Every Longer Observation Gives Half a Bit</h2>
+<p class="pace">Cumulative coins &middot; &asymp;1.5 min &middot; elapsed &asymp;19 min</p>
+<p class="msg"><span class="kt">Message.</span> $I(X_1;X_2,\ldots,X_n)=1-\tfrac12=\tfrac12$ bit, for every $n\ge2$.</p>
+<p>State the answer. Then show the exam's own route as a second check (below): it reaches the same $\tfrac12$ through $H(X_2)-H(Z_2)$.</p>
+<div class="detail">
+<h3>Alternative: the exam solution's entropy chain</h3>
+<p>Write $I=H(X_2,\ldots,X_n)-H(X_2,\ldots,X_n\mid X_1)$ and expand both with the entropy chain rule. Given all earlier sums, $X_i$ is the last sum plus $Z_i$, so $H(X_i\mid X_2,\ldots,X_{i-1})=H(Z_i)$ for $i\ge3$ and $H(X_i\mid X_1,\ldots,X_{i-1})=H(Z_i)$ for $i\ge2$. Hence</p>
+$$I=H(X_2)+\sum_{i=3}^n H(Z_i)-\sum_{i=2}^n H(Z_i)$$
+$$\;=H(X_2)-H(Z_2)=\tfrac32-1=\tfrac12.$$
+<p>The step $H(X_i\mid X_2,\ldots,X_{i-1})=H(Z_i)$ uses that $Z_i$ is independent of $(Z_1,\ldots,Z_{i-1})$ and that $X_i-X_{i-1}=Z_i$.</p>
+<h3>Check</h3>
+<p>Part A of <code>checks/check-problems10.py</code> enumerates the joint law of $(X_1,\ldots,X_n)$ for $n=2,3,4,5,6$ (with $4,8,16,32,64$ equally likely coin outcomes) and computes $I(X_1;X_2,\ldots,X_n)=0.5$ bit in each case; it also checks $H(X_1)=1$, $H(X_2)=\tfrac32$ and $H(X_1\mid X_2)=\tfrac12$.</p>
+<h3>Sources</h3>
+<p>Exam solution <code>midterm24.tex</code> lines 152&ndash;160. E13.</p>
+</div>
+</article>
+
+<!-- S10 — 02 Information-Density Limit -->
+<article>
+<h2>11. Information-Density Limit</h2>
+<p class="pace">Information-density limit &middot; &asymp;0.5 min &middot; elapsed &asymp;19.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A block log-likelihood ratio over $n$ iid pairs, divided by $n$, is a sample mean, and sample means have limits.</p>
+</article>
+
+<!-- S11 — Midterm 2024: Problem 1(3) -->
+<article>
+<h2>12. Midterm 2024: Problem 1(3)</h2>
+<p class="pace">Information-density limit &middot; &asymp;2 min &middot; elapsed &asymp;21.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The question asks for the limit in probability of a normalized log ratio of the joint block law to the product of the two marginal block laws.</p>
+<p>Read the question. Point at the visible working-scope line: we solve it for finite alphabets, which guarantees that every quantity is finite and the law of large numbers applies. That line is our addition, not exam text.</p>
+<div class="detail">
+<h3>Original question (full text)</h3>
+<blockquote>
+<p>Let $(X_i, Y_i)$ be i.i.d. $\sim p(x,y)$. Find the limit in probability, as $n \rightarrow \infty$, of</p>
+$$\frac{1}{n} \log \frac{p(X^n, Y^n)}{p(X^n)p(Y^n)}.$$
+</blockquote>
+<h3>Working scope and the general case</h3>
+<p>Finite alphabets (our working assumption): $\iota$ takes finitely many finite values on the support, so it is integrable. For general alphabets the same proof works whenever $\mathbb E\,|\log r(X,Y)|&lt;\infty$, with $r$ the ratio of densities with respect to a common reference measure. Without integrability the weak law cannot be invoked as stated. Nothing here subtracts infinite quantities: the alternative AEP route (slide 17) is stated for finite alphabets, where all three entropies are finite.</p>
+<h3>Sources</h3>
+<p><code>courses/infotheory/overleaf/hwexam/midterm24.tex</code> lines 93&ndash;96. E13 (finite-alphabet working version; general integrability condition).</p>
+</div>
+</article>
+
+<!-- S12 — Work: Turn Blocks Into Sums -->
+<article>
+<h2>13. Work: Turn Blocks Into Sums</h2>
+<p class="pace">Information-density limit &middot; &asymp;5 min (student work) &middot; elapsed &asymp;26.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Factor the three block laws first; the logarithm then turns the ratio into a sum.</p>
+<p>Give students five minutes. Expected progress: $p(x^n,y^n)=\prod_i p(x_i,y_i)$; the marginal block laws are products of single-letter marginals; the log of the ratio is a sum of $n$ terms of the same form; the weak law gives the limit. The answer is not shown until slide 16.</p>
+<div class="detail">
+<h3>Hints if stuck</h3>
+<p>(1) Why is $p(x^n)=\prod_i p_X(x_i)$, given that only the pairs are assumed iid? Sum the joint block law over $y^n$. (2) What is the expectation of one summand?</p>
+<h3>Sources</h3>
+<p>E13 (WLLN hint permitted).</p>
+</div>
+</article>
+
+<!-- S13 — Factor the Three Block Laws -->
+<article>
+<h2>14. The Block Ratio Is a Product of Pair Ratios</h2>
+<p class="pace">Information-density limit &middot; &asymp;2.5 min &middot; elapsed &asymp;29 min</p>
+<p class="msg"><span class="kt">Message.</span> Independence across pairs factors the joint block law, summing out the other block factors each marginal block law, and so the block ratio is the product of single-pair ratios.</p>
+<p>The joint factorization is the iid assumption. For the marginals, independence across $i$ is inherited: summing the product over all $y^n$ factorizes coordinate by coordinate.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Marginal of the $X$-block:</p>
+$$p(x^n)=\sum_{y^n}\prod_{i=1}^n p(x_i,y_i)$$
+$$\quad=\prod_{i=1}^n\sum_{y}p(x_i,y)=\prod_{i=1}^n p_X(x_i),$$
+<p>and similarly $p(y^n)=\prod_i p_Y(y_i)$. Dividing,</p>
+$$\frac{p(x^n,y^n)}{p(x^n)\,p(y^n)}=\prod_{i=1}^n\frac{p(x_i,y_i)}{p_X(x_i)\,p_Y(y_i)}$$
+$$\quad=\prod_{i=1}^n r(x_i,y_i).$$
+<h3>Support: no 0/0</h3>
+<p>The ratio is evaluated at the random block $(X^n,Y^n)$. With probability one every sampled pair has $p(X_i,Y_i)&gt;0$, and $p_X(X_i)\ge p(X_i,Y_i)&gt;0$, $p_Y(Y_i)\ge p(X_i,Y_i)&gt;0$. So numerator and denominator are positive and the ratio is never $0/0$ or $c/0$. We never write the ratio at a zero-probability pair.</p>
+<h3>Check</h3>
+<p>Part B of the checks script uses an illustrative positive joint on $\{0,1,2\}\times\{0,1\}$ with masses $\big(\tfrac14,\tfrac1{12};\tfrac16,\tfrac16;\tfrac1{12},\tfrac14\big)$ (rows $x=0,1,2$). For $n=1,2,3,4$ it enumerates all $6^n$ blocks, computes the marginal block laws by summation, and verifies in exact rational arithmetic that the block ratio equals $\prod_i r(x_i,y_i)$.</p>
+<h3>Sources</h3>
+<p>Exam solution <code>midterm24.tex</code> lines 185&ndash;189 (factorization, stated there without the marginal derivation). E13 (support caution).</p>
+</div>
+</article>
+
+<!-- S14 — Logs Produce an IID Average -->
+<article>
+<h2>15. Logs Turn the Product Into an IID Average</h2>
+<p class="pace">Information-density limit &middot; &asymp;2.5 min &middot; elapsed &asymp;31.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The normalized block log-ratio equals the sample mean of the information densities $\iota(X_i,Y_i)$, which are iid.</p>
+<p>Define the information density $\iota(x,y)=\log r(x,y)$ on pairs of positive probability. The logarithm of a product is a sum; divide by $n$. The summands are one fixed function applied to iid pairs, so they are iid real random variables.</p>
+<div class="detail">
+<h3>Details</h3>
+$$\frac1n\log\frac{p(X^n,Y^n)}{p(X^n)p(Y^n)}=\frac1n\sum_{i=1}^n\log r(X_i,Y_i)$$
+$$\quad=\frac1n\sum_{i=1}^n\iota(X_i,Y_i).$$
+<p>Independence: $\iota(X_i,Y_i)$ depends only on the $i$-th pair, and the pairs are independent and identically distributed, so the summands are too. The individual summands may be negative (slide 18).</p>
+<h3>Check</h3>
+<p>Part B verifies the identity block by block for $n\le4$ on the positive model.</p>
+<h3>Sources</h3>
+<p>Exam solution <code>midterm24.tex</code> lines 188&ndash;189. E13 (&ldquo;define pointwise information density&rdquo;).</p>
+</div>
+</article>
+
+<!-- S15 — The Limit Is Mutual Information -->
+<article>
+<h2>16. The Limit Is Mutual Information</h2>
+<p class="pace">Information-density limit &middot; &asymp;2.5 min &middot; elapsed &asymp;34 min</p>
+<p class="msg"><span class="kt">Message.</span> The weak law sends the sample mean to the expectation of one summand, which is $D(p_{XY}\,\|\,p_Xp_Y)=I(X;Y)$; the convergence is in probability.</p>
+<p>Recall the weak law: iid $W_i$ with $\mathbb E|W_1|&lt;\infty$ have $\tfrac1n\sum_iW_i\to\mathbb E W_1$ in probability. Take $W_i=\iota(X_i,Y_i)$. On finite alphabets $\iota$ has finitely many finite values on the support, so it is integrable. Its expectation under the joint law is the KL divergence from the joint to the product of marginals, which is the mutual information.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Summing over pairs with $p(x,y)&gt;0$,</p>
+$$\mathbb E\,\iota(X,Y)=\sum_{x,y}p(x,y)\log\frac{p(x,y)}{p_X(x)p_Y(y)}$$
+$$\quad=D\big(p_{XY}\,\|\,p_Xp_Y\big)=I(X;Y).$$
+<p>Convergence in probability means: for every $\epsilon&gt;0$,</p>
+$$P\Big(\Big|\tfrac1n\textstyle\sum_i\iota(X_i,Y_i)-I(X;Y)\Big|&gt;\epsilon\Big)\to0.$$
+<p>The exam asks for exactly this mode. (The strong law would give almost-sure convergence under the same integrability, but the question does not ask for it.)</p>
+<p>General alphabets: assume $\mathbb E|\log r(X,Y)|&lt;\infty$; the proof is unchanged.</p>
+<h3>Check (exact mean, not a simulation)</h3>
+<p>Part B of the checks script computes, for $n=1,\ldots,4$, the exact expectation of the normalized block log-ratio on the positive model; it equals $I(X;Y)\approx0.125815$ bits for every $n$, and $I(X;Y)=H(X)+H(Y)-H(X,Y)$ there. This checks the expectation identity only. The limit itself is the weak law, a theorem; no simulation is offered as evidence of it.</p>
+<h3>Sources</h3>
+<p>Exam solution <code>midterm24.tex</code> lines 189&ndash;193 (&ldquo;where we have used the Law of Large Numbers&rdquo;). E13. Recall pointers per E01: WLLN Lecture 2 S24; MI as KL Lecture 4 S18.</p>
+</div>
+</article>
+
+<!-- S16 — AEP Gives the Same Answer -->
+<article>
+<h2>17. AEP Gives the Same Answer</h2>
+<p class="pace">Information-density limit &middot; &asymp;2 min &middot; elapsed &asymp;36 min</p>
+<p class="msg"><span class="kt">Message.</span> Splitting the log ratio into three normalized log-probabilities and applying the AEP to each gives $H(X)+H(Y)-H(X,Y)=I(X;Y)$.</p>
+<p>The AEP is the weak law applied to $-\log p(U_i)$; here it is used three times: for $X_i$ iid $\sim p_X$, $Y_i$ iid $\sim p_Y$, and the pairs $(X_i,Y_i)$ iid $\sim p_{XY}$. Each is a recalled theorem, not proved again.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>With $A_n=-\tfrac1n\log p(X^n)$, $B_n=-\tfrac1n\log p(Y^n)$ and $C_n=-\tfrac1n\log p(X^n,Y^n)$,</p>
+$$\frac1n\log\frac{p(X^n,Y^n)}{p(X^n)p(Y^n)}=A_n+B_n-C_n.$$
+<p>The AEP gives $A_n\to H(X)$, $B_n\to H(Y)$, $C_n\to H(X,Y)$ in probability. The three sequences are dependent, but no independence is needed: for $\epsilon&gt;0$,</p>
+$$\big\{|A_n+B_n-C_n-L|&gt;\epsilon\big\}$$
+$$\subseteq E_A\cup E_B\cup E_C,$$
+<p>where $L=H(X)+H(Y)-H(X,Y)$ and $E_A=\{|A_n-H(X)|&gt;\epsilon/3\}$, and similarly for $E_B,E_C$. The union bound sends the probability to $0$. Finally $H(X)+H(Y)-H(X,Y)=I(X;Y)$. Finite alphabets make all three entropies finite, so no $\infty-\infty$ arises.</p>
+<h3>Sources</h3>
+<p>E13 (alternative entropy/AEP derivation; finite intersections and convergence in probability suffice). AEP pointer per E01: Lecture 2 S24.</p>
+</div>
+</article>
+
+<!-- S17 — Information Density Can Be Negative -->
+<article>
+<h2>18. Information Density Can Be Negative</h2>
+<p class="pace">Information-density limit &middot; &asymp;2 min &middot; elapsed &asymp;38 min</p>
+<p class="msg"><span class="kt">Message.</span> An individual information density can be negative, even though its average, the mutual information, is nonnegative.</p>
+<p>Instructor illustration, not an exam subpart. $X$ is a fair bit and $Y=X\oplus N$ with $N\sim\text{Bernoulli}(\tfrac14)$ independent of $X$. Agreement has probability $\tfrac34$ and ratio $\tfrac32$; disagreement has probability $\tfrac14$ and ratio $\tfrac12$, so its information density is $-1$ bit. A disagreeing pair is evidence against dependence, yet the average is positive.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Joint masses $p(0,0)=p(1,1)=\tfrac38$ and $p(0,1)=p(1,0)=\tfrac18$; both marginals are fair, so $r=\tfrac{3/8}{1/4}=\tfrac32$ on agreement and $r=\tfrac{1/8}{1/4}=\tfrac12$ on disagreement.</p>
+$$\mathbb E\,\iota=\tfrac34\log\tfrac32+\tfrac14\log\tfrac12$$
+$$\quad=\tfrac34(0.584963)-\tfrac14\approx0.188722\ \text{bits}.$$
+<p>This equals $1-h_b(\tfrac14)=0.1887218755$ bits, where $h_b$ is the binary entropy. In the block average of slide 15, roughly a quarter of the terms are $-1$ and three quarters are $+0.585$; the mean is near $0.189$ for large $n$ by the weak law.</p>
+<h3>Sources</h3>
+<p>E09 (binary source, masses and ratios, $I=0.1887218755$ bits), E13 (instructor illustration values). Part C of the checks script.</p>
+</div>
+</article>
+
+<!-- S18 — Structure and Averaging Reveal Information -->
+<article>
+<h2>19. Structure and Averaging Reveal Information</h2>
+<p class="pace">Closing &middot; &asymp;1.5 min &middot; elapsed &asymp;39.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Conditional independence made all but one observation redundant; iid averaging turned local log-ratios into mutual information. Each conclusion rests on its own assumption.</p>
+<p>Problem 1(1): independent increments give $X_1\perp(X_3,\ldots,X_n)\mid X_2$, the chain rule drops the later sums, and the answer is $\tfrac12$ bit for every $n\ge2$. Problem 1(3): iid pairs with an integrable information density (finite alphabets here) give a sample mean, and the weak law gives the limit $I(X;Y)$ in probability.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E13.</p>
+</div>
+</article>
+
+<!-- S19 — Questions -->
+<article>
+<h2>20. Questions?</h2>
+<p class="pace">Closing &middot; &asymp;0.5 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> Close and take questions; no further problem is assigned.</p>
+</article>
+
+</body>
+</html>

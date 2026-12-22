@@ -19,7 +19,7 @@ albert decisions:
   - Completed topic: folder 2 W4 approved round 2 of 3 at b9348778aba6c8300b540b2765bb26683e106243; all F01–F08 closed. Exact pushed log-only closeout cf4797afc765a9642abb597353da32d24d188d1a verified (one commit, only child evidence/job/review-r2); parent integration at that exact SHA independently verified.
   - Approval scope: stages1–3 and sequential implementation authorized by Albert. No merge order. Archive/build now delegated to slides, not performed by slides-review.
   - Integration confirmed: after the19:05KST pointer, parent local/origin/GitHub refs independently verified at exact W4 closeout cf4797afc765a9642abb597353da32d24d188d1a. No new commit; W4 gate complete. W5–W8 detailed plan is complete and released under the existing authorization.
-  - Active topic: folder 3 W5–W8, revision in-work, round 1 of 3. Exact 727c93540b2f964679e8a832df4bdc1faba980eb reviewed: revise, F01–F07. Plan-v2 and evidence E16–E18 clarify hypotheses without changing approved scope or four 90/40-minute pairs. Await exact pushed work-r2. Folders 4–6 remain held.
+  - Active topic: folder 3 W5–W8, revision in-work, round 2 of 3. Exact 1af95b4d395a9b69409d4d8e8adcbef12e80fafe reviewed: F01–F07 closed, F08 only (five post-split note metadata/cross-reference fixes). plan-v2 remains current; 248 matched slide/note pairs and four 90/40-minute pairs verified. Await exact pushed work-r3; folders 4–6 remain held.
   - Record refresh: slides copies the current parent job/evidence and completed W4 job header with the W5–W8 build record, before review; no retrospective changes to frozen plans/reviews.
   - Limit recovery: no limit event detected; no recovery timer scheduled.
 

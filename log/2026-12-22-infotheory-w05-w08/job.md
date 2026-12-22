@@ -7,7 +7,7 @@ id commit: 74e998c86f4fb83aad828e880b9b5249ae9559c9 (verified attribute-only aga
 branch: 2026-12-22-infotheory-w05-w08 (slides reports created at the exact baseline, 2026-12-22 19:33 KST)
 pr: none; third topic review package for the single parent course PR
 state: in-work
-round: 1 of 3
+round: 2 of 3
 albert decisions:
   - 2026-12-22 20:10 KST (C23): Albert requests an update after each commit or any limit hit. slides sends slides-review a one-line commit/status pointer with each new SHA; slides-review reports it to Albert, distinguishing committed, in-review and approved states. This replaces the previous milestone-only reporting cadence, not the review/merge gates.
   - 2026-12-22 16:20 KST: Recurring theory/application direction accepted; cumulative problem sessions authorized.
@@ -25,6 +25,9 @@ albert decisions:
   - Round 1 complete at 727c93540b2f964679e8a832df4bdc1faba980eb: verdict revise, F01–F07 blocking. Full 246-slide/246-note content and presentation review; plan-v2 clarifies fixed-weight unbiasedness and finite-moment scalar optimization without changing scope or 90/40 timing. State in-review → revise → in-work on handoff; await work-r2.
   - Review records: plan-v2.md and review-r1.md complete; evidence E16–E18 appended. Refresh parent/child C23 records and send a SHA/status pointer after each new commit, even record-only commits. No parent integration before approval and verified closeout.
   - 2026-12-22 20:23 KST record checkpoint: da728d074d5f95adc0c4abbc31a8f943e316a7dd reported pushed; verified log-only and all seven copied/refreshed records match working files exactly before this header update. F01–F07 revisions remain in progress; no new review target.
+  - 2026-12-22 20:28 KST revision checkpoint: cfa06193fad77f228166f5b60df17027cdeaf5b2 exists locally; slides reports not yet pushed. F01–F07 fixes claimed, not yet reviewed. Await complete pushed work-r2 before starting round 2.
+  - Round 2 target: 1af95b4d395a9b69409d4d8e8adcbef12e80fafe, pushed pointer received 2026-12-22 20:29 KST, including cfa06193fad77f228166f5b60df17027cdeaf5b2. State in-review, round 2 of 3; recheck changes and neighbors plus mechanical regression.
+  - Round 2 complete at 1af95b4d395a9b69409d4d8e8adcbef12e80fafe: verdict revise. F01–F07 closed; F08 only, five note metadata/cross-reference replacements after the two splits. 248 matched slide/note pairs; all 90/40 targets unchanged; live/print/narrow-note regression clean. State in-review → revise → in-work on review-r2 handoff. Await work-r3, final round; plan-v2 remains current.
   - Limits: none observed/reported; no five-hour recovery timer active.
 
 ## Size and scope

@@ -7,7 +7,7 @@ id commit: not needed; existing stable slide/note IDs; new/split IDs assigned in
 branch: 2026-12-16-krafton270108-alignment (reuse the existing PR85 branch, as for the preceding follow-up; do not create a duplicate PR)
 pr: 85 — https://github.com/albert-no/slides/pull/85
 state: in-work
-round: 1 of 2
+round: 2 of 2
 albert decisions:
 - 2026-12-22, messages48/52: Apply nine specified visual/content edits, then review further. Main deck should use minimal text; details go to the note file. From baseline p37 onward convey unexpected alignment behavior briefly, at high level.
 - 2026-12-22, message54: Keep the current title; supply a brief high-level abstract in the channel. No additional slide requested.
@@ -26,4 +26,4 @@ All details removed from main slides must be verified in or migrated to paired n
 ## Integration and review
 2026-12-22 retry: slides returned a runtime error before a work-r1 handoff. Exact branch commit `7a008f4f4abd79b6a5eeec7c5cf49b05e661a12a` contains only the job/archive records; no deck changes are committed there. Resume the existing frozen plan-v1 on the same branch, preserving any partial work. This is a retry of round1, not a new job or review round. Already copied frozen files need not be copied again. Return the exact work-r1 pointer when implementation and checks are complete.
 
-Await work-r1.md and exact pushed SHA from slides. Review the completed requested edits first, then narrative/evidence/design across the resulting deck. Review unchanged neighbours where needed. Reuse PR85; no second PR and no merge. Include the old vector/ecosystem review-r3 and refreshed job header as archival records before this job's reviewed content head, so later approval-only commits can remain restricted to this job's log directory.
+Work-r1 reviewed at exact commit `5c1508684c7532ba9384cbbf67b5de561507727d` (content `92bb8df`); verdict revise. review-r1.md is the bounded final-round work order: F01 note-intro corruption/orphan paragraph and F02 S13/p28 live citation collision block; F03 caption precision is optional. Requested structure/content pass,48 slides accepted. E17–E18 appended. Await work-r2 and exact pushed SHA. Review the completed requested edits first, then narrative/evidence/design across the resulting deck. Review unchanged neighbours where needed. Reuse PR85; no second PR and no merge. Include the old vector/ecosystem review-r3 and refreshed job header as archival records before this job's reviewed content head, so later approval-only commits can remain restricted to this job's log directory.

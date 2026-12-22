@@ -49,3 +49,9 @@ Published preprint result: Nief et al., https://arxiv.org/html/2606.00831v3, §4
 
 ## E16 — Training-ecosystem framing
 Perspective: Pachocki,2026-09-06, https://openai.com/index/an-alien-mind/, essay; A:E18, B:E10. Unfamiliar generalization under unfamiliar training conditions is a research framing, not experimental proof of consciousness or an inevitable recursive-self-improvement timeline. Models generating data/feedback for successors motivate process-level evaluation. The closing recheck pipeline and KRAFTON scenario are illustrative proposals, not measured deployment results. Albert's consciousness/rights position is attributed personal opinion, not a scientific finding.
+
+## E17 — DPO recap primary-PDF verification (r1)
+Published result: Rafailov et al., NeurIPS2023, https://proceedings.neurips.cc/paper_files/paper/2023/file/a85b405ed65c6477a4fe8302b5e06ce7-Paper-Conference.pdf, §4, Eq.(7), PDFpp4–5. Direct preference loss uses chosen/rejected policy-versus-reference log ratios; the per-pair form in S69/S13 agrees. The recap is illustrative, not a measured preference-improvement guarantee. This extends E02's abstract locator. Benign-DPO accepted v2 §6.1/App.C independently supports the corresponding objective and reported beta0.1; no new numerical result added.
+
+## E18 — Primer-only supervision scope (r1)
+Published result: the SafePath proceedings PDF linked in E07, §3 Training Overview, PDFp4, separates harmful Safety Trigger primer-only supervision from full benign Reasoning Retain supervision. Figure2 depicts the harmful-prompt route. S21b1's figure supplies that context; explicit “Harmful prompts: primer-only loss” is the preferred compact caption. R-8B's full-retain supervision remains on S21b2. No implication that only eight parameters are trained or that the released collator mask was independently reproduced.

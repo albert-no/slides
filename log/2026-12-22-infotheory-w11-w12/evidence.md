@@ -121,3 +121,9 @@ Frozen source baseline: `5cfbecf873ff4fc09154391eb0f2f26cf49aa8c9`. Verification
 - New S11 density illustration: p(x1)=p(x2)=1/2; q(.|x1)=N(−1.5,.7²), q(.|x2)=N(1.5,.7²), m their equal mixture, r=N(0,1). Domain t∈[−4,4], step .1, source transform X=500+100t, Y=240−300 density, one-decimal coordinates. Independently recomputed all 4×81 path vertices at58e5e4d; maximum error below .05 coordinate units. This is our illustrative law, not measured data or a copied paper figure.
 - Reproduction requirement E15 remains: executor extends `courses/infotheory/lectures/05-information-bottleneck/checks/check-vib.py` (or a scoped local generator) to regenerate/compare these actual SVG paths and documents its command. Current script checks bars, not these curves. Reviewer calculations do not replace a committed reproduction path.
 - Label: source-location correction / original illustration / independent numerical verification.
+
+
+## E20 — The archived rate proof already exposes the exact gap
+- Claim: the new L12 S12 note must not say the archive proved only the inequality. The unchanged archived main proof explicitly displays the exact decomposition before taking the inequality.
+- Source: `courses/infotheory/lectures/backup/08-ib/ib2-deep-learning.html` at baseline5cfbecf and reviewed107b311, p22 L297–303, especially L300–302: average conditional KL equals I(X;T) plus marginal-reference KL. This sharpens the E19 proof locator; it does not change E08 or the selected theory depth.
+- Label: source-attribution correction. F09 replaces the inaccurate sentence and adds the proof locator; the archive stays untouched.

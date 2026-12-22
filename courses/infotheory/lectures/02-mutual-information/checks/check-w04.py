@@ -57,6 +57,15 @@ assert isclose(I, KL)
 assert HA_B1 > HA                                     # strict one-event increase
 ok(f'E07 H(A)={HA:.3f} H(B)={HB:.0f} H(A,B)={HAB} H(A|B)={HA_B} H(B|A)={HB_A:.3f} I={I:.3f} H(A|B=1)={HA_B1:.0f}')
 
+# ---- P1 (lecture S06, S12, S13): exact forms used on slides/notes ----
+assert HAB == float(F(1, 2) * 1 + F(1, 4) * 2 + F(1, 4) * 2)          # S06 cell-by-cell sum, log 2 = 1, log 4 = 2
+assert isclose(HA, 2 - 0.75 * log2(3)) and round(HA, 3) == 0.811       # S13 H_b(1/4) = 2 - (3/4) log 3
+assert isclose(HA, 0.25 * 2 + 0.75 * log2(F(4, 3)))                    # H_b(1/4) = (1/4)log4 + (3/4)log(4/3)
+assert isclose(HB + HA_B, 1.5) and isclose(HA_B1 - HA, 0.75 * log2(3) - 1)  # S12 check; S13 excess
+assert not all(max(J[(a, b)] / pB[b] for a in (0, 1)) == 1 for b in (0, 1))  # S14: A is not a function of B here
+assert isclose(HB_A, 0.75 * H([F(2, 3), F(1, 3)]))                     # S09 note: H(B|A) = (3/4) H_b(1/3)
+ok(f'P1 H(A,B) cell sum 1.5, H_b(1/4)=2-(3/4)log3={HA:.4f}, excess H(A|B=1)-H(A)={HA_B1-HA:.4f}')
+
 # ---- E08: relabel (Y,T) = (A,B); optimal log-loss with and without the feature ----
 def logloss(joint, q):  # q[(y,t)] = q(y|t)
     return -sum(float(p) * log2(q[k]) for k, p in joint.items() if p > 0)

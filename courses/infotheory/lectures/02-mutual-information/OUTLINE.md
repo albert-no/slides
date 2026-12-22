@@ -2,7 +2,7 @@
 
 **Status: drafted, in review** (job `2026-12-22-infotheory-w04`; parent `2026-12-22-infotheory-14week-refactor`). Rigorous mode: qualified statement → proof on slides → worked example; every displayed step is expanded in the paired note. A 90-minute lecture and a 40-minute problem session. Notation continues folder 1 (`../01-entropy-lossless/OUTLINE.md`): `log` = log₂ (bits), `0 log 0 = 0`, finite alphabets only; `CE(p,q) = H(p) + D(p‖q)` and Gibbs are **Recall** cards, not re-proved. Generic variables `A, B, C`; in applications `Y` label, `X` input, `T` (or `R`) feature, `q(y | t)` predictor. Reference path from this folder: `../../../../reference/`.
 
-Archived predecessors (read-only): `../backup/01-entropy/entropy2-joint-mi-fano.html` (joint/conditional entropy, MI, DPI). Its p15 "strict increase" example and its p35 sufficiency wording are **not** reused (corrections in the notes, S06/S13 and S33).
+Archived predecessors (read-only): `../backup/01-entropy/entropy2-joint-mi-fano.html` (joint/conditional entropy, MI, DPI). Its p15 "strict increase" example and its p35 sufficiency wording are **not** reused (corrections in the notes: S13 and S20 for p15, S33 for sufficiency).
 
 ## Files
 

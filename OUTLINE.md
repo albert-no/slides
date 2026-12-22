@@ -50,9 +50,9 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | Entropy definition / Gibbs / log-sum | `courses/infotheory/lectures/backup/01-entropy/entropy1-entropy-kl.html:131, :507, :582` |
 | Chain rule / DPI / Fano | `courses/infotheory/lectures/backup/01-entropy/entropy2-joint-mi-fano.html:111, :426, :518` |
 | Mutual information (discrete) | `courses/infotheory/lectures/backup/01-entropy/entropy2-joint-mi-fano.html:240` |
-| Entropy / CE = H + D / Gibbs (active W1) | `courses/infotheory/lectures/01-entropy-lossless/lecture01-entropy-loss.html:219, :528, :628` |
-| Kraft / entropy bounds / AEP / source coding theorem (active W2) | `courses/infotheory/lectures/01-entropy-lossless/lecture02-lossless-limits.html:248, :355, :505, :601` |
-| Arithmetic coding / dyadic-cell termination / LLM compression (active W3) | `courses/infotheory/lectures/01-entropy-lossless/lecture03-arithmetic-llm.html:189, :427, :535` |
+| Entropy / CE = H + D / Gibbs (active W1) | `courses/infotheory/lectures/01-entropy-lossless/lecture01-entropy-loss.html:270, :673, :815` |
+| Kraft / entropy bounds / AEP / source coding theorem (active W2) | `courses/infotheory/lectures/01-entropy-lossless/lecture02-lossless-limits.html:260, :434, :641, :752` |
+| Arithmetic coding / dyadic-cell termination / LLM compression (active W3) | `courses/infotheory/lectures/01-entropy-lossless/lecture03-arithmetic-llm.html:210, :571, :780` |
 | Conditional entropy / mutual information / DPI (active W4) | `courses/infotheory/lectures/02-mutual-information/lecture04-mutual-information.html:269, :382, :659` |
 | Kraft / Kraft–McMillan / Shannon / Huffman | `courses/infotheory/lectures/backup/02-lossless/lossless1-codes.html:213, :252, :293, :493` |
 | AEP / source coding theorem / arithmetic coding | `courses/infotheory/lectures/backup/02-lossless/lossless2-aep-arithmetic.html:98, :205, :413` |

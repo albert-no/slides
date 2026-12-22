@@ -144,3 +144,43 @@ assert Fr(3,4)*Fr(4,5) > Fr(19,32) and Fr(3,4)*Fr(19,24) == Fr(19,32)
 import math
 assert math.ceil(math.log2(1/0.2))+1==4 and math.ceil(Fr(3,10)*16)==5
 print("minutes OK", _tot, _sec)
+
+# ---- S27a/S27b: Delétang et al. Fig. 1 (AIXI), exact endpoints from the printed probabilities ----
+_P = [('A', Fr(0), Fr(45,100)),            # step 1: A -> [0, 0.45)
+      ('I|A', Fr(20,100), Fr(60,100)),     # step 2: P(A|A)=0.2 below, I takes 0.6
+      ('X|AI', Fr(65,100), Fr(35,100)),    # step 3: P(A|AI)+P(I|AI)=0.65 below, X takes 0.35
+      ('I|AIX', Fr(60,100), Fr(20,100))]   # step 4: P(A|AIX)=0.6 below, I takes 0.2
+L_, U_ = Fr(0), Fr(1); _iv = []
+for _n, below, width in _P:
+    w_ = U_ - L_; L_, U_ = L_ + w_*below, L_ + w_*(below + width); _iv.append((L_, U_))
+assert _iv[0] == (Fr(0), Fr(45,100)) and _iv[1] == (Fr(9,100), Fr(36,100))
+assert _iv[2] == (Fr(2655,10000), Fr(36,100)) and _iv[3] == (Fr(3222,10000), Fr(3411,10000))
+assert Fr(45,100) <= Fr(1,2)                      # [0,0.45) inside cell b0
+assert _iv[1][0] < Fr(1,4) < _iv[1][1]            # [0.09,0.36) straddles 0.25: 2nd bit open
+_c = cell('0101010'); assert _c == (Fr(42,128), Fr(43,128))
+assert _iv[3][0] <= _c[0] and _c[1] <= _iv[3][1]  # b0101010 inside the final interval
+print('AIXI intervals', [(float(a), float(b)) for a, b in _iv], 'cell b0101010', [float(x) for x in _c])
+
+# ---- S25 note: D(p_n||q_n)/n can vanish (q differs from p only in the first symbol) ----
+def _kl_block(n, p1, q1):
+    tot = 0.0
+    for xs in itertools.product([0, 1], repeat=n):
+        pp = 1.0; qq = 1.0
+        for t, x in enumerate(xs):
+            a = p1 if x == 1 else 1 - p1
+            pp *= a; qq *= (q1 if x == 1 else 1 - q1) if t == 0 else a
+        tot += pp * log2(pp / qq)
+    return tot
+_d1 = 0.25*log2(0.25/0.5) + 0.75*log2(0.75/0.5)
+for _n in range(1, 9):
+    assert abs(_kl_block(_n, 0.25, 0.5) - _d1) < 1e-12
+print('block KL constant = D(p1||q1) = %.6f; D/n -> 0' % _d1)
+
+# ---- pacing: note <p class="pace"> per article equals l3-slides-meta.json ----
+import re, os
+_note = open(os.path.join(os.path.dirname(__file__), '..', 'lecture03-arithmetic-llm-note.html'), encoding='utf-8').read()
+_arts = re.findall(r'<article data-slide-id="([^"]+)">\s*<h2>.*?</h2>\s*<p class="pace">([\d.]+) min</p>', _note, re.S)
+assert [(a, float(b)) for a, b in _arts] == [(x[0], float(x[3])) for x in _m], 'note pace != meta'
+_deck = open(os.path.join(os.path.dirname(__file__), '..', 'lecture03-arithmetic-llm.html'), encoding='utf-8').read()
+assert re.findall(r'class="slide[^"]*" data-slide-id="([^"]+)"', _deck) == [x[0] for x in _m], 'deck ids != meta'
+print('note pace and deck IDs match meta:', len(_m), 'slides')

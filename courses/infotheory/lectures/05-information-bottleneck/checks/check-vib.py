@@ -276,7 +276,9 @@ ids_note = re.findall(r"<!-- (S\d\d[a-z]?) — ", note)
 assert ids_deck == ids_note, (ids_deck, ids_note)
 base = sorted({re.match(r"S\d\d", s_).group(0) for s_ in ids_deck})
 assert base == ["S%02d" % i for i in range(1, 39)], base
-assert "data-slide-id" not in deck and "data-slide-id" not in note
+# Stable IDs: one data-slide-id per slide div and note article, in comment order.
+assert re.findall(r'<div class="slide[^"]*" data-slide-id="(S\d\d[a-z]?)"', deck) == ids_deck
+assert re.findall(r'<article data-slide-id="(S\d\d[a-z]?)"', note) == ids_note
 nslides = len(re.findall(r'<div class="slide[ "]', deck))
 assert nslides == len(ids_deck)
 assert re.search(r'id="slideNum">1 / %d<' % nslides, deck)

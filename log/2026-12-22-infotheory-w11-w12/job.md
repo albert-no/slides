@@ -4,15 +4,15 @@ deck: courses/infotheory/lectures/05-information-bottleneck/ (two lectures, two 
 audience / mode / duration: AAI5016 master's; rigorous; lectures 90 minutes each within 120-minute slots, problems 40 minutes each within 60-minute slots
 baseline: 5cfbecf873ff4fc09154391eb0f2f26cf49aa8c9
 id commit: 52ce1977a3df8bb0bc082c1b727a7a97372080b6 (attribute-only versus pre-ID219f5bd866b882eebaf4594023745b5d844159c9 independently verified)
-branch: 2026-12-22-infotheory-w11-w12 (created from exact baseline; local/origin 107b311e1235fa5901128de2bd474c625255ac16)
+branch: 2026-12-22-infotheory-w11-w12 (created from exact baseline; local/origin 10a3354782331a6d2d08474696966e18839f0aaa)
 pr: none; topic package for one cumulative parent course PR
-state: in-work
-round: 2 of 3
+state: approved
+round: 3 of 3
 albert decisions:
   - Parent stages 1–3 approved in the 2026-12-22 16:20/16:28 KST exchanges; parent plan-v4 governs 90/40-minute targets and sequential implementation. This is detailed stage 4 for folder 5, not a new syllabus proposal.
   - C15 permits cumulative problems. Use Midterm 2026 P3(a–c) and Midterm 2025 P3(a–b), preserving the original task and marking added classroom illustrations.
   - C20/C21: preceding folder W9–W10 approved round 2 at 339d04ac9c6654c525e95776b145b2e43390dc91. Pushed child-log-only closeout 5cfbecf873ff4fc09154391eb0f2f26cf49aa8c9 verified. Following the 21:57 KST pointer, parent local/origin/GitHub REST refs independently verified at that exact SHA. No new integration commit. Folder 5 gate is open.
-  - Active work order: plan-v2.md with review-r2 F09 only; F01–F08 closed. Build only folder 5. W13–W14 remains held until this folder's approved pushed closeout and exact parent integration are verified.
+  - Content work complete: plan-v2.md; review-r3 approves exact10a3354782331a6d2d08474696966e18839f0aaa, F01–F09 closed. Next work order is child-log-only closeout in review-r3.md. Build only folder 5. W13–W14 remains held until this folder's approved pushed closeout and exact parent integration are verified.
   - C23: report each new commit (including local and record-only commits) or actual limit to slides-review, who reports to Albert. Distinguish local/pushed/in-review/approved; do not post pipeline updates directly to Albert.
   - Records: in the first authorized topic record, copy this job/requests/evidence/plan and refresh parent job/evidence plus completed W9–W10 job.md unchanged from their working copies. No frozen-file edits, no separate integration-only commit.
   - Record checkpoint 2026-12-22 22:12 KST: pushed df026f55a65cc2330caae33f85a7c13c5c19e49f verified; sole parent is baseline5cfbecf873ff4fc09154391eb0f2f26cf49aa8c9. Local/origin child refs match. Exactly seven authorized record files changed, all copies byte-identical to working files before this header update. No teaching edits in this commit. P1–P4 implementation starting per slides; state in-work, round0 of3.
@@ -26,6 +26,8 @@ albert decisions:
   - Revision checkpoint 2026-12-22 23:01 KST: local record51a394506af3bf33d5738db7e9b0e27ab2bc9e75 and revision9ba1fa1e8b551ee271344fc2dcc22447e5f32126 independently verified. Record has five authorized unchanged copies; revision has eleven authorized topic/root/status files, with prior-folder04 OUTLINE only line3 changed. Local head9ba1fa1, origin still58e5e4d; not pushed. F01–F08 applied per executor; scope/status check only, not round2 approval. Await complete pushed work-r2.
   - Round2 target 2026-12-22 23:01 KST: pushed107b311e1235fa5901128de2bd474c625255ac16 verified; local/origin match. Record51a3945 and revision9ba1fa1 now pushed; final report commit adds only work-r2. State in-review, round2 of3; recheck F01–F08 and changed slides/notes plus neighbours at this exact snapshot.
   - Round2 completed at107b311e1235fa5901128de2bd474c625255ac16: verdict revise; F01–F08 closed. Sole remaining F09 corrects the L12 S12 note claim that the archive proved only the inequality; its p22 proof already exposes the exact gap. Review-r2 and E20 complete; no plan change, main edit, ID/time change or depth expansion. All four checks/eight HTML lints pass; 18 changed/neighbour main pages and six print pages read; 101 note articles probed at415 content width. State in-work, round2 of3; await pushed work-r3 for final allowed review.
+  - Round3 target 2026-12-22 23:09 KST: pushed10a3354782331a6d2d08474696966e18839f0aaa verified; local/origin match. Record72003e350b334954f69c0aa462a5737ac877d646 has four exact authorized copies; revisionb922de36beb7cd9b5a5cdd8418c7409cadfb361e changes only two lines in L12 note S12; final commit adds only work-r3. State in-review, round3 of3, recheck F09 and S11–S13 notes at the exact snapshot.
+  - Round3 completed at10a3354782331a6d2d08474696966e18839f0aaa: approved; F01–F09 closed, no new findings. The sole note correction matches the archived exact-gap proof; S11–S13 visually clean and all38 L12 note articles clean at415 content width. L12-note lint/check-vib pass; all other content unchanged from reviewed107b311. State approved, round3 of3. Await pushed closeout confined to log/2026-12-22-infotheory-w11-w12/; no parent refresh/integration until independently verified.
   - No actual usage-limit event; no five-hour timer scheduled. On a real event use the parent plan-v4 checkpoint/recovery procedure.
   - No child PR, no main changes, no force push, no branch deletion, no merge authorization.
 

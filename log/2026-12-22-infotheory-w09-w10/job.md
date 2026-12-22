@@ -3,8 +3,8 @@ size: large
 deck: courses/infotheory/lectures/04-variational-contrastive/ (two weekly lecture/problem pairs and paired notes)
 audience / mode / duration: AAI5016 master's / rigorous / two 90-minute lectures and two 40-minute problem sessions within scheduled 120/60-minute weekly slots
 baseline: 6e8a9ee389fd6d7cb9077697cbb448e5ca4f3b95
-id commit: pending separate ID-only commit after content draft
-branch: 2026-12-22-infotheory-w09-w10 (created at exact baseline; local head 53a945c90236dd7143b77f52bbecd3a6518b851f, origin remains 8494298277fb120fc5c1f713e2a78aa29fa73b88 after 21:21 KST draft pointer)
+id commit: 4da6ef3ee4e8a1839989949fff6ae646f9866559 (verified attribute-only across all eight HTML files against integration draft ebe7fb246817bc2db7c0be954232a3f5c0523351; 123 matched main/note pairs)
+branch: 2026-12-22-infotheory-w09-w10 (created at exact baseline; local head 984f9efdc30476bb4ef2281254c0ca32bf470989, origin remains 8494298277fb120fc5c1f713e2a78aa29fa73b88 after 21:29 KST check-fix pointer)
 pr: none; fourth topic review package for the single parent course PR
 state: in-work
 round: 0 of 3
@@ -23,6 +23,7 @@ albert decisions:
   - Build checkpoint 2026-12-22 20:59 KST: pushed record commit 8494298277fb120fc5c1f713e2a78aa29fa73b88 verified as the direct child of baseline, only seven authorized child/parent/completed-topic records. All copies matched working files exactly before this living-header update; local/origin child refs match. slides reports four package builds launching. State stays in-work, round 0; await complete pushed work-r1 before review.
   - Draft checkpoint 2026-12-22 21:21 KST: local, not pushed, head 53a945c90236dd7143b77f52bbecd3a6518b851f. P1 6b17787; P2 616e2ab merged by 23ca89c; P3 2e19de8 merged by a27f73d; P4 3cc2dc8 merged by 53a945c. All seven commits present; net changes are 20 files wholly within the authorized topic folder. This is scope/status verification only, not content review. Integration, separate ID-only commit and complete pushed work-r1 remain pending; state in-work, round 0.
   - Integration status 2026-12-22 21:25 KST (executor-reported, not independently reviewed): all 123 main pages visually audited; two small fixes made; lint, narrow-note, footer and structure checks reported clean. Leaf/series outlines, integration commit, separate ID-only commit and pushed work-r1 remain pending. No new commit reported since local 53a945c. State remains in-work, round 0; formal review starts only at the complete exact pushed work pointer.
+  - Integration/ID checkpoints 2026-12-22 21:28–21:29 KST: ebe7fb246817bc2db7c0be954232a3f5c0523351 adds authorized outlines/provenance, two layout fixes and an exact copy of the living job header; ID-only 4da6ef3ee4e8a1839989949fff6ae646f9866559 independently verified byte-identical after stripping IDs across all eight HTML files (36/43/24/20 main/note pairs). Subsequent 984f9efdc30476bb4ef2281254c0ca32bf470989 changes only the scoped InfoNCE check to accept/validate assigned IDs; slides reports all four checks pass. All three commits local, not pushed; origin still 8494298. Scope/ID checks are not content approval. Await complete pushed work-r1; state in-work, round 0.
   - Merge/integration: no child PR, no merge authorization. After approval, child-log-only closeout then verified exact parent fast-forward, before folder 5 release.
 
 ## Size and scope

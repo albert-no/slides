@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 7 &mdash; Gaussian RD and Scalar Weight Quantization</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- BEGIN g7- (P3) --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes g7-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: g7-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; every figure label is an absolutely-positioned
+   span over the SVG: left = x/W, top = y/H of the viewBox. */
+.g7-fig { position:relative; width:100%; margin:6px auto; align-self:start; }
+.g7-fig > svg { display:block; width:100%; height:auto; }
+.g7-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.g7-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.g7-fig .fl-l { transform:translate(0,-50%); }
+.g7-fig .fl-r { transform:translate(-100%,-50%); }
+.g7-fig .fl-blue { color:var(--yonsei-blue); }
+.g7-fig .fl-grey { color:#5a6673; }
+.g7-fig .fl-red  { color:#d94040; }
+.g7-fig code { font-size:1.25rem; }
+.g7-recall { padding:10px 16px; margin:8px 0; }
+.g7-recall p { margin:0; }
+.g7-recall .math-block { margin:8px 0 4px; padding:12px 20px; }
+.g7-tight .math-block { margin:8px 0; }
+.g7-flow { flex-wrap:nowrap; justify-content:center; margin:18px 0; }
+.g7-flow .diagram-box { font-size:1.55rem; padding:14px 20px; text-align:center; }
+.g7-flow .diagram-arrow { font-size:1.55rem; color:var(--charcoal); }
+.g7-flow .g7-tag { min-width:130px; font-weight:700; color:var(--yonsei-blue); font-size:1.55rem; }
+.g7-arr { display:flex; flex-direction:column; align-items:center; gap:6px;
+  font-size:1.4rem; font-weight:600; color:var(--yonsei-blue); }
+.g7-shaft { position:relative; width:170px; height:3px; background:#8a95a3; }
+.g7-shaft::after { content:''; position:absolute; right:-2px; top:-7px;
+  border-left:14px solid #8a95a3; border-top:8px solid transparent; border-bottom:8px solid transparent; }
+.g7-chain { display:flex; align-items:center; justify-content:center; gap:14px; margin:20px 0 14px; }
+.g7-chain .diagram-box { font-size:1.55rem; padding:14px 22px; text-align:center; }
+/* --- END g7- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Gaussian RD and Scalar Weight Quantization -->
+<div class="slide title-slide active">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Information Theory &middot; Lecture 7</div>
+  <h1>Gaussian RD and<br>Scalar Weight Quantization</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Ideal benchmark &rarr; implementable cells &rarr; what weight error predicts</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+  <p style="margin-top:6px;">AAI5016 Information Theory</p>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="margin-top:24px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Gaussian Benchmark</div>
+        <div class="toc-sub">The best long-block tradeoff for a Gaussian source</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Scalar Quantizer Design</div>
+        <div class="toc-sub">Cells and representatives: what an implementation stores</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">What Weight Error Predicts</div>
+        <div class="toc-sub">Storage bits and a linear layer's output error</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — How Much Error Does One Bit Buy? -->
+<div class="slide">
+  <h2>How Much Error Does One Bit Buy?</h2>
+  <div class="divider"></div>
+  <p>Illustrative model: weights $X \sim \mathcal{N}(0,\sigma^2)$, not a fitted neural-weight law</p>
+  <div class="diagram-flow g7-flow">
+    <div class="g7-tag">Scalar</div>
+    <div class="diagram-box">one weight $x_i$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">own index: $b$ bits</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">value $c_{\text{index}}$</div>
+  </div>
+  <div class="diagram-flow g7-flow">
+    <div class="g7-tag">Block</div>
+    <div class="diagram-box">$n$ weights $x_1,\dots,x_n$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">one index: $nR$ bits</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$n$ values jointly</div>
+  </div>
+  <div class="highlight">Question: squared error per weight at one bit per weight, for each object</div>
+</div>
+
+<!-- S04 — Gaussian Benchmark -->
+<div class="slide section-slide left">
+  <div class="section-num">01</div>
+  <h1>Gaussian Benchmark</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Minimize $I(X;\hat X)$ subject to $\mathbb{E}(X-\hat X)^2 \le D$</p>
+</div>
+
+<!-- S05 — Recall: Information RD and MaxEnt -->
+<div class="slide">
+  <h2>Recall: Information RD and MaxEnt</h2>
+  <div class="divider"></div>
+  <div class="card g7-recall">
+    <p><strong>Recall (information RD).</strong> Source $X$, reproduction $\hat X$, distortion $d$:</p>
+    <div class="math-block">$$R_I(D) \;=\; \inf_{p(\hat x\mid x):\;\mathbb{E}\,d(X,\hat X)\,\le\, D}\; I(X;\hat X)$$</div>
+  </div>
+  <div class="card g7-recall">
+    <p><strong>Recall (Gaussian maximum entropy).</strong> Any density with variance $s^2 \gt 0$:</p>
+    <div class="math-block">$$h(Y) \;\le\; \tfrac12\log\bigl(2\pi e\, s^2\bigr), \qquad \text{equality iff } Y \text{ Gaussian}$$</div>
+  </div>
+  <p class="muted">Today: continuous $X$, $d(x,\hat x) = (x-\hat x)^2$, $\log = \log_2$; only the definition is reused</p>
+</div>
+
+<!-- S06 — Gaussian Information RD -->
+<div class="slide">
+  <h2>Gaussian Information RD: Half a Log Ratio</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Theorem (Gaussian information RD).</h3>
+    <p>Assume $X \sim \mathcal{N}(\mu,\sigma^2)$ with $\sigma^2 \gt 0$, and squared-error distortion. Then</p>
+    <div class="math-block">$$R_I(D) \;=\; \begin{cases} \tfrac12\log\dfrac{\sigma^2}{D}, & 0 \lt D \lt \sigma^2\\[6pt] 0, & D \ge \sigma^2\\[4pt] \infty, & D = 0 \end{cases}$$</div>
+  </div>
+  <p class="muted">$D=0$: infinite information, not the formula divided by zero</p>
+  <div class="cite">Classical result; archived Gaussian RD lecture (E08)</div>
+</div>
+
+<!-- S07 — Proof Route: Bound and Match -->
+<div class="slide">
+  <h2>Proof Route: Bound and Match</h2>
+  <div class="divider"></div>
+  <p>Target, for $0 \lt D \lt \sigma^2$:</p>
+  <div class="math-block">$$R_I(D) \;=\; \tfrac12\log\frac{\sigma^2}{D} \;=:\; B(D)$$</div>
+  <ul class="num">
+    <li>Converse: error entropy replaces conditional entropy</li>
+    <li>Converse: MaxEnt bounds the error entropy</li>
+    <li>Converse: subtract two Gaussian entropies, so $R_I \ge B$</li>
+    <li>Achievability: a backward Gaussian law attains $B$</li>
+  </ul>
+  <p class="muted">Endpoints $D \ge \sigma^2$ and $D = 0$: separate, direct arguments</p>
+</div>
+
+<!-- S08 — Proof: Replace Conditional Entropy by Error -->
+<div class="slide">
+  <h2>Proof (1): Replace Conditional Entropy by Error</h2>
+  <div class="divider"></div>
+  <p>Any test channel with $\mathbb{E}(X-\hat X)^2 \le D$; error $E = X - \hat X$</p>
+  <div class="math-block">$$\begin{aligned}
+    I(X;\hat X) &= h(X) - h(X \mid \hat X)\\
+    &\stackrel{(\text{shift})}{=} h(X) - h(E \mid \hat X)\\
+    &\stackrel{(\text{cond.})}{\ge} h(X) - h(E)
+  \end{aligned}$$</div>
+  <p>Shift: given $\hat X = \hat x$, subtracting $\hat x$ keeps entropy</p>
+  <p>Cond.: conditioning cannot increase differential entropy</p>
+  <p class="muted">If $I(X;\hat X) = \infty$, nothing to prove; otherwise every term is finite</p>
+</div>
+
+<!-- S09 — Proof: Bound the Error Entropy -->
+<div class="slide">
+  <h2>Proof (2): Bound the Error Entropy</h2>
+  <div class="divider"></div>
+  <p>Only the error's second moment is constrained</p>
+  <div class="math-block">$$\begin{aligned}
+    h(E) &\stackrel{(\text{MaxEnt})}{\le} \tfrac12\log\bigl(2\pi e\,\mathrm{Var}(E)\bigr)\\
+    &\stackrel{(\text{moment})}{\le} \tfrac12\log\bigl(2\pi e\,\mathbb{E}[E^2]\bigr)\\
+    &\stackrel{(\text{budget})}{\le} \tfrac12\log\bigl(2\pi e\,D\bigr)
+  \end{aligned}$$</div>
+  <p>Moment: $\mathrm{Var}(E) = \mathbb{E}[E^2] - (\mathbb{E}E)^2 \le \mathbb{E}[E^2]$</p>
+  <p class="muted">$E$ need not be unbiased or Gaussian; $\log$ is increasing</p>
+</div>
+
+<!-- S10 — Proof: Subtract the Two Gaussian Entropies -->
+<div class="slide">
+  <h2>Proof (3): Subtract the Two Gaussian Entropies</h2>
+  <div class="divider"></div>
+  <p>Gaussian source: $h(X) = \tfrac12\log(2\pi e\,\sigma^2)$; combine (1) and (2)</p>
+  <div class="math-block">$$I(X;\hat X) \;\ge\; h(X) - h(E) \;\ge\; \tfrac12\log(2\pi e\,\sigma^2) - \tfrac12\log(2\pi e\,D) \;=\; \tfrac12\log\frac{\sigma^2}{D}$$</div>
+  <p>Also $I(X;\hat X) \ge 0$. Take the infimum over feasible test channels:</p>
+  <div class="highlight">$R_I(D) \ge \max\bigl\{0,\; \tfrac12\log(\sigma^2/D)\bigr\}$ for every $D \gt 0$</div>
+</div>
+
+<!-- S11 — The Endpoints Have Simple Meanings -->
+<div class="slide">
+  <h2>The Endpoints Have Simple Meanings</h2>
+  <div class="divider"></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>$D \ge \sigma^2$: rate $0$</h3>
+      <p>Constant reproduction $\hat X = \mu$</p>
+      <p>$\mathbb{E}(X-\mu)^2 = \sigma^2 \le D$, &nbsp;$I(X;\mu) = 0$</p>
+    </div>
+    <div class="card">
+      <h3>$D = 0$: rate $\infty$</h3>
+      <p>Forces $\hat X = X$ almost surely</p>
+      <p>$I(X;X) = \infty$ for a continuous $X$</p>
+    </div>
+  </div>
+  <p class="muted">A constant has no density: not "a Gaussian with variance $0$"</p>
+  <div class="highlight">Lower bound $0$ is met for $D \ge \sigma^2$; $D=0$ is infinite</div>
+</div>
+
+<!-- S12 — Build the Joint Law Backward -->
+<div class="slide">
+  <h2>Proof (4): Build the Joint Law Backward</h2>
+  <div class="divider"></div>
+  <p>Fix $0 \lt D \lt \sigma^2$. Draw the reproduction first, then add noise:</p>
+  <div class="diagram-flow g7-flow">
+    <div class="diagram-box filled">$\hat X \sim \mathcal{N}(\mu,\, \sigma^2 - D)$</div>
+    <div class="diagram-arrow">+</div>
+    <div class="diagram-box">$Z \sim \mathcal{N}(0,\, D)$</div>
+    <div class="diagram-arrow">=</div>
+    <div class="diagram-box">$X = \hat X + Z$</div>
+  </div>
+  <p>$Z$ independent of $\hat X$: the error is exactly this noise</p>
+  <p class="muted">Backward: the law of $X$ given $\hat X$, not yet an encoder</p>
+  <div class="highlight">$\sigma^2 - D \gt 0$ and $D \gt 0$: both are genuine Gaussian densities</div>
+</div>
+
+<!-- S13 — The Constructed Source and Error Match -->
+<div class="slide">
+  <h2>The Constructed Source and Error Match</h2>
+  <div class="divider"></div>
+  <p>Feasibility first: right source law, right distortion</p>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb{E}X &= \mu + 0 = \mu\\
+    \mathrm{Var}(X) &\stackrel{(\text{indep.})}{=} (\sigma^2 - D) + D = \sigma^2\\
+    \mathbb{E}(X - \hat X)^2 &= \mathbb{E}Z^2 = D
+  \end{aligned}$$</div>
+  <p>Sum of independent Gaussians is Gaussian: $X \sim \mathcal{N}(\mu,\sigma^2)$ exactly</p>
+  <p class="muted">So $p(\hat x \mid x)$ from this joint law is a feasible test channel</p>
+</div>
+
+<!-- S14 — The Construction Meets the Converse -->
+<div class="slide">
+  <h2>The Construction Meets the Converse</h2>
+  <div class="divider"></div>
+  <p>For $0 \lt D \lt \sigma^2$: given $\hat X$, $X$ is a shift of $Z$, and $Z$ is independent of $\hat X$</p>
+  <div class="math-block" style="margin:8px 0;">$$I(X;\hat X) = h(X) - h(Z) = \tfrac12\log(2\pi e\sigma^2) - \tfrac12\log(2\pi e D) = B(D)$$</div>
+  <div class="math-block" style="margin:8px 0;">$$\begin{aligned}
+    R_I(D) &\stackrel{(1)\text{–}(3)}{\ge} B(D) &&\text{converse, any test channel}\\
+    R_I(D) &\stackrel{(4)}{\le} I(X;\hat X) = B(D) &&\text{backward law}\\
+    R_I(D) &= \tfrac12\log\bigl(\sigma^2/D\bigr) &&\square
+  \end{aligned}$$</div>
+</div>
+
+<!-- S15 — The Forward Kernel Shrinks the Mean -->
+<div class="slide">
+  <h2>The Forward Kernel Shrinks the Mean</h2>
+  <div class="divider"></div>
+  <p>$(X,\hat X)$ jointly Gaussian; $\mathrm{Cov}(X,\hat X) = \mathrm{Var}(\hat X) = \sigma^2 - D$</p>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb{E}[\hat X \mid X = x] &= \mu + \tfrac{\mathrm{Cov}(X,\hat X)}{\sigma^2}(x-\mu) = \mu + \bigl(1 - \tfrac{D}{\sigma^2}\bigr)(x - \mu)\\
+    \mathrm{Var}(\hat X \mid X = x) &= (\sigma^2 - D) - \tfrac{(\sigma^2-D)^2}{\sigma^2} = D\bigl(1 - \tfrac{D}{\sigma^2}\bigr)
+  \end{aligned}$$</div>
+  <p>Example $\mu = 0$, $\sigma^2 = 1$, $D = \tfrac14$: mean $\tfrac34 x$, variance $\tfrac{3}{16}$</p>
+  <p class="muted">Randomized: the optimal test channel adds fresh noise to $x$</p>
+</div>
+
+<!-- S16 — A Test Channel Is Not a Finite Codebook -->
+<div class="slide">
+  <h2>A Test Channel Is Not a Finite Codebook</h2>
+  <div class="divider"></div>
+  <div class="grid-2">
+    <div>
+      <h3>Test channel (information)</h3>
+      <p>One letter; randomized kernel $p(\hat x \mid x)$</p>
+      <p>Solves the minimization defining $R_I(D)$</p>
+    </div>
+    <div>
+      <h3>Code (operational)</h3>
+      <p>Block of $n$; $x^n \mapsto$ one of $2^{nR}$ codewords</p>
+      <p>Nearest-codeword error: not exact independent Gaussian noise</p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Theorem (Gaussian RD; stated, not proved here).</h3>
+    <p>I.i.d. $\mathcal{N}(\mu,\sigma^2)$ source, squared error, $D \gt 0$: rates $R \gt R_I(D)$ achieve distortion $D$ as $n \to \infty$; rates $R \lt R_I(D)$ cannot. So $R_{\mathrm{op}}(D) = R_I(D)$.</p>
+  </div>
+  <div class="cite">Standard Gaussian RD theorem; statement only (E08)</div>
+</div>
+
+<!-- S17 — Each Ideal Gaussian Bit Quarters Distortion -->
+<div class="slide">
+  <h2>Each Ideal Gaussian Bit Quarters Distortion</h2>
+  <div class="divider"></div>
+  <p>x: rate $R$ &middot; y: normalized distortion $D/\sigma^2$, lower is better</p>
+  <!-- exact geometry (checks/check-quantizers.py --svg): viewBox 1000x400; X = 150 + 250 R,
+       Y = 335 - 270 v, v = D/sigma^2 = 4^-R sampled at R = 0, 0.05, ..., 3. -->
+  <div class="g7-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 400">
+      <line x1="150" y1="335" x2="930" y2="335" stroke="#555" stroke-width="2.5"/>
+      <line x1="150" y1="335" x2="150" y2="45" stroke="#555" stroke-width="2.5"/>
+      <line x1="150" y1="335" x2="150" y2="345" stroke="#555" stroke-width="2.5"/>
+      <line x1="400" y1="335" x2="400" y2="345" stroke="#555" stroke-width="2.5"/>
+      <line x1="650" y1="335" x2="650" y2="345" stroke="#555" stroke-width="2.5"/>
+      <line x1="900" y1="335" x2="900" y2="345" stroke="#555" stroke-width="2.5"/>
+      <line x1="140" y1="200.0" x2="150" y2="200.0" stroke="#555" stroke-width="2.5"/>
+      <line x1="140" y1="65" x2="150" y2="65" stroke="#555" stroke-width="2.5"/>
+      <polyline points="150.0,65.0 162.5,83.1 175.0,100.0 187.5,115.7 200.0,130.4 212.5,144.1 225.0,156.9 237.5,168.8 250.0,179.9 262.5,190.3 275.0,200.0 287.5,209.0 300.0,217.5 312.5,225.3 325.0,232.7 337.5,239.5 350.0,245.9 362.5,251.9 375.0,257.5 387.5,262.7 400.0,267.5 412.5,272.0 425.0,276.2 437.5,280.2 450.0,283.8 462.5,287.3 475.0,290.5 487.5,293.4 500.0,296.2 512.5,298.8 525.0,301.2 537.5,303.5 550.0,305.6 562.5,307.6 575.0,309.4 587.5,311.1 600.0,312.7 612.5,314.2 625.0,315.6 637.5,316.9 650.0,318.1 662.5,319.3 675.0,320.3 687.5,321.3 700.0,322.2 712.5,323.1 725.0,323.9 737.5,324.6 750.0,325.3 762.5,326.0 775.0,326.6 787.5,327.1 800.0,327.7 812.5,328.1 825.0,328.6 837.5,329.0 850.0,329.4 862.5,329.8 875.0,330.2 887.5,330.5 900.0,330.8" fill="none" stroke="#003876" stroke-width="4"/>
+      <circle cx="150" cy="65.0" r="9" fill="#003876"/>
+      <circle cx="400" cy="267.5" r="9" fill="#003876"/>
+      <circle cx="650" cy="318.1" r="9" fill="#003876"/>
+      <circle cx="900" cy="330.8" r="9" fill="#003876"/>
+    </svg>
+      <span class="fl fl-sub" style="left:15.00%;top:90.50%">$0$</span>
+      <span class="fl fl-sub" style="left:40.00%;top:90.50%">$1$</span>
+      <span class="fl fl-sub" style="left:65.00%;top:90.50%">$2$</span>
+      <span class="fl fl-sub" style="left:90.00%;top:90.50%">$3$</span>
+      <span class="fl fl-sub fl-r" style="left:12.80%;top:83.75%">$0$</span>
+      <span class="fl fl-sub fl-r" style="left:12.80%;top:50.00%">$0.5$</span>
+      <span class="fl fl-sub fl-r" style="left:12.80%;top:16.25%">$1$</span>
+      <span class="fl fl-sub" style="left:54.00%;top:97.50%">rate $R$ (bits per sample)</span>
+      <span class="fl fl-sub fl-l" style="left:16.50%;top:6.25%">$D/\sigma^2$</span>
+      <span class="fl fl-blue fl-l" style="left:17.50%;top:16.25%">$1$</span>
+      <span class="fl fl-blue fl-l" style="left:42.00%;top:60.00%">$1/4$</span>
+      <span class="fl fl-blue fl-l" style="left:66.00%;top:71.25%">$1/16$</span>
+      <span class="fl fl-blue" style="left:90.00%;top:75.00%">$1/64$</span>
+      <span class="fl fl-blue fl-l" style="left:33.00%;top:37.50%">$D = \sigma^2\,4^{-R}$</span>
+  </div>
+  <p class="muted">Long-block benchmark: not a measured weight-quality curve</p>
+</div>
+
+<!-- S18 — Scalar Quantizer Design -->
+<div class="slide section-slide left">
+  <div class="section-num">02</div>
+  <h1>Scalar Quantizer Design</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Cells and representatives are the implementable objects</p>
+</div>
+
+<!-- S19 — A Scalar Index Selects a Cell -->
+<div class="slide">
+  <h2>A Scalar Index Selects a Cell</h2>
+  <div class="divider"></div>
+  <p>$b$ bits per index: $K = 2^b$ intervals; any source distribution</p>
+  <!-- geometry: viewBox 1000x200; axis y=110; thresholds at X=280,500,720; representatives
+       at X=170,410,590,860 (schematic; any distribution, any ordered values). -->
+  <div class="g7-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 200">
+      <line x1="30" y1="110" x2="960" y2="110" stroke="#555" stroke-width="3"/>
+      <polygon points="972,110 956,102 956,118" fill="#555"/>
+      <polygon points="18,110 34,102 34,118" fill="#555"/>
+      <line x1="280" y1="58" x2="280" y2="162" stroke="#003876" stroke-width="3" stroke-dasharray="9 6"/>
+      <line x1="500" y1="58" x2="500" y2="162" stroke="#003876" stroke-width="3" stroke-dasharray="9 6"/>
+      <line x1="720" y1="58" x2="720" y2="162" stroke="#003876" stroke-width="3" stroke-dasharray="9 6"/>
+      <circle cx="170" cy="110" r="10" fill="#d94040"/>
+      <circle cx="410" cy="110" r="10" fill="#d94040"/>
+      <circle cx="590" cy="110" r="10" fill="#d94040"/>
+      <circle cx="860" cy="110" r="10" fill="#d94040"/>
+    </svg>
+      <span class="fl fl-blue" style="left:28.00%;top:17.50%">$\tau_1$</span>
+      <span class="fl fl-blue" style="left:50.00%;top:17.50%">$\tau_2$</span>
+      <span class="fl fl-blue" style="left:72.00%;top:17.50%">$\tau_3$</span>
+      <span class="fl fl-sub fl-grey" style="left:15.50%;top:36.00%">cell 1: <code>00</code></span>
+      <span class="fl fl-sub fl-grey" style="left:39.00%;top:36.00%">cell 2: <code>01</code></span>
+      <span class="fl fl-sub fl-grey" style="left:61.00%;top:36.00%">cell 3: <code>10</code></span>
+      <span class="fl fl-sub fl-grey" style="left:84.00%;top:36.00%">cell 4: <code>11</code></span>
+      <span class="fl fl-red" style="left:17.00%;top:75.00%">$c_1$</span>
+      <span class="fl fl-red" style="left:41.00%;top:75.00%">$c_2$</span>
+      <span class="fl fl-red" style="left:59.00%;top:75.00%">$c_3$</span>
+      <span class="fl fl-red" style="left:86.00%;top:75.00%">$c_4$</span>
+  </div>
+  <div class="math-block">$$Q(x) = c_i \;\text{ if }\; \tau_{i-1} \lt x \le \tau_i, \qquad \tau_0 = -\infty,\; \tau_K = +\infty, \qquad D = \mathbb{E}\bigl(X - Q(X)\bigr)^2$$</div>
+  <p class="muted">Stored per weight: the $b$-bit index; thresholds $\tau$ and levels $c$ shared</p>
+</div>
+
+<!-- S20 — Zero Bits Select the Mean -->
+<div class="slide">
+  <h2>Zero Bits Select the Mean</h2>
+  <div class="divider"></div>
+  <p>$b = 0$: one cell, one constant $c$</p>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb{E}(X - c)^2 &= \mathbb{E}\bigl[(X - \mathbb{E}X) + (\mathbb{E}X - c)\bigr]^2\\
+    &\stackrel{(\mathbb{E}[X - \mathbb{E}X] = 0)}{=} \mathrm{Var}(X) + (c - \mathbb{E}X)^2
+  \end{aligned}$$</div>
+  <div class="highlight">Best constant $c^\star = \mathbb{E}X$, error $\mathrm{Var}(X)$: for the Gaussian, $\mu$ and $\sigma^2$</div>
+</div>
+
+<!-- S21 — Proof: Each Cell Selects Its Conditional Mean -->
+<div class="slide">
+  <h2>Proof: Each Cell Selects Its Conditional Mean</h2>
+  <div class="divider"></div>
+  <p>Fix cells $A_1,\dots,A_K$ with $P(X \in A_i) \gt 0$; choose the levels $c_i$</p>
+  <div class="math-block">$$\begin{aligned}
+    D &= \textstyle\sum_i P(A_i)\; \mathbb{E}\bigl[(X - c_i)^2 \mid X \in A_i\bigr]\\
+    &= \textstyle\sum_i P(A_i)\,\Bigl[\underbrace{\mathrm{Var}(X \mid A_i)}_{\text{fixed by cells}} + \bigl(c_i - \mathbb{E}[X \mid A_i]\bigr)^2\Bigr]
+  \end{aligned}$$</div>
+  <p>Zero-bit identity applied inside each cell; terms separate</p>
+  <div class="highlight">Centroid condition: $c_i^\star = \mathbb{E}[X \mid X \in A_i]$</div>
+</div>
+
+<!-- S22 — Proof: Each Input Selects Its Nearest Representative -->
+<div class="slide">
+  <h2>Proof: Each Input Selects Its Nearest Representative</h2>
+  <div class="divider"></div>
+  <p>Fix ordered levels $c_1 \lt c_2 \lt \dots \lt c_K$; choose the cells</p>
+  <div class="math-block">$$\begin{aligned}
+    (x - c_i)^2 - (x - c_{i+1})^2 &= (c_{i+1} - c_i)\,(2x - c_i - c_{i+1})\\
+    &\le 0 \iff x \le \tfrac12(c_i + c_{i+1})
+  \end{aligned}$$</div>
+  <p>Nearest level minimizes $(x - Q(x))^2$ at every $x$, hence $D$</p>
+  <div class="highlight">Midpoint condition: $\tau_i^\star = \tfrac12(c_i + c_{i+1})$</div>
+  <p class="muted">Ties at a midpoint: probability $0$ under a density</p>
+</div>
+
+<!-- S23 — Lloyd–Max Alternates Two Exact Updates -->
+<div class="slide">
+  <h2>Lloyd&ndash;Max Alternates Two Exact Updates</h2>
+  <div class="divider"></div>
+  <div class="g7-chain">
+    <div class="diagram-box">thresholds $\tau^{(t)}$</div>
+    <div class="g7-arr"><span>centroid step</span><div class="g7-shaft"></div></div>
+    <div class="diagram-box filled">levels $c^{(t+1)}$</div>
+    <div class="g7-arr"><span>midpoint step</span><div class="g7-shaft"></div></div>
+    <div class="diagram-box">thresholds $\tau^{(t+1)}$</div>
+  </div>
+  <div class="math-block">$$\begin{aligned}
+    c_i^{(t+1)} &= \mathbb{E}\bigl[X \mid \tau_{i-1}^{(t)} \lt X \le \tau_i^{(t)}\bigr]\\
+    \tau_i^{(t+1)} &= \tfrac12\bigl(c_i^{(t+1)} + c_{i+1}^{(t+1)}\bigr)
+  \end{aligned}$$</div>
+  <p class="muted">Both steps minimize the same $D$, each over one block of variables</p>
+</div>
+
+<!-- S24 — Distortion Decreases, Not Necessarily to the Global Optimum -->
+<div class="slide">
+  <h2>Distortion Decreases, Not Necessarily to the Optimum</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$D(\tau^{(t)}, c^{(t)}) \;\stackrel{(\text{centroid})}{\ge}\; D(\tau^{(t)}, c^{(t+1)}) \;\stackrel{(\text{midpoint})}{\ge}\; D(\tau^{(t+1)}, c^{(t+1)}) \;\ge\; 0$$</div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Proves</h3>
+      <p>Distortion values nonincreasing, bounded below</p>
+      <p>Hence the distortion values converge</p>
+    </div>
+    <div class="card">
+      <h3>Does not prove</h3>
+      <p>The levels and thresholds converge</p>
+      <p>A unique fixed point, or the global optimum</p>
+    </div>
+  </div>
+  <p class="muted">Fixed point: centroid and midpoint conditions hold at once</p>
+</div>
+
+<!-- S25 — One Gaussian Bit Uses a Sign -->
+<div class="slide">
+  <h2>One Gaussian Bit Uses a Sign</h2>
+  <div class="divider"></div>
+  <p>Setup: $X \sim \mathcal{N}(0,\sigma^2)$, threshold $0$, levels $\pm a$ with $a \gt 0$</p>
+  <div class="math-block">$$\begin{aligned}
+    Q(X) &= a\,\mathrm{sign}(X)\\
+    \mathbb{E}\bigl(X - a\,\mathrm{sign}(X)\bigr)^2 &= \mathbb{E}X^2 - 2a\,\mathbb{E}\bigl[X\,\mathrm{sign}(X)\bigr] + a^2\\
+    &= \sigma^2 - 2a\,\mathbb{E}|X| + a^2
+  \end{aligned}$$</div>
+  <p>$X\,\mathrm{sign}(X) = |X|$ and $\mathrm{sign}(X)^2 = 1$ almost surely</p>
+  <p class="muted">Symmetric Gaussian setup: not an optimum claim for every source</p>
+</div>
+
+<!-- S26 — The Best Amplitude Is the Mean Absolute Value -->
+<div class="slide">
+  <h2>The Best Amplitude Is the Mean Absolute Value</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb{E}|X| &= 2\int_0^\infty x\,\tfrac{1}{\sqrt{2\pi}\,\sigma}\,e^{-x^2/(2\sigma^2)}\,dx = \tfrac{2\sigma}{\sqrt{2\pi}} = \sigma\sqrt{2/\pi}\\
+    \tfrac{d}{da}\bigl(\sigma^2 - 2a\,\mathbb{E}|X| + a^2\bigr) &= 0 \;\Rightarrow\; a^\star = \mathbb{E}|X| \approx 0.798\,\sigma\\
+    D^\star &= \sigma^2 - (\mathbb{E}|X|)^2 = \sigma^2\bigl(1 - \tfrac{2}{\pi}\bigr) \approx 0.363\,\sigma^2
+  \end{aligned}$$</div>
+  <p>Convex quadratic in $a$: the stationary point is the minimum</p>
+  <p class="muted">$\pm a^\star$ are the half-line centroids; $0$ is their midpoint</p>
+</div>
+
+<!-- S27 — Scalar Error Exceeds the Block Benchmark -->
+<div class="slide">
+  <h2>Scalar Error Exceeds the Block Benchmark</h2>
+  <div class="divider"></div>
+  <p>x: rate in bits per weight &middot; y: $D/\sigma^2$, lower is better</p>
+  <!-- exact geometry (checks/check-quantizers.py --svg): viewBox 1000x400; X = 150 + 250 R,
+       Y = 335 - 270 v, v = D/sigma^2 = 4^-R sampled at R = 0, 0.05, ..., 3. -->
+  <div class="g7-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 400">
+      <line x1="150" y1="335" x2="930" y2="335" stroke="#555" stroke-width="2.5"/>
+      <line x1="150" y1="335" x2="150" y2="45" stroke="#555" stroke-width="2.5"/>
+      <line x1="150" y1="335" x2="150" y2="345" stroke="#555" stroke-width="2.5"/>
+      <line x1="400" y1="335" x2="400" y2="345" stroke="#555" stroke-width="2.5"/>
+      <line x1="650" y1="335" x2="650" y2="345" stroke="#555" stroke-width="2.5"/>
+      <line x1="900" y1="335" x2="900" y2="345" stroke="#555" stroke-width="2.5"/>
+      <line x1="140" y1="200.0" x2="150" y2="200.0" stroke="#555" stroke-width="2.5"/>
+      <line x1="140" y1="65" x2="150" y2="65" stroke="#555" stroke-width="2.5"/>
+      <polyline points="150.0,65.0 162.5,83.1 175.0,100.0 187.5,115.7 200.0,130.4 212.5,144.1 225.0,156.9 237.5,168.8 250.0,179.9 262.5,190.3 275.0,200.0 287.5,209.0 300.0,217.5 312.5,225.3 325.0,232.7 337.5,239.5 350.0,245.9 362.5,251.9 375.0,257.5 387.5,262.7 400.0,267.5 412.5,272.0 425.0,276.2 437.5,280.2 450.0,283.8 462.5,287.3 475.0,290.5 487.5,293.4 500.0,296.2 512.5,298.8 525.0,301.2 537.5,303.5 550.0,305.6 562.5,307.6 575.0,309.4 587.5,311.1 600.0,312.7 612.5,314.2 625.0,315.6 637.5,316.9 650.0,318.1 662.5,319.3 675.0,320.3 687.5,321.3 700.0,322.2 712.5,323.1 725.0,323.9 737.5,324.6 750.0,325.3 762.5,326.0 775.0,326.6 787.5,327.1 800.0,327.7 812.5,328.1 825.0,328.6 837.5,329.0 850.0,329.4 862.5,329.8 875.0,330.2 887.5,330.5 900.0,330.8" fill="none" stroke="#003876" stroke-width="4"/>
+      <line x1="400" y1="236.9" x2="400" y2="267.5" stroke="#888" stroke-width="2.5" stroke-dasharray="6 5"/>
+      <circle cx="400" cy="267.5" r="10" fill="#003876"/>
+      <rect x="389" y="225.9" width="22" height="22" fill="#d94040"/>
+      <line x1="414" y1="230.9" x2="482" y2="146" stroke="#d94040" stroke-width="2"/>
+      <line x1="412" y1="261.5" x2="482" y2="200" stroke="#003876" stroke-width="2"/>
+    </svg>
+      <span class="fl fl-sub" style="left:15.00%;top:90.50%">$0$</span>
+      <span class="fl fl-sub" style="left:40.00%;top:90.50%">$1$</span>
+      <span class="fl fl-sub" style="left:65.00%;top:90.50%">$2$</span>
+      <span class="fl fl-sub" style="left:90.00%;top:90.50%">$3$</span>
+      <span class="fl fl-sub fl-r" style="left:12.80%;top:83.75%">$0$</span>
+      <span class="fl fl-sub fl-r" style="left:12.80%;top:50.00%">$0.5$</span>
+      <span class="fl fl-sub fl-r" style="left:12.80%;top:16.25%">$1$</span>
+      <span class="fl fl-sub" style="left:54.00%;top:97.50%">rate $R$ (bits per sample)</span>
+      <span class="fl fl-sub fl-l" style="left:16.50%;top:6.25%">$D/\sigma^2$</span>
+      <span class="fl fl-red fl-l" style="left:49.00%;top:35.00%">sign quantizer: $0.363$</span>
+      <span class="fl fl-blue fl-l" style="left:49.00%;top:48.75%">ideal long-block bound: $0.25$</span>
+      <span class="fl fl-blue fl-l" style="left:25.00%;top:30.00%">$\sigma^2\,4^{-R}$</span>
+  </div>
+  <p class="muted">No contradiction: one index per weight vs one index per long block</p>
+</div>
+
+<!-- S28 — Four Levels Start from a Poor Partition -->
+<div class="slide">
+  <h2>Four Levels Start from a Poor Partition</h2>
+  <div class="divider"></div>
+  <p>Setup: $X \sim \mathcal{N}(0,1)$, $b = 2$, $K = 4$; dashed = thresholds, dots = levels</p>
+  <!-- exact geometry (checks/check-quantizers.py --svg): viewBox 1000x300; X = 500 + 130 x,
+       Y = 250 - 470 phi(x), x in [-3.6, 3.6]. Start: thresholds (-2,0,2), levels (-3,-1,1,3). -->
+  <div class="g7-fig" style="max-width:900px;">
+    <svg viewBox="0 0 1000 300">
+      <polygon points="32,250 32.0,249.7 45.0,249.6 58.0,249.4 71.0,249.2 84.0,248.9 97.0,248.5 110.0,247.9 123.0,247.2 136.0,246.3 149.0,245.1 162.0,243.6 175.0,241.8 188.0,239.5 201.0,236.7 214.0,233.3 227.0,229.3 240.0,224.6 253.0,219.2 266.0,212.9 279.0,205.8 292.0,197.9 305.0,189.1 318.0,179.6 331.0,169.5 344.0,158.7 357.0,147.6 370.0,136.3 383.0,124.9 396.0,113.8 409.0,103.2 422.0,93.4 435.0,84.5 448.0,76.9 461.0,70.7 474.0,66.2 487.0,63.4 500.0,62.5 513.0,63.4 526.0,66.2 539.0,70.7 552.0,76.9 565.0,84.5 578.0,93.4 591.0,103.2 604.0,113.8 617.0,124.9 630.0,136.3 643.0,147.6 656.0,158.7 669.0,169.5 682.0,179.6 695.0,189.1 708.0,197.9 721.0,205.8 734.0,212.9 747.0,219.2 760.0,224.6 773.0,229.3 786.0,233.3 799.0,236.7 812.0,239.5 825.0,241.8 838.0,243.6 851.0,245.1 864.0,246.3 877.0,247.2 890.0,247.9 903.0,248.5 916.0,248.9 929.0,249.2 942.0,249.4 955.0,249.6 968.0,249.7 968,250" fill="#e8eef6" stroke="none"/>
+      <polyline points="32.0,249.7 45.0,249.6 58.0,249.4 71.0,249.2 84.0,248.9 97.0,248.5 110.0,247.9 123.0,247.2 136.0,246.3 149.0,245.1 162.0,243.6 175.0,241.8 188.0,239.5 201.0,236.7 214.0,233.3 227.0,229.3 240.0,224.6 253.0,219.2 266.0,212.9 279.0,205.8 292.0,197.9 305.0,189.1 318.0,179.6 331.0,169.5 344.0,158.7 357.0,147.6 370.0,136.3 383.0,124.9 396.0,113.8 409.0,103.2 422.0,93.4 435.0,84.5 448.0,76.9 461.0,70.7 474.0,66.2 487.0,63.4 500.0,62.5 513.0,63.4 526.0,66.2 539.0,70.7 552.0,76.9 565.0,84.5 578.0,93.4 591.0,103.2 604.0,113.8 617.0,124.9 630.0,136.3 643.0,147.6 656.0,158.7 669.0,169.5 682.0,179.6 695.0,189.1 708.0,197.9 721.0,205.8 734.0,212.9 747.0,219.2 760.0,224.6 773.0,229.3 786.0,233.3 799.0,236.7 812.0,239.5 825.0,241.8 838.0,243.6 851.0,245.1 864.0,246.3 877.0,247.2 890.0,247.9 903.0,248.5 916.0,248.9 929.0,249.2 942.0,249.4 955.0,249.6 968.0,249.7" fill="none" stroke="#5a6673" stroke-width="3"/>
+      <line x1="25" y1="250" x2="975" y2="250" stroke="#555" stroke-width="2.5"/>
+      <line x1="240.0" y1="45" x2="240.0" y2="250" stroke="#5a6673" stroke-width="3" stroke-dasharray="9 6"/>
+      <line x1="500.0" y1="45" x2="500.0" y2="250" stroke="#5a6673" stroke-width="3" stroke-dasharray="9 6"/>
+      <line x1="760.0" y1="45" x2="760.0" y2="250" stroke="#5a6673" stroke-width="3" stroke-dasharray="9 6"/>
+      <circle cx="110.0" cy="250" r="10" fill="#5a6673"/>
+      <circle cx="370.0" cy="250" r="10" fill="#5a6673"/>
+      <circle cx="630.0" cy="250" r="10" fill="#5a6673"/>
+      <circle cx="890.0" cy="250" r="10" fill="#5a6673"/>
+    </svg>
+      <span class="fl fl-sub fl-grey" style="left:24.00%;top:8.33%">$-2$</span>
+      <span class="fl fl-sub fl-grey" style="left:50.00%;top:8.33%">$0$</span>
+      <span class="fl fl-sub fl-grey" style="left:76.00%;top:8.33%">$2$</span>
+      <span class="fl fl-sub fl-grey" style="left:11.00%;top:93.67%">$-3$</span>
+      <span class="fl fl-sub fl-grey" style="left:37.00%;top:93.67%">$-1$</span>
+      <span class="fl fl-sub fl-grey" style="left:63.00%;top:93.67%">$1$</span>
+      <span class="fl fl-sub fl-grey" style="left:89.00%;top:93.67%">$3$</span>
+  </div>
+  <div class="math-block">$$\tau = (-2,\,0,\,2), \qquad c = (-3,\,-1,\,1,\,3) \qquad\Rightarrow\qquad D \approx 0.336305$$</div>
+</div>
+
+<!-- S29 — Updating Centroids Lowers Error -->
+<div class="slide">
+  <h2>Updating Centroids Lowers Error</h2>
+  <div class="divider"></div>
+  <p>Keep $\tau = (-2,0,2)$; move each level to its cell's mean (blue = changed)</p>
+  <!-- exact geometry (checks/check-quantizers.py --svg): viewBox 1000x300; X = 500 + 130 x,
+       Y = 250 - 470 phi(x), x in [-3.6, 3.6]. Centroid update: levels changed (blue). -->
+  <div class="g7-fig" style="max-width:900px;">
+    <svg viewBox="0 0 1000 300">
+      <polygon points="32,250 32.0,249.7 45.0,249.6 58.0,249.4 71.0,249.2 84.0,248.9 97.0,248.5 110.0,247.9 123.0,247.2 136.0,246.3 149.0,245.1 162.0,243.6 175.0,241.8 188.0,239.5 201.0,236.7 214.0,233.3 227.0,229.3 240.0,224.6 253.0,219.2 266.0,212.9 279.0,205.8 292.0,197.9 305.0,189.1 318.0,179.6 331.0,169.5 344.0,158.7 357.0,147.6 370.0,136.3 383.0,124.9 396.0,113.8 409.0,103.2 422.0,93.4 435.0,84.5 448.0,76.9 461.0,70.7 474.0,66.2 487.0,63.4 500.0,62.5 513.0,63.4 526.0,66.2 539.0,70.7 552.0,76.9 565.0,84.5 578.0,93.4 591.0,103.2 604.0,113.8 617.0,124.9 630.0,136.3 643.0,147.6 656.0,158.7 669.0,169.5 682.0,179.6 695.0,189.1 708.0,197.9 721.0,205.8 734.0,212.9 747.0,219.2 760.0,224.6 773.0,229.3 786.0,233.3 799.0,236.7 812.0,239.5 825.0,241.8 838.0,243.6 851.0,245.1 864.0,246.3 877.0,247.2 890.0,247.9 903.0,248.5 916.0,248.9 929.0,249.2 942.0,249.4 955.0,249.6 968.0,249.7 968,250" fill="#e8eef6" stroke="none"/>
+      <polyline points="32.0,249.7 45.0,249.6 58.0,249.4 71.0,249.2 84.0,248.9 97.0,248.5 110.0,247.9 123.0,247.2 136.0,246.3 149.0,245.1 162.0,243.6 175.0,241.8 188.0,239.5 201.0,236.7 214.0,233.3 227.0,229.3 240.0,224.6 253.0,219.2 266.0,212.9 279.0,205.8 292.0,197.9 305.0,189.1 318.0,179.6 331.0,169.5 344.0,158.7 357.0,147.6 370.0,136.3 383.0,124.9 396.0,113.8 409.0,103.2 422.0,93.4 435.0,84.5 448.0,76.9 461.0,70.7 474.0,66.2 487.0,63.4 500.0,62.5 513.0,63.4 526.0,66.2 539.0,70.7 552.0,76.9 565.0,84.5 578.0,93.4 591.0,103.2 604.0,113.8 617.0,124.9 630.0,136.3 643.0,147.6 656.0,158.7 669.0,169.5 682.0,179.6 695.0,189.1 708.0,197.9 721.0,205.8 734.0,212.9 747.0,219.2 760.0,224.6 773.0,229.3 786.0,233.3 799.0,236.7 812.0,239.5 825.0,241.8 838.0,243.6 851.0,245.1 864.0,246.3 877.0,247.2 890.0,247.9 903.0,248.5 916.0,248.9 929.0,249.2 942.0,249.4 955.0,249.6 968.0,249.7" fill="none" stroke="#5a6673" stroke-width="3"/>
+      <line x1="25" y1="250" x2="975" y2="250" stroke="#555" stroke-width="2.5"/>
+      <line x1="240.0" y1="45" x2="240.0" y2="250" stroke="#5a6673" stroke-width="3" stroke-dasharray="9 6"/>
+      <line x1="500.0" y1="45" x2="500.0" y2="250" stroke="#5a6673" stroke-width="3" stroke-dasharray="9 6"/>
+      <line x1="760.0" y1="45" x2="760.0" y2="250" stroke="#5a6673" stroke-width="3" stroke-dasharray="9 6"/>
+      <circle cx="191.5" cy="250" r="10" fill="#003876"/>
+      <circle cx="406.0" cy="250" r="10" fill="#003876"/>
+      <circle cx="594.0" cy="250" r="10" fill="#003876"/>
+      <circle cx="808.5" cy="250" r="10" fill="#003876"/>
+    </svg>
+      <span class="fl fl-sub fl-grey" style="left:24.00%;top:8.33%">$-2$</span>
+      <span class="fl fl-sub fl-grey" style="left:50.00%;top:8.33%">$0$</span>
+      <span class="fl fl-sub fl-grey" style="left:76.00%;top:8.33%">$2$</span>
+      <span class="fl fl-sub fl-blue" style="left:19.15%;top:93.67%">$-2.37$</span>
+      <span class="fl fl-sub fl-blue" style="left:40.60%;top:93.67%">$-0.72$</span>
+      <span class="fl fl-sub fl-blue" style="left:59.40%;top:93.67%">$0.72$</span>
+      <span class="fl fl-sub fl-blue" style="left:80.85%;top:93.67%">$2.37$</span>
+  </div>
+  <div class="math-block">$$c = (\pm 0.722790,\; \pm 2.373216) \qquad\Rightarrow\qquad D \approx 0.245081 \;\;(\text{was } 0.336305)$$</div>
+</div>
+
+<!-- S30 — Updating Midpoints Lowers Error Again -->
+<div class="slide">
+  <h2>Updating Midpoints Lowers Error Again</h2>
+  <div class="divider"></div>
+  <p>Keep the levels; move each threshold to a midpoint (blue = changed)</p>
+  <!-- exact geometry (checks/check-quantizers.py --svg): viewBox 1000x300; X = 500 + 130 x,
+       Y = 250 - 470 phi(x), x in [-3.6, 3.6]. Midpoint update: outer thresholds changed (blue). -->
+  <div class="g7-fig" style="max-width:900px;">
+    <svg viewBox="0 0 1000 300">
+      <polygon points="32,250 32.0,249.7 45.0,249.6 58.0,249.4 71.0,249.2 84.0,248.9 97.0,248.5 110.0,247.9 123.0,247.2 136.0,246.3 149.0,245.1 162.0,243.6 175.0,241.8 188.0,239.5 201.0,236.7 214.0,233.3 227.0,229.3 240.0,224.6 253.0,219.2 266.0,212.9 279.0,205.8 292.0,197.9 305.0,189.1 318.0,179.6 331.0,169.5 344.0,158.7 357.0,147.6 370.0,136.3 383.0,124.9 396.0,113.8 409.0,103.2 422.0,93.4 435.0,84.5 448.0,76.9 461.0,70.7 474.0,66.2 487.0,63.4 500.0,62.5 513.0,63.4 526.0,66.2 539.0,70.7 552.0,76.9 565.0,84.5 578.0,93.4 591.0,103.2 604.0,113.8 617.0,124.9 630.0,136.3 643.0,147.6 656.0,158.7 669.0,169.5 682.0,179.6 695.0,189.1 708.0,197.9 721.0,205.8 734.0,212.9 747.0,219.2 760.0,224.6 773.0,229.3 786.0,233.3 799.0,236.7 812.0,239.5 825.0,241.8 838.0,243.6 851.0,245.1 864.0,246.3 877.0,247.2 890.0,247.9 903.0,248.5 916.0,248.9 929.0,249.2 942.0,249.4 955.0,249.6 968.0,249.7 968,250" fill="#e8eef6" stroke="none"/>
+      <polyline points="32.0,249.7 45.0,249.6 58.0,249.4 71.0,249.2 84.0,248.9 97.0,248.5 110.0,247.9 123.0,247.2 136.0,246.3 149.0,245.1 162.0,243.6 175.0,241.8 188.0,239.5 201.0,236.7 214.0,233.3 227.0,229.3 240.0,224.6 253.0,219.2 266.0,212.9 279.0,205.8 292.0,197.9 305.0,189.1 318.0,179.6 331.0,169.5 344.0,158.7 357.0,147.6 370.0,136.3 383.0,124.9 396.0,113.8 409.0,103.2 422.0,93.4 435.0,84.5 448.0,76.9 461.0,70.7 474.0,66.2 487.0,63.4 500.0,62.5 513.0,63.4 526.0,66.2 539.0,70.7 552.0,76.9 565.0,84.5 578.0,93.4 591.0,103.2 604.0,113.8 617.0,124.9 630.0,136.3 643.0,147.6 656.0,158.7 669.0,169.5 682.0,179.6 695.0,189.1 708.0,197.9 721.0,205.8 734.0,212.9 747.0,219.2 760.0,224.6 773.0,229.3 786.0,233.3 799.0,236.7 812.0,239.5 825.0,241.8 838.0,243.6 851.0,245.1 864.0,246.3 877.0,247.2 890.0,247.9 903.0,248.5 916.0,248.9 929.0,249.2 942.0,249.4 955.0,249.6 968.0,249.7" fill="none" stroke="#5a6673" stroke-width="3"/>
+      <line x1="25" y1="250" x2="975" y2="250" stroke="#555" stroke-width="2.5"/>
+      <line x1="298.8" y1="45" x2="298.8" y2="250" stroke="#003876" stroke-width="3" stroke-dasharray="9 6"/>
+      <line x1="500.0" y1="45" x2="500.0" y2="250" stroke="#5a6673" stroke-width="3" stroke-dasharray="9 6"/>
+      <line x1="701.2" y1="45" x2="701.2" y2="250" stroke="#003876" stroke-width="3" stroke-dasharray="9 6"/>
+      <circle cx="191.5" cy="250" r="10" fill="#5a6673"/>
+      <circle cx="406.0" cy="250" r="10" fill="#5a6673"/>
+      <circle cx="594.0" cy="250" r="10" fill="#5a6673"/>
+      <circle cx="808.5" cy="250" r="10" fill="#5a6673"/>
+    </svg>
+      <span class="fl fl-sub fl-blue" style="left:29.88%;top:8.33%">$-1.55$</span>
+      <span class="fl fl-sub fl-grey" style="left:50.00%;top:8.33%">$0$</span>
+      <span class="fl fl-sub fl-blue" style="left:70.12%;top:8.33%">$1.55$</span>
+      <span class="fl fl-sub fl-grey" style="left:19.15%;top:93.67%">$-2.37$</span>
+      <span class="fl fl-sub fl-grey" style="left:40.60%;top:93.67%">$-0.72$</span>
+      <span class="fl fl-sub fl-grey" style="left:59.40%;top:93.67%">$0.72$</span>
+      <span class="fl fl-sub fl-grey" style="left:80.85%;top:93.67%">$2.37$</span>
+  </div>
+  <div class="math-block">$$\tau = (-1.548003,\; 0,\; 1.548003) \qquad\Rightarrow\qquad D \approx 0.195754 \;\;(\text{was } 0.245081)$$</div>
+</div>
+
+<!-- S31 — A Symmetric Fixed Point Reaches About 0.1175 -->
+<div class="slide">
+  <h2>A Symmetric Fixed Point Reaches About 0.1175</h2>
+  <div class="divider"></div>
+  <!-- exact geometry (checks/check-quantizers.py --svg): viewBox 1000x300; X = 500 + 130 x,
+       Y = 250 - 470 phi(x), x in [-3.6, 3.6]. Symmetric fixed point. -->
+  <div class="g7-fig" style="max-width:820px;">
+    <svg viewBox="0 0 1000 300">
+      <polygon points="32,250 32.0,249.7 45.0,249.6 58.0,249.4 71.0,249.2 84.0,248.9 97.0,248.5 110.0,247.9 123.0,247.2 136.0,246.3 149.0,245.1 162.0,243.6 175.0,241.8 188.0,239.5 201.0,236.7 214.0,233.3 227.0,229.3 240.0,224.6 253.0,219.2 266.0,212.9 279.0,205.8 292.0,197.9 305.0,189.1 318.0,179.6 331.0,169.5 344.0,158.7 357.0,147.6 370.0,136.3 383.0,124.9 396.0,113.8 409.0,103.2 422.0,93.4 435.0,84.5 448.0,76.9 461.0,70.7 474.0,66.2 487.0,63.4 500.0,62.5 513.0,63.4 526.0,66.2 539.0,70.7 552.0,76.9 565.0,84.5 578.0,93.4 591.0,103.2 604.0,113.8 617.0,124.9 630.0,136.3 643.0,147.6 656.0,158.7 669.0,169.5 682.0,179.6 695.0,189.1 708.0,197.9 721.0,205.8 734.0,212.9 747.0,219.2 760.0,224.6 773.0,229.3 786.0,233.3 799.0,236.7 812.0,239.5 825.0,241.8 838.0,243.6 851.0,245.1 864.0,246.3 877.0,247.2 890.0,247.9 903.0,248.5 916.0,248.9 929.0,249.2 942.0,249.4 955.0,249.6 968.0,249.7 968,250" fill="#e8eef6" stroke="none"/>
+      <polyline points="32.0,249.7 45.0,249.6 58.0,249.4 71.0,249.2 84.0,248.9 97.0,248.5 110.0,247.9 123.0,247.2 136.0,246.3 149.0,245.1 162.0,243.6 175.0,241.8 188.0,239.5 201.0,236.7 214.0,233.3 227.0,229.3 240.0,224.6 253.0,219.2 266.0,212.9 279.0,205.8 292.0,197.9 305.0,189.1 318.0,179.6 331.0,169.5 344.0,158.7 357.0,147.6 370.0,136.3 383.0,124.9 396.0,113.8 409.0,103.2 422.0,93.4 435.0,84.5 448.0,76.9 461.0,70.7 474.0,66.2 487.0,63.4 500.0,62.5 513.0,63.4 526.0,66.2 539.0,70.7 552.0,76.9 565.0,84.5 578.0,93.4 591.0,103.2 604.0,113.8 617.0,124.9 630.0,136.3 643.0,147.6 656.0,158.7 669.0,169.5 682.0,179.6 695.0,189.1 708.0,197.9 721.0,205.8 734.0,212.9 747.0,219.2 760.0,224.6 773.0,229.3 786.0,233.3 799.0,236.7 812.0,239.5 825.0,241.8 838.0,243.6 851.0,245.1 864.0,246.3 877.0,247.2 890.0,247.9 903.0,248.5 916.0,248.9 929.0,249.2 942.0,249.4 955.0,249.6 968.0,249.7" fill="none" stroke="#5a6673" stroke-width="3"/>
+      <line x1="25" y1="250" x2="975" y2="250" stroke="#555" stroke-width="2.5"/>
+      <line x1="372.4" y1="45" x2="372.4" y2="250" stroke="#003876" stroke-width="3" stroke-dasharray="9 6"/>
+      <line x1="500.0" y1="45" x2="500.0" y2="250" stroke="#003876" stroke-width="3" stroke-dasharray="9 6"/>
+      <line x1="627.6" y1="45" x2="627.6" y2="250" stroke="#003876" stroke-width="3" stroke-dasharray="9 6"/>
+      <circle cx="303.6" cy="250" r="10" fill="#003876"/>
+      <circle cx="441.1" cy="250" r="10" fill="#003876"/>
+      <circle cx="558.9" cy="250" r="10" fill="#003876"/>
+      <circle cx="696.4" cy="250" r="10" fill="#003876"/>
+    </svg>
+      <span class="fl fl-sub fl-blue" style="left:37.24%;top:8.33%">$-0.98$</span>
+      <span class="fl fl-sub fl-blue" style="left:50.00%;top:8.33%">$0$</span>
+      <span class="fl fl-sub fl-blue" style="left:62.76%;top:8.33%">$0.98$</span>
+      <span class="fl fl-sub fl-blue" style="left:30.36%;top:93.67%">$-1.51$</span>
+      <span class="fl fl-sub fl-blue" style="left:44.11%;top:93.67%">$-0.45$</span>
+      <span class="fl fl-sub fl-blue" style="left:55.89%;top:93.67%">$0.45$</span>
+      <span class="fl fl-sub fl-blue" style="left:69.64%;top:93.67%">$1.51$</span>
+  </div>
+  <p>Fixed point: $\tau = (\pm 0.981599,\, 0)$, $\;c = (\pm 0.452780,\, \pm 1.510418)$</p>
+  <div class="math-block">$$D \approx 0.117482 \quad \text{vs. ideal two-bit benchmark } 1/16 = 0.0625$$</div>
+  <p class="muted">Both conditions verified; Lloyd alone does not prove global optimality</p>
+</div>
+
+<!-- S32 — What Weight Error Predicts -->
+<div class="slide section-slide left">
+  <div class="section-num">03</div>
+  <h1>What Weight Error Predicts</h1>
+  <div class="divider"></div>
+  <p class="subtitle">From reconstruction error back to model storage and outputs</p>
+</div>
+
+<!-- S33 — Payload Bits Exclude Metadata -->
+<div class="slide">
+  <h2>Payload Bits Exclude Metadata</h2>
+  <div class="divider"></div>
+  <p>$N$ weights, one $b$-bit index each</p>
+  <div class="diagram-flow g7-flow">
+    <div class="diagram-box filled">payload: $Nb$ bits</div>
+    <div class="diagram-arrow">+</div>
+    <div class="diagram-box">metadata: scales, codebook, alignment</div>
+    <div class="diagram-arrow">=</div>
+    <div class="diagram-box">stored bits</div>
+  </div>
+  <p>Hypothetical format: $N = 4096$, $b = 4$ gives $Nb = 16384$ bits</p>
+  <p>One 16-bit scale per 64 weights adds $1024$ bits: $0.25$ bit per weight</p>
+  <p class="muted">"$b$ bits per weight" alone understates storage</p>
+</div>
+
+<!-- S34 — A Wide Range Wastes Central Resolution -->
+<div class="slide">
+  <h2>A Wide Range Wastes Central Resolution</h2>
+  <div class="divider"></div>
+  <p>Synthetic: bulk in $[-1,1]$ (shaded), one outlier at $8$; uniform 3-bit grid, $8$ cells</p>
+  <!-- geometry: viewBox 1000x300; X = 500 + 55 x for x in [-8, 8]; row 1 axis y=60, row 2 axis y=195.
+       Row 1: 8 uniform cells on [-1,1] (width 0.25), outlier 8 clipped to 0.875.
+       Row 2: 8 uniform cells on [-8,8] (width 2), representatives at odd integers. Synthetic. -->
+  <div class="g7-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 300">
+      <rect x="445" y="38" width="110" height="44" fill="#e8eef6"/>
+      <line x1="40" y1="60" x2="960" y2="60" stroke="#555" stroke-width="2.5"/>
+      <circle cx="940" cy="60" r="10" fill="#d94040"/>
+      <rect x="445" y="173" width="110" height="44" fill="#e8eef6"/>
+      <line x1="40" y1="195" x2="960" y2="195" stroke="#555" stroke-width="2.5"/>
+      <circle cx="940" cy="195" r="10" fill="#d94040"/>
+      <line x1="445.00" y1="40" x2="445.00" y2="80" stroke="#003876" stroke-width="2.5"/>
+      <line x1="458.75" y1="40" x2="458.75" y2="80" stroke="#003876" stroke-width="2.5"/>
+      <line x1="472.50" y1="40" x2="472.50" y2="80" stroke="#003876" stroke-width="2.5"/>
+      <line x1="486.25" y1="40" x2="486.25" y2="80" stroke="#003876" stroke-width="2.5"/>
+      <line x1="500.00" y1="40" x2="500.00" y2="80" stroke="#003876" stroke-width="2.5"/>
+      <line x1="513.75" y1="40" x2="513.75" y2="80" stroke="#003876" stroke-width="2.5"/>
+      <line x1="527.50" y1="40" x2="527.50" y2="80" stroke="#003876" stroke-width="2.5"/>
+      <line x1="541.25" y1="40" x2="541.25" y2="80" stroke="#003876" stroke-width="2.5"/>
+      <line x1="555.00" y1="40" x2="555.00" y2="80" stroke="#003876" stroke-width="2.5"/>
+      <path d="M 926 52 Q 744.1 5 558.1 46" fill="none" stroke="#d94040" stroke-width="2.5" stroke-dasharray="7 5"/>
+      <line x1="60" y1="175" x2="60" y2="215" stroke="#003876" stroke-width="2.5"/>
+      <line x1="170" y1="175" x2="170" y2="215" stroke="#003876" stroke-width="2.5"/>
+      <line x1="280" y1="175" x2="280" y2="215" stroke="#003876" stroke-width="2.5"/>
+      <line x1="390" y1="175" x2="390" y2="215" stroke="#003876" stroke-width="2.5"/>
+      <line x1="500" y1="175" x2="500" y2="215" stroke="#003876" stroke-width="2.5"/>
+      <line x1="610" y1="175" x2="610" y2="215" stroke="#003876" stroke-width="2.5"/>
+      <line x1="720" y1="175" x2="720" y2="215" stroke="#003876" stroke-width="2.5"/>
+      <line x1="830" y1="175" x2="830" y2="215" stroke="#003876" stroke-width="2.5"/>
+      <line x1="940" y1="175" x2="940" y2="215" stroke="#003876" stroke-width="2.5"/>
+      <circle cx="115" cy="195" r="6" fill="#003876"/>
+      <circle cx="225" cy="195" r="6" fill="#003876"/>
+      <circle cx="335" cy="195" r="6" fill="#003876"/>
+      <circle cx="445" cy="195" r="6" fill="#003876"/>
+      <circle cx="555" cy="195" r="6" fill="#003876"/>
+      <circle cx="665" cy="195" r="6" fill="#003876"/>
+      <circle cx="775" cy="195" r="6" fill="#003876"/>
+      <circle cx="885" cy="195" r="6" fill="#003876"/>
+    </svg>
+      <span class="fl fl-sub fl-l" style="left:3.00%;top:39.33%">range $[-1,1]$, width $0.25$: bulk error $\le 0.125$; outlier clipped, error $7.125$</span>
+      <span class="fl fl-sub fl-l" style="left:3.00%;top:84.33%">range $[-8,8]$, width $2$: outlier error $1$; bulk error up to $1$</span>
+      <span class="fl fl-sub fl-red" style="left:94.00%;top:53.33%">outlier $8$</span>
+  </div>
+  <p class="muted">Illustrates the range/resolution tradeoff; not measured model statistics</p>
+</div>
+
+<!-- S35 — A Linear Layer Weights Error Directions -->
+<div class="slide">
+  <h2>A Linear Layer Weights Error Directions</h2>
+  <div class="divider"></div>
+  <p>Output $y = w^\top a$; stored $\hat w = w + e$, $e$ fixed; input $a$ random, $\Sigma = \mathbb{E}[aa^\top]$ finite</p>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb{E}\bigl(\hat w^\top a - w^\top a\bigr)^2 &= \mathbb{E}\bigl(e^\top a\bigr)^2 = \mathbb{E}\bigl[e^\top a\,a^\top e\bigr]\\
+    &\stackrel{(e\ \text{fixed})}{=} e^\top\,\mathbb{E}[aa^\top]\,e \;=\; e^\top \Sigma\, e
+  \end{aligned}$$</div>
+  <p>$\Sigma$: second-moment matrix (covariance only if $\mathbb{E}a = 0$), not a loss Hessian</p>
+  <p class="muted">One linear output: no whole-network accuracy claim</p>
+</div>
+
+<!-- S36 — Smaller Weight MSE Can Give Larger Output MSE -->
+<div class="slide">
+  <h2>Smaller Weight MSE Can Give Larger Output MSE</h2>
+  <div class="divider"></div>
+  <p>$\Sigma = \mathrm{diag}(100, 1)$; &nbsp;$e_1 = (0.1, 0)$, &nbsp;$e_2 = (0, 0.2)$</p>
+  <p>x: weight error $\|e\|^2$ &middot; y: output error $e^\top\Sigma e$ &middot; lower is better on both</p>
+  <!-- exact geometry (checks/check-quantizers.py --svg): viewBox 1000x400; X = 170 + 15000 w,
+       Y = 340 - 270 o; e1 = (0.01, 1), e2 = (0.04, 0.04). -->
+  <div class="g7-fig" style="max-width:900px;">
+    <svg viewBox="0 0 1000 400">
+      <line x1="170" y1="340" x2="940" y2="340" stroke="#555" stroke-width="2.5"/>
+      <line x1="170" y1="340" x2="170" y2="40" stroke="#555" stroke-width="2.5"/>
+      <line x1="170" y1="340" x2="170" y2="350" stroke="#555" stroke-width="2.5"/>
+      <line x1="320" y1="340" x2="320" y2="350" stroke="#555" stroke-width="2.5"/>
+      <line x1="470" y1="340" x2="470" y2="350" stroke="#555" stroke-width="2.5"/>
+      <line x1="620" y1="340" x2="620" y2="350" stroke="#555" stroke-width="2.5"/>
+      <line x1="770" y1="340" x2="770" y2="350" stroke="#555" stroke-width="2.5"/>
+      <line x1="920" y1="340" x2="920" y2="350" stroke="#555" stroke-width="2.5"/>
+      <line x1="160" y1="205" x2="170" y2="205" stroke="#555" stroke-width="2.5"/>
+      <line x1="160" y1="70" x2="170" y2="70" stroke="#555" stroke-width="2.5"/>
+      <line x1="320" y1="70" x2="320" y2="340" stroke="#d94040" stroke-width="2" stroke-dasharray="6 5"/>
+      <line x1="770" y1="329.2" x2="770" y2="340" stroke="#003876" stroke-width="2" stroke-dasharray="6 5"/>
+      <rect x="308" y="58" width="24" height="24" fill="#d94040"/>
+      <circle cx="770" cy="329.2" r="12" fill="#003876"/>
+    </svg>
+      <span class="fl fl-sub" style="left:17.00%;top:92.00%">$0$</span>
+      <span class="fl fl-sub" style="left:32.00%;top:92.00%">$0.01$</span>
+      <span class="fl fl-sub" style="left:47.00%;top:92.00%">$0.02$</span>
+      <span class="fl fl-sub" style="left:62.00%;top:92.00%">$0.03$</span>
+      <span class="fl fl-sub" style="left:77.00%;top:92.00%">$0.04$</span>
+      <span class="fl fl-sub" style="left:92.00%;top:92.00%">$0.05$</span>
+      <span class="fl fl-sub fl-r" style="left:14.80%;top:85.00%">$0$</span>
+      <span class="fl fl-sub fl-r" style="left:14.80%;top:51.25%">$0.5$</span>
+      <span class="fl fl-sub fl-r" style="left:14.80%;top:17.50%">$1$</span>
+      <span class="fl fl-sub fl-l" style="left:18.50%;top:5.50%">output error $e^\top\Sigma e$</span>
+      <span class="fl fl-red fl-l" style="left:35.00%;top:17.50%">$e_1$: weight $0.01$, output $1$</span>
+      <span class="fl fl-blue fl-r" style="left:78.00%;top:72.30%">$e_2$: weight $0.04$, output $0.04$</span>
+  </div>
+</div>
+
+<!-- S37 — Choose the Metric Before Choosing Bits -->
+<div class="slide">
+  <h2>Choose the Metric Before Choosing Bits</h2>
+  <div class="divider"></div>
+  <div class="grid-3">
+    <div class="card">
+      <h3>RD benchmark</h3>
+      <p>$R_I(D)$: least rate for squared error</p>
+      <p>Long blocks, ideal coding</p>
+    </div>
+    <div class="card">
+      <h3>Scalar quantizer</h3>
+      <p>$\mathbb{E}(X - Q(X))^2$ at $b$ bits</p>
+      <p>One index per weight</p>
+    </div>
+    <div class="card">
+      <h3>Layer output</h3>
+      <p>$e^\top \Sigma e$ for the stored error $e$</p>
+      <p>Depends on input directions</p>
+    </div>
+  </div>
+  <div class="highlight">Three objectives: optimizing one need not optimize the next</div>
+</div>
+
+<!-- S38 — Benchmark, Quantizer, Output -->
+<div class="slide">
+  <h2>Benchmark, Quantizer, Output</h2>
+  <div class="divider"></div>
+  <div class="g7-chain">
+    <div class="diagram-box">ideal bound</div>
+    <div class="g7-arr"><span>scalar gap</span><div class="g7-shaft"></div></div>
+    <div class="diagram-box filled">implementable cells</div>
+    <div class="g7-arr"><span>$\Sigma$-weighting</span><div class="g7-shaft"></div></div>
+    <div class="diagram-box">output error</div>
+  </div>
+  <ul>
+    <li>Gaussian, one bit: $0.25\,\sigma^2$ ideal vs $0.363\,\sigma^2$ sign quantizer</li>
+    <li>Two bits: $1/16$ ideal vs $0.1175$ Lloyd fixed point ($\sigma^2 = 1$)</li>
+    <li>Weight error $0.01$ vs $0.04$; output error $1$ vs $0.04$</li>
+  </ul>
+  <div class="highlight">Each level is a different claim: state which one a number supports</div>
+</div>
+
+<!-- S39 — Questions? -->
+<div class="slide end-slide no-footer">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Gaussian RD and scalar weight quantization</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 39</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

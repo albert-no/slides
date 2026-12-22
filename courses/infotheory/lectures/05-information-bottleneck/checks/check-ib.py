@@ -441,6 +441,16 @@ ok("S36: q(t|x) = m(t) is a Gibbs fixed point for every beta tested (B = 0); sof
 # ---------- SVG plots ----------
 deck = open(DECK, encoding="utf-8").read()
 
+# S36 main slide states the comparison value
+assert "%.4f" % B4(q1) == "-0.7662"
+assert r"q(T{=}A\mid X) = 0.99$ gives $\mathcal B_4 \approx -0.7662$" in deck
+ok("S36 slide: B_4 = 0 for q = m versus -0.7662 for q(T=A|X) = 0.99")
+
+# No stray C0 control characters (e.g. a backspace from an unescaped \b) in deck or note
+for f_ in (DECK, NOTE):
+    assert not re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", open(f_, encoding="utf-8").read()), f_
+ok("no C0 control characters in deck or note")
+
 
 def attr(id_, name):
     m_ = re.search(r'id="%s"[^>]*?\b%s="([-\d.]+)"' % (id_, name), deck)

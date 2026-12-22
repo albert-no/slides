@@ -23,7 +23,7 @@ Plain Python 3 (fractions, math, itertools, random); no third-party packages."""
 from fractions import Fraction as F
 from itertools import product
 from math import log, isclose
-import os, random, re
+import math, os, random, re, sys
 
 ok = lambda msg: print("OK  ", msg)
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -259,6 +259,48 @@ for k in ("1", "2"):
     wbar("vib12-s25-g" + k, 270 + 750 * JH, 750 * V["G"])
 wbar("vib12-s25-d1", 270 + 750 * (JH + V["G"]), 750 * LAM * V["Dmr"])
 ok("SVG bars S16 (1600/nat), S19 (850/nat), S24 (850/nat), S25 (750/nat) match the values")
+
+# ---------- S11 density plot: regenerate the four paths ----------
+# Our illustrative law (not a figure from Alemi et al.): p(x1) = p(x2) = 1/2,
+# q(.|x1) = N(-1.5, 0.7^2), q(.|x2) = N(1.5, 0.7^2), m = their equal mixture, r = N(0, 1).
+# Transform X = 500 + 100 t, Y = 240 - 300 * density, t = -4.0, -3.9, ..., 4.0, one-decimal coordinates.
+# Regenerate: python3 checks/check-vib.py --print-s11  (prints the four d attributes in deck order)
+def npdf(t, mu, sd):
+    return math.exp(-0.5 * ((t - mu) / sd) ** 2) / (sd * math.sqrt(2 * math.pi))
+
+
+S11_CURVES = [  # deck order: q(.|x1), q(.|x2), mixture m, reference r
+    lambda t: npdf(t, -1.5, 0.7),
+    lambda t: npdf(t, 1.5, 0.7),
+    lambda t: 0.5 * npdf(t, -1.5, 0.7) + 0.5 * npdf(t, 1.5, 0.7),
+    lambda t: npdf(t, 0.0, 1.0),
+]
+
+
+def s11_path(f):
+    pts = []
+    for k in range(81):
+        t = (k - 40) / 10
+        pts.append("%.1f,%.1f" % (500 + 100 * t, 240 - 300 * f(t)))
+    return "M" + " L".join(pts)
+
+
+s11_want = [s11_path(f) for f in S11_CURVES]
+if "--print-s11" in sys.argv:
+    for d_ in s11_want:
+        print(d_)
+s11_block = deck[deck.index("<!-- S11 "):deck.index("<!-- S12 ")]
+s11_have = re.findall(r'<path d="([^"]+)"', s11_block)
+assert len(s11_have) == 4, len(s11_have)
+for d_want, d_have in zip(s11_want, s11_have):
+    pw = [tuple(map(float, c.split(","))) for c in d_want[1:].split(" L")]
+    ph = [tuple(map(float, c.split(","))) for c in d_have[1:].split(" L")]
+    assert len(ph) == 81 and all(x_ == w_[0] for (x_, _), w_ in zip(ph, pw))
+    assert max(abs(y_ - w_[1]) for (_, y_), w_ in zip(ph, pw)) <= 0.1 + 1e-9  # at most one rounding step
+    assert d_have == d_want, "S11 path differs from regenerated path; rerun with --print-s11"
+# mutation: swapping the two conditionals must fail the comparison
+assert s11_path(S11_CURVES[1]) != s11_have[0]
+ok("S11 density plot: 4 x 81 path vertices regenerated exactly from the stated law and transform")
 
 # ---------- displayed strings ----------
 for sx in ("0.192745", "0.336586", "0.143841", "0.616247", "0.043190", "0.573057", "0.784539",

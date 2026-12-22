@@ -60,7 +60,7 @@ EL = 10*2
 print("H(X1,L1..L10) =", H_tuple, "; Albert's code mean =", 1 + 10*2, "; E[sum L] =", EL)
 assert H_tuple == 21 and EL == 20
 
-# problems03 S12 (F03): the finite string of ten complete runs, W = X_1..X_S with S = L_1+...+L_10,
+# problems03 S12c (F03): the finite string of ten complete runs, W = X_1..X_S with S = L_1+...+L_10,
 # is in bijection with the tuple (X_1, L_1..L_10), so H(W) = H(tuple) = 21 bits, not E[S]*1 = 20.
 def runs(w):
     ls, cur = [], 1
@@ -112,7 +112,7 @@ for ex in ['AAAA','BABABAB','BBBAAAA']: assert ex in probs
 for bad in ['AAAAB','AAABAAA']: assert bad not in probs
 HN = -sum(v*log2(v) for v in PN.values())
 print("contrast: H(winner) = 1 bit; H(N) =", HN, "bits (not asked); 7 bits = 128 equally likely strings")
-# example strings used on problems02 S03/S05/S08
+# example strings used on problems02 S03a/S03b/S05a/S05b/S08a/S08b
 for ex in ['AAAA','ABAAA','BABABAB','BBBB','AAABA','BAAAA','AABBAA','BBABAB','BBBAAAA']: assert ex in probs, ex
 for bad in ['AAAAB','AAABAAA','AABBAB']: assert bad not in probs, bad
 print("problems01 S12 partial sums N=1..5:", [str(sum(F(j,2**j) for j in range(1,N+1))) for N in range(1,6)])

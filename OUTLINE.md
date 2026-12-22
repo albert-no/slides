@@ -53,7 +53,7 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | Entropy / CE = H + D / Gibbs (active W1) | `courses/infotheory/lectures/01-entropy-lossless/lecture01-entropy-loss.html:269, :679, :831` |
 | Kraft / entropy bounds / AEP / source coding theorem (active W2) | `courses/infotheory/lectures/01-entropy-lossless/lecture02-lossless-limits.html:260, :434, :641, :752` |
 | Arithmetic coding / dyadic-cell termination / LLM compression (active W3) | `courses/infotheory/lectures/01-entropy-lossless/lecture03-arithmetic-llm.html:210, :571, :780` |
-| Conditional entropy / mutual information / DPI (active W4) | `courses/infotheory/lectures/02-mutual-information/lecture04-mutual-information.html:366, :578, :1037` |
+| Conditional entropy / mutual information / DPI (active W4) | `courses/infotheory/lectures/02-mutual-information/lecture04-mutual-information.html:366, :578, :1033` |
 | Kraft / Kraft–McMillan / Shannon / Huffman | `courses/infotheory/lectures/backup/02-lossless/lossless1-codes.html:213, :252, :293, :493` |
 | AEP / source coding theorem / arithmetic coding | `courses/infotheory/lectures/backup/02-lossless/lossless2-aep-arithmetic.html:98, :205, :413` |
 | Markov entropy rate / LZ78 | `courses/infotheory/lectures/backup/02-lossless/lossless3-markov-universal.html:156, :283` |

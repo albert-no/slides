@@ -400,7 +400,7 @@ if os.path.exists(deck_p) and os.path.exists(note_p):
     n_slides = len(re.findall(r'<div class="slide[ "]', deck))
     ok(n_slides == len(did), "one ID comment per slide")
     ok(f'1 / {n_slides}</div>' in deck, "slide counter total")
-    heads = [int(h) for h in re.findall(r"<article>\s*<h2>(\d+)\.", note)]
+    heads = [int(h) for h in re.findall(r"<article[^>]*>\s*<h2>(\d+)\.", note)]
     ok(heads == list(range(1, n_slides + 1)), "note h2 numbers = page numbers")
     paces = re.findall(r'class="pace">([^&]+?) &middot; &asymp;([\d.]+) min &middot; elapsed &asymp;([\d.]+) min', note)
     ok(len(paces) == n_slides, "one pace line per article")
@@ -415,7 +415,8 @@ if os.path.exists(deck_p) and os.path.exists(note_p):
             "Paired Representation Learning": 28.0, "Zero-Shot Scoring": 7.0, "Closing": 2.5}
     for k, v in want.items():
         close(blocks.get(k, -1), v, f"section block {k}")
-    ok("data-slide-id" not in deck and "data-slide-id" not in note, "no IDs in the draft")
+    ok(re.findall(r'data-slide-id="([^"]+)"', deck) == did, "deck data-slide-id attributes match the ID comments")
+    ok(re.findall(r'data-slide-id="([^"]+)"', note) == nid, "note data-slide-id attributes match the ID comments")
 
 print(f"{n_checks} checks")
 print("ALL CHECKS PASSED")

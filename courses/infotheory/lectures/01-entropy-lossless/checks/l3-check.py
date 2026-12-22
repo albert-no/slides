@@ -179,8 +179,13 @@ print('block KL constant = D(p1||q1) = %.6f; D/n -> 0' % _d1)
 # ---- pacing: note <p class="pace"> per article equals l3-slides-meta.json ----
 import re, os
 _note = open(os.path.join(os.path.dirname(__file__), '..', 'lecture03-arithmetic-llm-note.html'), encoding='utf-8').read()
-_arts = re.findall(r'<article data-slide-id="([^"]+)">\s*<h2>.*?</h2>\s*<p class="pace">([\d.]+) min</p>', _note, re.S)
-assert [(a, float(b)) for a, b in _arts] == [(x[0], float(x[3])) for x in _m], 'note pace != meta'
+_arts = re.findall(r'<article data-slide-id="([^"]+)">\s*<h2>(\d+)\. .*?</h2>\s*<p class="pace">[^<]*?&asymp;([\d.]+) min &middot; elapsed &asymp;([\d.]+) min</p>', _note, re.S)
+assert [(a, float(b)) for a, _, b, _ in _arts] == [(x[0], float(x[3])) for x in _m], 'note pace != meta'
+assert [int(n) for _, n, _, _ in _arts] == list(range(1, len(_m) + 1)), 'note numbering'
+_el = 0.0
+for (_a, _, _, _e), _x in zip(_arts, _m):
+    _el += _x[3]; assert abs(float(_e) - _el) < 1e-9, ('elapsed', _a, _e, _el)
+assert _note.count('<article data-slide-id=') == len(_m), 'article count'
 _deck = open(os.path.join(os.path.dirname(__file__), '..', 'lecture03-arithmetic-llm.html'), encoding='utf-8').read()
 assert re.findall(r'class="slide[^"]*" data-slide-id="([^"]+)"', _deck) == [x[0] for x in _m], 'deck ids != meta'
 print('note pace and deck IDs match meta:', len(_m), 'slides')

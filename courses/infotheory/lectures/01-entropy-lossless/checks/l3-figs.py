@@ -74,6 +74,12 @@ def split(mode):
         inner.append(rect(xs[i],y0,xs[i+1],y1,BLUE if chosen else PALER))
         labels.append(((xs[i]+xs[i+1])/2,90,names[i],"fl-white" if chosen else "fl-grey"))
     for x in xs: inner.append(line(x,y0-14,x,y1+14,BLUE,2))
+    if mode in ("off","left"):  # S09a / S09b: build the update one endpoint at a time
+        inner[1]=rect(xs[1],y0,xs[2],y1,BLUE)
+        labels[1]=((xs[1]+xs[2])/2,90,names[1],"fl-white")
+        labels += [(60,30,"$L$","fl-blue"),(940,30,"$U$","fl-blue"),(280,150,r"$F(a_2)=q_1$","fl-sub")]
+        if mode=="left": labels.append((500,30,r"$L'=L+wF(a_2)$","fl-blue"))
+        return fig(W,H,"".join(inner),labels,980)
     if mode=="alloc":
         labels += [(60,30,"$L$","fl-blue"),(940,30,"$U$","fl-blue"),
                    (280,150,r"$w\,q_1$","fl-sub"),(632,150,r"$w\,q_2$","fl-sub"),(852,150,r"$w\,q_3$","fl-sub"),
@@ -157,7 +163,7 @@ def proofgrid():
     return fig(W,H,"".join(inner),labels,900)
 
 # ---------- n=3 partition (S23) ----------
-def partition():
+def partition(bracket=True):
     from fractions import Fraction as Fr
     W,H=1100,140; X0=50
     seq=[("AAA",Fr(27,64)),("AAB",Fr(9,64)),("ABA",Fr(3,32)),("ABB",Fr(3,32)),("BAA",Fr(1,16)),("BAB",Fr(1,16)),("BBA",Fr(1,16)),("BBB",Fr(1,16))]
@@ -166,6 +172,52 @@ def partition():
         a=X0+1000*float(c); b=X0+1000*float(c+w); c+=w
         inner.append(rect(a,55,b,110,BLUE if s=="ABA" else PALER))
         labels.append(((a+b)/2,82.5,s,"fl-white fl-sub" if s=="ABA" else "fl-grey fl-sub"))
-    inner.append(line(X0,40,X0+750,40,BLUE,2)); inner.append(line(X0,32,X0,48,BLUE,2)); inner.append(line(X0+750,32,X0+750,48,BLUE,2))
-    labels.append((X0+375,17,r"interval of $A$ alone ($n=1$): $[0,3/4)$","fl-blue fl-sub"))
+    if bracket:  # S23b: the n=1 interval of A contains ABA's interval
+        inner.append(line(X0,40,X0+750,40,BLUE,2)); inner.append(line(X0,32,X0,48,BLUE,2)); inner.append(line(X0+750,32,X0+750,48,BLUE,2))
+        labels.append((X0+375,17,r"interval of $A$ alone ($n=1$): $[0,3/4)$","fl-blue fl-sub"))
     return fig(W,H,"".join(inner),labels,1060)
+
+# ---------- c1: both 5-bit cells (S22c): rule's 10010 and hand-picked 10011 ----------
+def cell5both():
+    W,H=1100,210; X0=50; s=125
+    X=lambda k: X0+s*(k-16)
+    inner=[rect(X(16),70,X(24),125,"#ffffff",GREY,1),
+           rect(X(18),70,X(21),125,PALE), rect(X(18),70,X(19),125,BLUE), rect(X(19),70,X(20),125,MID)]
+    labels=[]
+    for k in range(16,25):
+        inner.append(line(X(k),125,X(k),140,DARK,2))
+        labels.append((X(k),165,f"${k}/32$","fl-sub"))
+    inner.append(line(X(18),45,X(21),45,BLUE,2)); inner.append(line(X(18),37,X(18),53,BLUE,2)); inner.append(line(X(21),37,X(21),53,BLUE,2))
+    labels += [((X(18)+X(21))/2,20,r"ABA interval $[18/32,21/32)$","fl-blue"),
+               ((X(18)+X(19))/2,97,"$10010$","fl-white fl-sub"),((X(19)+X(20))/2,97,"$10011$","fl-white fl-sub")]
+    return fig(W,H,"".join(inner),labels,1000)
+
+# ---------- c1: decoding one step at a time (S15a-c); z = 19/32, toy predictor ----------
+def decstep(k):
+    from fractions import Fraction as Fr
+    z=Fr(19,32)
+    steps={1:(Fr(0),Fr(1),Fr(3,4),["$0$","$3/4$","$1$"]),
+           2:(Fr(0),Fr(3,4),Fr(9,16),["$0$","$9/16$","$3/4$"]),
+           3:(Fr(9,16),Fr(3,4),Fr(21,32),["$9/16$","$21/32$","$3/4$"])}
+    L,U,M,ends=steps[k]
+    W,H=1100,190; X0,X1=50,1050
+    X=lambda v: X0+(X1-X0)*float((v-L)/(U-L))
+    zin_A = z<M
+    inner=[rect(X(L),70,X(M),125,BLUE if zin_A else PALER), rect(X(M),70,X(U),125,PALER if zin_A else BLUE),
+           line(X(z),48,X(z),140,DARK,4)]
+    labels=[((X(L)+X(M))/2,97,"$A$","fl-white" if zin_A else "fl-grey"),
+            ((X(M)+X(U))/2,97,"$B$","fl-grey" if zin_A else "fl-white"),
+            (X(z),26,r"$z=19/32$","")]
+    for t,x in zip(ends,[X(L),X(M),X(U)]):
+        labels.append((x,165,t,"fl-sub"))
+    return fig(W,H,"".join(inner),labels,1000)
+
+# ---------- c1: a cell inside vs a cell sticking out (S17b), schematic ----------
+def cellfit():
+    W,H=1100,200; L,U=250,850
+    inner=[rect(60,70,1040,125,"#ffffff",GREY,1), rect(L,70,U,125,PALE),
+           rect(380,70,530,125,BLUE), rect(770,70,920,125,MID),
+           line(L,55,L,140,DARK,3), line(U,55,U,140,DARK,3)]
+    labels=[(L,165,"$L$",""),(U,165,"$U$",""),(455,35,"inside","fl-blue"),(845,35,"sticks out","fl-sub"),
+            (455,97,"cell","fl-white fl-sub"),(845,97,"cell","fl-white fl-sub")]
+    return fig(W,H,"".join(inner),labels,1000)

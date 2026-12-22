@@ -151,4 +151,56 @@ for _ in range(2000):
     lhs = abs(-sum(log2(pp[s]) for s in seq) / n - H(pp))
     assert lhs < eps / min(pp) * H(pp)
 ok('E11 strong-to-weak bound holds on 2000 random nondegenerate cases')
+# ---- P2 ----
+# exact closed forms for the correlated table, and the MI identities used on S17-S26
+JT = {(0, 0): F(1, 2), (0, 1): F(1, 4), (1, 0): F(0), (1, 1): F(1, 4)}
+assert isclose(H(marg(JT, 0).values()), 2 - 0.75 * log2(3), abs_tol=1e-12)
+assert isclose(cond_H(JT, (1,), (0,)), 0.75 * log2(3) - 0.5, abs_tol=1e-12)
+mi_jt = H(marg(JT, 0).values()) - cond_H(JT, (0,), (1,))
+assert isclose(mi_jt, 1.5 - 0.75 * log2(3), abs_tol=1e-12)
+kl_jt = sum(float(p) * log2(p / (marg(JT, 0)[a] * marg(JT, 1)[b])) for (a, b), p in JT.items() if p > 0)
+assert isclose(kl_jt, mi_jt, abs_tol=1e-12)
+ok('P2 exact forms: H(A)=2-(3/4)log3, H(B|A)=(3/4)log3-1/2, I=3/2-(3/4)log3 = KL form')
+
+def I3(j, a, b, c=()):
+    """I(a;b|c) for index tuples, via H(a|c)-H(a|b,c)."""
+    return cond_H(j, a, c) - cond_H(j, a, tuple(b) + tuple(c))
+
+import random as _r
+_r.seed(16)
+for _ in range(300):
+    keys = list(product(range(2), range(3), range(2), range(2)))   # A, B, C, D
+    w = [_r.random() ** 3 for _ in keys]
+    jt = {k: x / sum(w) for k, x in zip(keys, w)}
+    A, B, C = (0,), (1,), (2,)
+    # symmetry and KL form (S17-S18)
+    assert isclose(I3(jt, A, B), I3(jt, B, A), abs_tol=1e-9)
+    pab = {}
+    for k, p in jt.items():
+        pab[(k[0], k[1])] = pab.get((k[0], k[1]), 0) + p
+    pa, pb = marg(pab, 0), marg(pab, 1)
+    assert isclose(sum(p * log2(p / (pa[a] * pb[b])) for (a, b), p in pab.items() if p > 0), I3(jt, A, B), abs_tol=1e-9)
+    # CMI = average over C of per-c KL (S24), and >= 0
+    pc = marg(jt, 2)
+    avg = 0.0
+    for c, w_c in pc.items():
+        sub = {}
+        for k, p in jt.items():
+            if k[2] == c:
+                sub[(k[0], k[1])] = sub.get((k[0], k[1]), 0) + p / w_c
+        sa, sb = marg(sub, 0), marg(sub, 1)
+        avg += w_c * sum(p * log2(p / (sa[a] * sb[b])) for (a, b), p in sub.items() if p > 0)
+    assert isclose(avg, I3(jt, A, B, C), abs_tol=1e-9) and avg >= -1e-12
+    # two-term chain (S25) and coordinate chain with n=3, target D (S26)
+    assert isclose(I3(jt, A, (1, 2)), I3(jt, A, B) + I3(jt, A, C, B), abs_tol=1e-9)
+    Dv = (3,)
+    rhs = I3(jt, (0,), Dv) + I3(jt, (1,), Dv, (0,)) + I3(jt, (2,), Dv, (0, 1))
+    assert isclose(I3(jt, (0, 1, 2), Dv), rhs, abs_tol=1e-9)
+ok('P2 random laws (300): symmetry, KL form, CMI = E_C KL >= 0, two-term and 3-coordinate chain rules')
+# identical copies (S25 note): I(A;B,C)=I(A;B)=1, I(A;C|B)=0, I(A;C)=1
+cp = {(0, 0, 0): F(1, 2), (1, 1, 1): F(1, 2)}
+assert isclose(I3(cp, (0,), (1, 2)), 1) and isclose(I3(cp, (0,), (1,)), 1)
+assert isclose(I3(cp, (0,), (2,), (1,)), 0, abs_tol=1e-12) and isclose(I3(cp, (0,), (2,)), 1)
+ok('P2 identical copies: I(A;C|B)=0 while I(A;C)=1')
+
 print('ALL CHECKS PASSED')

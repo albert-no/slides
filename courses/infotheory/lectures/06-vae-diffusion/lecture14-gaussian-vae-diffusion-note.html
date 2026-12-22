@@ -42,7 +42,7 @@
 <h2>1. Gaussian VAEs and Denoising</h2>
 <p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
 <p class="msg"><span class="kt">Message.</span> With Gaussian choices, the variational bound becomes a loss we can compute, differentiate and check by hand.</p>
-<p>The previous lecture proved the bound $J\ge-\ln p_\theta(x)$ for any encoder. Today makes it concrete: closed-form KL, scaled squared error, pathwise gradients, a full numerical check, and then a 20-minute look at how the same bound and the same Gaussian KL produce the denoising loss of diffusion models.</p>
+<p>The previous lecture proved the bound $J\ge-\ln p_\theta(x)$ for any encoder. Today makes it concrete for the Gaussian variational autoencoder (VAE), the encoder&ndash;decoder pair trained on that bound: closed-form KL, squared error scaled and shifted by a constant, pathwise gradients, a full numerical check, and then a 20-minute look at how the same bound and the same Gaussian KL produce the denoising loss of diffusion models.</p>
 <p>Scope ceiling: no survey of VAE variants, no posterior-collapse mitigation, no score matching, Tweedie, SDEs or samplers.</p>
 <div class="detail"><h3>Sources</h3><p>Plan row S01 (E01).</p></div>
 </article>
@@ -79,7 +79,7 @@ K &= D(q_\phi(\cdot\mid x)\,\|\,p),\\
 J &= -\ln p_\theta(x) + G,\\
 G &= D(q_\phi(\cdot\mid x)\,\|\,p_\theta(\cdot\mid x)) \ge 0.
 \end{aligned}$$
-<p>Equality holds iff the encoder equals the true posterior. Two KLs appear: $K$ (to the prior) is in the loss; $G$ (to the posterior) is not computable and only enters through the identity. Minimizing $J$ requires $C$ and $K$ as formulas; the next slides supply them for Gaussian choices.</p>
+<p>Equality holds iff the encoder equals the true posterior. Two KLs appear: $K$ (to the prior) is in the loss; $G$ (to the posterior) is generally intractable for neural latent models and is not needed to evaluate the trainable surrogate $J$; it enters through the identity. (The finite example of Lecture 13 and the scalar VAE of slide 24 do compute $G$ exactly.) Minimizing $J$ requires $C$ and $K$ as formulas; the next slides supply them for Gaussian choices.</p>
 <div class="detail"><h3>Sources</h3><p>Plan row S04 (E03, E06). Kingma &amp; Welling, arXiv 1312.6114v11, &sect;2.2, Eqs. (1)&ndash;(3), PDF p3. Archive <code>backup/07-diffusion/diff1-vae-elbo.html</code> p8&ndash;10, L98&ndash;126 (two ELBO routes).</p></div>
 </article>
 
@@ -162,7 +162,7 @@ D(q_j\|p_j) &= -\tfrac12\ln\sigma_j^2 - \tfrac12 + \tfrac12(\mu_j^2+\sigma_j^2)\
 <h2>12. Expected Error Includes Encoder Variance</h2>
 <p class="pace">Gaussian Loss Terms &middot; &asymp;3 min &middot; elapsed &asymp;22.5 min</p>
 <p class="msg"><span class="kt">Message.</span> The expected squared error under the encoder adds the encoder variance to the error of its mean.</p>
-<p>Expand $(x-Z)^2=((x-\mu)-(Z-\mu))^2$; the cross term has mean zero. With $x=2$, $\mu=1$, $\sigma=0.5$: $1+0.25=1.25$, whereas decoding the mean gives error $1$. So reporting $\|x-f_\theta(\mu)\|^2$ measures a different, deterministic reconstruction, not $C$. With a nonlinear $f_\theta$ there is no such closed form, but the distinction remains.</p>
+<p>Expand $(x-Z)^2=((x-\mu)-(Z-\mu))^2$; the cross term has mean zero. With $x=2$, $\mu=1$, $\sigma=0.5$: $1+0.25=1.25$, whereas decoding the mean gives error $1$. So reporting $\|x-f_\theta(\mu)\|^2$ measures a different, deterministic reconstruction, not $C$. With a nonlinear $f_\theta$ there is generally no tractable closed-form expectation, but the distinction remains.</p>
 <div class="detail"><h3>Sources</h3><p>Plan row S11 (E08). Own calculation; checked by quadrature in the checks script.</p></div>
 </article>
 
@@ -190,7 +190,7 @@ D(q_j\|p_j) &= -\tfrac12\ln\sigma_j^2 - \tfrac12 + \tfrac12(\mu_j^2+\sigma_j^2)\
 <h2>15. A Changing Law Has a Derivative</h2>
 <p class="pace">Pathwise Gradients &middot; &asymp;2 min &middot; elapsed &asymp;28.5 min</p>
 <p class="msg"><span class="kt">Message.</span> Differentiating the integrand at a fixed sample ignores how the sampling law depends on $\phi$.</p>
-<p>Here $f$ does not depend on $\phi$, so $\partial_\mu f(z)$ at fixed $z$ is zero, and its expectation is zero. Yet $F(\mu,\rho)=(\mu-c)^2+\sigma^2$ clearly changes with $\mu$. The derivative is real; it lives in $q_\phi$, not in $f$.</p>
+<p>Here $f$ does not depend on $\phi$, so $\partial_\mu f(z)$ at fixed $z$ is zero, and its expectation is zero. Yet $F(\mu,\rho)=(\mu-c)^2+\sigma^2$ changes with $\mu$: $\partial_\mu F=2(\mu-c)$, which is nonzero whenever $\mu\ne c$. At $\mu=c$ the two derivatives happen to agree (both $0$), so the slide states the comparison for $\mu\ne c$; the two formulas are not identically equal. The derivative lives in $q_\phi$, not in $f$.</p>
 <p>Not claimed: that derivatives never pass under expectations. When the integration law does not depend on the parameter (next slides), they do, under a stated condition.</p>
 <div class="detail"><h3>Sources</h3><p>Plan row S14 (E07). Archive <code>diff1-vae-elbo.html</code> p23, L260 (The Gradient Problem).</p></div>
 </article>
@@ -236,12 +236,12 @@ D(q_j\|p_j) &= -\tfrac12\ln\sigma_j^2 - \tfrac12 + \tfrac12(\mu_j^2+\sigma_j^2)\
 <div class="detail"><h3>Sources</h3><p>Plan row S18 (E07 scalar check).</p></div>
 </article>
 
-<!-- S19 — One Sample Can Point the Other Way -->
+<!-- S19 — One Draw Can Reverse a Component -->
 <article data-slide-id="S19">
-<h2>20. One Sample Can Point the Other Way</h2>
+<h2>20. One Draw Can Reverse a Component</h2>
 <p class="pace">Pathwise Gradients &middot; &asymp;3 min &middot; elapsed &asymp;43 min</p>
 <p class="msg"><span class="kt">Message.</span> The one-draw gradient is unbiased on average, yet a single draw can have the opposite sign in $\rho$.</p>
-<p>At $\varepsilon=1$: $z=1.5$, loss $(1.5-2)^2=0.25$, $\partial_\mu=2(z-c)=-1$, $\partial_\rho=2(z-c)\sigma\varepsilon=-0.5$. The exact $\partial_\rho F=+0.5$ says shrink $\sigma$; this draw says grow it. A step along a single draw is therefore not guaranteed to decrease $F$. This is one specified draw, not an empirical frequency.</p>
+<p>At $\varepsilon=1$: $z=1.5$, loss $(1.5-2)^2=0.25$, $\partial_\mu=2(z-c)=-1$, $\partial_\rho=2(z-c)\sigma\varepsilon=-0.5$. The exact $\partial_\rho F=+0.5$ says shrink $\sigma$; this draw says grow it. Hold $\mu$ fixed and step in $\rho$ alone along the negative sampled component: the direction is $+0.5$ in $\rho$, and its directional derivative is $0.5\times0.5=+0.25>0$, so this $\rho$-only update moves uphill. The joint step is different: along the negative sampled gradient $(1,\,0.5)$ the directional derivative of $F$ is $(-2)(1)+(0.5)(0.5)=-1.75<0$, so jointly this draw still descends locally. The example shows a wrong-sign component, not an uphill joint direction. In general a single draw carries no descent guarantee, but this draw is not an instance of joint ascent. It is one specified draw, not an empirical frequency.</p>
 <p>The checks script adds a fixed-seed Monte Carlo average (seed 20261222, 200000 draws, tolerance 0.02) as support, not as a proof of unbiasedness; unbiasedness is the algebra of slide 19.</p>
 <div class="detail"><h3>Sources</h3><p>Plan row S19 (E07).</p></div>
 </article>
@@ -491,7 +491,7 @@ $$\begin{aligned}
 <h2>42. One Bound, Two Models</h2>
 <p class="pace">Reading the Objective &middot; &asymp;3 min &middot; elapsed &asymp;89 min</p>
 <p class="msg"><span class="kt">Message.</span> One bound, two sets of choices: a learned Gaussian encoder with a sampled reconstruction, or a fixed noising chain with weighted denoising terms.</p>
-<p>Read the diagram top-down. VAE: $K$ exact, $C$ scaled MSE estimated with one $\varepsilon$, gradients pathwise for $\phi$ and direct for $\theta$. Diffusion: interior terms exactly $w_t$ times noise MSE; $L_T$ constant and $L_0$ separate; dropping $w_t$ gives a reweighted objective, not $B$. Keep the three labels distinct: exact, estimated, reweighted. The diagram is original.</p>
+<p>Read the diagram top-down. VAE: $K$ exact; $C$ is a constant $\tfrac m2\ln(2\pi\tau^2)$ plus the expected squared error over $2\tau^2$, estimated with one $\varepsilon$; gradients pathwise for $\phi$ and direct for $\theta$. Diffusion: interior terms exactly $w_t$ times noise MSE; $L_T$ constant and $L_0$ separate; dropping $w_t$ gives a reweighted objective, not $B$. Keep the three labels distinct: exact, estimated, reweighted. The diagram is original.</p>
 <div class="detail"><h3>Sources</h3><p>Plan row S40 (E03, E06, E07, E10).</p></div>
 </article>
 
@@ -499,9 +499,9 @@ $$\begin{aligned}
 <article data-slide-id="S41">
 <h2>43. Questions</h2>
 <p class="pace">Reading the Objective &middot; &asymp;1 min &middot; elapsed &asymp;90 min</p>
-<p class="msg"><span class="kt">Message.</span> Three prompts check the main distinctions: which KL, why one sample may mislead, and what the diffusion weights do.</p>
-<p><strong>Which KL?</strong> The loss contains $K$, the KL from the encoder to the prior. The KL to the posterior, $G$, is not computable; it enters only through $J=-\ln p_\theta(x)+G$.</p>
-<p><strong>Uphill sample.</strong> The one-draw gradient is unbiased, not exact; at $\varepsilon=1$ in slide 20 the $\rho$-component has the opposite sign of the true gradient.</p>
+<p class="msg"><span class="kt">Message.</span> Three prompts check the main distinctions: which KL, why one draw can give a component the wrong sign, and what the diffusion weights do.</p>
+<p><strong>Which KL?</strong> The loss contains $K$, the KL from the encoder to the prior. The KL to the posterior, $G$, is generally intractable for neural latent models and is not needed to evaluate $J$; it enters only through $J=-\ln p_\theta(x)+G$.</p>
+<p><strong>Wrong-sign component.</strong> The one-draw gradient is unbiased, not exact. At $\varepsilon=1$ in slide 20, $2(z-c)\sigma\varepsilon=-0.5$ while $\partial_\rho F=+0.5$: the draw lands on the near side of $c$, so its $\rho$ component has the opposite sign, and a $\rho$-only update with $\mu$ fixed moves uphill. The joint step from this draw still descends locally.</p>
 <p><strong>Dropping $w_t$.</strong> Relative weights across $t$ change, so the loss is a reweighted objective rather than $B$; simplified losses also omit $L_T$ and the exact $L_0$.</p>
 <div class="detail"><h3>Sources</h3><p>Plan row S41 (E01).</p></div>
 </article>

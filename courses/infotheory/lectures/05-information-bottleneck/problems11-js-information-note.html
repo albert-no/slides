@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Theory Problem Session 11 &mdash; JS Divergence as Information &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  blockquote { margin: 10px 0; padding: 6px 14px; border-left: 3px solid var(--yonsei-blue); background: var(--light); }
+</style>
+</head>
+<body>
+
+<h1>Information Theory &middot; Problem Session 11: JS Divergence as Information &mdash; Notes</h1>
+<p class="meta">Companion to <code>problems11-js-information.html</code> (22 slides). Authored teaching time 40 minutes, including 11 minutes of student work: three work pauses of 2, 5 and 4 minutes (slides 7, 10 and 16). The historical core is Midterm 2026 (Tuesday, April 14, 2026), Problem 3 &ldquo;JS-Divergence&rdquo;, all three parts (a)&ndash;(c) (E13). The exam typesets the three parts with a nested default <code>enumerate</code>, i.e. as (a), (b), (c).</p>
+<p class="meta"><strong>Timing.</strong> Opening, slides 1&ndash;2 (S01&ndash;S02): 1 min &middot; 01 Mixture sampling, slides 3&ndash;8 (S03&ndash;S07, S05 split into S05a/S05b): 8.5 min, including 2 min of work &middot; 02 Label information, slides 9&ndash;14 (S08&ndash;S13): 14.5 min, including 5 min of work &middot; 03 Maximum and meaning, slides 15&ndash;22 (S14&ndash;S21, with the synthesis S20 and the closer S21): 16 min, including 4 min of work &middot; total 40 min. Each article gives its minutes and the elapsed time at its end. The remaining 29 minutes are setup, hints and solution discussion.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then <em>Details</em> and <em>Sources</em>. Work-slide articles give a staged hint, the full answer, a likely error and a discussion cue. Evidence IDs (E01, E13, E15) refer to the job&rsquo;s evidence file. Every number is recomputed by <code>checks/check-problems11.py</code> (run from the topic folder <code>courses/infotheory/lectures/05-information-bottleneck/</code>: <code>python3 checks/check-problems11.py</code>; plain Python, no inputs, fixed seed). The script also reads the deck and compares the two decimals shown on slide 20 with the computed values. The deck has no generated figure; the sampling tree on slide 4 and the chain on slide 21 are inline HTML/SVG drawn for this session.</p>
+<p class="meta"><strong>Conventions.</strong> $\log=\log_2$; entropy, KL and mutual information in bits, as the exam instructions state (<code>midterm26.tex</code> lines 21&ndash;22). Conventions $0\log0=0$ and $0\log\frac{0}{r}=0$. $\delta_k$ is the point mass at $k$. $h_2(p)=-p\log p-(1-p)\log(1-p)$ is the binary entropy in bits. The exam&rsquo;s own solution writes $M$ for the mixture; the slides keep the question&rsquo;s $R$ throughout.</p>
+<p class="meta"><strong>Assumed and recalled.</strong> Mutual information as a reduction of entropy and as $D(p_{XZ}\,\|\,p_Xp_Z)$; $I=0$ iff independence; conditional entropy as an average and $H(A\mid B)=0$ iff $A$ is a function of $B$; binary entropy peaks at $1$ bit; KL divergence. Pointers per E01: <code>lecture04-mutual-information</code> S08, S14, S16, S18, S19; <code>lecture01-entropy-loss</code> S08, S14. On the slides these appear as Recall cards stating the fact itself. No IB or VIB result is used.</p>
+<p class="meta"><strong>Working assumption (ours, labelled on the slides).</strong> $K\ge2$ for part (c). The exam does not exclude $K=1$; then $P=Q=\delta_1$ and the maximum is $0$, not $1$ (slide 19). Not exam text.</p>
+<p class="meta"><strong>Archive corrections (E13).</strong> The supplied solution has a stray minus on the $Q$ term at line 326 and writes a bare conditional KL $D(P_{X\mid Z}\,\|\,P_X)$ at line 334 without the expectation over $Z$. Neither is copied; the slides re-derive both routes. The exam file itself is not altered.</p>
+
+<!-- S01 — JS Divergence as Information -->
+<article>
+<h2>1. JS Divergence as Information</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One historical exam problem in three parts shows that the Jensen&ndash;Shannon divergence between two laws is the mutual information between a fair label and an observation drawn from the labelled law, and is therefore at most one bit.</p>
+<p>Announce the source and the unit: Midterm 2026, Problem 3, all three parts; logarithms base 2 and answers in bits, as in the exam. This is a cumulative session: it needs only discrete entropy, KL and mutual information.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Midterm 2026 (Tuesday, April 14, 2026), <code>courses/infotheory/overleaf/hwexam/midterm26.tex</code>: unit instructions lines 21&ndash;22; Problem 3 statement lines 279&ndash;303; supplied solution lines 309&ndash;345. E13; E01 for the recalled prerequisites.</p>
+</div>
+</article>
+
+<!-- S02 — Contents -->
+<article>
+<h2>2. Contents</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Three sections follow the three exam parts: the mixture law, the identification with label information, and the maximum with its meaning.</p>
+<p>Tell the room how the 40 minutes are spent: 11 minutes of their own work (2 for part (a), 5 for part (b), 4 for part (c)) and the rest for setup, hints and the solutions. Point at the unit line.</p>
+<div class="detail">
+<h3>Timing</h3>
+<p>01 Mixture sampling 8.5 min (work 2) &middot; 02 Label information 14.5 min (work 5) &middot; 03 Maximum and meaning 16 min (work 4), plus 1 min opening.</p>
+<h3>Sources</h3>
+<p>E13.</p>
+</div>
+</article>
+
+<!-- S03 — 01 Mixture Sampling -->
+<article>
+<h2>3. Mixture Sampling</h2>
+<p class="pace">Mixture sampling &middot; &asymp;0.5 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The section builds the two-stage sampling experiment: a fair label first, then an observation from the law it selects.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E13.</p>
+</div>
+</article>
+
+<!-- S04 — A Label Chooses a Distribution -->
+<article>
+<h2>4. A Label Chooses a Distribution</h2>
+<p class="pace">Mixture sampling &middot; &asymp;2 min &middot; elapsed &asymp;3.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The exam fixes two arbitrary laws $P$ and $Q$ on $\{1,\ldots,K\}$, a fair label $Z$, and an observation $X$ drawn from $P$ when $Z=1$ and from $Q$ when $Z=0$.</p>
+<p>Read the quoted setup in the exam&rsquo;s own notation, then walk the tree in sampling order: toss $Z$, follow its branch, draw $X$ from that branch&rsquo;s law, and record only $X$. The label is latent: the observer sees the bottom node, not the branch.</p>
+<p>Nothing is assumed about $P$ and $Q$ beyond being pmfs on the same finite alphabet. They may have zeros, may overlap, may be equal, or may have disjoint supports; all of these cases appear later.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The slide keeps the exam&rsquo;s notation $X|\{Z=1\}$ in the quotation; in derivations it is written $p(x\mid z)$, with $p(x\mid1)=P(x)$ and $p(x\mid0)=Q(x)$. The joint law is $p(x,z)=p_Z(z)\,p(x\mid z)$ with $p_Z(1)=p_Z(0)=\tfrac12$.</p>
+<p>The slide quotes the first sentence of the problem and the first two sentences of part (a). The relative-entropy motivation (lines 281&ndash;284) is not on the slides; it is in the full original below. It calls $D$ &ldquo;a distance&rdquo;, informally; the session makes no metric claim.</p>
+<h3>Full original statement (lines 279&ndash;303)</h3>
+<blockquote>
+<p><strong>JS-Divergence</strong> (25 points). Let $P$ and $Q$ be discrete probabilities on the alphabet $\{1,2,\cdots,K\}$. Relative entropy $D(P\|Q)$, can be viewed as a distance between probability distributions. In general it is not symmetric, i.e., there exist $P$ and $Q$ for which $D(P\|Q) \neq D(Q\|P)$. We can construct symmetric distance measures between two distributions based on relative entropy; one such measure is called the Jensen-Shannon Divergence. For $R = (P+Q)/2$, i.e., $R$ is a new probability distribution on the alphabet $\{1, 2, \cdots, K\}$ such that</p>
+$$R(i) = \frac{P(i)+Q(i)}{2}$$
+<p>for all $i\in\{1, \dots, K\}$, the JS-Divergence is defined as</p>
+$$JS(P\|Q) = \frac{1}{2}D \left( P \| R \right)$$
+$$+ \frac{1}{2}D\left( Q\|R \right).$$
+<p>It is easy to check that $JS(P\|Q) = JS(Q\|P)$.</p>
+<p>(a) Let $Z$ be a Bernoulli($\frac{1}{2}$) random variable. Let $X$ be a random variable such that $X|\{Z=1\}$ has a distribution $P$ while $X|\{Z=0\}$ has a distribution $Q$. Find the pmf $p_X$ of random variable $X$ as a function of $P, Q, R$. (5 points)</p>
+<p>(b) For the same $X$ and $Z$ in the previous problem, express $JS(P\|Q)$ in terms of $I(X;Z)$. (10 points)</p>
+<p>(c) What is the maximum value of $JS(P\|Q)$ among all possible distributions $P$ and $Q$. [Hint: Use the previous results.] (10 points)</p>
+</blockquote>
+<p>Displays are broken at the operator for narrow screens; in the exam the &ldquo;for all&rdquo; clause sits inside the display and the JS definition is one line.</p>
+<h3>Sources</h3>
+<p><code>midterm26.tex</code> lines 280 and 296&ndash;297 (quoted on the slide); full statement 279&ndash;303. E13.</p>
+</div>
+</article>
+
+<!-- S05a — The Mixture Law R -->
+<article>
+<h2>5. The Exam Averages $P$ and $Q$ Into $R$</h2>
+<p class="pace">Mixture sampling &middot; &asymp;1 min (S05 total 2 min) &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The exam defines $R$ as the pointwise average of $P$ and $Q$; it is itself a probability law on the same alphabet.</p>
+<p>Quote the definition, then check the two pmf properties on the muted line: each $R(i)$ is non-negative as an average of non-negative numbers, and the masses sum to $\tfrac12\cdot1+\tfrac12\cdot1=1$. Do not yet say that $R$ is the law of $X$; that is part (a).</p>
+<div class="detail">
+<h3>Details</h3>
+<p>$R(i)&gt;0$ exactly when $P(i)&gt;0$ or $Q(i)&gt;0$. So $R$ vanishes only off both supports, and there no term of either KL appears.</p>
+<h3>Sources</h3>
+<p><code>midterm26.tex</code> lines 285&ndash;288 (quoted). E13.</p>
+</div>
+</article>
+
+<!-- S05b — The Symmetric Divergence -->
+<article>
+<h2>6. JS Averages Two KLs to the Mixture</h2>
+<p class="pace">Mixture sampling &middot; &asymp;1 min (S05 total 2 min) &middot; elapsed &asymp;5.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The exam defines $JS(P\|Q)$ as the average of the KL divergences from each law to the mixture $R$; it is symmetric in $P$ and $Q$ and always finite.</p>
+<p>Read the definition. Symmetry is immediate: swapping $P$ and $Q$ leaves $R$ unchanged and swaps the two terms. Then explain the two lines under the quotation. The convention $0\log\frac0r=0$ removes points where a component has zero mass. Where $P(i)&gt;0$, $R(i)\ge\tfrac12P(i)&gt;0$, so every term of $D(P\|R)$ is finite and in fact $P(i)/R(i)\le2$. The same holds for $Q$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Since $P(i)/R(i)\le 2$, each of $D(P\|R)$ and $D(Q\|R)$ is at most $\log2=1$ bit. This gives a quick sanity bound but is not the route used for part (c).</p>
+<p>No metric claim. The exam&rsquo;s preamble calls such quantities &ldquo;distance measures&rdquo; informally. The session does not claim that $JS$ is a metric or that it satisfies the triangle inequality, and nothing in the problem needs it.</p>
+<h3>Sources</h3>
+<p><code>midterm26.tex</code> lines 289&ndash;293 (quoted; the slide starts at &ldquo;the JS-Divergence&rdquo;, marked by an ellipsis). E13 (zero terms and $R=0$ off both supports are harmless; no metric claim).</p>
+</div>
+</article>
+
+<!-- S06 — Part (a): Find the Mixture -->
+<article>
+<h2>7. Work: Find the Law of $X$</h2>
+<p class="pace">Mixture sampling &middot; &asymp;2 min (student work) &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Students compute the marginal pmf of $X$ by conditioning on the label; the slide shows the task and the method, not the answer.</p>
+<p>Give the two minutes in silence. The method is on the slide because the exam part is short; the work is to write the two-term sum and recognise it.</p>
+<div class="detail">
+<h3>Staged hint (after about a minute)</h3>
+<p>&ldquo;Write $P(X=i)$ as a sum over the two values of $Z$. What is $P(X=i\mid Z=1)$?&rdquo;</p>
+<h3>Full answer</h3>
+<p>$p_X(i)=P(X=i\mid Z=1)P(Z=1)+P(X=i\mid Z=0)P(Z=0)$, which equals $\tfrac12P(i)+\tfrac12Q(i)=R(i)$. So $p_X=R$. (Slide 8.)</p>
+<h3>Likely error</h3>
+<p>Writing $p_X(i)=P(i)\,Q(i)$ or $\max(P(i),Q(i))$, i.e. forgetting the label weights. Or stopping at $\tfrac12P+\tfrac12Q$ without naming it $R$, which the exam asks for.</p>
+<h3>Discussion cue</h3>
+<p>&ldquo;If the label were Bernoulli($\pi$), what would $p_X$ be?&rdquo; ($\pi P+(1-\pi)Q$, no longer $R$; the exam&rsquo;s fair label is what makes the marginal equal the JS mixture.)</p>
+<h3>Sources</h3>
+<p><code>midterm26.tex</code> line 298 (quoted); solution lines 313&ndash;320. E13.</p>
+</div>
+</article>
+
+<!-- S07 — The Marginal Is R -->
+<article>
+<h2>8. The Marginal of $X$ Is the Mixture $R$</h2>
+<p class="pace">Mixture sampling &middot; &asymp;2 min &middot; elapsed &asymp;9.5 min</p>
+<p class="msg"><span class="kt">Message.</span> By total probability $p_X=R$: the unconditional law of the observation is the mixture, which forgets which component was drawn.</p>
+<p>Line 1 is the law of total probability over the two label values; line 2 substitutes $P(Z=1)=P(Z=0)=\tfrac12$ and the component laws; line 3 is the definition of $R$.</p>
+<p>Stress the muted line. $p_X=R$ is a statement about the marginal only. It does not say that $X$ and $Z$ are independent: the conditional laws $P$ and $Q$ can still differ, and then $X$ carries information about $Z$. That is exactly what part (b) measures.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Independence would need $p(x\mid z)=p_X(x)$ for both $z$, i.e. $P=R=Q$. So $X\perp Z$ iff $P=Q$ (slide 14).</p>
+<h3>Sources</h3>
+<p><code>midterm26.tex</code> solution lines 313&ndash;320 (same three steps). E13.</p>
+</div>
+</article>
+
+<!-- S08 — 02 Label Information -->
+<article>
+<h2>9. Label Information</h2>
+<p class="pace">Label information &middot; &asymp;0.5 min &middot; elapsed &asymp;10 min</p>
+<p class="msg"><span class="kt">Message.</span> The section identifies the divergence with how much one observation reveals about its hidden label.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E13.</p>
+</div>
+</article>
+
+<!-- S09 — Part (b): Identify the Information -->
+<article>
+<h2>10. Work: Express JS Through $I(X;Z)$</h2>
+<p class="pace">Label information &middot; &asymp;5 min (student work) &middot; elapsed &asymp;15 min</p>
+<p class="msg"><span class="kt">Message.</span> Students express $JS(P\|Q)$ through $I(X;Z)$, with the joint law restated; no hint and no answer are on the slide.</p>
+<p>Give five minutes. The restated joint law is only the setup in formula form: $p(x,z)=\tfrac12P(x)$ for $z=1$ and $\tfrac12Q(x)$ for $z=0$, with $p_X=R$ from part (a).</p>
+<div class="detail">
+<h3>Staged hint (only after about three minutes of effort)</h3>
+<p>&ldquo;Write $I(X;Z)$ as an expected log ratio and condition the log ratio on $Z$.&rdquo; If still stuck: &ldquo;What is $p(x,z)/(p_X(x)p_Z(z))$ when $z=1$?&rdquo;</p>
+<h3>Full answer</h3>
+<p>$I(X;Z)=JS(P\|Q)$. Derivation on slides 11&ndash;12; entropy route on slide 13.</p>
+<h3>Likely errors</h3>
+<p>(i) Writing $I(X;Z)=D(P\|Q)$, a KL between the two components instead of from each component to the mixture. (ii) A sign error on the $Q$ term, as in the archived solution (line 326). (iii) Writing a bare $D(P_{X\mid Z}\|P_X)$ without the average over $Z$.</p>
+<h3>Discussion cue</h3>
+<p>&ldquo;Which answer is in which unit?&rdquo; Both sides are in bits because the exam&rsquo;s $\log$ is base 2; the identity holds in any fixed base.</p>
+<h3>Sources</h3>
+<p><code>midterm26.tex</code> line 300 (quoted); solution lines 321&ndash;340. E13.</p>
+</div>
+</article>
+
+<!-- S10 — Proof: Write the Joint Ratio -->
+<article>
+<h2>11. Proof: Each Ratio Compares a Component to $R$</h2>
+<p class="pace">Label information &middot; &asymp;3 min &middot; elapsed &asymp;18 min</p>
+<p class="msg"><span class="kt">Message.</span> In the MI log ratio the label probability cancels, leaving each component law over the mixture; grouping by $z$ gives an average over $z$ of KL divergences to $R$.</p>
+<p><strong>Recall.</strong> For finite alphabets, $I(X;Z)=D(p_{XZ}\,\|\,p_Xp_Z)$, a sum over pairs with $p(x,z)&gt;0$.</p>
+<p><strong>Step 1 (ratio).</strong> Substitute $p(x,z)=p_Z(z)\,p(x\mid z)$ and $p_X=R$:</p>
+$$\frac{p(x,z)}{p_X(x)\,p_Z(z)}=\frac{p(x\mid z)}{R(x)}.$$
+<p>This is defined on every term of the sum: $p(x,z)&gt;0$ gives $p(x\mid z)&gt;0$, and then $R(x)\ge\tfrac12p(x\mid z)&gt;0$.</p>
+<p><strong>Step 2 (group by $z$).</strong> Write $p(x,z)=p_Z(z)p(x\mid z)$ in front of the log and sum over $x$ first:</p>
+$$I(X;Z)=\sum_z p_Z(z)\,S_z,$$
+$$S_z=\sum_x p(x\mid z)\log\frac{p(x\mid z)}{R(x)}.$$
+<p>Each inner sum $S_z$ is $D(p_{X\mid Z=z}\,\|\,R)$, the underbrace on the slide.</p>
+<div class="detail">
+<h3>Details: why the expectation matters</h3>
+<p>The archived alternate route (line 334) writes $D(P_{X\mid Z}\,\|\,P_X)$ with no expectation. A conditional law is not one distribution, so that expression is ambiguous. Correct forms are</p>
+$$I(X;Z)=\mathbb E_Z\big[D(p_{X\mid Z}\,\|\,p_X)\big]$$
+$$=\sum_z p_Z(z)\,D(p_{X\mid Z=z}\,\|\,p_X).$$
+<p>The slide&rsquo;s muted line, &ldquo;an average over $z$, not one bare conditional KL&rdquo;, makes this explicit.</p>
+<h3>Sources</h3>
+<p>E01: MI as KL, <code>lecture04-mutual-information</code> S18. Exam alternate route lines 331&ndash;340 (structure kept, line 334 corrected). E13.</p>
+</div>
+</article>
+
+<!-- S11 — Proof: Average the Two KLs -->
+<article>
+<h2>12. Proof (continued) &mdash; Average the Two KLs</h2>
+<p class="pace">Label information &middot; &asymp;3 min &middot; elapsed &asymp;21 min</p>
+<p class="msg"><span class="kt">Message.</span> With a fair label the average over $z$ has two equal weights, and the two KLs are $D(P\|R)$ and $D(Q\|R)$, both with a plus sign; the sum is $JS(P\|Q)$.</p>
+<p><strong>Step 3 (two labels).</strong> The sum over $z\in\{0,1\}$ has weights $p_Z(1)=p_Z(0)=\tfrac12$:</p>
+$$I(X;Z)=\tfrac12D(p_{X\mid Z=1}\|R)$$
+$$+\tfrac12D(p_{X\mid Z=0}\|R).$$
+<p><strong>Step 4 (name the components).</strong> $p_{X\mid Z=1}=P$ and $p_{X\mid Z=0}=Q$:</p>
+$$I(X;Z)=\tfrac12D(P\|R)+\tfrac12D(Q\|R),$$
+<p>which is the exam&rsquo;s definition of $JS(P\|Q)$. Answer (b): $JS(P\|Q)=I(X;Z)$.</p>
+<div class="detail">
+<h3>Details: signs</h3>
+<p>Both terms are KL divergences and enter with a plus sign; each is non-negative. The archived first solution route has a stray minus on the $Q$ term at line 326, $\sum -\frac{Q_i}{2}(\log Q_i-\log M_i)$. It is inconsistent with the next line (327), which has the correct plus sign. The mutation test in <code>checks/check-problems11.py</code> flips exactly this sign and confirms the identity then fails. For the slide-20 laws the mutated value is $0$ instead of $0.188722$.</p>
+<h3>Sources</h3>
+<p>Exam solution lines 321&ndash;340 (line 326 not copied). E13.</p>
+</div>
+</article>
+
+<!-- S12 — The Entropy Form Agrees -->
+<article>
+<h2>13. The Entropy Form Gives the Same Answer</h2>
+<p class="pace">Label information &middot; &asymp;2 min &middot; elapsed &asymp;23 min</p>
+<p class="msg"><span class="kt">Message.</span> Writing $I(X;Z)=H(X)-H(X\mid Z)$ gives $JS(P\|Q)=H(R)-\tfrac12[H(P)+H(Q)]$: the entropy of the mixture exceeds the average entropy of its components by exactly the label information.</p>
+<p>Line 1 is MI as a reduction of entropy. Line 2 uses $X\sim R$ and writes $H(X\mid Z)$ as an average over the two label values. Line 3 uses $X\mid Z=1\sim P$ and $X\mid Z=0\sim Q$. All entropies are finite on a finite alphabet, so the difference is defined.</p>
+<div class="detail">
+<h3>Details: the check against the KL form</h3>
+<p>Split $H(R)$ using $R=\tfrac12P+\tfrac12Q$:</p>
+$$H(R)=-\tfrac12\sum_iP_i\log R_i$$
+$$\quad-\tfrac12\sum_iQ_i\log R_i.$$
+<p>Subtract $\tfrac12H(P)=-\tfrac12\sum_iP_i\log P_i$ and $\tfrac12H(Q)$ term by term:</p>
+$$H(R)-\tfrac12[H(P)+H(Q)]$$
+$$=\tfrac12\sum_iP_i\log\frac{P_i}{R_i}+\tfrac12\sum_iQ_i\log\frac{Q_i}{R_i}.$$
+<p>That is $\tfrac12D(P\|R)+\tfrac12D(Q\|R)$, with a plus sign on both terms. Sums run over $P_i&gt;0$ and $Q_i&gt;0$ respectively, where $R_i&gt;0$. This is the exam&rsquo;s first route (lines 323&ndash;329) with line 326 corrected. <code>checks/check-problems11.py</code> confirms the entropy form on 1,800 random pairs.</p>
+<p>Consequence: $H(R)\ge\tfrac12H(P)+\tfrac12H(Q)$, with equality iff $P=Q$. This is concavity of entropy for an equal mixture; no separate theorem is needed.</p>
+<h3>Sources</h3>
+<p>E01: MI as reduction, <code>lecture04-mutual-information</code> S16; conditional entropy as an average, S08. Exam solution lines 323&ndash;329. E13.</p>
+</div>
+</article>
+
+<!-- S13 — Mixture Does Not Mean Independence -->
+<article>
+<h2>14. Different Components Leak the Label</h2>
+<p class="pace">Label information &middot; &asymp;1 min &middot; elapsed &asymp;24 min</p>
+<p class="msg"><span class="kt">Message.</span> The posterior of the label is $P(x)/(P(x)+Q(x))$; identical components leave it at $\tfrac12$ everywhere (no information), while different components move it at some $x$ (positive information), without in general determining the label.</p>
+<p>Derive the posterior by Bayes: $P(Z=1\mid X=x)=\tfrac12P(x)/R(x)$ for $R(x)&gt;0$, and $\tfrac12/R(x)\cdot P(x)=P(x)/(P(x)+Q(x))$.</p>
+<p>Left column: $P=Q$ gives posterior $\tfrac12$ for every $x$, so $X\perp Z$ and $JS=I(X;Z)=0$. Right column: if $P\ne Q$ there is an $x$ with $P(x)\ne Q(x)$. Then $R(x)&gt;0$ and the posterior differs from $\tfrac12$, so $X$ and $Z$ are dependent and $I(X;Z)&gt;0$ (MI is zero only under independence).</p>
+<div class="detail">
+<h3>Details: leakage is not identification</h3>
+<p>$P\ne Q$ guarantees some information, not complete information. The label is determined by $X$ only when every posterior is $0$ or $1$, i.e. when the supports are disjoint (slides 18&ndash;19). Slide 20 is an overlapping example with posteriors $\tfrac34$ and $\tfrac14$.</p>
+<p>Summary: $JS(P\|Q)=0$ iff $P=Q$.</p>
+<h3>Sources</h3>
+<p>E01: $I=0$ iff independence, <code>lecture04-mutual-information</code> S19. E13 (no claim that observations identify labels whenever $P\ne Q$).</p>
+</div>
+</article>
+
+<!-- S14 — 03 Maximum and Meaning -->
+<article>
+<h2>15. Maximum and Meaning</h2>
+<p class="pace">Maximum and meaning &middot; &asymp;0.5 min &middot; elapsed &asymp;24.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The section bounds the divergence, shows the bound is reached, and reads the values in between.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E13.</p>
+</div>
+</article>
+
+<!-- S15 — Part (c): Find the Maximum -->
+<article>
+<h2>16. Work: How Large Can JS Be?</h2>
+<p class="pace">Maximum and meaning &middot; &asymp;4 min (student work) &middot; elapsed &asymp;28.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Students find the maximum of $JS(P\|Q)$ over all pairs of laws, under our working assumption $K\ge2$: an upper bound and a pair attaining it.</p>
+<p>Point to the working assumption. It is ours, not exam text: the exam does not treat $K=1$, where only one law exists and the maximum is $0$. Insist on both halves of a maximum: a bound and a construction.</p>
+<div class="detail">
+<h3>Staged hint</h3>
+<p>First: &ldquo;Use part (b). What is the largest possible value of $H(Z)$?&rdquo; Then, for the construction: &ldquo;When is $H(Z\mid X)=0$? Choose $P$ and $Q$ so that seeing $X$ tells you $Z$.&rdquo;</p>
+<h3>Full answer</h3>
+<p>$JS(P\|Q)=I(X;Z)=H(Z)-H(Z\mid X)\le H(Z)=1$ bit (slide 17). Equality for $P=\delta_1$ and $Q=\delta_2$ (slide 18). Maximum $1$ bit for $K\ge2$; $0$ for $K=1$.</p>
+<h3>Likely errors</h3>
+<p>(i) Bounding by $\log K$ through $I(X;Z)\le H(X)\le\log K$. True, but not tight for $K\ge3$; the binary label is the binding constraint. (ii) Giving the bound without an attaining pair. (iii) Claiming the maximum needs $P$ and $Q$ to be point masses: any disjoint supports work.</p>
+<h3>Discussion cue</h3>
+<p>&ldquo;Would the answer change with a biased label?&rdquo; The bound becomes $H(Z)=h_2(\pi)$, but then $I(X;Z)$ is a weighted JS, not the exam&rsquo;s $JS(P\|Q)$; keep the fair label.</p>
+<h3>Sources</h3>
+<p><code>midterm26.tex</code> line 302 (quoted); solution lines 341&ndash;344. E13 (K&ge;2 as explicit classroom assumption).</p>
+</div>
+</article>
+
+<!-- S16 — One Binary Label Gives One Bit -->
+<article>
+<h2>17. A Fair Binary Label Caps JS at One Bit</h2>
+<p class="pace">Maximum and meaning &middot; &asymp;2 min &middot; elapsed &asymp;30.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Because $JS=I(X;Z)=H(Z)-H(Z\mid X)$ and conditional entropy is non-negative, $JS(P\|Q)\le H(Z)=1$ bit for the fair label, whatever $K$ is.</p>
+<p>Read the two Recall lines as the only tools: $H(Z\mid X)\ge0$, with zero iff $Z$ is a function of $X$; and binary entropy peaks at $h_2(\tfrac12)=1$ bit. Then line 1 is part (b) plus MI as a reduction, now subtracted from the label&rsquo;s entropy. Line 2 drops the non-negative term.</p>
+<p>The muted line is the point: the cap is set by the label, not by the alphabet size of $X$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>No $\log K$ substitution. One could also write $I(X;Z)\le H(X)=H(R)\le\log K$, but for $K\ge3$ this is weaker than $1$. For $K=2$ it coincides with $1$. For $K=1$ it gives $0$, which is correct there. The exam&rsquo;s solution (line 343) uses $H(Z)$; so does the slide.</p>
+<p>The fair label is visible on the slide as $H(Z)=h_2(\tfrac12)$: the exam fixes $Z\sim$ Bernoulli($\tfrac12$).</p>
+<h3>Sources</h3>
+<p>E01: conditional entropy average and $H(A\mid B)=0$ iff function, <code>lecture04-mutual-information</code> S08 and S14; binary entropy peak, <code>lecture01-entropy-loss</code> S08. Exam solution line 343. E13.</p>
+</div>
+</article>
+
+<!-- S17 — Disjoint Supports Attain the Bound -->
+<article>
+<h2>18. Disjoint Supports Attain the Bound</h2>
+<p class="pace">Maximum and meaning &middot; &asymp;2 min &middot; elapsed &asymp;32.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With $K\ge2$, point masses $P=\delta_1$ and $Q=\delta_2$ make the label a function of the observation, so $H(Z\mid X)=0$ and $JS(P\|Q)=1$ bit: the maximum is exactly one bit.</p>
+<p>Line 1: $R=(\tfrac12,\tfrac12,0,\ldots,0)$. Line 2: seeing $X=1$ means the label was $1$; seeing $X=2$ means it was $0$. Values $x\ge3$ have probability zero. Line 3: $H(Z\mid X)=0$, so $JS=1-0=1$ bit. This needs two distinct symbols, hence $K\ge2$.</p>
+<div class="detail">
+<h3>Direct check from the definition</h3>
+<p>$D(P\|R)=1\cdot\log\frac{1}{1/2}=1$ and likewise $D(Q\|R)=1$, so</p>
+$$JS=\tfrac12\cdot1+\tfrac12\cdot1=1\ \text{bit}.$$
+<h3>Equality condition</h3>
+<p>$JS=1$ iff $H(Z\mid X)=0$ iff every posterior $P(x)/(P(x)+Q(x))$ with $R(x)&gt;0$ is $0$ or $1$. That holds iff $P(x)Q(x)=0$ for every $x$, i.e. the supports are disjoint (points of zero mass under both laws do not matter). Point masses are one example; any disjoint pair works. The checks script tests random disjoint pairs and confirms that every non-disjoint random pair gives $JS&lt;1$.</p>
+<h3>Sources</h3>
+<p>E13 (maximum 1 attained by disjoint supports, e.g. point masses on 1 and 2; equality iff the label is determined by $X$). Exam solution line 341 states &ldquo;Correct answer is 1&rdquo; without a construction; the construction is ours.</p>
+</div>
+</article>
+
+<!-- S18 — The Endpoints Have Conditions -->
+<article>
+<h2>19. Both Endpoints Are Attained, Under Conditions</h2>
+<p class="pace">Maximum and meaning &middot; &asymp;1.5 min &middot; elapsed &asymp;34 min</p>
+<p class="msg"><span class="kt">Message.</span> Both ends of $0\le JS(P\|Q)\le1$ bit are attained: $0$ exactly when $P=Q$, $1$ exactly when the supports are disjoint, which needs $K\ge2$; for $K=1$ only $0$ is possible.</p>
+<p>Row 1 restates slide 14. Row 2 restates slide 18 with its equality condition. Row 3 is the edge case the exam omitted: with one symbol, $P=Q=\delta_1$ is forced and $JS=0$. So part (c)&rsquo;s answer &ldquo;1&rdquo; needs our assumption $K\ge2$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>These are attained extrema, not only bounds. No metric claim is made: the table is about the range of one divergence, not about distances between three or more laws.</p>
+<h3>Sources</h3>
+<p>E13 (for $K=1$ maximum $0$; the original omitted it). Checked in <code>checks/check-problems11.py</code> parts B and C.</p>
+</div>
+</article>
+
+<!-- S19 — Partial Overlap Leaves Uncertainty -->
+<article>
+<h2>20. Partial Overlap Leaves Label Uncertainty</h2>
+<p class="pace">Maximum and meaning &middot; &asymp;3 min &middot; elapsed &asymp;37 min</p>
+<p class="msg"><span class="kt">Message.</span> In an instructor illustration with $P=(\tfrac34,\tfrac14)$ and $Q=(\tfrac14,\tfrac34)$, the posterior label probability is $\tfrac34$ or $\tfrac14$, and $JS(P\|Q)=1-h_2(\tfrac14)\approx0.188722$ bits: an intermediate value between the two endpoints.</p>
+<p>Say clearly that this is an <strong>instructor illustration</strong>, not an exam subpart. Then walk the table. $R=(\tfrac12,\tfrac12)$. The posterior is $P(x)/(P(x)+Q(x))$: $\tfrac34$ at $x=1$ and $\tfrac14$ at $x=2$. So after seeing $X$ the label is still uncertain, with $H(Z\mid X=x)=h_2(\tfrac14)$ for both $x$.</p>
+<div class="detail">
+<h3>All calculations</h3>
+<p>$h_2(\tfrac14)=\tfrac14\log4+\tfrac34\log\tfrac43=\tfrac12+\tfrac34\log\tfrac43\approx0.811278$ bits.</p>
+<p>$H(Z\mid X)=\tfrac12h_2(\tfrac14)+\tfrac12h_2(\tfrac34)=h_2(\tfrac14)$.</p>
+$$JS=1-h_2(\tfrac14)\approx0.1887218755\ \text{bits}.$$
+<p>Direct check: $D(P\|R)=\tfrac34\log\tfrac32+\tfrac14\log\tfrac12$, which is $\approx0.75\cdot0.584963-0.25=0.188722$. By symmetry $D(Q\|R)$ is the same, so $JS=0.188722$ bits.</p>
+<h3>Not a universal accuracy formula</h3>
+<p>For this toy only, the Bayes rule &ldquo;guess $Z=1$ iff $X=1$&rdquo; is correct with probability $\tfrac34$. There is no general mapping from a JS value to a classification accuracy; the illustration shows one case.</p>
+<h3>Sources</h3>
+<p>E13 (optional classroom illustration: $R=(.5,.5)$, $JS=1-h_2(.25)=.1887218755$ bits, posterior $(.75,.25)$, Bayes accuracy $.75$). Checked in <code>checks/check-problems11.py</code> part D; part F compares the displayed $0.811278$ and $0.188722$ with the computed values (E15).</p>
+</div>
+</article>
+
+<!-- S20 — Divergence Can Encode a Task -->
+<article>
+<h2>21. JS Measures What a Sample Says About Its Source</h2>
+<p class="pace">Maximum and meaning &middot; &asymp;2 min &middot; elapsed &asymp;39 min</p>
+<p class="msg"><span class="kt">Message.</span> One chain summarises the session: a fair label carries one bit, the observation reveals part of it, and $JS(P\|Q)$ is what it reveals, $1-H(Z\mid X)$; so a divergence between two laws can be read as a label-prediction task.</p>
+<p>Follow the arrows: label $Z$ with $H(Z)=1$; the observation $X$, whose marginal is $R$ (part (a)); the uncertainty left about the label, $H(Z\mid X)$; and the revealed part, $JS=1-H(Z\mid X)$ (parts (b) and (c)). The line below reads the three regimes: $P=Q$ reveals nothing, disjoint supports reveal the label, overlap reveals part of it.</p>
+<div class="detail">
+<h3>Cumulative connection</h3>
+<p>The muted line links back to predictive representations in the course: for a feature, the useful question is also how much it keeps about a label, measured by mutual information. Here the &ldquo;feature&rdquo; is the raw observation and the label is the mixture component. No generative-model or GAN reading is needed or intended in this session.</p>
+<h3>Sources</h3>
+<p>E13 (cumulative connection, not GAN); E01.</p>
+</div>
+</article>
+
+<!-- S21 — Questions -->
+<article>
+<h2>22. Questions?</h2>
+<p class="pace">Closing &middot; &asymp;1 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> Close and take questions; no further problem is assigned.</p>
+<div class="detail">
+<h3>Source attribution</h3>
+<p>Problem: Midterm 2026, Problem 3(a)&ndash;(c), <code>midterm26.tex</code> lines 279&ndash;303. Solutions: re-derived from lines 309&ndash;345 with the line 326 sign and the line 334 notation corrected. The working assumption $K\ge2$, the construction for (c), the endpoint table and the slide-20 example are ours (the last labelled as an instructor illustration).</p>
+<h3>Common errors to recap if asked</h3>
+<p>Confusing $JS$ with $D(P\|Q)$; a minus sign on the $Q$ term; a conditional KL without the average over $Z$; a $\log K$ bound in place of $H(Z)=1$; a bound without an attaining pair; forgetting $K=1$.</p>
+</div>
+</article>
+
+</body>
+</html>

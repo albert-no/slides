@@ -20,12 +20,12 @@ Slides carry `data-slide-id` (plan row IDs); the matching note `<article>` has t
 | Section | Slides | Min | Line |
 |---|---|---|---|
 | Title / Contents / opening (X → T → prediction of Y) | S01–S03 | 3 | `:102-170` |
-| **01 — Remaining Uncertainty** | S04–S14: joint entropy, conditionals from the joint, H(A\|B) as an average, entropy chain rule (two-term and coordinates), correlated table, one event can raise entropy, zero conditional entropy ⇔ function | 24 | `:172-379` |
-| **02 — Shared Information** | S15–S27: MI as reduction, symmetry, MI = D(p_AB‖p_A p_B), MI ≥ 0 / independence, conditioning helps on average, classifier log-loss = H(Y\|T) + E D (split S21a/S21b), 0.311-bit saving, conditional MI ≥ 0, information chain rules, XOR conditioning raises MI | 30 | `:381-610` |
-| **03 — Data Processing** | S28–S41: Markov chains, DPI and proof, exact gap I(A;B\|C) and sufficiency of g(B), fixed-encoder DPI, log K bit ceiling, expansion cannot restore bits, parity feature vs coordinate, affine head 3/4 vs 4/4 (split S40a/S40b), DPI is not generalization | 31 | `:612-991` |
-| Recap / closing | S42–S43 | 2 | `:993-1020` |
+| **01 — Remaining Uncertainty** | S04–S14: joint entropy, conditionals from the joint, H(A\|B) as an average, entropy chain rule (two-term and coordinates), correlated table, one event can raise entropy, zero conditional entropy ⇔ function | 24 | `:172-370` |
+| **02 — Shared Information** | S15–S27: MI as reduction, symmetry, MI = D(p_AB‖p_A p_B), MI ≥ 0 / independence, conditioning helps on average, classifier log-loss = H(Y\|T) + E D (split S21a/S21b), 0.311-bit saving, conditional MI ≥ 0, information chain rules, XOR conditioning raises MI | 30 | `:372-595` |
+| **03 — Data Processing** | S28–S41: Markov chains, DPI and proof, exact gap I(A;B\|C) and sufficiency of g(B), fixed-encoder DPI, log K bit ceiling, expansion cannot restore bits, parity feature vs coordinate, affine head 3/4 vs 4/4 (split S40a/S40b), DPI is not generalization | 31 | `:597-976` |
+| Recap / closing | S42–S43 | 2 | `:978-1005` |
 
-Proofs on slides: entropy chain rule (S09 `:276`, proof S10 `:296`), H(A\|B) = 0 ⇔ A = g(B) (S14 `:365`), MI symmetry (S17 `:413`), MI as KL (S18 `:426`), MI ≥ 0 with equality iff independent (S19 `:439`), conditioning reduces entropy on average (S20 `:454`), best population log-loss = H(Y\|T) (S21b `:491`), conditional MI ≥ 0 (S24 `:547`), information chain rule (S25 `:561`, coordinates S26 `:574`), DPI (S31 `:674`, proof S32 `:688`), exact gap and equality conditions (S33 `:704`), I(X;T) ≤ log K (S35 `:740`), affine head ≤ 3/4 on XOR (S40a `:894`).
+Proofs on slides: entropy chain rule (S09 `:269`, proof S10 `:289`), H(A\|B) = 0 ⇔ A = g(B) (S14 `:356`), MI symmetry (S17 `:404`), MI as KL (S18 `:417`), MI ≥ 0 with equality iff independent (S19 `:430`), conditioning reduces entropy on average (S20 `:445`), best population log-loss = H(Y\|T) (S21b `:482`), conditional MI ≥ 0 (S24 `:536`), information chain rule (S25 `:550`, coordinates S26 `:563`), DPI (S31 `:659`, proof S32 `:673`), exact gap and equality conditions (S33 `:689`), I(X;T) ≤ log K (S35 `:725`), affine head ≤ 3/4 on XOR (S40a `:879`).
 
 **Note.** One article per slide with pace line (section, minutes, elapsed). Notes write out every proof step and add: support/∞ conventions for log-loss (S21a–S21b), the archived p15 example's defect (E07), the three equivalent Markov forms and noisy processing, the full posterior-criterion proof with the E06 direction correction (g(B) sufficient for A relative to B), a stochastic-encoder example and Midterm 2026 P1(2) worked through (S34–S35), the 8→4→12 bottleneck numbers, and why the unrestricted Bayes rule on X was already perfect (S40b).
 
@@ -35,7 +35,7 @@ Proofs on slides: entropy chain rule (S09 `:276`, proof S10 `:296`), H(A\|B) = 0
 |---|---|---|---|
 | Title | S01 | 0.5 | `:59` |
 | **Most likely sequence** | S02–S08: recall weak typicality and H = 31/16; mode Aⁿ with probability 2⁻ⁿ; deviation 15/16 fails ε = 0.1, passes ε = 1 for every n; n = 32 type class (instructor illustration) | 18 | `:71-172` |
-| **Strong to weak typicality** | S09–S16: strong typicality, problem, proof route, four proof steps, recap | 19 | `:174-259` |
-| Synthesis / closing | S17–S18 | 2.5 | `:261-280` |
+| **Strong to weak typicality** | S09–S16: strong typicality, problem, proof route, four proof steps, recap | 19 | `:174-260` |
+| Synthesis / closing | S17–S18 | 2.5 | `:262-281` |
 
 Provenance: Midterm 2024 Problem 1(2)(b)–(c) (`../../overleaf/hwexam/midterm24.tex`), quoted verbatim; Midterm 2026 Problem 1(5), adapted with the finite nondegenerate alphabet stated explicitly (`../../overleaf/hwexam/midterm26.tex`). Full locators and the original-wording defect in the note. **Note:** worked solutions with work-pause timings; the S14 note records that the exam solution proves only ≤ while the slides prove the strict bound.

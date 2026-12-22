@@ -7,7 +7,7 @@ id commit: recorded per topic subjob; first folder bb28ef3dac0cb2ce062c9db3bd8f9
 branch: 2026-12-22-infotheory-14week-refactor (PR head d7c5d7e4f140d6ff0b1c3eb6ec4f9d94aca39641 verified local/origin/GitHub REST; W1–W3 clarity approved at 1efcff79c60ffd3e040e2fe41976a3599173d83e; other folders retain their original approvals pending clarity follow-ups)
 pr: 86 — https://github.com/albert-no/slides/pull/86
 state: in-work
-round: original cumulative audit 1 completed; clarity W4 round 0, as needed under C27
+round: original cumulative audit 1 completed; clarity W4 round 1 completed, revision under plan-v2, as needed under C27
 albert decisions:
   - 2026-12-22 20:10 KST (C23): Albert requests an update after each commit or any limit hit. slides sends slides-review a one-line commit/status pointer with each new SHA; slides-review reports it to Albert, distinguishing committed, in-review and approved states. This replaces the previous milestone-only reporting cadence, not the review/merge gates.
   - 2026-12-22: Requested 14-week proposal, 2 lecture hours plus 1 problem-solving hour weekly; narrow/deep selection at existing depth; important deep-learning applications; archive existing 01–08 under lectures/backup/.
@@ -106,3 +106,5 @@ Do not copy the just-updated living parent/child headers or evidence in an extra
 The preceding W1–W3 clarity fast-forward order is complete. Exact local/origin parent and open/unmerged PR86 head are independently verified at **d7c5d7e4f140d6ff0b1c3eb6ec4f9d94aca39641**; main remains0f511326363c1080354ebb4b16b13ce89b329de5. No new integration commit.
 
 Release `../2026-12-23-infotheory-w04-clarity/plan-v1.md` under C24–C27. Its initial record copies this living parent job/requests/evidence and the completed W1–W3 clarity job header. The W4 integrator may refresh W1 leaf and series status labels only; no W1 teaching or pointer/count change. The detailed child plan defines all W4 teaching, sources, scopes and checks. As-needed rounds remain authorized, followed by the usual exact closeout/integration gate. No merge authorization.
+
+  - W4 clarity handoff47da1a83e0419b797d51cfef49ea7b0eafa66d4b independently reviewed: review-r1 revise; child plan-v2 released for F01–F09. Expanded application context/main proofs accepted,78/29 pages and90/40 retained; five residual table-capacity fixes plus four bounded companion/qualification repairs remain. Next exact pushed work-r2; parent/PR86 stays at d7c5d7e. Copy current parent job/evidence with the child revision record, not via a separate parent commit. No next-folder teaching or merge order.

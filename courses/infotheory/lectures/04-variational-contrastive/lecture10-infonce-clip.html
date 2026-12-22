@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 10 &mdash; InfoNCE and CLIP</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- v10- scoped CSS (deck-wide) --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes v10-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: v10-citeIn; }
+.v10-flow { flex-wrap:nowrap; justify-content:center; margin:14px 0; }
+.v10-flow .diagram-box { font-size:1.55rem; padding:12px 18px; text-align:center; }
+.v10-flow .diagram-arrow { font-size:1.55rem; color:var(--charcoal); }
+/* KaTeX cannot typeset inside SVG <text>; labels are spans over the SVG: left = x/W, top = y/H. */
+.v10-fig { position:relative; width:100%; margin:8px auto; align-self:start; }
+.v10-fig > svg { display:block; width:100%; height:auto; }
+.v10-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.v10-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.v10-fig .fl-r { transform:translate(-100%,-50%); }
+.v10-fig .fl-l { transform:translate(0,-50%); }
+.v10-fig .fl-blue { color:var(--yonsei-blue); }
+.v10-fig .fl-grey { color:#5a6673; }
+.v10-fig .fl-white { color:#ffffff; }
+.v10-tab { width:auto; margin:10px auto 14px; }
+.v10-tab th, .v10-tab td { padding:10px 22px; }
+.v10-tab th { text-transform:none; letter-spacing:0; vertical-align:bottom; }
+.v10-tab td.num { text-align:right; font-variant-numeric:tabular-nums; }
+.v10-recall { padding:10px 16px; margin:8px 0; }
+.v10-recall p { margin:0; }
+.v10-steps { margin:10px 0 0; }
+.v10-side { display:grid; grid-template-columns:360px 1fr; gap:44px; align-items:center; }
+.v10-side .math-block { margin:6px 0 12px; }
+.v10-crop { display:block; margin:6px auto 0; border:1px solid var(--slate); height:auto; }
+.v10-key { font-size:1.25rem; color:var(--charcoal); margin-top:10px; text-align:center; }
+.v10-chain { display:grid; grid-template-columns:repeat(4, 1fr); gap:22px; margin:14px 0; }
+.v10-chain .card { padding:14px 16px; }
+.v10-chain .card p { margin:4px 0 0; }
+.v10-tag { font-size:1.25rem; font-weight:600; color:var(--yonsei-blue); }
+.v10-tag-app { color:#5a6673; }
+/* --- end v10- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — InfoNCE and CLIP -->
+<div class="slide title-slide active">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Information Theory &middot; Lecture 10</div>
+  <h1>InfoNCE and CLIP</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Which of $K$ candidates is the paired one?</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+  <p style="margin-top:6px;">AAI5016 Information Theory</p>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="margin-top:24px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Candidate Classification</div>
+        <div class="toc-sub">A sampled task, its posterior and an information bound</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Paired Representation Learning</div>
+        <div class="toc-sub">CLIP&rsquo;s row and column losses</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Zero-Shot Scoring</div>
+        <div class="toc-sub">Prompts as candidates, not a Bayes guarantee</div>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:22px;">Units: natural log $\ln$, so information in nats; bits $=$ nats$/\ln 2$</p>
+</div>
+
+<!-- S03 — Find the Paired Caption -->
+<div class="slide">
+  <h2>Find the Paired Caption</h2>
+  <div class="divider"></div>
+  <!-- geometry: viewBox 1000x300. image box (60..260, 60..240), centre (160,150).
+       caption boxes x 560..960, height 56, tops 14, 88, 162, 236 (centres 42, 116, 190, 264).
+       arrows from (270,150) to (550, centre). paired caption = second box (blue). -->
+  <div class="v10-fig" style="max-width:900px;">
+    <svg viewBox="0 0 1000 300">
+      <rect x="60" y="60" width="200" height="180" rx="10" fill="#f3f5f8" stroke="#5a6673" stroke-width="3"/>
+      <circle cx="205" cy="105" r="18" fill="#8a95a3"/>
+      <path d="M 75 225 L 135 140 L 175 190 L 205 160 L 245 225 Z" fill="#8a95a3"/>
+      <line x1="270" y1="150" x2="550" y2="42" stroke="#8a95a3" stroke-width="3" stroke-dasharray="9 7"/>
+      <line x1="270" y1="150" x2="550" y2="116" stroke="#003876" stroke-width="5"/>
+      <line x1="270" y1="150" x2="550" y2="190" stroke="#8a95a3" stroke-width="3" stroke-dasharray="9 7"/>
+      <line x1="270" y1="150" x2="550" y2="264" stroke="#8a95a3" stroke-width="3" stroke-dasharray="9 7"/>
+      <rect x="560" y="14" width="400" height="56" rx="8" fill="#ffffff" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="560" y="88" width="400" height="56" rx="8" fill="rgba(0,56,118,0.10)" stroke="#003876" stroke-width="4"/>
+      <rect x="560" y="162" width="400" height="56" rx="8" fill="#ffffff" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="560" y="236" width="400" height="56" rx="8" fill="#ffffff" stroke="#8a95a3" stroke-width="3"/>
+    </svg>
+    <span class="fl" style="left:16%;top:91%">image $x$</span>
+    <span class="fl fl-grey" style="left:76%;top:14%">&ldquo;a red car&rdquo;</span>
+    <span class="fl fl-blue" style="left:76%;top:38.7%">&ldquo;a dog on grass&rdquo;</span>
+    <span class="fl fl-grey" style="left:76%;top:63.3%">&ldquo;a city at night&rdquo;</span>
+    <span class="fl fl-grey" style="left:76%;top:88%">&ldquo;a bowl of soup&rdquo;</span>
+    <span class="fl fl-blue" style="left:41%;top:30%">score $f(x,y_j)$</span>
+  </div>
+  <p>Point: learn a score $f$ by picking the paired item out of a candidate list</p>
+  <p class="muted">Illustrative items, not the output of any trained model</p>
+</div>
+
+<!-- S04 — Candidate Classification -->
+<div class="slide section-slide left">
+  <div class="section-num">01</div>
+  <h1>Candidate Classification</h1>
+  <div class="divider"></div>
+  <p class="subtitle">A sampled task, its posterior and an information bound</p>
+</div>
+
+<!-- S05 — Recall: The Ratio Critic -->
+<div class="slide">
+  <h2>Recall: The Ratio Critic</h2>
+  <div class="divider"></div>
+  <div class="card v10-recall"><p><strong>Recall (setup).</strong> Finite alphabets, $p_{XY}(x,y) \gt 0$ for every pair</p></div>
+  <div class="math-block">$$\begin{aligned}
+    r(x,y) &= \frac{p_{XY}(x,y)}{p_X(x)\,p_Y(y)} = \frac{p_{Y|X}(y \mid x)}{p_Y(y)}\\
+    I(X;Y) &= \mathbb E_{p_{XY}} \ln r(X,Y) = D\bigl(p_{XY} \,\|\, p_X p_Y\bigr) \;\text{nats}
+  \end{aligned}$$</div>
+  <p>Ratio $r$: how much more often $y$ comes with $x$ than alone</p>
+  <p class="muted">The ratio divides by $p_Y(y)$; a conditional score $p_{Y|X}$ alone is not $r$</p>
+</div>
+
+<!-- S06 — One Positive, K−1 Negatives -->
+<div class="slide">
+  <h2>One Positive, $K-1$ Negatives</h2>
+  <div class="divider"></div>
+  <!-- geometry: viewBox 1000x280. X box (400..600, 14..80). slots y 170..260 (centre 215),
+       x 40..240, 290..490, 540..740, 790..990 (centres 140, 390, 640, 890), y 158..272. J = 2: slot 2 blue.
+       arrow X -> slot 2 only (negatives ignore X). -->
+  <div class="v10-fig" style="max-width:960px;">
+    <svg viewBox="0 0 1000 280">
+      <rect x="400" y="14" width="200" height="66" rx="8" fill="#f3f5f8" stroke="#1a1a1a" stroke-width="3"/>
+      <line x1="470" y1="80" x2="404" y2="146" stroke="#003876" stroke-width="5"/>
+      <path d="M 394 156 L 392 136 L 414 144 Z" fill="#003876"/>
+      <rect x="40" y="158" width="200" height="114" rx="8" fill="#ffffff" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="290" y="158" width="200" height="114" rx="8" fill="rgba(0,56,118,0.10)" stroke="#003876" stroke-width="5"/>
+      <rect x="540" y="158" width="200" height="114" rx="8" fill="#ffffff" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="790" y="158" width="200" height="114" rx="8" fill="#ffffff" stroke="#8a95a3" stroke-width="3"/>
+    </svg>
+    <span class="fl" style="left:50%;top:16.8%">$X \sim p_X$</span>
+    <span class="fl fl-blue fl-l" style="left:62%;top:28%">slot $J=2$, $J$ uniform, indep. of $X$</span>
+    <span class="fl fl-grey" style="left:14%;top:69%">$Y_1$</span>
+    <span class="fl fl-blue" style="left:39%;top:69%">$Y_2$</span>
+    <span class="fl fl-grey" style="left:64%;top:69%">$Y_3$</span>
+    <span class="fl fl-grey" style="left:89%;top:69%">$Y_4$</span>
+    <span class="fl fl-sub fl-grey" style="left:14%;top:86%">$p_Y$</span>
+    <span class="fl fl-sub fl-blue" style="left:39%;top:86%">$p_{Y|X}(\cdot \mid X)$</span>
+    <span class="fl fl-sub fl-grey" style="left:64%;top:86%">$p_Y$</span>
+    <span class="fl fl-sub fl-grey" style="left:89%;top:86%">$p_Y$</span>
+  </div>
+  <p>$K=4$ candidates in total: the positive is one of the $K$</p>
+  <p>Given $X, J$: candidates independent; negatives IID $p_Y$</p>
+</div>
+
+<!-- S07 — A Softmax Over Positions -->
+<div class="slide">
+  <h2>A Softmax Over Positions</h2>
+  <div class="divider"></div>
+  <p>Data $Z = (X, Y_1, \dots, Y_K)$; any real score $f(x,y)$</p>
+  <div class="math-block">$$\begin{aligned}
+    q_f(j \mid Z) &= \frac{e^{f(X,Y_j)}}{\sum_{l=1}^{K} e^{f(X,Y_l)}}, \qquad j = 1,\dots,K\\
+    L_K(f) &= \mathbb E\bigl[-\ln q_f(J \mid Z)\bigr]
+  \end{aligned}$$</div>
+  <p>InfoNCE loss $=$ cross-entropy for the positive&rsquo;s index $J$</p>
+  <p class="muted">$q_f$ is a distribution over positions $j$, not a model of $p_{Y|X}$</p>
+</div>
+
+<!-- S08 — Loss Is Not Bounded by ln K -->
+<div class="slide">
+  <h2>Loss Is Not Bounded by $\ln K$</h2>
+  <div class="divider"></div>
+  <table class="v10-tab">
+    <tr><th>$K=2$ scores $(f_1, f_2)$, positive $J=1$</th><th>loss $-\ln q_f(1 \mid Z)$</th></tr>
+    <tr><td>equal: $(0, 0)$</td><td class="num">$\ln 2 \approx 0.693$</td></tr>
+    <tr><td>confident and wrong: $(-4, 0)$</td><td class="num">$\ln(1+e^{4}) \approx 4.018$</td></tr>
+  </table>
+  <p>Equal scores give $L_K = \ln K$; wrong confidence costs more</p>
+  <p class="muted">Cross-entropy has no finite upper bound</p>
+</div>
+
+<!-- S09 — Bayes Identifies the Positive -->
+<div class="slide">
+  <h2>Bayes Identifies the Positive</h2>
+  <div class="divider"></div>
+  <p>Write $r_j = r(x, y_j)$; joint probability of slot $j$ and data $z$:</p>
+  <div class="math-block">$$\begin{aligned}
+    P(J=j, Z=z) &= \tfrac1K\, p_X(x)\, p_{Y|X}(y_j \mid x) \textstyle\prod_{l \ne j} p_Y(y_l)\\
+    &= \tfrac1K\, \underbrace{p_X(x) \textstyle\prod_{l=1}^{K} p_Y(y_l)}_{\text{same for every } j}\; r_j\\
+    P(J=j \mid Z=z) &= r_j \big/ \textstyle\sum_{l=1}^{K} r_l \;=:\; \pi_j
+  \end{aligned}$$</div>
+  <p>The shared factor cancels; the denominator sums all $K$ slots</p>
+</div>
+
+<!-- S10 — The Optimal Score Is a Ratio -->
+<div class="slide">
+  <h2>The Optimal Score Is a Ratio</h2>
+  <div class="divider"></div>
+  <div class="card v10-recall"><p><strong>Recall (Gibbs).</strong> $\mathbb E_\pi[-\ln q] = H(\pi) + D(\pi \,\|\, q) \ge H(\pi)$, equality iff $q = \pi$</p></div>
+  <div class="math-block">$$\begin{aligned}
+    L_K(f) &\ge H(J \mid Z), \quad \text{equality iff } q_f(\cdot \mid Z) = \pi(\cdot \mid Z)\\
+    f^*(x,y) &= \ln r(x,y) + c(x) \;\Longrightarrow\; q_{f^*}(j \mid z) = \frac{r_j\, e^{c(x)}}{\sum_l r_l\, e^{c(x)}} = \pi_j
+  \end{aligned}$$</div>
+  <p>One optimal family: the shift $c(x)$ cancels in each softmax</p>
+</div>
+
+<!-- S11 — Candidate Context Changes the Posterior -->
+<div class="slide">
+  <h2>Candidate Context Changes the Posterior</h2>
+  <div class="divider"></div>
+  <p>Recall: fair $X$, $Y = X \oplus N$, $N \sim \mathrm{Bern}(\tfrac14)$; $\;r = \tfrac32$ if $y = x$, else $\tfrac12$</p>
+  <table class="v10-tab">
+    <tr><th>$K=2$ candidates</th><th>$(r_1, r_2)$</th><th>$\pi_1$</th></tr>
+    <tr><td>equal values $y_1 = y_2$</td><td>$(r, r)$</td><td class="num">$1/2$</td></tr>
+    <tr><td>$y_1 = x \ne y_2$</td><td>$(\tfrac32, \tfrac12)$</td><td class="num">$3/4$</td></tr>
+  </table>
+  <p class="muted">Equal values: $\pi_1 = \tfrac12$ even when $p_{Y|X}(y_1 \mid x) = \tfrac34$</p>
+</div>
+
+<!-- S12 — The InfoNCE Lower Bound -->
+<div class="slide">
+  <h2>The InfoNCE Lower Bound</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Theorem (InfoNCE bound).</h3>
+    <p>Finite alphabets, $p_{XY} \gt 0$. $X \sim p_X$; $J$ uniform on $\{1,\dots,K\}$; $Y_J \sim p_{Y|X}(\cdot \mid X)$; the other $K-1$ candidates IID $p_Y$. For every real $f$:</p>
+    <div class="math-block">$$\ln K - L_K(f) \;\le\; I(X;Y) \quad \text{nats}$$</div>
+  </div>
+  <p>$L_K$: population expected cross-entropy; $K$ counts the positive</p>
+  <div class="cite">van den Oord et al. 2018, &sect;2.3 &middot; Poole et al. 2019, Eq. 10</div>
+</div>
+
+<!-- S13 — Proof Route: Two Gaps -->
+<div class="slide">
+  <h2>Proof Route: Two Gaps</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$I(X;Y) - \bigl(\ln K - L_K(f)\bigr) \;=\; \text{batch gap} + \text{critic gap} \;\ge\; 0$$</div>
+  <ul class="num v10-steps">
+    <li><strong>Batch laws:</strong> actual law $P$ against an independent reference $Q_0$</li>
+    <li><strong>Positive log-ratio:</strong> split $\ln r_J$ into an index part and a batch part</li>
+    <li><strong>Identify:</strong> index entropy $H(J \mid Z)$ and a batch KL</li>
+    <li><strong>Critic:</strong> the cross-entropy gap of an arbitrary $f$</li>
+  </ul>
+</div>
+
+<!-- S14 — Proof: Two Batch Laws -->
+<div class="slide">
+  <h2>Proof: Two Batch Laws</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    Q_0(z) &= p_X(x) \textstyle\prod_{j=1}^{K} p_Y(y_j) && \text{(reference: all slots } p_Y)\\
+    P(J=j, Z=z) &= Q_0(z)\, r_j / K && \text{(actual experiment)}
+  \end{aligned}$$</div>
+  <!-- geometry: viewBox 1000x210. Q0: four 44px squares at x 150..362, y 58..102 (centre 256, 80).
+       P: rows j = 1..4 at y 6, 46, 86, 126 (34px squares, x step 46 from 680; centre x 766); blue = slot j. -->
+  <div class="v10-fig" style="max-width:900px;">
+    <svg viewBox="0 0 1000 210">
+      <rect x="150" y="58" width="44" height="44" fill="#f3f5f8" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="206" y="58" width="44" height="44" fill="#f3f5f8" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="262" y="58" width="44" height="44" fill="#f3f5f8" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="318" y="58" width="44" height="44" fill="#f3f5f8" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="680" y="6" width="34" height="34" fill="#003876"/>
+      <rect x="726" y="6" width="34" height="34" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="772" y="6" width="34" height="34" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="818" y="6" width="34" height="34" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="680" y="46" width="34" height="34" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="726" y="46" width="34" height="34" fill="#003876"/>
+      <rect x="772" y="46" width="34" height="34" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="818" y="46" width="34" height="34" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="680" y="86" width="34" height="34" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="726" y="86" width="34" height="34" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="772" y="86" width="34" height="34" fill="#003876"/>
+      <rect x="818" y="86" width="34" height="34" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="680" y="126" width="34" height="34" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="726" y="126" width="34" height="34" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="772" y="126" width="34" height="34" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="818" y="126" width="34" height="34" fill="#003876"/>
+    </svg>
+    <span class="fl fl-r" style="left:13%;top:38%">$Q_0$</span>
+    <span class="fl fl-sub fl-grey" style="left:25.6%;top:88%">every slot $p_Y$</span>
+    <span class="fl fl-r" style="left:65%;top:38%">$P$</span>
+    <span class="fl fl-sub fl-blue" style="left:76.6%;top:88%">row $j$: weight $\tfrac1K$, slot $j$ blue</span>
+  </div>
+  <p class="muted">$r_j = r(x, y_j)$; $Q_0$ is a reference law, not how candidates are drawn</p>
+</div>
+
+<!-- S15 — Proof: Normalize the Batch Ratio -->
+<div class="slide">
+  <h2>Proof: Normalize the Batch Ratio</h2>
+  <div class="divider"></div>
+  <p>Recap: $P(J=j, Z=z) = Q_0(z)\, r_j / K$ from the last step</p>
+  <div class="math-block">$$\begin{aligned}
+    \bar r(z) &= \tfrac1K \textstyle\sum_{j=1}^{K} r_j\\
+    M(z) &= \textstyle\sum_{j} P(J=j, Z=z) = Q_0(z)\, \bar r(z) && \text{(law of } Z \text{ under } P)\\
+    \mathbb E_{Q_0} \bar r &= \textstyle\sum_z Q_0(z)\, \bar r(z) = \sum_z M(z) = 1
+  \end{aligned}$$</div>
+  <p class="muted">Unit mean under $Q_0$ only: the binary source has $\mathbb E_P\, r_J = \tfrac54$</p>
+</div>
+
+<!-- S16 — Proof: Split the Positive Score -->
+<div class="slide">
+  <h2>Proof: Split the Positive Score</h2>
+  <div class="divider"></div>
+  <p>Recap: $\pi_j = r_j / \sum_l r_l$ (Bayes) and $\bar r = \tfrac1K \sum_l r_l$</p>
+  <div class="math-block">$$\begin{aligned}
+    \pi_J &= \frac{r_J}{\sum_l r_l} = \frac{r_J}{K\, \bar r}\\
+    r_J &= K \pi_J \cdot \bar r\\
+    \ln r_J &= \ln(K \pi_J) + \ln \bar r && \text{(exact, every outcome)}
+  \end{aligned}$$</div>
+  <div class="math-block" style="margin:8px 0;">$$\mathbb E_P \ln r_J = I(X;Y) \quad \text{since } (X, Y_J) \sim p_{XY}$$</div>
+</div>
+
+<!-- S17 — Proof: Identify Index Uncertainty -->
+<div class="slide">
+  <h2>Proof: Identify Index Uncertainty</h2>
+  <div class="divider"></div>
+  <p>Recap: under $P$, $J$ is uniform and $P(J=j \mid Z) = \pi_j$</p>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb E_P \ln(K \pi_J) &= \ln K + \mathbb E_P \ln P(J \mid Z)\\
+    &= \ln K - H(J \mid Z)\\
+    &= H(J) - H(J \mid Z) = I(J; Z)
+  \end{aligned}$$</div>
+  <p class="muted">Entropies of the actual pair $(J, Z) \sim P$, not of $Q_0$</p>
+</div>
+
+<!-- S18 — Proof: Identify the Batch KL -->
+<div class="slide">
+  <h2>Proof: Identify the Batch KL</h2>
+  <div class="divider"></div>
+  <p>Recap: $\bar r$ depends on $Z$ only, and $Z \sim M = Q_0 \bar r$</p>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb E_P \ln \bar r(Z) &= \textstyle\sum_z M(z) \ln \bar r(z)\\
+    &= \textstyle\sum_z M(z) \ln \dfrac{M(z)}{Q_0(z)} = D(M \,\|\, Q_0) \ge 0
+  \end{aligned}$$</div>
+  <div class="highlight">$I(X;Y) = \ln K - H(J \mid Z) + D(M \,\|\, Q_0)$</div>
+  <p class="muted">An exact identity: no Jensen step anywhere</p>
+</div>
+
+<!-- S19 — Proof: Account for Critic Error -->
+<div class="slide">
+  <h2>Proof: Account for Critic Error</h2>
+  <div class="divider"></div>
+  <p>Recap: Gibbs, $\mathbb E_\pi[-\ln q] = H(\pi) + D(\pi \,\|\, q)$; $\;Z \sim M$</p>
+  <div class="math-block">$$\begin{aligned}
+    L_K(f) &= \mathbb E_{M} \textstyle\sum_j \pi_j(Z)\, \bigl[-\ln q_f(j \mid Z)\bigr]\\
+    &= \mathbb E_M H\bigl(\pi(\cdot \mid Z)\bigr) + \mathbb E_M D\bigl(\pi(\cdot \mid Z) \,\|\, q_f(\cdot \mid Z)\bigr)\\
+    &= H(J \mid Z) + \mathbb E_M D(\pi \,\|\, q_f)
+  \end{aligned}$$</div>
+  <p>The KL term is $\ge 0$ for every finite $f$</p>
+  <p class="muted">An optimal $f$ removes this gap only</p>
+</div>
+
+<!-- S20 — Proof Recap: Both Gaps Are Nonnegative -->
+<div class="slide">
+  <h2>Proof Recap: Both Gaps Are Nonnegative</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    I(X;Y) = \mathbb E_P \ln r_J &= \mathbb E_P \ln(K \pi_J) + \mathbb E_P \ln \bar r && \text{(split)}\\
+    &= \ln K - H(J \mid Z) + D(M \,\|\, Q_0) && \text{(KL)}\\
+    &= \ln K - L_K(f) + \mathbb E_M D(\pi \,\|\, q_f) + D(M \,\|\, Q_0) && \text{(CE)}
+  \end{aligned}$$</div>
+  <div class="highlight">$I(X;Y) - \bigl(\ln K - L_K(f)\bigr) = D(M \,\|\, Q_0) + \mathbb E_M D(\pi \,\|\, q_f) \ge 0 \quad\square$</div>
+  <p>Optimal $f$ zeroes the critic gap; the batch gap does not depend on $f$</p>
+</div>
+
+<!-- S21 — Finite Candidates Leave a Gap -->
+<div class="slide">
+  <h2>Finite Candidates Leave a Gap</h2>
+  <div class="divider"></div>
+  <p>Binary source ($N \sim \mathrm{Bern}(\tfrac14)$), $K=2$, optimal critic $f^* = \ln r$:</p>
+  <!-- geometry (asserted by checks/check-infonce-clip.py): viewBox 1000x210. bar x 100..900 = I = 0.130812;
+       bound = batch gap = I/2, split at x = 500. bar y 70..140. -->
+  <div class="v10-fig" style="max-width:960px;">
+    <svg viewBox="0 0 1000 210">
+      <rect x="100" y="70" width="400" height="70" fill="#003876"/>
+      <rect x="500" y="70" width="400" height="70" fill="#c9d3df" stroke="#5a6673" stroke-width="2"/>
+      <path d="M 100 160 L 100 172 L 900 172 L 900 160" fill="none" stroke="#1a1a1a" stroke-width="3"/>
+    </svg>
+    <span class="fl fl-blue" style="left:30%;top:19%">$\ln 2 - L^*$</span>
+    <span class="fl fl-grey" style="left:70%;top:19%">$D(M \,\|\, Q_0)$</span>
+    <span class="fl fl-white" style="left:30%;top:50%">bound $0.065406$</span>
+    <span class="fl" style="left:70%;top:50%">batch gap $0.065406$</span>
+    <span class="fl" style="left:50%;top:92%">$I(X;Y) = 0.130812$ nats</span>
+  </div>
+  <p>$L^* = \tfrac12 \ln 2 + \tfrac12 h_b(\tfrac14) = 0.627741$; critic gap $0$</p>
+  <p class="muted">Exact enumeration at $K = 2$; no claim here about large $K$</p>
+</div>
+
+<!-- S22 — The Candidate Ceiling -->
+<div class="slide">
+  <h2>The Candidate Ceiling</h2>
+  <div class="divider"></div>
+  <!-- geometry (asserted by checks/check-infonce-clip.py): viewBox 1000x330. t = log2 K in [1,10] -> X = 120 + 90 (t-1);
+       nats v in [0,7] -> Y = 290 - 36 v. ln K: (120, 265.0) to (930, 40.5). hypothetical I = 3: Y = 182.
+       crossing K = e^3, t = 4.328, X = 419.5. -->
+  <div class="v10-fig" style="max-width:860px;">
+    <svg viewBox="0 0 1000 330">
+      <line x1="120" y1="290" x2="950" y2="290" stroke="#5a6673" stroke-width="3"/>
+      <line x1="120" y1="290" x2="120" y2="20" stroke="#5a6673" stroke-width="3"/>
+      <line x1="390" y1="284" x2="390" y2="296" stroke="#5a6673" stroke-width="3"/>
+      <line x1="660" y1="284" x2="660" y2="296" stroke="#5a6673" stroke-width="3"/>
+      <line x1="930" y1="284" x2="930" y2="296" stroke="#5a6673" stroke-width="3"/>
+      <line x1="120" y1="182" x2="950" y2="182" stroke="#5a6673" stroke-width="3" stroke-dasharray="10 7"/>
+      <line x1="419.5" y1="182" x2="419.5" y2="290" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 6"/>
+      <line x1="120" y1="265.0" x2="930" y2="40.5" stroke="#003876" stroke-width="5"/>
+      <circle cx="419.5" cy="182" r="9" fill="#003876"/>
+    </svg>
+    <span class="fl fl-sub" style="left:12%;top:95%">$2$</span>
+    <span class="fl fl-sub" style="left:39%;top:95%">$16$</span>
+    <span class="fl fl-sub" style="left:66%;top:95%">$128$</span>
+    <span class="fl fl-sub" style="left:93%;top:95%">$1024$</span>
+    <span class="fl fl-sub fl-r" style="left:11%;top:55.2%">$3$</span>
+    <span class="fl fl-sub fl-r" style="left:11%;top:87.9%">$0$</span>
+    <span class="fl fl-l" style="left:13.5%;top:6%">nats</span>
+    <span class="fl fl-blue fl-l" style="left:66%;top:44%">ceiling $\ln K$</span>
+    <span class="fl fl-grey fl-l" style="left:70%;top:65%">hypothetical $I = 3$</span>
+    <span class="fl fl-blue fl-l" style="left:43.5%;top:76%">$K = e^{3} \approx 20.1$</span>
+  </div>
+  <p>$L_K \ge 0$, so the bound is at most $\ln K$: reaching $I$ needs $K \ge e^{I}$</p>
+  <p class="muted">Necessary, not sufficient; the bound can be negative; no accuracy guarantee</p>
+</div>
+
+<!-- S23 — Paired Representation Learning -->
+<div class="slide section-slide left">
+  <div class="section-num">02</div>
+  <h1>Paired Representation Learning</h1>
+  <div class="divider"></div>
+  <p class="subtitle">CLIP&rsquo;s row and column losses</p>
+</div>
+
+<!-- S24a — CLIP Learns From Paired Data -->
+<div class="slide">
+  <h2>CLIP Learns From Paired Data</h2>
+  <div class="divider"></div>
+  <p>CLIP: Contrastive Language&ndash;Image Pre-training, trained on (image, text) pairs</p>
+  <img class="v10-crop" src="figures/lecture10-radford-fig1-p1-text.png" style="width:930px;" alt="Radford et al. Figure 1 panel 1, top part: captions such as 'Pepper the aussie pup' enter a text encoder that outputs text features T1 to TN">
+  <p class="v10-key">Panel (1), top: each caption in a batch &rarr; text encoder &rarr; features $T_1, \dots, T_N$</p>
+  <div class="cite">Radford et al., ICML 2021 &mdash; Figure 1, panel (1) (crop)</div>
+</div>
+
+<!-- S24b — Paired Items Sit on the Diagonal -->
+<div class="slide">
+  <h2>Paired Items Sit on the Diagonal</h2>
+  <div class="divider"></div>
+  <img class="v10-crop" src="figures/lecture10-radford-fig1-p1-matrix.png" style="width:900px;" alt="Radford et al. Figure 1 panel 1, bottom part: images enter an image encoder giving I1 to IN; the grid of products Ii times Tj has its diagonal highlighted in blue">
+  <p class="v10-key">Images &rarr; image encoder &rarr; $I_1, \dots, I_N$ &middot; grid entry $I_i \cdot T_j$ &middot; blue diagonal: paired $(i, i)$</p>
+  <div class="cite">Radford et al., ICML 2021 &mdash; Figure 1, panel (1) (crop)</div>
+</div>
+
+<!-- S25 — Normalize Both Embeddings -->
+<div class="slide">
+  <h2>Normalize Both Embeddings</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow v10-flow">
+    <div class="diagram-box">image $x_i$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">encoder $g$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">projection $W_I$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">unit $u_i$</div>
+  </div>
+  <div class="diagram-flow v10-flow">
+    <div class="diagram-box">text $y_j$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">encoder $h$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">projection $W_T$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">unit $v_j$</div>
+  </div>
+  <div class="math-block">$$u_i = \frac{W_I\, g(x_i)}{\|W_I\, g(x_i)\|}, \qquad v_j = \frac{W_T\, h(y_j)}{\|W_T\, h(y_j)\|}$$</div>
+  <p class="muted">Training updates the maps; the bound below treats them as fixed</p>
+</div>
+
+<!-- S26 — A Matrix of Candidate Scores -->
+<div class="slide">
+  <h2>A Matrix of Candidate Scores</h2>
+  <div class="divider"></div>
+  <div class="v10-side">
+  <div class="v10-fig" style="max-width:360px;">
+    <!-- geometry: viewBox 420x380; cells 70x70 from (100,60); diagonal = paired items -->
+    <svg viewBox="0 0 420 380">
+      <rect x="100" y="60" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="60" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="60" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="60" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="130" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="130" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="130" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="130" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="200" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="200" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="200" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="200" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="270" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="270" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="270" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="270" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+    </svg>
+    <span class="fl" style="left:16.7%;top:25.0%">$u_1$</span>
+    <span class="fl" style="left:32.1%;top:7.9%">$v_1$</span>
+    <span class="fl" style="left:16.7%;top:43.4%">$u_2$</span>
+    <span class="fl" style="left:48.8%;top:7.9%">$v_2$</span>
+    <span class="fl" style="left:16.7%;top:61.8%">$u_3$</span>
+    <span class="fl" style="left:65.5%;top:7.9%">$v_3$</span>
+    <span class="fl" style="left:16.7%;top:80.3%">$u_4$</span>
+    <span class="fl" style="left:82.1%;top:7.9%">$v_4$</span>
+    <span class="fl fl-sub fl-grey" style="left:58.3%;top:96%">$N=4$ pairs</span>
+  </div>
+    <div>
+      <div class="math-block">$$S_{ij} = \frac{u_i^\top v_j}{\tau}, \qquad \tau \gt 0$$</div>
+      <p>Row $i$: image $u_i$ against all $N$ texts</p>
+      <p>Column $j$: text $v_j$ against all $N$ images</p>
+      <p>Diagonal: the $N$ paired items</p>
+    </div>
+  </div>
+</div>
+
+<!-- S27 — Image-to-Text Classification -->
+<div class="slide">
+  <h2>Image-to-Text Classification</h2>
+  <div class="divider"></div>
+  <div class="v10-side">
+  <div class="v10-fig" style="max-width:360px;">
+    <!-- geometry: viewBox 420x380; cells 70x70 from (100,60); diagonal = paired items -->
+    <svg viewBox="0 0 420 380">
+      <rect x="100" y="60" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="60" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="60" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="60" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="130" width="70" height="70" fill="rgba(0,56,118,0.18)" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="130" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="130" width="70" height="70" fill="rgba(0,56,118,0.18)" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="130" width="70" height="70" fill="rgba(0,56,118,0.18)" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="200" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="200" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="200" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="200" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="270" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="270" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="270" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="270" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="130" width="280" height="70" fill="none" stroke="#003876" stroke-width="5"/>
+    </svg>
+    <span class="fl" style="left:16.7%;top:25.0%">$u_1$</span>
+    <span class="fl" style="left:32.1%;top:7.9%">$v_1$</span>
+    <span class="fl fl-blue" style="left:16.7%;top:43.4%">$u_2$</span>
+    <span class="fl" style="left:48.8%;top:7.9%">$v_2$</span>
+    <span class="fl" style="left:16.7%;top:61.8%">$u_3$</span>
+    <span class="fl" style="left:65.5%;top:7.9%">$v_3$</span>
+    <span class="fl" style="left:16.7%;top:80.3%">$u_4$</span>
+    <span class="fl" style="left:82.1%;top:7.9%">$v_4$</span>
+    <span class="fl fl-sub fl-grey" style="left:58.3%;top:96%">$N=4$ pairs</span>
+  </div>
+    <div>
+      <div class="math-block">$$\begin{aligned}
+        \ell_i^{\mathrm{row}} &= -\ln \frac{e^{S_{ii}}}{\sum_{j=1}^{N} e^{S_{ij}}}\\
+        L_{\mathrm{row}} &= \frac1N \sum_{i=1}^{N} \ell_i^{\mathrm{row}}
+      \end{aligned}$$</div>
+      <p>Given image $i$: which of the $N$ texts?</p>
+      <p>The denominator includes the positive $S_{ii}$</p>
+    </div>
+  </div>
+</div>
+
+<!-- S28 — Text-to-Image Classification -->
+<div class="slide">
+  <h2>Text-to-Image Classification</h2>
+  <div class="divider"></div>
+  <div class="v10-side">
+  <div class="v10-fig" style="max-width:360px;">
+    <!-- geometry: viewBox 420x380; cells 70x70 from (100,60); diagonal = paired items -->
+    <svg viewBox="0 0 420 380">
+      <rect x="100" y="60" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="60" width="70" height="70" fill="rgba(0,56,118,0.18)" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="60" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="60" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="130" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="130" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="130" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="130" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="200" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="200" width="70" height="70" fill="rgba(0,56,118,0.18)" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="200" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="200" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="270" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="270" width="70" height="70" fill="rgba(0,56,118,0.18)" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="270" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="270" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="60" width="70" height="280" fill="none" stroke="#003876" stroke-width="5"/>
+    </svg>
+    <span class="fl" style="left:16.7%;top:25.0%">$u_1$</span>
+    <span class="fl" style="left:32.1%;top:7.9%">$v_1$</span>
+    <span class="fl" style="left:16.7%;top:43.4%">$u_2$</span>
+    <span class="fl fl-blue" style="left:48.8%;top:7.9%">$v_2$</span>
+    <span class="fl" style="left:16.7%;top:61.8%">$u_3$</span>
+    <span class="fl" style="left:65.5%;top:7.9%">$v_3$</span>
+    <span class="fl" style="left:16.7%;top:80.3%">$u_4$</span>
+    <span class="fl" style="left:82.1%;top:7.9%">$v_4$</span>
+    <span class="fl fl-sub fl-grey" style="left:58.3%;top:96%">$N=4$ pairs</span>
+  </div>
+    <div>
+      <div class="math-block">$$\begin{aligned}
+        \ell_i^{\mathrm{col}} &= -\ln \frac{e^{S_{ii}}}{\sum_{j=1}^{N} e^{S_{ji}}}\\
+        L_{\mathrm{col}} &= \frac1N \textstyle\sum_{i} \ell_i^{\mathrm{col}}\\
+        L_{\mathrm{sym}} &= \tfrac12 \bigl(L_{\mathrm{row}} + L_{\mathrm{col}}\bigr)
+      \end{aligned}$$</div>
+      <p>Given text $i$: which of the $N$ images?</p>
+      <p class="muted">Average of the two directions, not their sum</p>
+    </div>
+  </div>
+</div>
+
+<!-- S29a — A Population Interpretation -->
+<div class="slide">
+  <h2>A Population Interpretation</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Corollary (batch loss, in expectation).</h3>
+    <p>Pairs $(X_i, Y_i)$, $i = 1, \dots, N$, IID $p_{XY}$; fixed maps $U = u(X)$, $V = v(Y)$ with $(U,V)$ finite and $p_{UV} \gt 0$; $\tau \gt 0$. Then</p>
+    <div class="math-block">$$\ln N - \mathbb E\, L_{\mathrm{sym}} \;\le\; I(U;V) \;\le\; I(X;Y)$$</div>
+  </div>
+  <p>Expectation over batches: one realized batch certifies nothing</p>
+  <div class="cite">van den Oord et al. 2018 &middot; Radford et al., ICML 2021 &sect;2.2</div>
+</div>
+
+<!-- S29b — Each Direction Is an InfoNCE Experiment -->
+<div class="slide">
+  <h2>Each Direction Is an InfoNCE Experiment</h2>
+  <div class="divider"></div>
+  <table class="v10-tab">
+    <tr><th>loss</th><th>conditions on</th><th>$N$ candidates</th><th>negatives</th></tr>
+    <tr><td>row $i$</td><td>image $U_i$</td><td>$V_1, \dots, V_N$</td><td>IID $p_V$</td></tr>
+    <tr><td>column $i$</td><td>text $V_i$</td><td>$U_1, \dots, U_N$</td><td>IID $p_U$</td></tr>
+  </table>
+  <p>Fixed slot $i$ $=$ uniform $J$ in expectation; shared candidates: linearity suffices</p>
+  <div class="card v10-recall"><p><strong>Recall (data processing).</strong> $U = u(X)$, $V = v(Y)$ $\Rightarrow$ $I(U;V) \le I(X;Y)$</p></div>
+</div>
+
+<!-- S30 — The Toy Batch Favors Its Diagonal -->
+<div class="slide">
+  <h2>The Toy Batch Favors Its Diagonal</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$S = \begin{pmatrix} 2 & 1 & 0\\ 0 & 2 & 1\\ 1 & 0 & 2 \end{pmatrix}, \qquad N = 3$$</div>
+  <p>Every row and column: positive probability $\dfrac{e^2}{e^2 + e + 1} = 0.665241$</p>
+  <div class="highlight">$L_{\mathrm{sym}} = \ln(e^2 + e + 1) - 2 = 0.407606$ nats</div>
+  <p class="muted">Illustrative scores, not a measured CLIP batch and not an MI estimate</p>
+</div>
+
+<!-- S31 — The Row Gradient Is Contrastive -->
+<div class="slide">
+  <h2>The Row Gradient Is Contrastive</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\frac{\partial \ell_i^{\mathrm{row}}}{\partial S_{ij}} = \mathrm{softmax}(S_{i\cdot})_j - \mathbb 1\{j = i\}$$</div>
+  <!-- geometry (asserted by checks/check-infonce-clip.py): viewBox 1000x230. zero line y = 115, x 180..820.
+       bar value v -> y = 115 - 300 v; centres x 330, 500, 670, width 90.
+       toy row (2,1,0): gradients -0.335, +0.245, +0.090 -> bar ends 215.4, 41.6, 88.0. -->
+  <div class="v10-fig" style="max-width:860px;">
+    <svg viewBox="0 0 1000 230">
+      <rect x="285" y="115" width="90" height="100.4" fill="#003876"/>
+      <rect x="455" y="41.6" width="90" height="73.4" fill="#8a95a3"/>
+      <rect x="625" y="88.0" width="90" height="27.0" fill="#8a95a3"/>
+      <line x1="180" y1="115" x2="820" y2="115" stroke="#1a1a1a" stroke-width="3"/>
+    </svg>
+    <span class="fl fl-blue fl-r" style="left:27%;top:70%">$j = 1$: $-0.335$</span>
+    <span class="fl fl-grey fl-l" style="left:55.5%;top:20%">$j = 2$: $+0.245$</span>
+    <span class="fl fl-grey fl-l" style="left:72.5%;top:40%">$j = 3$: $+0.090$</span>
+    <span class="fl fl-sub fl-l" style="left:2%;top:15%">toy row $(2, 1, 0)$</span>
+  </div>
+  <p>Descent raises $S_{ii}$ and lowers each $S_{ij}$ by its softmax weight</p>
+  <p class="muted">Score coordinates held fixed; shared encoder weights couple all $S_{ij}$</p>
+</div>
+
+<!-- S32 — Temperature Rescales Score Differences -->
+<div class="slide">
+  <h2>Temperature Rescales Score Differences</h2>
+  <div class="divider"></div>
+  <table class="v10-tab">
+    <tr><th>$\tau$</th><th>scores $(0.5, 0) / \tau$</th><th>$p_1$</th></tr>
+    <tr><td class="num">$1$</td><td>$(0.5, 0)$</td><td class="num">$0.622459$</td></tr>
+    <tr><td class="num">$0.5$</td><td>$(1, 0)$</td><td class="num">$0.731059$</td></tr>
+  </table>
+  <p>Smaller $\tau$ sharpens the softmax over the same cosines</p>
+  <p>Paper: logits $\times\, e^{t}$, a learned scale, so $\tau = e^{-t}$</p>
+  <div class="cite">Radford et al., ICML 2021 &mdash; &sect;2.2, Figure 3 (p. 3)</div>
+</div>
+
+<!-- S33 — A Useful but Restricted Critic -->
+<div class="slide">
+  <h2>A Useful but Restricted Critic</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$f(x, y) = u(x)^\top v(y) / \tau$$</div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Computation</h3>
+      <p>$N$ calls per encoder, then one $N \times N$ product: still $N^2$ scores</p>
+    </div>
+    <div class="card">
+      <h3>Expressiveness</h3>
+      <p>Optimum $\ln r + c(x)$ need not be a dot product</p>
+    </div>
+  </div>
+  <p>The bound holds for this family; a restricted critic may keep a critic gap</p>
+</div>
+
+<!-- S34 — Negatives Need the Right Law -->
+<div class="slide">
+  <h2>Negatives Need the Right Law</h2>
+  <div class="divider"></div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Marginal sampling</h3>
+      <p>Negatives IID $p_Y$; a same-class caption may appear</p>
+      <p class="v10-tag">proof applies</p>
+    </div>
+    <div class="card">
+      <h3>Filtering or hard mining</h3>
+      <p>Negatives chosen using $x$ or $y_J$: a different law</p>
+      <p class="v10-tag v10-tag-app">bound not inherited</p>
+    </div>
+  </div>
+  <p>The proof needs the sampling law, not semantically distinct negatives</p>
+  <p class="muted">No general correction or recommendation is claimed here</p>
+</div>
+
+<!-- S35 — Zero-Shot Scoring -->
+<div class="slide section-slide left">
+  <div class="section-num">03</div>
+  <h1>Zero-Shot Scoring</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Prompts as candidates, not a Bayes guarantee</p>
+</div>
+
+<!-- S36a — Prompts Supply Candidate Texts -->
+<div class="slide">
+  <h2>Prompts Supply Candidate Texts</h2>
+  <div class="divider"></div>
+  <img class="v10-crop" src="figures/lecture10-radford-fig1-p2-prompts.png" style="width:900px;" alt="Radford et al. Figure 1 panel 2: label names plane, car, dog, bird fill the template 'A photo of a {object}.' which enters the text encoder">
+  <p class="v10-key">Panel (2): each label fills a template; every prompt goes through the text encoder</p>
+  <div class="cite">Radford et al., ICML 2021 &mdash; Figure 1, panel (2) (crop)</div>
+</div>
+
+<!-- S36b — The Image Is Scored Against Every Prompt -->
+<div class="slide">
+  <h2>The Image Is Scored Against Every Prompt</h2>
+  <div class="divider"></div>
+  <img class="v10-crop" src="figures/lecture10-radford-fig1-p3-zeroshot.png" style="width:930px;" alt="Radford et al. Figure 1 panel 3: a test image goes through the image encoder to I1; scores I1 times T1 to TN, with I1 times T3 highlighted, select 'A photo of a dog.'">
+  <p class="v10-key">Panel (3): image &rarr; $I_1$; scores $I_1 \cdot T_j$; here $N$ = number of candidate labels</p>
+  <div class="cite">Radford et al., ICML 2021 &mdash; Figure 1, panel (3) (crop)</div>
+</div>
+
+<!-- S37 — Predict by Prompt Similarity -->
+<div class="slide">
+  <h2>Predict by Prompt Similarity</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow v10-flow">
+    <div class="diagram-box">label list $\mathcal C$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">prompt $t_c$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$v(t_c)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">compare with $u(x)$</div>
+  </div>
+  <div class="math-block">$$\hat c = \arg\max_{c \in \mathcal C}\; u(x)^\top v(t_c)$$</div>
+  <p>The label list and the prompt wording are part of the setup</p>
+  <p class="muted">Illustrative workflow: no accuracy is measured here</p>
+  <div class="cite">Radford et al., ICML 2021 &mdash; &sect;2.5 (p. 4)</div>
+</div>
+
+<!-- S38 — Similarity Is Not Calibrated MAP -->
+<div class="slide">
+  <h2>Similarity Is Not Calibrated MAP</h2>
+  <div class="divider"></div>
+  <p>Ideal case: score $= \ln r(x, c) + b(x)$ for the label variable $C$</p>
+  <div class="math-block">$$\begin{aligned}
+    \arg\max_c \bigl[\ln r(x,c) + b(x)\bigr] &= \arg\max_c\; p_{C|X}(c \mid x) / p_C(c)\\
+    &= \arg\max_c\; p_{C|X}(c \mid x) && \text{only if } p_C \text{ is uniform}
+  \end{aligned}$$</div>
+  <div class="highlight">MAP needs: the correct ratio &middot; prompt $\leftrightarrow$ label variable &middot; equal priors</div>
+  <p class="muted">A prompt softmax is not automatically a calibrated class posterior</p>
+</div>
+
+<!-- S39 — One Loss, Distinct Claims -->
+<div class="slide">
+  <h2>One Loss, Distinct Claims</h2>
+  <div class="divider"></div>
+  <div class="v10-chain">
+    <div class="card"><h3>Candidate experiment</h3><p class="v10-tag">definition</p></div>
+    <div class="card"><h3>Population bound</h3><p class="v10-tag">theorem</p></div>
+    <div class="card"><h3>Paired loss</h3><p class="v10-tag">same bound, fixed maps</p></div>
+    <div class="card"><h3>Prompt scoring</h3><p class="v10-tag v10-tag-app">application</p></div>
+  </div>
+  <div class="highlight">$I(X;Y) - \bigl(\ln K - L_K(f)\bigr) = D(M \,\|\, Q_0) + \mathbb E_M D(\pi \,\|\, q_f) \ge 0$</div>
+  <p class="muted">No empirical certificate from one batch; no zero-shot optimality claim</p>
+</div>
+
+<!-- S40 — Questions? -->
+<div class="slide end-slide no-footer">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">InfoNCE and CLIP</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 43</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

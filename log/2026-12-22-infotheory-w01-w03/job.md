@@ -7,7 +7,7 @@ id commit: bb28ef3dac0cb2ce062c9db3bd8f91397eaeecfa
 branch: 2026-12-22-infotheory-w01-w03
 pr: none; reviewed topic package integrates into parent course PR, no duplicate PR
 state: in-work
-round: 1 of 3
+round: 2 of 3
 albert decisions:
   - 2026-12-22 16:28 KST: Accepted course direction and authorized actual implementation; C16–C22 define folder groups, timing, sequential completion/commits, multiple reviews and five-hour conditional recovery.
   - Parent: 2026-12-22-infotheory-14week-refactor; parent plan-v4.md is the course integration/recovery protocol.
@@ -17,7 +17,7 @@ albert decisions:
   - Limits: none detected; no recovery timer active.
   - Round1 review target: d0231c4594f0408a9036da086e7b90b610c0a4ab; initial draft1c4ad00, received from slides2026-12-22 17:15 KST.
   - Round1 complete: PassA all content/notes/proofs/sources and PassB all157 rendered pages plus narrow-note checks. Verdict revise in review-r1.md; blockers F01–F09, F11–F16, F18–F20. F10/F17 nonblocking.
-  - Revision work order: review-r1.md; state transitions in-review → revise → in-work on handoff. Round2 build pending; reviewed SHA remains d0231c4594f0408a9036da086e7b90b610c0a4ab.
+  - Revision work order: review-r1.md; state transitions in-review → revise → in-work on handoff. Round2 received:1322fad4dbf8baac1f4f8ba1cce831dde648f85f (content9f18d4e); both targeted review passes complete. Verdict revise in review-r2.md; F01–F20 closed, F21 (empty-set error qualifier) and F22 (three live citation/pagination collisions) blocking. State in-review → revise → in-work on handoff; work-r3 expected, final allowed round.
   - Accepted bounded elaborations: both ABA cells, contained-cell CE lower side, Shannon mismatch bound with block notation, corrected ambiguity example, probability-linearity Recall; empirical plot interpretation requires correction.
 
 ## Scope and approved stages

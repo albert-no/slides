@@ -12,8 +12,8 @@ The pre-refactor eight-folder series (`01-entropy/` … `08-ib/`) is archived in
 | 4 | `02-mutual-information/` | Mutual information | W4 mutual information, data processing and representations | approved; closeout cf4797a: lecture 4 + problem session 4 (job `2026-12-22-infotheory-w04`) |
 | 5–8 | `03-lossy-quantization/` | Lossy compression and quantization | W5 continuous information and quantization; W6 rate–distortion; W7 Gaussian RD and scalar quantization; W8 TurboQuant and attention-cache quantization | approved; closeout 6e8a9ee: 4 lectures + 4 problem sessions (job `2026-12-22-infotheory-w05-w08`) |
 | 9–10 | `04-variational-contrastive/` | Variational and contrastive MI | W9 variational MI bounds; W10 InfoNCE and CLIP | approved at 339d04a; closeout 5cfbecf: 2 lectures + 2 problem sessions (job `2026-12-22-infotheory-w09-w10`) |
-| 11–12 | `05-information-bottleneck/` | Information bottleneck | W11 information bottleneck; W12 supervised variational IB | drafted, in review: 2 lectures + 2 problem sessions (job `2026-12-22-infotheory-w11-w12`) |
-| 13–14 | `06-vae-diffusion/` | ELBO, VAE and a brief diffusion connection | W13 ELBO; W14 Gaussian VAE and a brief diffusion connection | planned — no decks yet |
+| 11–12 | `05-information-bottleneck/` | Information bottleneck | W11 information bottleneck; W12 supervised variational IB | approved at 10a3354; closeout f3c7ef9: 2 lectures + 2 problem sessions (job `2026-12-22-infotheory-w11-w12`) |
+| 13–14 | `06-vae-diffusion/` | ELBO, VAE and a brief diffusion connection | W13 ELBO; W14 Gaussian VAE and a brief diffusion connection | drafted, in review: 2 lectures + 2 problem sessions (job `2026-12-22-infotheory-w13-w14`) |
 
 Each folder's `OUTLINE.md` is the leaf index: decks, sections and line numbers, proofs, sources and problem provenance.
 

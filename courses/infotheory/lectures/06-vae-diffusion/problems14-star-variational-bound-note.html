@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Theory Problem Session 14 &mdash; A Star-Factorized Variational Bound &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  blockquote { margin: 10px 0; padding: 6px 14px; border-left: 3px solid var(--yonsei-blue); background: var(--light); }
+</style>
+</head>
+<body>
+
+<h1>Information Theory &middot; Problem Session 14: A Star-Factorized Variational Bound &mdash; Notes</h1>
+<p class="meta">Companion to <code>problems14-star-variational-bound.html</code> (25 pages for plan rows S01&ndash;S23). Authored teaching time 40 minutes, including two student work pauses (page 11, 3 minutes; page 18, 5 minutes; 8 minutes of student work). Historical core: Final 2024 (Friday, June 14, 2024), Problem 4, the whole problem. It is a cumulative exercise on the variational lower bound (ELBO) applied to a star-shaped forward law, not a new diffusion-method lecture.</p>
+<p class="meta"><strong>Timing.</strong> Opening, pages 1&ndash;2 (S01&ndash;S02): 1 min &middot; 01 Read the factorizations, pages 3&ndash;9 (S03&ndash;S08b): 10 min &middot; 02 Expand and condition, pages 10&ndash;19 (S09&ndash;S18): 22 min, including 8 min student work &middot; 03 Check the identity, pages 20&ndash;25 (S19&ndash;S23): 7 min, including the closer &middot; total 40 min. Two plan rows are split across two pages each: S08 into S08a/S08b (pages 8&ndash;9) and S21 into S21a/S21b (pages 22&ndash;23); each split shares its row's 2 minutes, 1 minute per page. Each article gives its minutes and the elapsed time at its end.</p>
+<p class="meta"><strong>How to use it.</strong> One article per page, in slide order. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the page, then <em>Details</em> and <em>Sources</em>. Evidence IDs (E01, E03, E13, E14, E15) refer to the job's evidence file. Every number is recomputed by <code>checks/check-problems14.py</code> (run from the topic folder <code>courses/infotheory/lectures/06-vae-diffusion/</code>: <code>python3 checks/check-problems14.py</code>; plain Python, no inputs, seeded and deterministic). The deck has no generated figure or image file: the star diagram (page 5) and the two-latent diagram (page 21) are inline HTML boxes with SVG arrows drawn for this session.</p>
+<p class="meta"><strong>Conventions.</strong> $\log=\log_2$ and every value is in bits, as the exam instructions state (<code>final24.tex</code> lines 21&ndash;22). The lectures of this topic use natural logarithms; this session keeps the exam's base 2 and converts every number. $X^{(n:N)}=(X^{(n)},\dots,X^{(N)})$ is our alias for the tail; the exam writes the tail out. $\mathbb E_q$ is the expectation under the joint law $q(x^{(0)},\dots,x^{(N)})$, which includes the data law $q(x^{(0)})$. $D(\cdot\|\cdot)$ is the KL divergence in bits.</p>
+<p class="meta"><strong>Assumed and recalled.</strong> KL nonnegativity, the chain rule for densities, the tower rule for conditional expectations, and the fixed-$x^{(0)}$ ELBO gap identity (E01, E03). The slides state the gap identity in a Recall card (page 7); nothing is re-proved. No Gaussian posterior, score formula or DDPM telescoping is needed.</p>
+<p class="meta"><strong>Working assumptions (ours, labelled on pages 4 and 12).</strong> $N\ge2$; $0&lt;\bar\alpha_n&lt;1$ so that each supplied forward Gaussian is nondegenerate; normalized, positive model densities on the common support; finite expected log ratios, so that every expectation below is finite and sums of expectations may be split. The exam states none of these. They are sufficient for every step, not necessary. $N\ge2$ is needed only so that the interior sum is non-empty; for $N=1$ the identity holds with an empty sum.</p>
+<p class="meta"><strong>The full original wording</strong> of the problem and of its solution is in the notes to pages 4, 6, 7, 8 and 19. The examples on pages 21&ndash;23 are instructor illustrations, not exam questions or data.</p>
+
+<!-- S01 — A Star-Factorized Variational Bound -->
+<article>
+<h2>1. A Star-Factorized Variational Bound</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One historical exam problem: rewrite a variational lower bound for a star-shaped forward law as a reconstruction term minus conditional KL penalties.</p>
+<p>Announce the source (Final 2024, Problem 4) and the unit (base-2 logarithms, values in bits, as in the exam). Say what the session is not: it introduces no new diffusion method and no sampler. It applies the ELBO from the lectures to a forward law whose noisy variables are all drawn from the clean one.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Final 2024 (June 14, 2024), <code>courses/infotheory/exam/final24.tex</code>: date line 14; unit instructions lines 21&ndash;22; Problem 4 statement lines 177&ndash;200; solution lines 202&ndash;214. E13.</p>
+</div>
+</article>
+
+<!-- S02 — Contents -->
+<article>
+<h2>2. Contents</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Three sections: read both factorizations, prove the identity by expanding and conditioning, then check it on a two-latent example with numbers.</p>
+<p>Timings: 01 Read the factorizations, 10 min; 02 Expand and condition, 22 min (8 min student work); 03 Check the identity, 7 min including the closer. Point to the unit line: every value is in bits. The lectures use nats; no nat value appears in this session.</p>
+<p>Prerequisite: the ELBO and its gap identity, which Lecture 13 proves (<code>lecture13-variational-inference.html</code>, slides 12&ndash;20). No DDPM posterior is needed.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E01 (units, prerequisites), E13; plan section budget 1 + 10 + 22 + 7 = 40 min.</p>
+</div>
+</article>
+
+<!-- S03 — 01 Read the Factorizations -->
+<article>
+<h2>3. Read the Factorizations</h2>
+<p class="pace">01 Read the factorizations &middot; &asymp;0.5 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The section's question is which variables become independent once we condition; the answer drives the whole proof.</p>
+<p>The forward law is not a Markov chain in time. Do not let students import the chain $X^{(0)}\to X^{(1)}\to\cdots\to X^{(N)}$ from diffusion lectures.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E13.</p>
+</div>
+</article>
+
+<!-- S04 — The Exam Gives a Star Forward Law -->
+<article>
+<h2>4. The Exam Gives a Star Forward Law</h2>
+<p class="pace">01 Read the factorizations &middot; &asymp;2 min &middot; elapsed &asymp;3.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Given the clean $X^{(0)}$, the noisy variables are drawn separately, each from its own Gaussian around $\sqrt{\bar\alpha_n}X^{(0)}$.</p>
+<p>Read the quoted law. The product has one factor per noisy variable, and every factor conditions on $X^{(0)}$, never on $X^{(n-1)}$. The proof uses only the product structure; the Gaussian form is never used.</p>
+<p>State the working assumptions as ours. $N\ge2$ makes the interior sum non-empty. $0&lt;\bar\alpha_n&lt;1$ makes the variance $(1-\bar\alpha_n)I$ positive, so each $q(x^{(n)}\mid x^{(0)})$ is a proper positive density. Finite expected log ratios let us split one expectation into a sum of expectations.</p>
+<div class="detail">
+<h3>Full original wording</h3>
+<p>Lines 177&ndash;181 (the display is broken into two lines for width):</p>
+<blockquote>Let $q$ be the forward process of star-diffusion model, which is given by
+$$q(X^{(1)}, \dots, X^{(N-1)}, X^{(N)}|X^{(0)})$$
+$$=\prod_{n=1}^N q(X^{(n)}|X^{(0)})$$
+$$q(X^{(n)}|X^{(0)}) \sim$$
+$$\mathcal{N}(\sqrt{\bar{\alpha}_n} X^{(0)}, (1-\bar{\alpha}_n)I).$$</blockquote>
+<p>The wording &ldquo;of star-diffusion model&rdquo; is quoted as is. The exam writes $\sim$ between a conditional density and a law; read it as &ldquo;is the density of&rdquo;.</p>
+<h3>Details</h3>
+<p>Data law: the exam never specifies $q(x^{(0)})$. The identity holds for any data law with the stated finiteness, so the proof never needs it.</p>
+<h3>Sources</h3>
+<p><code>final24.tex</code> lines 177&ndash;181. E13 (working scope).</p>
+</div>
+</article>
+
+<!-- S05 — Conditional Independence Is Not Marginal Independence -->
+<article>
+<h2>5. Conditional Independence Is Not Marginal Independence</h2>
+<p class="pace">01 Read the factorizations &middot; &asymp;2 min &middot; elapsed &asymp;5.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Given $X^{(0)}$ the noisy variables are independent; without conditioning they are usually dependent, because they share $X^{(0)}$.</p>
+<p>The diagram draws one arrow per factor $q(x^{(n)}\mid x^{(0)})$ and no arrow between noisy variables. The product form says exactly: given $X^{(0)}=x^{(0)}$, the variables $X^{(1)},\dots,X^{(N)}$ are independent.</p>
+<p>Warn against the slide's muted line in reverse. Two noisy copies of the same image look alike; that is dependence through the shared source. The proof on page 15 conditions on $X^{(0)}$ every time; it never uses marginal independence.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>A concrete case from page 22: with $X^{(0)}$ a fair bit and independent flip probabilities $0.1$ and $0.2$,</p>
+$$P(X^{(1)}=X^{(2)})=0.9\cdot0.8+0.1\cdot0.2$$
+$$=0.74\ne0.5,$$
+<p>so $X^{(1)}$ and $X^{(2)}$ are dependent, although they are independent given $X^{(0)}$. The checks script verifies $0.74$.</p>
+<p>The diagram is an original illustration of the exam's factorization, not a figure from a paper.</p>
+<h3>Sources</h3>
+<p>E13 (independent conditional draws can be dependent marginally); E14 (original diagram).</p>
+</div>
+</article>
+
+<!-- S06 — The Model May Use the Whole Tail -->
+<article>
+<h2>6. The Model May Use the Whole Tail</h2>
+<p class="pace">01 Read the factorizations &middot; &asymp;2 min &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The model is a chain-rule factorization in reverse order; each factor may see every later variable, and the exam does not shorten it.</p>
+<p>The first display is the chain rule: any joint law factors this way, so it is true of $q$ without any assumption. The second display is the model: $p_\theta$ is chosen with the same factor shapes. Each factor $p_\theta(x^{(n-1)}\mid x^{(n:N)})$ is allowed to use the whole tail $x^{(n:N)}$.</p>
+<p>&ldquo;May&rdquo; is the right word. The model is allowed to ignore some arguments; the example on page 22 ignores $X^{(2)}$ in its last factor. What the exam does not give us is a shortening to $p_\theta(x^{(n-1)}\mid x^{(n)})$, so the proof must not use one.</p>
+<div class="detail">
+<h3>Full original wording</h3>
+<p>Lines 182&ndash;189 (each display is broken for width):</p>
+<blockquote>Since it is non-Markovian process, the reverse process is given by
+$$q(X^{(0)}, \dots, X^{(N)}) = q(X^{(N)})$$
+$$\cdot\prod_{n=1}^N q(X^{(n-1)}|X^{(n)}, \dots, X^{(N)}),$$
+which we approximate by
+$$p_\theta(X^{(0)}, \dots, X^{(N)}) = p_\theta(X^{(N)})$$
+$$\cdot\prod_{n=1}^N p_{\theta}(X^{(n-1)}|X^{(n)}, \dots, X^{(N)}).$$</blockquote>
+<p>&ldquo;Since it is non-Markovian process&rdquo; is quoted as is. The factorization of $q$ holds for every joint law; the exam's &ldquo;since&rdquo; explains why no shorter conditioning set is available.</p>
+<h3>Sources</h3>
+<p><code>final24.tex</code> lines 182&ndash;189. E13 (whole-tail model; arguments need not be indispensable).</p>
+</div>
+</article>
+
+<!-- S07 — Recall the Averaged ELBO -->
+<article>
+<h2>7. Recall: The Averaged ELBO Is a Lower Bound</h2>
+<p class="pace">01 Read the factorizations &middot; &asymp;1.5 min &middot; elapsed &asymp;9 min</p>
+<p class="msg"><span class="kt">Message.</span> For each fixed $x^{(0)}$ the ELBO falls short of $\log p_\theta(x^{(0)})$ by a KL; averaging over the data law gives $\mathcal L(\theta)\le\mathbb E_q\log p_\theta(X^{(0)})$.</p>
+<p>The exam's $\mathcal L(\theta)$ averages over the joint $q$, including the data law. The recall card fixes $x^{(0)}$ first. Write $p_\theta(\cdot\mid x^{(0)})$ for the model posterior of $x^{(1:N)}$. Then, for $p_\theta(x^{(0)})&gt;0$,</p>
+$$\log p_\theta(x^{(0)})-\mathrm{ELBO}(x^{(0)})$$
+$$=D\big(q(\cdot\mid x^{(0)})\,\|\,p_\theta(\cdot\mid x^{(0)})\big)\ge0.$$
+<p>Here $\mathrm{ELBO}(x^{(0)})$ is the inner average on the card. Averaging over $q(x^{(0)})$ gives the bound. The bound is on the population average; one sampled log ratio is an estimate, not a bound.</p>
+<div class="detail">
+<h3>Full original wording</h3>
+<p>Lines 190&ndash;193:</p>
+<blockquote>Consider the variational lower bound
+$$\mathcal{L}(\theta) \stackrel{def}{=}$$
+$$\mathbb{E}_{q} \left[\log\frac{p_{\theta}(X^{(0)}, \dots, X^{(N)})}{q(X^{(1)}, \dots, X^{(N)}|X^{(0)})}\right].$$</blockquote>
+<h3>Details</h3>
+<p>The gap identity follows from $p_\theta(x^{(0:N)})=p_\theta(x^{(0)})\,p_\theta(x^{(1:N)}\mid x^{(0)})$: take the log of the ratio, split off $\log p_\theta(x^{(0)})$, and average the rest under $q(\cdot\mid x^{(0)})$. Equality holds iff $q(\cdot\mid x^{(0)})=p_\theta(\cdot\mid x^{(0)})$ as laws. The fixed-$x^{(0)}$ bound is not a new claim of this exam; the exam only names $\mathcal L(\theta)$ the variational lower bound.</p>
+<p>For continuous $X^{(0)}$, $\log p_\theta(X^{(0)})$ is a log density and can be positive; the inequality still holds.</p>
+<h3>Sources</h3>
+<p>E03; Kingma and Welling, &ldquo;Auto-Encoding Variational Bayes&rdquo;, arXiv:1312.6114v11, &sect;2.2, Eqs. (1)&ndash;(3), PDF p. 3. <code>final24.tex</code> lines 190&ndash;193.</p>
+</div>
+</article>
+
+<!-- S08a — Three Groups Form the Target -->
+<article>
+<h2>8. The Task: Three Groups Form the Target</h2>
+<p class="pace">01 Read the factorizations &middot; &asymp;1 min &middot; elapsed &asymp;10 min</p>
+<p class="msg"><span class="kt">Message.</span> The task is an identity with three groups: a reconstruction term, a sum of interior KL terms for $n=2,\dots,N$, and one prior KL term.</p>
+<p>Read the target exactly as printed. Each $D(\cdot\|\cdot)$ is a number that depends on the conditioning values, for example on $(x^{(0)},x^{(n:N)})$ for the interior terms; the outer $\mathbb E_q$ averages that number. Point out that the interior sum starts at $n=2$; the $n=1$ factor is the reconstruction term.</p>
+<div class="detail">
+<h3>Full original wording</h3>
+<p>Lines 194&ndash;200 (displays broken for width):</p>
+<blockquote>Show that
+$$\mathcal{L}(\theta) =$$
+$$\mathbb{E}_{q} \left[\log p_{\theta}(X^{(0)}|X^{(1)}, \dots, X^{(N)})\right]$$
+$$-\mathbb{E}_q[\sum_{n=2}^N D(q(X^{(n-1)}|X^{(0)})$$
+$$\| p_\theta(X^{(n-1)}|X^{(n)},\dots, X^{(N)}))]$$
+$$-\mathbb{E}_q[D(q(X^{(N)}|X^{(0)})\|p_\theta(X^{(N)}))].$$</blockquote>
+<h3>Sources</h3>
+<p><code>final24.tex</code> lines 194&ndash;200. E13.</p>
+</div>
+</article>
+
+<!-- S08b — Three Groups Form the Target -->
+<article>
+<h2>9. Two Different KL Penalties, Each With Its Own Outer Law</h2>
+<p class="pace">01 Read the factorizations &middot; &asymp;1 min &middot; elapsed &asymp;11 min</p>
+<p class="msg"><span class="kt">Message.</span> Name the three groups $R$, $K_n$ and $K_{\text{prior}}$, and state each outer law; the target becomes $\mathcal L(\theta)=R-\sum_{n=2}^NK_n-K_{\text{prior}}$.</p>
+<p>$R$ averages over the whole joint $q$. $K_n$ averages a KL over the joint marginal $q(x^{(0)},x^{(n:N)})$; inside, the variable is $x^{(n-1)}$. $K_{\text{prior}}$ averages a KL over $q(x^{(0)})$; inside, the variable is $x^{(N)}$.</p>
+<p>Stress $K_{\text{prior}}\ne K_N$. Both have $q(x^{(\cdot)}\mid x^{(0)})$ as first argument, but $K_N$ compares $q(x^{(N-1)}\mid x^{(0)})$ with $p_\theta(x^{(N-1)}\mid x^{(N)})$, while $K_{\text{prior}}$ compares $q(x^{(N)}\mid x^{(0)})$ with $p_\theta(x^{(N)})$. Evidence E13 calls the prior term $K_T$; the slides use $K_{\text{prior}}$ to avoid a collision with $K_n$ at $n=N$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The outer law of $K_n$ is the joint marginal, not the product $q(x^{(0)})\,q(x^{(n:N)})$. Replacing it by the product changes the number; the checks script's mutation test confirms this.</p>
+<h3>Sources</h3>
+<p>E13 (definitions of $R$, $K_n$, $K_T$).</p>
+</div>
+</article>
+
+<!-- S09 — 02 Expand and Condition -->
+<article>
+<h2>10. Expand and Condition</h2>
+<p class="pace">02 Expand and condition &middot; &asymp;0.5 min &middot; elapsed &asymp;11.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The proof is algebra on log ratios plus one conditional-independence fact; it never uses the Gaussian form.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E13.</p>
+</div>
+</article>
+
+<!-- S10 — Work: Pair the Factors -->
+<article>
+<h2>11. Work: Pair the Factors</h2>
+<p class="pace">02 Expand and condition &middot; &asymp;3 min (student work) &middot; elapsed &asymp;14.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Students expand both logs and match factors; exactly one model factor, the reconstruction $p_\theta(X^{(0)}\mid X^{(1:N)})$, has no forward partner.</p>
+<p>Give three minutes, alone or in pairs. Do not show page 12 before the pause ends. The start formula is the definition with both factorizations inserted; it is the second line of the exam solution.</p>
+<div class="detail">
+<h3>Staged hints</h3>
+<p>(1) The log of a product is a sum of logs. How many model factors are there? How many forward factors? (2) Match factors by the variable in front of the bar. Which variable appears in front of the bar in a model factor but in no forward factor?</p>
+<h3>Full answer</h3>
+<p>The numerator has $N+1$ factors: $p_\theta(X^{(N)})$ and $p_\theta(X^{(n-1)}\mid X^{(n:N)})$ for $n=1,\dots,N$. The denominator has $N$ factors $q(X^{(n)}\mid X^{(0)})$, $n=1,\dots,N$. Pair by variable:</p>
+<p>&bull; $p_\theta(X^{(n-1)}\mid X^{(n:N)})$ with $q(X^{(n-1)}\mid X^{(0)})$ for $n=2,\dots,N$;<br>
+&bull; $p_\theta(X^{(N)})$ with $q(X^{(N)}\mid X^{(0)})$.</p>
+<p>This uses each forward factor once. The unpaired factor is $p_\theta(X^{(0)}\mid X^{(1:N)})$: no forward factor has $X^{(0)}$ in front of the bar.</p>
+<h3>Likely error</h3>
+<p>Pairing $p_\theta(X^{(n-1)}\mid\cdot)$ with $q(X^{(n)}\mid X^{(0)})$ because both carry index $n$. Then the variables in the ratio differ, and no KL can come out.</p>
+<h3>Sources</h3>
+<p><code>final24.tex</code> lines 205&ndash;206 (first two lines of the exam solution). E13.</p>
+</div>
+</article>
+
+<!-- S11 — Proof Route: Four Operations -->
+<article>
+<h2>12. Proof Route: Four Operations</h2>
+<p class="pace">02 Expand and condition &middot; &asymp;1.5 min &middot; elapsed &asymp;16 min</p>
+<p class="msg"><span class="kt">Message.</span> The proof has four operations: expand, pair, condition, collect; the third is the only one that uses the star structure.</p>
+<p>Read the hypotheses on the slide: $N\ge2$, positive densities, finite expected log ratios (ours, page 4). Pages 13&ndash;17 take one operation each; page 19 recaps them in one chain.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Where each hypothesis is used. Positivity: every log ratio is defined. Finite expected log ratios: $\mathbb E_q$ of a finite sum splits into a sum of finite expectations (page 14). $N\ge2$: the interior sum is non-empty.</p>
+<h3>Sources</h3>
+<p>E13.</p>
+</div>
+</article>
+
+<!-- S12 — Proof: Expand the Model Log -->
+<article>
+<h2>13. Proof Step 1: Expand the Model Log</h2>
+<p class="pace">02 Expand and condition &middot; &asymp;2 min &middot; elapsed &asymp;18 min</p>
+<p class="msg"><span class="kt">Message.</span> The log of the model splits into the reconstruction term ($n=1$), $N-1$ interior terms ($n\ge2$) and the prior term.</p>
+<p>From the model factorization,</p>
+$$\log p_\theta(X^{(0:N)})=\log p_\theta(X^{(N)})$$
+$$+\sum_{n=1}^N\log p_\theta(X^{(n-1)}\mid X^{(n:N)}).$$
+<p>Take the $n=1$ term out of the sum: it is $\log p_\theta(X^{(0)}\mid X^{(1:N)})$, the reconstruction term. The remaining sum runs over $n=2,\dots,N$.</p>
+<p>The forward side has factors $q(X^{(1)}\mid X^{(0)}),\dots,q(X^{(N)}\mid X^{(0)})$. None of them has $X^{(0)}$ as its variable, so the reconstruction term stays alone.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E13; <code>final24.tex</code> lines 206&ndash;207.</p>
+</div>
+</article>
+
+<!-- S13 — Proof: Match Each Forward Factor -->
+<article>
+<h2>14. Proof Step 2: Match Each Forward Factor Once</h2>
+<p class="pace">02 Expand and condition &middot; &asymp;2 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> Shifting the index of the forward sum by one gives one forward partner for each interior model factor and one for the prior, with every forward factor used exactly once.</p>
+<p>Write $m=n-1$ in the forward sum. The terms $n=1,\dots,N-1$ become $m=1,\dots,N-1$, which we relabel with $n=m+1=2,\dots,N$:</p>
+$$\sum_{n=1}^{N-1}\log q(X^{(n)}\mid X^{(0)})$$
+$$=\sum_{n=2}^{N}\log q(X^{(n-1)}\mid X^{(0)}).$$
+<p>The last term $n=N$ of the original sum, $\log q(X^{(N)}\mid X^{(0)})$, stays outside. Check: $q(X^{(1)}\mid X^{(0)})$ appears once (at $n=2$), and $q(X^{(N)}\mid X^{(0)})$ appears once (outside), not twice.</p>
+<p>Subtract from Step 1 and take $\mathbb E_q$. With finite expected log ratios the expectation of the sum is the sum of the expectations. This gives the last display on the slide: $R$, plus $N-1$ interior averages, plus one prior average.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The exam solution writes this step with the ratios inverted and a minus sign: $-\mathbb E_q\log[q/p_\theta]$. Both are the same number.</p>
+<h3>Sources</h3>
+<p><code>final24.tex</code> lines 207&ndash;209. E13.</p>
+</div>
+</article>
+
+<!-- S14 — Proof: Condition on the Clean Variable and Tail -->
+<article>
+<h2>15. Proof Step 3: Condition on the Clean Variable and Tail</h2>
+<p class="pace">02 Expand and condition &middot; &asymp;2 min &middot; elapsed &asymp;22 min</p>
+<p class="msg"><span class="kt">Message.</span> Given the clean variable and the tail, $X^{(n-1)}$ still has law $q(\cdot\mid x^{(0)})$; this star conditional independence is what turns each interior average into a KL.</p>
+<p>This is the step that the exam solution performs silently: it moves from log-ratio expectations (lines 208&ndash;209) to KL terms (lines 210&ndash;212) in one equality. The move needs the inner law of $X^{(n-1)}$ given the conditioning values of the model factor and of the forward factor.</p>
+<p>Fix $n\in\{2,\dots,N\}$ and $x^{(0)}$ with $q(x^{(0)})&gt;0$. Summing (integrating) the star product over $x^{(1)},\dots,x^{(n-2)}$ leaves</p>
+$$q(x^{(n-1)},x^{(n:N)}\mid x^{(0)})=\prod_{k=n-1}^{N}q(x^{(k)}\mid x^{(0)}),$$
+<p>because each removed factor integrates to $1$. For $n=2$ nothing is removed. Summing out $x^{(n-1)}$ as well gives $q(x^{(n:N)}\mid x^{(0)})=\prod_{k=n}^N q(x^{(k)}\mid x^{(0)})$. Dividing,</p>
+$$q(x^{(n-1)}\mid x^{(0)},x^{(n:N)})=q(x^{(n-1)}\mid x^{(0)}).$$
+<div class="detail">
+<h3>Details</h3>
+<p>The conditioning set includes $x^{(0)}$. Without it the claim fails: $X^{(n-1)}$ and the tail are dependent in general (page 5). The division is legitimate because the forward densities are positive.</p>
+<p>The checks script verifies this equality on random finite star laws, and shows that it fails when $X^{(0)}$ is dropped from the conditioning set.</p>
+<h3>Sources</h3>
+<p>E13 (&ldquo;Given $(x^0,x^{n:N})$, the law of $x^{n-1}$ is $q(\cdot\mid x^0)$ by star conditional independence&rdquo;). <code>final24.tex</code> lines 208&ndash;212.</p>
+</div>
+</article>
+
+<!-- S15 — Proof: Recognize Each Interior KL -->
+<article>
+<h2>16. Proof Step 4a: Each Interior Average Is a Negative KL</h2>
+<p class="pace">02 Expand and condition &middot; &asymp;2 min &middot; elapsed &asymp;24 min</p>
+<p class="msg"><span class="kt">Message.</span> Average the interior log ratio over $u=x^{(n-1)}$ first; by Step 3 the inner law is $q(u\mid x^{(0)})$, so the inner average is $-D$, and the outer average gives $-K_n$.</p>
+<p>The ratio depends on $x^{(0)}$, $u=x^{(n-1)}$ and the tail $x^{(n:N)}$ only. By the tower rule, average first over $u$ given $(x^{(0)},x^{(n:N)})$, then over $q(x^{(0)},x^{(n:N)})$. By Step 3 the inner law is $q(u\mid x^{(0)})$. Then</p>
+$$\int q(u\mid x^{(0)})\log\frac{p_\theta(u\mid x^{(n:N)})}{q(u\mid x^{(0)})}\,du$$
+$$=-D\big(q(\cdot\mid x^{(0)})\,\|\,p_\theta(\cdot\mid x^{(n:N)})\big).$$
+<p>Averaging over $q(x^{(0)},x^{(n:N)})$ gives $-K_n$.</p>
+<p>The integration variable is written $u$ so that it is not confused with the conditioning values. For finite laws the integral is a sum over $u$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>KL order: $D(q\|p_\theta)=\int q\log(q/p_\theta)$. The log ratio in the average is $\log(p_\theta/q)$, the reverse, so the sign is negative. Swapping the KL order gives a different number; the checks script's mutation tests show both the flipped sign and the swapped order fail.</p>
+<p>Without Step 3 the inner law would be $q(u\mid x^{(0)},x^{(n:N)})$, and the average would not be a KL with first argument $q(u\mid x^{(0)})$.</p>
+<h3>Sources</h3>
+<p>E13. <code>final24.tex</code> lines 208 and 210&ndash;211.</p>
+</div>
+</article>
+
+<!-- S16 — Proof: Recognize the Prior KL -->
+<article>
+<h2>17. Proof Step 4b: The Prior Average Is $-K_{\text{prior}}$</h2>
+<p class="pace">02 Expand and condition &middot; &asymp;2 min &middot; elapsed &asymp;26 min</p>
+<p class="msg"><span class="kt">Message.</span> The prior ratio depends only on $x^{(0)}$ and $v=x^{(N)}$; averaging over $v$ given $x^{(0)}$ and then over $x^{(0)}$ gives $-K_{\text{prior}}$.</p>
+<p>No conditional-independence step is needed here: the law of $X^{(N)}$ given $X^{(0)}$ is the forward factor itself. So</p>
+$$\int q(v\mid x^{(0)})\log\frac{p_\theta(v)}{q(v\mid x^{(0)})}\,dv$$
+$$=-D\big(q(x^{(N)}\!=\cdot\mid x^{(0)})\,\|\,p_\theta(x^{(N)}\!=\cdot)\big),$$
+<p>and averaging over $q(x^{(0)})$ gives $-K_{\text{prior}}$.</p>
+<p>The exam writes $p_\theta(X^{(N)})$, so the prior may depend on $\theta$. Do not say that this term is free of $\theta$; that is true only in specializations where the prior is fixed.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E13; E15 (do not claim that only interior terms train). <code>final24.tex</code> lines 209 and 212.</p>
+</div>
+</article>
+
+<!-- S17 — Work: Assemble and Check Signs -->
+<article>
+<h2>18. Work: Assemble and Check Signs</h2>
+<p class="pace">02 Expand and condition &middot; &asymp;5 min (student work) &middot; elapsed &asymp;31 min</p>
+<p class="msg"><span class="kt">Message.</span> Students assemble the identity and then check its index structure on the smallest case $N=2$.</p>
+<p>Give five minutes, alone or in pairs. Do not show page 19 before the pause ends.</p>
+<div class="detail">
+<h3>Staged hints</h3>
+<p>(1) Step 2 has three groups with plus signs. Steps 4a and 4b say each interior and prior average is minus a KL. (2) For $N=2$ there is one interior term, $n=2$. Which variable does it average inside, and what does the model factor condition on?</p>
+<h3>Full answer, Task 1</h3>
+<p>Insert Steps 4a and 4b into Step 2:</p>
+$$\mathcal L(\theta)=R-\sum_{n=2}^N K_n-K_{\text{prior}}.$$
+<p>This is the exam's target, with $R$ the reconstruction term.</p>
+<h3>Full answer, Task 2 ($N=2$)</h3>
+<p>Split the given ratio into three groups:</p>
+$$\log p_\theta(X^{(0)}\mid X^{(1)},X^{(2)})$$
+$$+\log\frac{p_\theta(X^{(1)}\mid X^{(2)})}{q(X^{(1)}\mid X^{(0)})}$$
+$$+\log\frac{p_\theta(X^{(2)})}{q(X^{(2)}\mid X^{(0)})}.$$
+<p>&bull; $R$: no inside average; the log is averaged over the whole joint $q$; the model conditions on $(x^{(1)},x^{(2)})$.<br>
+&bull; $K_2$: inside variable $x^{(1)}$, law $q(\cdot\mid x^{(0)})$; the model conditions on $x^{(2)}$; outer law $q(x^{(0)},x^{(2)})$.<br>
+&bull; $K_{\text{prior}}$: inside variable $x^{(2)}$, law $q(\cdot\mid x^{(0)})$; the model has no conditioning; outer law $q(x^{(0)})$.</p>
+<p>So $\mathcal L(\theta)=R-K_2-K_{\text{prior}}$.</p>
+<h3>Likely errors</h3>
+<p>A plus sign before a KL; writing $K_2$ for the prior term (at $N=2$, $K_N=K_2$ is the interior term); averaging $K_2$ over $q(x^{(0)})\,q(x^{(2)})$ instead of the joint $q(x^{(0)},x^{(2)})$.</p>
+<h3>Sources</h3>
+<p>E13.</p>
+</div>
+</article>
+
+<!-- S18 — Proof Recap: One Factorization Chain -->
+<article>
+<h2>19. Proof Recap: One Factorization Chain</h2>
+<p class="pace">02 Expand and condition &middot; &asymp;2 min &middot; elapsed &asymp;33 min</p>
+<p class="msg"><span class="kt">Message.</span> One chain recovers the exam's identity: expand and pair give log-ratio averages, and conditioning on the clean variable and the tail turns each into a KL.</p>
+<p>Walk the three lines. Line 1 is the definition. Line 2 is Steps 1&ndash;2. Line 3 is Steps 3&ndash;4. Every expectation is kept; none is dropped or replaced by a sample. This is the only recap of the proof.</p>
+<div class="detail">
+<h3>Full original wording: the exam solution</h3>
+<p>Lines 202&ndash;214 (displays broken for width; two typos quoted as is):</p>
+<blockquote><strong>Solution.</strong>
+$$\mathcal{L}(\theta) =$$
+$$\mathbb{E}_{q} \left[\log\frac{p_{\theta}(X^{(0)}, \dots, X^{(N)})}{q(X^{(1)}, \dots, X^{(N)}|X^{(0)})}\right]$$
+<br>Line 206 in LaTeX source (its fraction is too wide to display here; it is the start formula of page 11):<br><code>=&amp; \fE_{q} \left[\log\frac{p_{\theta}(X^{(N)}) \prod_{n=1}^N p_{\theta}(X^{(n-1)}|X^{(n)}, \dots, X^{(N)})}{\prod_{n=1}^Nq(X^{(n)}|X^{(0)})}\right]\\</code>
+$$=\mathbb{E}_{q} \left[\log p_{\theta}(X^{(0)}|X^{(1)}, \dots, X^{(N)})\right]$$
+$$-\sum_{n=2}^N \mathbb{E}_q[$$
+$$\log \frac{q(X^{(n-1)}|X^{(0)})}{p_\theta(X^{(n-1)}|X^{(n)},\dots, X^{(N)}))}]$$
+$$-\mathbb{E}_q[\log \frac{q(X^{(N)}|X^{(0)})}{p_\theta(X^{(N)}))}]$$
+$$=\mathbb{E}_{q} \left[\log p_{\theta}(X^{(0)}|X^{(1)}, \dots, X^{(N)})\right]$$
+$$-\mathbb{E}_q[\sum_{n=2}^N D(q(X^{(n-1)}|X^{(0)})$$
+$$\| p_\theta(X^{(n-1)}|X^{(n)},\dots, X^{(N)}))]$$
+$$-\mathbb{E}_q[D(q(X^{(N)}|X^{(0)})\|p_\theta(X^{(N)}))].$$</blockquote>
+<p>Typos: lines 208 and 209 each close the denominator with one extra parenthesis. The last equality is where the star conditional independence (page 15) is used; the solution does not state it.</p>
+<h3>Sources</h3>
+<p><code>final24.tex</code> lines 202&ndash;214. E13.</p>
+</div>
+</article>
+
+<!-- S19 — 03 Check the Identity -->
+<article>
+<h2>20. Check the Identity</h2>
+<p class="pace">03 Check the identity &middot; &asymp;0.5 min &middot; elapsed &asymp;33.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The smallest hierarchy, $N=2$, already shows every term; a binary version gives numbers. Both are instructor illustrations, not exam material.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E13 (optional original illustration); E14.</p>
+</div>
+</article>
+
+<!-- S20 — Two Latents Expose Every Term -->
+<article>
+<h2>21. Two Latents Already Need Both KL Penalties</h2>
+<p class="pace">03 Check the identity &middot; &asymp;2 min &middot; elapsed &asymp;35.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With $N=2$ the identity has one reconstruction term, one interior KL $K_2$ and the prior KL; the model's conditioning sets differ: $(x^{(1)},x^{(2)})$ for reconstruction, $x^{(2)}$ for $K_2$, none for the prior.</p>
+<p>Solid arrows are the two forward factors, both from $X^{(0)}$. Dashed arrows are the model: from $X^{(2)}$ to $X^{(1)}$, and from both $X^{(1)}$ and $X^{(2)}$ to $X^{(0)}$.</p>
+<p>Fixed $x^{(0)}$ versus the outer average: inside $K_2$ the KL is computed for fixed $(x^{(0)},x^{(2)})$, then averaged under $q(x^{(0)},x^{(2)})$. Inside $K_{\text{prior}}$ the KL is computed for fixed $x^{(0)}$, then averaged under $q(x^{(0)})$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E13. Original diagram (E14).</p>
+</div>
+</article>
+
+<!-- S21a — A Binary Star Checks the Numbers -->
+<article>
+<h2>22. A Binary Star With a Whole-Tail Model</h2>
+<p class="pace">03 Check the identity &middot; &asymp;1 min &middot; elapsed &asymp;36.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A binary instance of the $N=2$ star, small enough to enumerate all eight outcomes, with a model whose last factor ignores $X^{(2)}$.</p>
+<p>Forward star: $X^{(0)}$ a fair bit; $X^{(1)}=X^{(0)}\oplus Z_1$ and $X^{(2)}=X^{(0)}\oplus Z_2$ with $Z_1\sim\text{Bern}(0.1)$, $Z_2\sim\text{Bern}(0.2)$, and $Z_1,Z_2,X^{(0)}$ independent. This is a star law: given $X^{(0)}$ the two noisy bits are independent.</p>
+<p>Model: $p_\theta(x^{(2)})=\tfrac12$; $X^{(1)}$ flips $X^{(2)}$ with probability $0.3$; $X^{(0)}$ flips $X^{(1)}$ with probability $0.15$ and ignores $X^{(2)}$. The whole tail is allowed, not required.</p>
+<p>The model marginal of $X^{(0)}$ is fair: $X^{(2)}$ is fair, and a flip of a fair bit is fair, twice. So $-\mathbb E_q\log p_\theta(X^{(0)})=1$ bit.</p>
+<div class="detail">
+<h3>The eight outcomes</h3>
+<p>Exact probabilities of $(x^{(0)},x^{(1)},x^{(2)})$; the table is symmetric under flipping all three bits.</p>
+<table>
+<tr><th>$x^{(0)}x^{(1)}x^{(2)}$</th><th class="num">$q$</th><th class="num">$p_\theta$</th></tr>
+<tr><td>000, 111</td><td class="num">0.36</td><td class="num">0.2975</td></tr>
+<tr><td>001, 110</td><td class="num">0.09</td><td class="num">0.1275</td></tr>
+<tr><td>010, 101</td><td class="num">0.04</td><td class="num">0.0225</td></tr>
+<tr><td>011, 100</td><td class="num">0.01</td><td class="num">0.0525</td></tr>
+</table>
+<p>For example $q(0,0,0)=\tfrac12\cdot0.9\cdot0.8$ and $p_\theta(0,0,0)=\tfrac12\cdot0.7\cdot0.85$.</p>
+<h3>Sources</h3>
+<p>E13 (original illustration, not exam text or data). Laws recomputed by <code>checks/check-problems14.py</code> Part A.</p>
+</div>
+</article>
+
+<!-- S21b — A Binary Star Checks the Numbers -->
+<article>
+<h2>23. Enumeration Matches the Decomposition</h2>
+<p class="pace">03 Check the identity &middot; &asymp;1 min &middot; elapsed &asymp;37.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Averaging the log ratio directly gives $-\mathcal L(\theta)\approx1.126187$ bits, and the three groups give the same value; the gap to the 1-bit likelihood is a KL.</p>
+<p>The three groups, in bits:</p>
+<p>&bull; $-R=0.1\log\tfrac1{0.15}+0.9\log\tfrac1{0.85}\approx0.484715$, since $X^{(0)}\ne X^{(1)}$ with probability $0.1$ under $q$.<br>
+&bull; $K_2=0.8\,D_b(0.1\|0.3)+0.2\,D_b(0.1\|0.7)\approx0.363400$, since $X^{(2)}=X^{(0)}$ with probability $0.8$.<br>
+&bull; $K_{\text{prior}}=D_b(0.2\|0.5)=1-h(0.2)\approx0.278072$.</p>
+<p>Here $D_b(a\|b)$ is the KL between Bernoulli laws with parameters $a$ and $b$, and $h$ is the binary entropy, both in bits. The sum $0.484715+0.363400+0.278072=1.126187$ agrees with the direct average to all six decimals shown; in general rounded parts can differ in the last digit, hence the slide's caveat.</p>
+<p>Gap: $-\mathcal L(\theta)-1\approx0.126187$ bits $=\mathbb E_q\log p_\theta(X^{(0)})-\mathcal L(\theta)$, the averaged posterior KL of page 7.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Every value is rounded to six decimals. In nats (E13) the same quantities are $0.780613$, $0.335979$, $0.251889$, $0.192745$; dividing by $\ln2$ gives the bit values. The script recomputes both and parses the numbers printed on the slide. Reprint them with <code>python3 checks/check-problems14.py --print-s21</code>.</p>
+<h3>Sources</h3>
+<p>E13 (nats values; &ldquo;divide every value by $\ln2$&rdquo;); <code>checks/check-problems14.py</code> Part A.</p>
+</div>
+</article>
+
+<!-- S22 — The Factorization Determines the Proof -->
+<article>
+<h2>24. The Forward Factorization Fixes Each KL Target</h2>
+<p class="pace">03 Check the identity &middot; &asymp;1.5 min &middot; elapsed &asymp;39 min</p>
+<p class="msg"><span class="kt">Message.</span> The bound $\mathcal L(\theta)\le\mathbb E_q\log p_\theta(X^{(0)})$ holds for any forward law, but the law inside each KL comes from the forward factorization.</p>
+<p>Star law: given $(x^{(0)},x^{(n:N)})$, $X^{(n-1)}$ has law $q(\cdot\mid x^{(0)})$, so the KL targets are the forward factors themselves.</p>
+<p>Markov forward chain $q(x^{(n)}\mid x^{(n-1)})$: given $X^{(0)}$, the variables still form a Markov chain, so given $(x^{(0)},x^{(n:N)})$ only $x^{(n)}$ matters among the tail variables, and the inner law is $q(x^{(n-1)}\mid x^{(0)},x^{(n)})$. That law is not $q(x^{(n-1)}\mid x^{(0)})$ in general, so the star identity is false for a Markov chain. The ELBO bound itself is unaffected.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The checks script builds random finite Markov forward chains, verifies the Markov conditional above, and shows that the star decomposition (with $q(x^{(n-1)}\mid x^{(0)})$ targets) does not reproduce $\mathcal L(\theta)$ for them. Rewriting the Markov case needs further steps that this exam does not ask for.</p>
+<h3>Sources</h3>
+<p>E03 (ELBO bound for any variational law); E13 (do not replace the star by a Markov chain).</p>
+</div>
+</article>
+
+<!-- S23 — Questions -->
+<article>
+<h2>25. Questions</h2>
+<p class="pace">03 Check the identity &middot; &asymp;1 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> Two closing questions recover the two facts the proof needed.</p>
+<p><strong>Which independence licensed each KL?</strong> Conditional independence of $X^{(n-1)}$ from the tail $X^{(n:N)}$ given $X^{(0)}$, from the star product (page 15). Marginal independence was never used and is false in general. The prior KL needed no independence.</p>
+<p><strong>What may the model see?</strong> Each factor $p_\theta(x^{(n-1)}\mid x^{(n:N)})$ may see the whole tail; it may ignore part of it (page 22). It may not see $x^{(0)}$ except in the reconstruction factor, where $x^{(0)}$ is the predicted variable.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E01, E13. Authentic source: <code>final24.tex</code> lines 177&ndash;214.</p>
+</div>
+</article>
+
+</body>
+</html>

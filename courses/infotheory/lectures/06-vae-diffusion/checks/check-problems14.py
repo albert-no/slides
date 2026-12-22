@@ -373,7 +373,7 @@ def part_e(bits, gap):
        "note nat values are the E13 values rounded to 6 decimals")
     n_slides = len(re.findall(r'<div class="slide[ "]', deck))
     ok(n_slides == 25 and "1 / 25" in deck, f"deck has {n_slides} slides and counter 1 / 25")
-    n_art = len(re.findall(r"<article>", note))
+    n_art = len(re.findall(r"<article[ >]", note))
     ok(n_art == n_slides, f"note has {n_art} articles, one per slide")
     for path, txt in ((DECK, deck), (NOTE, note)):
         bad = [hex(ord(c)) for c in txt if ord(c) < 32 and c not in "\t\n\r"]

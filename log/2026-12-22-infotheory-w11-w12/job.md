@@ -3,8 +3,8 @@ size: large
 deck: courses/infotheory/lectures/05-information-bottleneck/ (two lectures, two problem sessions, four paired notes)
 audience / mode / duration: AAI5016 master's; rigorous; lectures 90 minutes each within 120-minute slots, problems 40 minutes each within 60-minute slots
 baseline: 5cfbecf873ff4fc09154391eb0f2f26cf49aa8c9
-id commit: pending executor's separate ID-only commit
-branch: 2026-12-22-infotheory-w11-w12 (create from exact baseline)
+id commit: 52ce1977a3df8bb0bc082c1b727a7a97372080b6 (attribute-only versus pre-ID219f5bd866b882eebaf4594023745b5d844159c9 independently verified)
+branch: 2026-12-22-infotheory-w11-w12 (created from exact baseline; local df8ded25e245ac0fff0f46b59f540e29d4286f79, origin df026f55a65cc2330caae33f85a7c13c5c19e49f)
 pr: none; topic package for one cumulative parent course PR
 state: in-work
 round: 0 of 3
@@ -15,6 +15,12 @@ albert decisions:
   - Active work order: plan-v1.md. Build only folder 5. W13–W14 remains held until this folder's approved pushed closeout and exact parent integration are verified.
   - C23: report each new commit (including local and record-only commits) or actual limit to slides-review, who reports to Albert. Distinguish local/pushed/in-review/approved; do not post pipeline updates directly to Albert.
   - Records: in the first authorized topic record, copy this job/requests/evidence/plan and refresh parent job/evidence plus completed W9–W10 job.md unchanged from their working copies. No frozen-file edits, no separate integration-only commit.
+  - Record checkpoint 2026-12-22 22:12 KST: pushed df026f55a65cc2330caae33f85a7c13c5c19e49f verified; sole parent is baseline5cfbecf873ff4fc09154391eb0f2f26cf49aa8c9. Local/origin child refs match. Exactly seven authorized record files changed, all copies byte-identical to working files before this header update. No teaching edits in this commit. P1–P4 implementation starting per slides; state in-work, round0 of3.
+  - Package checkpoint 2026-12-22 22:23 KST: local P4/P12 commit137809fb4dfe3c5391be9774a26f2566a7204102 on it11-p4 and P3/P11 commit3b1ecba4155620cfb57e293dd22918b41657c4c2 on it11-p3 independently verified. Both directly descend from df026f5 and each adds only its authorized problem main/note/check files. Child local/origin still df026f5; package commits are not integrated or pushed. Scope/status check only, not content approval. Await P1–P2 and integrated pushed work-r1.
+  - Package checkpoint 2026-12-22 22:29 KST: local P2/L12 commit8d2898cfb047326fdf888fb6527b0721eb580ab2 on it11-p2 independently verified. Direct parentdf026f5; only authorized L12 main/note/check files added. Child local/origin still df026f5; not integrated or pushed. Scope/status check, not content approval. P1 remains pending before integration/work-r1.
+  - Package integration checkpoint 2026-12-22 22:34 KST: P1/L11 cf68a72b9aa168a18b5b8dd05ea7f8b90d735697 and merge commits5c5bd2b0a233fdf0caf85b576aa3d7125adfd556 (P2), d4c2a097d3381bc79a637d5ba8d9e31b10b51805 (P3), df1bc69bec65389a404a43a44281ebbfdb42aed7 (P4) independently verified. Job local head df1bc69; origin still df026f5, not pushed. All12 added files are authorized main/note/check files and match their package commits byte-for-byte. Scope/ancestry verification only; no content review yet. Outlines, density integration and ID-only commit pending before pushed work-r1.
+  - Integration checkpoint 2026-12-22 22:38 KST: local pre-ID draft219f5bd866b882eebaf4594023745b5d844159c9 verified, parentdf1bc69. Five changed files confined to authorized root/series/target outlines and L11/L12 main decks. Local child head matches; origin remains df026f5, not pushed. Scope/status check only; content and render review awaits complete pushed work-r1. Record this SHA as the pre-ID comparison baseline when the ID-only pointer arrives.
+  - ID checkpoint 2026-12-22 22:39 KST: local52ce1977a3df8bb0bc082c1b727a7a97372080b6 changes only data-slide-id attributes in eight main/note files; stripping them reproduces exact pre-ID219f5bd bytes. Paired IDs/order and uniqueness verified: lecture11-information-bottleneck.html=42, lecture12-supervised-vib.html=38, problems11-js-information.html=22, problems12-processing-representations.html=21. Follow-updf8ded25e245ac0fff0f46b59f540e29d4286f79 only updates check-vib.py from asserting no IDs to checking stable IDs. Local head matches, origin stilldf026f5; not pushed. Structural verification, not teaching-content approval; await pushed work-r1.
   - No actual usage-limit event; no five-hour timer scheduled. On a real event use the parent plan-v4 checkpoint/recovery procedure.
   - No child PR, no main changes, no force push, no branch deletion, no merge authorization.
 

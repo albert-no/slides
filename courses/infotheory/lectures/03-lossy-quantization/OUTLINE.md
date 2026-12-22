@@ -9,15 +9,15 @@ Archived predecessors (read-only): `../backup/04-lossy/lossy1-foundations.html` 
 | Week | Deck | Note | Slides | Time | Topic |
 |---|---|---|---|---|---|
 | 5 | `lecture05-continuous-quantization.html` | `lecture05-continuous-quantization-note.html` | 40 | 90 | Bins and resolution, differential entropy, scaling, continuous KL/MI, Gaussian noise channel, Gaussian MaxEnt |
-| 5 | `problems05-mi-bottleneck.html` | `problems05-mi-bottleneck-note.html` | 18 | 40 | Pairwise vs joint MI (parity); k-state bottleneck ceiling |
+| 5 | `problems05-mi-bottleneck.html` | `problems05-mi-bottleneck-note.html` | 19 | 40 | Pairwise vs joint MI (parity); k-state bottleneck ceiling |
 | 6 | `lecture06-rate-distortion.html` | `lecture06-rate-distortion-note.html` | 44 | 90 | Distortion, test channels, R_I(D) properties, Shannon's RD theorem: converse, binary example, random-codebook achievability |
 | 6 | `problems06-continuous-maxent.html` | `problems06-continuous-maxent-note.html` | 19 | 40 | Exponential entropy (nats), scaling, MaxEnt at fixed mean |
 | 7 | `lecture07-gaussian-scalar.html` | `lecture07-gaussian-scalar-note.html` | 39 | 90 | Gaussian R(D) with proof, scalar quantizers, Lloyd–Max, payload vs metadata, output-weighted error |
-| 7 | `problems07-rate-distortion.html` | `problems07-rate-distortion-note.html` | 19 | 40 | RD with a forbidden reconstruction; adding a reproduction symbol |
+| 7 | `problems07-rate-distortion.html` | `problems07-rate-distortion-note.html` | 20 | 40 | RD with a forbidden reconstruction; adding a reproduction symbol |
 | 8 | `lecture08-turboquant.html` | `lecture08-turboquant-note.html` | 43 | 90 | Random rotation, scalar codebook per coordinate, QJL residual correction, KV-cache attention, reported evidence |
 | 8 | `problems08-gaussian-pair.html` | `problems08-gaussian-pair-note.html` | 24 | 40 | RD of an independent Gaussian pair: decoupling, lower bound, product construction |
 
-Slides carry `data-slide-id` (plan row IDs); the matching note `<article>` has the same ID, one per slide, same order. Splits: `lecture06` S12a/S12b, `lecture08` S08a/S08b, `problems08` S04a/S04b; every other page number equals its ID number. Figures: two crops of TurboQuant Fig. 1 (`figures/lecture08-fig1-b2-mse.png`, `lecture08-fig1-b2-prod.png`: Zandieh et al., ICLR 2026, p. 7, *b* = 2 panels, rendered at 600 dpi, crop boxes in the L8 S33 note) and one generated plot (`figures/problems07-rd-curves.svg`, written by `checks/check-problems78.py`); every other exhibit is inline HTML/SVG. Exact checks in `checks/` (run from this folder; each prints ALL CHECKS PASSED): `check-continuous.py` (L5), `check-rd.py` (L6), `check-quantizers.py` (L7), `check-turboquant.py` (L8), `check-problems56.py`, `check-problems78.py`.
+Slides carry `data-slide-id` (plan row IDs); the matching note `<article>` has the same ID, one per slide, same order. Splits: `lecture06` S12a/S12b, `lecture08` S08a/S08b, `problems08` S04a/S04b, `problems05` S12a/S12b and `problems07` S14a/S14b (review r1); after a split, page numbers run one ahead of the ID number; elsewhere page number equals ID number. Figures: two crops of TurboQuant Fig. 1 (`figures/lecture08-fig1-b2-mse.png`, `lecture08-fig1-b2-prod.png`: Zandieh et al., ICLR 2026, p. 7, *b* = 2 panels, rendered at 600 dpi, crop boxes in the L8 S33 note) and one generated plot (`figures/problems07-rd-curves.svg`, written by `checks/check-problems78.py`); every other exhibit is inline HTML/SVG. Exact checks in `checks/` (run from this folder; each prints ALL CHECKS PASSED): `check-continuous.py` (L5), `check-rd.py` (L6), `check-quantizers.py` (L7), `check-turboquant.py` (L8), `check-problems56.py`, `check-problems78.py`.
 
 ---
 
@@ -55,11 +55,11 @@ Proofs on slides: R_I monotone (S11 `:239`), convexity (S12a `:263`, S12b `:282`
 |---|---|---|---|
 | Title / Contents / opening (how much error does one bit buy?) | S01–S03 | 3 | `:59-125` |
 | **01 — Gaussian Benchmark** | S04–S17: recall card, Gaussian R_I(D) and proof (route, three steps), endpoints, backward construction, forward kernel shrinks the mean, test channel ≠ finite codebook (operational statement cited, not proved), each ideal bit quarters distortion | 31.5 | `:127-356` |
-| **02 — Scalar Quantizer Design** | S18–S31: cells and representatives, zero bits, centroid and nearest-neighbour conditions, Lloyd–Max, monotone decrease without global guarantee, one-bit sign quantizer (σ²(1 − 2/π) ≈ 0.3634σ²), scalar vs block, four-level Lloyd run to ≈ 0.1175σ² | 38.5 | `:358-669` |
-| **03 — What Weight Error Predicts** | S32–S37: payload vs metadata bits, wide range wastes resolution, linear layer weights error directions, smaller weight MSE with larger output MSE, choose the metric first | 14.5 | `:671-822` |
-| Recap / closing | S38–S39 | 2.5 | `:824-847` |
+| **02 — Scalar Quantizer Design** | S18–S31: cells and representatives, zero bits, centroid and nearest-neighbour conditions, Lloyd–Max, monotone decrease without global guarantee, one-bit sign quantizer (σ²(1 − 2/π) ≈ 0.3634σ²), scalar vs block, four-level Lloyd run to ≈ 0.1175σ² | 38.5 | `:358-670` |
+| **03 — What Weight Error Predicts** | S32–S37: payload vs metadata bits, wide range wastes resolution, linear layer weights error directions, smaller weight MSE with larger output MSE, choose the metric first | 14.5 | `:672-823` |
+| Recap / closing | S38–S39 | 2.5 | `:825-848` |
 
-Proofs on slides: Gaussian R_I(D) (S06 `:151`; route S07 `:164`, S08 `:179`, S09 `:194`, S10 `:208`; achieving law S12 `:238`, S13 `:255`, S14 `:269`), centroid condition (S21 `:415`), nearest-neighbour condition (S22 `:428`), Lloyd monotone decrease (S24 `:460`), best one-bit amplitude (S26 `:494`), scalar vs block gap (S27 `:507`), output-error counterexample (S36 `:761`).
+Proofs on slides: Gaussian R_I(D) (S06 `:151`; route S07 `:164`, S08 `:179`, S09 `:194`, S10 `:208`; achieving law S12 `:238`, S13 `:255`, S14 `:269`), centroid condition (S21 `:416`), nearest-neighbour condition (S22 `:429`), Lloyd monotone decrease (S24 `:461`), best one-bit amplitude (S26 `:495`), scalar vs block gap (S27 `:508`), output-error counterexample (S36 `:762`).
 
 **Note.** Expands each step; S16 records the operational Gaussian RD theorem as cited (E08) and why a finite nearest-codeword error is not independent Gaussian noise; Lloyd values 0.195754 and 0.117482 from `checks/check-quantizers.py`.
 
@@ -70,7 +70,7 @@ Proofs on slides: Gaussian R_I(D) (S06 `:151`; route S07 `:164`, S08 `:179`, S09
 | Title / Contents / opening (cached vectors must preserve attention's computations) | S01–S03 | 3 | `:74-138` |
 | **01 — Rotation and Reconstruction** | S04–S17: weight vs KV storage, MSE vs inner-product distortion, orthogonal rotation, Πx uniform on the sphere and coordinate density f_d (split S08a/S08b), Gaussian-like ≠ i.i.d., offline codebook, rotate–index–derotate, one-bit finite-d MSE, mean shrinkage, 2/π limit, reported 4^(−b) rate, proof outline | 32 | `:140-523` |
 | **02 — Residual Inner-Product Correction** | S18–S33: correct the residual, QJL sign sketch, QJL unbiasedness and variance proof (five steps, recap), scaled residual sketch, conditional-error proof, final bound (total b ≥ 2 per plan), payload vs scale bits, published Fig. 1 histograms | 38.5 | `:525-770` |
-| **03 — Attention and Evidence** | S34–S41: keys set scores, values set outputs, unbiased scores ≠ unbiased softmax, cache payload vs context, Table 1 average at 3.5 bits, ideal randomness vs fast transforms, quantize for the quantity you need | 16 | `:772-1003` |
+| **03 — Attention and Evidence** | S34–S41: keys set scores, fixed weights preserve unbiased value averages, unbiased scores ≠ unbiased softmax, cache payload vs context, Table 1 average at 3.5 bits, ideal randomness vs fast transforms, quantize for the quantity you need | 16 | `:772-1003` |
 | Closing | S42 | 0.5 | `:1005-1009` |
 
 Proofs on slides: rotation preserves geometry (S07 `:219`), uniform Πx and f_d (S08a `:239`, S08b `:300`), MSE as a sum of scalar costs (S12 `:412`), one-bit finite-d MSE (S13 `:425`), 2/π limit (S15 `:454`), QJL (route S21 `:568`, S22 `:581`, S23 `:613`, S24 `:625`, S25 `:637`, recap S26 `:653`), residual correction (S27 `:665`, S28 `:682`, S29 `:695`, S30 `:707`, bound S31 `:719`), softmax bias (S37 `:815`). Theorem 1's 4^(−b) rate (S16 `:497`) is reported with its source, not proved.
@@ -83,8 +83,8 @@ Proofs on slides: rotation preserves geometry (S07 `:219`), uniform Πx and f_d 
 |---|---|---|---|
 | Title / recall | S01–S02 | 2.5 | `:55-78` |
 | **Pairwise is not joint** | S03–S10: question, work pause, parity counterexample, four outcomes, zero single MIs, pair determines X, chain rule locates the bit | 18.5 | `:80-179` |
-| **Bottleneck** | S11–S16: k-state ceiling, work pause, DPI step, cardinality step, expansion cannot exceed the ceiling | 16.5 | `:181-277` |
-| Synthesis / closing | S17–S18 | 2.5 | `:279-302` |
+| **Bottleneck** | S11–S16 (split S12a/S12b): setup of the narrow middle, k-state ceiling, work pause, DPI step, cardinality step, expansion cannot exceed the ceiling | 16.5 | `:181-294` |
+| Synthesis / closing | S17–S18 | 2.5 | `:296-319` |
 
 ## problems06-continuous-maxent.html — Differential entropy and maximum entropy (40 min, nats)
 
@@ -102,8 +102,8 @@ Proofs on slides: rotation preserves geometry (S07 `:219`), uniform Πx and f_d 
 |---|---|---|---|
 | Title / recall | S01–S02 | 2.5 | `:50-72` |
 | **Forbidden reconstruction** | S03–S12: question, work pause, feasible joint laws, zero cell, free mass t, I(t), optimum at t = D, endpoints, piecewise answer, comparison plot | 24.5 | `:74-182` |
-| **Added column** | S13–S18: question, work pause, embed the old optimizer, not necessarily strict, opposite movements | 12.5 | `:184-247` |
-| Closing | S19 | 0.5 | `:249-253` |
+| **Added column** | S13–S18 (split S14a/S14b): original problem fixed, one reproduction choice added, work pause, embed the old optimizer, not necessarily strict, opposite movements | 12.5 | `:184-261` |
+| Closing | S19 | 0.5 | `:263-267` |
 
 ## problems08-gaussian-pair.html — RD of an independent Gaussian pair (40 min)
 
@@ -115,6 +115,6 @@ Proofs on slides: rotation preserves geometry (S07 `:219`), uniform Πx and f_d 
 | **Product construction** | S16–S22: part (c), work pause, coupled scalar optima, feasibility, additivity, saturation and lossless endpoint, the bounds meet | 13.5 | `:251-323` |
 | Closing | S23 | 0.5 | `:325-329` |
 
-Proofs on slides (sessions): P05 parity (S06 `:116`, chain rule S10 `:170`), bottleneck (S14 `:215`, S15 `:228`, S16 `:241`); P06 (S06 `:110`, S09 `:149`, MaxEnt S14 `:204`, S15 `:214`, S16 `:226`, S17 `:236`); P07 (S06 `:108`, S07 `:118`, S09 `:140`, S11 `:163`, S16 `:218`, S17 `:227`); P08 (S09 `:177`, S10 `:187`, S14 `:233`, S15 `:242`, S19 `:284`, S20 `:294`, S21 `:303`, S22 `:316`).
+Proofs on slides (sessions): P05 parity (S06 `:116`, chain rule S10 `:170`), bottleneck (S14 `:232`, S15 `:245`, S16 `:258`); P06 (S06 `:110`, S09 `:149`, MaxEnt S14 `:204`, S15 `:214`, S16 `:226`, S17 `:236`); P07 (S06 `:108`, S07 `:118`, S09 `:140`, S11 `:163`, S16 `:232`, S17 `:241`); P08 (S09 `:177`, S10 `:187`, S14 `:233`, S15 `:242`, S19 `:284`, S20 `:294`, S21 `:303`, S22 `:316`).
 
 **Provenance (sessions; historical assessments, evidence E14).** P05: Midterm 2026 P1(1–2) (`../../overleaf/hwexam/midterm26.tex`), consolidating W4 as guided retrieval. P06: Final 2026 P1(a–c), in nats (`../../exam/final26.tex`). P07: Final 2024 P1 and P3 (`../../exam/final24.tex`); the exam solution's t = D without proof is corrected in the note. P08: Final 2026 P2(a–c) (`../../exam/final26.tex`), σᵢ² > 0 stated; the exam's parts (b)/(c) omit D_i ≥ 0, stated on S04b; stops at the allocation minimum (no reverse water-filling). **Notes:** worked solutions with work-pause timings, exact exam locators, and the instructor checks marked as additions.

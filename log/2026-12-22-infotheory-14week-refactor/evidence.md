@@ -1,0 +1,224 @@
+# Evidence map — stage 1–3 proposal
+
+Baseline: `0f511326363c1080354ebb4b16b13ce89b329de5`. Accessed 2026-12-22. Append-only.
+
+The source cutoff is the existing course. Original papers below verify retained topics; no new topic survey is proposed.
+
+## E01 — Baseline scope
+- Claim: Eight topic folders contain 21 main decks and paired instructor notes, covering foundations, lossless/continuous/lossy information theory, MI estimation, divergences, diffusion and IB. The course root identifies AAI5016 as master-level.
+- Source/version/locator: [courses/infotheory/lectures/OUTLINE.md](https://github.com/albert-no/slides/blob/0f511326363c1080354ebb4b16b13ce89b329de5/courses/infotheory/lectures/OUTLINE.md); frozen baseline above.
+- Setup: existing course exposition or historical problem as identified; no new empirical numbers.
+- Does not establish: This is an inventory, not an endorsement of every mathematical claim. Actual HTML counts supersede stale outline counts.
+- Label: unresolved (local course record; externally published status not asserted).
+
+## E02 — Discrete foundations
+- Claim: Entropy, maximum entropy on a finite alphabet, KL and Gibbs inequality; companion entropy2-joint-mi-fano.html lines 111–487 gives chain rules, MI, conditional MI and DPI. Lines 518 onward cover Fano.
+- Source/version/locator: [courses/infotheory/lectures/01-entropy/entropy1-entropy-kl.html#L130-L632](https://github.com/albert-no/slides/blob/0f511326363c1080354ebb4b16b13ce89b329de5/courses/infotheory/lectures/01-entropy/entropy1-entropy-kl.html#L130-L632); frozen baseline above.
+- Setup: existing course exposition or historical problem as identified; no new empirical numbers.
+- Does not establish: Proposed core retains the first group through DPI. Fano is deferred rather than squeezed into the same week.
+- Label: published result (classical; local exposition).
+
+## E03 — Lossless coding
+- Claim: Kraft, entropy bounds and Huffman optimality are already in the course. lossless2-aep-arithmetic.html lines 98–297 supplies AEP, typical sets and both directions of the source-coding theorem.
+- Source/version/locator: [courses/infotheory/lectures/02-lossless/lossless1-codes.html#L213-L524](https://github.com/albert-no/slides/blob/0f511326363c1080354ebb4b16b13ce89b329de5/courses/infotheory/lectures/02-lossless/lossless1-codes.html#L213-L524); frozen baseline above.
+- Setup: existing course exposition or historical problem as identified; no new empirical numbers.
+- Does not establish: Variable-length zero-error expected length and fixed-length vanishing block error are distinct models. Arithmetic/universal coding are not prerequisites for the selected theorem chain.
+- Label: published result (classical; local exposition).
+
+## E04 — Continuous foundations
+- Claim: Differential entropy, scaling, continuous KL/MI; diffentropy2-maxent-gaussian.html lines 142–191 gives Gaussian maximum entropy and its KL proof.
+- Source/version/locator: [courses/infotheory/lectures/03-diffentropy/diffentropy1-foundations.html#L106-L463](https://github.com/albert-no/slides/blob/0f511326363c1080354ebb4b16b13ce89b329de5/courses/infotheory/lectures/03-diffentropy/diffentropy1-foundations.html#L106-L463); frozen baseline above.
+- Setup: existing course exposition or historical problem as identified; no new empirical numbers.
+- Does not establish: Differential entropy is coordinate-dependent and can be negative. No EPI, water-filling or I-MMSE theorem is needed for the selected path.
+- Label: published result (classical; local exposition).
+
+## E05 — Rate–distortion foundations
+- Claim: Operational and information R(D), test channels, complete converse, binary worked example, random-codebook/typicality achievability argument.
+- Source/version/locator: [courses/infotheory/lectures/04-lossy/lossy1-foundations.html#L758-L1157](https://github.com/albert-no/slides/blob/0f511326363c1080354ebb4b16b13ce89b329de5/courses/infotheory/lectures/04-lossy/lossy1-foundations.html#L758-L1157); frozen baseline above.
+- Setup: existing course exposition or historical problem as identified; no new empirical numbers.
+- Does not establish: Retain the current finite-alphabet/memoryless setting for the coding argument. Typical-source conditioning, distortion control on the failure event, and regularity qualifications must be explicit; do not promise a stronger general theorem.
+- Label: published result (classical; local exposition).
+
+## E06 — Gaussian rate–distortion
+- Claim: Gaussian squared-error R(D), maximum-entropy converse and independent backward test channel; lossy4-turboquant.html lines 529–539 uses its inverse rate–distortion scaling as a compression benchmark.
+- Source/version/locator: [courses/infotheory/lectures/04-lossy/lossy2-gaussian-laplacian.html#L145-L303](https://github.com/albert-no/slides/blob/0f511326363c1080354ebb4b16b13ce89b329de5/courses/infotheory/lectures/04-lossy/lossy2-gaussian-laplacian.html#L145-L303); frozen baseline above.
+- Setup: existing course exposition or historical problem as identified; no new empirical numbers.
+- Does not establish: A Gaussian source benchmark is not an exact prediction for neural weight distributions, finite scalar quantizers, or downstream task accuracy. Do not equate a finite nearest-codeword rule with an exactly independent Gaussian test channel.
+- Label: published result (classical; local exposition).
+
+## E07 — Variational bounds and contrastive learning
+- Claim: Barber–Agakov and Donsker–Varadhan bounds with derivations already occur in the course; mi2-infonce-clip.html lines 144–193 supplies the InfoNCE statement, and lines 197–374 map to CLIP.
+- Source/version/locator: [courses/infotheory/lectures/05-mi/mi1-bounds.html#L164-L285](https://github.com/albert-no/slides/blob/0f511326363c1080354ebb4b16b13ce89b329de5/courses/infotheory/lectures/05-mi/mi1-bounds.html#L164-L285); frozen baseline above.
+- Setup: existing course exposition or historical problem as identified; no new empirical numbers.
+- Does not establish: Existing proof text has errors (E18). Retain BA and DV, not the full NWJ/MINE/f-divergence survey. InfoNCE requires the stated positive/negative sampling law and is not an exact MI estimate.
+- Label: published result (see E14 for primary verification).
+
+## E08 — VAE and variational inference
+- Claim: Latent-variable likelihood, ELBO/KL-gap identity, reconstruction minus prior KL, Gaussian encoder/decoder, reparameterization.
+- Source/version/locator: [courses/infotheory/lectures/07-diffusion/diff1-vae-elbo.html#L66-L292](https://github.com/albert-no/slides/blob/0f511326363c1080354ebb4b16b13ce89b329de5/courses/infotheory/lectures/07-diffusion/diff1-vae-elbo.html#L66-L292); frozen baseline above.
+- Setup: existing course exposition or historical problem as identified; no new empirical numbers.
+- Does not establish: Prior KL averaged over data is MI plus aggregate-posterior mismatch, not MI alone; Gaussian fixed-variance decoder is what turns reconstruction into scaled MSE.
+- Label: published result (see E15).
+
+## E09 — Scores and denoising
+- Claim: Score functions, Fisher divergence and the denoising score-matching equivalence with proof.
+- Source/version/locator: [courses/infotheory/lectures/06-divergence/div2-fisher-score.html#L77-L381](https://github.com/albert-no/slides/blob/0f511326363c1080354ebb4b16b13ce89b329de5/courses/infotheory/lectures/06-divergence/div2-fisher-score.html#L77-L381); frozen baseline above.
+- Setup: existing course exposition or historical problem as identified; no new empirical numbers.
+- Does not establish: The target is the score of the smoothed distribution at the chosen noise level. This is not a sampling-convergence theorem. Keep differentiability/integration assumptions and do not require stochastic calculus.
+- Label: published result (local derivation; Vincent 2011 cited there).
+
+## E10 — Diffusion proof chain
+- Claim: Forward Gaussian marginal, hierarchical latent-variable model, ELBO decomposition, exact data-conditional posterior, Gaussian KL-to-MSE reduction. diff3-parameterizations.html lines 154–189 supplies Tweedie and prediction equivalence.
+- Source/version/locator: [courses/infotheory/lectures/07-diffusion/diff2-diffusion.html#L66-L249](https://github.com/albert-no/slides/blob/0f511326363c1080354ebb4b16b13ce89b329de5/courses/infotheory/lectures/07-diffusion/diff2-diffusion.html#L66-L249); frozen baseline above.
+- Setup: existing course exposition or historical problem as identified; no new empirical numbers.
+- Does not establish: q(x[t-1] | x[t], x[0]) is exactly Gaussian; q(x[t-1] | x[t]) need not be. Old capstone coefficients and objective weights need correction (E19).
+- Label: published result (see E16).
+
+## E11 — Early-week exam inventory
+- Claim: 2026 midterm P1(1): pairwise versus joint MI; P1(2): finite bottleneck; P1(3): Huffman claim; P1(4): World Series entropy; P1(5): strong versus weak typicality. P2 lines 194–215 is Bad wine; P3 lines 279–302 is JS divergence as MI.
+- Source/version/locator: [courses/infotheory/overleaf/hwexam/midterm26.tex#L56-L97](https://github.com/albert-no/slides/blob/0f511326363c1080354ebb4b16b13ce89b329de5/courses/infotheory/overleaf/hwexam/midterm26.tex#L56-L97); frozen baseline above.
+- Setup: existing course exposition or historical problem as identified; no new empirical numbers.
+- Does not establish: A problem source is not a checked solution. JS-as-MI is related preparation, not a direct BA/DV/InfoNCE exercise.
+- Label: illustrative example (historical assessment).
+
+## E12 — Earlier midterm inventory
+- Claim: 2024 midterm P1(2): six-symbol entropy/typicality; P1(3): information-density limit; P1(5): Huffman/nonunique optimal lengths. 2025 midterm P1(a) lines 56–86: run-length entropy; P3(a) lines 274–277: deterministic DPI.
+- Source/version/locator: [courses/infotheory/overleaf/hwexam/midterm24.tex#L56-L136](https://github.com/albert-no/slides/blob/0f511326363c1080354ebb4b16b13ce89b329de5/courses/infotheory/overleaf/hwexam/midterm24.tex#L56-L136); frozen baseline above.
+- Setup: existing course exposition or historical problem as identified; no new empirical numbers.
+- Does not establish: Select subparts whose prerequisites have been taught; exclude Ruzsa and other extra theorem chains. Reusing P1(2) across weeks means distinct subparts, not the same work twice.
+- Label: illustrative example (historical assessment).
+
+## E13 — Later-week exam inventory
+- Claim: 2026 final P1: exponential entropy, scaling and maximum entropy; P2: independent Gaussian pair rate–distortion decomposition. 2024 final P1 lines 63–72: forbidden reproduction; P2 lines 104–109: distortion transformations; P3 lines 156–157: added reproduction symbol. 2025 final P1 lines 54–91: Gaussian diffusion posterior, variational bound, SNR-weighted MSE. 2024 final P4 lines 177–199: star-diffusion variational decomposition.
+- Source/version/locator: [courses/infotheory/exam/final26.tex#L70-L155](https://github.com/albert-no/slides/blob/0f511326363c1080354ebb4b16b13ce89b329de5/courses/infotheory/exam/final26.tex#L70-L155); frozen baseline above.
+- Setup: existing course exposition or historical problem as identified; no new empirical numbers.
+- Does not establish: 2025 P1 is in general alpha/sigma notation; translating it to the selected DDPM notation is an adaptation, not an unchanged question. Star diffusion is optional transfer, not a new lecture unit. The Gaussian-pair problem stops at the allocation minimization, not reverse water-filling.
+- Label: illustrative example (historical assessment).
+
+## E14 — Primary check: MI bounds and CLIP
+- Claim: Variational MI bounds and the multi-sample contrastive bound support a proof-led contrastive-learning unit; CLIP supplies the paired-image/text instantiation.
+- Sources: Poole et al., ICML 2019, “On Variational Bounds of Mutual Information,” §§2.1–2.3, especially Eq. (10), https://proceedings.mlr.press/v97/poole19a/poole19a.pdf ; Radford et al., ICML 2021, “Learning Transferable Visual Models From Natural Language Supervision,” §2.2 and Figures 1, 3, https://proceedings.mlr.press/v139/radford21a/radford21a.pdf . Accessed 2026-12-22.
+- Setup: population expectations and the specified minibatch sampling assumptions; practical paired-data training is an application, not a theorem about downstream performance.
+- Does not establish: that arbitrary negatives preserve the bound, that the loss is always at most log K, or that improving the bound guarantees better representations.
+- Label: published result.
+
+## E15 — Primary check: VAE
+- Claim: The ELBO identity and reparameterized Gaussian variational posterior give the selected VAE application.
+- Source: Kingma and Welling, “Auto-Encoding Variational Bayes,” arXiv:1312.6114 v11, §§2.2–2.4 and §3, https://arxiv.org/pdf/1312.6114 . Accessed 2026-12-22.
+- Setup: continuous latent-variable model; suitable differentiability for the pathwise gradient.
+- Does not establish: equality of the variational posterior and true posterior, or that an arbitrary reconstruction penalty is a likelihood.
+- Label: published result.
+
+## E16 — Primary check: diffusion objectives
+- Claim: Fixed-variance Gaussian reverse kernels yield weighted denoising losses; simplified unweighted noise prediction changes the weighting.
+- Source: Ho, Jain and Abbeel, “Denoising Diffusion Probabilistic Models,” NeurIPS 2020 / arXiv:2006.11239 v2, §2 and §§3.2–3.4, Eqs. (6)–(14), https://arxiv.org/pdf/2006.11239 . Accessed 2026-12-22.
+- Setup: discrete-time Gaussian forward process; specified reverse variance; retain boundary terms separately.
+- Does not establish: that the entire ELBO equals an unweighted DSM sum, or exact finite-step Gaussianity of the unconditioned reverse transition.
+- Label: published result.
+
+## E17 — Problem-bank coverage limits
+- Claim: Inspected tracked files include 2024–2026 midterms, 2024–2026 finals, a privacy-course final named dp_final25.tex, and a file named final27.tex. No separately identifiable homework collection or direct BA/DV, InfoNCE/CLIP, or DSM problem was located in these tracked assessment sources.
+- Sources: baseline tree under courses/infotheory/exam/ and courses/infotheory/overleaf/hwexam/; question texts inspected, not the folder summary alone.
+- Setup: repository-only inventory, not a claim that Albert has no such homework elsewhere. final27.tex is not treated as a past exam: its title/date/provenance are unresolved. dp_final25.tex lines 148–179 is a different-course Gaussian score/Langevin problem, not direct DSM coverage.
+- Does not establish: complete weekly 60-minute historical worksheet coverage. W8–W11 require matching homework or explicit approval of adaptations/new follow-up subparts. A score-computation warmup cannot fill an hour of DSM work by itself.
+- Label: unresolved.
+
+## E18 — Reuse correction: InfoNCE proof
+- Claim: The current InfoNCE proof cannot be copied unchanged. It treats the positive density-ratio expectation as one, applies a bound in the wrong direction, and mislabels the sign of the MI term; a later slide incorrectly upper-bounds arbitrary-critic cross-entropy by log K.
+- Source: courses/infotheory/lectures/05-mi/mi2-infonce-clip.html baseline lines 165–190; compare the established bound in E14.
+- Setup: the positive is sampled jointly, unlike the independent negatives. K counts all candidates, not just negatives.
+- Does not establish: a new or stronger theorem. Correct the existing-level exposition before reuse; a valid elementary proof must replace the broken steps.
+- Label: our calculation (source audit).
+
+## E19 — Reuse correction: diffusion capstone
+- Claim: The old “Apply Tweedie to Both Means” step conflates a clean-data denoising identity with the DDPM one-step reverse mean, and the final DSM sum omits schedule/variance weights and boundary qualifications.
+- Source: courses/infotheory/lectures/07-diffusion/diff3-parameterizations.html baseline lines 238–271; compare E16. A within-repo exposition already separates the correct posterior and mean-to-score rewrite in courses/privacy/lectures/02-generative/diffusion2-ddpm.html, headings “Posterior Mean in Score Form,” “Verifying the Rewrite,” and “Not Ordinary Mean Matching.”
+- Setup: distinguish x0, x[t-1], and their conditional means. Treat exact weighted training terms separately from simplified objectives.
+- Does not establish: a need for SDE theory or a broader diffusion course; this is a correction at the existing level.
+- Label: our calculation (source audit).
+
+## E20 — Reuse correction: code-length example
+- Claim: The existing skewed-Bernoulli example says Shannon lengths (1,7) and Huffman lengths (1,1) both have mean length 1. For p=(0.99,0.01), the first mean is 1.06 and the second is 1.
+- Source: courses/infotheory/lectures/02-lossless/lossless1-codes.html baseline lines 503–507; direct weighted-sum calculation.
+- Setup: binary variable-length code, expected bits per source symbol.
+- Does not establish: a counterexample to the Shannon bound. The phrase “cannot beat H+1” is also unsuitable: H+1 is an upper guarantee, not a lower limit.
+- Label: our calculation.
+
+## E21 — Arithmetic coding and language-model compression (v2 addition)
+- Claim: Conditional next-symbol probabilities can drive a lossless arithmetic coder; cross-entropy determines the ideal data codelength, with termination/precision overhead.
+- Sources: baseline courses/infotheory/lectures/02-lossless/lossless2-aep-arithmetic.html, lines 297–431, interval construction and length bound; Delétang et al., “Language Modeling Is Compression,” ICLR 2024, §2 and Figure 1, https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf . Accessed 2026-12-22. This is targeted application sourcing requested in C12, not a broader literature survey.
+- Setup: shared predictive model and tokenization, identical coding probabilities at encoder/decoder, positive probability for encoded symbols; specify block termination and precision.
+- Does not establish: that token cross-entropy alone includes model storage, metadata, runtime or a standalone archive's total size. Figure 2 distinguishes adjusted compression including model size. No performance percentages are imported into this plan.
+- Label: published result.
+
+## E22 — OpenAI perplexity-plot candidate (v2 addition)
+- Claim: OpenAI published a pretraining-loss trajectory in “Perplexity and Intelligence,” Jakub Pachocki, November 22, 2026: https://openai.com/index/perplexity-and-intelligence/ . Opening plot; discussion of held-out perplexity; footnotes 2–4. Accessed 2026-12-22.
+- Setup: source says the reported evaluations use a fixed snapshot of held-out data from the internal codebase. Use the original figure with its units and evaluation scope; verify the visual/log base before converting any plotted number into bits per token.
+- Does not establish: a universal intelligence scale, cross-tokenizer/cross-dataset comparability, or post-training improvements. User's exact intended figure is not explicitly confirmed; this is the identified recent candidate, not a fabricated plot. No numeric coordinates have been extracted.
+- Label: published result (company-reported empirical plot and author interpretation, distinguished).
+
+## E23 — TurboQuant and quantization applications (v2 addition)
+- Claim: Existing TurboQuant material can anchor the lossy-compression application instead of being cut. It links random rotation/scalar quantization to MSE, and residual QJL to inner-product estimation for KV-cache use.
+- Sources: baseline courses/infotheory/lectures/04-lossy/lossy4-turboquant.html, lines 196–615 (rotation/MSE), 634–817 (inner-product bias/QJL), 818–899 (KV-cache); Zandieh, Daliri, Hadian, Mirrokni, “TurboQuant: Online Vector Quantization with Near-optimal Distortion Rate,” ICLR 2026, main algorithms/theorems, Figure 2 and Appendix C, https://proceedings.iclr.cc/paper_files/paper/2026/file/5c802ef38ab6e366c2ea06eee554c088-Paper-Conference.pdf . Accessed 2026-12-22.
+- Setup: distinguish source model, normalization, randomness and distortion metric. Finite-dimensional rotated coordinates are not exactly independent Gaussians. Sum expected coordinate errors by linearity, not an unsupported independence claim.
+- Does not establish: lossless model compression, exact RD optimality, universally unchanged downstream quality, or identical consequences for weight and KV-cache quantization. The MSE guarantee is an expectation, not a pointwise residual bound.
+- Label: published result; baseline proof-qualification corrections are our calculation.
+
+## E24 — IB/VIB is a non-generative theory–application pair (v2 selection)
+- Claim: The baseline already supports an IB foundations → supervised VIB pair at existing depth: the relevance decomposition connects IB to distortion, and variational rate/relevance bounds yield a classifier objective.
+- Sources: baseline courses/infotheory/lectures/08-ib/ib1-foundations.html, lines 114–347 (Markov constraint, Lagrangian, optimal encoder, relevance and RD relation); ib2-deep-learning.html, lines 269–366 (rate bound, BA relevance bound, VIB).
+- Setup: Y–X–T, stochastic encoder, label prediction; use a single convention such as minimizing I(X;T)−beta I(T;Y), or explicitly define the reciprocal multiplier when switching conventions.
+- Does not establish: that all networks compress during training or that low I(X;T) alone ensures generalization. Deterministic continuous representations may have problematic/infinite MI; the information-plane debate is excluded.
+- Label: published result (existing-course exposition; Alemi et al., ICLR 2017 cited there).
+
+## E25 — VAE pair scope (v2 selection)
+- Claim: Two weeks can focus on variational inference and its concrete Gaussian VAE instantiation rather than lead into a multiweek diffusion course.
+- Sources: baseline courses/infotheory/lectures/07-diffusion/diff1-vae-elbo.html, lines 66–292; paired note, sections “The reparameterization trick is more than a coding hack,” “The closed-form Gaussian KL for VAE,” and “The information-theoretic ELBO interpretation in more detail”; E15 primary source.
+- Setup: first derive the ELBO and its gap/decomposition, then instantiate Gaussian distributions, closed-form KL and pathwise gradients. Recall the rate upper bound from VIB instead of proving it twice.
+- Does not establish: that the prior KL by itself is a realized bitstream length, or that a continuous-latent VAE is a complete working compressor. Do not add bits-back or a new learned-codec literature unit.
+- Label: published result (existing-course exposition).
+
+## E26 — Revised exercise coverage (supersedes week mapping in E17)
+- Claim: The reordered course retains verified classical source questions, but the available tracked assessment files still do not establish complete historical problem coverage for arithmetic/LLM compression, TurboQuant, BA/DV, InfoNCE, IB/VIB or VAE-specific sessions.
+- Sources: inventory and exact questions E11–E13/E17; v2 week/source mapping in plan-v2.md.
+- Setup: a same-week foundational past question may support an application lecture without pretending to be an original method-specific homework. Distinguish direct old question, selected old subpart, adaptation, and unlocated source.
+- Does not establish: permission to write new application questions or relabel lecture examples as homework. Albert's homework bank/approval remains needed before exercise packages are released.
+- Label: unresolved.
+
+
+## E27 — Brief diffusion extension of the ELBO/VAE pair
+- Claim: Diffusion can be introduced as a hierarchical latent-variable model with a fixed noising encoder and learned reverse kernels, using the already introduced ELBO and Gaussian-KL tools.
+- Sources: E10/E16; baseline courses/infotheory/lectures/07-diffusion/diff2-diffusion.html, forward/reverse chain and ELBO-decomposition sections. Ho et al., NeurIPS 2020, §§2–3.4, Eqs. (5)–(14), https://arxiv.org/pdf/2006.11239 . Previously inspected primary source, not a new literature pass.
+- Setup: fixed forward schedule and specified fixed reverse variances; present conditional-posterior coefficients as given if needed. Separate boundary terms from interior weighted regression terms.
+- Does not establish: that the full ELBO is an unweighted denoising loss, that the true marginal reverse transition is exactly Gaussian, or that a short overview supplies the full diffusion proof sequence. No score/SDE/DSM-equivalence theorem is claimed in the brief segment. E19's flawed old capstone is not reused.
+- Label: published result.
+
+## E28 — Prior-week exercises are authorized; source-gap interpretation changes
+- Claim: C15 allows any already taught content, including the current week, to supply the problem hour. Direct application-specific historical homework is therefore not required for every new method week. This supersedes the restrictive scheduling interpretation in E17/E26, not their inventory findings.
+- Source: Albert's request C15; historical source inventory E11–E13. plan-v3.md maps distinct previously inspected questions/subparts across all 14 sessions.
+- Setup: each session records its teaching prerequisites; current-week content is usable only if taught before the session. One original question is not counted twice as new work.
+- Does not establish: that the 14 worksheets are finished or timed. Solution checking, subpart selection and realistic 60-minute scope remain stage-4 work. Changes to old questions must still be marked.
+- Label: unresolved (final worksheet validation); scheduling permission is author-provided.
+
+## E29 — First-folder exercise solutions and prerequisite audit
+- Sources: frozen baseline midterm24.tex lines 70–89 / solution to P1(2); midterm25.tex lines 56–86 / solution to P1; midterm26.tex lines 75–80 / solution to P1(4), all under courses/infotheory/overleaf/hwexam/. These files, not newly authored questions, provide the exercise statements.
+- Calculations: M24 P1(2)(a), H=31/16 bits. M25 P1(a), P(L=j)=2^(-j), H(L)=sum j 2^(-j)=2 bits. M26 P1(4), P(N=n)=2 binom(n-1,3) 2^(-n), n=4,...,7; probabilities (1/8,1/4,5/16,5/16); every outcome of length n has surprisal n; H(X)=E N=93/16 bits.
+- M25 P1(b–f): unary 0^(j-1)1 has mean 2 and matches H(L); fair first bit plus ten independent runs gives H=21 bits and attainable mean codelength 21, versus expected represented length 20 source symbols. This is a ratio of expected totals, not E[code-length/source-length]; no contradiction to the entropy bound. The object encoded is the tuple of first bit and ten complete run lengths, with known run count. Derive independence from the fair-coin product law, rather than invoking untaught general entropy chain rules.
+- Setup: W1 teaches entropy and independence additivity; W2 teaches prefix/UD entropy bounds (countable finite-entropy extension stated); W3 problem session recalls W1 result, does not present part (a) as a fresh question.
+- Does not establish: a fixed-length block coding result for a random stopping boundary, or a new empirical compression claim. Keep source units explicit. Solutions checked analytically against the archived solutions; timed teaching estimates remain estimates.
+- Label: our calculation / historical problem provenance.
+
+## E30 — Safe arithmetic termination proof replaces defective baseline argument
+- Source: baseline courses/infotheory/lectures/02-lossless/lossless2-aep-arithmetic.html pp34–36, lines394–422; E21 primary §2/Figure1. The old truncation proof asserts a midpoint inequality without establishing it; do not copy its case argument.
+- Calculation: for final half-open interval I=[L,U) of width w>0, choose m=ceil(log2(1/w))+1 and delta=2^(-m), so delta<=w/2. Let k=ceil(L/delta). Then k delta>=L, k delta<L+delta, and (k+1)delta<L+2delta<=U. Thus the m-bit dyadic cell fits in I and m< -log2(w)+2. Disjoint sequence intervals imply prefix-free cells for a fixed known sequence length. Expected codelength under p is < H(p)+D(p||q)+2 for this ideal q-coder; probability-chain q need not be IID.
+- Setup: exact arithmetic, positive q on the source support, same model and alphabet order at both ends, known block length (or separately specified end-of-stream framing). The dyadic-cell convention is intentionally explicit; no arbitrary real number is transmitted.
+- Does not establish: the same exact overhead for every practical finite-precision implementation or inclusion of file framing/model cost. Different termination conventions may use different rounding expressions.
+- Label: our calculation (bounded repair at existing proof depth).
+
+## E31 — First-folder illustrative numeric exhibits
+- Claim/calculation: p=(3/4,1/4), q=(1/2,1/2) gives H(p)=0.811278..., CE(p,q)=1, D(p||q)=0.188722... bits. These are a toy distribution, not measured language-model performance.
+- Arithmetic example: ordered alphabet A,B; q(A|empty)=3/4, q(A|A)=3/4, q(A|AB)=1/2, remaining histories may use 1/2. For ABA the nested intervals are [0,3/4), [9/16,3/4), [9/16,21/32). Width=3/32, ideal length=log2(32/3)=3.415037... bits. The binary prefix 10011 selects [19/32,20/32), contained in the final interval, with length5 and overhead1.584963...<2. Decoder knows n=3 and the same conditional table. Encoding these conditional probabilities is a miniature predictor, not an LLM experiment.
+- Bernoulli typicality example: p(1)=1/4; typical one-count near n/4, normalized surprisal near H_b(1/4)=0.811278...; the most probable all-zero string has normalized surprisal -log2(3/4)=0.415037..., so it is not typical for sufficiently small fixed epsilon.
+- Source: direct substitution into E02/E03/E21 definitions; plan requests reproducible original teaching diagrams. slides owns their implementation and records actual figure-generation inputs/paths in work-rN.md; no generated figure file exists yet.
+- Does not establish: a claim about OpenAI's plotted log base, tokenizer, dataset or archive-size savings.
+- Label: illustrative example / our calculation.

@@ -1,0 +1,41 @@
+job: 2026-12-22-infotheory-14week-refactor
+size: large
+deck: courses/infotheory/lectures/ (14-week replacement series; existing 01–08 to lectures/backup/)
+audience / mode / duration: AAI5016 master's students / rigorous / 14 teaching weeks × scheduled (120+60) minutes; authored targets (90+40) minutes weekly, 42 scheduled hours
+baseline: 0f511326363c1080354ebb4b16b13ce89b329de5
+id commit: not assigned; no implementation authorized
+branch: 2026-12-22-infotheory-14week-refactor (integration branch; creation delegated to slides)
+pr: none
+state: in-work
+round: 0 of 3
+albert decisions:
+  - 2026-12-22: Requested 14-week proposal, 2 lecture hours plus 1 problem-solving hour weekly; narrow/deep selection at existing depth; important deep-learning applications; archive existing 01–08 under lectures/backup/.
+  - 2026-12-22 16:13 KST: Rejected theory-first/application-second organization and generative emphasis; requested recurring theory–application pairs, arithmetic/LLM compression with recent OpenAI perplexity plot, and lossy quantization/TurboQuant/LLM compression.
+  - 2026-12-22 16:20 KST: Albert likes the overall v2 direction; requests brief diffusion within W13–W14 and allows problem sessions on previous or current weeks (C14–C15).
+  - 2026-12-22 16:28 KST: C16–C22 authorize implementation, six topic folders, 90/40-minute authored targets, sequential folder completion/commits, multiple reviews and five-hour recovery after actual agent limits.
+  - Current plan: plan-v4.md coordinates the course; folder1 full work order lives in child job 2026-12-22-infotheory-w01-w03/plan-v1.md.
+  - Active topic: folder1 W1–W3, large review subjob (0 of 3 rounds); remaining topic builds held until its approval/closeout.
+  - Approval scope: stages1–3 and sequential implementation authorized by Albert. No merge order. Archive/build now delegated to slides, not performed by slides-review.
+  - Limit recovery: no limit event detected; no recovery timer scheduled.
+
+## Size and scope
+Large: restructuring a course, not a few slide corrections. This turn prepares stages 1–3 (scope, evidence map, weekly argument and time budget) for Albert's approval. The proposal is not an implementation work order and does not pretend to be a full slide-level plan.
+
+## Baseline verification
+- Read-only slides mount and writable slides-log mount confirmed with findmnt on 2026-12-22.
+- GitHub main API and local origin/main both name the baseline SHA above; local main is older and is not the baseline.
+- All source inspection for this proposal uses git show at the frozen SHA.
+
+## Decisions and open gates
+- Assume 14 teaching weeks, not 12 teaching weeks plus two examination weeks. Confirm if examination weeks must fit inside the 14.
+- Assume probability, elementary linear algebra/calculus, Gaussian distributions, and the weak law of large numbers as prerequisites; no new measure-theoretic or stochastic-calculus requirements.
+- Survey cutoff: material already present at the baseline, and verification of its original sources only. No new-literature expansion.
+- Historical problem provenance and topic coverage must be verified; unlocated homework is not treated as available. Adapted problems must be labelled as adaptations.
+- Archive and rebuild only after approval; slides performs all implementation.
+
+## Stage 1–3 proposal completed
+- plan-v1.md: 14-week scope/argument and 120+60-minute schedule, explicit cuts and historical-problem source map.
+- evidence.md: E01–E20, frozen source locators, primary verification and bounded reuse corrections.
+- Recommended split: W1–W7 foundations/compression; W8–W14 VAE, variational/contrastive learning and score/diffusion. GAN and IB are excluded from the required sequence.
+- Awaiting Albert: approval of scope/evidence/sequence and cuts; location of W8–W11 homework or permission for labelled adaptations.
+- No work pointer sent to slides, no branch created, no decks moved.

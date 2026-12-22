@@ -4,10 +4,10 @@ deck: courses/infotheory/lectures/01-entropy-lossless/ (all six existing main de
 audience / mode / duration: existing AAI5016 master's / rigorous, friendlier stepwise delivery / three 90-minute lectures and three 40-minute problem sessions
 baseline: ff3811240862e7e55bfc891e2c5e21ab26ddf673
 id commit: existing IDs inherited from approved baseline; no new ID-only insertion pass; split/new IDs accompany their content and paired notes
-branch: 2026-12-23-infotheory-w01-w03-clarity (review-r2 at exact 97e211d2eaa65a17981d98f2d6338969e58c9b88; pushed, local/origin/GitHub REST verified)
+branch: 2026-12-23-infotheory-w01-w03-clarity (approved at exact1efcff79c60ffd3e040e2fe41976a3599173d83e; pushed, local/origin/GitHub REST verified)
 pr: 86 — https://github.com/albert-no/slides/pull/86 (existing cumulative PR; no child PR)
-state: in-work
-round: 2 completed; further rounds as needed (C27), round 3 next
+state: approved
+round: 3 completed — approved (C27 authorized further rounds)
 albert decisions:
   - 2026-12-23 02:51 KST: C24 asks for more, friendlier, step-by-step slides; C25 asks for fuller application context, specifically LLM introduction after current lecture01 page24.
   - 2026-12-23 02:54 KST: C26 flags four or more lines of undifferentiated black prose; split or add meaningful emphasis/readability structure.
@@ -29,3 +29,5 @@ albert decisions:
   - Round2 complete: review-r2 verdict revise; state escalated at the two-round cap. F01/F03/F04/F06/F07 closed; F02/F05 retain explicit table-capacity violations, new F08 lists three stale note-reference locations. Await Albert to authorize a narrow additional pass or otherwise resolve the findings. No implementation beyond the cap, no parent integration/later-folder release. Record-only child-log push is allowed as specified in review-r2. No actual agent quota event or five-hour timer.
   - Escalation-record checkpoint: pushed4084fab88c52d8532f560600de8c691626f3670e independently verified local/origin/GitHub REST; sole direct child of reviewed97e211d. Only child review-r2/job/evidence changed; requests already matched and is unchanged. All four reviewer copies exact before this header update. No teaching/outline/parent change. PR86 open/unmerged atff38112. Remain escalated awaiting Albert; no correction-round or integration authorization. Refresh this checkpoint only with the next authorized record, not an extra commit.
   - 2026-12-23 07:50 KST, C27: Albert authorizes more rounds as needed and movement to other folders. This explicitly resolves the historical cap-only escalation above. Resume on pushed4084fab under plan-v3 for F02/F05/F08; next handoffwork-r3. Preserve the prior verdicts and round history. Complete review/closeout/integration, then release W4 and later folders sequentially without a new routine approval stop. Parentplan-v7/current parent living records are authorized in the next revision record. No merge authorization or usage-limit timer.
+  - Round3 pointer: pushed1efcff79c60ffd3e040e2fe41976a3599173d83e, including275780f revision and the plan-v3/parentplan-v7 record. Exact-commit changed-page review in progress; not yet approved or authorized for parent integration.
+  - Round3 complete: review-r3 approves exact1efcff79c60ffd3e040e2fe41976a3599173d83e; allF01–F08 closed.254paired pages, unchanged90/90/90/40/40/40 and5minbridge. Only child-log closeout authorized next: copyreview-r3/currentchildlivingfiles in one normal push; no teaching/outlines/parent record changes. Reviewer verifies before exactparentFForder, then W4plan release under C27. Parent/leaf status refresh deferred to next authorized topic record. No merge or actual usage-limit event.

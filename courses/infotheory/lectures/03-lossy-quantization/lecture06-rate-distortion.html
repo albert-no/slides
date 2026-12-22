@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 6 &mdash; Rate&ndash;Distortion and Lossy Bit Budgets</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- r6- scoped CSS (deck-wide) --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes r6-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: r6-citeIn; }
+.r6-flow { flex-wrap:nowrap; justify-content:center; margin:22px 0; }
+.r6-flow .diagram-box { font-size:1.55rem; padding:14px 20px; text-align:center; }
+.r6-flow .diagram-arrow { font-size:1.55rem; color:var(--charcoal); }
+.r6-tight .math-block { margin:8px 0; }
+/* KaTeX cannot typeset inside SVG <text>; labels are spans over the SVG: left = x/W, top = y/H. */
+.r6-fig { position:relative; width:100%; margin:8px auto; align-self:start; }
+.r6-fig > svg { display:block; width:100%; height:auto; }
+.r6-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.r6-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.r6-fig .fl-r { transform:translate(-100%,-50%); }
+.r6-fig .fl-l { transform:translate(0,-50%); }
+.r6-fig .fl-blue { color:var(--yonsei-blue); }
+.r6-fig .fl-grey { color:#5a6673; }
+.r6-fig .fl-white { color:#ffffff; }
+.r6-tab { width:auto; margin:10px auto 16px; }
+.r6-tab th, .r6-tab td { padding:10px 22px; }
+.r6-tab th { text-transform:none; letter-spacing:0; vertical-align:bottom; }
+.r6-recall { padding:10px 16px; margin:8px 0; }
+.r6-recall p { margin:0; }
+.r6-steps { margin:10px 0 0; }
+/* --- end r6- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Rate–Distortion and Lossy Bit Budgets -->
+<div class="slide title-slide active">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Information Theory &middot; Lecture 6</div>
+  <h1>Rate&ndash;Distortion and<br>Lossy Bit Budgets</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Source $X^n$ &rarr; $nR$ bits &rarr; approximation $\hat X^n$</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+  <p style="margin-top:6px;">AAI5016 Information Theory</p>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="margin-top:24px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Distortion and Test Channels</div>
+        <div class="toc-sub">Definitions before the coding claim</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Why Rate Cannot Be Smaller</div>
+        <div class="toc-sub">The code index limits information</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Why Random Codebooks Suffice</div>
+        <div class="toc-sub">Conditional coverage, not an unconditional shortcut</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — A Bit Budget Needs an Error Target -->
+<div class="slide">
+  <h2>A Bit Budget Needs an Error Target</h2>
+  <div class="divider"></div>
+  <p>Point: the same mistake can be cheap or costly; the task picks $d$</p>
+  <!-- geometry: viewBox 1000x320. number line y=190, x 140..860; ticks 0:200, 1:400, 2:600, 3:800.
+       source x=3 at 800 (filled); candidates 2 at 600, 0 at 200 (hollow). arcs above the line. -->
+  <div class="r6-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 320">
+      <line x1="140" y1="190" x2="860" y2="190" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="200" y1="180" x2="200" y2="200" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="400" y1="180" x2="400" y2="200" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="600" y1="180" x2="600" y2="200" stroke="#8a95a3" stroke-width="3"/>
+      <line x1="800" y1="180" x2="800" y2="200" stroke="#8a95a3" stroke-width="3"/>
+      <path d="M 800 172 Q 700 110 600 172" fill="none" stroke="#003876" stroke-width="3"/>
+      <path d="M 800 172 Q 500 0 200 172" fill="none" stroke="#5a6673" stroke-width="3" stroke-dasharray="10 7"/>
+      <circle cx="800" cy="190" r="14" fill="#003876"/>
+      <circle cx="600" cy="190" r="13" fill="#fff" stroke="#003876" stroke-width="4"/>
+      <circle cx="200" cy="190" r="13" fill="#fff" stroke="#5a6673" stroke-width="4"/>
+    </svg>
+    <span class="fl" style="left:20%;top:71%">$\hat x=0$</span>
+    <span class="fl fl-grey" style="left:40%;top:71%">$1$</span>
+    <span class="fl" style="left:60%;top:71%">$\hat x=2$</span>
+    <span class="fl fl-blue" style="left:80%;top:71%">source $x=3$</span>
+    <span class="fl fl-blue" style="left:70%;top:91%">Hamming $1$ &middot; squared $1$</span>
+    <span class="fl fl-grey" style="left:42%;top:15%">Hamming $1$ &middot; squared $9$</span>
+  </div>
+  <p>Hamming: both errors cost the same; squared error: $9\times$ apart</p>
+  <p class="muted">Choosing $d$ is modelling: small weight MSE need not mean small task error</p>
+</div>
+
+<!-- S04 — Distortion and Test Channels -->
+<div class="slide section-slide left">
+  <div class="section-num">01</div>
+  <h1>Distortion and Test Channels</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Definitions before the coding claim</p>
+</div>
+
+<!-- S05 — Distortion Is Part of the Problem -->
+<div class="slide">
+  <h2>Distortion Is Part of the Problem</h2>
+  <div class="divider"></div>
+  <p>Source $X_1, X_2, \dots$ IID $\sim p_X$ on a finite alphabet $\mathcal X$</p>
+  <div class="math-block">$$\begin{aligned}
+    d &: \mathcal X \times \hat{\mathcal X} \to [0, d_{\max}], \qquad \hat{\mathcal X} \text{ finite}\\
+    d_n(x^n, \hat x^n) &= \frac1n \sum_{i=1}^n d(x_i, \hat x_i)
+  \end{aligned}$$</div>
+  <p>Example: Hamming $d(x,\hat x) = \mathbb 1\{x \ne \hat x\}$, &nbsp;$d_{\max} = 1$</p>
+  <p class="muted">Unbounded costs (squared error on $\mathbb R$): outside today's proof</p>
+</div>
+
+<!-- S06 — A Code Chooses One Reconstruction -->
+<div class="slide">
+  <h2>A Code Chooses One Reconstruction</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow r6-flow">
+    <div class="diagram-box">$X^n$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">encoder $f$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$J \in \{1,\dots,M\}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">decoder $g$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\hat X^n = g(J)$</div>
+  </div>
+  <div class="math-block">$$R_n = \frac{\log M}{n} \;\text{bits/symbol}, \qquad D_n = \mathbb E\, d_n\bigl(X^n, g(f(X^n))\bigr)$$</div>
+  <p>$M$: number of indices, fixed by the code</p>
+  <p>$J = f(X^n)$: the random index actually sent</p>
+</div>
+
+<!-- S07 — Achievability Is an Asymptotic Limit -->
+<div class="slide">
+  <h2>Achievability Is an Asymptotic Limit</h2>
+  <div class="divider"></div>
+  <p>$(R,D)$ <strong>achievable</strong>: for every $\varepsilon \gt 0$ and all large $n$, some code has</p>
+  <div class="math-block">$$\frac{\log M}{n} \le R + \varepsilon \qquad\text{and}\qquad D_n \le D + \varepsilon$$</div>
+  <div class="math-block" style="margin:8px 0;">$$R_{\mathrm{op}}(D) = \inf\bigl\{R : (R,D) \text{ achievable}\bigr\}$$</div>
+  <p class="muted">Boundary rate: approached as $n$ grows, not an exact finite-$n$ promise</p>
+</div>
+
+<!-- S08 — A Test Channel Specifies a Joint Law -->
+<div class="slide">
+  <h2>A Test Channel Specifies a Joint Law</h2>
+  <div class="divider"></div>
+  <p>Fixed: source law $p_X$ &middot; free: one row $q(\cdot \mid x)$ per symbol $x$</p>
+  <div class="cols" style="align-items:center;">
+    <!-- geometry: viewBox 600x330. source nodes (110,80),(110,250) r 34; reproduction nodes (490,80),(490,250).
+         straight edges 0->0, 1->1 (blue, 3/4); crossing edges (grey, 1/4). edge labels at mid-points. -->
+    <div class="r6-fig" style="max-width:520px;">
+      <svg viewBox="0 0 600 330">
+        <line x1="144" y1="80" x2="456" y2="80" stroke="#003876" stroke-width="4"/>
+        <line x1="144" y1="250" x2="456" y2="250" stroke="#003876" stroke-width="4"/>
+        <line x1="140" y1="96" x2="460" y2="234" stroke="#8a95a3" stroke-width="3"/>
+        <line x1="140" y1="234" x2="460" y2="96" stroke="#8a95a3" stroke-width="3"/>
+        <circle cx="110" cy="80" r="34" fill="#003876"/>
+        <circle cx="110" cy="250" r="34" fill="#003876"/>
+        <circle cx="490" cy="80" r="34" fill="#fff" stroke="#003876" stroke-width="4"/>
+        <circle cx="490" cy="250" r="34" fill="#fff" stroke="#003876" stroke-width="4"/>
+      </svg>
+      <span class="fl fl-white" style="left:18.3%;top:24.2%">$0$</span>
+      <span class="fl fl-white" style="left:18.3%;top:75.8%">$1$</span>
+      <span class="fl fl-blue" style="left:81.7%;top:24.2%">$0$</span>
+      <span class="fl fl-blue" style="left:81.7%;top:75.8%">$1$</span>
+      <span class="fl fl-blue" style="left:50%;top:14%">$3/4$</span>
+      <span class="fl fl-blue" style="left:50%;top:86%">$3/4$</span>
+      <span class="fl fl-grey" style="left:36%;top:50%">$1/4$</span>
+      <span class="fl fl-grey" style="left:64%;top:50%">$1/4$</span>
+    </div>
+    <div class="math-block">$$\begin{aligned}
+      p(x,\hat x) &= p_X(x)\, q(\hat x \mid x)\\
+      p_{\hat X}(\hat x) &= \textstyle\sum_x p(x,\hat x)\\
+      \mathbb E\, d(X,\hat X) &= \textstyle\sum_{x,\hat x} p(x,\hat x)\, d(x,\hat x)
+    \end{aligned}$$</div>
+  </div>
+  <p class="muted">Fair bit, flips with probability $1/4$: Hamming distortion $1/4$</p>
+  <p class="muted">A law on paper, not an encoder</p>
+</div>
+
+<!-- S09 — Information RD Minimizes Retained Information -->
+<div class="slide">
+  <h2>Information RD Minimizes Retained Information</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$R_I(D) \;=\; \min_{q(\hat x \mid x)\,:\; \mathbb E\, d(X,\hat X) \le D} \; I(X;\hat X)$$</div>
+  <p>Constraint: the joint law $p_X\, q$ meets the budget $D$</p>
+  <p>Objective: least information about $X$ kept in $\hat X$</p>
+  <p class="muted">Minimize: keeping more is always allowed, so only the least is a limit</p>
+  <p class="muted">A single-letter optimization over laws: no code, no $n$</p>
+</div>
+
+<!-- S10 — Zero Rate Uses a Constant -->
+<div class="slide">
+  <h2>Zero Rate Uses a Constant</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$D_0 \;=\; \min_{\hat x \in \hat{\mathcal X}} \mathbb E\, d(X, \hat x)$$</div>
+  <p>Constant $\hat X \equiv \hat x^\star$ (the minimizer): $I(X;\hat X) = 0$, distortion $D_0$</p>
+  <div class="highlight">$R_I(D) = 0$ for every $D \ge D_0$</div>
+  <p>Fair bit, Hamming: $D_0 = 1/2$</p>
+  <p class="muted">Independent random $\hat X$: distortion $\ge D_0$, no improvement</p>
+</div>
+
+<!-- S11 — More Distortion Cannot Increase Rate -->
+<div class="slide">
+  <h2>More Distortion Cannot Increase Rate</h2>
+  <div class="divider"></div>
+  <p>Feasible laws: $\;\mathcal Q(D) = \{\, q : \mathbb E\, d(X,\hat X) \le D \,\}$</p>
+  <div class="cols" style="align-items:center;">
+    <!-- geometry: viewBox 520x300. outer ellipse c(260,150) rx 240 ry 135; inner ellipse c(200,165) rx 130 ry 85. -->
+    <div class="r6-fig" style="max-width:500px;">
+      <svg viewBox="0 0 520 300">
+        <ellipse cx="260" cy="150" rx="240" ry="135" fill="rgba(0,56,118,0.06)" stroke="#5a6673" stroke-width="3"/>
+        <ellipse cx="200" cy="170" rx="130" ry="85" fill="rgba(0,56,118,0.16)" stroke="#003876" stroke-width="4"/>
+      </svg>
+      <span class="fl fl-blue" style="left:38.5%;top:56.7%">$\mathcal Q(D_1)$</span>
+      <span class="fl fl-grey" style="left:72%;top:28%">$\mathcal Q(D_2)$</span>
+    </div>
+    <div class="math-block">$$\begin{aligned}
+      D_1 \le D_2 &\;\Rightarrow\; \mathcal Q(D_1) \subseteq \mathcal Q(D_2)\\
+      &\;\Rightarrow\; R_I(D_2) \le R_I(D_1)
+    \end{aligned}$$</div>
+  </div>
+  <p>Minimum over a larger set: never larger</p>
+  <p class="muted">Direction: larger budget $D$, rate stays equal or drops</p>
+</div>
+
+<!-- S12a — Proof: Mixing Gives Convexity (1 of 2) -->
+<div class="slide">
+  <h2>Proof: Mixing Gives Convexity (1 of 2)</h2>
+  <div class="divider"></div>
+  <p>Take $q_i$ attaining $R_I(D_i)$, $i = 1,2$ &middot; selector $\Theta \sim \mathrm{Bern}(\lambda)$, independent of $X$</p>
+  <div class="diagram-flow r6-flow">
+    <div class="diagram-box">$X \sim p_X$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$\Theta = 1$: use $q_1$ &nbsp;&middot;&nbsp; $\Theta = 0$: use $q_2$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\hat X$</div>
+  </div>
+  <div class="math-block">$$\begin{aligned}
+    q_\lambda(\hat x \mid x) &= \lambda\, q_1(\hat x \mid x) + (1-\lambda)\, q_2(\hat x \mid x)\\
+    \mathbb E\, d(X,\hat X) &= \lambda\, \mathbb E_{q_1} d + (1-\lambda)\, \mathbb E_{q_2} d \;\le\; \lambda D_1 + (1-\lambda) D_2
+  \end{aligned}$$</div>
+  <p>Distortion mixes linearly: $q_\lambda$ is feasible at $\lambda D_1 + (1-\lambda) D_2$</p>
+</div>
+
+<!-- S12b — Proof: Mixing Gives Convexity (2 of 2) -->
+<div class="slide">
+  <h2>Proof: Mixing Gives Convexity (2 of 2)</h2>
+  <div class="divider"></div>
+  <p>Recall (chain rule): $\;I(A;B,C) = I(A;C) + I(A;B \mid C)$, all terms $\ge 0$</p>
+  <div class="math-block">$$\begin{aligned}
+    I(X;\hat X) &\le I(X;\hat X,\Theta) && \text{(add } I(X;\Theta \mid \hat X) \ge 0)\\
+    &= I(X;\Theta) + I(X;\hat X \mid \Theta) && \text{(chain rule)}\\
+    &= 0 + \lambda\, R_I(D_1) + (1-\lambda)\, R_I(D_2) && (\Theta \perp X)
+  \end{aligned}$$</div>
+  <div class="math-block" style="margin:8px 0;">$$R_I\bigl(\lambda D_1 + (1-\lambda) D_2\bigr) \;\le\; \lambda\, R_I(D_1) + (1-\lambda)\, R_I(D_2) \qquad\square$$</div>
+</div>
+
+<!-- S13 — Shannon Identifies the Two Rates -->
+<div class="slide">
+  <h2>Shannon Identifies the Two Rates</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Theorem (rate&ndash;distortion; Shannon, 1959).</h3>
+    <p>Assume finite $\mathcal X, \hat{\mathcal X}$, IID source $p_X$, and $0 \le d \le d_{\max}$. For every $D \ge 0$:</p>
+    <div class="math-block">$$R_{\mathrm{op}}(D) \;=\; R_I(D)$$</div>
+  </div>
+  <p>Converse: no code family beats $R_I$ &middot; achievability: random codebooks reach it</p>
+  <p class="muted">Both sides $+\infty$ when no test channel meets $D$</p>
+  <div class="cite">Shannon (1959); archived lossy lecture (E05)</div>
+</div>
+
+<!-- S14 — Why Rate Cannot Be Smaller -->
+<div class="slide section-slide left">
+  <div class="section-num">02</div>
+  <h1>Why Rate Cannot Be Smaller</h1>
+  <div class="divider"></div>
+  <p class="subtitle">The code index limits information</p>
+</div>
+
+<!-- S15 — Converse Route -->
+<div class="slide">
+  <h2>Converse Route</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\log M \le n(R+\varepsilon),\; D_n \le D + \varepsilon \;\Longrightarrow\; \log M \;\ge\; n\, R_I(D+\varepsilon)$$</div>
+  <ul class="num r6-steps">
+    <li><strong>Index:</strong> $\log M$ bounds $I(X^n;\hat X^n)$</li>
+    <li><strong>Single letters:</strong> split into $\sum_i I(X_i;\hat X_i)$</li>
+    <li><strong>Budgets:</strong> each term $\ge R_I(D_i)$; convexity averages them</li>
+    <li><strong>Recap:</strong> $R_I$ nonincreasing, then $\varepsilon \downarrow 0$ gives $R \ge R_I(D)$</li>
+  </ul>
+</div>
+
+<!-- S16 — Proof: The Index Limits Information -->
+<div class="slide">
+  <h2>Proof: The Index Limits Information</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow r6-flow" style="margin:12px 0;">
+    <div class="diagram-box">$X^n$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$J = f(X^n)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\hat X^n = g(J)$</div>
+  </div>
+  <p>Recall (DPI): $A \to B \to C$ Markov $\Rightarrow I(A;C) \le I(A;B)$</p>
+  <div class="math-block">$$\begin{aligned}
+    \log M &\ge H(J) && (J \text{ takes at most } M \text{ values})\\
+    &\ge I(X^n;J) && (I(X^n;J) = H(J) - H(J \mid X^n))\\
+    &\ge I(X^n;\hat X^n) && \text{(DPI: decoder sees only } J)
+  \end{aligned}$$</div>
+</div>
+
+<!-- S17 — Proof: Separate the Source Coordinates -->
+<div class="slide">
+  <h2>Proof: Separate the Source Coordinates</h2>
+  <div class="divider"></div>
+  <p>Write $I(X^n;\hat X^n) = H(X^n) - H(X^n \mid \hat X^n)$ and bound each term</p>
+  <div class="math-block">$$\begin{aligned}
+    H(X^n) &= \textstyle\sum_i H(X_i) && \text{(IID source)}\\
+    H(X^n \mid \hat X^n) &= \textstyle\sum_i H(X_i \mid X^{i-1}, \hat X^n) && \text{(chain rule)}\\
+    &\le \textstyle\sum_i H(X_i \mid \hat X_i) && \text{(conditioning reduces } H)
+  \end{aligned}$$</div>
+  <div class="math-block" style="margin:8px 0;">$$I(X^n;\hat X^n) \;\ge\; \textstyle\sum_{i=1}^n I(X_i;\hat X_i)$$</div>
+</div>
+
+<!-- S18 — Proof: Insert Each Distortion Budget -->
+<div class="slide">
+  <h2>Proof: Insert Each Distortion Budget</h2>
+  <div class="divider"></div>
+  <p>Coordinate budget $D_i = \mathbb E\, d(X_i,\hat X_i)$; their mean is $D_n \le D + \varepsilon$</p>
+  <div class="math-block">$$\begin{aligned}
+    \textstyle\sum_i I(X_i;\hat X_i) &\ge \textstyle\sum_i R_I(D_i) && \text{(definition of } R_I)\\
+    &\ge n\, R_I\Bigl(\tfrac1n \textstyle\sum_i D_i\Bigr) && \text{(convexity, Jensen)}
+  \end{aligned}$$</div>
+  <p>Definition: $X_i \sim p_X$, and the law of $\hat X_i$ given $X_i$ meets budget $D_i$</p>
+  <p>Jensen for convex $R_I$: mean of values $\ge$ value at the mean</p>
+</div>
+
+<!-- S19 — Converse Recap -->
+<div class="slide">
+  <h2>Converse Recap</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    n(R+\varepsilon) \;\ge\; \log M &\;\ge\; I(X^n;\hat X^n) \;\ge\; \textstyle\sum_i I(X_i;\hat X_i) && \text{(index, letters)}\\
+    &\;\ge\; n\, R_I(D_n) \;\ge\; n\, R_I(D+\varepsilon) && \text{(budgets, monotone)}
+  \end{aligned}$$</div>
+  <div class="math-block" style="margin:8px 0;">$$R + \varepsilon \;\ge\; R_I(D+\varepsilon) \;\xrightarrow{\;\varepsilon \downarrow 0\;}\; R \;\ge\; R_I(D)$$</div>
+  <p class="muted">Limit uses right-continuity of $R_I$; so $R_{\mathrm{op}}(D) \ge R_I(D)$</p>
+</div>
+
+<!-- S20 — A Binary Example -->
+<div class="slide">
+  <h2>A Binary Example</h2>
+  <div class="divider"></div>
+  <p>Specialize: fair bit $X \sim \mathrm{Bern}(1/2)$, Hamming distortion</p>
+  <div class="diagram-flow r6-flow">
+    <div class="diagram-box">lower bound<br>for every law</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">one law<br>meets it</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">exact $R_I(D)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">search with<br>$n = 24$</div>
+  </div>
+  <p>Point: the theorem becomes one curve and one count</p>
+</div>
+
+<!-- S21 — Distortion Counts Changed Bits -->
+<div class="slide">
+  <h2>Distortion Counts Changed Bits</h2>
+  <div class="divider"></div>
+  <p>Error variable: $E = X \oplus \hat X$ &nbsp;(1 when the bit changed)</p>
+  <div class="math-block">$$d(X,\hat X) = \mathbb 1\{X \ne \hat X\} = E, \qquad \mathbb E\, d(X,\hat X) = P(E = 1)$$</div>
+  <p>Budget range $D \in [0, 1/2]$; at $D \ge 1/2$ a constant suffices</p>
+  <div class="highlight">Running example: $D = 1/4$, a quarter of the bits may be wrong</div>
+</div>
+
+<!-- S22 — Proof: The Error Limits Conditional Entropy -->
+<div class="slide">
+  <h2>Proof: The Error Limits Conditional Entropy</h2>
+  <div class="divider"></div>
+  <p>Any test channel with $P(E=1) \le D \le 1/2$:</p>
+  <div class="math-block">$$\begin{aligned}
+    I(X;\hat X) &= H(X) - H(X \mid \hat X) = 1 - H(X \mid \hat X)\\
+    H(X \mid \hat X) &= H(E \mid \hat X) \le H(E) = H_b\bigl(P(E=1)\bigr) \le H_b(D)
+  \end{aligned}$$</div>
+  <p>Given $\hat X$: $X$ and $E$ determine each other</p>
+  <p>Last step: $H_b$ increasing on $[0,1/2]$ only</p>
+  <div class="highlight">$R_I(D) \ge 1 - H_b(D)$ for $0 \le D \le 1/2$</div>
+</div>
+
+<!-- S23 — A Backward Channel Attains the Bound -->
+<div class="slide">
+  <h2>A Backward Channel Attains the Bound</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow r6-flow" style="margin:12px 0;">
+    <div class="diagram-box">$\hat X \sim \mathrm{Bern}(1/2)$</div>
+    <div class="diagram-arrow">&oplus;</div>
+    <div class="diagram-box">$E \sim \mathrm{Bern}(D)$, independent</div>
+    <div class="diagram-arrow">=</div>
+    <div class="diagram-box filled">$X = \hat X \oplus E$</div>
+  </div>
+  <div class="math-block">$$\begin{aligned}
+    P(X = 1) &= 1/2 && \text{(fair } \hat X \text{, independent of } E)\\
+    P(X \ne \hat X) &= P(E=1) = D && \text{(budget met)}\\
+    I(X;\hat X) &= 1 - H(E \mid \hat X) = 1 - H_b(D) && \text{(bound attained)}
+  \end{aligned}$$</div>
+  <p class="muted">Symmetry alone proves nothing: this explicit law meets the lower bound</p>
+</div>
+
+<!-- S24 — Quarter Errors Need 0.189 Bits Asymptotically -->
+<div class="slide">
+  <h2>Quarter Errors Need 0.189 Bits Asymptotically</h2>
+  <div class="divider"></div>
+  <!-- exact geometry (regenerated and asserted by checks/check-rd.py):
+       viewBox 0 0 1000 460; X = 120 + 1100*D (D in [0, 0.75]); Y = 400 - 330*R.
+       curve R = 1 - H_b(D) sampled at D = 0, 0.01, ..., 0.50, then R = 0 to D = 0.75.
+       marker (395.0, 337.7) = (D=1/4, R=0.18872). -->
+  <div class="r6-fig" style="max-width:880px;">
+    <svg viewBox="0 0 1000 460">
+      <line x1="120" y1="400" x2="960" y2="400" stroke="#5a6673" stroke-width="3"/>
+      <line x1="120" y1="400" x2="120" y2="50" stroke="#5a6673" stroke-width="3"/>
+      <line x1="395" y1="400" x2="395" y2="337.7" stroke="#5a6673" stroke-width="2" stroke-dasharray="8 6"/>
+      <line x1="120" y1="337.7" x2="395" y2="337.7" stroke="#5a6673" stroke-width="2" stroke-dasharray="8 6"/>
+      <line x1="670" y1="395" x2="670" y2="410" stroke="#5a6673" stroke-width="3"/>
+      <path d="M 120.0,70.0 L 131.0,96.7 L 142.0,116.7 L 153.0,134.1 L 164.0,150.0 L 175.0,164.5 L 186.0,178.1 L 197.0,190.8 L 208.0,202.7 L 219.0,214.0 L 230.0,224.8 L 241.0,235.0 L 252.0,244.7 L 263.0,254.0 L 274.0,262.8 L 285.0,271.2 L 296.0,279.3 L 307.0,287.0 L 318.0,294.4 L 329.0,301.5 L 340.0,308.2 L 351.0,314.7 L 362.0,320.9 L 373.0,326.7 L 384.0,332.4 L 395.0,337.7 L 406.0,342.8 L 417.0,347.7 L 428.0,352.3 L 439.0,356.7 L 450.0,360.8 L 461.0,364.7 L 472.0,368.4 L 483.0,371.9 L 494.0,375.2 L 505.0,378.2 L 516.0,381.1 L 527.0,383.7 L 538.0,386.2 L 549.0,388.4 L 560.0,390.4 L 571.0,392.2 L 582.0,393.9 L 593.0,395.3 L 604.0,396.6 L 615.0,397.6 L 626.0,398.5 L 637.0,399.1 L 648.0,399.6 L 659.0,399.9 L 670.0,400.0 L 945.0,400.0" fill="none" stroke="#003876" stroke-width="5"/>
+      <circle cx="395" cy="337.7" r="10" fill="#003876"/>
+    </svg>
+    <span class="fl fl-sub fl-r" style="left:10.5%;top:15.2%">$1$</span>
+    <span class="fl fl-sub fl-r" style="left:10.5%;top:73.4%">$0.189$</span>
+    <span class="fl fl-sub" style="left:12%;top:94%">$0$</span>
+    <span class="fl fl-sub" style="left:39.5%;top:94%">$1/4$</span>
+    <span class="fl fl-sub" style="left:67%;top:94%">$1/2$</span>
+    <span class="fl" style="left:96%;top:94%">$D$</span>
+    <span class="fl fl-l" style="left:14%;top:8%">$R_I(D)$ bits/symbol</span>
+    <span class="fl fl-blue fl-l" style="left:30%;top:40%">$1 - H_b(D)$</span>
+    <span class="fl fl-blue" style="left:81%;top:79%">$0$ for $D \ge 1/2$</span>
+  </div>
+  <p>$R_I(\tfrac14) = 1 - H_b(\tfrac14) \approx 0.189$ bits per source symbol</p>
+  <p class="muted">Asymptotic in $n$: not a guarantee for one finite file</p>
+</div>
+
+<!-- S25 — Search Creates Dependence -->
+<div class="slide">
+  <h2>Search Creates Dependence</h2>
+  <div class="divider"></div>
+  <!-- geometry: viewBox 1000x330. ball centre (500,165) r 130; radius line to (630,165).
+       candidates outside (grey) and one inside (blue) at (455,95). -->
+  <div class="r6-fig" style="max-width:960px;">
+    <svg viewBox="0 0 1000 330">
+      <circle cx="500" cy="165" r="130" fill="rgba(0,56,118,0.08)" stroke="#003876" stroke-width="3" stroke-dasharray="10 7"/>
+      <line x1="500" y1="165" x2="630" y2="165" stroke="#003876" stroke-width="3"/>
+      <circle cx="500" cy="165" r="10" fill="#1a1a1a"/>
+      <circle cx="455" cy="95" r="12" fill="#003876"/>
+      <circle cx="150" cy="70" r="10" fill="#8a95a3"/>
+      <circle cx="230" cy="250" r="10" fill="#8a95a3"/>
+      <circle cx="300" cy="120" r="10" fill="#8a95a3"/>
+      <circle cx="770" cy="60" r="10" fill="#8a95a3"/>
+      <circle cx="850" cy="230" r="10" fill="#8a95a3"/>
+      <circle cx="700" cy="290" r="10" fill="#8a95a3"/>
+      <circle cx="360" cy="300" r="10" fill="#8a95a3"/>
+      <circle cx="900" cy="120" r="10" fill="#8a95a3"/>
+    </svg>
+    <span class="fl" style="left:50%;top:60%">$x^n$</span>
+    <span class="fl fl-blue" style="left:56.5%;top:43%">radius $6$</span>
+    <span class="fl fl-blue fl-r" style="left:39%;top:20%">chosen</span>
+    <span class="fl fl-grey" style="left:16%;top:46%">candidates</span>
+  </div>
+  <p>Candidates: drawn IID, independent of the source block</p>
+  <p>Encoder keeps one inside the ball: the kept codeword depends on $x^n$</p>
+  <p class="muted">No oracle samples the joint test channel directly</p>
+</div>
+
+<!-- S26 — One Candidate Rarely Matches -->
+<div class="slide">
+  <h2>One Candidate Rarely Matches</h2>
+  <div class="divider"></div>
+  <p>$n = 24$, radius $6$ ($D = 1/4$), one uniform candidate, fixed $x^n$:</p>
+  <div class="math-block">$$\begin{aligned}
+    P(\text{hit}) &= \frac{1}{2^{24}} \sum_{k=0}^{6} \binom{24}{k} = \frac{190051}{16777216} \approx 0.0113\\
+    P(\text{some hit among } 24) &= 1 - (1 - 0.0113\ldots)^{24} \approx 0.24
+  \end{aligned}$$</div>
+  <p>$2^{24 \times 0.189} \approx 23$, yet $24$ candidates usually miss</p>
+  <p class="muted">The rate is an asymptotic threshold, not a finite-$n$ covering guarantee</p>
+</div>
+
+<!-- S27 — The Codebook Uses the Reproduction Marginal -->
+<div class="slide">
+  <h2>The Codebook Uses the Reproduction Marginal</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\text{candidates IID } \sim p_{\hat X}^{\,n}, \qquad p_{\hat X}(\hat x) = \textstyle\sum_x p_X(x)\, q(\hat x \mid x)$$</div>
+  <p>Fair bit: optimal $p_{\hat X} = \mathrm{Bern}(1/2)$, uniform candidates</p>
+  <p>In general $p_{\hat X} \ne p_X$ is possible</p>
+  <p>Example: $P(X{=}1) = 1/4$, $D = 1/4$: only $\hat X \equiv 0$ is optimal</p>
+  <p class="muted">Sample from the output law of the chosen test channel</p>
+</div>
+
+<!-- S28 — Why Random Codebooks Suffice -->
+<div class="slide section-slide left">
+  <div class="section-num">03</div>
+  <h1>Why Random Codebooks Suffice</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Conditional coverage, not an unconditional shortcut</p>
+</div>
+
+<!-- S29 — Achievability Route -->
+<div class="slide">
+  <h2>Achievability Route</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\mathbb E\, d \le d_0 \le D,\; I(X;\hat X) = I \lt R \;\Longrightarrow\; \tfrac1n \log M \to R,\; D_n \le d_0 + \delta + o(1)$$</div>
+  <ul class="num r6-steps">
+    <li><strong>Good pairs and sources:</strong> most blocks have many good partners</li>
+    <li><strong>Match:</strong> one candidate hits with probability $\ge \tfrac12 2^{-n(I+\delta)}$</li>
+    <li><strong>Failure:</strong> $M$ candidates all miss: vanishing</li>
+    <li><strong>Distortion:</strong> matched cost plus failure cost</li>
+  </ul>
+</div>
+
+<!-- S30 — Fix a Law, Then Sample Candidates -->
+<div class="slide">
+  <h2>Fix a Law, Then Sample Candidates</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    &\text{test channel } q:\; \mathbb E\, d(X,\hat X) = d_0 \le D, \quad I = I(X;\hat X) \lt R\\
+    &\text{codebook } \hat X^n(1), \dots, \hat X^n(M) \text{ IID} \sim p_{\hat X}^{\,n}, \quad M = \lceil 2^{nR} \rceil\\
+    &\text{source } X^n \sim p_X^{\,n}, \text{ independent of the codebook}
+  \end{aligned}$$</div>
+  <p>Encoder: find a good codeword, send its index $J$</p>
+  <p>Decoder: knows the codebook, outputs $\hat X^n(J)$</p>
+  <p class="muted">Codebook drawn once, before any source block is seen</p>
+</div>
+
+<!-- S31 — Information Density Changes the Sampling Law -->
+<div class="slide">
+  <h2>Information Density Changes the Sampling Law</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$i_n(x^n,\hat x^n) = \log \frac{q^n(\hat x^n \mid x^n)}{p_{\hat X}^{\,n}(\hat x^n)} = \sum_{i=1}^n \log \frac{q(\hat x_i \mid x_i)}{p_{\hat X}(\hat x_i)}$$</div>
+  <p>Defined on the joint support: $p_X(x_i)\, q(\hat x_i \mid x_i) \gt 0$ for all $i$</p>
+  <p>There $p_{\hat X}(\hat x_i) \gt 0$, so every term is finite</p>
+  <div class="highlight">Pairs drawn IID from $p_X\, q$: $\;\mathbb E\, i_n / n = I(X;\hat X) = I$</div>
+</div>
+
+<!-- S32 — Most Joint Pairs Are Good -->
+<div class="slide">
+  <h2>Most Joint Pairs Are Good</h2>
+  <div class="divider"></div>
+  <p>Test-channel pair: $X^n \sim p_X^{\,n}$, then $\tilde X^n \sim q^n(\cdot \mid X^n)$</p>
+  <div class="math-block">$$\mathcal A_n = \Bigl\{ (x^n,\hat x^n) \text{ on the joint support}: \tfrac1n i_n \le I + \delta,\; d_n \le d_0 + \delta \Bigr\}$$</div>
+  <p>WLLN on IID bounded terms: $\;P\bigl((X^n,\tilde X^n) \in \mathcal A_n\bigr) \to 1$</p>
+  <p class="muted">Pair from the joint law, not an independent codeword</p>
+</div>
+
+<!-- S33 — Most Source Blocks Have Many Conditional Matches -->
+<div class="slide">
+  <h2>Most Source Blocks Have Many Conditional Matches</h2>
+  <div class="divider"></div>
+  <p>Conditional good mass $\;Q_n(x^n) = P\bigl((x^n,\tilde X^n) \in \mathcal A_n \mid X^n = x^n\bigr)$</p>
+  <div class="math-block">$$\begin{aligned}
+    \mathcal G_n &= \{\, x^n : Q_n(x^n) \ge 1/2 \,\}\\
+    P\bigl((X^n,\tilde X^n) \notin \mathcal A_n\bigr) &= \mathbb E\bigl[1 - Q_n(X^n)\bigr] \;\ge\; \tfrac12\, P(X^n \notin \mathcal G_n)
+  \end{aligned}$$</div>
+  <div class="highlight">$P(X^n \notin \mathcal G_n) \le 2\, P(\text{bad pair}) \to 0$</div>
+  <p class="muted">Averaging step: most blocks, not every $x^n$</p>
+</div>
+
+<!-- S34 — Proof: Reweight One Good Pair -->
+<div class="slide">
+  <h2>Proof: Reweight One Good Pair</h2>
+  <div class="divider"></div>
+  <p>Rearrange the definition of $i_n$, on the joint support:</p>
+  <div class="math-block">$$p_{\hat X}^{\,n}(\hat x^n) \;=\; q^n(\hat x^n \mid x^n)\; 2^{-i_n(x^n,\hat x^n)}$$</div>
+  <p>Good pair: $i_n \le n(I+\delta)$, so</p>
+  <div class="math-block">$$(x^n,\hat x^n) \in \mathcal A_n \;\Rightarrow\; p_{\hat X}^{\,n}(\hat x^n) \;\ge\; q^n(\hat x^n \mid x^n)\; 2^{-n(I+\delta)}$$</div>
+  <p class="muted">Independent sampling loses at most $2^{-n(I+\delta)}$ per good pair</p>
+</div>
+
+<!-- S35 — Proof: Lower-Bound a Candidate Hit -->
+<div class="slide">
+  <h2>Proof: Lower-Bound a Candidate Hit</h2>
+  <div class="divider"></div>
+  <p>One candidate $Y^n \sim p_{\hat X}^{\,n}$; fixed $x^n \in \mathcal G_n$; good partners $\mathcal A_n(x^n)$</p>
+  <div class="math-block">$$\begin{aligned}
+    q_{\mathrm{hit}}(x^n) = P\bigl(Y^n \in \mathcal A_n(x^n)\bigr) &= \textstyle\sum_{\hat x^n \in \mathcal A_n(x^n)} p_{\hat X}^{\,n}(\hat x^n)\\
+    &\ge 2^{-n(I+\delta)} \textstyle\sum_{\hat x^n \in \mathcal A_n(x^n)} q^n(\hat x^n \mid x^n)\\
+    &= 2^{-n(I+\delta)}\, Q_n(x^n) \;\ge\; \tfrac12\, 2^{-n(I+\delta)}
+  \end{aligned}$$</div>
+  <p class="muted">Scope: only for $x^n \in \mathcal G_n$; bad blocks are handled separately</p>
+</div>
+
+<!-- S36 — Proof: Many Independent Trials Cover -->
+<div class="slide">
+  <h2>Proof: Many Independent Trials Cover</h2>
+  <div class="divider"></div>
+  <p>Given $X^n = x^n$: the $M$ candidates are still IID $\sim p_{\hat X}^{\,n}$</p>
+  <div class="math-block">$$\begin{aligned}
+    P(\text{no hit} \mid x^n) &= \bigl(1 - q_{\mathrm{hit}}(x^n)\bigr)^M \le e^{-M q_{\mathrm{hit}}(x^n)}\\
+    &\le \exp\!\bigl[-\tfrac12\, 2^{n(R - I - \delta)}\bigr] \qquad (x^n \in \mathcal G_n,\; M \ge 2^{nR})
+  \end{aligned}$$</div>
+  <p>Uses $(1-u)^M \le e^{-Mu}$ for $0 \le u \le 1$</p>
+  <div class="highlight">Choose $0 \lt \delta \lt R - I$: the bound $\to 0$</div>
+</div>
+
+<!-- S37 — Proof: Include Bad Source Blocks -->
+<div class="slide">
+  <h2>Proof: Include Bad Source Blocks</h2>
+  <div class="divider"></div>
+  <p>Failure $F$: no candidate is a good partner of $X^n$</p>
+  <div class="math-block">$$P(F) \;\le\; P(X^n \notin \mathcal G_n) \;+\; \max_{x^n \in \mathcal G_n} P(\text{no hit} \mid x^n) \;\to\; 0$$</div>
+  <p>First term: averaging step &middot; second: independent trials</p>
+  <p class="muted">Never put an averaged hit probability inside the power $(\cdot)^M$</p>
+</div>
+
+<!-- S38 — Proof: Failure Still Costs Distortion -->
+<div class="slide">
+  <h2>Proof: Failure Still Costs Distortion</h2>
+  <div class="divider"></div>
+  <p>Encoder: smallest $j$ with $(X^n, \hat X^n(j)) \in \mathcal A_n$; none found: send $j = 1$</p>
+  <div class="diagram-flow r6-flow" style="margin:14px 0;">
+    <div class="diagram-box">match: $d_n \le d_0 + \delta$</div>
+    <div class="diagram-arrow">&middot;</div>
+    <div class="diagram-box">fallback $\hat X^n(1)$: $d_n \le d_{\max}$</div>
+  </div>
+  <div class="math-block">$$\mathbb E\, d_n \;\le\; d_0 + \delta + d_{\max}\, P(F)$$</div>
+  <p>Boundedness $d \le d_{\max}$ is used here</p>
+  <p class="muted">Fallback is an ordinary index: no extra message</p>
+</div>
+
+<!-- S39 — One Deterministic Codebook Is Good Enough -->
+<div class="slide">
+  <h2>One Deterministic Codebook Is Good Enough</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    &\text{average over codebooks} \le d_0 + \delta + d_{\max} P(F) \;\Rightarrow\; \text{some fixed } c^\star \text{ does as well}\\
+    &\tfrac1n \log \lceil 2^{nR} \rceil \;\le\; R + \tfrac1n\\
+    &q \text{ optimal at } D \text{, any } R \gt R_I(D) \text{ achievable} \;\Rightarrow\; R_{\mathrm{op}}(D) \le R_I(D)
+  \end{aligned}$$</div>
+  <p>Last line: $\delta \le \varepsilon/2$, $n$ large, so rate $\le R + \varepsilon$ and $D_n \le D + \varepsilon$</p>
+  <p class="muted">Randomness is a proof device: encoder and decoder share one fixed $c^\star$</p>
+</div>
+
+<!-- S40 — Achievability Recap -->
+<div class="slide">
+  <h2>Achievability Recap</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    P(X^n \notin \mathcal G_n) &\le 2\, P\bigl((X^n,\tilde X^n) \notin \mathcal A_n\bigr) \to 0 && \text{(good sources)}\\
+    q_{\mathrm{hit}}(x^n) &\ge \tfrac12\, 2^{-n(I+\delta)}, \;\; x^n \in \mathcal G_n && \text{(reweight)}\\
+    P(F) &\le P(X^n \notin \mathcal G_n) + \exp\!\bigl[-\tfrac12\, 2^{n(R-I-\delta)}\bigr] \to 0 && \text{(trials)}
+  \end{aligned}$$</div>
+  <div class="math-block" style="margin:8px 0;">$$\mathbb E\, d_n \;\le\; d_0 + \delta + d_{\max}\, P(F) \;\to\; d_0 + \delta \;\le\; D + \delta$$</div>
+</div>
+
+<!-- S41 — The Theorem Does Not Design a Fast Quantizer -->
+<div class="slide">
+  <h2>The Theorem Does Not Design a Fast Quantizer</h2>
+  <div class="divider"></div>
+  <table class="r6-tab">
+    <tr><th>The theorem gives</th><th>It does not give</th></tr>
+    <tr><td>Benchmark rate $R_I(D)$</td><td>A fast encoder: search scans all $M$ codewords</td></tr>
+    <tr><td>Existence of a good codebook</td><td>A storable one: $n = 1000$, $R = 0.19$: $2^{190}$ codewords</td></tr>
+    <tr><td>Optimum for the chosen $d$</td><td>That $d$ tracks model accuracy</td></tr>
+  </table>
+  <p>Point: a target for practical quantizers, not a design</p>
+</div>
+
+<!-- S42 — Bits Buy a Chosen Fidelity -->
+<div class="slide">
+  <h2>Bits Buy a Chosen Fidelity</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$R_{\mathrm{op}}(D) \;=\; R_I(D) \;=\; \min_{q:\; \mathbb E\, d(X,\hat X) \le D} I(X;\hat X)$$</div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Converse</h3>
+      <p>Index $\to$ single letters $\to$ budgets: no code below $R_I(D)$</p>
+    </div>
+    <div class="card">
+      <h3>Achievability</h3>
+      <p>Random codebook from $p_{\hat X}$: any $R \gt R_I(D)$ reaches $D$</p>
+    </div>
+  </div>
+  <div class="highlight">Fair bit, $D = 1/4$: $0.189$ bits per symbol, as $n \to \infty$</div>
+</div>
+
+<!-- S43 — Questions? -->
+<div class="slide end-slide no-footer">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Rate&ndash;distortion and lossy bit budgets</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 44</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

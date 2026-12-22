@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Information Theory Lecture 6 &mdash; Rate&ndash;Distortion and Lossy Bit Budgets &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<h1>Information Theory &middot; Lecture 6: Rate&ndash;Distortion and Lossy Bit Budgets &mdash; Notes</h1>
+<p class="meta">Companion to <code>lecture06-rate-distortion.html</code> (44 slides). Authored teaching time 90 minutes. Rigorous mode: every main proof is on the slides; these notes write out every step and the technical points the slides only name.</p>
+<p class="meta"><strong>Timing.</strong> Opening 3 min &middot; Distortion and Test Channels 21.5 min &middot; Why Rate Cannot Be Smaller 29.5 min &middot; Why Random Codebooks Suffice 32 min &middot; Application and closing 4 min &middot; total 90 min. The binary example (slides 21&ndash;28) sits inside the converse section. Each article gives its minutes and the elapsed time at its end.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then details and sources. Evidence IDs (E05&ndash;E07, E10, E15) refer to the job's evidence file. Every number is recomputed by <code>checks/check-rd.py</code> (run from this folder; it prints ALL CHECKS PASSED).</p>
+<p class="meta"><strong>Assumed and recalled.</strong> Entropy, conditional entropy and their chain rules; mutual information and its chain rule; the data processing inequality; Jensen's inequality; the weak law of large numbers. They appear on slides as Recall lines and are not re-proved.</p>
+<p class="meta"><strong>Conventions.</strong> $\log=\log_2$, bits. $X$ is the source letter, $\hat X$ its reproduction, $d(x,\hat x)$ the distortion, $H_b$ the binary entropy. $M$ is the number of indices of a code (a fixed number) and $J=f(X^n)$ the random index sent. $R_{\mathrm{op}}(D)$ is the operational and $R_I(D)$ the information rate&ndash;distortion function; they are kept separate until the theorem.</p>
+
+<!-- S01 — Rate–Distortion and Lossy Bit Budgets -->
+<article>
+<h2>1. Rate–Distortion and Lossy Bit Budgets</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Today we ask how many bits per symbol a source needs when the reconstruction may be wrong by a chosen amount.</p>
+<p>The subtitle is the whole setting: a block $X^n$ of $n$ source symbols is described by about $nR$ bits and rebuilt as an approximation $\hat X^n$. Lossless coding asks for $\hat X^n=X^n$; here we allow errors, measured by a distortion function, and ask for the least rate that keeps the average distortion within a budget $D$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S01 (E05). Archive title and motivation: <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> lines 121&ndash;131.</p></div>
+</article>
+<!-- S02 — Contents -->
+<article>
+<h2>2. Contents</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Three parts: the definitions, the lower bound on rate, and the random-codebook construction that meets it.</p>
+<p><strong>Distortion and Test Channels</strong> defines distortion, codes, achievable pairs, the operational rate $R_{\mathrm{op}}(D)$ and the information rate&ndash;distortion function $R_I(D)$, and states Shannon's theorem $R_{\mathrm{op}}=R_I$.</p><p><strong>Why Rate Cannot Be Smaller</strong> proves the converse and works the fair-bit example, ending with a finite search at $n=24$.</p><p><strong>Why Random Codebooks Suffice</strong> proves achievability with a repaired coverage argument: coverage is shown for each good source block separately, never through an averaged hit probability.</p>
+<div class="detail"><h3>Sources</h3><p>Plan rows S02, S14, S28 (E05, E06).</p></div>
+</article>
+<!-- S03 — A Bit Budget Needs an Error Target -->
+<article>
+<h2>3. A Bit Budget Needs an Error Target</h2>
+<p class="pace">Opening &middot; &asymp;2 min &middot; elapsed &asymp;3 min</p>
+<p class="msg"><span class="kt">Message.</span> Before counting bits we must say what an error costs, and that choice is part of the problem.</p>
+<p>Source value $x=3$ on the alphabet $\{0,1,2,3\}$. Two candidate reconstructions: $\hat x=2$ and $\hat x=0$. Under Hamming distortion $\mathbb 1\{x\ne\hat x\}$ both cost $1$. Under squared error $(x-\hat x)^2$ they cost $1$ and $9$. A code that is optimal for one distortion can be poor for the other, so the rate needed depends on $d$.</p><p>The grey line is a warning for the application at the end: if we quantize model weights and measure squared error on the weights, a small weight error need not mean a small change in the model's task error. Choosing $d$ is a modelling decision.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S03 (E10 for the weight-MSE qualifier). Archive comparison of distortions: <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 131. Numbers $1,1$ and $1,9$ recomputed in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S04 — Distortion and Test Channels -->
+<article>
+<h2>4. Distortion and Test Channels</h2>
+<p class="pace">Distortion and Test Channels &middot; &asymp;0.5 min &middot; elapsed &asymp;3.5 min</p>
+<p class="msg"><span class="kt">Message.</span> First we fix the objects: distortion, codes, achievable pairs and test channels.</p>
+<p>Section divider. The section ends with the theorem that ties the operational definition to a single-letter optimization.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S04.</p></div>
+</article>
+<!-- S05 — Distortion Is Part of the Problem -->
+<article>
+<h2>5. Distortion Is Part of the Problem</h2>
+<p class="pace">Distortion and Test Channels &middot; &asymp;2 min &middot; elapsed &asymp;5.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A distortion is a bounded per-symbol cost, averaged over the block.</p>
+<p>The source is IID with law $p_X$ on a finite alphabet $\mathcal X$; reconstructions live in a finite alphabet $\hat{\mathcal X}$. A distortion $d$ assigns a cost in $[0,d_{\max}]$ to each pair. The block distortion $d_n$ is the average of the per-symbol costs.</p><p>Hamming distortion counts the fraction of wrong symbols. The bound $d\le d_{\max}$ is used once, in the achievability proof, to price the rare blocks where the encoder fails. Squared error on the real line is unbounded and is outside today's proof; the Gaussian case needs a separate argument.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S05 (E05). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> lines 131&ndash;152; <code>courses/infotheory/notes/section/Lossy_compression.tex</code> definitions near line 55.</p></div>
+</article>
+<!-- S06 — A Code Chooses One Reconstruction -->
+<article>
+<h2>6. A Code Chooses One Reconstruction</h2>
+<p class="pace">Distortion and Test Channels &middot; &asymp;2 min &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A code maps each source block to one of $M$ indices and each index to one reconstruction.</p>
+<p>An $(n,M)$ code is an encoder $f:\mathcal X^n\to\{1,\dots,M\}$ and a decoder $g:\{1,\dots,M\}\to\hat{\mathcal X}^n$. Its rate is $R_n=(\log M)/n$ bits per source symbol and its expected distortion is $D_n=\mathbb E\,d_n(X^n,g(f(X^n)))$.</p><p>Keep two letters apart. $M$ is a fixed number, the size of the index set. $J=f(X^n)$ is a random variable, the index actually sent for this block. The converse uses $H(J)\le\log M$, which needs both.</p>
+<div class="detail"><h3>Notation</h3><p>The encoder is named $f$ (the plan wrote $e$) so that $e$ is not confused with the error variable $E$ of the binary example.</p><h3>Sources</h3><p>Plan row S06 (E05, E15 for $M$ versus $J$). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 152.</p></div>
+</article>
+<!-- S07 — Achievability Is an Asymptotic Limit -->
+<article>
+<h2>7. Achievability Is an Asymptotic Limit</h2>
+<p class="pace">Distortion and Test Channels &middot; &asymp;3 min &middot; elapsed &asymp;10.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A pair $(R,D)$ is achievable when codes with rate near $R$ and distortion near $D$ exist for all large $n$.</p>
+<p>Definition: $(R,D)$ is achievable if for every $\varepsilon\gt 0$ there is $n_0$ such that for every $n\ge n_0$ some $(n,M)$ code has $(\log M)/n\le R+\varepsilon$ and $D_n\le D+\varepsilon$. The operational rate&ndash;distortion function is the infimum of achievable rates.</p><p>The slack $\varepsilon$ matters: the boundary value $R_{\mathrm{op}}(D)$ is approached as $n$ grows. It does not promise that a code with exactly that rate and exactly that distortion exists at any particular $n$. The $n=24$ example later shows how far a small block can be from the limit.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S07 (E05). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 160; <code>courses/infotheory/notes/section/Lossy_compression.tex</code> lines 55&ndash;62.</p></div>
+</article>
+<!-- S08 — A Test Channel Specifies a Joint Law -->
+<article>
+<h2>8. A Test Channel Specifies a Joint Law</h2>
+<p class="pace">Distortion and Test Channels &middot; &asymp;3 min &middot; elapsed &asymp;13.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A test channel is a conditional law $q(\hat x\mid x)$; together with $p_X$ it fixes a joint law, an output law and an expected distortion.</p>
+<p>The source law is given. We choose one row $q(\cdot\mid x)$ per source symbol. The joint law is $p_X(x)q(\hat x\mid x)$, the reproduction marginal $p_{\hat X}$ is its column sum, and the expected distortion is the joint average of $d$.</p><p>Example in the figure: fair bit, the channel keeps the bit with probability $3/4$ and flips it with probability $1/4$. Hamming distortion is $P(X\ne\hat X)=1/4$ and $p_{\hat X}$ is again uniform.</p><p>A test channel is a law on paper, not an encoder: a real encoder sees the whole block and its output is a deterministic function of it. The theorem relates the two.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S08 (E05). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 794. The BSC(1/4) joint law, marginal and distortion are recomputed in <code>checks/check-rd.py</code> (S23 block).</p></div>
+</article>
+<!-- S09 — Information RD Minimizes Retained Information -->
+<article>
+<h2>9. Information RD Minimizes Retained Information</h2>
+<p class="pace">Distortion and Test Channels &middot; &asymp;2 min &middot; elapsed &asymp;15.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $R_I(D)$ is the least mutual information any test channel within budget $D$ must keep.</p>
+<p>$R_I(D)=\min\{I(X;\hat X): \mathbb E\,d(X,\hat X)\le D\}$, minimized over test channels $q$. The feasible set is closed and bounded in a finite-dimensional space and $I(X;\hat X)$ is continuous in $q$, so the minimum is attained when the set is nonempty. If no test channel meets $D$ we set $R_I(D)=+\infty$; this happens exactly when $D\lt D_{\min}=\sum_x p_X(x)\min_{\hat x}d(x,\hat x)$.</p><p>Why a minimum: a test channel that keeps more information is always allowed, so the interesting number is the least that must be kept. No code and no block length appear here: it is a single-letter optimization.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S09 (E05). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 805; <code>courses/infotheory/notes/section/Lossy_compression.tex</code> lines 190&ndash;206.</p></div>
+</article>
+<!-- S10 — Zero Rate Uses a Constant -->
+<article>
+<h2>10. Zero Rate Uses a Constant</h2>
+<p class="pace">Distortion and Test Channels &middot; &asymp;1.5 min &middot; elapsed &asymp;17 min</p>
+<p class="msg"><span class="kt">Message.</span> At budget $D_0$ a constant reconstruction suffices, so $R_I$ is zero from $D_0$ on.</p>
+<p>$D_0=\min_{\hat x}\mathbb E\,d(X,\hat x)$. The constant $\hat X\equiv\hat x^\star$ at the minimizer is independent of $X$, so $I(X;\hat X)=0$ and its distortion is $D_0$. Hence $R_I(D)=0$ for $D\ge D_0$. For the fair bit with Hamming distortion each constant is wrong half the time: $D_0=1/2$.</p>
+<div class="detail"><h3>Independent randomization does not help</h3><p>If $\hat X$ is independent of $X$ with law $r$, then $\mathbb E\,d(X,\hat X)=\sum_{\hat x}r(\hat x)\,\mathbb E\,d(X,\hat x)\ge D_0$. So among laws with $I=0$ the best distortion is $D_0$, and $R_I(D)\gt 0$ for $D\lt D_0$.</p><h3>Sources</h3><p>Plan row S10 (E05). Fair-bit $D_0=1/2$ recomputed in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S11 — More Distortion Cannot Increase Rate -->
+<article>
+<h2>11. More Distortion Cannot Increase Rate</h2>
+<p class="pace">Distortion and Test Channels &middot; &asymp;2 min &middot; elapsed &asymp;19 min</p>
+<p class="msg"><span class="kt">Message.</span> A larger budget enlarges the feasible set, so the minimum cannot go up.</p>
+<p>Write $\mathcal Q(D)$ for the set of test channels with $\mathbb E\,d\le D$. If $D_1\le D_2$, every channel feasible at $D_1$ is feasible at $D_2$. A minimum over a larger set is never larger, so $R_I(D_2)\le R_I(D_1)$: $R_I$ is nonincreasing. The convention $R_I=+\infty$ on an empty set is consistent with this.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S11 (E05). Own derivation from the definition; <code>courses/infotheory/notes/section/Lossy_compression.tex</code> lines 190&ndash;206.</p></div>
+</article>
+<!-- S12a — Proof: Mixing Gives Convexity (1 of 2) -->
+<article>
+<h2>12. Proof: Mixing Gives Convexity (1 of 2)</h2>
+<p class="pace">Distortion and Test Channels &middot; &asymp;2 min &middot; elapsed &asymp;21 min</p>
+<p class="msg"><span class="kt">Message.</span> Mixing two feasible test channels with an independent coin gives a feasible channel at the mixed budget.</p>
+<p>Take $D_1,D_2$ with $R_I(D_i)$ finite and let $q_i$ attain $R_I(D_i)$. Draw a selector $\Theta\sim\mathrm{Bern}(\lambda)$ independent of $X$; if $\Theta=1$ pass $X$ through $q_1$, otherwise through $q_2$. The resulting channel from $X$ to $\hat X$ is the mixture $q_\lambda=\lambda q_1+(1-\lambda)q_2$, and distortion is linear in the channel, so $\mathbb E\,d\le\lambda D_1+(1-\lambda)D_2$.</p>
+<div class="detail"><h3>Notation</h3><p>The selector is called $\Theta$, not $J$ as in the plan, because $J$ already denotes the random code index. If one $R_I(D_i)$ is $+\infty$ the convexity inequality is trivial.</p><h3>Sources</h3><p>Plan row S12 (E05), split into two slides (S12a, S12b). Convexity of 500 random mixtures checked numerically in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S12b — Proof: Mixing Gives Convexity (2 of 2) -->
+<article>
+<h2>13. Proof: Mixing Gives Convexity (2 of 2)</h2>
+<p class="pace">Distortion and Test Channels &middot; &asymp;2 min &middot; elapsed &asymp;23 min</p>
+<p class="msg"><span class="kt">Message.</span> The mixed channel keeps at most the mixed information, which proves $R_I$ is convex.</p>
+<p>Three steps. Adding $\Theta$ to the output can only add information: $I(X;\hat X,\Theta)=I(X;\hat X)+I(X;\Theta\mid\hat X)\ge I(X;\hat X)$. The chain rule in the other order gives $I(X;\Theta)+I(X;\hat X\mid\Theta)$. Since $\Theta$ is independent of $X$, $I(X;\Theta)=0$; and given $\Theta=1$ the source still has law $p_X$ and the channel is $q_1$, so the conditional information is $R_I(D_1)$, similarly for $\Theta=0$. So $I(X;\hat X)\le\lambda R_I(D_1)+(1-\lambda)R_I(D_2)$.</p><p>Because $q_\lambda$ is feasible at the mixed budget, $R_I$ at that budget is at most this, which is convexity.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S12 (E05). Own derivation; the archive's convexity remark is in <code>courses/infotheory/notes/section/Lossy_compression.tex</code> lines 190&ndash;206.</p></div>
+</article>
+<!-- S13 — Shannon Identifies the Two Rates -->
+<article>
+<h2>14. Shannon Identifies the Two Rates</h2>
+<p class="pace">Distortion and Test Channels &middot; &asymp;1.5 min &middot; elapsed &asymp;24.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Under finite alphabets, an IID source and bounded distortion, the operational and information rates coincide for every $D$.</p>
+<p>Theorem (Shannon, 1959). Finite $\mathcal X,\hat{\mathcal X}$, IID source $p_X$, $0\le d\le d_{\max}$. Then $R_{\mathrm{op}}(D)=R_I(D)$ for every $D\ge0$. When no test channel meets $D$ both sides are $+\infty$: no code family reaches such $D$ either, since any code's per-letter laws would give a feasible test channel at $D+\varepsilon$ for every $\varepsilon$, and $R_I$ jumps to $+\infty$ below $D_{\min}$.</p><p>The proof has two halves: the converse $R_{\mathrm{op}}\ge R_I$ (Part 2) and achievability $R_{\mathrm{op}}\le R_I$ (Part 3).</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S13 (E05). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 805; <code>courses/infotheory/notes/section/Lossy_compression.tex</code> line 207.</p></div>
+</article>
+<!-- S14 — Why Rate Cannot Be Smaller -->
+<article>
+<h2>15. Why Rate Cannot Be Smaller</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;0.5 min &middot; elapsed &asymp;25 min</p>
+<p class="msg"><span class="kt">Message.</span> The converse: whatever the code, its index must carry at least $nR_I(D)$ bits of information about the source.</p>
+<p>Section divider. The section then works the fair-bit example to a closed form and a finite count.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S14.</p></div>
+</article>
+<!-- S15 — Converse Route -->
+<article>
+<h2>16. Converse Route</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;2 min &middot; elapsed &asymp;27 min</p>
+<p class="msg"><span class="kt">Message.</span> Four inequalities turn a good code into a lower bound on its rate.</p>
+<p>Fix $\varepsilon\gt0$ and a code with $\log M\le n(R+\varepsilon)$ and $D_n\le D+\varepsilon$. Goal: $\log M\ge nR_I(D+\varepsilon)$. Then $R+\varepsilon\ge R_I(D+\varepsilon)$, and letting $\varepsilon\downarrow0$ gives $R\ge R_I(D)$. Each numbered step is one of the next slides.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S15 (E05). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 862.</p></div>
+</article>
+<!-- S16 — Proof: The Index Limits Information -->
+<article>
+<h2>17. Proof: The Index Limits Information</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;2 min &middot; elapsed &asymp;29 min</p>
+<p class="msg"><span class="kt">Message.</span> The reconstruction is computed from the index alone, so it cannot carry more than $\log M$ bits about the source.</p>
+<p>$J$ takes at most $M$ values, so $H(J)\le\log M$. $I(X^n;J)=H(J)-H(J\mid X^n)\le H(J)$ (here $H(J\mid X^n)=0$ because $J=f(X^n)$, but only nonnegativity is needed). $X^n\to J\to\hat X^n$ is a Markov chain because $\hat X^n=g(J)$, so the data processing inequality gives $I(X^n;\hat X^n)\le I(X^n;J)$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S16 (E05). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 874.</p></div>
+</article>
+<!-- S17 — Proof: Separate the Source Coordinates -->
+<article>
+<h2>18. Proof: Separate the Source Coordinates</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;3.5 min &middot; elapsed &asymp;32.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Because the source is IID, block information is at least the sum of per-letter informations.</p>
+<p>$H(X^n)=\sum_iH(X_i)$ because the source letters are independent. The chain rule gives $H(X^n\mid\hat X^n)=\sum_iH(X_i\mid X^{i-1},\hat X^n)$, and dropping conditioning can only increase entropy, so each term is at most $H(X_i\mid\hat X_i)$. Subtracting, $I(X^n;\hat X^n)\ge\sum_i[H(X_i)-H(X_i\mid\hat X_i)]=\sum_iI(X_i;\hat X_i)$.</p><p>Only the source is IID. The reconstruction coordinates $\hat X_1,\dots,\hat X_n$ may be strongly dependent, and the argument never assumes otherwise.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S17 (E05). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 885.</p></div>
+</article>
+<!-- S18 — Proof: Insert Each Distortion Budget -->
+<article>
+<h2>19. Proof: Insert Each Distortion Budget</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;3.5 min &middot; elapsed &asymp;36 min</p>
+<p class="msg"><span class="kt">Message.</span> Each letter is a test channel with its own budget, and convexity averages the budgets.</p>
+<p>Let $D_i=\mathbb E\,d(X_i,\hat X_i)$; then $\frac1n\sum_iD_i=D_n$. The pair $(X_i,\hat X_i)$ has $X_i\sim p_X$ and some conditional law of $\hat X_i$ given $X_i$ with expected distortion $D_i$, so it is a feasible test channel at budget $D_i$ and $I(X_i;\hat X_i)\ge R_I(D_i)$. Convexity (Jensen) gives $\frac1n\sum_iR_I(D_i)\ge R_I(\frac1n\sum_iD_i)=R_I(D_n)$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S18 (E05). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 896.</p></div>
+</article>
+<!-- S19 — Converse Recap -->
+<article>
+<h2>20. Converse Recap</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;1.5 min &middot; elapsed &asymp;37.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The chain gives $R+\varepsilon\ge R_I(D+\varepsilon)$, and the limit $\varepsilon\downarrow0$ gives the converse.</p>
+<p>Collect: $n(R+\varepsilon)\ge\log M\ge I(X^n;\hat X^n)\ge\sum_iI(X_i;\hat X_i)\ge nR_I(D_n)\ge nR_I(D+\varepsilon)$, the last step because $D_n\le D+\varepsilon$ and $R_I$ is nonincreasing. Divide by $n$.</p>
+<div class="detail"><h3>The limit needs right-continuity</h3><p>Let $D_{\min}=\sum_xp_X(x)\min_{\hat x}d(x,\hat x)$. For $D\lt D_{\min}$, $R_I(D+\varepsilon)=+\infty$ for small $\varepsilon$, so no finite $R$ is achievable and $R_{\mathrm{op}}(D)=+\infty=R_I(D)$. On $(D_{\min},\infty)$, $R_I$ is finite and convex, hence continuous. At $D_{\min}$: take $D_k\downarrow D_{\min}$ and optimal $q_k$; by compactness a subsequence converges to some $q$, which is feasible at $D_{\min}$ because distortion is continuous in $q$, and $I$ is continuous in $q$; so $R_I(D_{\min})\le\lim R_I(D_k)$, and monotonicity gives the reverse. Hence $R_I(D+\varepsilon)\to R_I(D)$ as $\varepsilon\downarrow0$ for every $D$.</p><h3>Sources</h3><p>Plan row S19 (E05). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 908.</p></div>
+</article>
+<!-- S20 — A Binary Example -->
+<article>
+<h2>21. A Binary Example</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;0.5 min &middot; elapsed &asymp;38 min</p>
+<p class="msg"><span class="kt">Message.</span> For a fair bit we can compute $R_I$ exactly: a lower bound for every law, and one law that meets it.</p>
+<p>The route: prove a lower bound on $I(X;\hat X)$ for every feasible test channel, then exhibit one channel that attains it. Then read off the curve and test it on a small search with $n=24$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S20 (E07). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 920; <code>courses/infotheory/notes/section/Lossy_compression.tex</code> lines 287&ndash;385.</p></div>
+</article>
+<!-- S21 — Distortion Counts Changed Bits -->
+<article>
+<h2>22. Distortion Counts Changed Bits</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;2 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> With the error bit $E=X\oplus\hat X$, Hamming distortion is just $P(E=1)$.</p>
+<p>$E=1$ exactly when the reconstructed bit differs from the source bit, so $d(X,\hat X)=E$ and $\mathbb E\,d=P(E=1)$. Budgets above $1/2$ are free: a constant meets them ($D_0=1/2$). We use $D=1/4$ as the running example.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S21 (E07). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 920.</p></div>
+</article>
+<!-- S22 — Proof: The Error Limits Conditional Entropy -->
+<article>
+<h2>23. Proof: The Error Limits Conditional Entropy</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;2 min &middot; elapsed &asymp;42 min</p>
+<p class="msg"><span class="kt">Message.</span> Any test channel within budget $D\le1/2$ keeps at least $1-H_b(D)$ bits.</p>
+<p>$H(X)=1$ for the fair bit. Given $\hat X$, the maps $X\mapsto E=X\oplus\hat X$ and back are bijections, so $H(X\mid\hat X)=H(E\mid\hat X)\le H(E)=H_b(P(E=1))$. Since $P(E=1)\le D\le1/2$ and $H_b$ is increasing on $[0,1/2]$, $H_b(P(E=1))\le H_b(D)$. Hence $I(X;\hat X)\ge1-H_b(D)$.</p><p>The restriction $D\le1/2$ is essential: $H_b$ decreases on $[1/2,1]$.</p>
+<div class="detail"><h3>What the archive did differently</h3><p>The archived slide solved the binary case by assuming the optimal channel is symmetric. That assumption is not proved; the lower bound here holds for every channel, and the next slide exhibits an attaining channel, so no symmetry assumption is needed.</p><h3>Sources</h3><p>Plan row S22 (E07). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 932 (symmetric-optimum shortcut, not copied); <code>courses/infotheory/notes/section/Lossy_compression.tex</code> lines 287&ndash;385. 2000 random channels checked against the bound in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S23 — A Backward Channel Attains the Bound -->
+<article>
+<h2>24. A Backward Channel Attains the Bound</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;3 min &middot; elapsed &asymp;45 min</p>
+<p class="msg"><span class="kt">Message.</span> Building $X$ from a fair $\hat X$ and an independent error gives a test channel that meets the bound exactly.</p>
+<p>Let $\hat X\sim\mathrm{Bern}(1/2)$ and $E\sim\mathrm{Bern}(D)$ independent, and set $X=\hat X\oplus E$. Then $X$ is a fair bit, so the joint law has the right source marginal; $P(X\ne\hat X)=P(E=1)=D$; and $H(X\mid\hat X)=H(E\mid\hat X)=H(E)=H_b(D)$, so $I(X;\hat X)=1-H_b(D)$. Read forward, this joint law is the test channel $q=$ BSC($D$) from $X$ to $\hat X$.</p><p>Hence $R_I(D)=1-H_b(D)$ for $0\le D\le1/2$ and $0$ for $D\ge1/2$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S23 (E07). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 940. Joint law, forward channel BSC(1/4) and mutual information recomputed in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S24 — Quarter Errors Need 0.189 Bits Asymptotically -->
+<article>
+<h2>25. Quarter Errors Need 0.189 Bits Asymptotically</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;2 min &middot; elapsed &asymp;47 min</p>
+<p class="msg"><span class="kt">Message.</span> At $D=1/4$ the fair bit needs about $0.189$ bits per symbol in the limit of long blocks.</p>
+<p>The curve is $R_I(D)=1-H_b(D)$, falling from $1$ at $D=0$ to $0$ at $D=1/2$ and flat after. $H_b(1/4)=0.8113$, so $R_I(1/4)=0.1887\approx0.189$ bits per source symbol, a compression of more than five to one relative to lossless.</p><p>This is a limit as $n\to\infty$. It is not a guarantee for one finite file, as the next two slides show.</p>
+<div class="detail"><h3>Figure</h3><p>Plain SVG drawn from the formula; geometry $X=120+1100D$, $Y=400-330R$, sampled at $D=0,0.01,\dots,0.5$. Regenerate and verify with <code>python3 checks/check-rd.py</code> (asserts the path in the deck equals the computed curve).</p><h3>Sources</h3><p>Plan row S24 (E07). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> lines 940&ndash;949; <code>courses/infotheory/notes/section/Lossy_compression.tex</code> lines 287&ndash;385. Values in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S25 — Search Creates Dependence -->
+<article>
+<h2>26. Search Creates Dependence</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;3 min &middot; elapsed &asymp;50 min</p>
+<p class="msg"><span class="kt">Message.</span> Candidates are drawn independently of the source, but the one the encoder keeps depends on the source.</p>
+<p>Picture the source block $x^n$ and its Hamming ball of radius $6$ ($n=24$, $D=1/4$). Candidate codewords are drawn IID, independently of the source. The encoder looks for one inside the ball and keeps it. Before the search, candidates and source are independent; after the search, the kept codeword is correlated with $x^n$. That is how independent sampling produces a dependent pair.</p><p>There is no oracle that draws $\hat X^n$ from the test channel given $X^n$; the encoder must find a match among independent candidates.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S25 (E06, E15). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> lines 1069&ndash;1080.</p></div>
+</article>
+<!-- S26 — One Candidate Rarely Matches -->
+<article>
+<h2>27. One Candidate Rarely Matches</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;2 min &middot; elapsed &asymp;52 min</p>
+<p class="msg"><span class="kt">Message.</span> At $n=24$ the ball holds about $1.1\%$ of all words, so $24$ candidates usually miss.</p>
+<p>A uniform candidate lands within Hamming distance $6$ of a fixed $x^n$ with probability $\sum_{k\le6}\binom{24}k/2^{24}=190051/16777216\approx0.0113$. With $24$ independent candidates the probability that some candidate hits is $1-(1-0.0113)^{24}\approx0.24$; the expected number of hits is $0.27$.</p><p>Why $24$: the asymptotic rate gives $2^{24R_I(1/4)}\approx23.1$, rounded up. So a codebook at the limiting rate covers only about a quarter of source blocks at this $n$. The rate is an asymptotic threshold, not a finite-$n$ covering guarantee.</p>
+<div class="detail"><h3>Consistency with the volume bound</h3><p>The ball volume is at most $2^{nH_b(6/24)}$, so the hit probability is at most $2^{-24R_I(1/4)}\approx0.043$; the exact value $0.0113$ is below it, as it must be.</p><h3>Sources</h3><p>Plan row S26 (E15). Terms $1,24,276,2024,10626,42504,134596$ summing to $190051$, the hit probability, $0.24$, $0.27$, $23.09$ and the bound are recomputed in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S27 — The Codebook Uses the Reproduction Marginal -->
+<article>
+<h2>28. The Codebook Uses the Reproduction Marginal</h2>
+<p class="pace">Why Rate Cannot Be Smaller &middot; &asymp;2 min &middot; elapsed &asymp;54 min</p>
+<p class="msg"><span class="kt">Message.</span> Candidates are drawn from the output law of the chosen test channel, which need not equal the source law.</p>
+<p>Random codebooks draw candidates IID from $p_{\hat X}^n$ where $p_{\hat X}$ is the reproduction marginal of the optimal test channel. For the fair bit that marginal is uniform, so uniform candidates are right.</p><p>In general $p_{\hat X}\ne p_X$. Example: $P(X=1)=1/4$, Hamming, $D=1/4$. Then $D_0=1/4$, so $R_I(1/4)=0$ and any optimal channel has $I=0$, i.e. $\hat X$ independent of $X$. An independent $\mathrm{Bern}(r)$ output costs $\frac14(1-r)+\frac34r=\frac14+\frac r2$, which meets $D=1/4$ only at $r=0$. So the only optimal reproduction is the constant $0$, whose law differs from $p_X$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S27 (E06). Counterexample is an own derivation, recomputed in <code>checks/check-rd.py</code>; <code>courses/infotheory/notes/section/Lossy_compression.tex</code> lines 225&ndash;286.</p></div>
+</article>
+<!-- S28 — Why Random Codebooks Suffice -->
+<article>
+<h2>29. Why Random Codebooks Suffice</h2>
+<p class="pace">Why Random Codebooks Suffice &middot; &asymp;0.5 min &middot; elapsed &asymp;54.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Achievability: for any rate above $R_I(D)$ a random codebook meets the budget, with coverage shown one good source block at a time.</p>
+<p>Section divider. The argument follows the repaired route of E06: it never averages a hit probability over source blocks before raising it to the power $M$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S28 (E06).</p></div>
+</article>
+<!-- S29 — Achievability Route -->
+<article>
+<h2>30. Achievability Route</h2>
+<p class="pace">Why Random Codebooks Suffice &middot; &asymp;2 min &middot; elapsed &asymp;56.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Fix a test channel; most source blocks have many good partners, each candidate hits one with probability at least $\frac12 2^{-n(I+\delta)}$, and $M$ candidates then cover.</p>
+<p>Fix $q$ with $\mathbb E\,d=d_0\le D$ and $I=I(X;\hat X)$, a rate $R\gt I$ and $0\lt\delta\lt R-I$. We build codebooks with $\frac1n\log M\to R$ and $D_n\le d_0+\delta+o(1)$. The four steps are the next slides: good pairs and good sources (S32, S33), the match bound (S34, S35), failure (S36, S37), distortion (S38).</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S29 (E06). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 1142.</p></div>
+</article>
+<!-- S30 — Fix a Law, Then Sample Candidates -->
+<article>
+<h2>31. Fix a Law, Then Sample Candidates</h2>
+<p class="pace">Why Random Codebooks Suffice &middot; &asymp;2 min &middot; elapsed &asymp;58.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The codebook is $M=\lceil 2^{nR}\rceil$ IID draws from $p_{\hat X}^n$, independent of the source.</p>
+<p>The test channel $q$ and its marginal $p_{\hat X}$ are fixed in advance. Draw $M$ codewords IID from $p_{\hat X}^n$. The source block is independent of the codebook. The encoder searches for a good codeword and sends its index; the decoder knows the codebook and outputs that codeword. The codebook is drawn once, before any source block is seen; later we fix one good realization.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S30 (E06). <code>courses/infotheory/notes/section/Lossy_compression.tex</code> lines 225&ndash;286; <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations-note.html</code> lines 170&ndash;195.</p></div>
+</article>
+<!-- S31 — Information Density Changes the Sampling Law -->
+<article>
+<h2>32. Information Density Changes the Sampling Law</h2>
+<p class="pace">Why Random Codebooks Suffice &middot; &asymp;2 min &middot; elapsed &asymp;60.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The information density compares the test channel with the codebook law, and its mean per letter is $I$.</p>
+<p>$i_n(x^n,\hat x^n)=\log[q^n(\hat x^n\mid x^n)/p_{\hat X}^n(\hat x^n)]$, a sum of per-letter terms. It is defined on the joint support, where $p_X(x_i)q(\hat x_i\mid x_i)\gt0$ for each $i$; there $p_{\hat X}(\hat x_i)\ge p_X(x_i)q(\hat x_i\mid x_i)\gt0$, so every term is finite. For pairs drawn IID from $p_Xq$, the per-letter mean is $\sum p_X q\log(q/p_{\hat X})=I(X;\hat X)$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S31 (E06). Exact enumeration at $n=10$ for an asymmetric example ($P(X=1)=0.3$, $I=0.2628$) in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S32 — Most Joint Pairs Are Good -->
+<article>
+<h2>33. Most Joint Pairs Are Good</h2>
+<p class="pace">Why Random Codebooks Suffice &middot; &asymp;2 min &middot; elapsed &asymp;62.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Pairs drawn from the test channel are good with probability tending to one.</p>
+<p>Here $\tilde X^n$ is drawn from $q^n(\cdot\mid X^n)$: a partner from the joint law, not a codeword. The good set $\mathcal A_n$ requires information density at most $n(I+\delta)$ and block distortion at most $d_0+\delta$. Both $\frac1n i_n$ and $d_n$ are averages of IID bounded terms with means $I$ and $d_0$, so by the weak law of large numbers each exceeds its threshold with vanishing probability, and $P((X^n,\tilde X^n)\in\mathcal A_n)\to1$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S32 (E06). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations-note.html</code> lines 170&ndash;195. The archived slide used a joint-AEP statement for independent codewords (<code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html</code> line 1151); that is the step E06 replaces.</p></div>
+</article>
+<!-- S33 — Most Source Blocks Have Many Conditional Matches -->
+<article>
+<h2>34. Most Source Blocks Have Many Conditional Matches</h2>
+<p class="pace">Why Random Codebooks Suffice &middot; &asymp;4 min &middot; elapsed &asymp;66.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Markov's inequality turns 'most pairs are good' into 'most source blocks have conditional good mass at least one half'.</p>
+<p>$Q_n(x^n)$ is the probability that a test-channel partner of $x^n$ is good. Then $P(\text{bad pair})=\mathbb E[1-Q_n(X^n)]$. On $\mathcal G_n^c$ we have $1-Q_n\gt1/2$, so $\mathbb E[1-Q_n(X^n)]\ge\frac12P(X^n\notin\mathcal G_n)$. Hence $P(X^n\notin\mathcal G_n)\le2P(\text{bad pair})\to0$.</p><p>The claim is about most blocks, not every block. Blocks outside $\mathcal G_n$ are handled by their small total probability.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S33 (E06). The $n=10$ example has $|\mathcal G_n|=56$ of $1024$ blocks and verifies the Markov bound by enumeration in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S34 — Proof: Reweight One Good Pair -->
+<article>
+<h2>35. Proof: Reweight One Good Pair</h2>
+<p class="pace">Why Random Codebooks Suffice &middot; &asymp;3 min &middot; elapsed &asymp;69.5 min</p>
+<p class="msg"><span class="kt">Message.</span> On a good pair, the codebook law is at least $2^{-n(I+\delta)}$ times the test-channel law.</p>
+<p>Rearranging the definition of $i_n$ gives the exact change of law $p_{\hat X}^n(\hat x^n)=q^n(\hat x^n\mid x^n)2^{-i_n(x^n,\hat x^n)}$ on the joint support. On $\mathcal A_n$, $i_n\le n(I+\delta)$, so $2^{-i_n}\ge2^{-n(I+\delta)}$ and the inequality on the slide follows. Independent sampling therefore loses at most a factor $2^{-n(I+\delta)}$ against the test channel on each good pair.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S34 (E06). Change of law checked on all pairs of the $n=10$ example in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S35 — Proof: Lower-Bound a Candidate Hit -->
+<article>
+<h2>36. Proof: Lower-Bound a Candidate Hit</h2>
+<p class="pace">Why Random Codebooks Suffice &middot; &asymp;3.5 min &middot; elapsed &asymp;73 min</p>
+<p class="msg"><span class="kt">Message.</span> For a good source block, one independent candidate hits a good partner with probability at least $\frac12 2^{-n(I+\delta)}$.</p>
+<p>Fix $x^n\in\mathcal G_n$ and let $\mathcal A_n(x^n)$ be its good partners. A candidate $Y^n\sim p_{\hat X}^n$ hits with probability $\sum_{\hat x^n\in\mathcal A_n(x^n)}p_{\hat X}^n(\hat x^n)$. Apply the reweighting bound term by term, then recognise $\sum q^n(\hat x^n\mid x^n)$ over good partners as $Q_n(x^n)\ge1/2$.</p><p>The bound is conditional on $x^n$ and holds only on $\mathcal G_n$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S35 (E06). Hit bound checked for every $x^n\in\mathcal G_n$ in the $n=10$ example in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S36 — Proof: Many Independent Trials Cover -->
+<article>
+<h2>37. Proof: Many Independent Trials Cover</h2>
+<p class="pace">Why Random Codebooks Suffice &middot; &asymp;3 min &middot; elapsed &asymp;76 min</p>
+<p class="msg"><span class="kt">Message.</span> Given the source block, the $M$ candidates are independent trials, so all of them miss with doubly-exponentially small probability.</p>
+<p>The codebook is independent of $X^n$, so given $X^n=x^n$ the candidates are still IID with law $p_{\hat X}^n$, and each misses with probability $1-q_{\mathrm{hit}}(x^n)$. From $1-u\le e^{-u}$, $(1-u)^M\le e^{-Mu}$. With $M\ge2^{nR}$ and $q_{\mathrm{hit}}\ge\frac122^{-n(I+\delta)}$, $Mq_{\mathrm{hit}}\ge\frac122^{n(R-I-\delta)}$, which grows without bound when $\delta\lt R-I$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S36 (E06). Inequality $(1-u)^M\le e^{-Mu}$ checked on a grid in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S37 — Proof: Include Bad Source Blocks -->
+<article>
+<h2>38. Proof: Include Bad Source Blocks</h2>
+<p class="pace">Why Random Codebooks Suffice &middot; &asymp;2 min &middot; elapsed &asymp;78 min</p>
+<p class="msg"><span class="kt">Message.</span> Total failure probability is at most the bad-block probability plus the worst good-block miss probability.</p>
+<p>$P(F)=\sum_{x^n}p_X^n(x^n)P(\text{no hit}\mid x^n)$. Split the sum: on $\mathcal G_n^c$ bound the miss probability by $1$; on $\mathcal G_n$ bound it by its maximum. Both terms tend to zero.</p><p>The pitfall the slide warns about: $P(F)$ is not $(1-\bar q)^M$ for an averaged hit probability $\bar q$. The $M$ trials share the same source block; they are independent only conditionally on it. Averaging first and then raising to the power $M$ is the error in the archived argument.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S37 (E06). <code>courses/infotheory/lectures/backup/04-lossy/lossy1-foundations-note.html</code> lines 170&ndash;195 describe the archived flaw.</p></div>
+</article>
+<!-- S38 — Proof: Failure Still Costs Distortion -->
+<article>
+<h2>39. Proof: Failure Still Costs Distortion</h2>
+<p class="pace">Why Random Codebooks Suffice &middot; &asymp;3 min &middot; elapsed &asymp;81 min</p>
+<p class="msg"><span class="kt">Message.</span> A matched block costs at most $d_0+\delta$; a failed block costs at most $d_{\max}$.</p>
+<p>Encoder rule: send the smallest index whose codeword is a good partner; if none exists send index $1$. A match has $d_n\le d_0+\delta$ by definition of $\mathcal A_n$. A failure sends the ordinary codeword $\hat X^n(1)$, whose distortion is at most $d_{\max}$ because $d$ is bounded; no extra message or flag is needed, so the rate is unchanged. Hence $\mathbb E\,d_n\le d_0+\delta+d_{\max}P(F)$, the expectation taken over source and codebook.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S38 (E06). <code>courses/infotheory/notes/section/Lossy_compression.tex</code> lines 225&ndash;286.</p></div>
+</article>
+<!-- S39 — One Deterministic Codebook Is Good Enough -->
+<article>
+<h2>40. One Deterministic Codebook Is Good Enough</h2>
+<p class="pace">Why Random Codebooks Suffice &middot; &asymp;2 min &middot; elapsed &asymp;83 min</p>
+<p class="msg"><span class="kt">Message.</span> If the average over codebooks is good, one fixed codebook is at least as good, and the closure gives $R_{\mathrm{op}}\le R_I$.</p>
+<p>The bound on $\mathbb E\,d_n$ is an average over random codebooks, so some fixed codebook $c^\star$ has expected distortion (over the source) no larger. The rate overhead from rounding is at most $1/n$: $\log\lceil2^{nR}\rceil\le\log(2^{nR}+1)\le nR+1$.</p><p>Closure: when $R_I(D)$ is finite, choose $q$ optimal at $D$, so $I=R_I(D)$ and $d_0\le D$. For any $R\gt R_I(D)$ and $\varepsilon\gt0$ take $\delta=\min(\varepsilon/2,(R-I)/2)$; for large $n$, $d_{\max}P(F)\le\varepsilon/2$ and $1/n\le\varepsilon$, so the rate is at most $R+\varepsilon$ and $D_n\le D+\varepsilon$. Every $R\gt R_I(D)$ is achievable, hence $R_{\mathrm{op}}(D)\le R_I(D)$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S39 (E06). Rounding overhead checked in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S40 — Achievability Recap -->
+<article>
+<h2>41. Achievability Recap</h2>
+<p class="pace">Why Random Codebooks Suffice &middot; &asymp;3 min &middot; elapsed &asymp;86 min</p>
+<p class="msg"><span class="kt">Message.</span> Three bounds, good sources, reweighting and independent trials, give vanishing failure and distortion at most $D+\delta$.</p>
+<p>Read the three rows in order: Markov on the conditional good mass, the change of law on good pairs, and conditional independence of the candidates. The last line prices failure with $d_{\max}$. Together with the converse this proves $R_{\mathrm{op}}(D)=R_I(D)$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S40 (E06).</p></div>
+</article>
+<!-- S41 — The Theorem Does Not Design a Fast Quantizer -->
+<article>
+<h2>42. The Theorem Does Not Design a Fast Quantizer</h2>
+<p class="pace">Application and closing &middot; &asymp;2 min &middot; elapsed &asymp;88 min</p>
+<p class="msg"><span class="kt">Message.</span> The theorem is a benchmark and an existence result, not a practical quantizer, and it is only as relevant as the chosen distortion.</p>
+<p>Three limits. Encoding by search scans all $M$ codewords. The codebook is astronomically large: at $n=1000$ and $R=0.19$ it has $2^{190}$ codewords of $1000$ bits each, so it cannot be stored. And the optimum is for the chosen $d$: in quantizing a neural network, weight squared error is not the model's task error.</p><p>Practical quantizers (scalar and vector quantization, later in the course) are compared against $R_I(D)$ as a target.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S41 (E10 for the metric caveat). $2^{190}$ computed in <code>checks/check-rd.py</code>.</p></div>
+</article>
+<!-- S42 — Bits Buy a Chosen Fidelity -->
+<article>
+<h2>43. Bits Buy a Chosen Fidelity</h2>
+<p class="pace">Application and closing &middot; &asymp;1.5 min &middot; elapsed &asymp;89.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For a finite IID source and bounded distortion, the least rate for budget $D$ is $R_I(D)$, proved by a converse and a random-codebook construction.</p>
+<p>Converse: the index bounds block information, which splits into letters, each priced by $R_I$ at its own budget, averaged by convexity. Achievability: a random codebook drawn from $p_{\hat X}$ covers good source blocks, and failure costs at most $d_{\max}$. Fair bit at $D=1/4$: $0.189$ bits per symbol in the long-block limit.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S42 (E05&ndash;E07).</p></div>
+</article>
+<!-- S43 — Questions? -->
+<article>
+<h2>44. Questions?</h2>
+<p class="pace">Application and closing &middot; &asymp;0.5 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> Open the floor.</p>
+<p>Likely questions: why distortion must be bounded (the fallback step); whether the $n=24$ example contradicts the theorem (no: the theorem is asymptotic); why candidates use $p_{\hat X}$ rather than $p_X$ (S27).</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S43.</p></div>
+</article>
+
+</body>
+</html>

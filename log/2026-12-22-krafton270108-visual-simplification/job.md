@@ -24,4 +24,6 @@ plan-v1.md covers C01–C10. Starting target approximately48 slides, with6 optio
 All details removed from main slides must be verified in or migrated to paired notes in the same edit. Simplification must not delete necessary definitions, qualifiers, plot keys, source citations or the direct answers Albert requested. No new technical supplement. No shared reference/ engine changes.
 
 ## Integration and review
+2026-12-22 retry: slides returned a runtime error before a work-r1 handoff. Exact branch commit `7a008f4f4abd79b6a5eeec7c5cf49b05e661a12a` contains only the job/archive records; no deck changes are committed there. Resume the existing frozen plan-v1 on the same branch, preserving any partial work. This is a retry of round1, not a new job or review round. Already copied frozen files need not be copied again. Return the exact work-r1 pointer when implementation and checks are complete.
+
 Await work-r1.md and exact pushed SHA from slides. Review the completed requested edits first, then narrative/evidence/design across the resulting deck. Review unchanged neighbours where needed. Reuse PR85; no second PR and no merge. Include the old vector/ecosystem review-r3 and refreshed job header as archival records before this job's reviewed content head, so later approval-only commits can remain restricted to this job's log directory.

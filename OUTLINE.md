@@ -78,6 +78,9 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | TurboQuant rotation + QJL residual correction, KV-cache attention (active W8) | `courses/infotheory/lectures/03-lossy-quantization/lecture08-turboquant.html:239, :568-653, :719` |
 | Joint vs product classification, Barber–Agakov and Donsker–Varadhan MI bounds, population vs sample (active W9) | `courses/infotheory/lectures/04-variational-contrastive/lecture09-variational-mi.html:215, :293, :507-559, :590, :663` |
 | InfoNCE two-gap lower-bound proof, ln K ceiling, CLIP symmetric loss, zero-shot scoring (active W10) | `courses/infotheory/lectures/04-variational-contrastive/lecture10-infonce-clip.html:256, :269-386, :425, :651, :808` |
+| IB Lagrangian, relevance decomposition (predictive KL), IB as RD, interior stationarity / soft assignment (active W11) | `courses/infotheory/lectures/05-information-bottleneck/lecture11-information-bottleneck.html:348, :361-396, :409, :489, :520-607, :660` |
+| Supervised VIB: rate bound with gap, sign-correct objective, two-gap identity (active W12) | `courses/infotheory/lectures/05-information-bottleneck/lecture12-supervised-vib.html:285, :300-324, :448, :462, :566` |
+| JS divergence = I(X;Z) for a fair mixture label; ≤ 1 bit (active P11) | `courses/infotheory/lectures/05-information-bottleneck/problems11-js-information.html:224-242, :299, :312` |
 | Rate–distortion theorem (Shannon) | `courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html:258-311` |
 | Lloyd–Max / scalar quantization | `courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html:143-199` |
 | Gaussian R(D), Shannon lower bound, pruning | `courses/infotheory/lectures/backup/04-lossy/lossy2-gaussian-laplacian.html:63-232` |

@@ -65,3 +65,8 @@ C25: overall, in deep learning application parts for each topic, describe the co
 # Albert's readability follow-up — 2026-12-23, 02:54 Asia/Seoul
 
 C26: also, 4 or more lines of plain black text seems hard to read. break them or make them more readible (like emphasize some lines etc)
+
+# Albert's review-continuation order — 2026-12-23, 07:50 Asia/Seoul
+
+C27: do more rounds as much as you need
+and move on to other folders

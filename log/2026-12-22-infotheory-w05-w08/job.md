@@ -4,7 +4,7 @@ deck: courses/infotheory/lectures/03-lossy-quantization/ (four weekly lecture/pr
 audience / mode / duration: AAI5016 master's / rigorous / four 90-minute lectures plus four 40-minute problem sessions within scheduled 120/60-minute weekly slots
 baseline: cf4797afc765a9642abb597353da32d24d188d1a
 id commit: pending separate attribute-only assignment after initial drafts
-branch: 2026-12-22-infotheory-w05-w08 (slides to create at the exact baseline)
+branch: 2026-12-22-infotheory-w05-w08 (slides reports created at the exact baseline, 2026-12-22 19:33 KST)
 pr: none; third topic review package for the single parent course PR
 state: in-work
 round: 0 of 3
@@ -19,6 +19,8 @@ albert decisions:
   - Merge: not authorized; no child PR. Postapproval closeout must be child-log-only before parent fast-forward.
   - Work order: plan-v1.md complete; state planning → ready-for-work → in-work on release. Eight deck ranges total 243 main-slide targets plus 243 paired notes; lecture totals 90/90/90/90 and session totals 40/40/40/40 independently checked. Counts remain targets, not caps.
   - Evidence: E01–E15; original requests C01–C22 retained unchanged. Bounded repairs address archived conditional random-coding logic, Gaussian-test-channel interpretation, Lloyd numerics and TurboQuant guarantee/benchmark scope.
+  - Build acknowledgment: slides reports branch creation at cf4797a and initial tracked-record preparation; P1–P6 build follows. Await complete work-r1.md with exact pushed SHA; no review round started.
+  - 2026-12-22 20:01 KST build status (executor-reported, not independently reviewed): P1–P6 merged locally; all eight main decks visually checked and mechanical checks passed. OUTLINE integration, separate ID-only commit, push and work-r1.md remain pending. State stays in-work; review awaits the exact pushed commit pointer.
   - Limits: none observed/reported; no five-hour recovery timer active.
 
 ## Size and scope

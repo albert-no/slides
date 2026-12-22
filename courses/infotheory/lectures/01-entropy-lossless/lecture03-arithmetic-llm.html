@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Information Theory 3 &mdash; Arithmetic Coding with Language Models</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- l3- scoped CSS (lecture03) --- */
+/* KaTeX cannot typeset inside SVG <text>; figure labels are absolutely positioned
+   spans over the SVG, left = x/W, top = y/H of the viewBox. */
+.l3-fig { position:relative; width:100%; margin:0 auto; align-self:start; }
+.l3-fig > svg { display:block; width:100%; height:auto; }
+.l3-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.l3-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.l3-fig .fl-l { transform:translate(0,-50%); }
+.l3-fig .fl-blue  { color:var(--yonsei-blue); }
+.l3-fig .fl-white { color:#ffffff; }
+.l3-fig .fl-grey  { color:#5a6673; }
+.l3-flow { justify-content:center; margin:10px 0; }
+.l3-flow .diagram-box { font-size:1.55rem; padding:10px 16px; min-width:0; }
+.l3-flow .diagram-box.filled { background:var(--yonsei-blue); color:#ffffff; }
+.l3-motif { margin:6px 0 26px; justify-content:flex-start; }
+.l3-row { font-size:1.25rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--yonsei-blue); margin:6px 0 0; }
+.l3-tag { font-size:1.25rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--yonsei-blue); margin-bottom:6px; }
+.l3-card { padding:18px 26px; }
+.l3-card p + p { margin-top:4px; }
+.l3-tab td { font-size:1.55rem; padding:10px 16px; }
+.l3-tab th { padding:10px 16px; text-transform:none; letter-spacing:0; }
+.l3-gap { display:inline-block; width:28px; }
+.l3-mt { margin-top:16px; }
+.l3-code td { text-align:center; padding:6px 8px; font-family:'Yonsei', 'Noto Sans', Arial, sans-serif; }
+.l3-code tr:first-child td { font-weight:700; color:var(--yonsei-blue); }
+.l3-bar { display:flex; height:58px; border-radius:6px; overflow:hidden; margin:12px 0 0; }
+.l3-seg { display:flex; align-items:center; justify-content:center; background:var(--yonsei-blue); color:#ffffff;
+  font-size:1.55rem; font-weight:600; border-right:3px solid #ffffff; white-space:nowrap; }
+.l3-seg-mid { background:#6b8fbf; }
+.l3-seg-lt { background:#dbe5f0; color:var(--charcoal); }
+.l3-src { margin:0 auto; width:100%; }
+.l3-src img { display:block; width:100%; height:auto; border:1px solid var(--slate); }
+.l3-key { text-align:center; margin-top:12px; }
+.l3-hub .diagram-box { padding:16px 26px; }
+.l3-sat .diagram-box { border-style:dashed; }
+/* --- end l3- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Arithmetic Coding with Language Models -->
+<div class="slide title-slide active">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Information Theory &middot; Lecture 3</div>
+  <h1>Arithmetic Coding<br>with Language Models</h1>
+  <div class="divider"></div>
+  <p class="subtitle">A predictor drives a reversible code for the data</p>
+  <div class="diagram-flow l3-flow l3-motif"><div class="diagram-box">$q(x_t\mid x_{\lt t})$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">nested intervals</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box filled">$0110\ldots$</div></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="margin-top:24px;gap:40px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Conditional Intervals</div>
+        <div class="toc-sub">Chain rule becomes nested intervals</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Finite Bits</div>
+        <div class="toc-sub">A dyadic cell inside the interval</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Language-Model Compression</div>
+        <div class="toc-sub">Same coder, LLM conditionals, full cost</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — Predict, Then Encode -->
+<div class="slide">
+  <h2>The Predictor Sets Probabilities, the Coder Makes Bits</h2>
+  <div class="divider"></div>
+  <p class="l3-row">Encoder</p>
+  <div class="diagram-flow l3-flow "><div class="diagram-box">text $x_1\ldots x_n$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box filled">model $q$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">$q(\cdot\mid x_{\lt t})$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">arithmetic encoder</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">bits</div></div>
+  <p class="l3-row">Decoder</p>
+  <div class="diagram-flow l3-flow "><div class="diagram-box">bits</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">arithmetic decoder</div><div class="diagram-arrow">&larr;</div><div class="diagram-box filled">same model $q$</div><div class="diagram-arrow">&larr;</div><div class="diagram-box">decoded $x_{\lt t}$</div></div>
+  <div class="highlight">Both ends run the <strong>same</strong> model, context and symbol order. Cost of $x^n$: about $-\log q(x^n)$ bits.</div>
+  <p class="muted">Throughout: $\log=\log_2$, lengths in bits.</p>
+  <p class="cite">Diagram by the speaker.</p>
+</div>
+
+<!-- S04 — Conditional Intervals -->
+<div class="slide section-slide left">
+  <div class="section-num">01</div>
+  <h1>Conditional Intervals</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Chain rule becomes nested intervals</p>
+</div>
+
+<!-- S05 — Recall Conditional Probability -->
+<div class="slide">
+  <h2>Recall: the Product Rule Factors a Joint Event</h2>
+  <div class="divider"></div>
+  <div class="cols" style="align-items:center">
+    <div style="flex:1.1">
+      <div class="card l3-card"><p class="l3-tag">Recall</p>
+      <p>For a distribution $q$ and $q(x)\gt 0$:</p>
+      <div class="math-block" style="margin:10px 0 0">$q(x,y)=q(x)\,q(y\mid x)$</div></div>
+      <p style="margin-top:22px">Prefix $AB$:<br>$q(AB)=q(A)\,q(B\mid A)=\tfrac34\cdot\tfrac14=\tfrac{3}{16}$</p>
+      <p class="muted">Only contexts with positive probability are ever used.</p>
+    </div>
+    <div style="flex:1"><div class="l3-fig" style="max-width:600px">
+<svg viewBox="0 0 640 360" aria-hidden="true"><line x1="45.00" y1="180.00" x2="290.00" y2="100.00" stroke="#003876" stroke-width="3"/><line x1="45.00" y1="180.00" x2="290.00" y2="290.00" stroke="#8a97a5" stroke-width="2"/><line x1="290.00" y1="100.00" x2="560.00" y2="40.00" stroke="#8a97a5" stroke-width="2"/><line x1="290.00" y1="100.00" x2="560.00" y2="170.00" stroke="#003876" stroke-width="3"/><circle cx="45" cy="180" r="32" fill="#003876" stroke="#003876" stroke-width="2"/><circle cx="290" cy="100" r="32" fill="#003876" stroke="#003876" stroke-width="2"/><circle cx="290" cy="290" r="32" fill="#eef2f7" stroke="#003876" stroke-width="2"/><circle cx="560" cy="40" r="32" fill="#eef2f7" stroke="#003876" stroke-width="2"/><circle cx="560" cy="170" r="32" fill="#003876" stroke="#003876" stroke-width="2"/></svg>
+<span class="fl fl-white" style="left:7.03%;top:50.00%">$\varnothing$</span>
+<span class="fl fl-white" style="left:45.31%;top:27.78%">$A$</span>
+<span class="fl fl-grey" style="left:45.31%;top:80.56%">$B$</span>
+<span class="fl fl-grey fl-sub" style="left:87.50%;top:11.11%">$AA$</span>
+<span class="fl fl-white fl-sub" style="left:87.50%;top:47.22%">$AB$</span>
+<span class="fl fl-blue" style="left:23.44%;top:32.78%">$3/4$</span>
+<span class="fl fl-grey" style="left:23.44%;top:72.78%">$1/4$</span>
+<span class="fl fl-grey" style="left:65.62%;top:12.50%">$3/4$</span>
+<span class="fl fl-blue" style="left:65.62%;top:44.44%">$1/4$</span>
+<span class="fl fl-blue" style="left:81.25%;top:65.28%">$q(AB)=3/16$</span>
+</div></div>
+  </div>
+  <p class="cite">Diagram by the speaker; toy predictor and numbers: illustrative example, our calculation.</p>
+</div>
+
+<!-- S06 — The Probability Chain Rule -->
+<div class="slide">
+  <h2>Any Normalized Predictor Defines a Sequence Probability</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow l3-flow "><div class="diagram-box">$q(x_1)$</div><div class="diagram-arrow">$\times$</div><div class="diagram-box">$q(x_2\mid x_1)$</div><div class="diagram-arrow">$\times$</div><div class="diagram-box">$q(x_3\mid x_1x_2)$</div><div class="diagram-arrow">$\times\cdots\times$</div><div class="diagram-box">$q(x_n\mid x_{\lt n})$</div></div>
+  <div class="math-block">$$q(x^n)=\prod_{t=1}^{n} q(x_t\mid x_{\lt t}),\qquad x_{\lt 1}=\varnothing$$</div>
+  <p><strong>Induction:</strong> $q(x^{t})=q(x^{t-1})\,q(x_t\mid x^{t-1})$ by the product rule, for $t=2,\ldots,n$.</p>
+  <ul><li>No independence: each factor sees the whole past.</li>
+  <li>A rule for probabilities, not the mutual-information chain rule.</li></ul>
+  <p class="cite">Diagram by the speaker.</p>
+</div>
+
+<!-- S07 — Log-Loss Adds Along a Sequence -->
+<div class="slide">
+  <h2>Log-Loss Adds Along a Sequence</h2>
+  <div class="divider"></div>
+  <div class="l3-fig" style="max-width:980px">
+<svg viewBox="0 0 1000 190" aria-hidden="true"><rect x="40.00" y="70" width="220.00" height="55" fill="#003876" stroke="#ffffff" stroke-width="3"/><rect x="260.00" y="70" width="330.00" height="55" fill="#6b8fbf" stroke="#ffffff" stroke-width="3"/><rect x="590.00" y="70" width="90.00" height="55" fill="#eef2f7" stroke="#ffffff" stroke-width="3"/><rect x="680.00" y="70" width="280.00" height="55" fill="#003876" stroke="#ffffff" stroke-width="3"/><line x1="40.00" y1="40.00" x2="960.00" y2="40.00" stroke="#003876" stroke-width="2"/><line x1="40.00" y1="30.00" x2="40.00" y2="50.00" stroke="#003876" stroke-width="2"/><line x1="960.00" y1="30.00" x2="960.00" y2="50.00" stroke="#003876" stroke-width="2"/></svg>
+<span class="fl fl-sub" style="left:15.00%;top:82.63%">$-\log q(x_1)$</span>
+<span class="fl fl-sub" style="left:42.50%;top:82.63%">$-\log q(x_2\mid x_1)$</span>
+<span class="fl fl-sub" style="left:63.50%;top:82.63%">$\cdots$</span>
+<span class="fl fl-sub" style="left:82.00%;top:82.63%">$-\log q(x_n\mid x_{\lt n})$</span>
+<span class="fl fl-blue" style="left:50.00%;top:9.47%">total $-\log q(x^n)$ bits</span>
+</div>
+  <div class="math-block">$$-\log q(x^n)=\sum_{t=1}^{n}-\log q(x_t\mid x_{\lt t})$$</div>
+  <div class="grid-2"><p><strong>Per block:</strong> $-\log q(x^n)$ bits</p><p><strong>Per token:</strong> $\tfrac1n\bigl(-\log q(x^n)\bigr)$ bits/token</p></div>
+  <p class="cite">Diagram by the speaker.</p>
+</div>
+
+<!-- S08 — Allocate Probability Intervals -->
+<div class="slide">
+  <h2>Each Symbol Gets Its Conditional Share</h2>
+  <div class="divider"></div>
+  <div class="l3-fig" style="max-width:980px">
+<svg viewBox="0 0 1000 215" aria-hidden="true"><rect x="60.00" y="60" width="440.00" height="60" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="500.00" y="60" width="264.00" height="60" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="764.00" y="60" width="176.00" height="60" fill="#eef2f7" stroke="#003876" stroke-width="2"/><line x1="60.00" y1="46.00" x2="60.00" y2="134.00" stroke="#003876" stroke-width="2"/><line x1="500.00" y1="46.00" x2="500.00" y2="134.00" stroke="#003876" stroke-width="2"/><line x1="764.00" y1="46.00" x2="764.00" y2="134.00" stroke="#003876" stroke-width="2"/><line x1="940.00" y1="46.00" x2="940.00" y2="134.00" stroke="#003876" stroke-width="2"/></svg>
+<span class="fl fl-grey" style="left:28.00%;top:41.86%">$a_1$</span>
+<span class="fl fl-grey" style="left:63.20%;top:41.86%">$a_2$</span>
+<span class="fl fl-grey" style="left:85.20%;top:41.86%">$a_3$</span>
+<span class="fl fl-blue" style="left:6.00%;top:13.95%">$L$</span>
+<span class="fl fl-blue" style="left:94.00%;top:13.95%">$U$</span>
+<span class="fl fl-sub" style="left:28.00%;top:69.77%">$w\,q_1$</span>
+<span class="fl fl-sub" style="left:63.20%;top:69.77%">$w\,q_2$</span>
+<span class="fl fl-sub" style="left:85.20%;top:69.77%">$w\,q_3$</span>
+<span class="fl fl-sub" style="left:50.00%;top:91.16%">$w=U-L$, $\;q_j=q(a_j\mid x_{\lt t})$</span>
+</div>
+  <ul><li>Alphabet in a fixed order $a_1\prec a_2\prec\cdots$, agreed by both ends.</li>
+  <li>Current interval $[L,U)$; piece of $a_j$ has width $w\,q_j$.</li>
+  <li>Half-open pieces tile $[L,U)$: no gaps, no overlaps.</li></ul>
+  <p class="cite">Diagram by the speaker.</p>
+</div>
+
+<!-- S09 — The Interval Update -->
+<div class="slide">
+  <h2>The Chosen Symbol Fixes Both New Endpoints</h2>
+  <div class="divider"></div>
+  <div class="l3-fig" style="max-width:980px">
+<svg viewBox="0 0 1000 215" aria-hidden="true"><rect x="60.00" y="60" width="440.00" height="60" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="500.00" y="60" width="264.00" height="60" fill="#003876" stroke="#003876" stroke-width="2"/><rect x="764.00" y="60" width="176.00" height="60" fill="#eef2f7" stroke="#003876" stroke-width="2"/><line x1="60.00" y1="46.00" x2="60.00" y2="134.00" stroke="#003876" stroke-width="2"/><line x1="500.00" y1="46.00" x2="500.00" y2="134.00" stroke="#003876" stroke-width="2"/><line x1="764.00" y1="46.00" x2="764.00" y2="134.00" stroke="#003876" stroke-width="2"/><line x1="940.00" y1="46.00" x2="940.00" y2="134.00" stroke="#003876" stroke-width="2"/></svg>
+<span class="fl fl-grey" style="left:28.00%;top:41.86%">$a_1$</span>
+<span class="fl fl-white" style="left:63.20%;top:41.86%">$a_2$</span>
+<span class="fl fl-grey" style="left:85.20%;top:41.86%">$a_3$</span>
+<span class="fl fl-blue" style="left:6.00%;top:13.95%">$L$</span>
+<span class="fl fl-blue" style="left:94.00%;top:13.95%">$U$</span>
+<span class="fl fl-blue" style="left:50.00%;top:13.95%">$L'=L+wF(a_2)$</span>
+<span class="fl fl-blue" style="left:76.40%;top:69.77%">$U'=L'+w\,q_2$</span>
+<span class="fl fl-sub" style="left:28.00%;top:69.77%">$F(a_2)=q_1$</span>
+</div>
+  <div class="math-block" style="margin:10px 0">$\displaystyle F(x\mid x_{\lt t})=\sum_{y\prec x} q(y\mid x_{\lt t})$ <span class="l3-gap"></span> (mass of earlier symbols)<br>
+  $L_t=L_{t-1}+w_{t-1}F(x_t\mid x_{\lt t}),\qquad U_t=L_t+w_{t-1}\,q(x_t\mid x_{\lt t})$</div>
+  <p>Start $[L_0,U_0)=[0,1)$; width $w_t=U_t-L_t$.</p>
+  <p class="cite">Diagram by the speaker.</p>
+</div>
+
+<!-- S10 — The Width Invariant -->
+<div class="slide">
+  <h2>After $t$ Symbols, Width Equals Prefix Probability</h2>
+  <div class="divider"></div>
+  <div class="l3-fig" style="max-width:900px">
+<svg viewBox="0 0 1000 200" aria-hidden="true"><rect x="40.00" y="20" width="920.00" height="40" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="240.00" y="85" width="460.00" height="40" fill="#6b8fbf" stroke="#003876" stroke-width="2"/><rect x="420.00" y="150" width="140.00" height="40" fill="#003876" stroke="#003876" stroke-width="2"/></svg>
+<span class="fl fl-grey" style="left:50.00%;top:20.00%">$w_0=1$</span>
+<span class="fl fl-l" style="left:71.80%;top:52.50%">$w_1=q(x_1)$</span>
+<span class="fl fl-l" style="left:57.80%;top:85.00%">$w_2=w_1\,q(x_2\mid x_1)$</span>
+</div>
+  <div class="card l3-card"><p><strong>Claim.</strong> If each $q(\cdot\mid x_{\lt s})$ sums to 1 and $q(x_s\mid x_{\lt s})\gt 0$: $\;w_t=q(x^t)\gt 0$.</p></div>
+  <p><strong>Proof.</strong> $w_0=1$. Step: $w_t=U_t-L_t=w_{t-1}\,q(x_t\mid x_{\lt t})=q(x^{t-1})\,q(x_t\mid x_{\lt t})=q(x^t)$ by the chain rule.</p>
+  <p>Nesting: $F+q\le 1$, so $U_t\le L_{t-1}+w_{t-1}=U_{t-1}$.</p>
+  <p class="cite">Diagram by the speaker.</p>
+</div>
+
+<!-- S11 — A Conditional Toy Predictor -->
+<div class="slide">
+  <h2>A Toy Conditional Predictor, Shared by Both Ends</h2>
+  <div class="divider"></div>
+  <div class="cols" style="align-items:center">
+  <div class="col-2-3"><table class="l3-tab">
+    <tr><th>Context</th><th>$q(A\mid\cdot)$</th><th>$q(B\mid\cdot)$</th></tr>
+    <tr><td>$\varnothing$ (start)</td><td>$3/4$</td><td>$1/4$</td></tr>
+    <tr><td>$A$</td><td>$3/4$</td><td>$1/4$</td></tr>
+    <tr><td>$AB$</td><td>$1/2$</td><td>$1/2$</td></tr>
+    <tr><td>any other</td><td>$1/2$</td><td>$1/2$</td></tr></table></div>
+  <div class="col-1-3"><div class="card l3-card"><p>Order $A\prec B$</p><p>Length $n=3$, known to both ends</p><p class="muted">Hand-made, not an LLM</p></div></div>
+  </div>
+  <p class="cite">Illustrative example; our calculation.</p>
+</div>
+
+<!-- S12 — Encode the First Symbol -->
+<div class="slide">
+  <h2>Encode $A$: Keep $[0,3/4)$</h2>
+  <div class="divider"></div>
+  <div class="l3-fig" style="max-width:1000px">
+<svg viewBox="0 0 1100 370" aria-hidden="true"><rect x="50.00" y="20" width="750.00" height="50" fill="#003876" stroke="#003876" stroke-width="2"/><rect x="800.00" y="20" width="250.00" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/></svg>
+<span class="fl fl-white" style="left:38.64%;top:12.16%">$q(A)=3/4$</span>
+<span class="fl fl-grey" style="left:84.09%;top:12.16%">$q(B)=1/4$</span>
+<span class="fl fl-sub" style="left:4.55%;top:24.86%">$0$</span>
+<span class="fl fl-sub" style="left:72.73%;top:24.86%">$3/4$</span>
+<span class="fl fl-sub" style="left:95.45%;top:24.86%">$1$</span>
+</div>
+  <div class="math-block" style="margin:12px 0 6px">$A$ is first: $L_1=0+1\cdot 0=0,\quad U_1=0+1\cdot\tfrac34=\tfrac34$</div>
+  <p class="muted">Widths are drawn to scale.</p>
+  <p class="cite">Diagram by the speaker; toy predictor and numbers: illustrative example, our calculation.</p>
+</div>
+
+<!-- S13 — Encode the Second Symbol -->
+<div class="slide">
+  <h2>Then $B$ After $A$: Keep $[9/16,3/4)$</h2>
+  <div class="divider"></div>
+  <div class="l3-fig" style="max-width:1000px">
+<svg viewBox="0 0 1100 370" aria-hidden="true"><rect x="50.00" y="20" width="750.00" height="50" fill="#003876" stroke="#003876" stroke-width="2"/><rect x="800.00" y="20" width="250.00" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><polygon points="50,130 800,130 1050,144 50,144" fill="#dbe5f0" opacity="1"/><rect x="50.00" y="150" width="750.00" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="800.00" y="150" width="250.00" height="50" fill="#003876" stroke="#003876" stroke-width="2"/></svg>
+<span class="fl fl-white" style="left:38.64%;top:12.16%">$q(A)=3/4$</span>
+<span class="fl fl-grey" style="left:84.09%;top:12.16%">$q(B)=1/4$</span>
+<span class="fl fl-sub" style="left:4.55%;top:24.86%">$0$</span>
+<span class="fl fl-sub" style="left:72.73%;top:24.86%">$3/4$</span>
+<span class="fl fl-sub" style="left:95.45%;top:24.86%">$1$</span>
+<span class="fl fl-grey" style="left:38.64%;top:47.30%">$q(A\mid A)=3/4$</span>
+<span class="fl fl-white" style="left:84.09%;top:47.30%">$q(B\mid A)=1/4$</span>
+<span class="fl fl-sub" style="left:4.55%;top:60.00%">$0$</span>
+<span class="fl fl-sub" style="left:72.73%;top:60.00%">$9/16$</span>
+<span class="fl fl-sub" style="left:95.45%;top:60.00%">$3/4$</span>
+</div>
+  <div class="math-block" style="margin:12px 0 6px">$B$ after $A$: $L_2=0+\tfrac34\cdot\tfrac34=\tfrac{9}{16},\quad U_2=\tfrac{9}{16}+\tfrac34\cdot\tfrac14=\tfrac34$</div>
+  <p class="muted">Uses $q(B\mid A)=\tfrac14$, the conditional share.</p>
+  <p class="cite">Diagram by the speaker; toy predictor and numbers: illustrative example, our calculation.</p>
+</div>
+
+<!-- S14 — Encode the Third Symbol -->
+<div class="slide">
+  <h2>Then $A$ After $AB$: Width $3/32$</h2>
+  <div class="divider"></div>
+  <div class="l3-fig" style="max-width:1000px">
+<svg viewBox="0 0 1100 370" aria-hidden="true"><rect x="50.00" y="20" width="750.00" height="50" fill="#003876" stroke="#003876" stroke-width="2"/><rect x="800.00" y="20" width="250.00" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><polygon points="50,130 800,130 1050,144 50,144" fill="#dbe5f0" opacity="1"/><rect x="50.00" y="150" width="750.00" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="800.00" y="150" width="250.00" height="50" fill="#003876" stroke="#003876" stroke-width="2"/><polygon points="800,260 1050,260 1050,274 50,274" fill="#dbe5f0" opacity="1"/><rect x="50.00" y="280" width="500.00" height="50" fill="#003876" stroke="#003876" stroke-width="2"/><rect x="550.00" y="280" width="500.00" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/></svg>
+<span class="fl fl-white" style="left:38.64%;top:12.16%">$q(A)=3/4$</span>
+<span class="fl fl-grey" style="left:84.09%;top:12.16%">$q(B)=1/4$</span>
+<span class="fl fl-sub" style="left:4.55%;top:24.86%">$0$</span>
+<span class="fl fl-sub" style="left:72.73%;top:24.86%">$3/4$</span>
+<span class="fl fl-sub" style="left:95.45%;top:24.86%">$1$</span>
+<span class="fl fl-grey" style="left:38.64%;top:47.30%">$q(A\mid A)=3/4$</span>
+<span class="fl fl-white" style="left:84.09%;top:47.30%">$q(B\mid A)=1/4$</span>
+<span class="fl fl-sub" style="left:4.55%;top:60.00%">$0$</span>
+<span class="fl fl-sub" style="left:72.73%;top:60.00%">$9/16$</span>
+<span class="fl fl-sub" style="left:95.45%;top:60.00%">$3/4$</span>
+<span class="fl fl-white" style="left:27.27%;top:82.43%">$q(A\mid AB)=1/2$</span>
+<span class="fl fl-grey" style="left:72.73%;top:82.43%">$q(B\mid AB)=1/2$</span>
+<span class="fl fl-sub" style="left:4.55%;top:95.14%">$9/16$</span>
+<span class="fl fl-sub" style="left:50.00%;top:95.14%">$21/32$</span>
+<span class="fl fl-sub" style="left:95.45%;top:95.14%">$3/4$</span>
+</div>
+  <div class="math-block" style="margin:12px 0 6px">$A$ after $AB$: $L_3=\tfrac{9}{16},\quad U_3=\tfrac{9}{16}+\tfrac{3}{16}\cdot\tfrac12=\tfrac{21}{32}$</div>
+  <p>Width $\tfrac{3}{32}=\tfrac34\cdot\tfrac14\cdot\tfrac12=q(ABA)$.</p>
+  <p class="cite">Diagram by the speaker; toy predictor and numbers: illustrative example, our calculation.</p>
+</div>
+
+<!-- S15 — Decode the Same Partitions -->
+<div class="slide">
+  <h2>Decoding Rebuilds the Same Partitions</h2>
+  <div class="divider"></div>
+  <p>Received point $z=\tfrac{19}{32}$ inside the final interval; $n=3$ known.</p>
+  <table class="l3-tab">
+    <tr><th>Step</th><th>Decoded so far</th><th>Partition from $q(\cdot\mid\text{prefix})$</th><th>$z$ lies in</th></tr>
+    <tr><td>1</td><td>$\varnothing$</td><td>$A:[0,\tfrac34)\;\; B:[\tfrac34,1)$</td><td>$A$</td></tr>
+    <tr><td>2</td><td>$A$</td><td>$A:[0,\tfrac{9}{16})\;\; B:[\tfrac{9}{16},\tfrac34)$</td><td>$B$</td></tr>
+    <tr><td>3</td><td>$AB$</td><td>$A:[\tfrac{9}{16},\tfrac{21}{32})\;\; B:[\tfrac{21}{32},\tfrac34)$</td><td>$A$</td></tr></table>
+  <p style="margin-top:14px">Stop after 3 symbols: output $ABA$. Each step uses only the decoded prefix.</p>
+  <p class="cite">Illustrative example; our calculation.</p>
+</div>
+
+<!-- S16 — Finite Bits -->
+<div class="slide section-slide left">
+  <div class="section-num">02</div>
+  <h1>Finite Bits</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Send a binary cell inside the interval, not a real number</p>
+</div>
+
+<!-- S17 — A Finite Prefix Denotes an Interval -->
+<div class="slide">
+  <h2>An $m$-Bit Prefix Names a Cell of Width $2^{-m}$</h2>
+  <div class="divider"></div>
+  <div class="l3-fig" style="max-width:900px">
+<svg viewBox="0 0 1000 280" aria-hidden="true"><rect x="50.00" y="20" width="450.00" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="500.00" y="20" width="450.00" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="50.00" y="100" width="225.00" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="275.00" y="100" width="225.00" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="500.00" y="100" width="225.00" height="50" fill="#003876" stroke="#003876" stroke-width="2"/><rect x="725.00" y="100" width="225.00" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="50.00" y="180" width="112.50" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="162.50" y="180" width="112.50" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="275.00" y="180" width="112.50" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="387.50" y="180" width="112.50" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="500.00" y="180" width="112.50" height="50" fill="#dbe5f0" stroke="#003876" stroke-width="2"/><rect x="612.50" y="180" width="112.50" height="50" fill="#dbe5f0" stroke="#003876" stroke-width="2"/><rect x="725.00" y="180" width="112.50" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="837.50" y="180" width="112.50" height="50" fill="#eef2f7" stroke="#003876" stroke-width="2"/><line x1="50.00" y1="232.00" x2="50.00" y2="244.00" stroke="#5a6673" stroke-width="2"/><line x1="500.00" y1="232.00" x2="500.00" y2="244.00" stroke="#5a6673" stroke-width="2"/><line x1="725.00" y1="232.00" x2="725.00" y2="244.00" stroke="#5a6673" stroke-width="2"/><line x1="950.00" y1="232.00" x2="950.00" y2="244.00" stroke="#5a6673" stroke-width="2"/></svg>
+<span class="fl fl-grey" style="left:27.50%;top:16.07%">0</span>
+<span class="fl fl-grey" style="left:72.50%;top:16.07%">1</span>
+<span class="fl fl-grey" style="left:16.25%;top:44.64%">00</span>
+<span class="fl fl-grey" style="left:38.75%;top:44.64%">01</span>
+<span class="fl fl-white" style="left:61.25%;top:44.64%">10</span>
+<span class="fl fl-grey" style="left:83.75%;top:44.64%">11</span>
+<span class="fl fl-grey fl-sub" style="left:10.62%;top:73.21%">000</span>
+<span class="fl fl-grey fl-sub" style="left:21.88%;top:73.21%">001</span>
+<span class="fl fl-grey fl-sub" style="left:33.12%;top:73.21%">010</span>
+<span class="fl fl-grey fl-sub" style="left:44.38%;top:73.21%">011</span>
+<span class="fl fl-grey fl-sub" style="left:55.62%;top:73.21%">100</span>
+<span class="fl fl-grey fl-sub" style="left:66.88%;top:73.21%">101</span>
+<span class="fl fl-grey fl-sub" style="left:78.12%;top:73.21%">110</span>
+<span class="fl fl-grey fl-sub" style="left:89.38%;top:73.21%">111</span>
+<span class="fl fl-sub" style="left:5.00%;top:93.57%">$0$</span>
+<span class="fl fl-sub" style="left:50.00%;top:93.57%">$1/2$</span>
+<span class="fl fl-sub" style="left:72.50%;top:93.57%">$3/4$</span>
+<span class="fl fl-sub" style="left:95.00%;top:93.57%">$1$</span>
+</div>
+  <div class="math-block" style="margin:10px 0">$$b_1\cdots b_m\;\mapsto\;\bigl[\,0.b_1\cdots b_m,\;0.b_1\cdots b_m+2^{-m}\bigr),\qquad 10\mapsto[\tfrac12,\tfrac34)$$</div>
+  <p class="muted">A cell is a set of numbers, not a file: the decoder still needs $n$.</p>
+  <p class="cite">Diagram by the speaker.</p>
+</div>
+
+<!-- S18 — Five Bits Encode the Example -->
+<div class="slide">
+  <h2>Five Bits Encode $ABA$</h2>
+  <div class="divider"></div>
+  <div class="l3-fig" style="max-width:1000px">
+<svg viewBox="0 0 1100 210" aria-hidden="true"><rect x="50.00" y="70" width="1000.00" height="55" fill="#ffffff" stroke="#8a97a5" stroke-width="1"/><rect x="300.00" y="70" width="375.00" height="55" fill="#dbe5f0" stroke="#003876" stroke-width="2"/><rect x="425.00" y="70" width="125.00" height="55" fill="#003876" stroke="#003876" stroke-width="2"/><line x1="50.00" y1="125.00" x2="50.00" y2="140.00" stroke="#5a6673" stroke-width="2"/><line x1="175.00" y1="125.00" x2="175.00" y2="140.00" stroke="#5a6673" stroke-width="2"/><line x1="300.00" y1="125.00" x2="300.00" y2="140.00" stroke="#5a6673" stroke-width="2"/><line x1="425.00" y1="125.00" x2="425.00" y2="140.00" stroke="#5a6673" stroke-width="2"/><line x1="550.00" y1="125.00" x2="550.00" y2="140.00" stroke="#5a6673" stroke-width="2"/><line x1="675.00" y1="125.00" x2="675.00" y2="140.00" stroke="#5a6673" stroke-width="2"/><line x1="800.00" y1="125.00" x2="800.00" y2="140.00" stroke="#5a6673" stroke-width="2"/><line x1="925.00" y1="125.00" x2="925.00" y2="140.00" stroke="#5a6673" stroke-width="2"/><line x1="1050.00" y1="125.00" x2="1050.00" y2="140.00" stroke="#5a6673" stroke-width="2"/><line x1="300.00" y1="45.00" x2="675.00" y2="45.00" stroke="#003876" stroke-width="2"/><line x1="300.00" y1="37.00" x2="300.00" y2="53.00" stroke="#003876" stroke-width="2"/><line x1="675.00" y1="37.00" x2="675.00" y2="53.00" stroke="#003876" stroke-width="2"/></svg>
+<span class="fl fl-sub" style="left:4.55%;top:78.57%">$16/32$</span>
+<span class="fl fl-sub" style="left:15.91%;top:78.57%">$17/32$</span>
+<span class="fl fl-sub" style="left:27.27%;top:78.57%">$18/32$</span>
+<span class="fl fl-sub" style="left:38.64%;top:78.57%">$19/32$</span>
+<span class="fl fl-sub" style="left:50.00%;top:78.57%">$20/32$</span>
+<span class="fl fl-sub" style="left:61.36%;top:78.57%">$21/32$</span>
+<span class="fl fl-sub" style="left:72.73%;top:78.57%">$22/32$</span>
+<span class="fl fl-sub" style="left:84.09%;top:78.57%">$23/32$</span>
+<span class="fl fl-sub" style="left:95.45%;top:78.57%">$24/32$</span>
+<span class="fl fl-blue" style="left:44.32%;top:9.52%">ABA interval $[18/32,21/32)$</span>
+<span class="fl fl-white fl-sub" style="left:44.32%;top:46.19%">$10011$</span>
+</div>
+  <p>$0.10011_2=\tfrac{19}{32}$, so $10011\mapsto[\tfrac{19}{32},\tfrac{20}{32})\subseteq[\tfrac{18}{32},\tfrac{21}{32})$: decodes to $ABA$ with $n=3$.</p>
+  <div class="grid-2"><div class="card l3-card"><p>Ideal: $\log\tfrac{32}{3}\approx 3.415$ bits</p></div><div class="card l3-card"><p>Sent: $5$ bits, overhead $\approx 1.585\lt 2$</p></div></div>
+  <p class="muted">Other cells inside the interval also work.</p>
+  <p class="cite">Diagram by the speaker; toy predictor and numbers: illustrative example, our calculation.</p>
+</div>
+
+<!-- S19 — Why a Short Cell Always Fits -->
+<div class="slide">
+  <h2>A Grid Finer Than $w/2$ Always Fits a Cell</h2>
+  <div class="divider"></div>
+  <div class="l3-fig" style="max-width:1000px">
+<svg viewBox="0 0 1100 240" aria-hidden="true"><rect x="210.00" y="70" width="640.00" height="50" fill="#dbe5f0" stroke="#003876" stroke-width="2"/><rect x="250.00" y="130" width="200.00" height="40" fill="#003876" stroke="#003876" stroke-width="2"/><line x1="50.00" y1="60.00" x2="50.00" y2="185.00" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 5"/><line x1="250.00" y1="60.00" x2="250.00" y2="185.00" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 5"/><line x1="450.00" y1="60.00" x2="450.00" y2="185.00" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 5"/><line x1="650.00" y1="60.00" x2="650.00" y2="185.00" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 5"/><line x1="850.00" y1="60.00" x2="850.00" y2="185.00" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 5"/><line x1="1050.00" y1="60.00" x2="1050.00" y2="185.00" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 5"/><line x1="210.00" y1="55.00" x2="210.00" y2="125.00" stroke="#003876" stroke-width="3"/><line x1="850.00" y1="55.00" x2="850.00" y2="125.00" stroke="#003876" stroke-width="3"/></svg>
+<span class="fl fl-blue" style="left:19.09%;top:16.67%">$L=0.3$</span>
+<span class="fl fl-blue" style="left:77.27%;top:16.67%">$U=0.5$</span>
+<span class="fl fl-white fl-sub" style="left:31.82%;top:62.50%">cell</span>
+<span class="fl fl-sub" style="left:4.55%;top:88.33%">$4/16$</span>
+<span class="fl fl-sub" style="left:22.73%;top:88.33%">$5/16$</span>
+<span class="fl fl-sub" style="left:40.91%;top:88.33%">$6/16$</span>
+<span class="fl fl-sub" style="left:59.09%;top:88.33%">$7/16$</span>
+<span class="fl fl-sub" style="left:77.27%;top:88.33%">$8/16$</span>
+<span class="fl fl-sub" style="left:95.45%;top:88.33%">$9/16$</span>
+</div>
+  <p class="l3-mt">$[0.3,0.5)$: $w=0.2$, grid $\delta=\tfrac1{16}\le\tfrac w2$. Cell $[\tfrac5{16},\tfrac6{16})$ lies inside.</p>
+  <div class="highlight">First grid point after $L$ is less than $\delta$ away; one more step still ends before $U$.</div>
+  <p class="cite">Diagram by the speaker, drawn to scale; our calculation.</p>
+</div>
+
+<!-- S20 — A Constructive Termination Bound -->
+<div class="slide">
+  <h2>A Contained Cell With $m\lt\log\tfrac1w+2$ Bits</h2>
+  <div class="divider"></div>
+  <div class="card l3-card"><p class="l3-tag">Lemma (dyadic cell)</p>
+  <p>Let $[L,U)\subseteq[0,1)$ with $w=U-L\gt 0$. Set</p>
+  <div class="math-block" style="margin:8px 0">$m=\bigl\lceil\log\tfrac1w\bigr\rceil+1,\qquad \delta=2^{-m},\qquad k=\lceil L/\delta\rceil$</div>
+  <p>Then $[k\delta,(k+1)\delta)\subseteq[L,U)$, $k$ fits in $m$ bits, and $m\lt\log\tfrac1w+2$.</p></div>
+  <div class="diagram-flow l3-flow "><div class="diagram-box">width $w$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">length $m$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">grid $\delta$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">index $k$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box filled">$m$-bit codeword</div></div>
+  <p class="muted">Assumes exact arithmetic and a block length $n$ known to the decoder.</p>
+  <p class="cite">Our calculation; diagram by the speaker.</p>
+</div>
+
+<!-- S21 — Proof: Choose a Fine Grid -->
+<div class="slide">
+  <h2>Proof, Part 1: The First Grid Point After $L$</h2>
+  <div class="divider"></div>
+  <div class="l3-fig" style="max-width:900px">
+<svg viewBox="0 0 1000 230" aria-hidden="true"><rect x="170.00" y="80" width="520.00" height="50" fill="#dbe5f0" stroke="#003876" stroke-width="2"/><rect x="260.00" y="140" width="200.00" height="40" fill="#003876" stroke="#003876" stroke-width="2"/><line x1="60.00" y1="70.00" x2="60.00" y2="190.00" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 5"/><line x1="260.00" y1="70.00" x2="260.00" y2="190.00" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 5"/><line x1="460.00" y1="70.00" x2="460.00" y2="190.00" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 5"/><line x1="660.00" y1="70.00" x2="660.00" y2="190.00" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 5"/><line x1="860.00" y1="70.00" x2="860.00" y2="190.00" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 5"/><line x1="170.00" y1="62.00" x2="170.00" y2="132.00" stroke="#003876" stroke-width="3"/><line x1="370.00" y1="62.00" x2="370.00" y2="132.00" stroke="#003876" stroke-width="2" stroke-dasharray="3 3"/><line x1="570.00" y1="62.00" x2="570.00" y2="132.00" stroke="#003876" stroke-width="2" stroke-dasharray="3 3"/><line x1="690.00" y1="62.00" x2="690.00" y2="132.00" stroke="#003876" stroke-width="3"/></svg>
+<span class="fl fl-blue" style="left:17.00%;top:16.52%">$L$</span>
+<span class="fl fl-blue" style="left:37.00%;top:16.52%">$L+\delta$</span>
+<span class="fl fl-blue" style="left:57.00%;top:16.52%">$L+2\delta$</span>
+<span class="fl fl-blue" style="left:69.00%;top:16.52%">$U$</span>
+<span class="fl " style="left:26.00%;top:92.17%">$k\delta$</span>
+<span class="fl " style="left:46.00%;top:92.17%">$(k+1)\delta$</span>
+<span class="fl fl-grey fl-sub" style="left:6.00%;top:92.17%">$(k-1)\delta$</span>
+<span class="fl fl-grey fl-sub" style="left:66.00%;top:92.17%">$(k+2)\delta$</span>
+<span class="fl fl-grey fl-sub" style="left:86.00%;top:92.17%">$(k+3)\delta$</span>
+</div>
+  <div class="grid-2 l3-mt">
+  <div><p><strong>Step 1.</strong> $m\ge\log\tfrac1w+1$, so</p>
+  <div class="math-block" style="margin:6px 0">$\delta=2^{-m}\le\tfrac{w}{2}$</div></div>
+  <div><p><strong>Step 2.</strong> $\tfrac{L}{\delta}\le k=\lceil \tfrac{L}{\delta}\rceil\lt\tfrac{L}{\delta}+1$, so</p>
+  <div class="math-block" style="margin:6px 0">$L\le k\delta\lt L+\delta$</div></div></div>
+  <p class="cite">Our calculation; diagram by the speaker.</p>
+</div>
+
+<!-- S22 — Proof: Contain the Entire Cell -->
+<div class="slide">
+  <h2>Proof, Part 2: The Whole Cell Fits</h2>
+  <div class="divider"></div>
+  <div class="cols"><div style="flex:1.45">
+  <p><strong>Step 3.</strong> Containment:</p>
+  <div class="math-block" style="margin:6px 0 12px">$(k+1)\delta=k\delta+\delta\lt L+2\delta\le L+w=U$</div>
+  <p><strong>Step 4.</strong> $0\le k$ and $(k+1)\delta\le 1$, so $k\le 2^m-1$: $m$ bits.</p>
+  <p><strong>Step 5.</strong> $\lceil y\rceil\lt y+1$, so $m\lt\log\tfrac1w+2$. $\;\blacksquare$</p></div>
+  <div style="flex:1"><div class="card l3-card"><p class="l3-tag">Check on ABA</p>
+  <p>$w=\tfrac3{32}$, $\log\tfrac1w\approx 3.415$</p><p>$m=4+1=5$</p><p>$\delta=\tfrac1{32}$, $k=\lceil 18\rceil=18$</p><p>Codeword $10010$: $[\tfrac{18}{32},\tfrac{19}{32})$</p></div></div></div>
+  <p class="cite">Our calculation.</p>
+</div>
+
+<!-- S23 — Disjoint Intervals Give Unique Decoding -->
+<div class="slide">
+  <h2>Disjoint Intervals Give a Prefix-Free Code</h2>
+  <div class="divider"></div>
+  <div class="l3-fig" style="max-width:1060px">
+<svg viewBox="0 0 1100 140" aria-hidden="true"><rect x="50.00" y="55" width="421.88" height="55" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="471.88" y="55" width="140.62" height="55" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="612.50" y="55" width="93.75" height="55" fill="#003876" stroke="#003876" stroke-width="2"/><rect x="706.25" y="55" width="93.75" height="55" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="800.00" y="55" width="62.50" height="55" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="862.50" y="55" width="62.50" height="55" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="925.00" y="55" width="62.50" height="55" fill="#eef2f7" stroke="#003876" stroke-width="2"/><rect x="987.50" y="55" width="62.50" height="55" fill="#eef2f7" stroke="#003876" stroke-width="2"/><line x1="50.00" y1="40.00" x2="800.00" y2="40.00" stroke="#003876" stroke-width="2"/><line x1="50.00" y1="32.00" x2="50.00" y2="48.00" stroke="#003876" stroke-width="2"/><line x1="800.00" y1="32.00" x2="800.00" y2="48.00" stroke="#003876" stroke-width="2"/></svg>
+<span class="fl fl-grey fl-sub" style="left:23.72%;top:58.93%">AAA</span>
+<span class="fl fl-grey fl-sub" style="left:49.29%;top:58.93%">AAB</span>
+<span class="fl fl-white fl-sub" style="left:59.94%;top:58.93%">ABA</span>
+<span class="fl fl-grey fl-sub" style="left:68.47%;top:58.93%">ABB</span>
+<span class="fl fl-grey fl-sub" style="left:75.57%;top:58.93%">BAA</span>
+<span class="fl fl-grey fl-sub" style="left:81.25%;top:58.93%">BAB</span>
+<span class="fl fl-grey fl-sub" style="left:86.93%;top:58.93%">BBA</span>
+<span class="fl fl-grey fl-sub" style="left:92.61%;top:58.93%">BBB</span>
+<span class="fl fl-blue fl-sub" style="left:38.64%;top:12.14%">interval of $A$ alone ($n=1$): $[0,3/4)$</span>
+</div>
+  <table class="l3-tab l3-code"><tr><td>AAA</td><td>AAB</td><td>ABA</td><td>ABB</td><td>BAA</td><td>BAB</td><td>BBA</td><td>BBB</td></tr>
+  <tr><td>000</td><td>011</td><td>10010</td><td>10101</td><td>11000</td><td>11010</td><td>11100</td><td>11110</td></tr></table>
+  <p class="l3-mt">Fixed $n$: disjoint intervals, disjoint cells, so no codeword prefixes another.</p>
+  <p class="muted">Different lengths nest ($A$ contains $ABA$): $n$ or an end symbol must be agreed.</p>
+  <p class="cite">Codewords from the lemma's rule, toy predictor with n = 3; our calculation.</p>
+</div>
+
+<!-- S24a — The Expected Cost Is Cross-Entropy -->
+<div class="slide">
+  <h2>Expected Length Is Cross-Entropy Plus Under 2 Bits</h2>
+  <div class="divider"></div>
+  <div class="card l3-card"><p class="l3-tag">Theorem (ideal block coder)</p>
+  <p>$X^n\sim p_n$ (any law); coder uses $q_n$ with $q_n(x^n)\gt 0$ whenever $p_n(x^n)\gt 0$. Then</p>
+  <div class="math-block" style="margin:8px 0 0">$$\mathrm{CE}(p_n,q_n)\le\mathbb{E}\bigl[\ell(X^n)\bigr]\lt\mathrm{CE}(p_n,q_n)+2$$</div></div>
+  <p><strong>Proof.</strong> Width $w=q_n(x^n)$, so $-\log q_n(x^n)\le\ell(x^n)\lt-\log q_n(x^n)+2$. Average under $p_n$: $\mathbb{E}[-\log q_n(X^n)]=\mathrm{CE}(p_n,q_n)$.</p>
+  <div class="l3-bar"><div class="l3-seg" style="flex:5">$-\log q_n(x^n)$</div><div class="l3-seg l3-seg-lt" style="flex:2">$+\,$under 2</div></div>
+  <p class="cite">Our calculation (dyadic-cell lemma).</p>
+</div>
+
+<!-- S24b — Mismatch Costs D -->
+<div class="slide">
+  <h2>Per Block: Entropy, Plus Mismatch, Plus Under 2</h2>
+  <div class="divider"></div>
+  <div class="cols" style="align-items:center"><div class="col-1-3" style="flex:1"><div class="card l3-card"><p class="l3-tag">Recall</p><p>$\mathrm{CE}(p,q)=H(p)+D(p\,\|\,q)$</p></div></div>
+  <div class="col-2-3" style="flex:1.6"><div class="math-block" style="margin:0">$$\mathbb{E}\bigl[\ell(X^n)\bigr]\lt H(p_n)+D(p_n\,\|\,q_n)+2$$</div></div></div>
+  <div class="l3-bar" style="margin-top:22px"><div class="l3-seg" style="flex:8.11">$H(p_n)$</div><div class="l3-seg l3-seg-mid" style="flex:1.89">$D$</div><div class="l3-seg l3-seg-lt" style="flex:3">$+\,$under 2</div></div>
+  <p style="margin-top:16px">One symbol, $p=(\tfrac34,\tfrac14)$, $q=(\tfrac12,\tfrac12)$: $\mathrm{CE}=1=0.811+0.189$ bits.</p>
+  <p class="muted">$p\ne q$ allowed; a wrong model pays $D$.</p>
+  <p class="cite">Toy p, q: illustrative example, our calculation. Bar not to scale for the overhead.</p>
+</div>
+
+<!-- S25 — Long Blocks Amortize Termination -->
+<div class="slide">
+  <h2>Long Blocks Amortize the Termination Cost</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\frac1n\,\mathbb{E}\bigl[\ell(X^n)\bigr]\lt\frac{H(p_n)}{n}+\frac{D(p_n\,\|\,q_n)}{n}+\frac{2}{n}$$</div>
+  <div class="cols" style="align-items:center"><div class="col-1-3"><table class="l3-tab"><tr><th>$n$</th><th>$2/n$ bits/token</th></tr><tr><td>$1$</td><td>$2$</td></tr><tr><td>$100$</td><td>$0.02$</td></tr><tr><td>$10^4$</td><td>$0.0002$</td></tr></table></div>
+  <div class="col-2-3"><ul><li>Only the termination term shrinks with $n$.</li><li>$D/n$ is the model's mismatch rate: it stays.</li><li>No IID assumption used.</li></ul></div></div>
+  <p class="cite">Our calculation; ideal exact-arithmetic coder.</p>
+</div>
+
+<!-- S26 — Language-Model Compression -->
+<div class="slide section-slide left">
+  <div class="section-num">03</div>
+  <h1>Language-Model Compression</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Replace the toy table with a shared next-token predictor</p>
+</div>
+
+<!-- S27 — The Paper Uses the Same Mechanism -->
+<div class="slide">
+  <h2>Published Example: Same Nested Intervals, String AIXI</h2>
+  <div class="divider"></div>
+  <div class="l3-src" style="max-width:960px"><img src="figures/deletang2024-fig1.png" alt="Delétang et al. 2024 Figure 1: arithmetic coding of the string AIXI with a probabilistic model"></div>
+  <p class="l3-key">Each column: one conditional split; the chosen piece is the next interval.</p>
+  <p class="cite">G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, Fig. 1 (p. 2); unedited crop, caption omitted.</p>
+</div>
+
+<!-- S28 — An LLM Supplies Conditional Probabilities -->
+<div class="slide">
+  <h2>An LLM Supplies the Conditional Probabilities</h2>
+  <div class="divider"></div>
+  <p class="l3-row">Encoder</p>
+  <div class="diagram-flow l3-flow "><div class="diagram-box">bytes</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">tokenizer</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box filled">LLM: $q(x_t\mid x_{\lt t})$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">arithmetic encoder</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">bits</div></div>
+  <p class="l3-row">Decoder</p>
+  <div class="diagram-flow l3-flow "><div class="diagram-box">bits</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">arithmetic decoder</div><div class="diagram-arrow">&larr;</div><div class="diagram-box filled">same LLM on $x_{\lt t}$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">detokenize: bytes</div></div>
+  <ul class="l3-mt"><li>Tokenizer must be exactly reversible on these bytes.</li><li>Same model version; context limited to decoded tokens.</li></ul>
+  <p class="cite">Diagram by the speaker; setup as in Delétang et al., ICLR 2024, §2.</p>
+</div>
+
+<!-- S29 — Lossless Means Exact Reconstruction -->
+<div class="slide">
+  <h2>Lossless Means the Same Bytes Come Back</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow l3-flow "><div class="diagram-box">bytes $s$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">tokens</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">file: header $+$ payload</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">tokens</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box filled">bytes $\hat s$</div></div>
+  <div class="highlight">Success means $\hat s=s$ byte for byte, not similar text.</div>
+  <ul><li>No lossy preprocessing: normalizing spaces or case breaks it.</li>
+  <li>Count bits per <strong>byte</strong> of $s$, not only per token.</li>
+  <li>The header ($n$, model, tokenizer) is part of the file.</li></ul>
+  <p class="cite">Diagram by the speaker.</p>
+</div>
+
+<!-- S30 — Both Sides Must Agree -->
+<div class="slide">
+  <h2>Both Ends Must Compute Identical Probabilities</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow l3-flow l3-hub"><div class="diagram-box filled">identical $q(\cdot\mid x_{\lt t})$ at every step</div></div>
+  <div class="diagram-flow l3-flow l3-sat"><div class="diagram-box">weights + version</div><div class="diagram-box">symbol order</div><div class="diagram-box">tokenizer</div><div class="diagram-box">arithmetic + rounding</div><div class="diagram-box">context resets</div></div>
+  <div class="grid-2 l3-mt">
+  <div class="card l3-card"><p class="l3-tag">Toy mismatch</p><p>Decoder uses $q'(A\mid A)=\tfrac45$: $z=\tfrac{19}{32}$ decodes to $AAB$.</p></div>
+  <div class="card l3-card"><p class="l3-tag">Not sampling</p><p>Sampling draws a random token; the decoder reads it from the bits.</p></div></div>
+  <p class="cite">Diagram by the speaker; toy mismatch: our calculation.</p>
+</div>
+
+<!-- S31 — Finite Precision Has a Price -->
+<div class="slide">
+  <h2>Real Coders Pay for Finite Precision</h2>
+  <div class="divider"></div>
+  <div class="grid-2">
+  <div class="card l3-card"><p class="l3-tag">Ideal (our proof)</p><p>Exact real endpoints</p><p>$\ell\lt-\log q(x^n)+2$</p><p>$n$ known</p></div>
+  <div class="card l3-card"><p class="l3-tag">Practical</p><p>Finite registers, rounded splits</p><p>$+$ precision loss</p><p>$+$ header and framing</p></div></div>
+  <div class="l3-bar" style="margin-top:22px"><div class="l3-seg" style="flex:6">$-\log q(x^n)$</div><div class="l3-seg l3-seg-lt" style="flex:1.4">$\lt 2$</div><div class="l3-seg l3-seg-mid" style="flex:1.2">precision</div><div class="l3-seg l3-seg-mid" style="flex:1.2">header</div></div>
+  <p class="muted">Size of the extra terms depends on the implementation.</p>
+  <p class="cite">Diagram by the speaker; bar not to scale.</p>
+</div>
+
+<!-- S32 — Model Storage Changes Total Cost -->
+<div class="slide">
+  <h2>Model Storage Changes the Total Cost</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\text{total bits}=\text{model}+\text{data}+\text{metadata}$$</div>
+  <p class="l3-row">Model already shared</p>
+  <div class="l3-bar"><div class="l3-seg" style="flex:3">data</div><div class="l3-seg l3-seg-lt" style="flex:0.8">meta</div><div style="flex:9"></div></div>
+  <p class="l3-row">Self-contained archive</p>
+  <div class="l3-bar"><div class="l3-seg l3-seg-mid" style="flex:9">model parameters</div><div class="l3-seg" style="flex:3">data</div><div class="l3-seg l3-seg-lt" style="flex:0.8">meta</div></div>
+  <p style="margin-top:14px">Delétang et al. report both: raw rate (model excluded) and adjusted rate (model included).</p>
+  <p class="cite">Diagram by the speaker, not to scale; rates as defined in Delétang et al., ICLR 2024, §3.2.</p>
+</div>
+
+<!-- S33a — Reading the Perplexity Plot -->
+<div class="slide">
+  <h2>Lower Is Better: Held-Out Log-Perplexity Fell Overall</h2>
+  <div class="divider"></div>
+  <div class="l3-src" style="max-width:1040px"><img src="figures/openai-perplexity.svg" alt="OpenAI chart: base model log-perplexity on an internal codebase over release dates"></div>
+  <p class="cite">Chart: J. Pachocki, “Perplexity and Intelligence,” OpenAI, 22 Nov 2026; re-rendered from the page's chart spec, data unchanged.</p>
+</div>
+
+<!-- S33b — Better Held-Out Loss Predicts Shorter Ideal Codes -->
+<div class="slide">
+  <h2>Lower Log-Loss Means a Shorter Ideal Code</h2>
+  <div class="divider"></div>
+  <div class="math-block" style="margin:4px 0 10px">$\text{ideal code for }x^n=\sum_t -\log q(x_t\mid x_{\lt t})=n\times\text{average log-loss}$</div>
+  <p class="l3-row">Same data, older model</p>
+  <div class="l3-bar"><div class="l3-seg l3-seg-mid" style="flex:9">higher average log-loss</div><div style="flex:1"></div></div>
+  <p class="l3-row">Same data, newer model</p>
+  <div class="l3-bar"><div class="l3-seg" style="flex:7.5">lower average log-loss</div><div style="flex:2.5"></div></div>
+  <div class="grid-2 l3-mt"><div class="card l3-card"><p class="l3-tag">Log base not stated</p><p>No conversion to bits.</p></div>
+  <div class="card l3-card"><p class="l3-tag">One internal codebase</p><p>Not comparable across tokenizers or datasets.</p></div></div>
+  <p class="cite">Diagram by the speaker, schematic. Qualifiers: J. Pachocki, “Perplexity and Intelligence,” OpenAI, 22 Nov 2026, footnotes 2 and 3.</p>
+</div>
+
+<!-- S34 — What This Does Not Compress -->
+<div class="slide">
+  <h2>This Compresses the Data, Not the Model</h2>
+  <div class="divider"></div>
+  <div class="grid-2">
+  <div class="card l3-card"><p class="l3-tag">Data coding (this lecture)</p><div class="diagram-flow l3-flow "><div class="diagram-box">text</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box filled">fixed model $q$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">bits</div></div><p>Lossless: the text comes back exactly.</p></div>
+  <div class="card l3-card"><p class="l3-tag">Weight compression</p><div class="diagram-flow l3-flow "><div class="diagram-box">weights</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">quantized weights</div></div><p>Approximates the weights; predictions may change.</p></div></div>
+  <p style="margin-top:18px">A large model can make short data files and still be large itself.</p>
+  <p class="cite">Diagram by the speaker.</p>
+</div>
+
+<!-- S35 — Prediction Becomes a Bitstream -->
+<div class="slide">
+  <h2>Prediction Becomes a Bitstream</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow l3-flow "><div class="diagram-box">$\prod_t q(x_t\mid x_{\lt t})$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">width $q(x^n)$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box">$\ell\lt-\log q(x^n)+2$</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box filled">recover $x^n$</div></div>
+  <div class="math-block">$$\mathrm{CE}(p_n,q_n)\le\mathbb{E}\bigl[\ell(X^n)\bigr]\lt H(p_n)+D(p_n\,\|\,q_n)+2$$</div>
+  <ul><li>Needs: identical $q$ at both ends, known $n$, exact arithmetic.</li>
+  <li>Real cost adds precision, framing and the model itself.</li></ul>
+  <p class="cite">Diagram by the speaker.</p>
+</div>
+
+<!-- S36 — Questions -->
+<div class="slide end-slide no-footer">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Arithmetic coding with language models</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 38</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

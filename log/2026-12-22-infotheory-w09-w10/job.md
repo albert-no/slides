@@ -6,8 +6,8 @@ baseline: 6e8a9ee389fd6d7cb9077697cbb448e5ca4f3b95
 id commit: 4da6ef3ee4e8a1839989949fff6ae646f9866559 (verified attribute-only across all eight HTML files against integration draft ebe7fb246817bc2db7c0be954232a3f5c0523351; 123 matched main/note pairs)
 branch: 2026-12-22-infotheory-w09-w10 (created at exact baseline; local/origin head 921aaec11cb9cadacb8bb1cd52fb79ba7cd7e65a verified after 21:30 KST work-r1 pointer)
 pr: none; fourth topic review package for the single parent course PR
-state: in-work
-round: 1 of 3
+state: approved
+round: 2 of 3
 albert decisions:
   - Parent plan-v4 governs; stages 1–3 already approved by Albert's 2026-12-22 16:20/16:28 KST acceptance and implementation instruction. This child supplies stage-4 detail without changing the approved W9–W10 topics or depth.
   - Previous gate complete: W5–W8 approved at 3cbd10d41ca839c029f343cba5044f87d1e7dfe4; child-log-only closeout 6e8a9ee389fd6d7cb9077697cbb448e5ca4f3b95 verified. After the 20:41 KST integration pointer, parent local/origin/GitHub REST refs independently verified at this exact closeout; no extra commit.
@@ -29,6 +29,9 @@ albert decisions:
   - Round 1 validation: all 123 main/note pairs read, all 123 live pages visually inspected; full PDFs generated with ten selected print pages inspected; all notes probed at 430 width, two display scrollers found. All four numerical checks and eight HTML lints pass; regenerated SVGs identical. Independent cumulative timings 90/90/40/40. Scoped outline start-pointer errors and reduced CLIP prose size remain blockers despite lint/geometry passes.
   - Current work order: plan-v2.md plus review-r1.md; await exact pushed work-r2 with per-finding response and changed-ID mapping. Copy frozen files unchanged, refresh living child/parent records. No actual limit or recovery timer.
   - Revision record checkpoint 2026-12-22 21:45 KST: 1dc27dc765022afabcc0c3da693f5d2d8e705543 copies plan-v2/review-r1 and refreshes child job/evidence; 5a3a2239563c4914062345df15b3e88a7c44925e refreshes parent job. Both local, not pushed; origin remains 921aaec11cb9cadacb8bb1cd52fb79ba7cd7e65a. Five record copies independently match working files before this header update. No deck changes in these two commits. F01–F10 implementation in progress per slides; await pushed work-r2. No actual limit.
+  - Revision content checkpoint 2026-12-22 21:49 KST: fdb61a2cef9319904ce8c1da5f470f9b56c33449 verified locally; origin remains 921aaec11cb9cadacb8bb1cd52fb79ba7cd7e65a, not pushed. Eight changed files are confined to the current topic and authorized root/series outlines. Executor reports F01–F10 addressed; this is scope/status verification, not a review verdict. Await complete pushed work-r2. State in-work, round 1 of 3; no actual limit.
+  - Round 2 target 2026-12-22 21:50 KST: pushed 339d04ac9c6654c525e95776b145b2e43390dc91, including record commits 1dc27dc/5a3a223 and revision fdb61a2. Local/origin refs match. work-r2 reports F01–F10 fixed with unchanged IDs/counts/timings; independently review changed slides and neighbours. State in-review, round 2 of 3; no actual limit.
+  - Round 2 decision: approved exact 339d04ac9c6654c525e95776b145b2e43390dc91 in review-r2.md; all F01–F10 closed, no new findings. Changed content/notes and 39 changed/adjacent live pages checked; six selected print pages and scrollbar-aware narrow notes clean. All four numerical checks/eight HTML lints pass; all 19 section ranges and unchanged 123 paired IDs/90-90-40-40 times verified. Approval is commit-pinned. Next: child-log-only closeout; defer parent-header refresh to next authorized topic record. Parent integration and W11–W12 building remain held until their verification gates.
   - Merge/integration: no child PR, no merge authorization. After approval, child-log-only closeout then verified exact parent fast-forward, before folder 5 release.
 
 ## Size and scope

@@ -24,6 +24,7 @@ albert decisions:
   - 2026-12-22 20:01 KST build status (executor-reported, not independently reviewed): P1–P6 merged locally; all eight main decks visually checked and mechanical checks passed. OUTLINE integration, separate ID-only commit, push and work-r1.md remain pending. State stays in-work; review awaits the exact pushed commit pointer.
   - Round 1 complete at 727c93540b2f964679e8a832df4bdc1faba980eb: verdict revise, F01–F07 blocking. Full 246-slide/246-note content and presentation review; plan-v2 clarifies fixed-weight unbiasedness and finite-moment scalar optimization without changing scope or 90/40 timing. State in-review → revise → in-work on handoff; await work-r2.
   - Review records: plan-v2.md and review-r1.md complete; evidence E16–E18 appended. Refresh parent/child C23 records and send a SHA/status pointer after each new commit, even record-only commits. No parent integration before approval and verified closeout.
+  - 2026-12-22 20:23 KST record checkpoint: da728d074d5f95adc0c4abbc31a8f943e316a7dd reported pushed; verified log-only and all seven copied/refreshed records match working files exactly before this header update. F01–F07 revisions remain in progress; no new review target.
   - Limits: none observed/reported; no five-hour recovery timer active.
 
 ## Size and scope

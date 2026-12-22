@@ -151,4 +151,39 @@ for _ in range(2000):
     lhs = abs(-sum(log2(pp[s]) for s in seq) / n - H(pp))
     assert lhs < eps / min(pp) * H(pp)
 ok('E11 strong-to-weak bound holds on 2000 random nondegenerate cases')
+# ---- P3 ----
+# S33/S38: DPI gaps and posterior criterion on the parity example
+def CMI(a, b, c):  # I(a;b|c)
+    return Hs(*a, *c) + Hs(*b, *c) - Hs(*a, *b, *c) - Hs(*c)
+assert isclose(CMI(('Y',), X, ('T',)), 0) and isclose(CMI(('Y',), X, ('R',)), 1)
+assert isclose(MI(('Y',), X) - MI(('Y',), ('T',)), CMI(('Y',), X, ('T',)))
+assert isclose(Hs(*X, 'T') - Hs('T'), 1)                   # H(X|T)=1: one input bit discarded
+for u, v in product((0, 1), repeat=2):                     # p(y|x) = p(y|t(x))
+    for y in (0, 1):
+        pyx = F(int(y == u ^ v))
+        t = u ^ v
+        pyt = sum(q for k, q in P.items() if k[2] == y and k[3] == t) / sum(q for k, q in P.items() if k[3] == t)
+        assert pyx == pyt
+# S40a: same impossibility under the ">= 0" convention
+best_ge = max(sum(int(w1 * u + w2 * v + b >= 0) == y for (u, v), y in pts)
+              for w1 in grid for w2 in grid for b in grid)
+assert best_ge == 3
+ok('P3 I(Y;X|T)=0, I(Y;X|R)=1, H(X|T)=1, p(y|x)=p(y|t(x)); affine >=0 head also best 3/4')
+# S36: X uniform on 8, T = X//2, Z = 3T + N, N uniform{0,1,2} independent
+B = {}
+for x in range(8):
+    for n in range(3):
+        B[(x, x // 2, 3 * (x // 2) + n)] = F(1, 24)
+def Ib(i, j):
+    return H(marg(B, i).values()) + H(marg(B, j).values()) - H(
+        [sum(q for k, q in B.items() if (k[i], k[j]) == kk) for kk in {(k[i], k[j]) for k in B}])
+assert len(marg(B, 2)) == 12 and isclose(Ib(0, 1), 2) and isclose(Ib(0, 2), 2)
+ok('P3 bottleneck 8->4->12: I(X;T)=I(X;Z)=2=log2 4')
+# S35: stochastic encoder ignoring X: T uniform on K, independent of X -> H(T)=log K, I(X;T)=0
+for K in (2, 4, 16):
+    S = {(x, t): F(1, 8 * K) for x in range(8) for t in range(K)}
+    assert isclose(H(marg(S, 1).values()), log2(K))
+    assert isclose(H(marg(S, 0).values()) + H(marg(S, 1).values()) - Hj(S), 0, abs_tol=1e-12)
+ok('P3 stochastic encoder independent of X: H(T)=log2 K, I(X;T)=0')
+
 print('ALL CHECKS PASSED')

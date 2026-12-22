@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Information Theory &middot; Problem Session 3: Run-Length Coding &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 4px; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Problem Session 3 &middot; Run-Length Coding and an Entropy Claim &mdash; Notes</h1>
+<p class="meta">Companion to <code>problems03-run-length-coding.html</code> (14 slides, 40 minutes). Midterm 2025, Problem 1 &ldquo;Albert&rsquo;s Idea&rdquo;, parts (b)&ndash;(f): an optimal code for one run length, an optimal code for the first bit plus ten run lengths, and whether that code &ldquo;beats entropy&rdquo;. Part (a), $H(L_1)=2$, is recalled, not re-solved.</p>
+<p class="meta"><strong>Timing.</strong> Total 40 minutes. One run 12.5 (slides 1&ndash;5); Ten-run tuple 16 (slides 6&ndash;9); Compression claim 11.5 (slides 10&ndash;14).</p>
+<p class="meta"><strong>Conventions.</strong> $\log$ is base 2 and entropy is in bits (the exam convention). $C$ is a code, $\ell(x)$ a codeword length, $L=E[\ell(X)]$ the expected length. $X_1,X_2,\ldots$ are i.i.d. fair bits; $L_i$ is the length of the $i$th run (&ldquo;repeat&rdquo;).</p>
+<p class="meta"><strong>Prerequisites (stated as Recall cards).</strong> Kraft&rsquo;s inequality for prefix codes; $L\ge H$ for every prefix code and every uniquely decodable code (countable alphabets with finite entropy included); $H(X,Y)=H(X)+H(Y)$ for independent $X,Y$; linearity of expectation.</p>
+<p class="meta"><strong>Sources.</strong> <code>courses/infotheory/overleaf/hwexam/midterm25.tex</code> (Thursday, April 24, 2025), Problem 1, lines 56&ndash;86; exam solution lines 100&ndash;133. Job evidence E29. All numbers were re-derived and checked exactly in <code>it1-scratch/p4/check_solutions.py</code> (our calculation; the exam solution agrees).</p>
+
+<!-- S01 — Run-Length Coding and an Entropy Claim -->
+<article>
+<h2>1. Run-Length Coding and an Entropy Claim</h2>
+<p class="pace">0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Albert claims a run-length representation beats entropy; we test the claim with the exam&rsquo;s own parts.</p>
+</article>
+
+<!-- S02 — Recall: The Source and Its Runs -->
+<article>
+<h2>2. Recall: The Source and Its Runs</h2>
+<p class="pace">2 min</p>
+<p class="msg"><span class="kt">Message.</span> Fair bits split into runs; $P(L_1=j)=2^{-j}$ and $H(L_1)=2$ bits (part (a)).</p>
+<p>Albert&rsquo;s proposal: describe $X_1,\ldots,X_{\sum_{i=1}^{10}L_i}$ by $(X_1,L_1,\ldots,L_{10})$. $X_1$ is needed because run lengths alone do not say whether the first run is of 0s or 1s; after that, the runs alternate. The number of runs, ten, is fixed and known to both sides.</p>
+<div class="detail">
+<h3>Source and recall</h3>
+<p>Setup quoted in <code>midterm25.tex</code> lines 56&ndash;71: &ldquo;Albert is very excited about a new lossless compression, and claims it can beat entropy.&rdquo; &hellip; &ldquo;I suggest we describe the sequence $X_1, X_2, \ldots, X_{\sum_{i=1}^{10} L_i}$ by describing $(X_1, L_1, L_2,\ldots,L_{10})$, which I&rsquo;m sure would be a heavily compressed representation!!&rdquo; Part (a) solution, lines 100&ndash;102: $L_1$ geometric with parameter $1/2$, $H(L_1)=\sum_j j2^{-j}=2$.</p>
+</div>
+</article>
+
+<!-- S03 — Question: Code One Run -->
+<article>
+<h2>3. Question: Code One Run</h2>
+<p class="pace">2 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (b) asks for an optimal prefix code for $L_1$ and its expected length.</p>
+<p>Two tasks: give a code that covers every $j\ge1$, and justify that no prefix code has smaller expected length. Verbatim from line 75.</p>
+</article>
+
+<!-- S04 — Try a Code -->
+<article>
+<h2>4. Try a Code</h2>
+<p class="pace">5 min</p>
+<p class="msg"><span class="kt">Message.</span> Students design codewords whose lengths match the surprisals $1,2,3,\ldots$</p>
+<p>Work slide; the codeword row is blank. Hint if needed: Kraft&rsquo;s inequality with $\ell(j)=j$ gives $\sum_j2^{-j}=1\le1$, so a prefix code with these lengths exists; the entropy bound then says it cannot be beaten if its mean equals $H(L_1)$.</p>
+</article>
+
+<!-- S05 — Unary Coding Attains Entropy -->
+<article>
+<h2>5. Unary Coding Attains Entropy</h2>
+<p class="pace">3 min</p>
+<p class="msg"><span class="kt">Message.</span> $C(j)=0^{j-1}1$ is prefix-free with $\ell(j)=j$ and mean $2=H(L_1)$, so it is optimal.</p>
+<p>In the tree, every codeword ends at a leaf (bit 1), and each internal node continues with bit 0, so no codeword is a prefix of another. Optimality follows because every prefix code satisfies $L\ge H(L_1)=2$ and this code attains it; no Huffman argument is needed (and Huffman&rsquo;s algorithm does not directly apply to an infinite alphabet).</p>
+<div class="detail">
+<h3>Solution</h3>
+<p>$L=\sum_{j\ge1}j\,2^{-j}=2$ bits. The exam solution (lines 104&ndash;113) gives the codewords $1, 01, 001,\ldots$ and mean 2. Prefix-freeness checked for $j\le29$ in the script. Tree: diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S06 — Question: Code Ten Runs -->
+<article>
+<h2>6. Question: Code Ten Runs</h2>
+<p class="pace">3 min</p>
+<p class="msg"><span class="kt">Message.</span> Parts (c) and (d): the entropy of the tuple $(X_1,L_1,\ldots,L_{10})$ and an optimal uniquely decodable code for it.</p>
+<p>Verbatim from lines 79&ndash;82. Stress that the tuple is one random object with eleven components.</p>
+</article>
+
+<!-- S07 — Try the Tuple -->
+<article>
+<h2>7. Try the Tuple</h2>
+<p class="pace">7 min</p>
+<p class="msg"><span class="kt">Message.</span> Students write the joint law, see that it factors, and build a code from the one-run code.</p>
+<p>Work slide. Guide with the three prompts. The key question in prompt 1: the event $\{X_1=x,L_1=l_1,\ldots,L_{10}=l_{10}\}$ fixes exactly which bits?</p>
+</article>
+
+<!-- S08 — The Tuple Carries 21 Bits -->
+<article>
+<h2>8. The Tuple Carries 21 Bits</h2>
+<p class="pace">3 min</p>
+<p class="msg"><span class="kt">Message.</span> The joint law is $2^{-(1+\sum_il_i)}$, a product, so the components are independent and $H=1+10\cdot2=21$ bits.</p>
+<div class="detail">
+<h3>Derivation from the fair-coin product law</h3>
+<p>The event fixes the first $l_1+\cdots+l_{10}$ bits ($X_1=x$, then alternating runs) and the next bit $X_{1+\sum_il_i}$, which must differ from the last bit of run 10 so that run 10 has length exactly $l_{10}$. That is $1+\sum_il_i$ specific fair bits, so $$\begin{aligned}&P(X_1=x,L_1=l_1,\ldots,L_{10}=l_{10})\\&\quad=2^{-(1+\sum_il_i)}=\tfrac12\prod_{i=1}^{10}2^{-l_i}.\end{aligned}$$ The law factors into $P(X_1=x)=\tfrac12$ times $P(L_i=l_i)=2^{-l_i}$, so the eleven components are independent, and each $L_i$ has the same law as $L_1$. Additivity for independent variables, applied ten times, gives $H=H(X_1)+\sum_iH(L_i)=1+20=21$ bits. Checked by enumeration for small run counts in the script. The exam solution (lines 116&ndash;119) states independence from memorylessness and gets 21.</p>
+<h3>A second view (our derivation)</h3>
+<p>Since the surprisal of the tuple is $1+\sum_iL_i$, $H=E[1+\sum_iL_i]=1+20=21$. This anticipates slide 11b.</p>
+</div>
+</article>
+
+<!-- S09 — A Matching Code Is Optimal -->
+<article>
+<h2>9. A Matching Code Is Optimal</h2>
+<p class="pace">3 min</p>
+<p class="msg"><span class="kt">Message.</span> Send $X_1$ in one bit, then ten unary codewords: expected length $21=H$, so the code is optimal among uniquely decodable codes.</p>
+<p>The decoder reads one bit, then counts 1s: each 1 ends a run codeword, and after the tenth it stops, because the number of runs is known. No delimiters beyond the codewords themselves are used. The stream on the slide encodes $X_1=0$, $L_1=3$, $L_2=2$, $L_3=4$.</p>
+<div class="detail">
+<h3>Solution</h3>
+<p>$L_{\text{Albert}}=1+10\cdot2=21$ bits. Every uniquely decodable code has $L\ge H=21$, so this is optimal. Exam solution lines 122&ndash;124.</p>
+</div>
+</article>
+
+<!-- S10 — Question: What Is Compressed? -->
+<article>
+<h2>10. Question: What Is Compressed?</h2>
+<p class="pace">2 min</p>
+<p class="msg"><span class="kt">Message.</span> Parts (e) and (f): how many source symbols the code describes on average, and whether it beats entropy.</p>
+<p>Verbatim from lines 84&ndash;86. The table puts the two quantities side by side; the left entry is left for the students.</p>
+</article>
+
+<!-- S11a — Solve: Expected Represented Length -->
+<article>
+<h2>11. Solve: Expected Represented Length</h2>
+<p class="pace">3 min</p>
+<p class="msg"><span class="kt">Message.</span> Students compute $E[\sum_iL_i]$ with linearity and compare it with 21 code bits, in the same unit.</p>
+<p>Work slide (no answer shown). Linearity holds with or without independence; each $E[L_i]=2$ by the same series as $H(L_1)$.</p>
+</article>
+
+<!-- S11b — Linearity Gives 20 Source Bits -->
+<article>
+<h2>12. Linearity Gives 20 Source Bits</h2>
+<p class="pace">3 min</p>
+<p class="msg"><span class="kt">Message.</span> The code describes 20 source bits on average and spends 21 bits: $21/20=1.05$ bits per source symbol.</p>
+<p>Compare the ratio of expected totals, not the expectation of a per-sequence ratio $E[\text{bits}/\sum_iL_i]$; the latter is a different quantity and is not what part (f) asks.</p>
+<div class="detail">
+<h3>Solution</h3>
+<p>$E[\sum_{i=1}^{10}L_i]=\sum_iE[L_i]=10\cdot2=20$ (exam solution lines 127&ndash;130).</p>
+</div>
+</article>
+
+<!-- S12 — The Code Does Not Beat Entropy -->
+<article>
+<h2>13. The Code Does Not Beat Entropy</h2>
+<p class="pace">3 min</p>
+<p class="msg"><span class="kt">Message.</span> 21 bits on average for 20 fair source bits on average: no gain over entropy.</p>
+<p>Each source bit is fair and carries 1 bit of entropy, so the 20 represented bits carry 20 bits on average; Albert&rsquo;s optimal code spends 21. The exam solution (line 133): &ldquo;Albert is encoding 20 source bits using an average of 21-bit-long binary codewords&rdquo;, so he is &ldquo;not &lsquo;beating the entropy&rsquo;&rdquo;.</p>
+<div class="detail">
+<h3>Where the extra bit goes (our derivation)</h3>
+<p>The tuple fixes $1+\sum_iL_i$ fair bits, one more than the $\sum_iL_i$ bits Albert counts: the bit after run 10 must differ from run 10. The code therefore spends exactly the entropy of what the tuple determines, and the comparison is fair in expected totals. The represented length is random, so this statement is about expected totals; no claim about a fixed-length block of $n$ source bits is made.</p>
+</div>
+</article>
+
+<!-- S13 — Questions -->
+<article>
+<h2>14. Questions</h2>
+<p class="pace">0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Take questions; count what the code describes, in the same unit as what it spends.</p>
+</article>
+
+</body>
+</html>

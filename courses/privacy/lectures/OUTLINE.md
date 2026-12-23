@@ -9,7 +9,7 @@ The pre-refactor six-folder series (`01-dp/` … `06-watermark/`) is archived in
 | Weeks | Folder | Topic | Status |
 |---|---|---|---|
 | 1–3 | `01-privacy-foundations/` | Pure differential privacy and its first mechanisms | built, approved (job `2026-12-23-privacy-w01-w03`, review-r2) and integrated on the course branch |
-| 4–6 | `02-private-learning/` | Approximate DP, Rényi accounting and DP-SGD | built, in review (job `2026-12-23-privacy-w04-w06`) |
+| 4–6 | `02-private-learning/` | Approximate DP, Rényi accounting and DP-SGD | built, approved (job `2026-12-23-privacy-w04-w06`, review-r3) and integrated on the course branch |
 | 7–8 | `03-membership-inference/` | Membership inference as hypothesis testing | built, in review (job `2026-12-23-privacy-w07-w08`) |
 | 9–11 | `04-llm-privacy/` | LLM memorization, watermarking and LLM membership inference | planned (stub only) |
 | 12–13 | `05-data-removal/` | Machine unlearning | planned (stub only) |

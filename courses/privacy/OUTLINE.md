@@ -7,7 +7,7 @@ exams, and the frozen Overleaf archive.
 
 - **`lectures/`** — the active 14-week slide series in 6 topic folders (`01-privacy-foundations/`
   … `06-agent-privacy/`); each week a 120-minute lecture and a 60-minute problem session, every
-  deck with a paired `-note.html`. Weeks 1–3 are built; weeks 4–14 are planned stubs. The
+  deck with a paired `-note.html`. Weeks 1–6 are built, approved and integrated; weeks 7–8 are built, in review; weeks 9–14 are planned stubs. The
   pre-refactor series is archived in `lectures/backup/`. Weekly map and status live in
   **`lectures/OUTLINE.md`**.
 - **`exam/`** — homework / midterm / final set: HW1–4 (`.tex`/`.pdf`, HW4 also `.html`),
@@ -25,8 +25,8 @@ exams, and the frozen Overleaf archive.
 
 | Weeks | Folder | Topic | Status |
 |---|---|---|---|
-| 1–3 | `lectures/01-privacy-foundations/` | Pure DP, randomized response, Laplace and exponential mechanisms, post-processing/composition/group privacy, subsampling | built |
-| 4–6 | `lectures/02-private-learning/` | Approximate DP and Gaussian noise, Rényi DP accounting, DP-SGD | built, in review |
+| 1–3 | `lectures/01-privacy-foundations/` | Pure DP, randomized response, Laplace and exponential mechanisms, post-processing/composition/group privacy, subsampling | built, approved, integrated |
+| 4–6 | `lectures/02-private-learning/` | Approximate DP and Gaussian noise, Rényi DP accounting, DP-SGD | built, approved, integrated |
 | 7–8 | `lectures/03-membership-inference/` | Membership inference as testing, loss attacks to LiRA | built, in review |
 | 9–11 | `lectures/04-llm-privacy/` | LLM memorization, text watermarking, LLM membership inference | planned |
 | 12–13 | `lectures/05-data-removal/` | Unlearning as comparison with retraining, LLM unlearning | planned |

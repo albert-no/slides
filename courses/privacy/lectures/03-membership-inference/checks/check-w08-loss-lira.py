@@ -5,7 +5,8 @@ Run from the repo root:
     python3 -I courses/privacy/lectures/03-membership-inference/checks/check-w08-loss-lira.py --plots
 The second form also prints the SVG polylines/points used on the slides
 (S05, S07, S18, S22, S28, S30, S31, S46); each slide carries the same transform in an
-HTML comment beside its shape.
+HTML comment beside its shape. The coordinates are generated, not asserted:
+unlike parts of the W7 lecture script, this one does not compare them with the deck's SVG.
 
 Exact arithmetic with fractions for the discrete (Yeom / counterexample) examples.
 Gaussian quantities use math / statistics.NormalDist with explicit tolerances.

@@ -25,7 +25,7 @@ The four decks have 166 main pages: 106 lecture and 60 problem. With the paired 
 
 Slides carry `data-slide-id` (plan row IDs). Each note `<article>` has the same ID, title and order. A split slide divides its ID into suffixed pages (`S17a/S17b`); a later split of an unsuffixed `S05` adds `S05b`; a later split of a suffixed `S24a` adds `S24a2`. Every slide and article is preceded by a `<!-- Sxx — Title -->` comment.
 
-Checks: `checks/check-w07-membership-testing.py`, `check-w07-problems.py`, `check-w08-loss-lira.py`, `check-w08-problems.py`, one per deck in the order above. Run them from the repo root with `python3 -I`; each prints PASS lines and `ALL PASS`. They verify the numbers, inline-SVG coordinates and identities shown on the slides, the section budgets and elapsed times, and that the deck's and note's comment IDs and `data-slide-id` attributes agree. Figures: `figs/lira-per-example-hardness.png` (Carlini et al. Fig. 3, S21) and `figs/lira-logit-scaling.png` (Fig. 4, S29), both uncropped; all other diagrams are inline SVG/HTML by the speaker.
+Checks: `checks/check-w07-membership-testing.py`, `check-w07-problems.py`, `check-w08-loss-lira.py`, `check-w08-problems.py`, one per deck in the order above. Run them from the repo root with `python3 -I`; each prints PASS lines and `ALL PASS`. They verify the numbers and identities shown on the slides, the section budgets and elapsed times, and that the deck's and note's comment IDs and `data-slide-id` attributes agree. The W7 lecture script also asserts the generated S08, S17b and S34 polylines against the deck, and the W7 problems script the S08 polygon. The W8 lecture script only generates its plot coordinates (`--plots`); it does not compare them with the HTML. Figures: `figs/lira-per-example-hardness.png` (Carlini et al. Fig. 3, S21) and `figs/lira-logit-scaling.png` (Fig. 4, S29), both uncropped; all other diagrams are inline SVG/HTML by the speaker.
 
 ---
 
@@ -36,8 +36,8 @@ Checks: `checks/check-w07-membership-testing.py`, `check-w07-problems.py`, `chec
 | **Membership experiments** | S01–S09: one record changes, observation, two worlds and decisions, thresholds trace a ROC, signed advantage | 1–9 | 20 | `:63-249` |
 | **Optimal tests** | S10–S27: testing problem, likelihood ratio, NP test, threshold and coin, three-point example, NP lemma and proof, scope | 10–28 | 40 | `:279-540` |
 | **DP limits** | S28–S40: both DP directions, two linear constraints, ROC ceiling, low/high FPR, randomized tests, δ at zero FPR, one ROC cannot certify | 29–41 | 35 | `:559-748` |
-| **Reading errors** | S41–S46: prior and precision, 100 of 10,000, low-FPR corner, fit/select/evaluate, failed attack inconclusive | 42–47 | 15 | `:762-852` |
-| Synthesis | S47–S51 | 48–52 | 10 | `:869-938` |
+| **Reading errors** | S41–S46: prior and precision, 100 of 10,000, low-FPR corner, fit/select/evaluate, failed attack inconclusive | 42–47 | 15 | `:767-857` |
+| Synthesis | S47–S51 | 48–52 | 10 | `:874-939` |
 
 Signed advantage: S09 `:249`. NP test: S13 `:323`. Theorem with proof on slides: the Neyman–Pearson lemma, randomized form (S18 `:441`, setup → route → steps 1–5 → recap S19–S26 `:455-530`). DP bounds: the two directions S30–S31 `:588-598`, ROC ceiling S33 `:618`, randomized tests S37 `:690`, refuting a claim S40 `:748`.
 
@@ -59,19 +59,19 @@ The two bounds: S06 `:154`, S07 `:165`. δ_min proof: necessity S22 `:400`, both
 | **Loss attacks** | S01–S07: classifier probabilities, cross-entropy, loss threshold rule, low loss is not proof | 1–7 | 15 | `:78-254` |
 | **A limited gap theorem** | S08–S18: training vs fresh draw, generalization gap, bounded loss, advantage = normalized gap and proof, equal means ≠ equal laws | 8–18 | 25 | `:280-417` |
 | **Reference intuition** | S19–S22: repeated training, difficulty vs separation (Fig. 3), same score different evidence | 19–22 | 10 | `:446-489` |
-| **LiRA derivation** | S23–S41: reference models, IN/OUT samples, true-label confidence, logit scaling (Fig. 4), fitted laws, Gaussian log-ratio, threshold at target FPR, five-stage chain | 23–41 | 40 | `:524-881` |
-| **ROC example** | S42–S49: OUT quantile, IN tail power, theoretical ROC, zero observed FPs, validation | 42–49 | 20 | `:897-1026` |
-| Synthesis | S50–S54 | 50–54 | 10 | `:1044-1112` |
+| **LiRA derivation** | S23–S41: reference models, IN/OUT samples, true-label confidence, logit scaling (Fig. 4), fitted laws, Gaussian log-ratio, threshold at target FPR, five-stage chain | 23–41 | 40 | `:524-882` |
+| **ROC example** | S42–S49: OUT quantile, IN tail power, theoretical ROC, zero observed FPs, validation | 42–49 | 20 | `:898-1027` |
+| Synthesis | S50–S54 | 50–54 | 10 | `:1045-1113` |
 
-LOSS rule: S06 `:235`. Theorem with proof on slides: a bounded-loss attack's signed advantage equals the normalized gap (S13 `:354`, proof S14–S16 `:366-386`; limits S17–S18 `:395-417`). Gaussian log-ratio: S33–S36 `:757-789`, direction under mean order S37 `:804`. Threshold at target FPR: S39 `:845`. Toy ROC: S44–S47 `:927-991`.
+LOSS rule: S06 `:235`. Theorem with proof on slides: a bounded-loss attack's signed advantage equals the normalized gap (S13 `:354`, proof S14–S16 `:366-386`; limits S17–S18 `:395-417`). Gaussian log-ratio: S33–S36 `:757-789`, direction under mean order S37 `:804`. Threshold at target FPR: S39 `:845`. Toy ROC: S44–S47 `:928-992`.
 
 ## w08-problems.html — Proving the likelihood-ratio test (60 min)
 
 | Section | Slides | Pages | Min | Line |
 |---|---|---|---|---|
-| **Supplied experiment** — HW4 P1 setup | S01–S07b: β → π, supplied exact-size τ* > 0, scope (part (a) excluded), Gaussian example | 1–8 | 10 | `:61-183` |
-| **Optimality** — HW4 P1(b) | S08–S17: task, attempt (p11), outline, steps 1–5, recap | 9–18 | 25 | `:213-338` |
-| **Uniqueness** — HW4 P1(c) | S18–S25: task, attempt (p21), exact size, I = 0 a.e., off the threshold, boundary, qualified conclusion | 19–27 | 20 | `:347-438` |
-| Solution checks | S26–S29 | 28–31 | 5 | `:452-502` |
+| **Supplied experiment** — HW4 P1 setup | S01–S07b: β → π, supplied exact-size τ* > 0, scope (part (a) excluded), Gaussian example | 1–8 | 10 | `:61-181` |
+| **Optimality** — HW4 P1(b) | S08–S17: task, attempt (p11), outline, steps 1–5, recap | 9–18 | 25 | `:211-335` |
+| **Uniqueness** — HW4 P1(c) | S18–S25: task, attempt (p21), exact size, I = 0 a.e., off the threshold, boundary forced to zero, a.e. conclusion | 19–27 | 20 | `:344-434` |
+| Solution checks | S26–S29 | 28–31 | 5 | `:448-498` |
 
-Supplied premise: S05 `:138`. Optimality proof: outline S11 `:250`, steps S12–S16 `:266-327`, recap S17 `:338`. Uniqueness: S21–S23 `:379-401`, boundary S24a–S24b `:412-427`, conclusion S25 `:438`. The correction of the `../../exam/hw4.tex` line 83 wording is labelled on S16; the adaptation is summarised on S28 `:488`.
+Supplied premise: S05 `:136`. Optimality proof: outline S11 `:247`, steps S12–S16 `:263-324`, recap S17 `:335`. Uniqueness: S21–S23 `:376-398`, boundary S24a–S24b `:409-423`, conclusion S25 `:434`. The correction of the `../../exam/hw4.tex` line 83 wording is labelled on S16; the adaptation is summarised on S28 `:484`.

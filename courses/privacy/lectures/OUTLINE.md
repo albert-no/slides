@@ -10,8 +10,8 @@ The pre-refactor six-folder series (`01-dp/` … `06-watermark/`) is archived in
 |---|---|---|---|
 | 1–3 | `01-privacy-foundations/` | Pure differential privacy and its first mechanisms | built, approved (job `2026-12-23-privacy-w01-w03`, review-r2) and integrated on the course branch |
 | 4–6 | `02-private-learning/` | Approximate DP, Rényi accounting and DP-SGD | built, approved (job `2026-12-23-privacy-w04-w06`, review-r3) and integrated on the course branch |
-| 7–8 | `03-membership-inference/` | Membership inference as hypothesis testing | built, in review (job `2026-12-23-privacy-w07-w08`) |
-| 9–11 | `04-llm-privacy/` | LLM memorization, watermarking and LLM membership inference | planned (stub only) |
+| 7–8 | `03-membership-inference/` | Membership inference as hypothesis testing | built, approved (job `2026-12-23-privacy-w07-w08`, review-r2) and integrated on the course branch |
+| 9–11 | `04-llm-privacy/` | LLM memorization, watermarking and LLM membership inference | built, in review (job `2026-12-24-privacy-w09-w11`) |
 | 12–13 | `05-data-removal/` | Machine unlearning | planned (stub only) |
 | 14 | `06-agent-privacy/` | Recent privacy risks in agentic AI | planned (stub only) |
 
@@ -27,14 +27,14 @@ The pre-refactor six-folder series (`01-dp/` … `06-watermark/`) is archived in
 | 6 | `02-private-learning/` | How DP-SGD works — `w06-dp-sgd.html` (57 slides) | Gaussian KL from first principles — `w06-problems.html` (27 slides) |
 | 7 | `03-membership-inference/` | Membership inference as testing — `w07-membership-testing.html` (52 slides) | Testing and approximate DP: historical problems — `w07-problems.html` (29 slides) |
 | 8 | `03-membership-inference/` | From loss attacks to LiRA — `w08-loss-lira.html` (54 slides) | Proving the likelihood-ratio test — `w08-problems.html` (31 slides) |
-| 9 | `04-llm-privacy/` | LLM foundations and memorization | planned |
-| 10 | `04-llm-privacy/` | Text watermarking: mechanism and detection | planned |
-| 11 | `04-llm-privacy/` | LLM membership inference and evaluation | planned |
+| 9 | `04-llm-privacy/` | LLM foundations and memorization — `w09-llm-memorization.html` (54 slides) | Gaussian score tests: historical problems — `w09-problems.html` (29 slides) |
+| 10 | `04-llm-privacy/` | Text watermarking: mechanism and detection — `w10-text-watermarking.html` (54 slides) | DP limits on membership tests: historical problems — `w10-problems.html` (27 slides) |
+| 11 | `04-llm-privacy/` | LLM membership inference and evaluation — `w11-llm-membership.html` (50 slides) | Generalization gap and threshold leakage — `w11-problems.html` (34 slides) |
 | 12 | `05-data-removal/` | Unlearning as comparison with retraining | planned |
 | 13 | `05-data-removal/` | LLM unlearning: forgetting and retention | planned |
 | 14 | `06-agent-privacy/` | Recent privacy risks in agentic AI | planned |
 
-Built so far: weeks 1–8, 8 lecture decks and 8 problem decks with 16 paired notes. They have 639 main pages (428 lecture + 211 problem): weeks 1–3 have 220 (152 + 68), weeks 4–6 have 253 (170 + 83) and weeks 7–8 have 166 (106 + 60). Authored time is 8 × (120 + 60) = 1440 minutes. Weeks 9–14 are not built. Planned weeks list titles only; their files do not exist yet.
+Built so far: weeks 1–11, 11 lecture decks and 11 problem decks with 22 paired notes. They have 887 main pages (586 lecture + 301 problem): weeks 1–3 have 220 (152 + 68), weeks 4–6 have 253 (170 + 83), weeks 7–8 have 166 (106 + 60) and weeks 9–11 have 248 (158 + 90). Authored time is 11 × (120 + 60) = 1980 minutes. Weeks 1–8 are approved and integrated; weeks 9–11 are built, in review. Weeks 12–14 are not built. Planned weeks list titles only; their files do not exist yet.
 
 Each folder's `OUTLINE.md` is the leaf index: decks, sections and line numbers, proofs, sources and problem provenance. Planned folders hold a stub with the approved weekly scope.
 

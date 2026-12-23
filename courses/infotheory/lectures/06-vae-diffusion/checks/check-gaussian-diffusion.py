@@ -34,7 +34,7 @@ Coverage
      S36a SVG bar coordinates are regenerated from the numbers and compared exactly.
  10. Files: no C0 control characters (except tab, LF, CR) in deck or note.
  11. Structure and timing: comment IDs identical in deck and note, base IDs S01-S41,
-     one slide per comment, slide counter 1 / 43, note h2 numbers 1..43, pace lines
+     one slide per comment, slide counter 1 / 77, note h2 numbers 1..77, pace lines
      match the plan minutes (splits share the row), elapsed cumulative, sections
      2/24/20/14/20/10, total 90.
 """
@@ -405,17 +405,18 @@ def slide(sid):
 
 
 shown = {
-    "S09": ["0.5", "0.318147", "0.818147"], "S11": ["1.25"], "S18": ["1.25", "-2,\\ 0.5"],
-    "S19": ["$0.25$", "$-1$", "$-0.5$", "$1.25$", "$-2$", "$0.5$"],
-    "S24": ["1.543939", "0.818147", "2.362086", "2.265512", "0.096574"],
+    "S09": ["0.5", "0.318147", "0.818147"], "S11b": ["1.25"], "S18a": ["1.25", "-2,\\ 0.5"],
+    "S19a": ["$0.25$", "$-1$", "$-0.5$", "$1.25$", "$-2$", "$0.5$"],
+    "S24a": ["1.543939"], "S24b": ["0.818147", "2.362086"],
+    "S24c": ["2.265512", "0.096574", "2.362086"],
     "S36a": ["0.071429", "0.169355", "w_2 = 1.25", "0.765306", "0.9, 0.72, 0.504"],
-    "S38": ["1.106590", "0.504", "0.496"],
+    "S38a": ["1.106590", "0.504", "0.496"],
 }
 for sid, strs in shown.items():
     body = slide(sid)
     for s_ in strs:
         assert s_ in body, (sid, s_)
-ok("displayed numbers present on S09, S11, S18, S19, S24, S36a, S38")
+ok("displayed numbers present on S09, S11b, S18a, S19a, S24a-c, S36a, S38a")
 
 
 def rect(body, rid):
@@ -456,12 +457,18 @@ SECTIONS = {"Opening": (1, 2, 2), "Gaussian Loss Terms": (3, 12, 24), "Pathwise 
 assert sum(PLAN.values()) == 90
 for nm, (a_, b_, mins) in SECTIONS.items():
     assert sum(PLAN[f"S{i:02d}"] for i in range(a_, b_ + 1)) == mins, nm
-ids_d = re.findall(r"^<!-- (S\d\d[ab]?) — ", deck, re.M)
-ids_n = re.findall(r"^<!-- (S\d\d[ab]?) — ", note, re.M)
+ids_d = re.findall(r"^<!-- (S\d\d(?:[a-c]\d?)?) — ", deck, re.M)
+ids_n = re.findall(r"^<!-- (S\d\d(?:[a-c]\d?)?) — ", note, re.M)
 assert ids_d == ids_n, (ids_d, ids_n)
 assert sorted(set(i[:3] for i in ids_d)) == [f"S{i:02d}" for i in range(1, 42)]
 NP = len(ids_d)
-assert NP == 43
+assert NP == 77
+EXPECTED_IDS = ("S01 S02 S03 S04a S04b S05a S05b S06a S06b S07a S07b S08a S08b S08c S09 S10a S10b "
+                "S11a S11b S12a S12b S13 S14a S14b S15a S15b S16a S16b S17a S17b S18a S18b S18c "
+                "S19a S19b S20a S20b S21 S22a S22b S22c S23a S23b S24a S24b S24c S25a S25b S26a "
+                "S26b S27 S28a S28b S29a S29b S30a S30b S31 S32a S32b S33a S33b S34a S34b S35a "
+                "S35b S35c S36a S36b1 S36b2 S37 S38a S38b S39a S39b S40 S41").split()
+assert ids_d == EXPECTED_IDS, ids_d
 nslides = len(re.findall(r'<div class="slide[ "]', deck))
 assert nslides == NP, nslides
 assert f'id="slideNum">1 / {NP}<' in deck

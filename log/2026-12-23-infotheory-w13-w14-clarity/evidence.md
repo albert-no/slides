@@ -152,3 +152,13 @@ Baseline for every repository source: **f3c7ef9258f1ba000c378b86a00e039256c9b7d4
 - Fixed section minutes: L13 2/18/25/20/25=90; L14 2/24/20/14/20/10=90; P13 1/16/8/15=40; P14 1/10/22/7=40. Work pauses unchanged. Added frames stage existing narration; any genuine teachability conflict is a plan issue, not permission to rush or silently change budgets.
 - Prospective course inventory1310+(215−132)=1393=964lecture+429problem,28pairs. Actual implementation must report its final map and recalculate all references/inventory. No font shrink to meet page targets.
 - Label: validated planning arithmetic and acceptance target; no future edited-deck claim.
+
+## E25 — First pushed record verified
+- Exact 260ff3c9a3e5abc5e5826c154aa4b482e62d76fc is the direct child of baseline ce7bf424fe89c3b5d9e6db78419f43b7d994fc8e. Local origin and GitHub REST child refs match the reported SHA. Diff contains seven files, all authorized logs; no teaching, outline or check changes.
+- All eight requested copies match reviewer files byte-for-byte before this living refresh: child job/requests/evidence/plan-v1, parent job/requests/evidence, completed W11–W12 clarity job. Parent requests was unchanged and therefore absent from the diff. Frozen plan hash remains9063365afd0ebbab7b249df8b3a7c23a97cc509398308a10882c6346a257cbac.
+- Parent local/origin and REST PR86 head remain ce7bf42, open/unmerged; REST main remains0f511326363c1080354ebb4b16b13ce89b329de5. Packages P1–P4 reported in work; await exact pushed work-r1. No edited-deck review/approval, merge order or actual usage-limit event.
+- Label: exact record verification, not content verification.
+
+## E26 — C28 housekeeping does not change the teaching plan
+- Albert directly requests PR86 update/subbranch cleanup. Parent plan-v8 governs named completed refs and recoverability checks; current child andc13 workers retained until approved integration. Child plan-v1 remains frozen/unchanged. P1–P4 continue; record parentplan-v8 and current parent/child living files at next normal push. No PR merge or content-review bypass.
+- Label: new author housekeeping scope, not a teaching revision or verified deletion.

@@ -70,3 +70,6 @@ C26: also, 4 or more lines of plain black text seems hard to read. break them or
 
 C27: do more rounds as much as you need
 and move on to other folders
+
+## C28 — PR update and subbranch cleanup (2026-12-23 13:37 KST)
+> update PR#86 accordingly. remove all other sub branches

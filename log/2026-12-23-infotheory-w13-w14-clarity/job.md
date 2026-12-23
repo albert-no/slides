@@ -4,7 +4,7 @@ deck: courses/infotheory/lectures/06-vae-diffusion/ (lectures 13–14 and proble
 audience / mode / duration: AAI5016 master's / rigorous theory with friendlier application exposition / two 90-minute lectures and two 40-minute problem sessions; L14 diffusion section 20 minutes
 baseline: ce7bf424fe89c3b5d9e6db78419f43b7d994fc8e
 id commit: inherited IDs; main/note splits preserve ancestry, no new ID-only pass
-branch: 2026-12-23-infotheory-w13-w14-clarity (create from exact baseline; plan-v1 now authorizes the build)
+branch: 2026-12-23-infotheory-w13-w14-clarity (created from exact baseline; record 260ff3c9a3e5abc5e5826c154aa4b482e62d76fc pushed/verified; content build in progress)
 pr: 86 — https://github.com/albert-no/slides/pull/86 (sole cumulative parent PR; no child PR)
 state: in-work
 round: 1 pending; as-needed rounds under Albert C27
@@ -17,3 +17,7 @@ albert decisions:
   - All four baseline numerical suites pass. Plan validation checks every group/section budget, unique descendant ID, work pause and course count. Baseline source inspection is not a new full visual review. work-r1 must report all-main-page/paired-note inspection, actual narrow-width checks, print-scale baseline comparisons,8HTML lints,4suites, exact maps/outlines and protected diff.
   - First record copies child plan-v1/job/requests/evidence, parent job/requests/evidence and completed W11–W12 clarity job.md unchanged. Only W11 leaf/series completion labels may change outside target as specified; no earlier teaching or frozen records. Reviewer audit-plan/snapshot/maps/TSV/JSON remain untracked.
   - Parent/PR86 stays at ce7bf42 throughout child work/review. Await exact pushed work-r1; approval then separately instructed child-log closeout, verified parent fast-forward and final cumulative clarity audit. No new PR, main push, force push, branch deletion or merge. No actual limit event or recovery timer; Albert has not ordered merge.
+
+  - Dec23 13:24KST record 260ff3c9a3e5abc5e5826c154aa4b482e62d76fc verified: direct child of baseline ce7bf42, seven authorized log-only changed files; all eight requested reviewer copies byte-identical, including unchanged parent requests. Origin/GitHub REST child ref matches; parent/PR86 stays ce7bf42 open/unmerged and main unchanged. P1–P4 build reported in progress; no teaching review yet. Refresh living copies with the next normal content/report push, not an extra record-only commit.
+
+  - C28 adds parent plan-v8 cleanup only; teaching plan-v1 unchanged. Continue P1–P4 while cleaning completed topic/package refs safely. Retain this active child and c13 workers until approved parent integration, then remove under C28; preserve unfinished work. Copy frozen parent plan-v8 and refreshed child/parent living records with next normal content/report push. Parent/main/PR head unchanged; no merge authorization.

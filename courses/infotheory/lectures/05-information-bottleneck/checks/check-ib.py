@@ -489,9 +489,9 @@ if os.environ.get("EMIT"):
         print(k, "y=%.1f height=%.1f" % (250 - 140 * val, 140 * val))
 
 # ---------- structure: IDs, page numbers, timing ----------
-ids_deck = re.findall(r"<!-- (S\d\d[a-z]?) — ", deck)
+ids_deck = re.findall(r"<!-- (S\d\d[a-z]?\d?) — ", deck)
 note = open(NOTE, encoding="utf-8").read()
-ids_note = re.findall(r"<!-- (S\d\d[a-z]?) — ", note)
+ids_note = re.findall(r"<!-- (S\d\d[a-z]?\d?) — ", note)
 assert ids_deck == ids_note, (ids_deck, ids_note)
 base = sorted({re.match(r"S\d\d", s).group(0) for s in ids_deck})
 assert base == ["S%02d" % i for i in range(1, 41)], base

@@ -52,7 +52,7 @@ All other diagrams are inline SVG/HTML by the speaker.
 | **Gaussian comparison** | S41–S50: noise both outputs, noisy vs noiseless fails, Gaussian recall, substitution, both inequalities, illustrative pair, Guo's objective perturbation, scope | 42–51 | 20 | `:871-1082` |
 | Synthesis | S51–S55 | 52–56 | 10 | `:1085-1155` |
 
-Residual theorem: S26 `:622`; proof route S27 `:635`, Steps S28–S36 `:651-788`, recap S37 `:789`. Gaussian recall: S44 `:933`; release inequalities S46 `:963`. Recap: S52 `:1099`.
+Residual theorem: S26 `:623`; proof route S27 `:636`, Steps S28–S36 `:652-789`, recap S37 `:790`. Gaussian recall: S44 `:934`; release inequalities S46 `:964`. Recap: S52 `:1100`.
 
 ## w12-problems.html — Influence deletion: historical problems (32 slides, 60 min)
 
@@ -60,11 +60,11 @@ Residual theorem: S26 `:622`; proof route S27 `:635`, Steps S28–S36 `:651-788`
 |---|---|---|---|---|
 | **Setup** | S01–S04b: premises, recall of the fixed dataset and Hessian (S04a/b) | 1–5 | 5 | `:59-177` |
 | **Differentiate the path** — HW4 P4(a) | S05–S12: task, attempt (p8), stationarity, product/chain rule, evaluate at `t = 0`, sign, path premise | 6–13 | 18 | `:180-310` |
-| **Interpret the approximation** — HW4 P4(b) | S13–S18b: task, attempt (p16), full-Hessian estimate, scalar check (S17a/b), retained Newton premises recalled (S18a), other Hessian's bound not imported (S18b) | 14–21 | 12 | `:313-440` |
-| **Bound deletion-choice sensitivity** — HW4 P4(c) | S19–S25: task, attempt (p24), cancellation, operator-norm bound, gradient bound, what it does not compare | 22–28 | 20 | `:443-539` |
-| Synthesis | S26–S29 | 29–32 | 5 | `:542-580` |
+| **Interpret the approximation** — HW4 P4(b) | S13–S18b: task, attempt (p16), full-Hessian estimate, scalar check (S17a/b), retained Newton premises recalled (S18a), other Hessian's bound not imported (S18b) | 14–21 | 12 | `:313-439` |
+| **Bound deletion-choice sensitivity** — HW4 P4(c) | S19–S25: task, attempt (p24), cancellation, operator-norm bound, gradient bound, what it does not compare | 22–28 | 20 | `:442-538` |
+| Synthesis | S26–S29 | 29–32 | 5 | `:541-579` |
 
-Path derivative: S10–S11 `:251-297`. Scalar check: S17a–S17b `:372-412`. Newton premises vs Hessian mismatch: S18a–S18b `:413-440`. Sensitivity bound: S23–S24 `:488-511`. The path premise (S12 `:298`) is supplied by the session; the original's strong-convexity argument is quoted in the note.
+Path derivative: S10–S11 `:252-298`. Scalar check: S17a–S17b `:373-413`. Newton premises vs Hessian mismatch: S18a–S18b `:414-441`. Sensitivity bound: S23–S24 `:488-510`. The path premise (S12 `:299`) is supplied by the session; the original's strong-convexity argument is quoted in the note.
 
 ## w13-llm-unlearning.html — LLM unlearning: forgetting and retention (57 slides, 120 min)
 
@@ -76,7 +76,7 @@ Path derivative: S10–S11 `:251-297`. Scalar check: S17a–S17b `:372-412`. New
 | **Limits and evaluation** | S41–S48: suppression vs deletion, finite questions, retention evidence, output scores, selection vs reporting, report boundary, other disclosure routes | 45–52 | 20 | `:1234-1394` |
 | Synthesis | S49–S53 | 53–57 | 10 | `:1397-1474` |
 
-NPO weighted gradient: S21 `:567`; weights S22–S23 `:582-648`. TOFU Fig. 1: S30 `:958`. Metrics and model utility: S32a–S32b `:999-1029`. Forget quality: S34 `:1065`. NPO figures: S37 `:1145`, S38 `:1161`. Post-processing (Dwork & Roth 2014) on S45 `:1319`. Recap: S50 `:1411`.
+NPO weighted gradient: S21 `:568`; weights S22–S23 `:583-649`. TOFU Fig. 1: S30 `:959`. Metrics and model utility: S32a–S32b `:1000-1030`. Forget quality: S34 `:1066`. NPO figures: S37 `:1146`, S38 `:1162`. Post-processing (Dwork & Roth 2014) on S45 `:1320`. Recap: S50 `:1412`.
 
 ## w13-problems.html — Gaussian unlearning comparisons: historical problems (28 slides, 60 min)
 

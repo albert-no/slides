@@ -195,10 +195,10 @@ ids_deck = re.findall(r"<!-- (S\d+[a-z0-9]*) — ", deck)
 ids_note = re.findall(r"<!-- (S\d+[a-z0-9]*) — ", note)
 check(ids_deck == ids_note == [f"S{i:02d}" for i in range(1, 28)], f"comment-ID sequence deck == note == S01..S27 ({len(ids_deck)})")
 check(re.findall(r"<!-- S\w+ — (.*?) -->", deck) == re.findall(r"<!-- S\w+ — (.*?) -->", note), "comment titles deck == note")
-check("data-slide-id" not in deck and "data-slide-id" not in note, "no data-slide-id attributes (draft rule)")
+check((lambda I, C: I(deck) == C(deck) and I(note) == C(note) and I(deck) == I(note) and len(I(deck)) > 0)(lambda t: re.findall(r'data-slide-id="([^"]+)"', t), lambda t: re.findall(r'<!-- (S\d+[a-z0-9]*) — ', t)), "data-slide-id sequence == comment IDs in deck and note")
 nslides = len(re.findall(r'<div class="slide[ "]', deck))
 check(nslides == 27 and "1 / 27" in deck and len(re.findall(r"<article[ >]", note)) == 27, "27 slides, counter 1 / 27, 27 articles")
-heads = [int(n) for n in re.findall(r"<article>\n<h2>(\d+)\. ", note)]
+heads = [int(n) for n in re.findall(r"<article[^>]*>\n<h2>(\d+)\. ", note)]
 check(heads == list(range(1, 28)), "article numbers 1..27 in order")
 pace = re.findall(r'<p class="pace">([^&]*?) &middot; &asymp;([\d.]+) min &middot; elapsed &asymp;([\d.]+) min</p>', note)
 acc, ok_t, sec = F(0), len(pace) == 27, {}

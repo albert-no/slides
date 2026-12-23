@@ -209,7 +209,7 @@ if os.path.exists(deck) and os.path.exists(note):
     narts = len(re.findall(r"<article[ >]", ntxt))
     check(f"structure: deck comment IDs == note comment IDs ({len(did)} each)", did == nid)
     check(f"structure: one comment ID per slide ({nslides} slides) and per article ({narts})", len(did) == nslides and len(nid) == narts)
-    check("structure: no data-slide-id in the draft (integrator adds IDs)", "data-slide-id" not in dtxt and "data-slide-id" not in ntxt)
+    check("structure: data-slide-id sequence == comment IDs in deck and note", (lambda I, C: I(dtxt) == C(dtxt) and I(ntxt) == C(ntxt) and I(dtxt) == I(ntxt) and len(I(dtxt)) > 0)(lambda t: re.findall(r'data-slide-id="([^"]+)"', t), lambda t: re.findall(r'<!-- (S\d+[a-z0-9]*) — ', t)))
     parents = [re.match(r"S\d+", i).group(0) for i in did]
     check("structure: every plan row present, in order, no extra parents",
           list(dict.fromkeys(parents)) == list(plan_rows))

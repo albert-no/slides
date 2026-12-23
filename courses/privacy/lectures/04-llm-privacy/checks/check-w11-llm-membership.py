@@ -346,7 +346,7 @@ if os.path.exists(deck) and os.path.exists(note):
           [re.match(r"S(\d+)", i).group(1) for i in did if re.fullmatch(r"S\d+[a-z]?\d*", i)]
           and sorted(set(int(re.match(r"S(\d+)", i).group(1)) for i in did)) == list(range(1, 51))
           and [int(re.match(r"S(\d+)", i).group(1)) for i in did] == sorted(int(re.match(r"S(\d+)", i).group(1)) for i in did))
-    check("structure: draft has no data-slide-id attributes", "data-slide-id" not in dtxt and "data-slide-id" not in ntxt)
+    check("structure: data-slide-id sequence == comment IDs in deck and note", (lambda I, C: I(dtxt) == C(dtxt) and I(ntxt) == C(ntxt) and I(dtxt) == I(ntxt) and len(I(dtxt)) > 0)(lambda t: re.findall(r'data-slide-id="([^"]+)"', t), lambda t: re.findall(r'<!-- (S\d+[a-z0-9]*) — ', t)))
     dt = re.findall(r"<!-- S\d+[a-z0-9]* — (.*?) -->", dtxt)
     nt = re.findall(r"<!-- S\d+[a-z0-9]* — (.*?) -->", ntxt)
     check("structure: deck and note comment titles match", dt == nt)

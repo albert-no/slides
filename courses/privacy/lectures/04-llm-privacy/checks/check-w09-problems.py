@@ -17,7 +17,7 @@ Verifies:
   * the toy alpha = 0.001, means 3/5, sigma = 1: c ~ 1.9098, TPR ~ 0.1378;
   * the SVG coordinates of the S17 density figure and the S23b ROC figure, which are
     regenerated here from their formulas and compared with the deck text;
-  * structure: deck comment IDs == note comment IDs, no data-slide-id yet (draft),
+  * structure: deck comment IDs == note comment IDs, data-slide-id sequence equal to the comment IDs,
     1 / N total, pace lines, elapsed time ending at 60, section sums 20/20/20,
     attempt minutes 5/5/5.
 """
@@ -276,7 +276,7 @@ nids = IDRE.findall(note)
 check(f'deck comment-ID sequence == note comment-ID sequence ({len(dids)})', dids == nids and len(dids) > 0)
 check('one slide per deck ID comment', len(re.findall(r'<div class="slide[ "]', deck)) == len(dids))
 check('one article per note ID comment', len(re.findall(r'<article[ >]', note)) == len(nids))
-check('draft: no data-slide-id attributes yet', 'data-slide-id' not in deck and 'data-slide-id' not in note)
+check('data-slide-id sequence == comment IDs in deck and note', (lambda I, C: I(deck) == C(deck) and I(note) == C(note) and I(deck) == I(note) and len(I(deck)) > 0)(lambda t: re.findall(r'data-slide-id="([^"]+)"', t), lambda t: re.findall(r'<!-- (S\d+[a-z0-9]*) — ', t)))
 check(f'slide total 1 / {len(dids)}', f'1 / {len(dids)}</div>' in deck)
 plan_ids = [f'S{k:02d}' for k in range(1, 27)]
 base = [re.match(r'S\d+', i).group(0) for i in dids]

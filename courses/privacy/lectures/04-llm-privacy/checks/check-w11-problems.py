@@ -14,7 +14,7 @@ What this verifies (derivation validation, not empirical replication):
   * Delta / B <= max h for every example pair, h endpoints h(0) = h(B) = 0;
   * the illustrative crossing pair (S08b, S28a) and the staircase (S05b);
   * every plotted coordinate in the deck SVGs against these formulas;
-  * deck/note comment-ID sequences, data-slide-id absence/equality, 1 / N, pace lines and section budgets.
+  * deck/note comment-ID sequences, data-slide-id equality, 1 / N, pace lines and section budgets.
 It does not inspect the rendered pages; render checks are visual and separate.
 """
 import math
@@ -292,7 +292,7 @@ N = len(dids)
 check(f'deck comment-ID sequence == note comment-ID sequence ({N})', dids == nids and N > 0)
 check('one slide per deck ID comment', len(re.findall(r'<div class="slide[ "]', deck)) == N)
 check('one article per note ID comment', len(re.findall(r'<article[ >]', note)) == N)
-check('draft: no data-slide-id yet', 'data-slide-id' not in deck and 'data-slide-id' not in note)
+check('data-slide-id sequence == comment IDs in deck and note', (lambda I, C: I(deck) == C(deck) and I(note) == C(note) and I(deck) == I(note) and len(I(deck)) > 0)(lambda t: re.findall(r'data-slide-id="([^"]+)"', t), lambda t: re.findall(r'<!-- (S\d+[a-z0-9]*) — ', t)))
 base = [re.match(r'S(\d+)', i).group(1) for i in dids]
 check('plan IDs S01..S30 all present, in order', sorted(set(base), key=int) == [f'{k:02d}' for k in range(1, 31)]
       and base == sorted(base, key=int))

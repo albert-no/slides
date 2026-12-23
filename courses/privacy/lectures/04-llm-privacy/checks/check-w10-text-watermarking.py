@@ -139,7 +139,7 @@ m = re.search(r'id="slideNum">1 / (\d+)<', deck)
 check("slide counter total matches slide count", m is not None and int(m.group(1)) == nslides)
 narts = len(re.findall(r"<article", note))
 check(f"one note article per slide ({narts})", narts == nslides)
-check("no data-slide-id in deck or note", "data-slide-id" not in deck and "data-slide-id" not in note)
+check("data-slide-id sequence == comment IDs in deck and note", (lambda I, C: I(deck) == C(deck) and I(note) == C(note) and I(deck) == I(note) and len(I(deck)) > 0)(lambda t: re.findall(r'data-slide-id="([^"]+)"', t), lambda t: re.findall(r'<!-- (S\d+[a-z0-9]*) — ', t)))
 check("no epsilon variant \\epsilon in deck or note", "\\epsilon" not in deck and "\\epsilon" not in note)
 
 # ---------------------------------------------------------------- timing

@@ -4,7 +4,7 @@ deck: courses/infotheory/lectures/05-information-bottleneck/ (lectures11–12 an
 audience / mode / duration: AAI5016 master's / rigorous theory and friendlier application exposition / two90-minute lectures and two40-minute problem sessions
 baseline: 6a7fd4404d05c74f5cb66094ce7851b63e198395
 id commit: inherited IDs; mapped splits accompany main/note content, no new ID-only pass
-branch: 2026-12-23-infotheory-w11-w12-clarity (approved pushed head c6cf3854015cc2775f5901d6d759d59ac4cdedfc; created from baseline)
+branch: 2026-12-23-infotheory-w11-w12-clarity (approved c6cf3854015cc2775f5901d6d759d59ac4cdedfc; verified closeout/parent integration ce7bf424fe89c3b5d9e6db78419f43b7d994fc8e)
 pr: 86 — https://github.com/albert-no/slides/pull/86 (sole cumulative parent PR; no child PR)
 state: approved
 round: 2 completed; approved under Albert C27
@@ -30,3 +30,6 @@ albert decisions:
   - Work-r2 exactc6cf3854015cc2775f5901d6d759d59ac4cdedfc (content4474a7720349adaca8ae03386d24875d3b696b3a) independently verified local/origin/GitHub REST; nine reviewer copies matched before this refresh. Targeted review underway; parent/PR86 remains6a7fd44 open/unmerged, main/base0f511326 unchanged. No approval or integration at this checkpoint.
   - Review-r2 approves exactc6cf3854015cc2775f5901d6d759d59ac4cdedfc (content4474a7720349adaca8ae03386d24875d3b696b3a); allF01–F07 closed, preferences taken. Targeted16main-page/two-narrow-note visual checks,4suites/8lints/live/narrow/print/pointer integrity pass; E29/review-r2 record details. No plan-v3 or new scope.
   - Authorized next action is only one child-log closeout afterc6cf385: copy review-r2/currentchildjob/requests/evidence unchanged, touchonlylog/2026-12-23-infotheory-w11-w12-clarity/. Parentfiles/statuslabels/teaching/otherchildrecords untouched; defer refreshedparentlivingfiles and completionlabels to nextauthorizedtopicrecord. Await exactpushedcloseout, independentverification and separate exactparentFForder. Parent/PR86stays6a7fd44; W13–W14held; noactualquotaevent ormergeorder.
+  - Dec23 12:58KST closeoutce7bf424fe89c3b5d9e6db78419f43b7d994fc8e independently verified local/origin/GitHub REST. It is the sole direct child of approvedc6cf385; diff contains only childreview-r2/job/evidence. All4requested reviewer copies match, including unchangedrequests. Teaching/outlines/parent/otherchildrecords unchanged. Parent/PR86 still6a7fd44 open/unmerged. Separate parentjob order now authorizes exactnormalfast-forward6a7fd44→ce7bf42; integration not completed. Defer this living-header refresh to nextauthorizedtopicrecord; no further childcloseoutcommit requested.
+
+  - Following Dec23 13:00KST pointer, exact parent integration ce7bf424fe89c3b5d9e6db78419f43b7d994fc8e independently verified local/origin/GitHub REST and PR86, open/unmerged; main/base unchanged. W11–W12 clarity complete/integrated, no new commit. Previous closeout/fast-forward instructions completed, not renewed. Copy this living header only in the newly authorized W13–W14 clarity record; no further child closeout requested. W13–W14 plan-v1 released; no merge authorization.

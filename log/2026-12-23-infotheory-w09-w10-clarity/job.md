@@ -4,7 +4,7 @@ deck: courses/infotheory/lectures/04-variational-contrastive/ (lectures09–10 a
 audience / mode / duration: AAI5016 master's / rigorous theory and friendlier application exposition / two90-minute lectures and two40-minute problem sessions
 baseline: 15358ea127eab33187975fc9f0b47d0cfd628313
 id commit: inherited IDs; mapped splits accompany main/note content, no new ID-only pass
-branch: 2026-12-23-infotheory-w09-w10-clarity (exact pushedfd9475e1d0282b21ce6ec82f4b4180f968cf1fb0; contenta970eba25b1a147869d69fefabc902e3b54ecc05)
+branch: 2026-12-23-infotheory-w09-w10-clarity (exact pushed closeout 6a7fd4404d05c74f5cb66094ce7851b63e198395; reviewed fd9475e1d0282b21ce6ec82f4b4180f968cf1fb0; content a970eba25b1a147869d69fefabc902e3b54ecc05)
 pr: 86 — https://github.com/albert-no/slides/pull/86 (sole cumulative parent PR; no child PR)
 state: approved
 round: 2 approved; as-needed rounds under Albert C27
@@ -27,3 +27,9 @@ albert decisions:
   - Round2 approved at exact fd9475e1d0282b21ce6ec82f4b4180f968cf1fb0 (content a970eba25b1a147869d69fefabc902e3b54ecc05). Local/origin/REST and nine reviewer copies verified; all F01–F07 closed, both preferences taken. Review-r2/E26 record source,12-page targeted visual,narrow-note and numerical/structure checks. No new plan required.
   - Next authorized action is child-log-only closeout: copy frozen review-r2 and current child job/requests/evidence unchanged, commit/push normally. Every post-fd9475e change must remain inside log/2026-12-23-infotheory-w09-w10-clarity/. No parent file, outline/status, teaching, check, asset or other-child change. Current parent living files/status labels wait for the next authorized topic record.
   - Await exact pushed closeout SHA, independent verification, then separate exact parent fast-forward order and verification. Parent/PR86 remains15358ea; W11–W14 clarity held. No new PR/merge/main/force/delete or actual usage-limit event.
+
+  - Closeout verified after the11:40KST pointer: 6a7fd4404d05c74f5cb66094ce7851b63e198395 is the sole direct child of approvedfd9475e. Only child review-r2/job/evidence changed; all four requested reviewer copies match, including unchanged requests. Local/origin/GitHub REST child refs agree. No teaching, outline, parent or other-child changes.
+  - Parent local/origin/PR86 still15358ea127eab33187975fc9f0b47d0cfd628313, open/unmerged; remote main/base unchanged. A separate exact fast-forward order is now in parent job.md. Await the integration pointer and verification; no new commit/copy/status refresh now. Defer this header to the next authorized topic record. W11–W14 clarity remains held; no actual quota event or merge authorization.
+
+  - Integration verified after11:42KST pointer: parent local/origin/GitHub REST PR86 all6a7fd4404d05c74f5cb66094ce7851b63e198395, open/unmerged, unchanged main/base0f511326363c1080354ebb4b16b13ce89b329de5. Exact15358ea→6a7fd44 fast-forward complete, no new commit. This gate is complete, not a renewed integration order.
+  - This current header and the W9–W10 completion status labels are copied/refreshed only with the next authorized W11–W12 clarity record. All F01–F07 remain closed; teaching approval fd9475e unchanged.

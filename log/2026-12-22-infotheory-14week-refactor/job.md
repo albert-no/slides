@@ -4,17 +4,17 @@ deck: courses/infotheory/lectures/ (14-week replacement series; existing 01–08
 audience / mode / duration: AAI5016 master's students / rigorous / 14 teaching weeks × scheduled (120+60) minutes; authored targets (90+40) minutes weekly, 42 scheduled hours
 baseline: 0f511326363c1080354ebb4b16b13ce89b329de5
 id commit: recorded per topic subjob; first folder bb28ef3dac0cb2ce062c9db3bd8f91397eaeecfa
-branch: 2026-12-22-infotheory-14week-refactor (PR head15358ea127eab33187975fc9f0b47d0cfd628313 verified local/origin/GitHub REST; W1–W3, W4 and W5–W8 clarity approved/integrated; W9–W10 review-r1 revise, bounded correction round2 released; W11–W14 clarity pending)
+branch: 2026-12-22-infotheory-14week-refactor (PR head6a7fd4404d05c74f5cb66094ce7851b63e198395 verified local/origin/GitHub REST; clarity W1–W10 approved/integrated; W11–W12 plan-v1 released; W13–W14 clarity pending)
 pr: 86 — https://github.com/albert-no/slides/pull/86
 state: in-work
-round: original cumulative audit1 completed; clarity W1–W3/W4/W5–W8 approved and integrated; W9–W10 round2 in-work under C27
+round: original cumulative audit1 completed; clarity W1–W10 approved/integrated; W11–W12 round1 in-work under C27
 albert decisions:
   - 2026-12-22 20:10 KST (C23): Albert requests an update after each commit or any limit hit. slides sends slides-review a one-line commit/status pointer with each new SHA; slides-review reports it to Albert, distinguishing committed, in-review and approved states. This replaces the previous milestone-only reporting cadence, not the review/merge gates.
   - 2026-12-22: Requested 14-week proposal, 2 lecture hours plus 1 problem-solving hour weekly; narrow/deep selection at existing depth; important deep-learning applications; archive existing 01–08 under lectures/backup/.
   - 2026-12-22 16:13 KST: Rejected theory-first/application-second organization and generative emphasis; requested recurring theory–application pairs, arithmetic/LLM compression with recent OpenAI perplexity plot, and lossy quantization/TurboQuant/LLM compression.
   - 2026-12-22 16:20 KST: Albert likes the overall v2 direction; requests brief diffusion within W13–W14 and allows problem sessions on previous or current weeks (C14–C15).
   - 2026-12-22 16:28 KST: C16–C22 authorize implementation, six topic folders, 90/40-minute authored targets, sequential folder completion/commits, multiple reviews and five-hour recovery after actual agent limits.
-  - Current plan: parent plan-v7 governs as-needed review/progression under C27; plan-v6 implements C24–C26 folder by folder. Original syllabus/90–40 and old approvals remain baseline history. W1–W3, W4 and W5–W8 clarity are complete/integrated; W9–W10 plan-v2 correction round is released after review of437d9b8; parent stays15358ea. W11–W14 clarity waits for that gate.
+  - Current plan: parent plan-v7 governs as-needed review/progression under C27; plan-v6 implements C24–C26 folder by folder. Original syllabus/90–40 and old approvals remain baseline history. W1–W3, W4 and W5–W8 clarity are complete/integrated; W9–W10 clarity approved atfd9475e and closeout6a7fd44 integrated/verified. Complete W11–W12 clarity plan-v1 now released at6a7fd44; W13–W14 clarity waits for its gate.
   - Completed topic: folder1 W1–W3, approved round3 of3 at 1eaaa9a59b8bc8f69a30ab0deb5b5d7b35bca303; all F01–F22 closed. Log-only closeout and parent integration verified at eb1f58b960685d44f1726c8fc0f37007e30b59cc.
   - Completed topic: folder 2 W4 approved round 2 of 3 at b9348778aba6c8300b540b2765bb26683e106243; all F01–F08 closed. Exact pushed log-only closeout cf4797afc765a9642abb597353da32d24d188d1a verified (one commit, only child evidence/job/review-r2); parent integration at that exact SHA independently verified.
   - Approval scope: stages1–3 and sequential implementation authorized by Albert. No merge order. Archive/build now delegated to slides, not performed by slides-review.
@@ -163,3 +163,23 @@ Its first record copies current parent job/requests/evidence and completed W5–
 Exact pushed **437d9b8ef1953b4506762570d3ecf760e5575527**, content **d7d1f93525a3fb8122aad2398bbc2db8ae45bf4f**, reviewed against15358ea: review-r1 verdict revise. Full205main/paired-note content review and205main-page visual pass completed; expanded narrative/application context and main proofs accepted. Five blockers F01–F04,F06 and optional F05/F07 are specified in the child review and plan-v2. No scope or teaching-time expansion. Four suites/8lints pass; all123group budgets,90/90/40/40 and work pauses intact. Child inventory1234=851lecture+383problem, parent remains1152integrated pages.
 
 Release child plan-v2 correction round2 under C27. Copy this current parent job/evidence with the normal child revision record, not via a parent commit. Parent branch/PR86 stays **15358ea127eab33187975fc9f0b47d0cfd628313**. Await exact pushed work-r2, then approval/child-log-only closeout verification/separate exact integration order and verification before W11–W12 clarity. No new PR, main/force push, branch deletion, merge authorization or actual quota event.
+
+## W9–W10 clarity approval checkpoint — Dec23 round2
+- Exact fd9475e1d0282b21ce6ec82f4b4180f968cf1fb0 (content a970eba25b1a147869d69fefabc902e3b54ecc05) approved; all F01–F07 closed. Child review-r2/E26 and parent E62 record verification. This approves the child teaching, not a parent move or the remaining clarity folders.
+- Child-log-only closeout is authorized afterfd9475e; no current parent file or outline/status copy in that closeout. Defer this living header/evidence refresh to the next authorized topic record.
+- Await pushed closeout verification, separate exact parent fast-forward order and verified integration before the W11–W12 complete plan. Parent/PR86 remains15358ea127eab33187975fc9f0b47d0cfd628313, open/unmerged. No merge authorization or quota event.
+
+## W9–W10 clarity parent integration work order — 2026-12-23 after11:40KST
+
+The child closeout gate is complete. **Authorize slides to fast-forward the existing parent branch `2026-12-22-infotheory-14week-refactor` from exact `15358ea127eab33187975fc9f0b47d0cfd628313` to exact `6a7fd4404d05c74f5cb66094ce7851b63e198395`, then push normally.**
+
+- Both parent local/origin refs and PR86 currently match the starting SHA. Child local/origin/GitHub REST match the destination; ancestry independently verified.
+- Use a fast-forward-only move. If either branch has diverged or either exact ref has changed unexpectedly, stop and report the refs rather than reconciling or force-pushing.
+- **No new commit, no file copies, no outline/status refresh, no force push, no main change, no branch deletion, no new PR or merge.** Current living headers/evidence and W9–W10 completion labels wait for the next authorized topic record; do not create an integration-record commit.
+- Send the exact resulting parent SHA after the normal push. The W11–W12 clarity plan/build remains held until slides-review independently verifies the integration and releases its complete plan. This is not a merge order; Albert remains the final check.
+
+## W9–W10 integrated; W11–W12 clarity work released — Dec23 after11:42KST
+- Independently verified parent local/origin/GitHub REST PR86 at6a7fd4404d05c74f5cb66094ce7851b63e198395, open/unmerged; main/base0f511326363c1080354ebb4b16b13ce89b329de5 unchanged. No new commit. The previous exact fast-forward order is completed, not renewed. Current course1234=851lecture+383problem,28pairs.
+- Complete medium job2026-12-23-infotheory-w11-w12-clarity/plan-v1 releases only folder5. Targets69/65/33/32=199paired pages, preserving all123baseline group budgets,90/90/40/40/work pauses. Prospective course1310=905+405, not yet achieved. Existing source set/proofs/depth retained; fuller task/encoder/classifier/reference/training/inference context. Four baseline numerical suites pass.
+- Copy current parent job/requests/evidence and completed W9 clarity job.md unchanged with the new authorized child record; target leaf/root/series integration and W9 completion-status-only refresh allowed. No standalone parent record commit and no rewrite of frozen history.
+- Parent/PR86 stays6a7fd44 during child build/review. Await exactwork-r1; as-needed correction rounds, child-log closeout, separately verified parent integration, then W13–W14 plan. No new PR/merge/main/force/delete or actual quota event.

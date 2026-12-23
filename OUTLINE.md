@@ -18,9 +18,10 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
     - `06-vae-diffusion/` — W13–14: ELBO, Gaussian VAE and a brief diffusion connection
     - `backup/` — the original eight topic folders (21 lecture decks with notes and assets); archived, not the active syllabus
   - `notes/` — canonical LaTeX notes (2026); `exam/` — finals 2024–26; `overleaf/` — frozen legacy source
-- **`courses/privacy/`** — Privacy series. Three artifact types: `lectures/` (active 14-week series in 6 topic folders, weeks 1–3 built; old series archived in `lectures/backup/`), `exam/` (homework/midterm/final set), and `overleaf/` (frozen legacy source). See `courses/privacy/OUTLINE.md`.
+- **`courses/privacy/`** — Privacy series. Three artifact types: `lectures/` (active 14-week series in 6 topic folders, weeks 1–6 built; old series archived in `lectures/backup/`), `exam/` (homework/midterm/final set), and `overleaf/` (frozen legacy source). See `courses/privacy/OUTLINE.md`.
   - `lectures/01-privacy-foundations/` — W1–W3 (active): pure DP and randomized response, Laplace and exponential mechanisms, post-processing/composition/group privacy and subsampling amplification; 3 lectures (120 min) + 3 problem sessions (60 min), all with notes
-  - `lectures/02-private-learning/` … `06-agent-privacy/` — W4–W14 (planned stubs): private learning, membership inference, LLM privacy, data removal, agent privacy
+  - `lectures/02-private-learning/` — W4–W6 (active, in review): approximate DP and the Gaussian mechanism, Rényi DP accounting (Gaussian divergence, composition, conversion), DP-SGD; 3 lectures (120 min) + 3 problem sessions (60 min), all with notes
+  - `lectures/03-membership-inference/` … `06-agent-privacy/` — W7–W14 (planned stubs): membership inference, LLM privacy, data removal, agent privacy
   - `lectures/backup/01-dp/` — Differential privacy: 8 decks, `dp1`–`dp7` foundations + `dp8-fl.html` capstone (NeurIPS 2023: RRSC result). LaTeX source in `tex/dp.tex`
   - `lectures/backup/02-generative/` — Generative-model review: 5 diffusion lectures (Bayes-route, DDPM, SDE, DDIM, guidance + discrete) + 1 brief LLM deck. `note/2_difffusion.tex` is LaTeX source for Diffusion Lectures 1–2
   - `lectures/backup/03-memorization/` — Memorization in generative models (2 decks split 2026-05: `memorization-diffusion.html` covers intro/lawsuits/Bartz, three formal definitions, diffusion detection, SAIL, CLIP-pad, with companion note `memorization-diffusion-note.html`; `memorization-llm.html` covers exposure theory → Feldman → extraction/Min-K → ACR → books → defenses, math-detail revision 2026-08 at 128 slides with companion note `memorization-llm-note.html`). Paper-figure assets in `figs/`
@@ -164,6 +165,9 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | Pure ε-DP, randomized response (bit + report vector), debiased estimate (active course) | `courses/privacy/lectures/01-privacy-foundations/w01-dp-randomized-response.html` (definition `:306`, RR theorem `:526`, vector theorem `:627`) |
 | Laplace mechanism, exponential mechanism privacy + utility (active course) | `courses/privacy/lectures/01-privacy-foundations/w02-private-mechanisms.html` (Laplace `:359`, EM `:576`, utility `:693`) |
 | Post-processing, adaptive composition, group privacy, subsampling amplification (active course) | `courses/privacy/lectures/01-privacy-foundations/w03-privacy-properties.html` (`:220`, `:326`, `:469`, `:571`) |
+| (ε, δ)-DP, privacy loss tail bound, Gaussian mechanism with proof (active course) | `courses/privacy/lectures/02-private-learning/w04-approximate-dp.html` (definition `:236`, tail bound `:373`, Gaussian `:556`) |
+| Rényi DP, Gaussian divergence, RDP composition, RDP → (ε, δ) conversion (active course) | `courses/privacy/lectures/02-private-learning/w05-renyi-accounting.html` (RDP `:362`, Gaussian `:405`, composition `:577`, conversion `:665`) |
+| DP-SGD: clipping sensitivity, Poisson sampling, RDP ledger, release boundary (active course) | `courses/privacy/lectures/02-private-learning/w06-dp-sgd.html` (clipping `:409`, algorithm `:587`, ledger `:764`, conversion `:795`) |
 | **DP foundations series (dp1–dp7)** | `courses/privacy/lectures/backup/01-dp/dp1`…`dp7-ml-paradigms.html` |
 | DP definition / LDP vs central / PrivUnit | `courses/privacy/lectures/backup/01-dp/dp8-fl.html:364-569` |
 | RRSC + k-closest exact-optimality (NeurIPS 2023) | `courses/privacy/lectures/backup/01-dp/dp8-fl.html:571-822` |

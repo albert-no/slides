@@ -3,7 +3,7 @@ size: large
 deck: courses/privacy/lectures/ (new 14-week series; existing 01–06 to lectures/backup/)
 audience / mode / duration: master's students; rigorous core, application-focused W13 and concept-first W14; 14 teaching weeks × (120-minute lecture + 60-minute historical problem session)
 baseline: deb8210e5fbee14a0f21f731b3609949d9bde0e1
-id commit: pending first-folder draft and ID-only commit
+id commit: first folder 67ef52f5221af21fa527ade24bf074f900e93169; later folders not released
 branch: 2026-12-23-privacy-14week-refactor (reserved; not created)
 pr: none
 state: in-work
@@ -17,6 +17,10 @@ albert decisions:
   - First child: 2026-12-23-privacy-w01-w03; complete stage4 plan-v1.md, six main decks plus six notes (targets189 slides), and archive/setup. All later folders held.
   - Status note: the original planning body below is historical; the current approval/header and plan-v3.md supersede its awaiting-approval next action.
   - No actual session limit detected; no recovery timer. No merge authorization.
+
+  - 2026-12-23 20:32 KST: child branch creation/push confirmed at dcbe6b36dfa7563db405612c8b07d6538f24d72c; initial parent/child log copies only, byte-identical. First-folder content build reported underway; later folders remain held.
+
+  - 2026-12-23 20:57 KST: first-folder local archive/link/content/ID commits recorded in child header through67ef52f5221af21fa527ade24bf074f900e93169; ID-only check passed,212main slides with matching notes. No content review or new push verification yet; P7/render audit pending. Later folders held.
 
 ## Sizing and gate
 

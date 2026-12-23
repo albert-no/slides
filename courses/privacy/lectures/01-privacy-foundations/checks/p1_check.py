@@ -173,14 +173,26 @@ check("S10 schematic Laplace(scale 1) masses on T=[12,14]: ~0.159 and ~0.059, ra
 check("S08/S10 polyline peak: 0.5 density maps to 180 px (S08) / 100 px (S10)",
       360 * lap(11, 11) == 180 and 200 * lap(10, 10) == 100)
 
-# --- Timing -------------------------------------------------------------------
-A = [0.5, 1, 0.5, 3.5, 3.5, 2, 1.5, 4, 3.5]
-B = [3.5, 3.5, 3.5, 3, 3.5, 3, 3.5, 3, 3.5]
-C = [0.5, 3.5, 3.5, 3.5, 2.5, 3, 2, 1.5, 3, 3, 3, 1.5, 1, 1.5, 1, 1.5, 1.5, 3]
-D = [0.5, 3, 2, 1.5, 1.5, 2, 1.5, 1.5, 3.5, 3]
-E = [4.5, 4.5, 1]
-check("Timing blocks A20 B30 C40 D20 E10 total 120, 49 slides",
-      (sum(A), sum(B), sum(C), sum(D), sum(E)) == (20, 30, 40, 20, 10)
-      and len(A + B + C + D + E) == 49)
+# --- Timing and IDs (parsed from the deck and its note) ---------------------
+import os
+import re
+
+_here = os.path.dirname(os.path.abspath(__file__))
+_deck = open(os.path.join(_here, "..", "w01-dp-randomized-response.html"), encoding="utf-8").read()
+_note = open(os.path.join(_here, "..", "w01-dp-randomized-response-note.html"), encoding="utf-8").read()
+_paces = re.findall(r'<p class="pace">([^&]+?) &middot; &asymp;([\d.]+) min &middot; elapsed &asymp;([\d.]+) min</p>', _note)
+_blocks = {}
+_el = 0.0
+_el_ok = True
+for _sec, _m, _e in _paces:
+    _el += float(_m)
+    _el_ok &= abs(_el - float(_e)) < 1e-9
+    _blocks[_sec] = _blocks.get(_sec, 0) + float(_m)
+check("Timing blocks A20 B30 C40 D20 E10 total 120, 55 slides, elapsed running sum",
+      list(_blocks.values()) == [20, 30, 40, 20, 10] and len(_paces) == 55 and _el_ok and _el == 120)
+_dids = re.findall(r'<div class="slide[^"]*"[^>]*data-slide-id="([^"]+)"', _deck)
+_nids = re.findall(r'<article data-slide-id="([^"]+)"', _note)
+check("Deck and note: 55 unique slide IDs in the same order, counter 1 / 55",
+      _dids == _nids and len(_dids) == 55 and len(set(_dids)) == 55 and "1 / 55" in _deck)
 
 print(f"ALL {ok_count} CHECKS PASS")

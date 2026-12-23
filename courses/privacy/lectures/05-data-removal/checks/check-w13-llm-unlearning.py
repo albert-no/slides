@@ -268,7 +268,7 @@ if os.path.exists(deck) and os.path.exists(note):
               and os.path.exists(os.path.join(here, "..", "figs", fig)))
     check("figure: archive npo-ga-collapse.png not used", "npo-ga-collapse" not in dtxt)
     check("notation: no \\epsilon, no bare \\sigma( in the deck", "\\epsilon" not in dtxt and "\\sigma(" not in dtxt)
-    check("draft: no data-slide-id attributes yet", "data-slide-id" not in dtxt and "data-slide-id" not in ntxt)
+    check("structure: data-slide-id sequence == comment IDs in deck and note", (lambda I, C: I(dtxt) == C(dtxt) and I(ntxt) == C(ntxt) and I(dtxt) == I(ntxt) and len(I(dtxt)) > 0)(lambda t: re.findall(r'data-slide-id="([^"]+)"', t), lambda t: re.findall(r'<!-- (S\d+[a-z0-9]*) — ', t)))
     did = re.findall(r"<!-- (S\d+[a-z0-9]*) — ", dtxt)
     nid = re.findall(r"<!-- (S\d+[a-z0-9]*) — ", ntxt)
     nslides = len(re.findall(r'<div class="slide[ "]', dtxt))

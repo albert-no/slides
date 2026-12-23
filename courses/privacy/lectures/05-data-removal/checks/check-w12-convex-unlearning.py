@@ -20,7 +20,7 @@ What is verified:
     interval events (sanity check, not a proof).
   * Every generated SVG fragment (curves, tangent, number-line marks) occurs verbatim in the deck.
     Overlay label placement is checked on the render, not here.
-  * Structure: no data-slide-id; deck comment IDs == note comment IDs; titles match; slide counter;
+  * Structure: data-slide-id sequence == comment IDs; deck comment IDs == note comment IDs; titles match; slide counter;
     numbered articles; per-row minutes and section budgets equal the plan; elapsed ends at 120.
 """
 import math
@@ -256,9 +256,8 @@ if os.path.exists(deck) and os.path.exists(note):
     did = re.findall(r"<!-- (S\d+[a-z0-9]*) — ", dtxt)
     nid = re.findall(r"<!-- (S\d+[a-z0-9]*) — ", ntxt)
     nslides = len(re.findall(r'<div class="slide[ "]', dtxt))
-    nart = len(re.findall(r"<article>", ntxt))
-    check("structure: draft carries no data-slide-id (integrator adds IDs)",
-          "data-slide-id" not in dtxt and "data-slide-id" not in ntxt)
+    nart = len(re.findall(r"<article[ >]", ntxt))
+    check("structure: data-slide-id sequence == comment IDs in deck and note", (lambda I, C: I(dtxt) == C(dtxt) and I(ntxt) == C(ntxt) and I(dtxt) == I(ntxt) and len(I(dtxt)) > 0)(lambda t: re.findall(r'data-slide-id="([^"]+)"', t), lambda t: re.findall(r'<!-- (S\d+[a-z0-9]*) — ', t)))
     check(f"structure: deck comment IDs == note comment IDs ({len(did)} each)", did == nid)
     check(f"structure: one comment ID per slide ({nslides}) and per article ({nart})", len(did) == nslides == nart)
     base = [re.match(r"S(\d+)", i).group(1) for i in did]

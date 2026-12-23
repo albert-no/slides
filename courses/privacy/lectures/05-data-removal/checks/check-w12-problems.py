@@ -12,7 +12,7 @@ What this verifies (derivation validation with exact rationals, not empirical re
   * the counterexample of S12: F = (u + u^2)/2 strongly convex, F_t minimizer -1/(2(1-t)), F_1 = u/2 unbounded below;
   * the curvature curves of S04b and every plotted coordinate of the deck SVGs;
   * deck/note comment-ID sequences, 1 / N, pace lines, section budgets, plan-row minutes, attempt minutes,
-    the absence of data-slide-id and of \\epsilon.
+    the data-slide-id sequence and the absence of \\epsilon.
 It does not inspect rendered pages; render checks are separate.
 """
 import os
@@ -191,7 +191,7 @@ N = len(dids)
 check(f'deck comment-ID sequence == note comment-ID sequence ({N})', dids == nids and N > 0)
 check('one slide per deck ID comment', len(re.findall(r'<div class="slide[ "]', deck)) == N)
 check('one article per note ID comment', len(re.findall(r'<article[ >]', note)) == N)
-check('no data-slide-id attributes', 'data-slide-id' not in deck and 'data-slide-id' not in note)
+check('data-slide-id sequence == comment IDs in deck and note', (lambda I, C: I(deck) == C(deck) and I(note) == C(note) and I(deck) == I(note) and len(I(deck)) > 0)(lambda t: re.findall(r'data-slide-id="([^"]+)"', t), lambda t: re.findall(r'<!-- (S\d+[a-z0-9]*) — ', t)))
 TRE = re.compile(r'<!-- S\d+[a-z]?\d? — (.+?) -->')
 check('note comment titles == deck comment titles', TRE.findall(deck) == TRE.findall(note))
 base = [re.match(r'S(\d+)', i).group(1) for i in dids]
@@ -199,7 +199,7 @@ check('plan IDs S01..S29 all present, in order', sorted(set(base), key=int) == [
       and base == sorted(base, key=int))
 check(f'slide total 1 / {N}', f'1 / {N}' in deck and N == 31)
 check(f'note meta states {N} slides', f'{N} slides' in note)
-H2 = re.findall(r'<article>\s*<h2>(\d+)\. ', note)
+H2 = re.findall(r'<article[^>]*>\s*<h2>(\d+)\. ', note)
 check('note h2 numbers are 1..N', H2 == [str(k) for k in range(1, N + 1)])
 PACE = re.compile(r'<p class="pace">([^&]*?) &middot; &asymp;([\d.]+) min &middot; elapsed &asymp;([\d.]+) min</p>')
 paces = PACE.findall(note)

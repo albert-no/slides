@@ -3,8 +3,8 @@ size: large
 deck: courses/privacy/lectures/04-llm-privacy/ (six new main decks and six paired instructor notes)
 audience / mode / duration: master's students; rigorous selected theory with stepwise LLM background; W9–W11 each120-minute lecture+60-minute historical problem session (540min total)
 baseline: a7b70fc195c20f6cabcc264315b3e68dbe169271
-id commit: pending; add main/article IDs in a separate ID-only commit after initial drafts
-branch: 2026-12-24-privacy-w09-w11 (draft package commits reported; exact SHAs and push status not yet supplied or independently verified)
+id commit: SHA pending; required ID-only commit has not yet been independently identified or verified
+branch: 2026-12-24-privacy-w09-w11 (REST-verified pushed head cd40bd70b27cbaef6bfc40b3effdc760329d3df0; local checkpoint e86efb00e183eeaa5940f634a1d265d252318878 reported not pushed; remaining draft/ID inventory pending)
 pr: none; child of 2026-12-23-privacy-14week-refactor, no separate PR
 state: in-work
 round: 0 of 3
@@ -25,6 +25,12 @@ albert decisions:
   - Next handoff must include every new commit SHA/purpose and whether it is pushed, including the initial record-copy checkpoint, draft/merge commits and ID-only commit, plus the exact pushed work-r1 head when complete. Refresh this child header at the next push. “Integration” here means within the child build only: parent integration remains held until approved closeout and a separate pointer. Scope/time/frozen plan unchanged; folders5–6 and F09 remain held. No actual session limit or recovery timer.
 
   - 2026-12-24 01:34KST: builder status only, not a review handoff. slides reports its first render read completed for W9–W11 lecture decks and W10 problems, with a W9 S49 layout defect fixed locally. W11 problem pages, narrow-width note checks, P7 outlines and the completed pushed work-r1 remain pending. Exact SHAs and push status still not supplied. This is builder QA, not reviewer round1 or independent validation; child remains in-work, round0/3. No new commit or session limit reported; no additional Slack commit update due.
+
+  - 2026-12-24 01:35KST: status-only update. Exact local commit e86efb00e183eeaa5940f634a1d265d252318878 resolved and its diff inspected: W9 lecture S49 changes a two-column wrapper into a flow chain with an arrow; the other changed file is this child's tracked job.md copy. No other teaching file changed in this commit. Builder explicitly says not pushed. This confirms the commit's limited edit scope, not visual/content approval.
+  - slides reports all248main pages read and all six notes at0horizontal overflows at415px; these QA results/counts are not independently verified yet. P7 outlines and complete pushed work-r1 remain pending. Remain in-work, round0/3; no review round started. At handoff, include every new commit SHA/purpose/push state and the ID-only SHA. No parent integration, later-folder release, PR, merge or F09 change; no actual session limit/timer.
+
+  - 2026-12-24 01:36KST: builder confirms nothing pushed beyond cd40bd7. Independently verified REST child head cd40bd70b27cbaef6bfc40b3effdc760329d3df0. Exact ancestry: baselinea7b70fc →157c257524d47f366f5d3e3471c742ccf68fbfbc (four child planning-record copies only) →cd40bd70b27cbaef6bfc40b3effdc760329d3df0 (folder4 leaf stub registration only). No teaching deck content is included in that pushed checkpoint. Plan-v1, requests and evidence copies are byte-identical; initial job.md contains the01:06 acknowledgment version and differs from the current working header only by subsequent recorded living updates.
+  - P7 leaf/three-ancestor outlines and work-r1 remain in progress per builder. Refresh this living header at the next push; no change to the work order or frozen plan. Await completed pushed work-r1 and full commit inventory. Still in-work round0/3, no content review/approval; parent integration and folders5–6 remain held. No actual limit/timer.
 
 ## Sizing and gate
 Large: three new lectures and three historical problem sessions in a structural refactor. Parent approved audience/objectives/exclusions/evidence/argument/time budgets supply stages1–3. This plan is the complete stage4 work order. Maximum three review rounds; only blockers trigger another. Reviewer writes planning/review records only, never teaching sources or commits.

@@ -26,6 +26,8 @@ albert decisions:
 
   - 2026-12-23 21:20 KST: full round1 review of cf63f22744e15f2399494b6aa57060820657e1a2 completed; verdict revise, review-r1.md released for implementation. Seven blocking findings F01–F07 (three factual/source corrections and four readability/design groups); F08 optional. All212 main slides and212 note articles reviewed; archive124-file preservation, matching IDs, mathematical checks and120/60-minute sums verified. E13–E15 appended. State passes through revise to in-work on the review pointer; round remains1 of3. Folder2 and parent integration held; no session limit, timer, PR or merge authorization.
 
+  - 2026-12-23 21:21 KST: slides acknowledged review-r1 and copied it in d4d887242450017e8239cd51af3c9f491d6fe9fb. Verified direct child of reviewed cf63f22744e15f2399494b6aa57060820657e1a2; four changed files are parent/child log records only, all byte-identical to working records at verification, including frozen review-r1. No push claimed or checked. F01–F07 fixes reported underway within the first folder; await exact work-r2. State remains in-work, round1 of3; later folders held, no session limit or timer.
+
 ## Scope and completion gate
 Large restructure: three new weekly lecture decks, three historical problem decks, six paired instructor-note files. Approved depth and proof selection retained; excluded topics are not repackaged into compulsory notes. All six main decks/notes must be complete, historical solution corrections labelled, archival sources preserved, outlines/links synchronized, full first-pass visual/content review passed and blocking findings closed before integration and next-folder release. Three review rounds maximum.
 

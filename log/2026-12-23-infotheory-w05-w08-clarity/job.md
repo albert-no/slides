@@ -4,10 +4,10 @@ deck: courses/infotheory/lectures/03-lossy-quantization/ (lectures05–08 and pr
 audience / mode / duration: AAI5016 master's / rigorous, friendlier stepwise exposition / four90-minute lectures and four40-minute problem sessions
 baseline: 494dec7ca9b08d104fd11100c8145c92f6570ecd
 id commit: inherited IDs; splits accompany main/note content, no new ID-only pass
-branch: 2026-12-23-infotheory-w05-w08-clarity (created from exact494dec7; reviewed pushed head307171fe8f8d89228698ef8a5b0bd4a342272f30; plan-v3 documentation-only correction authorized, parent stays494dec7 during child work/review)
+branch: 2026-12-23-infotheory-w05-w08-clarity (created from exact494dec7; approved pushed headc4004fcc1a64b4431434865180e7ea503385d08d; child-log-only closeout authorized, parent stays494dec7 during child work/review)
 pr: 86 — https://github.com/albert-no/slides/pull/86 (existing cumulative parent PR; no child PR)
-state: in-work
-round: 3 in-work; two reviews completed, as needed under Albert C27
+state: approved
+round: 3 completed; approved under Albert C27
 albert decisions:
   - C24–C26 require more friendly steps, fuller application context and meaningful plain-text hierarchy. C27 authorizes as-needed reviews and sequential continuation without a fresh routine approval gate.
   - Medium: preserve the existing four-week argument, source set, proofs, historical problems and90/40 targets; no new theorem or literature unit. Re-size only if a genuine scope expansion is proposed.
@@ -31,3 +31,8 @@ albert decisions:
   - Round2 complete at307171fe8f8d89228698ef8a5b0bd4a342272f30: allF01–F17 closed, including optionalF15 taken. Teaching/note changes accepted; review-r2 verdict revise solely for F18, six missed P06 proof-list locators in leaf OUTLINE line118. plan-v3 releases documentation-only round3; every teaching/check/figure byte must stay identical to307171f. No new slide drafting needed.
   -27changed/adjacent main pages visually inspected, L08p21print and L05S32bnarrow note checked; all8notes415actualcontent no math scrollers/errors.6numerical suites/16lints pass;413IDs/pace and1152course inventory unchanged.133/139leaf boundaries valid; F18 corrects remaining6. E24 records exact results.
   - Nextwork-r3 copies review-r2/plan-v3/currentchildliving/currentparentjob+evidence, fixes only the named leaf-doc locators, verifies139boundaries and teaching-byte identity. Parent/PR86 stays494dec7; no approval/closeout/integration/nextfolder/merge order yet. No quota event.
+
+  - Round3 handoff: exact pushedc4004fcc1a64b4431434865180e7ea503385d08d (doccontent71401c0cc54991f574b313d379ac8cbc20e301a4),11reviewercopiesexact before header update. Only non-log change is the six P06 locators in leaf line118; all teaching/check/asset bytes match307171f.
+
+  - APPROVED: review-r3 atc4004fcc1a64b4431434865180e7ea503385d08d; allF01–F18closed. F18's6locatorscorrect, all139leafboundariesvalid; onlyleafline118changedoutsideauthorizedrecords since307171f, allteaching/check/assetsidentical.413pairedpages/all248budgets/90–40/workpausesunchanged; childcourse1152.
+  - NEXT ORDER: one child-log-only closeout afterc4004fc, copying review-r3/currentchildjob/requests/evidence unchanged. Touch only log/2026-12-23-infotheory-w05-w08-clarity/. No parentrecord, outline/status, teaching or otherchild change. Currentparentliving/statusrefreshdeferrednextauthorizedtopicrecord. SendexactpushedcloseoutSHA; parent494dec7andW9–W10stayhelduntilseparateverification/integrationorder/nextplan. No merge or actual quota event.

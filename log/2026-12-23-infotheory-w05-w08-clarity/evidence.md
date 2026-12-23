@@ -194,3 +194,11 @@ Repository sources are pinned to **cf4797afc765a9642abb597353da32d24d188d1a**. T
 - F18: leaf OUTLINE line118 P06 proof list kept six old locators after the P06 main lost one line. Required references to problems06-continuous-maxent.html: S06a–c147–181; S09:214; S14a–b278–298; S15a–b301–316; S16:319; S17a–b329–352. Section table was correctly shifted.133/139semantic boundaries pass; six fail despite0stale/missing in outline-lint. Three scoped warnings are pre-existing ambiguous names in unchanged course outline.
 - Disposition: review-r2 revise for F18 only; plan-v3 authorizes documentation/record-only round3 underC27. Teaching fixed at307171f. Parent/PR86 remains494dec7 open/unmerged, base/main0f511326363c1080354ebb4b16b13ce89b329de5. No next-folder/integration/merge authorization or quota event.
 - Label: exact-artifact review, visual/mechanical verification and locator correction; not new research.
+
+
+## E25 — W5–W8 clarity approved at c4004fc
+- Exact pushedc4004fcc1a64b4431434865180e7ea503385d08d (doc71401c0cc54991f574b313d379ac8cbc20e301a4) independently verified local/origin/GitHubREST;11reviewercopiesexact before header updates. Review-r3approved, F01–F18closed,3roundsunderC27.
+- Only non-log difference from307171f is the six P06 proof-list locators in leaf line118. All139/139leaf boundary entries match named slide divs/closing divs. Scoped outline-lint0stale/missing,3preexisting ambiguous-basename warnings in unchanged course outline. Every teaching/check/figure/shared asset/script byte identical to307171f; no new rendering/numerical rerun needed or claimed. R1full review andr2changed-neighbour/narrow-note/check evidence remain applicable.
+-413paired pages and all248baseline group budgets/90–40/work pauses unchanged; childcourse1152=791+361. Approval is pinned to c4004fc. Nextonlychild-log closeout withreview-r3/currentchildliving; no parent/status refresh until next authorized topic record.
+- Parent/PR86verified494dec7ca9b08d104fd11100c8145c92f6570ecd open/unmerged, base/main0f511326363c1080354ebb4b16b13ce89b329de5. No integration/nextfolder/merge order or quota event.
+- Label: exact-artifact approval and preservation verification.

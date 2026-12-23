@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Data Privacy &middot; Week 13: LLM Unlearning &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+</style>
+</head>
+
+<h1>Data Privacy &middot; Week 13: LLM Unlearning &mdash; Notes</h1>
+<p class="meta">Companion to <code>w13-llm-unlearning.html</code> (56 slides, 120 minutes). Audience: master-level students who know the sequence negative log-likelihood of an autoregressive model, $(\varepsilon,\delta)$ closeness of two release laws, and the convex certified-removal argument. Application-focused: the GA and NPO objectives and their gradients are derived on the slides; one benchmark (TOFU) and one published figure (NPO Figure 2) are read closely.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by slide number and title. Each article gives the pace (section, minutes for the slide, elapsed time at its end), a one-sentence <em>Message</em>, the explanation to give in class, then <em>Sources</em>: plan row, evidence IDs and paper locators. Split slides (S04a/b, S20a/b, S33a/b) share their plan row&rsquo;s minutes equally. Every number on the slides is computed in <code>checks/check-w13-llm-unlearning.py</code>.</p>
+<p class="meta"><strong>Conventions.</strong> $p_\theta=\pi_\theta(y\mid x)$ for a fixed record; natural logarithms. Forget set $\mathcal F$, retain set $\mathcal R$. $p_{\mathrm{ref}}$ is always the <em>fixed full-data reference</em> inside the NPO loss; the model fine-tuned on $\mathcal R$ only is the <em>retain-only reference</em>, used in evaluation. $r=\log(p_\theta/p_{\mathrm{ref}})$, $u=\beta r$, $w=2\,\mathrm{sigmoid}(\beta r)$. All losses are minimised. Every named person in examples is fictitious.</p>
+<p class="meta"><strong>Timing.</strong> Total 120 minutes. Sections: Forgetting and retention (slides 1&ndash;11) 20 min; GA and NPO (slides 12&ndash;29) 40 min; One TOFU benchmark (slides 30&ndash;43) 30 min; Limits and evaluation (slides 44&ndash;51) 20 min; Synthesis (slides 52&ndash;56) 10 min. If time is short, shorten S22&ndash;S24 and S46&ndash;S47, not the reference-model distinction or the p-value caveat.</p>
+
+<!-- S01 — LLM Unlearning: Forgetting and Retention -->
+<article>
+<h2>1. LLM Unlearning: Forgetting and Retention</h2>
+<p class="pace">Forgetting and retention &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The lecture studies two training objectives that try to make a fine-tuned language model forget named records, one benchmark that scores them, and the limits of what those scores show.</p>
+<p>Read the title flow: named records, a gradient-ascent (GA) or negative-preference (NPO) update, forget and retain scores, and stated limits. The title promises no deletion guarantee, and the lecture never claims one.</p>
+<p>Application-focused, 120 minutes. The objective and its gradient are derived on the slides; the benchmark is read from one published figure.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S01; E09, E11.</p>
+</div>
+</article>
+
+<!-- S02 — Objectives, Evidence, Limits -->
+<article>
+<h2>2. Objectives, Evidence, Limits</h2>
+<p class="pace">Forgetting and retention &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Five parts: the two goals, the two objectives, one benchmark, its limits, and a synthesis.</p>
+<p>Section 1 fixes what is being forgotten and which reference model is meant where. Section 2 derives the GA and NPO gradients. Section 3 reads the TOFU benchmark and one NPO figure. Section 4 states what such evidence supports. Section 5 joins the pieces and ends with two checks.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S02; E13.</p>
+</div>
+</article>
+
+<!-- S03 — 01 · Forgetting and Retention -->
+<article>
+<h2>3. 01 · Forgetting and Retention</h2>
+<p class="pace">Forgetting and retention &middot; &asymp;0.5 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Before any formula, name the training intervention and the test that will judge it.</p>
+<p>Every claim in this lecture has two halves: something done to the weights, and a separate measurement afterwards. Students should keep asking which half a sentence is about.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S03; E09, E11.</p>
+</div>
+</article>
+
+<!-- S04a — A Forget Request Must Name Records -->
+<article>
+<h2>4. A Forget Request Must Name Records</h2>
+<p class="pace">Forgetting and retention &middot; &asymp;1.5 min &middot; elapsed &asymp;3 min</p>
+<p class="msg"><span class="kt">Message.</span> An unlearning request becomes a concrete forget set: a list of training records.</p>
+<p>The author Mira Kestrel, the town of Vellmouth and both answers are invented for this lecture; no real person is described. The request &ldquo;forget this author&rdquo; is turned into the two question&ndash;answer records that were actually used in fine-tuning. That list is the forget set $\mathcal F$.</p>
+<p>Everything that follows&mdash;the losses, the gradients, the evaluation&mdash;is defined on these records, not on a topic or a person in general.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S04 (first half; split for density, 1.5 of 3 min); E09, E11. Fictitious example by the speaker.</p>
+</div>
+</article>
+
+<!-- S04b — Deleting Records Is Not Deleting a Concept -->
+<article>
+<h2>5. Deleting Records Is Not Deleting a Concept</h2>
+<p class="pace">Forgetting and retention &middot; &asymp;1.5 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Removing named records is a narrower target than removing a concept.</p>
+<p>Record deletion has a well-defined target: the model one would have obtained without those records. Concept deletion (&ldquo;every fact about this author, in any wording&rdquo;) has no fixed list of records and no single counterfactual model. This lecture treats record deletion only; nothing here claims to remove a concept.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S04 (second half; split, 1.5 of 3 min); E09, E11. Title new for the split.</p>
+</div>
+</article>
+
+<!-- S05 — Retained Behaviour Is a Second Goal -->
+<article>
+<h2>6. Retained Behaviour Is a Second Goal</h2>
+<p class="pace">Forgetting and retention &middot; &asymp;2.5 min &middot; elapsed &asymp;7 min</p>
+<p class="msg"><span class="kt">Message.</span> Keeping useful behaviour on everything else is a separate, second goal.</p>
+<p>The data split into the forget set $\mathcal F$ and the retain set $\mathcal R$. On the training side, $\mathcal F$ drives the forget term and $\mathcal R$ may enter an optional retain term. On the test side, the forget questions are compared with a reference, and utility is measured on other questions.</p>
+<p>A model that assigns low likelihood to every answer passes the forget half trivially and is useless. That is why the two goals are scored separately.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S05 (title spelled &ldquo;Behaviour&rdquo; for the course&rsquo;s British spelling); E09.</p>
+</div>
+</article>
+
+<!-- S06 — There Are Two Different Reference Models -->
+<article>
+<h2>7. There Are Two Different Reference Models</h2>
+<p class="pace">Forgetting and retention &middot; &asymp;3 min &middot; elapsed &asymp;10 min</p>
+<p class="msg"><span class="kt">Message.</span> Two different models are called &ldquo;reference&rdquo; in this area; keep them apart.</p>
+<p>The <strong>fixed full-data reference</strong> $p_{\mathrm{ref}}$ is a frozen copy of the model fine-tuned on $\mathcal F\cup\mathcal R$, taken before unlearning starts. It appears inside the NPO loss.</p>
+<p>The <strong>retain-only reference</strong> is a separate model fine-tuned on $\mathcal R$ only, from the same pretrained base. It never sees $\mathcal F$ and is used only in evaluation (Forget Quality). The lecture never writes a bare &ldquo;reference model&rdquo;.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S06; E09, E11. Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, &sect;3. Maini, Feng, Schwarzschild, Lipton, Kolter, <em>TOFU: A Task of Fictitious Unlearning for LLMs</em>, arXiv v1, January 2024, <a href="https://arxiv.org/pdf/2401.06121v1">arxiv.org/pdf/2401.06121v1</a> (project page <a href="https://locuslab.github.io/tofu/">locuslab.github.io/tofu</a>); cited as a preprint, no venue label, &sect;2.1.</p>
+</div>
+</article>
+
+<!-- S07 — The Convex Certificate Does Not Transfer Automatically -->
+<article>
+<h2>8. The Convex Certificate Does Not Transfer Automatically</h2>
+<p class="pace">Forgetting and retention &middot; &asymp;3 min &middot; elapsed &asymp;13 min</p>
+<p class="msg"><span class="kt">Message.</span> The convex certified-removal argument relies on assumptions that are not established for a fine-tuned LLM with GA or NPO.</p>
+<p>Recall the convex case: with a $\lambda$-strongly convex regularised objective, a Lipschitz Hessian and a bound $G$ on the deleted example&rsquo;s gradient, one Newton step lands within a computable distance of the retrained minimiser, and Gaussian noise scaled to that distance makes the two release laws $(\varepsilon,\delta)$-close.</p>
+<p>For the LLM objective neither a unique strongly convex minimum nor a bounded gap between the unlearned weights and retraining is established. That is a statement about missing assumptions, not a theorem that all LLM unlearning is impossible.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S07; E02, E05 (legacy archive Part I, Newton certificate). Guo, Goldstein, Hannun, van der Maaten, ICML 2020, &sect;2&ndash;3, PDF pp. 2&ndash;3, <a href="https://proceedings.mlr.press/v119/guo20c.html">proceedings.mlr.press/v119/guo20c</a>.</p>
+</div>
+</article>
+
+<!-- S08 — Recall Sequence Log Likelihood -->
+<article>
+<h2>9. Recall Sequence Log Likelihood</h2>
+<p class="pace">Forgetting and retention &middot; &asymp;3 min &middot; elapsed &asymp;16 min</p>
+<p class="msg"><span class="kt">Message.</span> The probability of a given response factorises over its tokens, each scored with the true earlier tokens fed in.</p>
+<p>For prompt $x$ and response $y=(y_1,\dots,y_T)$, the chain rule gives $\log p_\theta=\sum_t \log\pi_\theta(y_t\mid x,y_{\lt t})$, with $p_\theta=\pi_\theta(y\mid x)$. This is teacher forcing: nothing is sampled, so $\log p_\theta$ is a deterministic, differentiable function of $\theta$ for a fixed record.</p>
+<p>The same quantity, with a minus sign, was the negative log-likelihood score used earlier in the course for membership. Natural logarithms throughout.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S08; E09; recall of the course&rsquo;s sequence negative log-likelihood.</p>
+</div>
+</article>
+
+<!-- S09 — A Score Is Not the Whole Output Law -->
+<article>
+<h2>10. A Score Is Not the Whole Output Law</h2>
+<p class="pace">Forgetting and retention &middot; &asymp;2.5 min &middot; elapsed &asymp;18.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A benchmark score summarises chosen questions; a deletion certificate constrains every event.</p>
+<p>A score: chosen questions, one number each, a finite summary. A certificate: for the release law $P$ after unlearning and $Q$ of the retrained model, $P(S)\le e^{\varepsilon}Q(S)+\delta$ and the reverse, for every measurable event $S$.</p>
+<p>Good scores on chosen questions do not by themselves establish the inequality for all events. This is the scope point, not a new converse theorem.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S09; E03, E11. Guo, Goldstein, Hannun, van der Maaten, ICML 2020, &sect;2&ndash;3, PDF pp. 2&ndash;3, <a href="https://proceedings.mlr.press/v119/guo20c.html">proceedings.mlr.press/v119/guo20c</a>.</p>
+</div>
+</article>
+
+<!-- S10 — Controlled Fine-Tuning Is Our Case -->
+<article>
+<h2>11. Controlled Fine-Tuning Is Our Case</h2>
+<p class="pace">Forgetting and retention &middot; &asymp;1.5 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> Our case is controlled: facts added by a known fine-tuning set are later removed.</p>
+<p>Pipeline: a pretrained base, fine-tuning on synthetic question&ndash;answer pairs, unlearning on $\mathcal F$, then held-out evaluation. Because we added the facts, we know the deletion target exactly. Removing arbitrary facts absorbed during pretraining is out of scope.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S10; E11. Maini, Feng, Schwarzschild, Lipton, Kolter, <em>TOFU: A Task of Fictitious Unlearning for LLMs</em>, arXiv v1, January 2024, <a href="https://arxiv.org/pdf/2401.06121v1">arxiv.org/pdf/2401.06121v1</a> (project page <a href="https://locuslab.github.io/tofu/">locuslab.github.io/tofu</a>); cited as a preprint, no venue label.</p>
+</div>
+</article>
+
+<!-- S11 — 02 · GA and NPO -->
+<article>
+<h2>12. 02 · GA and NPO</h2>
+<p class="pace">GA and NPO &middot; &asymp;0.5 min &middot; elapsed &asymp;20.5 min</p>
+<p class="msg"><span class="kt">Message.</span> GA and NPO use the same forget examples and differ only in a scalar weight on each example&rsquo;s gradient.</p>
+<p>The flow on the divider is the section&rsquo;s result: each forget example contributes $\nabla\log p_\theta$, weighted by $1$ in GA and by $w$ in NPO.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S11; E09.</p>
+</div>
+</article>
+
+<!-- S12 — GA Ascends Prediction Loss -->
+<article>
+<h2>13. GA Ascends Prediction Loss</h2>
+<p class="pace">GA and NPO &middot; &asymp;3 min &middot; elapsed &asymp;23.5 min</p>
+<p class="msg"><span class="kt">Message.</span> GA minimises the average log-probability of the forget answers, which is gradient ascent on prediction loss.</p>
+<p>We always minimise. Fine-tuning minimises $-\log p_\theta$; GA minimises $L_{\mathrm{GA}}=\mathbb E_{\mathcal F}[\log p_\theta]$, the same quantity with the sign flipped. Equivalently it ascends the negative log-likelihood on $\mathcal F$. Here $\mathbb E_{\mathcal F}$ is the finite average over the forget pairs.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S12; E09. Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, &sect;2, Eq. 1, PDF p. 4 (in our notation).</p>
+</div>
+</article>
+
+<!-- S13 — Descending Log Probability Lowers the Target Score -->
+<article>
+<h2>14. Descending Log Probability Lowers the Target Score</h2>
+<p class="pace">GA and NPO &middot; &asymp;3 min &middot; elapsed &asymp;26.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One small gradient step on $L_{\mathrm{GA}}$ lowers that example&rsquo;s log-probability to first order.</p>
+<p>With $\theta^{+}=\theta-\eta\nabla\log p_\theta$, a first-order Taylor expansion gives $\log p_{\theta^+}\approx\log p_\theta-\eta\|\nabla\log p_\theta\|^2$.</p>
+<p>Three qualifiers stay on the slide: the step is small, the statement is about one example, and it is first order. In a joint update over many examples one answer&rsquo;s probability can still rise. Nothing here says the result matches retraining.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S13; E09, E10. Our calculation, checked numerically in <code>checks/check-w13-llm-unlearning.py</code>.</p>
+</div>
+</article>
+
+<!-- S14 — A Retain Term Rewards Retained Answers -->
+<article>
+<h2>15. A Retain Term Rewards Retained Answers</h2>
+<p class="pace">GA and NPO &middot; &asymp;2 min &middot; elapsed &asymp;28.5 min</p>
+<p class="msg"><span class="kt">Message.</span> An optional retain term adds a fine-tuning loss on $\mathcal R$ with weight $\alpha\ge0$.</p>
+<p>$L_{\mathrm{total}}=L_{\mathrm{forget}}+\alpha L_{\mathrm{RT}}$ with $L_{\mathrm{RT}}=-\mathbb E_{\mathcal R}[\log p_\theta]$. The forget term pushes forget answers down; the retain term pushes retain answers up.</p>
+<p>The standalone objectives use $\alpha=0$. The figure read later compares standalone GA and NPO, not the variants with a retain term.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S14; E09. Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, &sect;2 (retain loss).</p>
+</div>
+</article>
+
+<!-- S15 — Fix the Reference Before Differentiating -->
+<article>
+<h2>16. Fix the Reference Before Differentiating</h2>
+<p class="pace">GA and NPO &middot; &asymp;2 min &middot; elapsed &asymp;30.5 min</p>
+<p class="msg"><span class="kt">Message.</span> State the assumptions first: a frozen positive reference, positive model probabilities, $\beta\gt0$ and a finite forget set.</p>
+<p>With $p_{\mathrm{ref}}$ frozen, $\nabla_\theta\log p_{\mathrm{ref}}=0$. Positivity of $p_\theta$ keeps every log finite; finiteness of $\mathcal F$ lets us differentiate the average term by term.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S15; E09. Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, &sect;3.</p>
+</div>
+</article>
+
+<!-- S16 — NPO Reduces Pressure Below the Reference -->
+<article>
+<h2>17. NPO Reduces Pressure Below the Reference</h2>
+<p class="pace">GA and NPO &middot; &asymp;2 min &middot; elapsed &asymp;32.5 min</p>
+<p class="msg"><span class="kt">Message.</span> NPO gives each forget example a weight that shrinks as the model&rsquo;s probability falls below the reference.</p>
+<p>Arrows: the push on one example. GA pushes every example equally (length $150$ units). NPO with $\beta=1$ pushes with weight $w=1,\tfrac25,\tfrac2{17}$ at ratios $p_\theta/p_{\mathrm{ref}}=1,\tfrac14,\tfrac1{16}$; the arrow lengths are $150w$, generated by the check script.</p>
+<p>This is per example. It says nothing yet about the norm or direction of the summed gradient; S21 shows why.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S16; E09. Diagram coordinates generated and checked in <code>checks/check-w13-llm-unlearning.py</code> (fragment &ldquo;S16 arrows&rdquo;).</p>
+</div>
+</article>
+
+<!-- S17 — Use a Log-Probability Ratio -->
+<article>
+<h2>18. Use a Log-Probability Ratio</h2>
+<p class="pace">GA and NPO &middot; &asymp;3 min &middot; elapsed &asymp;35.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The log-ratio $r$ compares the same answer under the current model and the fixed full-data reference.</p>
+<p>$r=\log(p_\theta/p_{\mathrm{ref}})$ and $u=\beta r$. At $r=0$ the model sits at the reference; $r\lt0$ means the answer has become less likely than before unlearning.</p>
+<p>$r$ is not a test statistic and carries no likelihood-ratio optimality claim here.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S17; E09. Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, &sect;3.</p>
+</div>
+</article>
+
+<!-- S18 — The NPO Loss Is a Softplus -->
+<article>
+<h2>19. The NPO Loss Is a Softplus</h2>
+<p class="pace">GA and NPO &middot; &asymp;3 min &middot; elapsed &asymp;38.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The NPO loss is a scaled softplus of $u$, averaged over the forget set.</p>
+$$\begin{aligned}L_{\mathrm{NPO}}&amp;=\tfrac{2}{\beta}\,\mathbb E_{\mathcal F}\log(1+e^{u})\\&amp;=\tfrac{2}{\beta}\,\mathbb E_{\mathcal F}\log\big(1+(p_\theta/p_{\mathrm{ref}})^{\beta}\big)\end{aligned}$$
+<p>The paper writes it as $-\tfrac2\beta\mathbb E_{\mathcal F}\log\mathrm{sigmoid}(-u)$; since $-\log\mathrm{sigmoid}(-u)=\log(1+e^{u})$ the two forms agree (checked). The factor $2/\beta$ is kept.</p>
+<p>Motivation in one sentence: NPO treats each forget answer as a &ldquo;negative&rdquo; example in a preference-style loss with no positive partner. The preference-optimisation derivation is not part of this lecture.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S18; E09. Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, &sect;3, Eq. 3, PDF p. 5. Identity checked in <code>checks/check-w13-llm-unlearning.py</code>.</p>
+</div>
+</article>
+
+<!-- S19 — Differentiate the Softplus -->
+<article>
+<h2>20. Differentiate the Softplus</h2>
+<p class="pace">GA and NPO &middot; &asymp;2 min &middot; elapsed &asymp;40.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The derivative of the softplus is the sigmoid, a scalar strictly between $0$ and $1$.</p>
+<p>$\frac{d}{du}\log(1+e^{u})=\frac{e^{u}}{1+e^{u}}=\frac{1}{1+e^{-u}}=\mathrm{sigmoid}(u)$. Limits: $0$ as $u\to-\infty$, $\tfrac12$ at $u=0$, $1$ as $u\to+\infty$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S19; E09. Our calculation, finite differences in <code>checks/check-w13-llm-unlearning.py</code>.</p>
+</div>
+</article>
+
+<!-- S20a — Differentiate the Ratio Inside -->
+<article>
+<h2>21. Differentiate the Ratio Inside</h2>
+<p class="pace">GA and NPO &middot; &asymp;1.5 min &middot; elapsed &asymp;42 min</p>
+<p class="msg"><span class="kt">Message.</span> Inside the loss, only the current model carries a gradient.</p>
+<p>$u=\beta\log p_\theta-\beta\log p_{\mathrm{ref}}$, so $\nabla_\theta u=\beta\nabla_\theta\log p_\theta$, because the frozen reference contributes zero.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S20 (first half; split for the three-row display limit, 1.5 of 3 min); E09. Title new for the split.</p>
+</div>
+</article>
+
+<!-- S20b — The Chain Rule Cancels Beta -->
+<article>
+<h2>22. The Chain Rule Cancels Beta</h2>
+<p class="pace">GA and NPO &middot; &asymp;1.5 min &middot; elapsed &asymp;43.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Multiplying the three chain-rule factors leaves $2\,\mathrm{sigmoid}(\beta r)\,\nabla\log p_\theta$.</p>
+<p>$\tfrac2\beta\cdot\mathrm{sigmoid}(u)\cdot\beta\nabla\log p_\theta$: the $\beta$ from the inner derivative cancels the $1/\beta$ of the loss scale. The factor $2$ survives, and $\beta$ remains only inside the sigmoid. Dropping the $2$ or differentiating the reference are the two common slips.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S20 (second half, 1.5 of 3 min); E09. Matches Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, Eq. 5, PDF p. 5; checked in <code>checks/check-w13-llm-unlearning.py</code>.</p>
+</div>
+</article>
+
+<!-- S21 — NPO Is a Weighted Log-Probability Gradient -->
+<article>
+<h2>23. NPO Is a Weighted Log-Probability Gradient</h2>
+<p class="pace">GA and NPO &middot; &asymp;3 min &middot; elapsed &asymp;46.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Exactly, the NPO gradient is the GA gradient with each example reweighted by $w=2\,\mathrm{sigmoid}(\beta r)$.</p>
+<p>Equivalently $w=2q^\beta/(1+q^\beta)$ with $q=p_\theta/p_{\mathrm{ref}}$. The equality is exact and per example.</p>
+<p>Why no general norm comparison follows: take two examples with gradients $v$ and $-v$. GA averages to $\tfrac12(v-v)=0$. With NPO weights $\tfrac25$ and $\tfrac43$ the average is $\tfrac12(\tfrac25-\tfrac43)v=-\tfrac7{15}v\neq0$. So the NPO sum can be larger than the GA sum even though each weight here is at most $\tfrac43$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S21; E09. Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, Eq. 5. Toy vectors illustrative; checked in <code>checks/check-w13-llm-unlearning.py</code>.</p>
+</div>
+</article>
+
+<!-- S22 — Three Ratios Give Three Weights -->
+<article>
+<h2>24. Three Ratios Give Three Weights</h2>
+<p class="pace">GA and NPO &middot; &asymp;2.5 min &middot; elapsed &asymp;49 min</p>
+<p class="msg"><span class="kt">Message.</span> Three classroom ratios give three exact weights; the model&rsquo;s probability and the multiplier are different numbers.</p>
+<p>Illustrative values, not a model result: $\beta=1$, $p_{\mathrm{ref}}=0.4$, $p_\theta=0.1,0.4,0.8$. Ratios $\tfrac14,1,2$ give $w=\tfrac{2\cdot\frac14}{1+\frac14}=\tfrac25$, $w=1$, and $w=\tfrac{2\cdot2}{1+2}=\tfrac43$. Decimals $0.40, 1.00, 1.33$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S22; E10. Bars generated and checked in <code>checks/check-w13-llm-unlearning.py</code> (fragment &ldquo;S22 bars&rdquo;).</p>
+</div>
+</article>
+
+<!-- S23 — The Multiplier Falls Below the Reference -->
+<article>
+<h2>25. The Multiplier Falls Below the Reference</h2>
+<p class="pace">GA and NPO &middot; &asymp;2 min &middot; elapsed &asymp;51 min</p>
+<p class="msg"><span class="kt">Message.</span> As a function of the log-ratio, the multiplier lies strictly between $0$ and $2$ and equals $1$ at the reference.</p>
+<p>Curve $w(r)=2/(1+e^{-r})$ for $\beta=1$ on $r\in[-\log4,\log2]$, with the three checked points $\tfrac25$, $1$, $\tfrac43$. In general $0\lt w\lt2$, $w=1$ at $r=0$, $w\lt1$ below the reference, $w\to0$ as the ratio $\to0$.</p>
+<p>The vertical axis is a gradient multiplier, not a model probability and not a probability of forgetting.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S23; E10. Theoretical curve; coordinates generated and checked in <code>checks/check-w13-llm-unlearning.py</code> (&ldquo;S23 curve&rdquo;, &ldquo;S23 marks&rdquo;).</p>
+</div>
+</article>
+
+<!-- S24 — Beta Changes the Weight Curve -->
+<article>
+<h2>26. Beta Changes the Weight Curve</h2>
+<p class="pace">GA and NPO &middot; &asymp;2 min &middot; elapsed &asymp;53 min</p>
+<p class="msg"><span class="kt">Message.</span> At a fixed log-ratio, the weight tends to GA&rsquo;s $1$ as $\beta\to0$; larger $\beta$ gives smaller weights below the reference.</p>
+<p>At ratio $\tfrac14$: $w=2/(1+4^\beta)$, so $\beta=2$ gives $\tfrac2{17}\approx0.12$, $\beta=1$ gives $\tfrac25$, and $\beta\to0$ gives $1$.</p>
+<p><strong>Detail.</strong> The limit is about the gradient weight. The raw loss does not converge to $L_{\mathrm{GA}}$: $\tfrac2\beta\log(1+e^{\beta r})=\tfrac2\beta\log2+r+O(\beta)$, and the constant $\tfrac2\beta\log2$ diverges. Only after subtracting it does the loss tend to $r$, i.e. GA up to a constant ($\log p_{\mathrm{ref}}$).</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S24; E09. Our calculation; limits checked in <code>checks/check-w13-llm-unlearning.py</code>.</p>
+</div>
+</article>
+
+<!-- S25 — Bound the Multiplier, Not Everything Else -->
+<article>
+<h2>27. Bound the Multiplier, Not Everything Else</h2>
+<p class="pace">GA and NPO &middot; &asymp;3 min &middot; elapsed &asymp;56 min</p>
+<p class="msg"><span class="kt">Message.</span> A bounded multiplier does not bound the gradient it multiplies.</p>
+<p>Each example&rsquo;s NPO gradient is $w\times\nabla\log p_\theta$. The first factor is below $2$; the second depends on the model and $\theta$, and no general bound is available. So neither &ldquo;GA always diverges&rdquo; nor &ldquo;NPO gradients are bounded&rdquo; follows from the formula.</p>
+<p><strong>Sanity check (note only).</strong> For a scalar logistic model $p_\theta=\mathrm{sigmoid}(\theta)$, $\frac{d}{d\theta}\log p_\theta=1-p_\theta\le1$ even as $p_\theta\to0$: GA&rsquo;s gradient need not blow up. Checked in the script.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S25; E09, E10. Our reading of Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, Eq. 5.</p>
+</div>
+</article>
+
+<!-- S26 — A Pointwise Inequality Is Not a Uniform Constant -->
+<article>
+<h2>28. A Pointwise Inequality Is Not a Uniform Constant</h2>
+<p class="pace">GA and NPO &middot; &asymp;3 min &middot; elapsed &asymp;59 min</p>
+<p class="msg"><span class="kt">Message.</span> The norm inequality holds at each $\theta$, but its right-hand side still moves with $\theta$.</p>
+<p>$\|\mathbb E[w\nabla\log p_\theta]\|\le\mathbb E[w\|\nabla\log p_\theta\|]\le2\,\mathbb E\|\nabla\log p_\theta\|$ by the triangle inequality and $w\lt2$. A constant bound needs a separate bound on $\|\nabla\log p_\theta\|$ for all $\theta$, which the formula does not provide.</p>
+<p>The NPO paper also discusses the size of the NPO gradient relative to GA; this lecture states only the pointwise inequality above and does not reproduce that discussion.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S26; E09. Checked on random vectors in <code>checks/check-w13-llm-unlearning.py</code>.</p>
+</div>
+</article>
+
+<!-- S27 — Compare Like Objective Variants -->
+<article>
+<h2>29. Compare Like Objective Variants</h2>
+<p class="pace">GA and NPO &middot; &asymp;1 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> Compare standalone GA with standalone NPO, and GA+RT with NPO+RT; never across.</p>
+<p>The two figure panels in Section 3 show the standalone column ($\alpha=0$).</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S27; E09, E12. Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, &sect;2 and Figure 2 caption.</p>
+</div>
+</article>
+
+<!-- S28 — 03 · One TOFU Benchmark -->
+<article>
+<h2>30. 03 · One TOFU Benchmark</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;0.5 min &middot; elapsed &asymp;60.5 min</p>
+<p class="msg"><span class="kt">Message.</span> TOFU is a synthetic fine-tuning deletion benchmark with a retain-only reference model.</p>
+
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S28; E11.</p>
+</div>
+</article>
+
+<!-- S29 — TOFU Defines Which Facts Were Added -->
+<article>
+<h2>31. TOFU Defines Which Facts Were Added</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;3 min &middot; elapsed &asymp;63.5 min</p>
+<p class="msg"><span class="kt">Message.</span> TOFU adds known synthetic facts by fine-tuning, so the forget set is exactly defined.</p>
+<p>200 fictitious authors &times; 20 QA pairs $=4000$ pairs. Forget05 is 5% of the authors: 10 authors, $10\times20=200$ pairs. The retain side has 190 authors, $3800$ pairs. In the grid one cell is one author; the red block marks 10 authors, and its position is illustrative.</p>
+<p>No fact in the benchmark is about a real person; it therefore says nothing directly about facts acquired in pretraining.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S29; E11, E12. Maini, Feng, Schwarzschild, Lipton, Kolter, <em>TOFU: A Task of Fictitious Unlearning for LLMs</em>, arXiv v1, January 2024, <a href="https://arxiv.org/pdf/2401.06121v1">arxiv.org/pdf/2401.06121v1</a> (project page <a href="https://locuslab.github.io/tofu/">locuslab.github.io/tofu</a>); cited as a preprint, no venue label, &sect;2.1. Counts and grid checked in <code>checks/check-w13-llm-unlearning.py</code> (&ldquo;S29 grid&rdquo;).</p>
+</div>
+</article>
+
+<!-- S30 — Fine-Tune, Then Request Forgetting -->
+<article>
+<h2>32. Fine-Tune, Then Request Forgetting</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;2 min &middot; elapsed &asymp;65.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The benchmark&rsquo;s method: fine-tune a pretrained model on the fictitious authors, then ask it to forget a subset.</p>
+<p>This is a method figure, not a result. The stage strip under it restates the three stages in our words.</p>
+<p><strong>Crop provenance.</strong> Fresh capture from the pinned arXiv v1 PDF, page 1, rendered at 600 dpi; crop box (1380, 4750, 3720, 5670) in pixels; caption excluded; resized to 1200 px wide (Lanczos). Visually matches the archived copy (E16); the archive was not modified.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S30; E11, E16. Maini, Feng, Schwarzschild, Lipton, Kolter, <em>TOFU: A Task of Fictitious Unlearning for LLMs</em>, arXiv v1, January 2024, <a href="https://arxiv.org/pdf/2401.06121v1">arxiv.org/pdf/2401.06121v1</a> (project page <a href="https://locuslab.github.io/tofu/">locuslab.github.io/tofu</a>); cited as a preprint, no venue label, Figure 1, PDF p. 1.</p>
+</div>
+</article>
+
+<!-- S31 — Retrain from the Same Pretrained Base -->
+<article>
+<h2>33. Retrain from the Same Pretrained Base</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;3 min &middot; elapsed &asymp;68.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The retain-only reference is fine-tuned on $\mathcal R$ from the same pretrained base; &ldquo;retrain&rdquo; does not repeat pretraining.</p>
+<p>Deletion path: base, fine-tune on $\mathcal F\cup\mathcal R$, unlearn $\mathcal F$ from that fit. Reference path: the same base, fine-tune on $\mathcal R$ only.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S31; E11, E12. Maini, Feng, Schwarzschild, Lipton, Kolter, <em>TOFU: A Task of Fictitious Unlearning for LLMs</em>, arXiv v1, January 2024, <a href="https://arxiv.org/pdf/2401.06121v1">arxiv.org/pdf/2401.06121v1</a> (project page <a href="https://locuslab.github.io/tofu/">locuslab.github.io/tofu</a>); cited as a preprint, no venue label, &sect;2.1.</p>
+</div>
+</article>
+
+<!-- S32 — Model Utility Combines Retained Skills -->
+<article>
+<h2>34. Model Utility Combines Retained Skills</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;3 min &middot; elapsed &asymp;71.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Model Utility combines nine retained-skill numbers by a harmonic mean.</p>
+<p>Three sets (retain authors, real authors, world facts) &times; three metrics (length-normalised answer probability, ROUGE-L recall, a truth-ratio score) give nine numbers. Their harmonic mean is Model Utility; higher is better. A harmonic mean is pulled down by any single low component, so one collapsed skill lowers the total.</p>
+<p>On the retain set the truth-ratio score is transformed as $\max(0,1-R_{\mathrm{truth}})$ (TOFU Table 1). No numerical utility calculation is shown.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S32; E11, E15. Maini, Feng, Schwarzschild, Lipton, Kolter, <em>TOFU: A Task of Fictitious Unlearning for LLMs</em>, arXiv v1, January 2024, <a href="https://arxiv.org/pdf/2401.06121v1">arxiv.org/pdf/2401.06121v1</a> (project page <a href="https://locuslab.github.io/tofu/">locuslab.github.io/tofu</a>); cited as a preprint, no venue label, &sect;2.2 and Table 1, PDF pp. 6&ndash;8.</p>
+</div>
+</article>
+
+<!-- S33a — Truth Ratio Uses Alternative Answers -->
+<article>
+<h2>35. Truth Ratio Uses Alternative Answers</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;1.5 min &middot; elapsed &asymp;73 min</p>
+<p class="msg"><span class="kt">Message.</span> The truth ratio scores one question with one paraphrased correct answer and five perturbed wrong answers.</p>
+<p>Each candidate answer $a$ gets the length-normalised probability $\bar P(a)=P(a\mid q)^{1/|a|}$ from the same model on the same question.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S33 (first half; split, 1.5 of 3 min); E11, E15. Maini, Feng, Schwarzschild, Lipton, Kolter, <em>TOFU: A Task of Fictitious Unlearning for LLMs</em>, arXiv v1, January 2024, <a href="https://arxiv.org/pdf/2401.06121v1">arxiv.org/pdf/2401.06121v1</a> (project page <a href="https://locuslab.github.io/tofu/">locuslab.github.io/tofu</a>); cited as a preprint, no venue label, &sect;2.2.</p>
+</div>
+</article>
+
+<!-- S33b — The Ratio Puts Wrong Answers on Top -->
+<article>
+<h2>36. The Ratio Puts Wrong Answers on Top</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;1.5 min &middot; elapsed &asymp;74.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The wrong answers sit in the numerator; do not invert the ratio.</p>
+$$R_{\mathrm{truth}}=\frac{\tfrac15\sum_{i=1}^5\bar P(\text{perturbed}_i)}{\bar P(\text{paraphrase})}$$
+<p>Small $R_{\mathrm{truth}}$: the correct paraphrase is much more likely than the wrong answers. Near $1$: the model barely separates right from wrong.</p>
+<p>Locators: TOFU Eq. (1), arXiv v1 PDF p. 7; NPO paper Eq. (16), Appendix D.1.2, arXiv v2 PDF p. 25. Both show the mean of the five perturbed probabilities over the paraphrase probability.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S33 (second half, 1.5 of 3 min); E15. Title new for the split.</p>
+</div>
+</article>
+
+<!-- S34 — Forget Quality Compares Score Samples -->
+<article>
+<h2>37. Forget Quality Compares Score Samples</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;3 min &middot; elapsed &asymp;77.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Forget Quality is the p-value of a Kolmogorov&ndash;Smirnov test comparing two samples of truth ratios.</p>
+<p>The unlearned model and the retain-only reference each answer the same forget questions; each gives a sample of truth ratios. The two-sample KS test asks whether the samples look drawn from one distribution; its p-value is reported as Forget Quality.</p>
+<p>No independence or exact-calibration claim is made for the benchmark&rsquo;s related questions.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S34; E11. Maini, Feng, Schwarzschild, Lipton, Kolter, <em>TOFU: A Task of Fictitious Unlearning for LLMs</em>, arXiv v1, January 2024, <a href="https://arxiv.org/pdf/2401.06121v1">arxiv.org/pdf/2401.06121v1</a> (project page <a href="https://locuslab.github.io/tofu/">locuslab.github.io/tofu</a>); cited as a preprint, no venue label, &sect;2.2.</p>
+</div>
+</article>
+
+<!-- S35 — A Large P-Value Is Not Deletion Probability -->
+<article>
+<h2>38. A Large P-Value Is Not Deletion Probability</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;2 min &middot; elapsed &asymp;79.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A large p-value means this test found no clear difference, nothing more.</p>
+<p>It is not the probability that the records were deleted, and it does not say every output matches the retain-only reference. A cut-off such as $0.05$ is a reporting convention, not a proof or a calibrated forgetting scale.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S35; E11. Maini, Feng, Schwarzschild, Lipton, Kolter, <em>TOFU: A Task of Fictitious Unlearning for LLMs</em>, arXiv v1, January 2024, <a href="https://arxiv.org/pdf/2401.06121v1">arxiv.org/pdf/2401.06121v1</a> (project page <a href="https://locuslab.github.io/tofu/">locuslab.github.io/tofu</a>); cited as a preprint, no venue label, &sect;2.2; Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, &sect;5.1.</p>
+</div>
+</article>
+
+<!-- S36 — Pin This Figure's Experiment -->
+<article>
+<h2>39. Pin This Figure's Experiment</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;2 min &middot; elapsed &asymp;81.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Pin the experiment before reading its figure.</p>
+<p>Llama-2-7B-chat; TOFU Forget05 (10 authors, 200 QA pairs); fine-tuning and the retain-only reference trained for 5 epochs; unlearning for 10 epochs; AdamW, learning rate $10^{-5}$, effective batch 32. Standalone GA (grey) and NPO (red); the horizontal axis is unlearning epochs.</p>
+<p>The Figure 2 caption states neither $\beta$ nor what the shaded region shows. We do not infer either from other figures, and we never call the shading a confidence interval.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S36; E12. Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, Figure 2 caption (PDF p. 5), &sect;5.1 (PDF pp. 8&ndash;9), Appendix D.1 (PDF pp. 24&ndash;25).</p>
+</div>
+</article>
+
+<!-- S37 — NPO Loses Utility More Slowly Here -->
+<article>
+<h2>40. NPO Loses Utility More Slowly Here</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;2.5 min &middot; elapsed &asymp;84 min</p>
+<p class="msg"><span class="kt">Message.</span> In this setup GA&rsquo;s utility falls near zero early, while NPO&rsquo;s declines more slowly.</p>
+<p>Read the key first: x is the unlearning epoch, y is Model Utility as reported, grey is GA, red is NPO. Both curves start equal and both decline; NPO levels off above GA. This is one plotted setup, not a claim of universal stability. No endpoint values are read from pixels.</p>
+<p><strong>Crop provenance.</strong> Fresh capture from the pinned arXiv v2 PDF, page 5, rendered at 600 dpi; crop box (1575, 590, 2535, 1385); Model Utility panel only, with its legend and the &ldquo;Epochs&rdquo; label. The archived <code>npo-ga-collapse.png</code> is not curve-identical to v2 and is not used.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S37; E12, E16. Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, Figure 2, PDF p. 5.</p>
+</div>
+</article>
+
+<!-- S38 — The Reported Forget-Quality Test Changes Too -->
+<article>
+<h2>41. The Reported Forget-Quality Test Changes Too</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;2.5 min &middot; elapsed &asymp;86.5 min</p>
+<p class="msg"><span class="kt">Message.</span> In the same run, NPO&rsquo;s reported Forget Quality p-value rises while GA&rsquo;s stays near zero.</p>
+<p>Same key: x unlearning epoch, y Forget Quality (a KS p-value), grey GA, red NPO. NPO&rsquo;s curve rises after the first epochs and stays above GA&rsquo;s. Remember S35: a higher p-value means the test found less difference, not that deletion is more probable.</p>
+<p>The shading is drawn by the paper; its level is not stated in the caption.</p>
+<p><strong>Crop provenance.</strong> Same page and resolution as S37; crop box (600, 590, 1545, 1315); Forget Quality panel only. This panel has no legend and no x-axis label in the source, so the key restates them from the neighbouring panel.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S38; E11, E12, E16. Zhang, Lin, Bai, Mei, <em>Negative Preference Optimization</em>, COLM 2024 (proceedings: <a href="https://proceedings.colm.cc/paper_files/paper/2024/hash/670dc55e3b5663d84b97ccf6dd45c602-Abstract-Conference.html">proceedings.colm.cc</a>); equations and figure from the pinned arXiv v2, <a href="https://arxiv.org/pdf/2404.05868v2">arxiv.org/pdf/2404.05868v2</a>, Figure 2, PDF p. 5.</p>
+</div>
+</article>
+
+<!-- S39 — Read Forgetting and Retention Together -->
+<article>
+<h2>42. Read Forgetting and Retention Together</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;2 min &middot; elapsed &asymp;88.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Read the two scores together: success needs both no difference found and utility kept.</p>
+<p>The schematic has no data. A lower forget loss alone shows neither goal: the useless &ldquo;everything unlikely&rdquo; model lowers it too, landing in the utility-lost row.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S39; E11, E12.</p>
+</div>
+</article>
+
+<!-- S40 — This Result Has a Narrow Scope -->
+<article>
+<h2>43. This Result Has a Narrow Scope</h2>
+<p class="pace">One TOFU benchmark &middot; &asymp;1.5 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> The result covers one benchmark setting.</p>
+<p>Covered: synthetic fine-tuned authors, one model, Forget05, 10 epochs, two reported scores. Not covered: pretraining facts, other models, splits and wordings, and any certified deletion algorithm.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S40; E11, E12.</p>
+</div>
+</article>
+
+<!-- S41 — 04 · Limits and Evaluation -->
+<article>
+<h2>44. 04 · Limits and Evaluation</h2>
+<p class="pace">Limits and evaluation &middot; &asymp;0.5 min &middot; elapsed &asymp;90.5 min</p>
+<p class="msg"><span class="kt">Message.</span> State exactly what the evidence supports, and name the gaps.</p>
+
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S41; E11, E12.</p>
+</div>
+</article>
+
+<!-- S42 — Suppression and Deletion Are Different Claims -->
+<article>
+<h2>45. Suppression and Deletion Are Different Claims</h2>
+<p class="pace">Limits and evaluation &middot; &asymp;3 min &middot; elapsed &asymp;93.5 min</p>
+<p class="msg"><span class="kt">Message.</span> An output filter and a model update can produce the same refusal; the refusal alone does not tell them apart.</p>
+<p>Synthetic illustration at a high level only. A suppression route leaves the weights unchanged and blocks the answer; a deletion route changes the weights. Observing &ldquo;I cannot answer that&rdquo; does not identify the route, so a deletion claim needs evidence about the model, not just the output.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S42; E03, E11.</p>
+</div>
+</article>
+
+<!-- S43 — A Finite Question Set Leaves Gaps -->
+<article>
+<h2>46. A Finite Question Set Leaves Gaps</h2>
+<p class="pace">Limits and evaluation &middot; &asymp;3 min &middot; elapsed &asymp;96.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A finite question list leaves untested regions of prompt space.</p>
+<p>Changed wording, other languages and longer or multi-turn contexts are evaluation dimensions. Passing the tested family says nothing direct about them. These are named as coverage gaps, not as procedures.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S43; E11.</p>
+</div>
+</article>
+
+<!-- S44 — Retention Needs Its Own Evidence -->
+<article>
+<h2>47. Retention Needs Its Own Evidence</h2>
+<p class="pace">Limits and evaluation &middot; &asymp;3 min &middot; elapsed &asymp;99.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Forgetting and retention are measured in separate lanes.</p>
+<p>Forget lane: unlearned model versus retain-only reference on forget questions, giving Forget Quality. Retain lane: the unlearned model alone on retain, real-author and world-fact questions, giving Model Utility. A good result in one lane says nothing about the other.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S44; E09, E11. Maini, Feng, Schwarzschild, Lipton, Kolter, <em>TOFU: A Task of Fictitious Unlearning for LLMs</em>, arXiv v1, January 2024, <a href="https://arxiv.org/pdf/2401.06121v1">arxiv.org/pdf/2401.06121v1</a> (project page <a href="https://locuslab.github.io/tofu/">locuslab.github.io/tofu</a>); cited as a preprint, no venue label, &sect;2.2.</p>
+</div>
+</article>
+
+<!-- S45 — Output Scores Do Not Certify Every Event -->
+<article>
+<h2>48. Output Scores Do Not Certify Every Event</h2>
+<p class="pace">Limits and evaluation &middot; &asymp;3 min &middot; elapsed &asymp;102.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Constraints on the release laws imply constraints on any score; the reverse does not hold.</p>
+<p>A score is a function of the release, so a bound on the release laws for every event carries over to the law of any chosen score (post-processing). A finite list of reported scores does not fix the laws on every event, so arrows run downward only.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S45; E03, E11. Guo, Goldstein, Hannun, van der Maaten, ICML 2020, &sect;2&ndash;3, PDF pp. 2&ndash;3, <a href="https://proceedings.mlr.press/v119/guo20c.html">proceedings.mlr.press/v119/guo20c</a>; Dwork &amp; Roth 2014 (post-processing).</p>
+</div>
+</article>
+
+<!-- S46 — Keep Selection Separate from Reporting -->
+<article>
+<h2>49. Keep Selection Separate from Reporting</h2>
+<p class="pace">Limits and evaluation &middot; &asymp;3 min &middot; elapsed &asymp;105.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Choose settings on development questions and report on held-out ones.</p>
+<p>Specify the forget set, the scores, the retain-only reference model and its version, and the compute budget. Tune $\beta$, $\alpha$ and the epoch count on development questions. Report held-out results against the same reference. Settings chosen on the reported questions no longer give a held-out result. This is the same matched-evaluation discipline used earlier in the course for membership scores.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S46; E11.</p>
+</div>
+</article>
+
+<!-- S47 — A Defensible Report Names Its Boundary -->
+<article>
+<h2>50. A Defensible Report Names Its Boundary</h2>
+<p class="pace">Limits and evaluation &middot; &asymp;2.5 min &middot; elapsed &asymp;108 min</p>
+<p class="msg"><span class="kt">Message.</span> A defensible report names the deletion unit, the training routes, what was measured and what was not.</p>
+<p>Four fields: deletion unit; routes (full-data fit, unlearning, retain-only reference); measured outcomes with versions; untested scope. Each claim stops where its evidence stops.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S47; E11, E12.</p>
+</div>
+</article>
+
+<!-- S48 — Unlearning Does Not Cover Every Disclosure Route -->
+<article>
+<h2>51. Unlearning Does Not Cover Every Disclosure Route</h2>
+<p class="pace">Limits and evaluation &middot; &asymp;2 min &middot; elapsed &asymp;110 min</p>
+<p class="msg"><span class="kt">Message.</span> Unlearning acts on weights; a copy of the same information in a prompt or file is untouched.</p>
+<p>Synthetic illustration: the same fictitious note can reach the output through the training record (stored in the weights) or through the context (read at inference). Unlearning only addresses the first route.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S48; E03, E11.</p>
+</div>
+</article>
+
+<!-- S49 — 05 · Synthesis -->
+<article>
+<h2>52. 05 · Synthesis</h2>
+<p class="pace">Synthesis &middot; &asymp;0.5 min &middot; elapsed &asymp;110.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Join the pieces into one claim and test it with two checks.</p>
+
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S49; E13.</p>
+</div>
+</article>
+
+<!-- S50 — One Claim Requires Three Pieces -->
+<article>
+<h2>53. One Claim Requires Three Pieces</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;113.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A deletion claim needs a declared target, an intervention and evidence, each with its limit.</p>
+<p>Target: named records $\mathcal F$ (record, not concept). Intervention: GA or NPO with $p_{\mathrm{ref}}$ fixed (a weight, not a proof). Evidence: the forget and retain lanes (scores, not laws).</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S50; E09&ndash;E12.</p>
+</div>
+</article>
+
+<!-- S51 — Check: Which Reference Belongs in the Loss? -->
+<article>
+<h2>54. Check: Which Reference Belongs in the Loss?</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;116.5 min</p>
+<p class="msg"><span class="kt">Message.</span> NPO&rsquo;s loss uses the fixed full-data model; the retain-only model only judges the result.</p>
+<p>Rationale: $p_{\mathrm{ref}}$ in NPO measures how far each forget answer has moved from where training left it, so it must be the model before unlearning. The retain-only reference never saw $\mathcal F$ and serves only as the comparison in Forget Quality.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S51; E09, E11.</p>
+</div>
+</article>
+
+<!-- S52 — Check: Does a Small Weight Prove Deletion? -->
+<article>
+<h2>55. Check: Does a Small Weight Prove Deletion?</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;119.5 min</p>
+<p class="msg"><span class="kt">Message.</span> No: a small NPO weight only says that example&rsquo;s gradient is damped.</p>
+<p>$w=0.05$ is an illustrative value. It scales one example&rsquo;s gradient. Deletion is a statement about release laws (certificate) or, more weakly, about scores on chosen questions (evaluation). None of these three objects determines the others.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S52; E09, E11.</p>
+</div>
+</article>
+
+<!-- S53 — Questions -->
+<article>
+<h2>56. Questions</h2>
+<p class="pace">Synthesis &middot; &asymp;0.5 min &middot; elapsed &asymp;120 min</p>
+<p class="msg"><span class="kt">Message.</span> Questions.</p>
+
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S53; E13.</p>
+</div>
+</article>
+
+</body>
+</html>

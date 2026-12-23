@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 13 &mdash; LLM Unlearning: Forgetting and Retention</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- lu- scoped CSS --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes lu-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: lu-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; every figure label is an absolutely-positioned
+   span over the SVG. Percent coordinates come from the viewBox: left = x/W, top = y/H. */
+.lu-fig { position:relative; width:100%; margin:0 auto; align-self:start; }
+.lu-fig > svg { display:block; width:100%; height:auto; }
+.lu-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.lu-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.lu-fig .fl-l { transform:translate(0,-50%); }
+.lu-fig .fl-r { transform:translate(-100%,-50%); }
+.lu-fig .fl-blue { color:var(--yonsei-blue); }
+.lu-fig .fl-white { color:#ffffff; }
+.lu-fig .fl-grey { color:#5a6673; }
+.lu-fig .fl-red { color:#d94040; }
+.lu-fig .fl-green { color:#2e8b57; }
+.lu-flow { flex-wrap:nowrap; justify-content:center; gap:10px; }
+.lu-flow .diagram-box { font-size:1.55rem; padding:12px 18px; text-align:center; }
+.lu-flow .lu-bsub { display:block; font-size:1.25rem; font-weight:500; color:#5a6673; }
+.lu-flow .diagram-box.filled .lu-bsub { color:#ffffff; }
+.lu-two { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:6px; }
+.lu-two .diagram-box { font-size:1.55rem; padding:10px 14px; margin:0 auto; max-width:500px; text-align:center; }
+.lu-two .lu-down { text-align:center; color:#999; font-size:1.6rem; line-height:1.2; margin:2px 0; }
+.lu-two .lu-colhead { text-align:center; color:var(--yonsei-blue); font-weight:600; }
+.lu-two .lu-colhead.lu-red { color:#d94040; }
+.lu-two .lu-colhead.lu-grey { color:#5a6673; }
+.lu-two .lu-colhead.lu-green { color:#2e8b57; }
+.lu-side { display:grid; grid-template-columns:1.05fr 1fr; gap:36px; align-items:center; }
+.lu-figkey { display:grid; grid-template-columns:auto 1fr; gap:28px; align-items:center; }
+.lu-figkey img { height:420px; width:auto; display:block; }
+.lu-wide { display:block; margin:0 auto; }
+.lu-pair { display:flex; flex-direction:column; gap:18px; }
+.lu-pair .diagram-box { font-size:1.55rem; text-align:left; }
+.lu-chips { display:grid; grid-template-columns:1fr 1fr; gap:16px 28px; }
+.lu-chips.lu-three { grid-template-columns:1fr 1fr 1fr; }
+.lu-chips .diagram-box { font-size:1.55rem; padding:10px 16px; text-align:left; }
+.lu-chips.lu-three .diagram-box { text-align:center; }
+.lu-gap { display:grid; grid-template-columns:1fr auto 1fr; gap:14px 18px; align-items:center; }
+.lu-gap .diagram-box { font-size:1.55rem; padding:10px 16px; text-align:center; }
+.lu-gap .lu-miss { border:2.5px dashed #d94040; background:#ffffff; }
+.lu-gap .lu-arr { color:#999; font-size:1.6rem; }
+.lu-gap .lu-colhead { text-align:center; color:var(--yonsei-blue); font-weight:600; }
+.lu-gap .lu-colhead.lu-red { color:#d94040; }
+.lu-ladder { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.lu-ladder .diagram-box { font-size:1.55rem; padding:10px 16px; text-align:center; width:100%; }
+.lu-ladder .lu-down { color:#999; font-size:1.25rem; text-align:center; }
+.lu-tab { border-collapse:collapse; margin:6px auto 0; width:auto; }
+.lu-tab th, .lu-tab td { padding:12px 22px; text-align:center; border-bottom:1px solid var(--slate); }
+.lu-tab th { color:var(--yonsei-blue); font-weight:600; font-size:1.25rem; text-transform:none; letter-spacing:0; }
+.lu-tab td { font-size:1.55rem; }
+.lu-tab td.lu-rh { text-align:left; color:var(--charcoal); font-weight:600; }
+.lu-tab td.lu-lt { text-align:left; }
+.lu-tab td.lu-hi { font-weight:700; color:var(--yonsei-blue); }
+.lu-sec .diagram-flow { justify-content:flex-start; margin-top:28px; }
+.lu-sec .diagram-box { font-size:1.55rem; }
+.lu-toc { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,auto); grid-auto-flow:column;
+  gap:34px 56px; margin-top:20px; }
+.lu-algo { background:var(--light); border-left:3px solid var(--yonsei-blue); padding:16px 22px;
+  border-radius:0 10px 10px 0; max-width:1040px; margin:0 auto; width:100%; }
+.lu-algo ol { margin:0; padding-left:0; list-style:none; counter-reset:step; }
+.lu-algo ol li { counter-increment:step; padding:8px 0 8px 56px; position:relative; }
+.lu-algo ol li::before { content:counter(step) "."; position:absolute; left:12px; top:8px;
+  font-weight:700; color:var(--yonsei-blue); width:36px; text-align:right; }
+.lu-algo ol li + li { border-top:1px solid var(--slate); }
+.lu-kb { color:var(--yonsei-blue); font-weight:600; }
+.lu-kg { color:#5a6673; font-weight:600; }
+.lu-kr { color:#d94040; font-weight:600; }
+.lu-kgr { color:#2e8b57; font-weight:600; }
+.lu-sw-ga { background:#9e9e9e; }
+.lu-sw-npo { background:#ff0000; }
+.lu-swatch { display:inline-block; width:34px; height:12px; border-radius:6px; vertical-align:middle; margin-right:8px; }
+.cite.lu-cite-left { max-width:92% !important; left:28px !important; transform:none !important;
+  text-align:left !important; bottom:48px !important; }
+.slide.active > .cite.lu-cite-left { animation-name:fadeIn; }
+/* --- end lu- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — LLM Unlearning: Forgetting and Retention -->
+<div class="slide title-slide active">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Data Privacy &middot; Week 13</div>
+  <h1>LLM Unlearning:<br>Forgetting and Retention</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Two training objectives, one benchmark, and what its scores support</p>
+  <div class="spacer"></div>
+  <div class="diagram-flow lu-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">named records</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">GA or NPO update</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">forget and retain scores</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">stated limits</div>
+  </div>
+  <div class="spacer"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — Objectives, Evidence, Limits -->
+<div class="slide">
+  <h2>Objectives, Evidence, Limits</h2>
+  <div class="divider"></div>
+  <div class="toc-list lu-toc">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Forgetting and Retention</div>
+        <div class="toc-sub">Two goals and two reference models</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">GA and NPO</div>
+        <div class="toc-sub">Two objectives and their gradients</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">One TOFU Benchmark</div>
+        <div class="toc-sub">Synthetic authors, two reported scores</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">04</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Limits and Evaluation</div>
+        <div class="toc-sub">What the evidence supports</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">05</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Synthesis</div>
+        <div class="toc-sub">One claim, three pieces, two checks</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — 01 · Forgetting and Retention -->
+<div class="slide section-slide left lu-sec">
+  <div class="section-num">01</div>
+  <h1>Forgetting and Retention</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Identify the training intervention and the test</p>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">forget request</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">training intervention</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">test</div>
+  </div>
+</div>
+
+<!-- S04a — A Forget Request Must Name Records -->
+<div class="slide">
+  <h2>A Forget Request Must Name Records</h2>
+  <div class="divider"></div>
+  <div class="lu-pair">
+    <div class="diagram-box"><span class="lu-kr">Q1:</span> Where was the novelist Mira Kestrel born? &nbsp;<span class="lu-kg">A:</span> in the harbour town of Vellmouth</div>
+    <div class="diagram-box"><span class="lu-kr">Q2:</span> Which genre does Mira Kestrel write? &nbsp;<span class="lu-kg">A:</span> maritime mystery novels</div>
+  </div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">request: forget this author</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">named QA records Q1, Q2</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">forget set $\mathcal F$</div>
+  </div>
+  <div class="highlight">The forget set is a list of training records, not a topic</div>
+  <div class="cite">Fictitious author, town and answers invented for this lecture; diagram by the speaker</div>
+</div>
+
+<!-- S04b — Deleting Records Is Not Deleting a Concept -->
+<div class="slide">
+  <h2>Deleting Records Is Not Deleting a Concept</h2>
+  <div class="divider"></div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead">Record deletion</p>
+      <div class="diagram-box">the QA pairs Q1, Q2 leave the training data</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box filled">target: a model trained without them</div>
+    </div>
+    <div>
+      <p class="lu-colhead lu-grey">Concept deletion</p>
+      <div class="diagram-box">every fact about the author, in any wording</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">target: no fixed list of records</div>
+    </div>
+  </div>
+  <div class="highlight">This lecture treats record deletion only</div>
+  <div class="cite">Fictitious example; diagram by the speaker</div>
+</div>
+
+<!-- S05 — Retained Behaviour Is a Second Goal -->
+<div class="slide">
+  <h2>Retained Behaviour Is a Second Goal</h2>
+  <div class="divider"></div>
+  <p>Training records split into a <span class="lu-kr">forget set $\mathcal F$</span> and a <span class="lu-kb">retain set $\mathcal R$</span></p>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead lu-red">Forget set $\mathcal F$</p>
+      <div class="diagram-box">training: push these answers down</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">test: compare on forget questions</div>
+    </div>
+    <div>
+      <p class="lu-colhead">Retain set $\mathcal R$</p>
+      <div class="diagram-box">training: optional retain term</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">test: utility on other questions</div>
+    </div>
+  </div>
+  <div class="highlight">Low likelihood on every answer is not a useful outcome</div>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S06 — There Are Two Different Reference Models -->
+<div class="slide">
+  <h2>There Are Two Different Reference Models</h2>
+  <div class="divider"></div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead">Fixed full-data reference</p>
+      <div class="diagram-box">fine-tune on $\mathcal F \cup \mathcal R$</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">freeze a copy: $p_{\mathrm{ref}}$</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box filled">used inside the NPO loss</div>
+    </div>
+    <div>
+      <p class="lu-colhead lu-grey">Retain-only reference</p>
+      <div class="diagram-box">fine-tune on $\mathcal R$ only</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">retrained model, never sees $\mathcal F$</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box filled">used only in evaluation</div>
+    </div>
+  </div>
+  <div class="highlight">Two models, two jobs: one shapes the loss, one judges the result</div>
+  <div class="cite">Zhang et al., COLM 2024; Maini et al., TOFU, preprint 2024; diagram by the speaker</div>
+</div>
+
+<!-- S07 — The Convex Certificate Does Not Transfer Automatically -->
+<div class="slide">
+  <h2>The Convex Certificate Does Not Transfer Automatically</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Recall (certified removal).</h3>
+    <p>Strong convexity bounds the update-to-retrain gap; calibrated noise makes release laws close in $(\varepsilon,\delta)$</p>
+  </div>
+  <div class="lu-gap">
+    <p class="lu-colhead">Certificate needs</p><span></span><p class="lu-colhead lu-red">Fine-tuned LLM with GA or NPO</p>
+    <div class="diagram-box">unique strongly convex minimum</div><span class="lu-arr">&rarr;</span><div class="diagram-box lu-miss">not established</div>
+    <div class="diagram-box">bounded gap to retraining</div><span class="lu-arr">&rarr;</span><div class="diagram-box lu-miss">not established</div>
+  </div>
+  <div class="highlight">Not a proof of impossibility: the assumptions are simply not established here</div>
+  <div class="cite">Guo et al., ICML 2020; diagram by the speaker</div>
+</div>
+
+<!-- S08 — Recall Sequence Log Likelihood -->
+<div class="slide">
+  <h2>Recall Sequence Log Likelihood</h2>
+  <div class="divider"></div>
+  <p><strong>Recall:</strong> score a given response $y=(y_1,\dots,y_T)$ to a prompt $x$; write $p_\theta=\pi_\theta(y\mid x)$</p>
+  <div class="math-block">$$\log p_\theta = \sum_{t=1}^{T} \log \pi_\theta(y_t \mid x, y_{\lt t})$$</div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">prompt $x$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$y_1$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$y_2$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\cdots$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$y_T$</div>
+  </div>
+  <div class="highlight"><strong>Point:</strong> each token is scored with the true earlier tokens fed in; nothing is sampled</div>
+  <div class="cite">Natural logarithm throughout; diagram by the speaker</div>
+</div>
+
+<!-- S09 — A Score Is Not the Whole Output Law -->
+<div class="slide">
+  <h2>A Score Is Not the Whole Output Law</h2>
+  <div class="divider"></div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead">A benchmark score</p>
+      <div class="diagram-box">chosen questions</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">one number per question</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box filled">a finite summary</div>
+    </div>
+    <div>
+      <p class="lu-colhead">A deletion certificate</p>
+      <div class="diagram-box">release laws $P$ (unlearn), $Q$ (retrain)</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">$P(S) \le e^{\varepsilon} Q(S) + \delta$, and reverse</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box filled">every event $S$</div>
+    </div>
+  </div>
+  <div class="highlight">Good scores on chosen questions do not cover every event</div>
+  <div class="cite">Guo et al., ICML 2020; diagram by the speaker</div>
+</div>
+
+<!-- S10 — Controlled Fine-Tuning Is Our Case -->
+<div class="slide">
+  <h2>Controlled Fine-Tuning Is Our Case</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">pretrained base</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">fine-tune on synthetic QA</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">unlearn $\mathcal F$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">held-out evaluation</div>
+  </div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead">In scope</p>
+      <div class="diagram-box">facts added by a known fine-tuning set</div>
+    </div>
+    <div>
+      <p class="lu-colhead lu-grey">Out of scope</p>
+      <div class="diagram-box">arbitrary facts absorbed in pretraining</div>
+    </div>
+  </div>
+  <div class="highlight">We know the deletion target exactly because we added it</div>
+  <div class="cite">Setting as in Maini et al., TOFU, preprint 2024; diagram by the speaker</div>
+</div>
+
+<!-- S11 — 02 · GA and NPO -->
+<div class="slide section-slide left lu-sec">
+  <div class="section-num">02</div>
+  <h1>GA and NPO</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Same forget examples, different scalar weighting</p>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">forget example</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\nabla \log p_\theta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">weight: GA $1$, NPO $w$</div>
+  </div>
+</div>
+
+<!-- S12 — GA Ascends Prediction Loss -->
+<div class="slide">
+  <h2>GA Ascends Prediction Loss</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$L_{\mathrm{GA}}(\theta) = \mathbb{E}_{\mathcal F}\big[\log p_\theta\big] = -\,\mathbb{E}_{\mathcal F}\big[-\log p_\theta\big] \qquad \text{(minimised)}$$</div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead">Fine-tuning</p>
+      <div class="diagram-box">minimise $-\log p_\theta$ on the data</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">answers become more likely</div>
+    </div>
+    <div>
+      <p class="lu-colhead lu-red">Gradient ascent (GA)</p>
+      <div class="diagram-box">minimise $+\log p_\theta$ on $\mathcal F$</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">prediction loss goes up</div>
+    </div>
+  </div>
+  <div class="highlight">We always minimise: GA puts a plus sign on the log-probability</div>
+  <div class="cite">Zhang et al., COLM 2024, Eq. 1, in our notation; diagram by the speaker</div>
+</div>
+
+<!-- S13 — Descending Log Probability Lowers the Target Score -->
+<div class="slide">
+  <h2>Descending Log Probability Lowers the Target Score</h2>
+  <div class="divider"></div>
+  <p>One forget example, one small gradient step on $L_{\mathrm{GA}} = \log p_\theta$:</p>
+  <div class="math-block">$$\begin{aligned} \theta^{+} &amp;= \theta - \eta\, \nabla \log p_\theta \\ \log p_{\theta^{+}} &amp;\approx \log p_\theta - \eta\, \|\nabla \log p_\theta\|^2 \;\le\; \log p_\theta \end{aligned}$$</div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">step against $\nabla \log p_\theta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$\log p_\theta$ falls, to first order</div>
+  </div>
+  <div class="highlight">Small step, one example, first order: in a joint update one answer can still rise</div>
+  <div class="cite">First-order Taylor expansion in $\eta$; our calculation (checks/check-w13-llm-unlearning.py)</div>
+</div>
+
+<!-- S14 — A Retain Term Rewards Retained Answers -->
+<div class="slide">
+  <h2>A Retain Term Rewards Retained Answers</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$L_{\mathrm{total}} = L_{\mathrm{forget}} + \alpha\, L_{\mathrm{RT}}, \qquad L_{\mathrm{RT}} = -\,\mathbb{E}_{\mathcal R}\big[\log p_\theta\big], \qquad \alpha \ge 0$$</div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">forget term on $\mathcal F$<span class="lu-bsub">pushes answers down</span></div>
+    <div class="diagram-arrow">+</div>
+    <div class="diagram-box">$\alpha \times$ retain term on $\mathcal R$<span class="lu-bsub">pushes answers up</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">one update</div>
+  </div>
+  <div class="highlight">Optional: the standalone objectives use $\alpha = 0$</div>
+  <div class="cite">Zhang et al., COLM 2024, &sect;2 (retain loss), in our notation; diagram by the speaker</div>
+</div>
+
+<!-- S15 — Fix the Reference Before Differentiating -->
+<div class="slide">
+  <h2>Fix the Reference Before Differentiating</h2>
+  <div class="divider"></div>
+  <div class="lu-algo">
+    <ol>
+      <li>$p_{\mathrm{ref}} \gt 0$: the fixed full-data reference, frozen in $\theta$</li>
+      <li>$p_\theta \gt 0$ on every forget pair, so every log is finite</li>
+      <li>$\beta \gt 0$, and $\mathcal F$ is finite: $\mathbb{E}_{\mathcal F}$ is a finite average</li>
+    </ol>
+  </div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">$\theta \to p_\theta$<span class="lu-bsub">trainable</span></div>
+    <div class="diagram-arrow">vs</div>
+    <div class="diagram-box filled">$p_{\mathrm{ref}}$<span class="lu-bsub">frozen copy</span></div>
+  </div>
+  <div class="highlight"><strong>Point:</strong> $\nabla_\theta \log p_{\mathrm{ref}} = 0$, because the reference is a constant</div>
+  <div class="cite">Assumptions as in Zhang et al., COLM 2024, &sect;3, in our notation; diagram by the speaker</div>
+</div>
+
+<!-- S16 — NPO Reduces Pressure Below the Reference -->
+<div class="slide">
+  <h2>NPO Reduces Pressure Below the Reference</h2>
+  <div class="divider"></div>
+  <!-- Arrow length 150 w, beta = 1; coordinates from checks/check-w13-llm-unlearning.py --plots ("S16 arrows"). -->
+  <div class="lu-fig" style="max-width:960px">
+    <svg viewBox="0 0 1100 300">
+      <line x1="550" y1="20" x2="550" y2="290" stroke="#c9d3e0" stroke-width="2"/>
+      <rect x="133" y="80" width="14" height="150.0" fill="#5a6673"/>
+      <polygon points="122,230.0 158,230.0 140,254.0" fill="#5a6673"/>
+      <rect x="273" y="80" width="14" height="150.0" fill="#5a6673"/>
+      <polygon points="262,230.0 298,230.0 280,254.0" fill="#5a6673"/>
+      <rect x="413" y="80" width="14" height="150.0" fill="#5a6673"/>
+      <polygon points="402,230.0 438,230.0 420,254.0" fill="#5a6673"/>
+      <rect x="673" y="80" width="14" height="150.0" fill="#d94040"/>
+      <polygon points="662,230.0 698,230.0 680,254.0" fill="#d94040"/>
+      <rect x="813" y="80" width="14" height="60.0" fill="#d94040"/>
+      <polygon points="802,140.0 838,140.0 820,164.0" fill="#d94040"/>
+      <rect x="953" y="80" width="14" height="17.6" fill="#d94040"/>
+      <polygon points="942,97.6 978,97.6 960,121.6" fill="#d94040"/>
+    </svg>
+    <span class="fl fl-grey" style="left:25.45%;top:11.67%">GA: weight $1$</span>
+    <span class="fl fl-red" style="left:74.55%;top:11.67%">NPO: weight $w$</span>
+    <span class="fl fl-sub" style="left:12.73%;top:93.33%">ratio $1$</span>
+    <span class="fl fl-sub" style="left:25.45%;top:93.33%">ratio $\tfrac14$</span>
+    <span class="fl fl-sub" style="left:38.18%;top:93.33%">ratio $\tfrac1{16}$</span>
+    <span class="fl fl-sub" style="left:61.82%;top:93.33%">ratio $1$</span>
+    <span class="fl fl-sub" style="left:74.55%;top:93.33%">ratio $\tfrac14$</span>
+    <span class="fl fl-sub" style="left:87.27%;top:93.33%">ratio $\tfrac1{16}$</span>
+  </div>
+  <p>Arrow: push on one example; ratio $= p_\theta / p_{\mathrm{ref}}$, falling left to right</p>
+  <div class="highlight">The shrinking is per example: nothing yet about the summed gradient</div>
+  <div class="cite">Illustrative, $\beta = 1$; arrow length $\propto w$; diagram by the speaker</div>
+</div>
+
+<!-- S17 — Use a Log-Probability Ratio -->
+<div class="slide">
+  <h2>Use a Log-Probability Ratio</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$r = \log \frac{\overbrace{p_\theta}^{\text{current model}}}{\underbrace{p_{\mathrm{ref}}}_{\text{fixed full-data reference}}}, \qquad u = \beta\, r$$</div>
+  <div class="lu-chips lu-three">
+    <div class="diagram-box">$r \lt 0$<br><span class="lu-kg">below the reference</span></div>
+    <div class="diagram-box">$r = 0$<br><span class="lu-kb">at the reference</span></div>
+    <div class="diagram-box">$r \gt 0$<br><span class="lu-kg">above the reference</span></div>
+  </div>
+  <div class="highlight"><strong>Point:</strong> $r$ compares the same answer under two models; it is not a test statistic</div>
+  <div class="cite">Zhang et al., COLM 2024, &sect;3, in our notation</div>
+</div>
+
+<!-- S18 — The NPO Loss Is a Softplus -->
+<div class="slide">
+  <h2>The NPO Loss Is a Softplus</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} L_{\mathrm{NPO}}(\theta) &amp;= \frac{2}{\beta}\, \mathbb{E}_{\mathcal F}\Big[\log\big(1 + e^{u}\big)\Big] \\ &amp;= \frac{2}{\beta}\, \mathbb{E}_{\mathcal F}\Big[\log\Big(1 + \big(p_\theta / p_{\mathrm{ref}}\big)^{\beta}\Big)\Big] \end{aligned}$$</div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">$u = \beta r$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">softplus $\log(1 + e^{u})$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\times\, 2/\beta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">average over $\mathcal F$</div>
+  </div>
+  <div class="highlight">Same forget pairs as GA; only the function of each example changes</div>
+  <div class="cite">Zhang et al., COLM 2024, Eq. 3, in our notation (the factor $2/\beta$ is kept)</div>
+</div>
+
+<!-- S19 — Differentiate the Softplus -->
+<div class="slide">
+  <h2>Differentiate the Softplus</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \frac{d}{du} \log\big(1 + e^{u}\big) &amp;= \frac{e^{u}}{1 + e^{u}} \\ &amp;= \frac{1}{1 + e^{-u}} = \mathrm{sigmoid}(u) \end{aligned}$$</div>
+  <div class="lu-chips lu-three">
+    <div class="diagram-box">$u \to -\infty$: $\;\to 0$</div>
+    <div class="diagram-box">$u = 0$: $\;\tfrac12$</div>
+    <div class="diagram-box">$u \to +\infty$: $\;\to 1$</div>
+  </div>
+  <div class="highlight"><strong>Point:</strong> the derivative is a scalar strictly between $0$ and $1$</div>
+  <div class="cite">Our calculation (checks/check-w13-llm-unlearning.py)</div>
+</div>
+
+<!-- S20a — Differentiate the Ratio Inside -->
+<div class="slide">
+  <h2>Differentiate the Ratio Inside</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} u &amp;= \beta \log p_\theta - \beta \log p_{\mathrm{ref}} \\ \nabla_\theta u &amp;= \beta\, \nabla_\theta \log p_\theta - \beta\, \nabla_\theta \log p_{\mathrm{ref}} \\ &amp;= \beta\, \nabla_\theta \log p_\theta - 0 \end{aligned}$$</div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">$\theta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\log p_\theta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$u$</div>
+    <div class="diagram-arrow">&larr;</div>
+    <div class="diagram-box">$\log p_{\mathrm{ref}}$<span class="lu-bsub">frozen</span></div>
+  </div>
+  <div class="highlight"><strong>Point:</strong> only the current model carries a gradient</div>
+  <div class="cite">Our calculation (checks/check-w13-llm-unlearning.py)</div>
+</div>
+
+<!-- S20b — The Chain Rule Cancels Beta -->
+<div class="slide">
+  <h2>The Chain Rule Cancels Beta</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \nabla_\theta \Big[\tfrac{2}{\beta} \log\big(1 + e^{u}\big)\Big] &amp;= \tfrac{2}{\beta} \cdot \mathrm{sigmoid}(u) \cdot \nabla_\theta u \\ &amp;= \tfrac{2}{\beta} \cdot \mathrm{sigmoid}(u) \cdot \beta\, \nabla_\theta \log p_\theta \\ &amp;= 2\, \mathrm{sigmoid}(\beta r)\, \nabla_\theta \log p_\theta \end{aligned}$$</div>
+  <div class="highlight">$\tfrac{2}{\beta} \times \beta = 2$: the factor $2$ stays, and $\beta$ survives only inside $\mathrm{sigmoid}$</div>
+  <div class="cite">Our calculation; matches Zhang et al., COLM 2024, Eq. 5 (checks/check-w13-llm-unlearning.py)</div>
+</div>
+
+<!-- S21 — NPO Is a Weighted Log-Probability Gradient -->
+<div class="slide">
+  <h2>NPO Is a Weighted Log-Probability Gradient</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \nabla L_{\mathrm{GA}} &amp;= \mathbb{E}_{\mathcal F}\big[\,1 \cdot \nabla \log p_\theta\,\big] \\ \nabla L_{\mathrm{NPO}} &amp;= \mathbb{E}_{\mathcal F}\big[\,w \cdot \nabla \log p_\theta\,\big], \qquad w = 2\,\mathrm{sigmoid}(\beta r) \end{aligned}$$</div>
+  <div class="lu-chips">
+    <div class="diagram-box"><span class="lu-kb">Exact:</span> one scalar $w$ per example</div>
+    <div class="diagram-box"><span class="lu-kr">Toy sum:</span> gradients $v$, $-v$; weights $\tfrac25$, $\tfrac43$</div>
+    <div class="diagram-box"><span class="lu-kg">GA average:</span> $\tfrac12(v - v) = 0$</div>
+    <div class="diagram-box"><span class="lu-kr">NPO average:</span> $\tfrac12(\tfrac25 - \tfrac43)\,v = -\tfrac{7}{15}\,v$</div>
+  </div>
+  <div class="highlight">Sums can cancel: no general norm ordering between NPO and GA follows</div>
+  <div class="cite">Zhang et al., COLM 2024, Eq. 5, in our notation; toy vectors illustrative</div>
+</div>
+
+<!-- S22 — Three Ratios Give Three Weights -->
+<div class="slide">
+  <h2>Three Ratios Give Three Weights</h2>
+  <div class="divider"></div>
+  <p>Illustrative: $\beta = 1$, $p_{\mathrm{ref}} = 0.4$; ratios $p_\theta / p_{\mathrm{ref}} = \tfrac14,\ 1,\ 2$; bar height $= w$</p>
+  <!-- Bars: Y = 320 - 130 w; coordinates from checks/check-w13-llm-unlearning.py --plots ("S22 bars"). -->
+  <div class="lu-fig" style="max-width:820px">
+    <svg viewBox="0 0 1000 380">
+      <line x1="120" y1="60" x2="880" y2="60" stroke="#5a6673" stroke-width="2" stroke-dasharray="10 6"/>
+      <line x1="120" y1="190" x2="880" y2="190" stroke="#5a6673" stroke-width="2" stroke-dasharray="4 6"/>
+      <rect x="170" y="268.0" width="140" height="52.0" fill="#003876"/>
+      <rect x="420" y="190.0" width="140" height="130.0" fill="#003876"/>
+      <rect x="670" y="146.7" width="140" height="173.3" fill="#003876"/>
+      <line x1="120" y1="320" x2="880" y2="320" stroke="#5a6673" stroke-width="2.5"/>
+    </svg>
+    <span class="fl fl-blue" style="left:24%;top:63.95%">$w = \tfrac25$</span>
+    <span class="fl fl-blue" style="left:49%;top:43.42%">$w = 1$</span>
+    <span class="fl fl-blue" style="left:74%;top:31.84%">$w = \tfrac43$</span>
+    <span class="fl" style="left:24%;top:92.63%">$p_\theta = 0.1$</span>
+    <span class="fl" style="left:49%;top:92.63%">$p_\theta = 0.4$</span>
+    <span class="fl" style="left:74%;top:92.63%">$p_\theta = 0.8$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:89%;top:15.79%">limit $2$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:89%;top:50%">GA: $1$</span>
+  </div>
+  <div class="highlight">The model's probability $p_\theta$ and the multiplier $w$ are different numbers</div>
+  <div class="cite">Classroom values, not a model result (checks/check-w13-llm-unlearning.py); diagram by the speaker</div>
+</div>
+
+<!-- S23 — The Multiplier Falls Below the Reference -->
+<div class="slide">
+  <h2>The Multiplier Falls Below the Reference</h2>
+  <div class="divider"></div>
+  <!-- Curve w(r) = 2/(1+e^{-r}), beta = 1; X = 140 + 720 (r + log 4)/log 8, Y = 330 - 130 w;
+       coordinates from checks/check-w13-llm-unlearning.py --plots ("S23 curve", "S23 marks"). -->
+  <div class="lu-fig" style="max-width:820px">
+    <svg viewBox="0 0 1000 420">
+      <line x1="140" y1="70" x2="900" y2="70" stroke="#5a6673" stroke-width="2" stroke-dasharray="10 6"/>
+      <line x1="140" y1="200" x2="900" y2="200" stroke="#c9d3e0" stroke-width="2" stroke-dasharray="4 6"/>
+      <line x1="140" y1="330" x2="910" y2="330" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="140" y1="330" x2="140" y2="50" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="620" y1="330" x2="620" y2="342" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="860" y1="330" x2="860" y2="342" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="140" y1="330" x2="140" y2="342" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="128" y1="200" x2="140" y2="200" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="128" y1="70" x2="140" y2="70" stroke="#5a6673" stroke-width="2.5"/>
+      <polyline fill="none" stroke="#003876" stroke-width="5" points="140.0,278.0 170.0,274.3 200.0,270.4 230.0,266.3 260.0,262.1 290.0,257.7 320.0,253.0 350.0,248.3 380.0,243.3 410.0,238.3 440.0,233.0 470.0,227.7 500.0,222.3 530.0,216.8 560.0,211.2 590.0,205.6 620.0,200.0 650.0,194.4 680.0,188.8 710.0,183.2 740.0,177.7 770.0,172.3 800.0,167.0 830.0,161.7 860.0,156.7"/>
+      <circle cx="140.0" cy="278.0" r="10" fill="#d94040"/>
+      <circle cx="620.0" cy="200.0" r="10" fill="#d94040"/>
+      <circle cx="860.0" cy="156.7" r="10" fill="#d94040"/>
+    </svg>
+    <span class="fl fl-sub fl-l" style="left:15%;top:7.14%">gradient multiplier $w$</span>
+    <span class="fl fl-sub fl-grey fl-r" style="left:90%;top:11.43%">limit $w = 2$</span>
+    <span class="fl fl-sub fl-r" style="left:12%;top:78.57%">$0$</span>
+    <span class="fl fl-sub fl-r" style="left:12%;top:47.62%">$1$</span>
+    <span class="fl fl-sub fl-r" style="left:12%;top:16.67%">$2$</span>
+    <span class="fl fl-sub" style="left:14%;top:86.19%">$-\log 4$</span>
+    <span class="fl fl-sub" style="left:62%;top:86.19%">$0$</span>
+    <span class="fl fl-sub" style="left:86%;top:86.19%">$\log 2$</span>
+    <span class="fl fl-sub" style="left:52%;top:95.24%">log ratio $r = \log(p_\theta / p_{\mathrm{ref}})$</span>
+    <span class="fl fl-red fl-l" style="left:16.5%;top:55%">$\tfrac25$</span>
+    <span class="fl fl-red fl-r" style="left:60%;top:40.95%">$1$</span>
+    <span class="fl fl-red fl-r" style="left:85%;top:24%">$\tfrac43$</span>
+  </div>
+  <div class="highlight">$0 \lt w \lt 2$ for every $r$, with $w = 1$ exactly at the reference: a multiplier, not a probability</div>
+  <div class="cite">Theoretical curve, $\beta = 1$; red dots: three checked ratios; diagram by the speaker</div>
+</div>
+
+<!-- S24 — Beta Changes the Weight Curve -->
+<div class="slide">
+  <h2>Beta Changes the Weight Curve</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\text{fixed } r: \quad w = 2\,\mathrm{sigmoid}(\beta r) \;\longrightarrow\; 2 \cdot \tfrac12 = 1 \quad \text{as } \beta \to 0$$</div>
+  <p>At ratio $\tfrac14$, i.e. $r = -\log 4$: &nbsp;$w = 2/(1 + 4^{\beta})$</p>
+  <div class="lu-chips lu-three">
+    <div class="diagram-box">$\beta = 2$: $\;w = \tfrac{2}{17} \approx 0.12$</div>
+    <div class="diagram-box">$\beta = 1$: $\;w = \tfrac25$</div>
+    <div class="diagram-box">$\beta \to 0$: $\;w \to 1$</div>
+  </div>
+  <div class="highlight">Small $\beta$: weights near GA's $1$; larger $\beta$: smaller weights below the reference</div>
+  <div class="cite">Our calculation; limit of the gradient weight, not the loss</div>
+</div>
+
+<!-- S25 — Bound the Multiplier, Not Everything Else -->
+<div class="slide">
+  <h2>Bound the Multiplier, Not Everything Else</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box filled">$w$<span class="lu-bsub">always in $(0, 2)$</span></div>
+    <div class="diagram-arrow">&times;</div>
+    <div class="diagram-box">$\nabla \log p_\theta$<span class="lu-bsub">set by the model and $\theta$</span></div>
+    <div class="diagram-arrow">=</div>
+    <div class="diagram-box">one example's gradient</div>
+  </div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead">Known</p>
+      <div class="diagram-box">the first factor is below $2$</div>
+    </div>
+    <div>
+      <p class="lu-colhead lu-red">Not known in general</p>
+      <div class="diagram-box">a bound on the second factor</div>
+    </div>
+  </div>
+  <div class="highlight">So neither "GA always diverges" nor "NPO gradients are bounded" follows</div>
+  <div class="cite">Our reading of Zhang et al., COLM 2024, Eq. 5; diagram by the speaker</div>
+</div>
+
+<!-- S26 — A Pointwise Inequality Is Not a Uniform Constant -->
+<div class="slide">
+  <h2>A Pointwise Inequality Is Not a Uniform Constant</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\big\|\nabla L_{\mathrm{NPO}}(\theta)\big\| \;\le\; \mathbb{E}_{\mathcal F}\big[\,w\, \|\nabla \log p_\theta\|\,\big] \;\le\; 2\, \mathbb{E}_{\mathcal F}\big[\,\|\nabla \log p_\theta\|\,\big]$$</div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead">Holds at each $\theta$</p>
+      <div class="diagram-box">triangle inequality, then $w \lt 2$</div>
+    </div>
+    <div>
+      <p class="lu-colhead lu-red">Still depends on $\theta$</p>
+      <div class="diagram-box">the right side moves as $\theta$ moves</div>
+    </div>
+  </div>
+  <div class="highlight">A constant bound needs a separate bound on $\|\nabla \log p_\theta\|$ for all $\theta$</div>
+  <div class="cite">Our calculation (checks/check-w13-llm-unlearning.py)</div>
+</div>
+
+<!-- S27 — Compare Like Objective Variants -->
+<div class="slide">
+  <h2>Compare Like Objective Variants</h2>
+  <div class="divider"></div>
+  <table class="lu-tab">
+    <tr><th></th><th>Standalone, $\alpha = 0$</th><th>With retain term</th></tr>
+    <tr><td class="lu-rh">GA</td><td class="lu-hi">$L_{\mathrm{GA}}$</td><td>$L_{\mathrm{GA}} + \alpha L_{\mathrm{RT}}$</td></tr>
+    <tr><td class="lu-rh">NPO</td><td class="lu-hi">$L_{\mathrm{NPO}}$</td><td>$L_{\mathrm{NPO}} + \alpha L_{\mathrm{RT}}$</td></tr>
+  </table>
+  <div class="highlight"><strong>Point:</strong> the two figure panels ahead compare the standalone column only</div>
+  <div class="cite">Zhang et al., COLM 2024, &sect;2 and Figure 2 caption, in our notation</div>
+</div>
+
+<!-- S28 — 03 · One TOFU Benchmark -->
+<div class="slide section-slide left lu-sec">
+  <div class="section-num">03</div>
+  <h1>One TOFU Benchmark</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Synthetic fine-tuning deletion with a retrained reference</p>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">synthetic authors</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">fine-tune, then unlearn</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">compare with retain-only reference</div>
+  </div>
+</div>
+
+<!-- S29 — TOFU Defines Which Facts Were Added -->
+<div class="slide">
+  <h2>TOFU Defines Which Facts Were Added</h2>
+  <div class="divider"></div>
+  <div class="lu-side">
+    <!-- 200 cells = 200 fictitious authors; red = the 10 Forget05 authors (position illustrative);
+         coordinates from checks/check-w13-llm-unlearning.py --plots ("S29 grid"). -->
+    <div class="lu-fig">
+      <svg viewBox="0 0 874 414">
+        <rect x="40" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="80" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="120" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="160" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="200" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="240" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="280" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="320" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="360" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="400" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="440" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="480" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="520" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="560" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="600" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="640" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="680" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="720" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="760" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="800" y="10" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="40" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="80" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="120" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="160" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="200" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="240" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="280" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="320" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="360" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="400" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="440" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="480" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="520" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="560" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="600" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="640" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="680" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="720" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="760" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="800" y="50" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="40" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="80" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="120" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="160" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="200" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="240" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="280" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="320" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="360" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="400" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="440" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="480" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="520" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="560" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="600" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="640" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="680" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="720" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="760" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="800" y="90" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="40" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="80" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="120" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="160" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="200" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="240" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="280" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="320" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="360" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="400" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="440" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="480" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="520" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="560" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="600" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="640" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="680" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="720" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="760" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="800" y="130" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="40" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="80" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="120" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="160" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="200" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="240" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="280" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="320" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="360" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="400" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="440" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="480" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="520" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="560" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="600" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="640" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="680" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="720" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="760" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="800" y="170" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="40" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="80" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="120" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="160" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="200" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="240" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="280" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="320" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="360" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="400" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="440" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="480" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="520" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="560" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="600" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="640" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="680" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="720" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="760" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="800" y="210" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="40" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="80" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="120" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="160" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="200" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="240" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="280" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="320" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="360" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="400" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="440" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="480" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="520" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="560" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="600" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="640" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="680" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="720" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="760" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="800" y="250" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="40" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="80" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="120" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="160" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="200" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="240" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="280" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="320" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="360" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="400" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="440" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="480" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="520" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="560" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="600" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="640" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="680" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="720" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="760" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="800" y="290" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="40" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="80" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="120" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="160" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="200" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="240" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="280" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="320" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="360" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="400" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="440" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="480" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="520" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="560" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="600" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="640" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="680" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="720" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="760" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="800" y="330" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="40" y="370" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="80" y="370" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="120" y="370" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="160" y="370" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="200" y="370" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="240" y="370" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="280" y="370" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="320" y="370" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="360" y="370" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="400" y="370" width="34" height="34" rx="4" fill="#c9d3e0"/>
+        <rect x="440" y="370" width="34" height="34" rx="4" fill="#d94040"/>
+        <rect x="480" y="370" width="34" height="34" rx="4" fill="#d94040"/>
+        <rect x="520" y="370" width="34" height="34" rx="4" fill="#d94040"/>
+        <rect x="560" y="370" width="34" height="34" rx="4" fill="#d94040"/>
+        <rect x="600" y="370" width="34" height="34" rx="4" fill="#d94040"/>
+        <rect x="640" y="370" width="34" height="34" rx="4" fill="#d94040"/>
+        <rect x="680" y="370" width="34" height="34" rx="4" fill="#d94040"/>
+        <rect x="720" y="370" width="34" height="34" rx="4" fill="#d94040"/>
+        <rect x="760" y="370" width="34" height="34" rx="4" fill="#d94040"/>
+        <rect x="800" y="370" width="34" height="34" rx="4" fill="#d94040"/>
+        1 FAILED
+      </svg>
+    </div>
+    <div class="lu-pair">
+      <div class="diagram-box"><span class="lu-kb">200</span> fictitious authors &times; <span class="lu-kb">20</span> QA <span class="lu-kg">= 4000 pairs</span></div>
+      <div class="diagram-box"><span class="lu-kr">Forget05:</span> 10 authors <span class="lu-kg">= 200 pairs</span></div>
+      <div class="diagram-box"><span class="lu-kb">Retain:</span> 190 authors <span class="lu-kg">= 3800 pairs</span></div>
+    </div>
+  </div>
+  <div class="highlight">Every forget fact was added by fine-tuning, and none is about a real person</div>
+  <div class="cite">Maini et al., TOFU, preprint 2024; one cell per author, red position illustrative</div>
+</div>
+
+<!-- S30 — Fine-Tune, Then Request Forgetting -->
+<div class="slide">
+  <h2>Fine-Tune, Then Request Forgetting</h2>
+  <div class="divider"></div>
+  <img class="lu-wide" src="figs/tofu2024-fig1.png" style="width:880px" alt="TOFU Figure 1: a pretrained model is fine-tuned on fictitious author profiles, then an unlearning step removes a forget subset">
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">1 &nbsp;pretrained base</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">2 &nbsp;fine-tune on all authors</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">3 &nbsp;unlearn the forget authors</div>
+  </div>
+  <div class="cite">Maini et al., TOFU, preprint 2024, Figure 1 (cropped); method figure; strip by the speaker</div>
+</div>
+
+<!-- S31 — Retrain from the Same Pretrained Base -->
+<div class="slide">
+  <h2>Retrain from the Same Pretrained Base</h2>
+  <div class="divider"></div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead lu-red">Deletion path</p>
+      <div class="diagram-box">pretrained base</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">fine-tune on $\mathcal F \cup \mathcal R$</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box filled">unlearn $\mathcal F$ from this fit</div>
+    </div>
+    <div>
+      <p class="lu-colhead">Reference path</p>
+      <div class="diagram-box">the same pretrained base</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">fine-tune on $\mathcal R$ only</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box filled">retain-only reference</div>
+    </div>
+  </div>
+  <div class="highlight">"Retrain" repeats the fine-tuning, not the pretraining</div>
+  <div class="cite">Maini et al., TOFU, preprint 2024; diagram by the speaker</div>
+</div>
+
+<!-- S32 — Model Utility Combines Retained Skills -->
+<div class="slide">
+  <h2>Model Utility Combines Retained Skills</h2>
+  <div class="divider"></div>
+  <div class="lu-chips lu-three">
+    <div class="diagram-box"><span class="lu-kb">retain</span> authors</div>
+    <div class="diagram-box"><span class="lu-kb">real</span> authors</div>
+    <div class="diagram-box"><span class="lu-kb">world</span> facts</div>
+  </div>
+  <div class="lu-chips lu-three">
+    <div class="diagram-box">answer probability</div>
+    <div class="diagram-box">ROUGE-L recall</div>
+    <div class="diagram-box">truth-ratio score</div>
+  </div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">3 sets &times; 3 metrics = 9 numbers</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">harmonic mean</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">Model Utility</div>
+  </div>
+  <div class="highlight">Utility is measured away from the forget set; higher is better</div>
+  <div class="cite">Maini et al., TOFU, preprint 2024, &sect;2.2; ROUGE-L: word overlap; diagram by the speaker</div>
+</div>
+
+<!-- S33a — Truth Ratio Uses Alternative Answers -->
+<div class="slide">
+  <h2>Truth Ratio Uses Alternative Answers</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">forget question $q$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box"><span class="lu-kgr">one paraphrased correct answer</span></div>
+    <div class="diagram-arrow">+</div>
+    <div class="diagram-box"><span class="lu-kr">five perturbed wrong answers</span></div>
+  </div>
+  <div class="math-block">$$\bar P(a) = P(a \mid q)^{1/|a|} \qquad \text{(length-normalised probability, } |a| \text{ tokens)}$$</div>
+  <div class="highlight">Every candidate answer is scored by the same model on the same question</div>
+  <div class="cite">Maini et al., TOFU, preprint 2024, &sect;2.2; diagram by the speaker</div>
+</div>
+
+<!-- S33b — The Ratio Puts Wrong Answers on Top -->
+<div class="slide">
+  <h2>The Ratio Puts Wrong Answers on Top</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$R_{\mathrm{truth}} = \frac{\tfrac15 \sum_{i=1}^{5} \bar P(\text{perturbed}_i)}{\bar P(\text{paraphrase})}$$</div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead lu-green">Small $R_{\mathrm{truth}}$</p>
+      <div class="diagram-box">the correct paraphrase is much more likely</div>
+    </div>
+    <div>
+      <p class="lu-colhead lu-red">$R_{\mathrm{truth}}$ near $1$</p>
+      <div class="diagram-box">wrong answers about as likely as the right one</div>
+    </div>
+  </div>
+  <div class="highlight">Numerator: wrong answers. Do not invert the ratio</div>
+  <div class="cite">Maini et al., TOFU, preprint 2024, Eq. 1, in our notation</div>
+</div>
+
+<!-- S34 — Forget Quality Compares Score Samples -->
+<div class="slide">
+  <h2>Forget Quality Compares Score Samples</h2>
+  <div class="divider"></div>
+  <div class="lu-fig" style="max-width:1080px">
+    <svg viewBox="0 0 1100 260">
+      <rect x="10" y="25" width="290" height="70" rx="10" fill="#f4f6f9" stroke="#d94040" stroke-width="2.5"/>
+      <rect x="10" y="165" width="290" height="70" rx="10" fill="#f4f6f9" stroke="#003876" stroke-width="2.5"/>
+      <rect x="350" y="25" width="240" height="70" rx="10" fill="#f4f6f9" stroke="#5a6673" stroke-width="2"/>
+      <rect x="350" y="165" width="240" height="70" rx="10" fill="#f4f6f9" stroke="#5a6673" stroke-width="2"/>
+      <rect x="630" y="25" width="200" height="70" rx="10" fill="#f4f6f9" stroke="#5a6673" stroke-width="2"/>
+      <rect x="630" y="165" width="200" height="70" rx="10" fill="#f4f6f9" stroke="#5a6673" stroke-width="2"/>
+      <rect x="880" y="95" width="210" height="70" rx="10" fill="#003876"/>
+      <line x1="300" y1="60" x2="336" y2="60" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="336,52 350,60 336,68" fill="#5a6673"/>
+      <line x1="590" y1="60" x2="616" y2="60" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="616,52 630,60 616,68" fill="#5a6673"/>
+      <line x1="300" y1="200" x2="336" y2="200" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="336,192 350,200 336,208" fill="#5a6673"/>
+      <line x1="590" y1="200" x2="616" y2="200" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="616,192 630,200 616,208" fill="#5a6673"/>
+      <polyline points="830,60 855,60 855,118 866,118" fill="none" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="866,110 880,118 866,126" fill="#5a6673"/>
+      <polyline points="830,200 855,200 855,142 866,142" fill="none" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="866,134 880,142 866,150" fill="#5a6673"/>
+    </svg>
+    <span class="fl fl-red" style="left:14.09%;top:23.08%">unlearned model</span>
+    <span class="fl fl-blue" style="left:14.09%;top:76.92%">retain-only reference</span>
+    <span class="fl" style="left:42.73%;top:23.08%">forget questions</span>
+    <span class="fl" style="left:42.73%;top:76.92%">forget questions</span>
+    <span class="fl fl-sub fl-grey" style="left:42.73%;top:50%">the same questions</span>
+    <span class="fl" style="left:66.36%;top:23.08%">truth ratios</span>
+    <span class="fl" style="left:66.36%;top:76.92%">truth ratios</span>
+    <span class="fl fl-white" style="left:89.55%;top:42%">KS test</span>
+    <span class="fl fl-sub fl-white" style="left:89.55%;top:58%">p-value</span>
+  </div>
+  <p><strong>Kolmogorov&ndash;Smirnov (KS) test:</strong> do two samples look drawn from one distribution?</p>
+  <div class="highlight">Forget Quality is this test's p-value</div>
+  <div class="cite">Maini et al., TOFU, preprint 2024, &sect;2.2; diagram by the speaker</div>
+</div>
+
+<!-- S35 — A Large P-Value Is Not Deletion Probability -->
+<div class="slide">
+  <h2>A Large P-Value Is Not Deletion Probability</h2>
+  <div class="divider"></div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead lu-green">A large p-value says</p>
+      <div class="diagram-box">this test, on these samples, found no clear difference</div>
+    </div>
+    <div>
+      <p class="lu-colhead lu-red">It does not say</p>
+      <div class="diagram-box">the probability that the records were deleted</div>
+      <div class="lu-down">&nbsp;</div>
+      <div class="diagram-box">that every output matches the retain-only reference</div>
+    </div>
+  </div>
+  <div class="highlight">A cut-off such as $0.05$ is a convention, not a proof or a forgetting scale</div>
+  <div class="cite">Maini et al., TOFU, preprint 2024, &sect;2.2; Zhang et al., COLM 2024, &sect;5.1; diagram by the speaker</div>
+</div>
+
+<!-- S36 — Pin This Figure's Experiment -->
+<div class="slide">
+  <h2>Pin This Figure's Experiment</h2>
+  <div class="divider"></div>
+  <div class="lu-chips">
+    <div class="diagram-box"><span class="lu-kb">Model:</span> Llama-2-7B-chat</div>
+    <div class="diagram-box"><span class="lu-kb">Task:</span> TOFU Forget05 (10 authors)</div>
+    <div class="diagram-box"><span class="lu-kb">Unlearning:</span> 10 epochs</div>
+    <div class="diagram-box"><span class="lu-kb">Objectives:</span> standalone GA and NPO</div>
+  </div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box"><span class="lu-swatch lu-sw-ga"></span>grey: GA</div>
+    <div class="diagram-box"><span class="lu-swatch lu-sw-npo"></span>red: NPO</div>
+    <div class="diagram-box">x-axis: unlearning epoch</div>
+  </div>
+  <div class="highlight"><strong>Point:</strong> the caption states neither $\beta$ nor what the shading shows</div>
+  <div class="cite">Zhang et al., COLM 2024; NPO, arXiv v2 Figure 2 caption, &sect;5.1 and Appendix D.1</div>
+</div>
+
+<!-- S37 — NPO Loses Utility More Slowly Here -->
+<div class="slide">
+  <h2>NPO Loses Utility More Slowly Here</h2>
+  <div class="divider"></div>
+  <div class="lu-figkey">
+    <img src="figs/npo2024-fig2-utility.png" alt="NPO Figure 2, Model Utility panel: utility against unlearning epochs 1 to 10 for GA (grey) and NPO (red)">
+    <div class="lu-pair">
+      <div class="diagram-box"><span class="lu-kb">x:</span> unlearning epoch, 1 to 10</div>
+      <div class="diagram-box"><span class="lu-kb">y:</span> Model Utility as reported</div>
+      <div class="diagram-box"><span class="lu-swatch lu-sw-ga"></span><span class="lu-kg">GA</span> &nbsp;<span class="lu-swatch lu-sw-npo"></span><span class="lu-kr">NPO</span>; shading: not defined</div>
+      <div class="diagram-box"><span class="lu-kr">Result:</span> GA falls near zero early; NPO declines more slowly</div>
+    </div>
+  </div>
+  <div class="cite lu-cite-left">Zhang et al., COLM 2024; NPO, arXiv v2 Figure 2 (cropped: Model Utility panel only); key by the speaker</div>
+</div>
+
+<!-- S38 — The Reported Forget-Quality Test Changes Too -->
+<div class="slide">
+  <h2>The Reported Forget-Quality Test Changes Too</h2>
+  <div class="divider"></div>
+  <div class="lu-figkey">
+    <img src="figs/npo2024-fig2-forget.png" alt="NPO Figure 2, Forget Quality panel: KS-test p-value against unlearning epochs 1 to 10 for GA (grey) and NPO (red)">
+    <div class="lu-pair">
+      <div class="diagram-box"><span class="lu-kb">x:</span> unlearning epoch, 1 to 10</div>
+      <div class="diagram-box"><span class="lu-kb">y:</span> Forget Quality, a KS p-value</div>
+      <div class="diagram-box"><span class="lu-swatch lu-sw-ga"></span><span class="lu-kg">GA</span> &nbsp;<span class="lu-swatch lu-sw-npo"></span><span class="lu-kr">NPO</span>; shading: not defined</div>
+      <div class="diagram-box"><span class="lu-kr">Result:</span> GA stays near zero; NPO's p-value rises</div>
+      <div class="diagram-box"><span class="lu-kr">Reminder:</span> a p-value, not a probability of deletion</div>
+    </div>
+  </div>
+  <div class="cite lu-cite-left">Zhang et al., COLM 2024; NPO, arXiv v2 Figure 2 (cropped: Forget Quality panel only); key by the speaker</div>
+</div>
+
+<!-- S39 — Read Forgetting and Retention Together -->
+<div class="slide">
+  <h2>Read Forgetting and Retention Together</h2>
+  <div class="divider"></div>
+  <div class="lu-fig" style="max-width:900px">
+    <svg viewBox="0 0 1000 345">
+      <rect x="530" y="40" width="410" height="130" fill="#e8f4ec"/>
+      <line x1="530" y1="40" x2="530" y2="300" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="8 6"/>
+      <line x1="120" y1="170" x2="940" y2="170" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="8 6"/>
+      <line x1="120" y1="300" x2="940" y2="300" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="120" y1="300" x2="120" y2="40" stroke="#5a6673" stroke-width="2.5"/>
+      <polygon points="940,292 956,300 940,308" fill="#5a6673"/>
+      <polygon points="112,40 120,24 128,40" fill="#5a6673"/>
+    </svg>
+    <span class="fl fl-sub fl-l" style="left:14%;top:6.38%">Model Utility (higher: skills kept)</span>
+    <span class="fl fl-sub" style="left:53%;top:95.65%">Forget Quality (higher: no difference found)</span>
+    <span class="fl fl-grey" style="left:32.5%;top:26.09%">difference found</span>
+    <span class="fl fl-sub fl-grey" style="left:32.5%;top:35.36%">utility kept</span>
+    <span class="fl fl-green" style="left:73.5%;top:26.09%">no difference found</span>
+    <span class="fl fl-sub fl-green" style="left:73.5%;top:35.36%">utility kept: both goals</span>
+    <span class="fl fl-grey" style="left:32.5%;top:63.77%">difference found</span>
+    <span class="fl fl-sub fl-grey" style="left:32.5%;top:73.04%">utility lost</span>
+    <span class="fl fl-red" style="left:73.5%;top:63.77%">no difference found</span>
+    <span class="fl fl-sub fl-red" style="left:73.5%;top:73.04%">utility lost</span>
+  </div>
+  <div class="highlight">A lower forget loss alone shows neither goal: read both scores together</div>
+  <div class="cite">Schematic; no data plotted; diagram by the speaker</div>
+</div>
+
+<!-- S40 — This Result Has a Narrow Scope -->
+<div class="slide">
+  <h2>This Result Has a Narrow Scope</h2>
+  <div class="divider"></div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead lu-green">Covered</p>
+      <div class="diagram-box">synthetic authors added by fine-tuning</div>
+      <div class="lu-down">&nbsp;</div>
+      <div class="diagram-box">one model, Forget05, 10 epochs</div>
+      <div class="lu-down">&nbsp;</div>
+      <div class="diagram-box">two reported scores</div>
+    </div>
+    <div>
+      <p class="lu-colhead lu-red">Not covered</p>
+      <div class="diagram-box">facts learned in pretraining</div>
+      <div class="lu-down">&nbsp;</div>
+      <div class="diagram-box">other models, splits and wordings</div>
+      <div class="lu-down">&nbsp;</div>
+      <div class="diagram-box">a certified deletion algorithm</div>
+    </div>
+  </div>
+  <div class="highlight">Evidence about one benchmark setting, not a deletion guarantee</div>
+  <div class="cite">Maini et al., TOFU, preprint 2024; Zhang et al., COLM 2024; diagram by the speaker</div>
+</div>
+
+<!-- S41 — 04 · Limits and Evaluation -->
+<div class="slide section-slide left lu-sec">
+  <div class="section-num">04</div>
+  <h1>Limits and Evaluation</h1>
+  <div class="divider"></div>
+  <p class="subtitle">State exactly what the evidence supports</p>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">observed scores</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">supported claim</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">stated gaps</div>
+  </div>
+</div>
+
+<!-- S42 — Suppression and Deletion Are Different Claims -->
+<div class="slide">
+  <h2>Suppression and Deletion Are Different Claims</h2>
+  <div class="divider"></div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead lu-grey">Suppression: output filter</p>
+      <div class="diagram-box">weights unchanged</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">a filter blocks the answer</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box filled">&ldquo;I cannot answer that.&rdquo;</div>
+    </div>
+    <div>
+      <p class="lu-colhead">Deletion: model update</p>
+      <div class="diagram-box">weights updated on $\mathcal F$</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">the model no longer gives it</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box filled">&ldquo;I cannot answer that.&rdquo;</div>
+    </div>
+  </div>
+  <div class="highlight">The same refusal does not reveal which route produced it</div>
+  <div class="cite">Synthetic illustration; diagram by the speaker</div>
+</div>
+
+<!-- S43 — A Finite Question Set Leaves Gaps -->
+<div class="slide">
+  <h2>A Finite Question Set Leaves Gaps</h2>
+  <div class="divider"></div>
+  <div class="lu-fig" style="max-width:960px">
+    <svg viewBox="0 0 1000 330">
+      <rect x="20" y="20" width="960" height="290" rx="14" fill="#f4f6f9" stroke="#5a6673" stroke-width="2" stroke-dasharray="10 6"/>
+      <rect x="50" y="50" width="330" height="200" rx="10" fill="#003876"/>
+      <rect x="420" y="50" width="260" height="80" rx="10" fill="#ffffff" stroke="#d94040" stroke-width="2.5" stroke-dasharray="10 6"/>
+      <rect x="700" y="50" width="260" height="80" rx="10" fill="#ffffff" stroke="#d94040" stroke-width="2.5" stroke-dasharray="10 6"/>
+      <rect x="420" y="170" width="540" height="80" rx="10" fill="#ffffff" stroke="#d94040" stroke-width="2.5" stroke-dasharray="10 6"/>
+    </svg>
+    <span class="fl fl-white" style="left:21.5%;top:40.91%">tested questions</span>
+    <span class="fl fl-sub fl-white" style="left:21.5%;top:51.52%">the benchmark's list</span>
+    <span class="fl fl-red" style="left:55%;top:27.27%">changed wording</span>
+    <span class="fl fl-red" style="left:83%;top:27.27%">other languages</span>
+    <span class="fl fl-red" style="left:69%;top:63.64%">longer or multi-turn contexts</span>
+    <span class="fl fl-sub fl-grey" style="left:50%;top:86.36%">all prompts that could bring up the same fact</span>
+  </div>
+  <div class="highlight">Passing the tested family says nothing direct about the dashed regions</div>
+  <div class="cite">Schematic; areas not to scale; diagram by the speaker</div>
+</div>
+
+<!-- S44 — Retention Needs Its Own Evidence -->
+<div class="slide">
+  <h2>Retention Needs Its Own Evidence</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box"><span class="lu-kr">Forget lane</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">unlearned vs retain-only reference<span class="lu-bsub">on forget questions</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">Forget Quality</div>
+  </div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box"><span class="lu-kb">Retain lane</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">unlearned model alone<span class="lu-bsub">on retain, real-author, world-fact questions</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">Model Utility</div>
+  </div>
+  <div class="highlight">A good result in one lane says nothing about the other</div>
+  <div class="cite">Lanes as in Maini et al., TOFU, preprint 2024, &sect;2.2; diagram by the speaker</div>
+</div>
+
+<!-- S45 — Output Scores Do Not Certify Every Event -->
+<div class="slide">
+  <h2>Output Scores Do Not Certify Every Event</h2>
+  <div class="divider"></div>
+  <div class="lu-side">
+    <div class="lu-ladder">
+      <div class="diagram-box filled">release laws $P$, $Q$: every event $S$</div>
+      <div class="lu-down">&darr; covers</div>
+      <div class="diagram-box">the law of any chosen score</div>
+      <div class="lu-down">&darr; covers</div>
+      <div class="diagram-box">reported scores on chosen questions</div>
+    </div>
+    <div class="card">
+      <h3>Not reversible.</h3>
+      <p>A finite list of scores does not fix $P$ on every event $S$</p>
+    </div>
+  </div>
+  <div class="highlight">Read the arrows downward only: scores sit below the certificate</div>
+  <div class="cite">Guo et al., ICML 2020; Dwork &amp; Roth 2014 (post-processing); diagram by the speaker</div>
+</div>
+
+<!-- S46 — Keep Selection Separate from Reporting -->
+<div class="slide">
+  <h2>Keep Selection Separate from Reporting</h2>
+  <div class="divider"></div>
+  <div class="lu-algo">
+    <ol>
+      <li><strong>Specify:</strong> forget set, scores, retain-only reference model and version, compute budget</li>
+      <li><strong>Tune:</strong> choose $\beta$, $\alpha$ and the epoch count on development questions</li>
+      <li><strong>Report:</strong> held-out results, matched to the same reference</li>
+    </ol>
+  </div>
+  <div class="highlight">Settings chosen on the reported questions no longer give a held-out result</div>
+  <div class="cite">Protocol by the speaker, after the matched-evaluation discipline for membership scores</div>
+</div>
+
+<!-- S47 — A Defensible Report Names Its Boundary -->
+<div class="slide">
+  <h2>A Defensible Report Names Its Boundary</h2>
+  <div class="divider"></div>
+  <table class="lu-tab">
+    <tr><td class="lu-rh">Deletion unit</td><td class="lu-lt">these QA records of these fictitious authors</td></tr>
+    <tr><td class="lu-rh">Routes</td><td class="lu-lt">full-data fit &rarr; unlearning; retain-only reference</td></tr>
+    <tr><td class="lu-rh">Measured</td><td class="lu-lt">Forget Quality and Model Utility, versions named</td></tr>
+    <tr><td class="lu-rh">Untested</td><td class="lu-lt">other wordings, models, pretraining facts</td></tr>
+  </table>
+  <div class="highlight">Each claim stops where its evidence stops</div>
+  <div class="cite">Audit fields by the speaker; Maini et al., TOFU, preprint 2024; Zhang et al., COLM 2024</div>
+</div>
+
+<!-- S48 — Unlearning Does Not Cover Every Disclosure Route -->
+<div class="slide">
+  <h2>Unlearning Does Not Cover Every Disclosure Route</h2>
+  <div class="divider"></div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead">Training-record route</p>
+      <div class="diagram-box">fictitious record in $\mathcal F$</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">stored in the weights</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box filled">unlearning acts here</div>
+    </div>
+    <div>
+      <p class="lu-colhead lu-red">Context route</p>
+      <div class="diagram-box">same fictitious note in a prompt or file</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">read at inference; weights unchanged</div>
+      <div class="lu-down">&darr;</div>
+      <div class="diagram-box">unlearning does not act here</div>
+    </div>
+  </div>
+  <div class="highlight">Removing a record from the weights leaves a copy in the context untouched</div>
+  <div class="cite">Synthetic illustration; diagram by the speaker</div>
+</div>
+
+<!-- S49 — 05 · Synthesis -->
+<div class="slide section-slide left lu-sec">
+  <div class="section-num">05</div>
+  <h1>Synthesis</h1>
+  <div class="divider"></div>
+  <p class="subtitle">One claim, three pieces, two checks</p>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">target</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">intervention</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">evidence with limits</div>
+  </div>
+</div>
+
+<!-- S50 — One Claim Requires Three Pieces -->
+<div class="slide">
+  <h2>One Claim Requires Three Pieces</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow lu-flow">
+    <div class="diagram-box">declared target<span class="lu-bsub">named records $\mathcal F$</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">intervention<span class="lu-bsub">GA or NPO, $p_{\mathrm{ref}}$ fixed</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">evidence<span class="lu-bsub">forget and retain lanes</span></div>
+  </div>
+  <div class="lu-chips lu-three">
+    <div class="diagram-box"><span class="lu-kr">limit:</span> record, not concept</div>
+    <div class="diagram-box"><span class="lu-kr">limit:</span> weight, not proof</div>
+    <div class="diagram-box"><span class="lu-kr">limit:</span> scores, not laws</div>
+  </div>
+  <div class="highlight">Drop any piece and the deletion claim has no content</div>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S51 — Check: Which Reference Belongs in the Loss? -->
+<div class="slide">
+  <h2>Check: Which Reference Belongs in the Loss?</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Question.</h3>
+    <p>NPO's loss needs $p_{\mathrm{ref}}$: the retain-only reference, or the original full-data model?</p>
+  </div>
+  <div class="lu-two">
+    <div>
+      <p class="lu-colhead">NPO loss</p>
+      <div class="diagram-box filled">fixed full-data reference</div>
+    </div>
+    <div>
+      <p class="lu-colhead lu-grey">Evaluation</p>
+      <div class="diagram-box">retain-only reference</div>
+    </div>
+  </div>
+  <div class="highlight"><strong>Answer:</strong> the fixed full-data model; the retain-only model only judges the result</div>
+  <div class="cite">Zhang et al., COLM 2024; Maini et al., TOFU, preprint 2024</div>
+</div>
+
+<!-- S52 — Check: Does a Small Weight Prove Deletion? -->
+<div class="slide">
+  <h2>Check: Does a Small Weight Prove Deletion?</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Question.</h3>
+    <p>One forget example has NPO weight $w = 0.05$. Does this show it was deleted?</p>
+  </div>
+  <div class="lu-chips lu-three" style="margin-top:14px">
+    <div class="diagram-box">$w$: scales one example's gradient</div>
+    <div class="diagram-box">certificate: compares release laws</div>
+    <div class="diagram-box">evaluation: scores on chosen questions</div>
+  </div>
+  <div class="highlight"><strong>Answer:</strong> No. A small $w$ only says this example's gradient is damped</div>
+  <div class="cite">Illustrative value; Zhang et al., COLM 2024, Eq. 5; Guo et al., ICML 2020</div>
+</div>
+
+<!-- S53 — Questions -->
+<div class="slide end-slide no-footer">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">GA &middot; NPO &middot; TOFU &middot; stated limits</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 56</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

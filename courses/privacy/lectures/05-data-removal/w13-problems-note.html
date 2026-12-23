@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Privacy &middot; Problem Session 13: Gaussian Unlearning Comparisons &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 4px; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Problem Session 13 &middot; Gaussian Unlearning Comparisons &mdash; Notes</h1>
+<p class="meta">Companion to <code>w13-problems.html</code> (28 slides, 60 minutes including student attempts). One archived exercise: Homework 4, Problem 5(b)&ndash;(c), certified unlearning by Gaussian output noise. Part (a) only restated its own hypothesis, so it is absorbed into the supplied residual premise (slide 5). Rigorous mode: every step of the part (b) argument is on the slides; part (c) is read as a comparison of two sufficient bounds.</p>
+<p class="meta"><strong>Timing.</strong> Total 60 minutes. Setup 8 (slides 1&ndash;5); Compare two noisy releases 26 (slides 6&ndash;16); Read the scaling 20 (slides 17&ndash;24); Synthesis 6 (slides 25&ndash;28). Student attempts: slide 8 (7 min) and slide 19 (6 min). The attempt slides show no solution; the notes for those slides carry timed hints and the full solution, and the slides that follow present it.</p>
+<p class="meta"><strong>Conventions.</strong> $D$ is a training set of size $n\ge2$, $z\in D$ the record to delete, $z'$ another record of $D$. $u(D,z)$ is the deterministic deletion output (it may use the stored model $\theta_o$); $A_0$ is the deterministic retraining map. $N,N'\sim\mathcal N(0,\sigma^2I_d)$ with one public $\sigma$ fixed before any data. $P=P_{D,z}$ is the law of the post-deletion release $u(D,z)+N$; $Q=Q_{D,z}$ the law of the retraining reference $A_0(D\setminus\{z\})+N'$; $S$ is a measurable event. $c_\delta=\sqrt{2\ln(1.25/\delta)}$. Ranges throughout: $0\lt\varepsilon\lt1$, $0\lt\delta\le\tfrac12$. $\sigma_U$ and $\sigma_{DP}$ name the two sufficient scales of part (c).</p>
+<p class="meta"><strong>Adaptation.</strong> Three repairs, each shown on the slides as a supplied premise and labelled. (1) The original compares the noisy release with the noiseless retrain $A(D\setminus\{z\})$; we compare with the noisy reference $A_0(D\setminus\{z\})+N'$ under the same public $\sigma$ (slide 13 shows why the noiseless comparison fails). (2) The original derives its residual bound from a global $\lambda$-strongly convex and $G$-Lipschitz loss, a pair that cannot hold together on all of $\mathbb R^d$; we take a uniform residual $\rho\le K/n^2$ with $K=C_2G^2/\lambda^2$ as given, neither derived from Problem 4 nor equal to the lecture's retained-Newton constant $MG^2/(2\lambda^3n^2)$. (3) Part (c) quotes $\sigma\propto1/(n\varepsilon)$ for model DP without a premise; we supply a model-DP sensitivity $K_{DP}/n$. The original solution's sentence attributing the bound to Guo et al. (2020) and its unqualified "easier for large $n$" are corrected on slides 20&ndash;24. Original wording is quoted only in these notes (slides 3, 5, 7, 11, 18, 20).</p>
+<p class="meta"><strong>Sources.</strong> <code>courses/privacy/exam/hw4.tex</code>, Problem 5: setup lines 296&ndash;305, part (a) 307&ndash;310, part (b) 312&ndash;320, part (c) 322; original solution lines 326&ndash;343. The archive is not edited. Gaussian recall: the Week 4 lecture, slide slide &ldquo;Gaussian mechanism&rdquo;ldquo;The Gaussian Mechanism Theoremslide &ldquo;Gaussian mechanism&rdquo;rdquo; (<code>02-private-learning/w04-approximate-dp.html</code>), and Dwork &amp; Roth 2014, Theorem A.1 (Appendix A). Job evidence E04, E07, E08, E13&ndash;E16. The constants $K=K_{DP}=1$, $\varepsilon=0.5$, $\delta=10^{-5}$ and the toy Gaussian on slide 13 are illustrative; every printed number and plotted coordinate is checked in <code>checks/check-w13-problems.py</code> (our calculation; exact rational arithmetic first, floating point only for $c_\delta$).</p>
+
+<!-- S01 — Gaussian Unlearning Comparisons -->
+<article>
+<h2>1. Gaussian Unlearning Comparisons</h2>
+<p class="pace">Setup &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One archived homework problem, read with a repaired reference: first compare two noisy release laws, then compare two noise rates in $n$.</p>
+<p><span class="kt">Explanation.</span> The session is a problem session, not a lecture. Students should already know the Gaussian mechanism from Week 4; today it is applied to deletion.</p>
+</article>
+
+<!-- S02 — Two Laws, Then Two Rates -->
+<article>
+<h2>2. Two Laws, Then Two Rates</h2>
+<p class="pace">Setup &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Three sections: part (b) as a comparison of two noisy laws, part (c) as a comparison of two sufficient bounds, then a short synthesis.</p>
+<p><span class="kt">Explanation.</span> Section 1 takes 26 minutes, including a 7-minute attempt; section 2 takes 20 minutes, including a 6-minute attempt; the synthesis takes 6 minutes.</p>
+</article>
+
+<!-- S03 — HW4 Q5(b–c), with a Repaired Reference -->
+<article>
+<h2>3. HW4 Q5(b&ndash;c), with a Repaired Reference</h2>
+<p class="pace">Setup &middot; &asymp;1 min &middot; elapsed &asymp;2 min</p>
+<p class="msg"><span class="kt">Message.</span> We solve the historical problem only after supplying three premises it left out or got wrong; each is labelled as a repair.</p>
+<p><span class="kt">Explanation.</span> Premise 1 replaces the noiseless retraining target by a noisy one with the same noise scale. Premise 2 gives the residual bound directly, as a uniform bound with a supplied constant. Premise 3 gives the model-DP sensitivity that part (c) compares against. Say clearly that these are our premises, not the homework's.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Original wording (Homework 4, Problem 5, lines 296&ndash;299).</strong> &ldquo;Building on the previous problem, let $A(D)=\arg\min_\theta L(\theta;D)$ be the (deterministic) full-retrain map, and define the noisy first-order unlearning algorithm $\mathcal U(D,z)=\theta_o(D)+\frac1n H_{\theta_o(D)}^{-1}\nabla_\theta\ell(\theta_o(D);z)+N$, $N\sim\mathcal N(0,\sigma^2I_d)$.&rdquo;</p>
+<p>Our $u(D,z)$ is the deterministic part of $\mathcal U$; nothing in the argument uses its specific Newton form, only the supplied residual bound.</p>
+</div>
+</article>
+
+<!-- S04 — Specify Both Procedures -->
+<article>
+<h2>4. Specify Both Procedures</h2>
+<p class="pace">Setup &middot; &asymp;3 min &middot; elapsed &asymp;5 min</p>
+<p class="msg"><span class="kt">Message.</span> The certificate compares two noisy procedures with the same public $\sigma$: the deletion route $u(D,z)+N$ and the retraining reference $A_0(D\setminus\{z\})+N'$.</p>
+<p><span class="kt">Explanation.</span> The top row may read the stored model $\theta_o$ and the full set $D$; the bottom row sees only $D\setminus\{z\}$. Only the two output laws are compared, so $N$ and $N'$ need not be coupled. The scale $\sigma$ is chosen before any data and published. The guarantee concerns the released output only: it says nothing about $\theta_o$, internal state, logs or earlier releases.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>The noisy reference is repair 1 (job evidence E07, E08). Diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S05 — Take the Valid Residual Bound as Given -->
+<article>
+<h2>5. Take the Valid Residual Bound as Given</h2>
+<p class="pace">Setup &middot; &asymp;3 min &middot; elapsed &asymp;8 min</p>
+<p class="msg"><span class="kt">Message.</span> We take as given that $\|u(D,z)-A_0(D\setminus\{z\})\|\le\rho\le K/n^2$ for every allowed $(D,z)$, with one constant $K$.</p>
+<p><span class="kt">Explanation.</span> The bound is uniform: the same $K$ covers every training set of size $n$ and every deleted record. Writing $K=C_2G^2/\lambda^2$ keeps the historical names but makes no claim about where $K$ comes from. It is not derived from Problem 4, and it is not the retained-Newton constant $MG^2/(2\lambda^3n^2)$ of the lecture. Part (a) of the homework only asked to restate this hypothesis, so it is absorbed here.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Original wording (Homework 4, Problem 5, lines 301&ndash;305).</strong> &ldquo;Assume $\ell$ is $\lambda$-strongly convex and $G$-Lipschitz, and that the first-order approximation in Problem 4(b) has $L_2$ error bounded by $\eta:=\|\theta_u^{\mathrm{1st}}-A(D\setminus\{z\})\|\le\frac{C_2G^2}{\lambda^2n^2}$ for some universal constant $C_2$ (a known second-order bound that you may use without proof).&rdquo;</p>
+<p><strong>Original part (a), lines 307&ndash;310.</strong> &ldquo;Show that the deterministic part of $\mathcal U(D,z)$ differs from $A(D\setminus\{z\})$ in $L_2$ norm by at most $\eta\le\frac{C_2G^2}{\lambda^2n^2}$.&rdquo; The original solution (lines 329&ndash;333) restates the hypothesis.</p>
+<p>Why repaired: a $\lambda$-strongly convex function on all of $\mathbb R^d$ grows at least quadratically, so it cannot be globally $G$-Lipschitz; the historical premise is inconsistent as stated (job evidence E02); E08 asks for the uniform residual premise instead. We assume neither property and keep only the residual bound.</p>
+</div>
+</article>
+
+<!-- S06 — 01 · Compare Two Noisy Releases -->
+<article>
+<h2>6. 01 &middot; Compare Two Noisy Releases</h2>
+<p class="pace">Compare two noisy releases &middot; &asymp;0.5 min &middot; elapsed &asymp;8.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Section 1 finds one public noise scale that makes the two release laws close in both directions.</p>
+<p><span class="kt">Explanation.</span> This is the repaired part (b).</p>
+</article>
+
+<!-- S07 — Task (b): Choose a Sufficient Noise Scale -->
+<article>
+<h2>7. Task (b): Choose a Sufficient Noise Scale</h2>
+<p class="pace">Compare two noisy releases &middot; &asymp;1.5 min &middot; elapsed &asymp;10 min</p>
+<p class="msg"><span class="kt">Message.</span> Find one public $\sigma$ such that $P(S)\le e^{\varepsilon}Q(S)+\delta$ and $Q(S)\le e^{\varepsilon}P(S)+\delta$ for every allowed $(D,z)$ and every measurable $S$.</p>
+<p><span class="kt">Explanation.</span> Read the task aloud and point to the givens: the ranges of $\varepsilon$ and $\delta$, and the uniform residual premise. "Sufficient" matters: we look for a scale that works, not the smallest one.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Original wording (Homework 4, Problem 5(b), lines 312&ndash;320).</strong> &ldquo;Recall the Gaussian-mechanism privacy bound: if $f,g:\mathcal X^n\to\mathbb R^d$ satisfy $\|f(X)-g(X)\|\le\eta$ for every $X$, then $f(X)+N$ and $g(X)+N$ are $(\varepsilon,\delta)$-indistinguishable provided $\sigma\ge\frac{\eta}{\varepsilon}\sqrt{2\log(1.25/\delta)}$. Apply this with $f=\theta_u^{\mathrm{1st}}$ and $g=A(\cdot\setminus\{z\})$ to conclude that $\sigma\ge\frac{C_2G^2}{\lambda^2n^2\varepsilon}\sqrt{2\log(1.25/\delta)}$ yields an $(\varepsilon,\delta)$-certified unlearning algorithm.&rdquo;</p>
+<p>The original gives no range for $\varepsilon,\delta$; we use $0\lt\varepsilon\lt1$, $0\lt\delta\le\tfrac12$, the range of the recalled theorem (job evidence E16).</p>
+</div>
+</article>
+
+<!-- S08 — Attempt (b): Identify the Compared Means -->
+<article>
+<h2>8. Attempt (b): Identify the Compared Means</h2>
+<p class="pace">Compare two noisy releases &middot; &asymp;7 min &middot; elapsed &asymp;17 min</p>
+<p class="msg"><span class="kt">Message.</span> Before any theorem, students name the two means, the shared covariance and the bound on the distance between the means.</p>
+<p><span class="kt">Explanation.</span> Students work in pairs; the slide shows only the blank table.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Timed hints.</strong> At 2 min: "Each law is a fixed vector plus Gaussian noise; what is the fixed vector?" At 4 min: "Do $N$ and $N'$ have the same covariance?" At 6 min: "Which supplied premise bounds the distance between exactly these two vectors?"</p>
+<p><strong>Full solution.</strong> $P_{D,z}=\mathcal N(u(D,z),\sigma^2I)$, so its mean is $u(D,z)$. $Q_{D,z}=\mathcal N(A_0(D\setminus\{z\}),\sigma^2I)$, so its mean is $A_0(D\setminus\{z\})$. Both have covariance $\sigma^2I$, with the same public $\sigma$. The distance between the means is $\|u(D,z)-A_0(D\setminus\{z\})\|\le\rho\le K/n^2$ by premise 2.</p>
+<p><strong>Likely mistakes.</strong> Writing the mean of $Q$ as $A_0(D)$ (the original model, not the retrained one); using the distance between $u(D,z)$ and $u(D,z')$ (slide 26); forgetting that the noises must share $\sigma$.</p>
+</div>
+</article>
+
+<!-- S09 — Recall the Equal-Covariance Gaussian Bound -->
+<article>
+<h2>9. Recall the Equal-Covariance Gaussian Bound</h2>
+<p class="pace">Compare two noisy releases &middot; &asymp;3 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> Two Gaussians with the same covariance $\sigma^2I$ and means at distance at most $\rho\gt0$ satisfy both event inequalities once $\sigma\ge\rho c_\delta/\varepsilon$, for $0\lt\varepsilon\lt1$ and $0\lt\delta\le\tfrac12$.</p>
+<p><span class="kt">Explanation.</span> This is the Week 4 Gaussian mechanism theorem applied to a domain with two inputs, whose outputs are $a$ and $b$: the $\ell_2$ sensitivity is $\|a-b\|\le\rho$, and the theorem's guarantee runs in both directions because the two inputs are symmetric. It is a sufficient scale on a stated range, not the smallest one.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Dwork &amp; Roth 2014, Theorem A.1 (Appendix A), as recalled in the Week 4 lecture (<code>w04-approximate-dp.html</code>, slide slide "Gaussian mechanism")ldquo;The Gaussian Mechanism Theoremslide "Gaussian mechanism")rdquo;), which states the range $0\lt\varepsilon\lt1$, $0\lt\delta\le\tfrac12$ for the proof given there (job evidence E16). Dwork &amp; Roth state a strict condition $c^2\gt2\ln(1.25/\delta)$; the boundary $\sigma=\rho c_\delta/\varepsilon$ follows by continuity of the Gaussian event probabilities in $\sigma$ (job evidence E15). The theorem needs $\rho\gt0$; the case of equal means is slide 15.</p>
+</div>
+</article>
+
+<!-- S10 — The Relevant Gap Is the Residual -->
+<article>
+<h2>10. The Relevant Gap Is the Residual</h2>
+<p class="pace">Compare two noisy releases &middot; &asymp;2 min &middot; elapsed &asymp;22 min</p>
+<p class="msg"><span class="kt">Message.</span> The theorem needs the gap between the two compared means, $u(D,z)$ and $A_0(D\setminus\{z\})$, which is exactly what the supplied $\rho$ bounds.</p>
+<p><span class="kt">Explanation.</span> The amber dashed segment, from $u(D,z)$ to $u(D,z')$, measures which record was deleted; it is not one of the compared means and plays no role. The figure is schematic.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Diagram by the speaker; point positions are not to scale. Job evidence E07 (compare the release mean with the reference mean).</p>
+</div>
+</article>
+
+<!-- S11 — Substitute the Supplied Uniform Bound -->
+<article>
+<h2>11. Substitute the Supplied Uniform Bound</h2>
+<p class="pace">Compare two noisy releases &middot; &asymp;2 min &middot; elapsed &asymp;24 min</p>
+<p class="msg"><span class="kt">Message.</span> Putting $\rho=K/n^2$ into the recall gives the sufficient scale $\sigma\ge Kc_\delta/(n^2\varepsilon)$.</p>
+<p><span class="kt">Explanation.</span> $K/n^2\gt0$ bounds the mean gap for every allowed $(D,z)$, so it is a legal choice of $\rho$. With the historical reading $K=C_2G^2/\lambda^2$ the same bound reads $C_2G^2c_\delta/(\lambda^2n^2\varepsilon)$, which is the expression in the homework. The inequality is sufficient only; nothing here shows a smaller $\sigma$ fails.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Original solution (Homework 4, Problem 5(b), lines 335&ndash;339).</strong> &ldquo;Apply the cited Gaussian-mechanism guarantee with $f=\theta_u^{\mathrm{1st}}$ and $g=\theta_{-z}$, both viewed as functions of the input $(D,z)$: $\sigma\ge\frac{\eta}{\varepsilon}\sqrt{2\log(1.25/\delta)}\Longleftarrow\sigma\ge\frac{C_2G^2}{\lambda^2n^2\varepsilon}\sqrt{2\log(1.25/\delta)}$. This matches the Guo et al. (2020) bound.&rdquo;</p>
+<p>The last sentence is dropped. Job evidence E07 records that Guo et al. (2020) certify removal by objective perturbation, a different mechanism from this output-noise example, so "matches" is a misattribution. The algebra itself is kept.</p>
+</div>
+</article>
+
+<!-- S12 — Conclude Both Event Inequalities -->
+<article>
+<h2>12. Conclude Both Event Inequalities</h2>
+<p class="pace">Compare two noisy releases &middot; &asymp;3 min &middot; elapsed &asymp;27 min</p>
+<p class="msg"><span class="kt">Message.</span> With one public $\sigma\ge Kc_\delta/(n^2\varepsilon)$, both $P(S)\le e^{\varepsilon}Q(S)+\delta$ and $Q(S)\le e^{\varepsilon}P(S)+\delta$ hold for every allowed $(D,z)$ and every event $S$.</p>
+<p><span class="kt">Explanation.</span> Fix $(D,z)$. Apply the recall with $a=u(D,z)$, $b=A_0(D\setminus\{z\})$ and $\rho=K/n^2$: $\|a-b\|\le\rho$ by premise 2, the covariances are equal, and $\sigma\ge\rho c_\delta/\varepsilon$. Both inequalities follow. Since $(D,z)$ was arbitrary and $\sigma$ did not depend on it, one $\sigma$ covers the whole class.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>The original says "$(\varepsilon,\delta)$-indistinguishable" without spelling out the two directions; we state both. Adapted from the original solution, lines 335&ndash;339.</p>
+</div>
+</article>
+
+<!-- S13 — Why the Noiseless Reference Was Repaired -->
+<article>
+<h2>13. Why the Noiseless Reference Was Repaired</h2>
+<p class="pace">Compare two noisy releases &middot; &asymp;2 min &middot; elapsed &asymp;29 min</p>
+<p class="msg"><span class="kt">Message.</span> Against a noiseless reference the comparison fails for every $\sigma\gt0$: the event $S=\{r\}$ has mass $1$ under the reference and mass $0$ under the noisy release.</p>
+<p><span class="kt">Explanation.</span> If the reference is the point $r=A_0(D\setminus\{z\})$ with no noise, its law $Q_0$ puts mass $1$ on $\{r\}$, while the Gaussian law $P$ puts mass $0$ on any single point. Then $Q_0(S)=1\gt e^{\varepsilon}\cdot0+\delta$ because $\delta\le\tfrac12\lt1$. This kills only this comparison, not exact unlearning in general: retraining itself is exact.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Illustrative values $\sigma=1$, $u=-0.5$, $r=1.5$ in one dimension; the plotted density is checked in <code>checks/check-w13-problems.py</code>. Repair 1; job evidence E07 (singleton masses $0$ and $1$).</p>
+</div>
+</article>
+
+<!-- S14 — A Pairwise Proof Needs Uniform Premises -->
+<article>
+<h2>14. A Pairwise Proof Needs Uniform Premises</h2>
+<p class="pace">Compare two noisy releases &middot; &asymp;2 min &middot; elapsed &asymp;31 min</p>
+<p class="msg"><span class="kt">Message.</span> The proof works pair by pair, so it needs the same bound and the same public $\sigma$ for every allowed $(D,z)$.</p>
+<p><span class="kt">Explanation.</span> If $\sigma$ were tuned to the realised gap of the actual $D$, the noise scale itself would depend on the data and could leak; that case is not covered. The certificate covers one post-deletion release; repeated deletions or a joint history of releases need a separate composition argument, which we do not give.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Diagram by the speaker. Job evidence E07: a public uniform $\rho$ and $\sigma$ give the declared-class guarantee; the theorem covers only the post-deletion release.</p>
+</div>
+</article>
+
+<!-- S15 — Zero Residual Is a Separate Sanity Check -->
+<article>
+<h2>15. Zero Residual Is a Separate Sanity Check</h2>
+<p class="pace">Compare two noisy releases &middot; &asymp;2 min &middot; elapsed &asymp;33 min</p>
+<p class="msg"><span class="kt">Message.</span> If $u(D,z)=A_0(D\setminus\{z\})$, the two laws are identical for every $\sigma$, including $\sigma=0$, so both inequalities hold with nothing to prove.</p>
+<p><span class="kt">Explanation.</span> The recall theorem assumes $\rho\gt0$; do not plug in $\rho=0$ and divide. The equal-means case is handled directly: equal means and equal covariance give equal laws. It also shows that a positive $\sigma$ is not necessary in general; the bound on slide 11 is sufficient only.</p>
+</article>
+
+<!-- S16 — What Did the Certificate Compare? -->
+<article>
+<h2>16. What Did the Certificate Compare?</h2>
+<p class="pace">Compare two noisy releases &middot; &asymp;1 min &middot; elapsed &asymp;34 min</p>
+<p class="msg"><span class="kt">Message.</span> The certificate compares noisy approximation with noisy retraining for one release; it does not compare training on $D$ with training on a neighbour $D'$.</p>
+<p><span class="kt">Explanation.</span> Ask the room first, then reveal. The right-hand column is the model-DP comparison, which part (c) brings in next.</p>
+</article>
+
+<!-- S17 — 02 · Read the Scaling -->
+<article>
+<h2>17. 02 &middot; Read the Scaling</h2>
+<p class="pace">Read the scaling &middot; &asymp;0.5 min &middot; elapsed &asymp;34.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Section 2 compares two sufficient noise scales as $n$ grows, holding every other constant fixed.</p>
+<p><span class="kt">Explanation.</span> This is the repaired part (c).</p>
+</article>
+
+<!-- S18 — Task (c): Compare Two Supplied Bounds -->
+<article>
+<h2>18. Task (c): Compare Two Supplied Bounds</h2>
+<p class="pace">Read the scaling &middot; &asymp;1.5 min &middot; elapsed &asymp;36 min</p>
+<p class="msg"><span class="kt">Message.</span> Given a residual bound $K/n^2$ and a model-DP sensitivity $K_{DP}/n$, find how each sufficient $\sigma$ depends on $n$, and their ratio.</p>
+<p><span class="kt">Explanation.</span> Premise 3, $\|A_0(D)-A_0(D')\|\le K_{DP}/n$ for neighbouring $D,D'$, is supplied, not inferred from anything earlier. The same $\varepsilon,\delta$ are used for both.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Original wording (Homework 4, Problem 5(c), line 322).</strong> &ldquo;How does the required noise scale with $n$? Compare to the Gaussian-mechanism noise needed for $(\varepsilon,\delta)$-DP of the trained model itself ($\sigma\propto1/(n\varepsilon)$). Explain in one or two sentences why the unlearning noise is smaller for large $n$.&rdquo;</p>
+<p>"Required" is replaced by "sufficient": the homework shows only sufficiency. The model-DP rate is supplied as premise 3 instead of being quoted without a premise (job evidence E08).</p>
+</div>
+</article>
+
+<!-- S19 — Attempt (c): Hold the Other Constants Fixed -->
+<article>
+<h2>19. Attempt (c): Hold the Other Constants Fixed</h2>
+<p class="pace">Read the scaling &middot; &asymp;6 min &middot; elapsed &asymp;42 min</p>
+<p class="msg"><span class="kt">Message.</span> Students derive both sufficient scales from the same recall, their ratio, and the effect of doubling $n$.</p>
+<p><span class="kt">Explanation.</span> The slide shows only the blank table.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Timed hints.</strong> At 2 min: "Use slide 9 twice, once with each supplied gap as $\rho$." At 4 min: "Divide the two expressions; which factors cancel?" At 5 min: "Replace $n$ by $2n$ in each."</p>
+<p><strong>Full solution.</strong> $\sigma_U=Kc_\delta/(n^2\varepsilon)\propto n^{-2}$; $\sigma_{DP}=K_{DP}c_\delta/(n\varepsilon)\propto n^{-1}$; $\sigma_U/\sigma_{DP}=K/(K_{DP}n)$; $n\to2n$ divides $\sigma_U$ by $4$ and $\sigma_{DP}$ by $2$.</p>
+<p><strong>Likely mistakes.</strong> Concluding $\sigma_U\lt\sigma_{DP}$ for every $n$ (it holds only for $n\gt K/K_{DP}$, slide 21); calling these the required noise levels.</p>
+</div>
+</article>
+
+<!-- S20 — The Two Sufficient Scales Differ by One Power -->
+<article>
+<h2>20. The Two Sufficient Scales Differ by One Power</h2>
+<p class="pace">Read the scaling &middot; &asymp;3 min &middot; elapsed &asymp;45 min</p>
+<p class="msg"><span class="kt">Message.</span> With the other constants fixed, $\sigma_U=Kc_\delta/(n^2\varepsilon)$ scales as $n^{-2}$ and $\sigma_{DP}=K_{DP}c_\delta/(n\varepsilon)$ as $n^{-1}$.</p>
+<p><span class="kt">Explanation.</span> Both come from the same Gaussian recall with a different supplied gap. They are sufficient bounds with fixed positive constants; comparing them says nothing about optimal mechanisms for either task.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Original solution (Homework 4, Problem 5(c), line 341).</strong> &ldquo;Unlearning noise scales as $\sigma\propto1/n^2$, whereas DP-of-the-trained-model noise scales as $\sigma_{\mathrm{DP}}\propto1/n$. The unlearning task is easier for large $n$: a single training point's influence on the optimum is itself $O(1/n)$, and the Newton correction in Problem 4 reduces the residual to $O(1/n^2)$ &mdash; much smaller than what full DP would need to mask.&rdquo;</p>
+<p>The rates are kept; "easier" is qualified on slides 21 and 24.</p>
+</div>
+</article>
+
+<!-- S21 — The Ratio States the Comparison Precisely -->
+<article>
+<h2>21. The Ratio States the Comparison Precisely</h2>
+<p class="pace">Read the scaling &middot; &asymp;3 min &middot; elapsed &asymp;48 min</p>
+<p class="msg"><span class="kt">Message.</span> $\sigma_U/\sigma_{DP}=K/(K_{DP}n)$, so $\sigma_U\lt\sigma_{DP}$ exactly when $n\gt K/K_{DP}$.</p>
+<p><span class="kt">Explanation.</span> The $c_\delta$ and $\varepsilon$ cancel. For fixed constants the ratio falls like $1/n$, but at a finite $n$ the ranking depends on the constants: with an illustrative $K=100K_{DP}$, the residual-based bound is at least the DP bound for every $n\le100$.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Ratio and threshold by the speaker; the illustrative threshold is checked exactly in <code>checks/check-w13-problems.py</code>.</p>
+</div>
+</article>
+
+<!-- S22 — Compute One Fixed-Constant Example -->
+<article>
+<h2>22. Compute One Fixed-Constant Example</h2>
+<p class="pace">Read the scaling &middot; &asymp;2 min &middot; elapsed &asymp;50 min</p>
+<p class="msg"><span class="kt">Message.</span> At $K=K_{DP}=1$, $\varepsilon=0.5$, $\delta=10^{-5}$, $n=20$: $\sigma_U=c_\delta/200\approx0.024224$ and $\sigma_{DP}=c_\delta/10\approx0.484481$, ratio $1/20$.</p>
+<p><span class="kt">Explanation.</span> Work the exact expressions first: $1.25/\delta=125000$, so $c_\delta=\sqrt{2\ln125000}\approx4.844805$; $n^2\varepsilon=200$ and $n\varepsilon=10$. Only then round. The constants are illustrative.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Other values used on slide 23: $n=10$: $\sigma_U\approx0.0968961$, $\sigma_{DP}\approx0.968961$; $n=40$: $\sigma_U\approx0.00605601$, $\sigma_{DP}\approx0.242240$. All checked in <code>checks/check-w13-problems.py</code> (job evidence E08).</p>
+</div>
+</article>
+
+<!-- S23 — Doubling n Divides the Bounds by Four and Two -->
+<article>
+<h2>23. Doubling $n$ Divides the Bounds by Four and Two</h2>
+<p class="pace">Read the scaling &middot; &asymp;2 min &middot; elapsed &asymp;52 min</p>
+<p class="msg"><span class="kt">Message.</span> On log-log axes the two bounds are straight lines; the residual-based one falls twice as steeply, dividing by $4$ per doubling of $n$ against $2$.</p>
+<p><span class="kt">Explanation.</span> Read the plot: $x$ is $n$ from 10 to 40 on a log scale, $y$ the sufficient $\sigma$ on a log scale, lower means less noise. These are theoretical bounds at fixed illustrative constants, not measured utility or running time.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Curves computed from the two formulas at 13 points $n=10\cdot2^{k/6}$, $k=0,\dots,12$; markers at $n=10,20,40$. Geometry and coordinates are checked in <code>checks/check-w13-problems.py</code>.</p>
+</div>
+</article>
+
+<!-- S24 — Different Questions Explain Different Rates -->
+<article>
+<h2>24. Different Questions Explain Different Rates</h2>
+<p class="pace">Read the scaling &middot; &asymp;2 min &middot; elapsed &asymp;54 min</p>
+<p class="msg"><span class="kt">Message.</span> The rates differ because the two guarantees hide different gaps: the deletion residual against retraining, and the change of the trained model between neighbouring datasets.</p>
+<p><span class="kt">Explanation.</span> This replaces the homework's "unlearning is easier for large $n$". A certified deletion release is not automatically differentially private, and it is not cheaper in every regime: slide 21 shows the ranking can flip at small $n$.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Comparison by the speaker; corrects the original solution, line 341 (job evidence E08).</p>
+</div>
+</article>
+
+<!-- S25 — 03 · Synthesis -->
+<article>
+<h2>25. 03 &middot; Synthesis</h2>
+<p class="pace">Synthesis &middot; &asymp;0.5 min &middot; elapsed &asymp;54.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One check question, then the whole argument as a single conditional chain.</p>
+<p><span class="kt">Explanation.</span> Keep this section short.</p>
+</article>
+
+<!-- S26 — Check: Can We Use the Wrong Distance? -->
+<article>
+<h2>26. Check: Can We Use the Wrong Distance?</h2>
+<p class="pace">Synthesis &middot; &asymp;2 min &middot; elapsed &asymp;56.5 min</p>
+<p class="msg"><span class="kt">Message.</span> No: a bound on $\|u(D,z)-u(D,z')\|$ compares two approximations and never touches the reference $A_0(D\setminus\{z\})$.</p>
+<p><span class="kt">Explanation.</span> Let the room vote before revealing. The offered distance measures sensitivity to the choice of deleted record, which is a different quantity from the residual the certificate needs.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Job evidence E04 and E08 (deletion-choice sensitivity versus residual).</p>
+</div>
+</article>
+
+<!-- S27 — One Conditional Comparison Chain -->
+<article>
+<h2>27. One Conditional Comparison Chain</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;59.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Uniform residual premise, then common public noise $\sigma\ge Kc_\delta/(n^2\varepsilon)$, then both event inequalities by the Gaussian recall; at fixed constants $\sigma_U/\sigma_{DP}=K/(K_{DP}n)$.</p>
+<p><span class="kt">Explanation.</span> Every link rests on a supplied premise: the noisy reference (repair 1), the uniform residual bound (repair 2), and for the scaling the model-DP sensitivity (repair 3). Without them, the homework's conclusions do not follow as stated.</p>
+</article>
+
+<!-- S28 — Questions -->
+<article>
+<h2>28. Questions</h2>
+<p class="pace">Synthesis &middot; &asymp;0.5 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> Close by asking which supplied premise each conclusion used.</p>
+<p><span class="kt">Explanation.</span> Expected answer: part (b) used repairs 1 and 2; part (c) used repairs 2 and 3.</p>
+</article>
+
+</body>
+</html>

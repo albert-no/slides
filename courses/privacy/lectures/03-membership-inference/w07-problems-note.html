@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Privacy &middot; Problem Session 7: Testing and Approximate DP: Historical Problems &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 4px; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Problem Session 7 &middot; Testing and Approximate DP: Historical Problems &mdash; Notes</h1>
+<p class="meta">Companion to <code>w07-problems.html</code> (29 slides, 60 minutes including student attempts). One archived exercise: Midterm 2026, Q2(a)&ndash;(e), &ldquo;Hypothesis Testing and Approximate Differential Privacy&rdquo; (40 points, 8 per part). Part (a) derives the two lower bounds on the test errors; part (b) evaluates them at the vacuous parameters $(0,1)$; parts (c)&ndash;(e) work through a three-output mechanism. The prompt is kept; one proof step of the original printed solution to part (a) is repaired and labelled as a correction (pages 6, 7, 9 and 28).</p>
+<p class="meta"><strong>Timing.</strong> Total 60 minutes. Deriving the bounds 20 (slides 1&ndash;9); Vacuous guarantee 10 (slides 10&ndash;13); Finite mechanism 25 (slides 14&ndash;25); Solution checks 5 (slides 26&ndash;29). Student attempts: slides 5 (5 min), 11 (4 min), 17 (2 min), 19 (3 min) and 21 (4 min); each attempt page shows the task only, and the answer is on the following main pages.</p>
+<p class="meta"><strong>Conventions.</strong> Mechanism $M$; adjacent datasets $D,D'$; hypotheses $H_0$: the dataset is $D$, $H_1$: the dataset is $D'$. $P_0$ and $P_1$ are the output laws of $M(D)$ and $M(D')$. A test with rejection region $S$ declares $H_1$ on $S$ and $H_0$ on $S^c$; $q=P_0(S)$ is the false positive rate (FPR) and $p=P_1(S^c)$ the false negative rate (FNR). Receiver operating characteristic (ROC) coordinates are $x=q$ (FPR) and $y=1-p$ (TPR). Probabilities are over the coins of $M$ only; $D$ and $D'$ are fixed. The exam allows any adjacent pair; in the course reading of membership, $D'=D\cup\{z\}$ is the IN world. The exam writes $\epsilon$; the slides write $\varepsilon$.</p>
+<p class="meta"><strong>Sources.</strong> <code>courses/privacy/exam/midterm26.pdf</code> (6 printed pages): Q2 statement PDF pp. 2&ndash;3, original solutions PDF pp. 3&ndash;4. Same text in <code>courses/privacy/overleaf/hw_exam/midterm26.tex</code> lines 155&ndash;246; the exam header is dated April 16, 2026. The TeX source comment calls the problem &ldquo;Problem 3&rdquo;, but the printed enumeration is Q2, which is the name used here. Job evidence E01 (course continuity), E02 (specified experiment), E04 (DP testing bounds; Kairouz, Oh and Viswanath, &ldquo;The Composition Theorem for Differential Privacy&rdquo;, ICML 2015, &sect;2, Theorem 2.1), E06 (this session and its correction), E15 (checks and figures), E16 (citation forms). The exam files are not edited. All arithmetic, the eight-event enumeration in both orders and the figure coordinates are checked in <code>checks/check-w07-problems.py</code> (our calculation; run <code>python3 -I courses/privacy/lectures/03-membership-inference/checks/check-w07-problems.py</code> from the repository root).</p>
+
+<h2>Original prompt (Midterm 2026, Q2)</h2>
+<p>Verbatim from PDF pp. 2&ndash;3 (symbols as printed):</p>
+<blockquote>
+<p><strong>2. Hypothesis Testing and Approximate Differential Privacy (40 pts)</strong> Let $D$ and $D'$ be adjacent datasets. An adversary observes the output of a mechanism $M$ and conducts a hypothesis test to guess the true dataset: $H_0$: The dataset is $D$, $H_1$: The dataset is $D'$. Using a rejection region $S$, the adversary declares $H_1$ if the output falls in $S$, and $H_0$ otherwise. We formally define the error probabilities:</p>
+<ul>
+<li>False Positive ($q$): $\Pr(\text{declare } H_1\mid H_0 \text{ is true})=\Pr[M(D)\in S]$</li>
+<li>False Negative ($p$): $\Pr(\text{declare } H_0\mid H_1 \text{ is true})=\Pr[M(D')\notin S]$</li>
+</ul>
+<p>For pure $\epsilon$-DP, the trade-off between these errors is strictly bounded by $q+pe^{\epsilon}\ge1$ and $p+qe^{\epsilon}\ge1$. We now extend this to approximate $(\epsilon,\delta)$-DP.</p>
+<p>(a) (8 pts) Suppose $M$ satisfies $(\epsilon,\delta)$-DP. Using the definition of $(\epsilon,\delta)$-DP, derive the new lower bounds for $q+pe^{\epsilon}$ and $p+qe^{\epsilon}$ in terms of $\epsilon$ and $\delta$.</p>
+<p>(b) (8 pts) Suppose a mechanism satisfies $(0,1)$-DP. Plug $\epsilon=0$ and $\delta=1$ into your bounds. Briefly explain what this implies about the adversary&rsquo;s ability to achieve $p=0$ and $q=0$ simultaneously, and why this confirms $\delta=1$ provides no privacy.</p>
+<p>(c) (8 pts) Consider a mechanism $M$ outputting values in $\{0,1,2\}$ with the following probabilities: $\Pr[M(D)=z]=\{0.5,0.5,0\}$ for $z\in\{0,1,2\}$; $\Pr[M(D')=z]=\{0,0.5,0.5\}$ for $z\in\{0,1,2\}$. Assume the adversary uses the rejection region $S=\{1,2\}$. Calculate the exact False Positive rate $q$ and False Negative rate $p$ for this specific test.</p>
+<p>(d) (8 pts) Prove that the mechanism defined in part (c) cannot satisfy pure $\epsilon$-DP for any finite $\epsilon$.</p>
+<p>(e) (8 pts) Find the minimum $\delta$ such that the mechanism from part (c) satisfies $(\ln 2,\delta)$-DP. Verify that your $p$ and $q$ values mathematically satisfy the bounds you derived in part (a).</p>
+</blockquote>
+<p><strong>Adaptation label.</strong> Slides 5, 11, 16, 19 and 21 show the prompt with light shortening, not new content: part (a) &ldquo;Using the definition, derive&rdquo; (original &ldquo;Using the definition of $(\epsilon,\delta)$-DP&rdquo;); part (b) &ldquo;Explain what this implies about achieving&rdquo; (original &ldquo;Briefly explain what this implies about the adversary&rsquo;s ability to achieve&rdquo;); part (c) the mechanism is shown as the table on slide 15, and the task reads &ldquo;The adversary uses the rejection region $S=\{1,2\}$. Calculate the exact false positive rate $q$ and false negative rate $p$&rdquo;; part (e) &ldquo;Verify that your $p$ and $q$ satisfy&rdquo; (original &ldquo;values mathematically satisfy&rdquo;). The exam&rsquo;s $\epsilon$ is written $\varepsilon$. One domain convention is made explicit (slides 15 and 24): the mechanism is specified only on the two inputs $D,D'$, so &ldquo;minimum $\delta$&rdquo; means the smallest $\delta$ for this one adjacent pair in both orders.</p>
+
+<h2>Correction label: original solution to part (a)</h2>
+<p>The original printed solution (PDF p. 3; TeX lines 155&ndash;246) begins: &ldquo;By the definition of $(\epsilon,\delta)$-DP, for any subset of outputs $S$: $\Pr[M(D)\in S]\le e^{\epsilon}\Pr[M(D')\in S]+\delta$. Substituting our error probabilities $q=\Pr[M(D)\in S]$ and $(1-p)=\Pr[M(D')\in S]$: $q\le e^{\epsilon}(1-p)+\delta$. Rearranging the terms yields the first bound: $q+pe^{\epsilon}\ge1-\delta$.&rdquo; Its second step reads &ldquo;applying the DP definition from $D'$ to $D$ for the event $S^c$: $\Pr[M(D')\in S^c]\le e^{\epsilon}\Pr[M(D)\in S^c]+\delta$. Substituting $p=\Pr[M(D')\in S^c]$ and $(1-q)=\Pr[M(D)\in S^c]$: $p\le e^{\epsilon}(1-q)+\delta\implies p+qe^{\epsilon}\ge1-\delta$.&rdquo;</p>
+<p><strong>What is wrong.</strong> Each displayed start rearranges to an <em>upper</em> bound: $q\le e^{\epsilon}(1-p)+\delta\iff q+e^{\epsilon}p\le e^{\epsilon}+\delta$, and $p\le e^{\epsilon}(1-q)+\delta\iff p+e^{\epsilon}q\le e^{\epsilon}+\delta$. Neither implies the claimed lower bound; for example $q=p=0$, $e^{\epsilon}=2$, $\delta=0$ satisfies $q\le e^{\epsilon}(1-p)+\delta$ but violates $q+e^{\epsilon}p\ge1-\delta$. The stated conclusions are correct; the event and order of each starting comparison are not.</p>
+<p><strong>Repair (slides 6&ndash;7).</strong> Use the acceptance event $S^c$ in order $(D,D')$ for the first bound and the rejection event $S$ in order $(D',D)$ for the second, so that the small error appears on the <em>right</em> of the inequality and its complement on the left. The source files are not changed; the correction lives in these notes and on slides 6, 7, 9 and 28. Marking advice for a re-use of the problem: award the result only when the starting inequality actually implies it.</p>
+
+<!-- S01 — Testing and Approximate DP: Historical Problems -->
+<article>
+<h2>1. Testing and Approximate DP: Historical Problems</h2>
+<p class="pace">Deriving the bounds &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One archived exam problem, five parts: how differential privacy limits a hypothesis test, and what that limit does and does not say.</p>
+<p>Name the source: Midterm 2026, Q2(a)&ndash;(e), exam of April 16, 2026. The prompt is kept as printed. One proof step in the original printed solution to part (a) does not give the stated bound; the session presents a corrected derivation and labels the correction (slides 6, 7, 9, 28 and the correction section at the top of these notes).</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E06; <code>midterm26.pdf</code> PDF pp. 2&ndash;4; <code>midterm26.tex</code> lines 155&ndash;246 (line 18 gives the date). 0.5 min.</p>
+</div>
+</article>
+
+<!-- S02 — From Two Inequalities to One Finite Example -->
+<article>
+<h2>2. From Two Inequalities to One Finite Example</h2>
+<p class="pace">Deriving the bounds &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Two inequalities from part (a), one vacuous case in part (b), then one finite mechanism for parts (c)&ndash;(e).</p>
+<p>The four contents items match the dividers on pages 3, 10, 14 and 26. The 60 minutes include five student attempts: pages 5, 11, 17, 19 and 21. Each attempt page shows only the task and the facts needed to start; the answer follows on the next main pages.</p>
+</article>
+
+<!-- S03 — Deriving the Bounds -->
+<article>
+<h2>3. Deriving the Bounds</h2>
+<p class="pace">Deriving the bounds &middot; &asymp;0.5 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (a) is decided by two choices: which event, and which order of the two datasets.</p>
+<p>Section divider. The section takes 20 minutes, including a 5-minute attempt on page 5.</p>
+</article>
+
+<!-- S04 — Map the Exam's Errors to Events -->
+<article>
+<h2>4. Map the Exam's Errors to Events</h2>
+<p class="pace">Deriving the bounds &middot; &asymp;3 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Each of the four cells of the test is the probability of one event under one law; the two errors are $q=P_0(S)$ and $p=P_1(S^c)$.</p>
+<p>Read the diagram row by row. The rows are the two hypotheses: $H_0$, the dataset is $D$ and the output has law $P_0$; $H_1$, the dataset is $D'$ and the output has law $P_1$. The columns are the two decisions: the output falls in $S^c$ and the test declares $H_0$, or it falls in $S$ and the test declares $H_1$. Under $H_0$, the cell $P_0(S)=q$ is the false positive rate, and its complement in the same row is $P_0(S^c)=1-q$. Under $H_1$, the cell $P_1(S^c)=p$ is the false negative rate, and $P_1(S)=1-p$ is the true positive rate. Each row sums to one because $S$ and $S^c$ partition the output space.</p>
+<p>The receiver operating characteristic point of the test is $(x,y)=(q,1-p)$: false positive rate on the horizontal axis, true positive rate on the vertical axis. Course reading: if $D'=D\cup\{z\}$, then $H_1$ is &ldquo;$z$ is IN&rdquo; (IN $=1$). The exam itself allows any adjacent pair, so nothing below depends on which dataset is larger.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Notation: Midterm 2026, Q2 statement, PDF pp. 2&ndash;3 ($q=\Pr[M(D)\in S]$, $p=\Pr[M(D')\notin S]$). The 2&times;2 diagram is a schematic by the speaker. ROC convention: E04. Conditioning: &ldquo;given $H_0$&rdquo; means the dataset is fixed to $D$; no prior on the hypotheses is used. 3 min.</p>
+</div>
+</article>
+
+<!-- S05 — Part (a): Choose the Two DP Comparisons -->
+<article>
+<h2>5. Part (a): Choose the Two DP Comparisons</h2>
+<p class="pace">Deriving the bounds &middot; &asymp;5 min &middot; elapsed &asymp;9.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Student attempt, 5 minutes: choose an event and an order of datasets for each of the two bounds.</p>
+<p>Read the prompt aloud (full wording at the top of these notes). Point at the Recall card: the definition holds for <em>every</em> ordered adjacent pair and <em>every</em> event, so the student may pick the event and the order. Hint, if needed after 3 minutes: the bound must put a small error on the right-hand side, so ask which event has probability $p$ under $D'$.</p>
+<p>Recall: $M$ is $(\varepsilon,\delta)$-DP if for every ordered adjacent pair $(D,D')$ and every event $T$, $\Pr[M(D)\in T]\le e^{\varepsilon}\Pr[M(D')\in T]+\delta$. Because the quantifier is over ordered pairs, both $(D,D')$ and $(D',D)$ are covered.</p>
+<div class="detail">
+<h3>Likely student mistakes</h3>
+<ul>
+<li>Starting from the event $S$ in order $(D,D')$: this gives $q\le e^{\varepsilon}(1-p)+\delta$, an upper bound (page 9); the original printed solution makes this step.</li>
+<li>Using only one order and claiming the second bound &ldquo;by symmetry&rdquo; without naming the order.</li>
+<li>Dividing probabilities (ratios) instead of comparing them; this fails when a probability is zero (part (d)).</li>
+</ul>
+<h3>Source</h3>
+<p>Midterm 2026, Q2(a), PDF p. 3; 8 of 40 points. 5 min.</p>
+</div>
+</article>
+
+<!-- S06 — The Complement Yields the First Lower Bound -->
+<article>
+<h2>6. The Complement Yields the First Lower Bound</h2>
+<p class="pace">Deriving the bounds &middot; &asymp;3 min &middot; elapsed &asymp;12.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Applying the definition to the acceptance event $S^c$ in order $(D,D')$ gives $q+e^{\varepsilon}p\ge1-\delta$.</p>
+<p>Step by step. The definition with the ordered pair $(D,D')$ and the event $T=S^c$ reads $P_0(S^c)\le e^{\varepsilon}P_1(S^c)+\delta$. Insert the errors: $P_0(S^c)=1-P_0(S)=1-q$ and $P_1(S^c)=p$, so $1-q\le e^{\varepsilon}p+\delta$. Add $q$ and subtract $\delta$ on both sides: $1-\delta\le q+e^{\varepsilon}p$, that is $q+e^{\varepsilon}p\ge1-\delta$.</p>
+<p>Why $S^c$: the inequality bounds the left-hand probability from above by a multiple of the right-hand one. To obtain a <em>lower</em> bound on the errors, the errors must appear on the right-hand side, and $p$ is the mass of $S^c$ under $P_1$.</p>
+<div class="detail">
+<h3>Correction label</h3>
+<p>The original printed solution starts from $\Pr[M(D)\in S]\le e^{\epsilon}\Pr[M(D')\in S]+\delta$, i.e. $q\le e^{\epsilon}(1-p)+\delta$, which does not imply this bound (see the correction section above and page 9). This derivation replaces it. Evidence E04, E06; the result is the elementary testing implication in Kairouz, Oh and Viswanath, ICML 2015, &sect;2, Theorem 2.1. 3 min.</p>
+</div>
+</article>
+
+<!-- S07 — The Rejection Event Yields the Other Lower Bound -->
+<article>
+<h2>7. The Rejection Event Yields the Other Lower Bound</h2>
+<p class="pace">Deriving the bounds &middot; &asymp;3 min &middot; elapsed &asymp;15.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Applying the definition to the rejection event $S$ in the reverse order $(D',D)$ gives $p+e^{\varepsilon}q\ge1-\delta$.</p>
+<p>Step by step. The definition with the ordered pair $(D',D)$ and the event $T=S$ reads $P_1(S)\le e^{\varepsilon}P_0(S)+\delta$. Insert the errors: $P_1(S)=1-P_1(S^c)=1-p$ and $P_0(S)=q$, so $1-p\le e^{\varepsilon}q+\delta$. Rearrange: $p+e^{\varepsilon}q\ge1-\delta$.</p>
+<p>The reverse order is not an extra assumption: $(\varepsilon,\delta)$-DP quantifies over every ordered adjacent pair, and adjacency is symmetric, so $(D',D)$ is covered whenever $(D,D')$ is.</p>
+<div class="detail">
+<h3>Correction label</h3>
+<p>The original printed solution derives the second bound from $\Pr[M(D')\in S^c]\le e^{\epsilon}\Pr[M(D)\in S^c]+\delta$, i.e. $p\le e^{\epsilon}(1-q)+\delta$, which rearranges to $p+e^{\epsilon}q\le e^{\epsilon}+\delta$, again an upper bound. Here the event is $S$, not $S^c$. E06. 3 min.</p>
+</div>
+</article>
+
+<!-- S08 — Read Both Inequalities in Error Coordinates -->
+<article>
+<h2>8. Read Both Inequalities in Error Coordinates</h2>
+<p class="pace">Deriving the bounds &middot; &asymp;3 min &middot; elapsed &asymp;18.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Together the two bounds exclude a region near the origin: a test under a DP mechanism cannot make both errors small.</p>
+<p>Read the plot from the axes in. The horizontal axis is the false positive rate $q$, the vertical axis the false negative rate $p$, both from 0 to 1 (ticks 0.4, 0.8, 1). The parameters are illustrative: $\varepsilon=\ln 2$ (so $e^{\varepsilon}=2$) and $\delta=0.2$, so $1-\delta=0.8$. The two solid lines are the boundaries $q+2p=0.8$ (from $(0.8,0)$ to $(0,0.4)$) and $p+2q=0.8$ (from $(0.4,0)$ to $(0,0.8)$). The shaded region, where at least one bound fails, is excluded for every $(\ln2,0.2)$-DP mechanism and every test. The two lines cross at the dot $q=p=(1-\delta)/(1+e^{\varepsilon})=0.8/3=4/15$. The dashed lines are the same boundaries at $\delta=0$, i.e. the prompt&rsquo;s pure-DP bounds $q+2p=1$ and $p+2q=1$: positive $\delta$ moves both lines toward the origin and shrinks the excluded region.</p>
+<p>White means allowed by the bounds, not achieved: the bounds are necessary conditions on $(q,p)$, and the plot is not an attack curve of any mechanism.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Plot by the speaker from the part (a) bounds; theoretical boundaries (E04, E15). Data-to-pixel map: $q\mapsto130+300q$, $p\mapsto350-300p$ in a 1080&times;400 viewBox; polygon vertices $(0,0),(0.8,0),(4/15,4/15),(0,0.8)$; all coordinates asserted in <code>checks/check-w07-problems.py</code>. Corner: solving $q+2p=0.8$ and $p+2q=0.8$ with $q=p$ gives $3q=0.8$. 3 min.</p>
+</div>
+</article>
+
+<!-- S09 — Check the Algebra Before Interpreting It -->
+<article>
+<h2>9. Check the Algebra Before Interpreting It</h2>
+<p class="pace">Deriving the bounds &middot; &asymp;1.5 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> Check a derived bound against known limits before using it; the check also shows why the original starting inequality fails.</p>
+<p>Limit 1, $\delta=0$: the bounds become $q+e^{\varepsilon}p\ge1$ and $p+e^{\varepsilon}q\ge1$, exactly the pure-DP bounds given in the prompt. Limit 2, $\varepsilon=\delta=0$: both become $q+p\ge1$, i.e. $1-p\le q$: the true positive rate cannot exceed the false positive rate, so no test beats guessing &mdash; as expected when the two output laws must be identical.</p>
+<p>The failed start: the event $S$ in order $(D,D')$ gives $P_0(S)\le e^{\varepsilon}P_1(S)+\delta$, i.e. $q\le e^{\varepsilon}(1-p)+\delta$. Expanding, $q\le e^{\varepsilon}-e^{\varepsilon}p+\delta$, i.e. $q+e^{\varepsilon}p\le e^{\varepsilon}+\delta$. That is an upper bound on the same combination, not the lower bound of part (a). Counterexample to the claimed implication: $q=p=0$, $e^{\varepsilon}=2$, $\delta=0$ satisfies the start ($0\le2$) but not $q+e^{\varepsilon}p\ge1$.</p>
+<div class="detail">
+<h3>Correction label</h3>
+<p>The original printed solution (PDF p. 3) starts from this inequality and states the correct conclusion; the source files are unchanged. Checked in <code>checks/check-w07-problems.py</code> (equivalences on an exact rational grid and the counterexample). 1.5 min.</p>
+</div>
+</article>
+
+<!-- S10 — Vacuous Guarantee -->
+<article>
+<h2>10. Vacuous Guarantee</h2>
+<p class="pace">Vacuous guarantee &middot; &asymp;0.5 min &middot; elapsed &asymp;20.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $\delta=1$ is an edge case that shows how to read a bound, not a privacy setting anyone would use.</p>
+<p>Section divider. 10 minutes, including a 4-minute attempt on page 11.</p>
+</article>
+
+<!-- S11 — Part (b): Substitute ε = 0 and δ = 1 -->
+<article>
+<h2>11. Part (b): Substitute $\varepsilon=0$ and $\delta=1$</h2>
+<p class="pace">Vacuous guarantee &middot; &asymp;4 min &middot; elapsed &asymp;24.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Student attempt, 4 minutes: substitute $(0,1)$ and decide whether $p=q=0$ is allowed and whether it is guaranteed.</p>
+<p>Full prompt (part (b), verbatim): &ldquo;Suppose a mechanism satisfies $(0,1)$-DP. Plug $\epsilon=0$ and $\delta=1$ into your bounds. Briefly explain what this implies about the adversary&rsquo;s ability to achieve $p=0$ and $q=0$ simultaneously, and why this confirms $\delta=1$ provides no privacy.&rdquo; The slide shortens the middle sentence. The two part (a) bounds are shown under the prompt.</p>
+<div class="detail">
+<h3>Likely student mistakes</h3>
+<ul>
+<li>Concluding that every $(0,1)$-DP mechanism has a perfect test. The bound only fails to forbid one.</li>
+<li>Reading $\delta=1$ as &ldquo;the mechanism leaks with probability 1&rdquo;. $\delta$ is additive slack in an inequality between event probabilities.</li>
+</ul>
+<h3>Source</h3>
+<p>Midterm 2026, Q2(b), PDF p. 3; 8 points. 4 min.</p>
+</div>
+</article>
+
+<!-- S12 — The Constraints Reduce to Nonnegativity -->
+<article>
+<h2>12. The Constraints Reduce to Nonnegativity</h2>
+<p class="pace">Vacuous guarantee &middot; &asymp;3 min &middot; elapsed &asymp;27.5 min</p>
+<p class="msg"><span class="kt">Message.</span> At $\varepsilon=0$, $\delta=1$ both bounds reduce to $q+p\ge0$, which every pair of probabilities satisfies.</p>
+<p>Substitute $e^{0}=1$ and $1-\delta=0$: $q+p\ge0$ and $p+q\ge0$. Since $q,p\in[0,1]$, this holds for every test, including $q=p=0$. Directly from the definition: for any events, $\Pr[M(D)\in T]\le1\le\Pr[M(D')\in T]+1$, so <em>every</em> mechanism is $(0,1)$-DP. A guarantee that every mechanism satisfies cannot rule anything out.</p>
+<p>The distinction the slide adds: a perfect test ($q=p=0$) is <em>permitted</em> by the guarantee, not <em>guaranteed</em> to exist. Whether one exists depends on the mechanism (page 13).</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>The original printed solution (PDF p. 4) reaches $q+p\ge0$ and says an adversary &ldquo;could design a perfect test where $q=0$ and $p=0$ &hellip; and it would still satisfy this inequality.&rdquo; Kept; the guarantee/existence distinction is added (E06). 3 min.</p>
+</div>
+</article>
+
+<!-- S13 — A Vacuous Guarantee Predicts Nothing -->
+<article>
+<h2>13. A Vacuous Guarantee Predicts Nothing</h2>
+<p class="pace">Vacuous guarantee &middot; &asymp;2.5 min &middot; elapsed &asymp;30 min</p>
+<p class="msg"><span class="kt">Message.</span> Two mechanisms, both $(0,1)$-DP: one admits no useful test, the other admits a perfect one.</p>
+<p>Left panel, identical laws: $M(D)$ and $M(D')$ both put mass $0.5$ on each of two outputs $a,b$. For every rejection region, $q=P_0(S)$ and $p=P_1(S^c)=1-P_1(S)=1-q$, so $q+p=1$: no test does better than guessing. Right panel, disjoint supports: $M(D)$ always outputs $a$, $M(D')$ always outputs $b$. The test $S=\{b\}$ has $q=P_0(\{b\})=0$ and $p=P_1(\{a\})=0$: it is perfect. Blue bars are $P_0$, amber bars $P_1$.</p>
+<p>Both mechanisms are $(0,1)$-DP (page 12). So the guarantee $(0,1)$ says nothing about which case one is in; only the mechanism decides.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Schematic examples by the speaker, not part of the exam. The four tests of each mechanism are enumerated in <code>checks/check-w07-problems.py</code>. 2.5 min.</p>
+</div>
+</article>
+
+<!-- S14 — Finite Mechanism -->
+<article>
+<h2>14. Finite Mechanism</h2>
+<p class="pace">Finite mechanism &middot; &asymp;0.5 min &middot; elapsed &asymp;30.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Parts (c)&ndash;(e) use one concrete mechanism with three outputs.</p>
+<p>Section divider. 25 minutes, including attempts on pages 17 (2 min), 19 (3 min) and 21 (4 min).</p>
+</article>
+
+<!-- S15 — Three Outputs Specify the Entire Experiment -->
+<article>
+<h2>15. Three Outputs Specify the Entire Experiment</h2>
+<p class="pace">Finite mechanism &middot; &asymp;2 min &middot; elapsed &asymp;32.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The table is the entire experiment: one output law per dataset, randomness only from the coins of $M$.</p>
+<p>Read the table by row. Under $D$: $P_0(0)=0.5$, $P_0(1)=0.5$, $P_0(2)=0$. Under $D'$: $P_1(0)=0$, $P_1(1)=0.5$, $P_1(2)=0.5$. Each row sums to 1. Output 1 is equally likely under both; output 0 occurs only under $D$; output 2 occurs only under $D'$.</p>
+<p>Domain convention (stipulated, E06): the mechanism is specified only on $D$ and $D'$, one adjacent pair. Every DP statement in parts (d) and (e) is therefore about this pair, in both orders.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Midterm 2026, Q2(c), PDF p. 3; original numbers. 2 min.</p>
+</div>
+</article>
+
+<!-- S16 — Part (c): Compute the Errors for S = {1,2} -->
+<article>
+<h2>16. Part (c): Compute the Errors for $S=\{1,2\}$</h2>
+<p class="pace">Finite mechanism &middot; &asymp;2 min &middot; elapsed &asymp;34.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (c): with $S=\{1,2\}$ the errors can be read off the bars.</p>
+<p>Read the figure left to right. Three output positions $z=0,1,2$; at each, a blue bar for $P_0$ and an amber bar for $P_1$, each bar of height $0.5$ where present, with &ldquo;0&rdquo; marking the missing bars ($P_1(0)=0$, $P_0(2)=0$). The bracket over $z=0$ is $S^c=\{0\}$ (declare $H_0$); the bracket over $z=1,2$ is $S=\{1,2\}$ (declare $H_1$). The false positive rate is the blue mass inside $S$; the false negative rate is the amber mass inside $S^c$.</p>
+<p>Prompt (verbatim): &ldquo;Assume the adversary uses the rejection region $S=\{1,2\}$. Calculate the exact False Positive rate $q$ and False Negative rate $p$ for this specific test.&rdquo;</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Midterm 2026, Q2(c), PDF p. 3; 8 points. Bars drawn to scale by the speaker (0.5 &harr; 150 px), checked in <code>checks/check-w07-problems.py</code>. 2 min.</p>
+</div>
+</article>
+
+<!-- S17 — Try the Two Probability Sums -->
+<article>
+<h2>17. Try the Two Probability Sums</h2>
+<p class="pace">Finite mechanism &middot; &asymp;2 min &middot; elapsed &asymp;36.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Student attempt, 2 minutes: add the masses inside each event.</p>
+<p>The students fill in $q=P_0(\{1\})+P_0(\{2\})$ and $p=P_1(\{0\})$, then read off FPR $=q$ and TPR $=1-p$. Answer on the next page.</p>
+<div class="detail">
+<h3>Likely student mistakes</h3>
+<ul>
+<li>Computing $p$ as $P_1(S)$ (the true positive rate) instead of $P_1(S^c)$.</li>
+<li>Using $P_1$ for $q$: the false positive rate is measured under $H_0$, i.e. under $P_0$.</li>
+</ul>
+<p>2 min.</p>
+</div>
+</article>
+
+<!-- S18 — The Test Has q = 0.5 and p = 0 -->
+<article>
+<h2>18. The Test Has $q=0.5$ and $p=0$</h2>
+<p class="pace">Finite mechanism &middot; &asymp;2 min &middot; elapsed &asymp;38.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The test has $q=0.5$ and $p=0$: it never misses $D'$, but it flags half of the outputs of $D$.</p>
+<p>$q=P_0(\{1,2\})=P_0(1)+P_0(2)=0.5+0=0.5$. $p=P_1(\{0\})=0$. The ROC point is $(x,y)=(q,1-p)=(0.5,1)$. A true positive rate of 1 alone says nothing about the false positive rate; here half of all outputs under $D$ are declared $H_1$.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Matches the original Midterm 2026 Q2(c) solution, PDF p. 4 (&ldquo;$p=0$ and $q=0.5$&rdquo;). Checked in <code>checks/check-w07-problems.py</code>. 2 min.</p>
+</div>
+</article>
+
+<!-- S19 — Part (d): Find an Event That Rules Out Pure DP -->
+<article>
+<h2>19. Part (d): Find an Event That Rules Out Pure DP</h2>
+<p class="pace">Finite mechanism &middot; &asymp;3 min &middot; elapsed &asymp;41.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Student attempt, 3 minutes: find one event and one order that no finite $\varepsilon$ satisfies.</p>
+<p>Prompt (verbatim): &ldquo;Prove that the mechanism defined in part (c) cannot satisfy pure $\epsilon$-DP for any finite $\epsilon$.&rdquo; The Recall card restates pure DP ($\delta=0$) for every ordered adjacent pair and every event; the two laws are repeated at the bottom of the slide.</p>
+<div class="detail">
+<h3>Likely student mistakes</h3>
+<ul>
+<li>Writing the ratio $P_1(2)/P_0(2)=0.5/0$ &ldquo;$=\infty$&rdquo;. The definition compares probabilities; it never divides.</li>
+<li>Checking only the order $(D,D')$: the event $\{2\}$ in that order gives $0\le e^{\varepsilon}\cdot0.5$, which holds.</li>
+</ul>
+<h3>Source</h3>
+<p>Midterm 2026, Q2(d), PDF p. 3; 8 points. 3 min.</p>
+</div>
+</article>
+
+<!-- S20 — A Zero-Probability Counterpart Defeats Every Finite ε -->
+<article>
+<h2>20. A Zero-Probability Counterpart Defeats Every Finite $\varepsilon$</h2>
+<p class="pace">Finite mechanism &middot; &asymp;2 min &middot; elapsed &asymp;43.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Output 2 has probability 0.5 under $D'$ and 0 under $D$; no finite multiple of 0 reaches 0.5.</p>
+<p>Pure $\varepsilon$-DP in order $(D',D)$ with $T=\{2\}$ requires $P_1(\{2\})\le e^{\varepsilon}P_0(\{2\})$. Insert the masses: $0.5\le e^{\varepsilon}\cdot0=0$, which is false for every finite $\varepsilon$. Hence $M$ is not $\varepsilon$-DP for any finite $\varepsilon$. The symmetric witness is $T=\{0\}$ in order $(D,D')$: $0.5\le e^{\varepsilon}\cdot0$.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Same event as the original Midterm 2026 Q2(d) solution, PDF p. 4. Checked in <code>checks/check-w07-problems.py</code>. 2 min.</p>
+</div>
+</article>
+
+<!-- S21 — Part (e): Find the Smallest δ at ε = ln 2 -->
+<article>
+<h2>21. Part (e): Find the Smallest $\delta$ at $\varepsilon=\ln 2$</h2>
+<p class="pace">Finite mechanism &middot; &asymp;4 min &middot; elapsed &asymp;47.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Student attempt, 4 minutes: find a lower bound on $\delta$ from one event and a matching upper bound valid for all events.</p>
+<p>Prompt (verbatim): &ldquo;Find the minimum $\delta$ such that the mechanism from part (c) satisfies $(\ln 2,\delta)$-DP. Verify that your $p$ and $q$ values mathematically satisfy the bounds you derived in part (a).&rdquo; With $e^{\varepsilon}=2$ the condition is $P_1(T)\le2P_0(T)+\delta$ and $P_0(T)\le2P_1(T)+\delta$ for every $T\subseteq\{0,1,2\}$.</p>
+<div class="detail">
+<h3>Likely student mistakes</h3>
+<ul>
+<li>Stopping after one witness event: it shows $\delta\ge0.5$ is necessary, not that $\delta=0.5$ suffices.</li>
+<li>Checking only singletons: positive per-output excesses could add up over a larger event (they do not here, page 23).</li>
+<li>Verifying only one of the two part (a) bounds.</li>
+</ul>
+<h3>Source</h3>
+<p>Midterm 2026, Q2(e), PDF p. 3; 8 points. 4 min.</p>
+</div>
+</article>
+
+<!-- S22 — The Singleton Forces δ ≥ 1/2 -->
+<article>
+<h2>22. The Singleton $\{2\}$ Forces $\delta\ge 0.5$</h2>
+<p class="pace">Finite mechanism &middot; &asymp;1.5 min &middot; elapsed &asymp;49 min</p>
+<p class="msg"><span class="kt">Message.</span> The event $\{2\}$ in order $(D',D)$ forces $\delta\ge0.5$; this is a necessary condition only.</p>
+<p>$P_1(\{2\})\le2P_0(\{2\})+\delta$ reads $0.5\le2\cdot0+\delta$, so $\delta\ge0.5$. The event $\{0\}$ in order $(D,D')$ gives the same: $P_0(\{0\})=0.5\le2P_1(\{0\})+\delta=\delta$. The open question for the next two pages: is $\delta=0.5$ enough for all eight events, in both orders?</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Witnesses $\{2\}$ and $\{0\}$ as in the original Midterm 2026 Q2(e) solution, PDF p. 4. 1.5 min.</p>
+</div>
+</article>
+
+<!-- S23 — No Event Exceeds One Half in the Forward Direction -->
+<article>
+<h2>23. No Event Exceeds One Half in the Forward Direction</h2>
+<p class="pace">Finite mechanism &middot; &asymp;2 min &middot; elapsed &asymp;51 min</p>
+<p class="msg"><span class="kt">Message.</span> In order $(D',D)$ no event needs more than $\delta=0.5$: a subset sum never exceeds the sum of the positive entries.</p>
+<p>Define the per-output excess $e_1(z)=P_1(z)-2P_0(z)$: $e_1(0)=0-1=-1$, $e_1(1)=0.5-1=-0.5$, $e_1(2)=0.5-0=0.5$. For any event $T$, $P_1(T)-2P_0(T)=\sum_{z\in T}e_1(z)$, and dropping the negative terms can only increase the sum, so it is at most $\sum_{z:e_1(z)>0}e_1(z)=0.5$. Hence $P_1(T)\le2P_0(T)+0.5$ for every $T$, with equality exactly when $T$ contains all positive-excess outputs and no negative ones, i.e. $T=\{2\}$.</p>
+<p>All 8 events: $\emptyset:0$; $\{0\}:-1$; $\{1\}:-0.5$; $\{2\}:0.5$; $\{0,1\}:-1.5$; $\{0,2\}:-0.5$; $\{1,2\}:0$; $\{0,1,2\}:-1$.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Our proof (E06); the original solution checks the two singleton witnesses and asserts &ldquo;Other subsets yield less strict bounds&rdquo;. Enumeration in <code>checks/check-w07-problems.py</code>. 2 min.</p>
+</div>
+</article>
+
+<!-- S24 — The Reverse Direction Has the Same Maximum -->
+<article>
+<h2>24. The Reverse Direction Has the Same Maximum</h2>
+<p class="pace">Finite mechanism &middot; &asymp;2 min &middot; elapsed &asymp;53 min</p>
+<p class="msg"><span class="kt">Message.</span> The reverse order has the same maximum 0.5, attained only at $\{0\}$, so $\delta_{\min}=0.5$ for this experiment.</p>
+<p>Define $e_0(z)=P_0(z)-2P_1(z)$: $e_0(0)=0.5$, $e_0(1)=0.5-1=-0.5$, $e_0(2)=0-1=-1$. As on page 23, $P_0(T)-2P_1(T)=\sum_{z\in T}e_0(z)\le0.5$, with equality only at $T=\{0\}$. All 8 events: $\emptyset:0$; $\{0\}:0.5$; $\{1\}:-0.5$; $\{2\}:-1$; $\{0,1\}:0$; $\{0,2\}:-0.5$; $\{1,2\}:-1.5$; $\{0,1,2\}:-1$.</p>
+<p>Combining pages 22&ndash;24: $\delta=0.5$ is necessary (witnesses) and sufficient (all events, both orders), so $\delta_{\min}=0.5$ at $\varepsilon=\ln2$. Qualifier: this is the minimum for the stipulated two-input experiment ($D$ and $D'$ only); the exam specifies no mechanism on other datasets.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Our proof; agrees with the value $0.5$ in the original Midterm 2026 Q2(e) solution, PDF p. 4. The check script also confirms that $\delta=0.5-10^{-6}$ fails. 2 min.</p>
+</div>
+</article>
+
+<!-- S25 — The Computed Test Satisfies Both Bounds -->
+<article>
+<h2>25. The Computed Test Satisfies Both Bounds</h2>
+<p class="pace">Finite mechanism &middot; &asymp;2 min &middot; elapsed &asymp;55 min</p>
+<p class="msg"><span class="kt">Message.</span> With $q=0.5$, $p=0$, $e^{\varepsilon}=2$, $\delta=0.5$ both part (a) bounds hold; the first with equality.</p>
+<p>First bound: $q+e^{\varepsilon}p=0.5+2\cdot0=0.5\ge1-\delta=0.5$, tight. Second bound: $p+e^{\varepsilon}q=0+2\cdot0.5=1\ge0.5$, with slack $0.5$. The tight first bound shows that, for this mechanism, the test $S=\{1,2\}$ sits exactly on the boundary allowed by $(\ln2,0.5)$-DP.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Midterm 2026, Q2(e). The original solution (PDF p. 4) verifies only the first bound; the second check is added here (E06). 2 min.</p>
+</div>
+</article>
+
+<!-- S26 — Solution Checks -->
+<article>
+<h2>26. Solution Checks</h2>
+<p class="pace">Solution checks &middot; &asymp;0.5 min &middot; elapsed &asymp;55.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Three checks that carry over to any DP testing problem.</p>
+<p>Section divider. 5 minutes.</p>
+</article>
+
+<!-- S27 — Direction, Complement and Quantifier Carry the Proof -->
+<article>
+<h2>27. Direction, Complement and Quantifier Carry the Proof</h2>
+<p class="pace">Solution checks &middot; &asymp;2 min &middot; elapsed &asymp;57.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Direction, zero mass and quantifier: each hard part of the problem is one of these.</p>
+<p>Card 1, direction (part (a)): put the error you want to bound below on the right-hand side; $S^c$ with order $(D,D')$, $S$ with order $(D',D)$; the complement turns $q$ into $1-q$. Card 2, zero mass (part (d)): $0.5\le e^{\varepsilon}\cdot0$ fails; compare probabilities, never form ratios. Card 3, quantifier (part (e)): one witness proves necessity of $\delta\ge0.5$; sufficiency needs all 8 events in both orders.</p>
+<p>Check question (about 1 minute): which card catches the error in the original part (a) solution? Card 1.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Recap of Midterm 2026, Q2(a), (d), (e). No new facts. 2 min.</p>
+</div>
+</article>
+
+<!-- S28 — The Historical Prompt Is Preserved, Its Proof Step Repaired -->
+<article>
+<h2>28. The Historical Prompt Is Preserved, Its Proof Step Repaired</h2>
+<p class="pace">Solution checks &middot; &asymp;1.5 min &middot; elapsed &asymp;59 min</p>
+<p class="msg"><span class="kt">Message.</span> The prompt is unchanged; one proof step is repaired and two arguments are completed.</p>
+<p>Read the table by row. (a): the original start does not give the bound; this session starts from $S^c$ and $S$ with fixed orders. (b)&ndash;(d): the original answers are kept; (b) adds &ldquo;permitted, not guaranteed&rdquo;. (e): the original checks two singletons; this session checks all 8 events in both orders and both part (a) bounds.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Midterm 2026 Q2, PDF pp. 2&ndash;4; <code>midterm26.tex</code> lines 155&ndash;246, whose comment says &ldquo;Problem 3&rdquo; while the printed exam numbers it Q2. 1.5 min.</p>
+</div>
+</article>
+
+<!-- S29 — Questions -->
+<article>
+<h2>29. Questions</h2>
+<p class="pace">Solution checks &middot; &asymp;1 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> For any DP testing claim ask: which event, which order, which quantifier?</p>
+<p>Event: which set of outputs carries the error. Order: which dataset sits on the left of the inequality. Quantifier: one witness (necessary) versus every event (sufficient). 1 min.</p>
+</article>
+
+
+</body>
+</html>

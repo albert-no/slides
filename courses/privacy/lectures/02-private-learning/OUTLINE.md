@@ -28,7 +28,7 @@ The six decks have 253 main pages: 170 lecture and 83 problem. With the paired n
 
 Slides carry `data-slide-id` (plan row IDs). Each note `<article>` has the same ID, title and order. A split slide keeps its ID on the first page and the new page adds a suffix (`S06a/S06b`). A later split of an unsuffixed `S05` adds `S05b`; a later split of a suffixed `S24a` adds `S24a2`. Every slide and article is preceded by a `<!-- Sxx — Title -->` comment.
 
-Checks: `checks/w4l_check.py`, `w4p_check.py`, `w5l_check.py`, `w5p_check.py`, `w6l_check.py`, `w6p_check.py`, one per deck in the order above. Run them from the repo root with `python3 -I`; each prints PASS lines and `ALL PASS`. They verify the numbers and identities shown on the slides, the section budgets, and that the deck, note and comment ID sequences agree. `checks/w6p_fig.py` regenerates the W6 problem-session density curves. There are no external figures; all diagrams are inline SVG/HTML by the speaker.
+Checks: `checks/w4l_check.py`, `w4p_check.py`, `w5l_check.py`, `w5p_check.py`, `w6l_check.py`, `w6p_check.py`, one per deck in the order above. Run them from the repo root with `python3 -I`; each prints PASS lines and `ALL PASS`. They verify the numbers and identities shown on the slides and the section budgets. `w5p_check.py` and `w6p_check.py` also assert deck/note/comment ID agreement. All six sequences were checked separately during the recorded build/review. `checks/w6p_fig.py` regenerates the W6 problem-session density curves. There are no external figures; all diagrams are inline SVG/HTML by the speaker.
 
 ---
 

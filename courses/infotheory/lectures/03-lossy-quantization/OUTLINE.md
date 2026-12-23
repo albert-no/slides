@@ -91,10 +91,10 @@ Proofs on slides: rotation preserves geometry (S07a–S07b `:302-346`), uniform 
 | Section | Slides | Pages | Min | Line |
 |---|---|---|---|---|
 | Title / recall (nats) | S01–S02b | p1–3 | 2 | `:60-89` |
-| **Part (a)** | S03–S06c: h(Exp λ) = 1 − ln λ, work pause, the two moments | p4–10 | 9.5 | `:92-182` |
-| **Part (b)** | S07–S10b: scale two ways, work pause, + ln c, rate λ/c | p11–15 | 9 | `:185-242` |
-| **Part (c)** | S11–S17b: MaxEnt at fixed mean, work pause, KL reference Exp(1/μ), cross-term uses only the mean, bound 1 + ln μ, equality | p16–25 | 17.5 | `:245-353` |
-| Synthesis / closing | S18–S19 | p26–27 | 2 | `:356-372` |
+| **Part (a)** | S03–S06c: h(Exp λ) = 1 − ln λ, work pause, the two moments | p4–10 | 9.5 | `:92-181` |
+| **Part (b)** | S07–S10b: scale two ways, work pause, + ln c, rate λ/c | p11–15 | 9 | `:184-241` |
+| **Part (c)** | S11–S17b: MaxEnt at fixed mean, work pause, KL reference Exp(1/μ), cross-term uses only the mean, bound 1 + ln μ, equality | p16–25 | 17.5 | `:244-352` |
+| Synthesis / closing | S18–S19 | p26–27 | 2 | `:355-371` |
 
 ## problems07-rate-distortion.html — Distortion constraints and reproduction alphabets (40 min)
 

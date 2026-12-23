@@ -71,7 +71,7 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | KL-regularized RLHF optimum → DPO (+ NPO preview) | `courses/privacy/lectures/02-generative/llm.html:810` (theorem), `:917` (DPO), `:939` (NPO) |
 | Temperature / top-$k$ / nucleus sampling | `courses/privacy/lectures/02-generative/llm.html:975, :987, :1043` |
 | LLM privacy-hook map (loss / verbatim / sampling / conditional) | `courses/privacy/lectures/02-generative/llm.html:1089` |
-| Differential entropy, quantization bridge, Gaussian MaxEnt (active W5) | `courses/infotheory/lectures/03-lossy-quantization/lecture05-continuous-quantization.html:299, :337, :924` |
+| Differential entropy, quantization bridge, Gaussian MaxEnt (active W5) | `courses/infotheory/lectures/03-lossy-quantization/lecture05-continuous-quantization.html:237, :299, :924` |
 | Rate–distortion theorem: converse + random-codebook achievability (active W6) | `courses/infotheory/lectures/03-lossy-quantization/lecture06-rate-distortion.html:463, :486-611, :871-1148` |
 | Gaussian R(D) proof, Lloyd–Max, output-weighted error (active W7) | `courses/infotheory/lectures/03-lossy-quantization/lecture07-gaussian-scalar.html:205, :635, :1208` |
 | TurboQuant rotation + QJL residual correction, KV-cache attention (active W8) | `courses/infotheory/lectures/03-lossy-quantization/lecture08-turboquant.html:349, :999-1127, :1263` |

@@ -4,7 +4,7 @@ deck: courses/privacy/lectures/04-llm-privacy/ (six new main decks and six paire
 audience / mode / duration: master's students; rigorous selected theory with stepwise LLM background; W9–W11 each120-minute lecture+60-minute historical problem session (540min total)
 baseline: a7b70fc195c20f6cabcc264315b3e68dbe169271
 id commit: pending; add main/article IDs in a separate ID-only commit after initial drafts
-branch: 2026-12-24-privacy-w09-w11 (to be created from exact baseline)
+branch: 2026-12-24-privacy-w09-w11 (draft package commits reported; exact SHAs and push status not yet supplied or independently verified)
 pr: none; child of 2026-12-23-privacy-14week-refactor, no separate PR
 state: in-work
 round: 0 of 3
@@ -20,6 +20,11 @@ albert decisions:
   - No actual Claude/Codex sessionlimit detected, no recoverytimer. Only an actual limit triggers checkpoint and +5hour protocol in parentplan-v3. No merge authorization.
 
   - 2026-12-24 01:06KST: slides acknowledged plan-v1. Branch creation from exacta7b70fc, initial record copy, leaf registration and P1–P6 build are reported as next actions, not completed or pushed. Remainin-workround0/3; branch/ID/content SHAs pending. Await initial pushed checkpoint or completework-r1 exactSHA. Scope/gates unchanged; folders5–6held. No actualsessionlimit/timer.
+
+  - 2026-12-24 01:31KST: status-only update, explicitly not a work pointer. slides reports all six package drafts merged on the child branch and all check scripts/lint passing. ID-only commit, child integration/P7 outlines and full render checks remain underway. No exact commit SHAs or push state supplied; these results are builder-reported, not independently verified or approved. Remain in-work, round0/3; no content review started.
+  - Next handoff must include every new commit SHA/purpose and whether it is pushed, including the initial record-copy checkpoint, draft/merge commits and ID-only commit, plus the exact pushed work-r1 head when complete. Refresh this child header at the next push. “Integration” here means within the child build only: parent integration remains held until approved closeout and a separate pointer. Scope/time/frozen plan unchanged; folders5–6 and F09 remain held. No actual session limit or recovery timer.
+
+  - 2026-12-24 01:34KST: builder status only, not a review handoff. slides reports its first render read completed for W9–W11 lecture decks and W10 problems, with a W9 S49 layout defect fixed locally. W11 problem pages, narrow-width note checks, P7 outlines and the completed pushed work-r1 remain pending. Exact SHAs and push status still not supplied. This is builder QA, not reviewer round1 or independent validation; child remains in-work, round0/3. No new commit or session limit reported; no additional Slack commit update due.
 
 ## Sizing and gate
 Large: three new lectures and three historical problem sessions in a structural refactor. Parent approved audience/objectives/exclusions/evidence/argument/time budgets supply stages1–3. This plan is the complete stage4 work order. Maximum three review rounds; only blockers trigger another. Reviewer writes planning/review records only, never teaching sources or commits.

@@ -80,11 +80,11 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | IB Lagrangian, relevance decomposition (predictive KL), IB as RD, interior stationarity / soft assignment (active W11) | `courses/infotheory/lectures/05-information-bottleneck/lecture11-information-bottleneck.html:456, :468-518, :558, :669, :700-842, :939` |
 | Supervised VIB: rate bound with gap, sign-correct objective, two-gap identity (active W12) | `courses/infotheory/lectures/05-information-bottleneck/lecture12-supervised-vib.html:467, :482-520, :694, :718, :870` |
 | JS divergence = I(X;Z) for a fair mixture label; ≤ 1 bit (active P11) | `courses/infotheory/lectures/05-information-bottleneck/problems11-js-information.html:346-371, :462, :472` |
-| ELBO by reweighting + Jensen, gap = posterior KL, reconstruction / prior-KL split (active W13) | `courses/infotheory/lectures/06-vae-diffusion/lecture13-variational-inference.html:254, :268-291, :308, :322, :405, :430` |
-| Gaussian prior KL proof, pathwise gradient proof, scalar VAE (active W14) | `courses/infotheory/lectures/06-vae-diffusion/lecture14-gaussian-vae-diffusion.html:156, :170-204, :292, :323-347, :350, :489` |
-| Diffusion as a latent bound: terms, conditional-Gaussian target, mean-KL → noise regression, weights (active W14) | `courses/infotheory/lectures/06-vae-diffusion/lecture14-gaussian-vae-diffusion.html:597, :625, :639, :651, :664-697` |
-| Shannon lower bound for ternary Hamming RD, φ(D) plateau, attaining law (active P13) | `courses/infotheory/lectures/06-vae-diffusion/problems13-ternary-rate-distortion.html:180-220, :251, :372` |
-| Star-factorized variational bound, whole-tail model (active P14) | `courses/infotheory/lectures/06-vae-diffusion/problems14-star-variational-bound.html:221-268, :282` |
+| ELBO by reweighting + Jensen, gap = posterior KL, reconstruction / prior-KL split (active W13) | `courses/infotheory/lectures/06-vae-diffusion/lecture13-variational-inference.html:400, :427-476, :503, :517-540, :624, :650-672` |
+| Gaussian prior KL proof, pathwise gradient proof, scalar VAE (active W14) | `courses/infotheory/lectures/06-vae-diffusion/lecture14-gaussian-vae-diffusion.html:156, :184-254, :377, :432-472, :475, :707` |
+| Diffusion as a latent bound: terms, conditional-Gaussian target, mean-KL → noise regression, weights (active W14) | `courses/infotheory/lectures/06-vae-diffusion/lecture14-gaussian-vae-diffusion.html:909, :945, :965, :985, :1012-1050` |
+| Shannon lower bound for ternary Hamming RD, φ(D) plateau, attaining law (active P13) | `courses/infotheory/lectures/06-vae-diffusion/problems13-ternary-rate-distortion.html:180-256, :298-366, :433-498` |
+| Star-factorized variational bound, whole-tail model (active P14) | `courses/infotheory/lectures/06-vae-diffusion/problems14-star-variational-bound.html:303-400, :414` |
 | Rate–distortion theorem (Shannon) | `courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html:258-311` |
 | Lloyd–Max / scalar quantization | `courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html:143-199` |
 | Gaussian R(D), Shannon lower bound, pruning | `courses/infotheory/lectures/backup/04-lossy/lossy2-gaussian-laplacian.html:63-232` |

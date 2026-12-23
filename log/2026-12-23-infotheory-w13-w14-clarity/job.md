@@ -4,7 +4,7 @@ deck: courses/infotheory/lectures/06-vae-diffusion/ (lectures 13–14 and proble
 audience / mode / duration: AAI5016 master's / rigorous theory with friendlier application exposition / two 90-minute lectures and two 40-minute problem sessions; L14 diffusion section 20 minutes
 baseline: ce7bf424fe89c3b5d9e6db78419f43b7d994fc8e
 id commit: inherited IDs; main/note splits preserve ancestry, no new ID-only pass
-branch: 2026-12-23-infotheory-w13-w14-clarity (created from exact baseline; record 260ff3c9a3e5abc5e5826c154aa4b482e62d76fc pushed/verified; review head 01c9d47b18ad13ef28e69ece77069adfabfb4714 pushed/verified)
+branch: 2026-12-23-infotheory-w13-w14-clarity (approved 01c9d47b18ad13ef28e69ece77069adfabfb4714; closeout d0c4ebc22d986a986174805816bc42820b4f72cd; exact parent/PR86 integration verified; child/c13 branch absence verified after parent plan-v9 cleanup; physical preservation report pending)
 pr: 86 — https://github.com/albert-no/slides/pull/86 (sole cumulative parent PR; no child PR)
 state: approved
 round: 3 completed; approved at 01c9d47b18ad13ef28e69ece77069adfabfb4714 under Albert C27
@@ -32,3 +32,9 @@ albert decisions:
   - Work-r3 exact01c9d47b18ad13ef28e69ece77069adfabfb4714/content721bc61 approved inreview-r3; allF01–F08closed. Twelve reviewer copies exact before refresh. Targeted3main-page/live/note checks and4suites/8lints/narrownotes/printscales pass;215IDs and line/style/pace positions unchanged. E31 holds exact verification; no new plan.
   - Authorize CHILD-LOG-ONLY closeout after exact01c9d47: copy frozenreview-r3 and current childjob/requests/evidence unchanged, commit/push onlylog/2026-12-23-infotheory-w13-w14-clarity/. No parent copy, outline/status, teaching/check/asset or other child change. Parentliving/completion labels defer to cumulative-audit record. Send exactcloseout; awaitverification and separateparentFForder. Do not advanceparent/deleteactive5yet.
   - PR86 metadata now records approvedchild01c9d47/pendingintegration; head remainsce7bf42,open/unmerged,mainunchanged. Approvedcandidate1393 not yet integrated(parent1310). C28preservation/remainingcleanup gate unchanged. No actual limit event or merge order.
+
+  - Closeout d0c4ebc22d986a986174805816bc42820b4f72cd verified: one direct child-log-only commit after approval01c9d47, three paths, four reviewer copies exact including unchanged requests. Parent job separately authorizes exact normal ce7bf42→d0c4ebc fast-forward, no new commit/copies/status changes. Await independent parent verification; retain active5 until then. Defer this living refresh to the final cumulative-audit record, not another child closeout commit.
+
+
+  - Parent integration complete after the 14:30 KST pointer: local/origin parent and open/unmerged PR86 independently match d0c4ebc22d986a986174805816bc42820b4f72cd, a fast-forward from ce7bf42. No new integration commit; main/base unchanged. E33 records the result.
+  - This child stays approved. Its work is now fully included in the parent; child/c13 refs may be removed only through parent plan-v9's fresh preservation checks. Current child job/requests/evidence refresh belongs in that parent cumulative record, not another child commit. No teaching changes, new child PR or merge.

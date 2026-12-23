@@ -204,3 +204,20 @@ Baseline for every repository source: **f3c7ef9258f1ba000c378b86a00e039256c9b7d4
 - Approved child215=63/77/38/37 yields candidatecourse1393=964lecture+429problem,28pairs. Parent still1310 atce7bf424fe89c3b5d9e6db78419f43b7d994fc8e. PR86RESTbodyupdated/verified childapproval01c9d47, closeout/integration pending; sameheadce7,open/unmerged,main0f511326363c1080354ebb4b16b13ce89b329de5 unchanged. C28active5 still retained; no new physical bundle-integrity claim.
 - Authorize only child-log-only closeout after exact01c9d47: copy frozenreview-r3 and current childjob/requests/evidence unchanged. No parent record, outline/status, teaching/check/asset or other child edit. Parentliving/completion labels deferred to later cumulative-audit record. Await exact pushed closeout→verify→separate exact parent fast-forward order→verify→remainingC28cleanup and final cumulative audit. No actual usage-limit event or Albert merge order.
 - Label: exact final child revision approval and closeout gate, not completed parent integration or merge approval.
+
+
+## E32 — Child closeout verified; parent move ordered separately
+- Pushed d0c4ebc22d986a986174805816bc42820b4f72cd verified local/origin/REST; sole direct child of approval01c9d47, exactly three changed child-log paths, four requested copies exact before living updates. requests.md unchanged. No teaching/outline/parent/other-child changes.
+- Parent local/origin/REST PR86 remains ce7bf424fe89c3b5d9e6db78419f43b7d994fc8e, open/unmerged, main0f511326 unchanged. Ancestry permits exact normal fast-forward to d0c4ebc. Parent job now issues that separate order with no new commit or living/status refresh; await independent resulting-head verification. Current child living refresh deferred to later cumulative record.
+- Active5 cleanup under C28 still waits verified integration. No merge or actual limit event. Label: verified closeout and authorized parent move, not completed integration.
+
+
+## E33 — Final child safely integrated into PR86
+- After14:30KST pointer, exact parent local/origin and GitHub REST PR86 head independently verified at d0c4ebc22d986a986174805816bc42820b4f72cd, same as this child. ce7bf42→d0c4ebc ancestry verified; no new integration commit. PR86 open/unmerged, main/base0f511326 unchanged.
+- All four c13 package tips are ancestors of d0c4ebc; remaining five scoped refs now eligible for parent plan-v9 cleanup with fresh recoverable-bundle/clean-worktree checks. Cleanup not yet complete. Parent E76–E77 hold integration and final integrated1393-page preservation audit.
+- Child teaching/notes/assets/checks remain exact approved01c9d47; child statusapproved. Copy these living records in the final parent cumulative record only; no new child content, PR or merge. Label: verified safe parent integration, not final cumulative report approval or cleanup completion.
+
+
+## E34 — Completed child/worker refs removed after safe integration
+- The child and c13-p1..p4 local refs, and the remote child ref, are independently absent after parent P1 commit e30bd168a8ee9598bd391046e27eba50bb88183a. All original tips had been verified ancestors of integratedd0c4ebc. Unrelated refs/main preserved.
+- ParentE80 records exact refs/documentation check. Physical five-tip recovery-bundle and clean-worktree report still awaits parentwork-r2; child teaching approval remains unchanged. Copy current living records in that normal parent report push. No child branch recreation, new PR or merge.

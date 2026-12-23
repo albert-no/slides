@@ -62,7 +62,7 @@ All other diagrams are inline SVG/HTML by the speaker.
 | **Likelihood and loss** | S16–S24: chain rule and proof, negative log, mean loss, perplexity, toy 1/16 → 2.52 (S23a/b), low loss is ambiguous | 17–26 | 20 | `:471-635` |
 | **Controlled canaries** | S25–S36: canary, template, comparable scores, rank, tie rule, exposure, rank 2 of 16 = 3 bits, list budget ↔ threshold and proof, no universal verdict | 27–38 | 30 | `:657-903` |
 | **Probabilistic measurement** | S37–S45: fixed prefix/suffix, greedy vs stochastic, no-match products, 1% accumulates, Hayes et al. (S43a/b, Fig. 2 on S44), conditional scope | 39–48 | 20 | `:925-1094` |
-| Synthesis | S46–S51 | 49–54 | 10 | `:1114-1205` |
+| Synthesis | S46–S51 | 49–54 | 10 | `:1114-1204` |
 
 Chain rule: S18 `:504`, proof S19 `:515`. Exposure: S31 `:774`. Threshold relation: S34 `:854`, proof S35 `:893`. Repeated draws: S41 `:1000`. Hayes figure: S44 `:1084`. Recap: S47 `:1129`. The code-order tie rule (S30 `:758`) is labelled an adaptation; the note gives the paper's ≤-count alternative.
 

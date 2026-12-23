@@ -125,7 +125,10 @@ check(len(re.findall(r'<div class="slide[ "]', deck)) == 21 and "1 / 21" in deck
 titles_d = re.findall(r"<!-- S\d+[ab]? — ([^>]*?) -->\s*<div class=\"slide[ \"]", deck)
 titles_n = re.findall(r"<!-- S\d+[ab]? — ([^>]*?) -->\s*<article", note)
 check(titles_d == titles_n, "Titles: deck and note comments equal")
-check("data-slide-id" not in deck and "data-slide-id" not in note, "No data-slide-id attributes")
+ids_c = re.findall(r"<!-- (S\d+[ab]?) — ", deck)
+ids_d = re.findall(r'<div class="slide[^"]*" data-slide-id="([^"]+)"', deck)
+ids_n = re.findall(r'<article[^>]* data-slide-id="([^"]+)"', note)
+check(ids_d == ids_c and ids_n == ids_c, "Slide IDs: deck and note data-slide-id equal the comment IDs")
 mins = [float(x) for x in re.findall(r"&asymp;([\d.]+) min &middot; elapsed", note)]
 els = [float(x) for x in re.findall(r"elapsed &asymp;([\d.]+) min", note)]
 acc, ok_t = 0.0, len(mins) == 21

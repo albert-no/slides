@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Data Privacy &middot; Week 8: From Loss Attacks to LiRA &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Data Privacy &middot; Week 8: From Loss Attacks to LiRA &mdash; Notes</h1>
+<p class="meta">Companion to <code>w08-loss-lira.html</code> (54 slides, 120 minutes). Audience: master-level students who know hypothesis testing, the receiver operating characteristic, expectation and normal densities; no deep-learning expertise is assumed. Rigorous mode: the gap theorem with its three-step proof and the Gaussian log-ratio derivation are on the slides; this note adds the reasoning between lines.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by slide number and title. Each article gives the pace (section, minutes for the slide, elapsed time at its end), a one-sentence <em>Message</em>, the explanation to give in class, then <em>Details</em> where needed and <em>Sources</em> (plan row, evidence IDs, paper locators and baseline pages in <code>backup/04-mia/</code>).</p>
+<p class="meta"><strong>Conventions.</strong> IN $=1$, OUT $=0$; FPR $x=\mathbb E_0\varphi$, TPR $y=\mathbb E_1\varphi$, advantage $J=y-x$. Loss $\ell$, bound $B$, true-label confidence $p=f_\theta(x)_y$, logit score $s=\ln[p/(1-p)]$. Risks $R_{\mathrm{train}}$, $R_{\mathrm{pop}}$ and gap $\Delta=R_{\mathrm{pop}}-R_{\mathrm{train}}$. Score laws $f_{\mathrm{IN}}=\mathcal N(\cdot;\mu_{\mathrm I},\sigma_{\mathrm I}^2)$ and $f_{\mathrm{OUT}}=\mathcal N(\cdot;\mu_{\mathrm O},\sigma_{\mathrm O}^2)$, ratio $\Lambda=f_{\mathrm{IN}}/f_{\mathrm{OUT}}$; $\Phi$ is the standard normal cumulative distribution function. Papers: Yeom et al., IEEE CSF 2018 (arXiv 1709.01604v5); Carlini et al., IEEE S&amp;P 2022 (arXiv 2112.03570v2). All numbers are reproduced by <code>checks/check-w08-loss-lira.py</code>.</p>
+<p class="meta"><strong>Timing.</strong> Total 120 minutes. Sections: Loss attacks (slides 1&ndash;7) 15 min; A limited gap theorem (slides 8&ndash;18) 25 min; Reference intuition (slides 19&ndash;22) 10 min; LiRA derivation (slides 23&ndash;41) 40 min; ROC example (slides 42&ndash;49) 20 min; Synthesis (slides 50&ndash;54) 10 min. If time is short, shorten the ROC curve and report-card slides, not the proof steps or the derivation.</p>
+
+<!-- S01 — From Loss Attacks to LiRA -->
+<article>
+<h2>1. From Loss Attacks to LiRA</h2>
+<p class="pace">Loss attacks &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A loss score can reveal training membership; reading it well needs reference score laws for the same record.</p>
+<p>Name the route in the title flow: a loss score, a theorem about one loss-based attack, reference models, and a fitted ratio test. The lecture is rigorous: the gap theorem and the Gaussian log-ratio are proved on the slides.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S01; E01, E16.</p>
+</div>
+</article>
+
+<!-- S02 — From a Useful Score to a Fitted Test -->
+<article>
+<h2>2. From a Useful Score to a Fitted Test</h2>
+<p class="pace">Loss attacks &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Six parts, from a useful score to a fitted test.</p>
+<p>Loss attacks motivate the score. The gap theorem says exactly what one attack achieves. The reference intuition shows why one global threshold is crude. The LiRA derivation turns the comparison into a likelihood ratio. The receiver operating characteristic example follows one exact toy to a low false-positive rate. The synthesis separates the three claims.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S02.</p>
+</div>
+</article>
+
+<!-- S03 — Loss Attacks -->
+<article>
+<h2>3. Loss Attacks</h2>
+<p class="pace">Loss attacks &middot; &asymp;0.5 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Training can change how a model scores the very records it saw.</p>
+<p>No deep-learning background is assumed. All we need is that a trained model returns a score for a labelled record and that we compare that score across IN and OUT records.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S03.</p>
+</div>
+</article>
+
+<!-- S04 — A Classifier Assigns Probability to Each Label -->
+<article>
+<h2>4. A Classifier Assigns Probability to Each Label</h2>
+<p class="pace">Loss attacks &middot; &asymp;3 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The confidence that matters is the probability of the known true label, not the largest probability.</p>
+<p>Supervised training fits parameters $\theta$ to labelled pairs $(x,y)$. Prediction maps a new input $x$ to a probability vector $f_\theta(x)$ with one entry per class. Membership inference works with a labelled record, so it reads the entry of the true label: $p=f_\theta(x)_y$. In the example the model's top class is &ldquo;cat&rdquo; with $0.70$, while the true label &ldquo;dog&rdquo; has $0.20$.</p>
+<div class="detail"><h3>Details</h3>
+<p>The vector $(0.70,0.20,0.06,0.04)$ is illustrative; the check script verifies it sums to one and that the true label is not the argmax.</p>
+<h3>Sources</h3>
+<p>Plan S04; baseline <code>mia3-theory.html</code> p7&ndash;8; E07.</p>
+</div>
+</article>
+
+<!-- S05 — Cross-Entropy Turns True-Label Confidence into Loss -->
+<article>
+<h2>5. Cross-Entropy Turns True-Label Confidence into Loss</h2>
+<p class="pace">Loss attacks &middot; &asymp;3 min &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Cross-entropy loss is $-\ln p$: higher true-label probability means lower loss.</p>
+<p>Walk along the curve: $p=0.9$ gives $\ell\approx0.105$, $p=0.2$ gives $\ell\approx1.609$. The map is strictly decreasing, so thresholding loss and thresholding confidence are the same rule with opposite orientation.</p>
+<div class="detail"><h3>Details</h3>
+<p>As $p\to0$ the loss grows without bound. This matters later: the gap theorem needs a bounded loss, and raw cross-entropy is not bounded.</p>
+<h3>Sources</h3>
+<p>Plan S05; E07. Curve exact, from <code>checks/check-w08-loss-lira.py</code>.</p>
+</div>
+</article>
+
+<!-- S06 — A Simple Membership Rule Thresholds Loss -->
+<article>
+<h2>6. A Simple Membership Rule Thresholds Loss</h2>
+<p class="pace">Loss attacks &middot; &asymp;3 min &middot; elapsed &asymp;10.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The LOSS attack guesses IN when the loss is at most a threshold $t$.</p>
+<p>State the orientation explicitly: low loss is read as IN, and $\hat b=\mathbf 1[\ell\le t]$ with IN $=1$. The threshold sets the operating point: a smaller $t$ flags fewer records, so both the false-positive and the true-positive rates fall.</p>
+<div class="detail"><h3>Details</h3>
+<p>The rule is natural but not optimal in general; the rest of the lecture shows why one global threshold is crude. Carlini et al. call this the &ldquo;LOSS attack (due to Yeom et al. [70])&rdquo; in &sect;II&ndash;III.</p>
+<h3>Sources</h3>
+<p>Plan S06; E07, E16. Yeom et al., IEEE CSF 2018 (arXiv 1709.01604v5); Carlini et al., IEEE S&amp;P 2022 (arXiv 2112.03570v2), &sect;II and &sect;III-B.</p>
+</div>
+</article>
+
+<!-- S07 — Low Loss Alone Is Not Proof of Training Participation -->
+<article>
+<h2>7. Low Loss Alone Is Not Proof of Training Participation</h2>
+<p class="pace">Loss attacks &middot; &asymp;4.5 min &middot; elapsed &asymp;15 min</p>
+<p class="msg"><span class="kt">Message.</span> IN and OUT loss laws overlap: an unseen example can have low loss too.</p>
+<p>The schematic shows a typical shape: IN losses concentrate near zero, OUT losses spread wider, and the shaded part of the OUT law lies below $t$. With these illustrative laws $0.69$ of IN mass and $0.19$ of OUT mass fall below $t=0.6$; each such OUT record would be a false positive.</p>
+<div class="detail"><h3>Details</h3>
+<p>Laws: IN $\mathrm{Gamma}(2,\,0.25)$, OUT $\mathrm{Gamma}(3,\,0.4)$ (shape, scale); means $0.5$ and $1.2$. These are schematic choices, not paper data.</p>
+<h3>Sources</h3>
+<p>Plan S07; E07; baseline <code>mia3-theory.html</code> p9&ndash;10; check script.</p>
+</div>
+</article>
+
+<!-- S08 — A Limited Gap Theorem -->
+<article>
+<h2>8. A Limited Gap Theorem</h2>
+<p class="pace">A limited gap theorem &middot; &asymp;0.5 min &middot; elapsed &asymp;15.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The gap theorem computes the advantage of one attack; it is not an upper bound on all attacks.</p>
+<p>Preview the chain on the divider: bounded loss, a randomized coin attack, and an exact identity $J=\Delta/B$.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S08; E08.</p>
+</div>
+</article>
+
+<!-- S09 — This Experiment Samples a Training Record or a Fresh Population Record -->
+<article>
+<h2>9. This Experiment Samples a Training Record or a Fresh Population Record</h2>
+<p class="pace">A limited gap theorem &middot; &asymp;3 min &middot; elapsed &asymp;18.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The theorem lives in a different probability space: a random training set, and a fresh population draw for OUT.</p>
+<p>Announce the change: so far we had one released model. Here $S\sim P^n$ is random, $h=A(S)$, and the challenger either picks a uniform training index (IN) or draws a fresh $z\sim P$ (OUT).</p><p>The fresh draw is not conditioned to lie outside $S$. With a discrete population it can coincide with a training record; the theorem still holds as stated.</p>
+<div class="detail"><h3>Details</h3>
+<p>Yeom et al. use $b=0$ for the training branch; we relabel so that IN $=1$, matching the course convention.</p>
+<h3>Sources</h3>
+<p>Plan S09; E02, E08; Yeom et al., IEEE CSF 2018 (arXiv 1709.01604v5), Experiment 1, PDF p5.</p>
+</div>
+</article>
+
+<!-- S10 — The Generalization Gap Averages Two Risks -->
+<article>
+<h2>10. The Generalization Gap Averages Two Risks</h2>
+<p class="pace">A limited gap theorem &middot; &asymp;3 min &middot; elapsed &asymp;21.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $R_{\mathrm{train}}$ and $R_{\mathrm{pop}}$ are averages over the training set and the algorithm's coins, and $\Delta$ is their difference.</p>
+<p>Stress the outer expectation. $\Delta$ is not the gap of one fixed training set: it averages over $S\sim P^n$ and the coins of $A$. The uniform index $I$ makes duplicates count once per index, so $\mathbb E[\ell(h,z_I)]$ equals the averaged empirical risk.</p>
+<div class="detail"><h3>Details</h3>
+<p>Small worked example in the check script: $P=\{a:\tfrac12,b:\tfrac13,c:\tfrac16\}$, $n=2$, $B=1$ gives $y=7/8$, $x=565/864$ and $\Delta=191/864=y-x$ exactly; a fresh draw collides with $S$ with probability $11/18$.</p>
+<h3>Sources</h3>
+<p>Plan S10; E08; Yeom et al., Definition 3, PDF p4; check script.</p>
+</div>
+</article>
+
+<!-- S11 — The Theorem Needs Bounded Loss -->
+<article>
+<h2>11. The Theorem Needs Bounded Loss</h2>
+<p class="pace">A limited gap theorem &middot; &asymp;2 min &middot; elapsed &asymp;23.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The theorem needs $0\le\ell\le B$ with a finite constant $B$.</p>
+<p>The 0&ndash;1 loss satisfies it with $B=1$. Raw cross-entropy does not: it is unbounded as $p\to0$. Clipping to $\min(\ell,B)$ is allowed, but it produces a different score with its own gap.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S11; E07, E08.</p>
+</div>
+</article>
+
+<!-- S12 — Turn Bounded Loss into an IN Probability -->
+<article>
+<h2>12. Turn Bounded Loss into an IN Probability</h2>
+<p class="pace">A limited gap theorem &middot; &asymp;2 min &middot; elapsed &asymp;25.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The coin attack says IN with probability $\varphi=1-\ell/B$.</p>
+<p>Since $0\le\ell\le B$, $\varphi\in[0,1]$, so it is a valid probability. The coin is independent of everything else. It is a randomized rule, not a deterministic threshold.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S12; E08; Yeom et al., Adversary 1, PDF p7.</p>
+</div>
+</article>
+
+<!-- S13 — This Attack's Signed Advantage Equals the Normalized Gap -->
+<article>
+<h2>13. This Attack's Signed Advantage Equals the Normalized Gap</h2>
+<p class="pace">A limited gap theorem &middot; &asymp;2 min &middot; elapsed &asymp;27.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For the coin attack, $J=y-x=\Delta/B$ exactly.</p>
+<p>Read the theorem carefully: it is signed (no absolute value) and exact, and it concerns this attack only. It claims nothing about the best attack. The proof has three steps: power, size, subtract.</p>
+<div class="detail"><h3>Details</h3>
+<p>$J=\Delta/B$ holds for the randomized coin attack only; deterministic thresholds on $\ell$ have their own rates.</p>
+<h3>Sources</h3>
+<p>Plan S13; E08; Yeom et al., Theorem 2, PDF p7.</p>
+</div>
+</article>
+
+<!-- S14 — Training Draws Give Power One Minus Training Risk -->
+<article>
+<h2>14. Training Draws Give Power One Minus Training Risk</h2>
+<p class="pace">A limited gap theorem &middot; &asymp;2 min &middot; elapsed &asymp;29.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Power equals one minus the training risk over $B$.</p>
+<p>Condition on $(h,z_I)$: the coin says IN with probability $\varphi(h,z_I)$. The tower property gives $y=\mathbb E[\varphi(h,z_I)]$; linearity pulls out the constant; the remaining expectation is $R_{\mathrm{train}}$.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S14; E08.</p>
+</div>
+</article>
+
+<!-- S15 — Fresh Draws Give Size One Minus Population Risk -->
+<article>
+<h2>15. Fresh Draws Give Size One Minus Population Risk</h2>
+<p class="pace">A limited gap theorem &middot; &asymp;2 min &middot; elapsed &asymp;31.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Size equals one minus the population risk over $B$.</p>
+<p>The same three moves, now with a fresh $z\sim P$ independent of $S$ and of $A$'s coins, so the expectation is $R_{\mathrm{pop}}$.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S15; E08.</p>
+</div>
+</article>
+
+<!-- S16 — Subtracting the Rates Proves the Theorem -->
+<article>
+<h2>16. Subtracting the Rates Proves the Theorem</h2>
+<p class="pace">A limited gap theorem &middot; &asymp;2 min &middot; elapsed &asymp;33.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Subtracting the two rates gives $J=\Delta/B$.</p>
+<p>Read the labelled chain: (1) power from Step 1, (2) size from Step 2, (3) subtract. The identity is exact and signed: a negative gap gives a negative advantage.</p>
+<div class="detail"><h3>Details</h3>
+<p>The check script confirms the identity on the discrete example with exact fractions.</p>
+<h3>Sources</h3>
+<p>Plan S16; E08; check script.</p>
+</div>
+</article>
+
+<!-- S17 — A Positive Gap Supplies One Successful Attack -->
+<article>
+<h2>17. A Positive Gap Supplies One Successful Attack</h2>
+<p class="pace">A limited gap theorem &middot; &asymp;3 min &middot; elapsed &asymp;36.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A positive gap guarantees one successful attack; a small gap guarantees nothing about privacy.</p>
+<p>The implication runs one way. If $\Delta\gt0$, this coin attack has positive advantage. If $\Delta\approx0$, only this attack is weak; another score can still separate IN from OUT.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S17; E08.</p>
+</div>
+</article>
+
+<!-- S18 — Equal Means Need Not Imply Equal Score Laws -->
+<article>
+<h2>18. Equal Means Need Not Imply Equal Score Laws</h2>
+<p class="pace">A limited gap theorem &middot; &asymp;3.5 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> Equal mean losses do not mean equal loss laws.</p>
+<p>An abstract score-law example with $B=1$: IN loss is $0$ or $1$ with probability $\tfrac12$ each; OUT loss is always $\tfrac12$. Both means are $\tfrac12$, so $\Delta=0$ and the coin attack has $J=0$. The rule &ldquo;IN iff $\ell\ne\tfrac12$&rdquo; has TPR $1$ and FPR $0$.</p>
+<div class="detail"><h3>Details</h3>
+<p>This is a statement about score laws, not a construction of an i.i.d. learner that produces them.</p>
+<h3>Sources</h3>
+<p>Plan S18; E08; baseline <code>mia3-theory.html</code> (equal-means counterexample); check script.</p>
+</div>
+</article>
+
+<!-- S19 — Reference Intuition -->
+<article>
+<h2>19. Reference Intuition</h2>
+<p class="pace">Reference intuition &middot; &asymp;0.5 min &middot; elapsed &asymp;40.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Ask how the same example behaves when it is excluded from training.</p>
+<p>Some examples are easy whether or not they were trained on; others are hard. A single threshold for all records ignores this.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S19; E09.</p>
+</div>
+</article>
+
+<!-- S20 — Repeat Training to Measure a Record's Two Score Laws -->
+<article>
+<h2>20. Repeat Training to Measure a Record's Two Score Laws</h2>
+<p class="pace">Reference intuition &middot; &asymp;2.5 min &middot; elapsed &asymp;43 min</p>
+<p class="msg"><span class="kt">Message.</span> Carlini et al. trained 1,024 models on random halves of CIFAR-10 to measure each record's IN and OUT loss laws.</p>
+<p>Each model sees a random half of the data. For a fixed record, roughly half the models trained on it (IN pile) and half did not (OUT pile). This is a measurement study, not yet the attack.</p>
+<div class="detail"><h3>Details</h3>
+<p>Figure 3's text says models were trained &ldquo;hundreds of times&rdquo;; its caption gives 1024. The slide uses the caption.</p>
+<h3>Sources</h3>
+<p>Plan S20; E09; Carlini et al., IEEE S&amp;P 2022 (arXiv 2112.03570v2), &sect;IV-B and Figure 3 caption, PDF p5.</p>
+</div>
+</article>
+
+<!-- S21 — Difficulty and Membership Separation Are Different -->
+<article>
+<h2>21. Difficulty and Membership Separation Are Different</h2>
+<p class="pace">Reference intuition &middot; &asymp;4 min &middot; elapsed &asymp;47 min</p>
+<p class="msg"><span class="kt">Message.</span> Per-example loss laws differ: some examples are hard even when IN, others easy even when OUT.</p>
+<p>Read the key first: loss on a log horizontal axis, count of models vertically, red IN, blue OUT. Then compare panels: the separation between red and blue differs from example to example, and so does where each pair sits on the loss axis.</p>
+<div class="detail"><h3>Details</h3>
+<p>Full figure, uncropped, at a height chosen for legibility.</p>
+<h3>Sources</h3>
+<p>Plan S21; E09, E16; Carlini et al., IEEE S&amp;P 2022 &mdash; Figure 3 (arXiv 2112.03570v2, PDF p5).</p>
+</div>
+</article>
+
+<!-- S22 — The Same Observed Score Can Carry Different Evidence -->
+<article>
+<h2>22. The Same Observed Score Can Carry Different Evidence</h2>
+<p class="pace">Reference intuition &middot; &asymp;3 min &middot; elapsed &asymp;50 min</p>
+<p class="msg"><span class="kt">Message.</span> The same score $s=3$ can favour IN for one record and OUT for another.</p>
+<p>Record A has OUT $\mathcal N(0,1)$ and IN $\mathcal N(2,1)$; at $s=3$ the IN density is higher. Record B has OUT $\mathcal N(3,1)$ and IN $\mathcal N(5,1)$; at $s=3$ the OUT density is higher. Same score, opposite evidence.</p>
+<div class="detail"><h3>Details</h3>
+<p>Schematic theoretical laws, not data from Figure 3.</p>
+<h3>Sources</h3>
+<p>Plan S22; E09; check script.</p>
+</div>
+</article>
+
+<!-- S23 — LiRA Derivation -->
+<article>
+<h2>23. LiRA Derivation</h2>
+<p class="pace">LiRA derivation &middot; &asymp;0.5 min &middot; elapsed &asymp;50.5 min</p>
+<p class="msg"><span class="kt">Message.</span> LiRA turns the reference comparison into a fitted likelihood-ratio test.</p>
+<p>LiRA is the Likelihood Ratio Attack of Carlini et al. We derive the method before any results.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S23; E10.</p>
+</div>
+</article>
+
+<!-- S24 — Reference Models Approximate Repeated Training Worlds -->
+<article>
+<h2>24. Reference Models Approximate Repeated Training Worlds</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2 min &middot; elapsed &asymp;52.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Reference (shadow) models stand in for repeated training worlds.</p>
+<p>The attacker trains models with the target's recipe on data it samples from the same distribution. It does not have the private training set. If the recipe or the data distribution differs, both reference laws are distorted.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S24; E10; Carlini et al., &sect;IV.</p>
+</div>
+</article>
+
+<!-- S25 — Include or Exclude the Target While Training References -->
+<article>
+<h2>25. Include or Exclude the Target While Training References</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2 min &middot; elapsed &asymp;54.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Algorithm 1 trains IN models on $D_{\mathrm{attack}}\cup\{z\}$ and OUT models on $D_{\mathrm{attack}}\setminus\{z\}$.</p>
+<p>For each of $N$ rounds a fresh $D_{\mathrm{attack}}$ is sampled, and the target record is added or removed. Only the target's presence is controlled. We make no claim that the two training sets have equal size.</p>
+<div class="detail"><h3>Details</h3>
+<p><strong>Batching.</strong> Training fresh models per query is expensive. The paper notes that the attack parallelizes: train $N$ shadow models on subsets chosen so that each target appears in $N/2$ of them, and reuse the same $N$ models for every target. This is an implementation of the same comparison, not a different test; the slide shows only the per-target schematic.</p>
+<h3>Sources</h3>
+<p>Plan S25; E10; Carlini et al., &sect;IV-C, Algorithm 1 (PDF p6).</p>
+</div>
+</article>
+
+<!-- S26 — Collect Two Score Samples for This Record -->
+<article>
+<h2>26. Collect Two Score Samples for This Record</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2.5 min &middot; elapsed &asymp;57 min</p>
+<p class="msg"><span class="kt">Message.</span> The output is two score collections for the same record.</p>
+<p>Every reference model scores the same $(x,y)$. Within each collection the sampled $D_{\mathrm{attack}}$ and the training randomness vary; that variation is what the fit describes.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S26; E10.</p>
+</div>
+</article>
+
+<!-- S27 — The Relevant Confidence Is the True-Label Probability -->
+<article>
+<h2>27. The Relevant Confidence Is the True-Label Probability</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2.5 min &middot; elapsed &asymp;59.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Use the true-label probability $p=f_\theta(x)_y$ for the target and every reference model.</p>
+<p>This assumes the attacker knows the label and that a query returns the probability vector. The top-class probability is the wrong score: the top class need not be the true label.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S27; E10.</p>
+</div>
+</article>
+
+<!-- S28 — Logit Scaling Changes the Score Coordinates -->
+<article>
+<h2>28. Logit Scaling Changes the Score Coordinates</h2>
+<p class="pace">LiRA derivation &middot; &asymp;3 min &middot; elapsed &asymp;62.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Logit scaling $s=\ln[p/(1-p)]$ spreads the scores; being monotone, it keeps rankings but does not prove normality.</p>
+<p>Show the map: $p=0.5\mapsto0$, $p\approx0.953\mapsto3$, $p\approx0.998\mapsto6$. Confidences crowded near $1$ become separated values. Monotonicity alone does not make a distribution normal.</p>
+<div class="detail"><h3>Details</h3>
+<p><strong>Endpoints.</strong> At $p=0$ or $p=1$ the logit is infinite, and floating-point probabilities can round to $1$. Implementations need some endpoint handling; we fix no clipping constant here. The paper's notation for this score is $\phi$.</p>
+<h3>Sources</h3>
+<p>Plan S28; E10, E11; Carlini et al., &sect;IV-C; numerical stability &sect;VI-A.</p>
+</div>
+</article>
+
+<!-- S29 — The Paper Motivates Gaussian Fitting Empirically -->
+<article>
+<h2>29. The Paper Motivates Gaussian Fitting Empirically</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2 min &middot; elapsed &asymp;64.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The paper motivates Gaussian fitting by inspecting histograms after logit scaling.</p>
+<p>Read the key: confidence, loss and logit histograms of one example. Only the logit panel looks approximately normal. This is empirical evidence for one example, not a guarantee for every record.</p>
+<div class="detail"><h3>Details</h3>
+<p>Figure 4's caption does not name its two colours; the key says so instead of guessing. Full figure, uncropped.</p>
+<h3>Sources</h3>
+<p>Plan S29; E11, E16; Carlini et al., IEEE S&amp;P 2022 &mdash; Figure 4 (arXiv 2112.03570v2).</p>
+</div>
+</article>
+
+<!-- S30 — Fitted Parameters Are Estimates, Not Known Laws -->
+<article>
+<h2>30. Fitted Parameters Are Estimates, Not Known Laws</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2 min &middot; elapsed &asymp;66.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Sample means and standard deviations are estimates, not known laws.</p>
+<p>Fit $\hat\mu_{\mathrm I},\hat\sigma_{\mathrm I}$ and $\hat\mu_{\mathrm O},\hat\sigma_{\mathrm O}$ from the two collections. The fit needs positive variance; identical scores in a collection signal a problem to diagnose.</p>
+<div class="detail"><h3>Details</h3>
+<p>The dots are twelve normal quantiles of illustrative laws, with sample means $2.000$ and $0.500$.</p>
+<h3>Sources</h3>
+<p>Plan S30; E10; check script.</p>
+</div>
+</article>
+
+<!-- S31 — Query the Target Model After Fitting the Reference Laws -->
+<article>
+<h2>31. Query the Target Model After Fitting the Reference Laws</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2 min &middot; elapsed &asymp;68.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Query the target once, transform its score the same way, and evaluate both fitted densities at $s_{\mathrm{obs}}$.</p>
+<p>$s_{\mathrm{obs}}$ is the target model's score on the record. It is never used to fit the laws. With the illustrative fits, the IN density is higher at $s_{\mathrm{obs}}=2.6$ (log ratio about $1.655$).</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S31; E10; check script.</p>
+</div>
+</article>
+
+<!-- S32 — Analyze an Exact Gaussian Toy Before Trusting a Fit -->
+<article>
+<h2>32. Analyze an Exact Gaussian Toy Before Trusting a Fit</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2.5 min &middot; elapsed &asymp;71 min</p>
+<p class="msg"><span class="kt">Message.</span> Switch from estimated to exact laws to see what the ratio does.</p>
+<p>Announce the change of model: from here until the ROC section the two normal laws are known exactly. This isolates the algebra from estimation error.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S32; E12.</p>
+</div>
+</article>
+
+<!-- S33 — Write the Two Normal Densities at One Score -->
+<article>
+<h2>33. Write the Two Normal Densities at One Score</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2 min &middot; elapsed &asymp;73 min</p>
+<p class="msg"><span class="kt">Message.</span> Both normal densities are positive everywhere, so $\Lambda(s)$ is always defined.</p>
+<p>Write the normalizer $1/(\sigma\sqrt{2\pi})$ and the two densities, then the ratio.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S33; E12.</p>
+</div>
+</article>
+
+<!-- S34 — Taking the Ratio Yields a Quadratic Log Score -->
+<article>
+<h2>34. Taking the Ratio Yields a Quadratic Log Score</h2>
+<p class="pace">LiRA derivation &middot; &asymp;3 min &middot; elapsed &asymp;76 min</p>
+<p class="msg"><span class="kt">Message.</span> In general $\log\Lambda$ is quadratic in $s$.</p>
+<p>Take logs: the $\ln\sqrt{2\pi}$ terms cancel and the $-\ln\sigma$ terms give $\ln(\sigma_{\mathrm O}/\sigma_{\mathrm I})$. With unequal variances the $s^2$ coefficients differ, so the log ratio is quadratic. Throughout, $\log$ means the natural logarithm.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S34; E12; check script.</p>
+</div>
+</article>
+
+<!-- S35 — Equal Variances Cancel the Normalization Term -->
+<article>
+<h2>35. Equal Variances Cancel the Normalization Term</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2.5 min &middot; elapsed &asymp;78.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With equal variances the log term vanishes and a difference of squares remains.</p>
+<p>Set $\sigma_{\mathrm I}=\sigma_{\mathrm O}=\sigma\gt0$. Then $a^2-b^2=(a-b)(a+b)$ with $a-b=\mu_{\mathrm I}-\mu_{\mathrm O}$ and $a+b=2s-\mu_{\mathrm I}-\mu_{\mathrm O}$.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S35; E12.</p>
+</div>
+</article>
+
+<!-- S36 — Expanding the Squares Makes the Score Linear -->
+<article>
+<h2>36. Expanding the Squares Makes the Score Linear</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2 min &middot; elapsed &asymp;80.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Equal variances make the log ratio linear in $s$, zero at the midpoint of the means.</p>
+<p>Halve the factor $2s-\mu_{\mathrm I}-\mu_{\mathrm O}$ against the $2$ in $2\sigma^2$.</p>
+<div class="detail"><h3>Details</h3>
+<p><strong>Full expansion.</strong></p>$$\begin{aligned}&(s-\mu_{\mathrm O})^2-(s-\mu_{\mathrm I})^2\\ &\quad= s^2-2s\mu_{\mathrm O}+\mu_{\mathrm O}^2\\ &\qquad -s^2+2s\mu_{\mathrm I}-\mu_{\mathrm I}^2\\ &\quad= 2s(\mu_{\mathrm I}-\mu_{\mathrm O})-(\mu_{\mathrm I}^2-\mu_{\mathrm O}^2)\\ &\quad= (\mu_{\mathrm I}-\mu_{\mathrm O})(2s-\mu_{\mathrm I}-\mu_{\mathrm O}).\end{aligned}$$<p>Divide by $2\sigma^2$ to obtain the slide's formula.</p>
+<h3>Sources</h3>
+<p>Plan S36; E12; check script.</p>
+</div>
+</article>
+
+<!-- S37 — Higher Scores Favour IN Only Under a Mean-Order Assumption -->
+<article>
+<h2>37. Higher Scores Favour IN Only Under a Mean-Order Assumption</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2 min &middot; elapsed &asymp;82.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The direction of the evidence depends on the order of the means.</p>
+<p>The slope is $(\mu_{\mathrm I}-\mu_{\mathrm O})/\sigma^2$. If $\mu_{\mathrm I}\gt\mu_{\mathrm O}$, large scores favour IN; if $\mu_{\mathrm I}\lt\mu_{\mathrm O}$, small scores do; if they are equal, the log ratio is zero everywhere.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S37; E12.</p>
+</div>
+</article>
+
+<!-- S38 — The Same Confidence Yields Different Likelihood Ratios -->
+<article>
+<h2>38. The Same Confidence Yields Different Likelihood Ratios</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2 min &middot; elapsed &asymp;84.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The same confidence $0.9526$ yields $\log\Lambda=4$ for record A and $-2$ for record B.</p>
+<p>Record A: slope $2$, midpoint $1$, so $\log\Lambda(3)=4$ and $\Lambda\approx54.60$. Record B: slope $2$, midpoint $4$, so $\log\Lambda(3)=-2$ and $\Lambda\approx0.135$.</p><p>$\Lambda$ compares densities; it is not the probability that the record is IN.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S38; E12; check script.</p>
+</div>
+</article>
+
+<!-- S39 — Choose the Decision Threshold for the Desired False-Positive Rate -->
+<article>
+<h2>39. Choose the Decision Threshold for the Desired False-Positive Rate</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2 min &middot; elapsed &asymp;86.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Choose $k$ from the OUT tail to meet a target false-positive rate.</p>
+<p>The rule is $\log\Lambda\gt k$. $k=0$ is one choice, not the default; low-FPR evaluation usually needs a larger $k$. Posterior odds equal $\Lambda$ times prior odds, so $\Lambda$ alone is not the odds of membership.</p>
+<div class="detail"><h3>Details</h3>
+<p>A threshold that maximizes balanced accuracy is a different criterion from power at low FPR; we use the FPR criterion.</p>
+<h3>Sources</h3>
+<p>Plan S39; E12.</p>
+</div>
+</article>
+
+<!-- S40 — The Fitted Test Is Only as Faithful as Its Reference Laws -->
+<article>
+<h2>40. The Fitted Test Is Only as Faithful as Its Reference Laws</h2>
+<p class="pace">LiRA derivation &middot; &asymp;2 min &middot; elapsed &asymp;88.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Exact Neyman&ndash;Pearson optimality belongs to the exact toy, not to the fitted attack.</p>
+<p>With exact laws, the likelihood-ratio test is most powerful at its size. With estimated or misspecified laws there is no such guarantee, so the predicted FPR needs an independent check.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S40; E10, E12.</p>
+</div>
+</article>
+
+<!-- S41 — LiRA's Method Is a Five-Stage Chain -->
+<article>
+<h2>41. LiRA's Method Is a Five-Stage Chain</h2>
+<p class="pace">LiRA derivation &middot; &asymp;1.5 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> LiRA is a five-stage chain: reference worlds, scores, fit, ratio, threshold.</p>
+<p>Recap the online version of Algorithm 1 in five lines. Each stage carries an assumption: the reference recipe, the score choice, the Gaussian fit, the single target query and the threshold criterion.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S41; E10.</p>
+</div>
+</article>
+
+<!-- S42 — ROC Example -->
+<article>
+<h2>42. ROC Example</h2>
+<p class="pace">ROC example &middot; &asymp;0.5 min &middot; elapsed &asymp;90.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One exact Gaussian toy followed to a low false-positive rate; theoretical, not a benchmark.</p>
+<p>The receiver operating characteristic (ROC) plots TPR against FPR as the threshold varies.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S42; E12.</p>
+</div>
+</article>
+
+<!-- S43 — Fix the Two Laws Before Choosing a Threshold -->
+<article>
+<h2>43. Fix the Two Laws Before Choosing a Threshold</h2>
+<p class="pace">ROC example &middot; &asymp;2.5 min &middot; elapsed &asymp;93 min</p>
+<p class="msg"><span class="kt">Message.</span> For record A the log ratio is $2s-2$, so thresholding $s$ is the ratio test.</p>
+<p>Because $\mu_{\mathrm I}\gt\mu_{\mathrm O}$, $\log\Lambda\gt k$ is equivalent to $s\gt c=(k+2)/2$.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S43; E12; check script.</p>
+</div>
+</article>
+
+<!-- S44 — A Target FPR Determines an OUT Quantile -->
+<article>
+<h2>44. A Target FPR Determines an OUT Quantile</h2>
+<p class="pace">ROC example &middot; &asymp;3 min &middot; elapsed &asymp;96 min</p>
+<p class="msg"><span class="kt">Message.</span> A target FPR of $0.001$ fixes $c=\Phi^{-1}(0.999)\approx3.090232$.</p>
+<p>$\Phi$ is the standard normal cumulative distribution function. Only the OUT law sets the threshold. In log-ratio units this is $k=2c-2\approx4.18$.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S44; E12; check script.</p>
+</div>
+</article>
+
+<!-- S45 — The IN Tail Gives Power at That Threshold -->
+<article>
+<h2>45. The IN Tail Gives Power at That Threshold</h2>
+<p class="pace">ROC example &middot; &asymp;3 min &middot; elapsed &asymp;99 min</p>
+<p class="msg"><span class="kt">Message.</span> At FPR $0.1\%$ the toy has TPR $\approx13.78\%$.</p>
+<p>Under IN, $s-2\sim\mathcal N(0,1)$, so TPR $=1-\Phi(1.090232)\approx0.137805$. These are theoretical values for exact laws, not a measured result.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S45; E12; check script.</p>
+</div>
+</article>
+
+<!-- S46 — Varying the Threshold Traces a Theoretical ROC -->
+<article>
+<h2>46. Varying the Threshold Traces a Theoretical ROC</h2>
+<p class="pace">ROC example &middot; &asymp;3 min &middot; elapsed &asymp;102 min</p>
+<p class="msg"><span class="kt">Message.</span> Varying the threshold traces the theoretical ROC, shown on a log FPR axis.</p>
+<p>The log axis expands the low-FPR region where the marked point $(0.001,0.1378)$ sits. On this axis the chance line TPR $=$ FPR appears curved. The toy curve lies above chance everywhere.</p>
+<div class="detail"><h3>Details</h3>
+<p>Values: TPR $\approx0.043$ at FPR $10^{-4}$ and $\approx0.372$ at $10^{-2}$.</p>
+<h3>Sources</h3>
+<p>Plan S46; E12, E15; check script.</p>
+</div>
+</article>
+
+<!-- S47 — Zero Observed False Positives Can Still Occur at Nonzero FPR -->
+<article>
+<h2>47. Zero Observed False Positives Can Still Occur at Nonzero FPR</h2>
+<p class="pace">ROC example &middot; &asymp;3 min &middot; elapsed &asymp;105 min</p>
+<p class="msg"><span class="kt">Message.</span> With true FPR $0.1\%$, about $37\%$ of 1,000-record tests show no false positive.</p>
+<p>Assuming independent trials, $(1-0.001)^{1000}\approx0.368$, close to $e^{-1}$. An observed $0/1000$ is therefore weak evidence about a small FPR. We do not derive confidence intervals here.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S47; E14; check script.</p>
+</div>
+</article>
+
+<!-- S48 — Keep Fitting, Threshold Selection and Final Evaluation Distinct -->
+<article>
+<h2>48. Keep Fitting, Threshold Selection and Final Evaluation Distinct</h2>
+<p class="pace">ROC example &middot; &asymp;3 min &middot; elapsed &asymp;108 min</p>
+<p class="msg"><span class="kt">Message.</span> Fitting, threshold selection and final evaluation use separate data.</p>
+<p>Data reused for fitting or selection is not an independent final evaluation. Distinguish the per-record toy ROC (two exact laws of one record) from a pooled ROC (one rule applied to many target records); they are not interchangeable.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S48; E14.</p>
+</div>
+</article>
+
+<!-- S49 — Gaussian Tail Estimates Still Require Validation -->
+<article>
+<h2>49. Gaussian Tail Estimates Still Require Validation</h2>
+<p class="pace">ROC example &middot; &asymp;2 min &middot; elapsed &asymp;110 min</p>
+<p class="msg"><span class="kt">Message.</span> A model-implied FPR and a held-out rate answer different questions, and neither proves differential privacy.</p>
+<p>The model-implied rate is wrong if the fit is wrong; the held-out rate is noisy when the FPR is small. A failed attack does not prove DP.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S49; E14.</p>
+</div>
+</article>
+
+<!-- S50 — Synthesis -->
+<article>
+<h2>50. Synthesis</h2>
+<p class="pace">Synthesis &middot; &asymp;0.5 min &middot; elapsed &asymp;110.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Keep three claims apart.</p>
+<p>Signal, one attack, fitted evidence.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S50.</p>
+</div>
+</article>
+
+<!-- S51 — The Practical Chain Preserves Three Separate Claims -->
+<article>
+<h2>51. The Practical Chain Preserves Three Separate Claims</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;113.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Loss is a signal; a gap gives one attack; LiRA fits reference evidence. Together they are not a certificate.</p>
+<p>Restate each claim with its assumption: bounded loss and the coin attack for the theorem; reference recipe and Gaussian fit for LiRA.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S51; E07&ndash;E12.</p>
+</div>
+</article>
+
+<!-- S52 — A Defensible Report States the Experiment and Operating Point -->
+<article>
+<h2>52. A Defensible Report States the Experiment and Operating Point</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;116.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A defensible report states access, references, operating point and uncertainty.</p>
+<p>Report the chosen operating point, the score direction, how targets and members were sampled, the reference assumptions, and the held-out non-member evaluation.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S52; E02, E14.</p>
+</div>
+</article>
+
+<!-- S53 — Reference Comparison Is Enough Here -->
+<article>
+<h2>53. Reference Comparison Is Enough Here</h2>
+<p class="pace">Synthesis &middot; &asymp;2.5 min &middot; elapsed &asymp;119 min</p>
+<p class="msg"><span class="kt">Message.</span> Reference comparison is enough for this course; calibration theory is left out.</p>
+<p>Keep IN/OUT modelling per record and false-positive validation. Probability-calibration theory and LiRA variants beyond the online version are out of scope.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S53 (answers C15); E09, E10.</p>
+</div>
+</article>
+
+<!-- S54 — Questions -->
+<article>
+<h2>54. Questions</h2>
+<p class="pace">Synthesis &middot; &asymp;1 min &middot; elapsed &asymp;120 min</p>
+<p class="msg"><span class="kt">Message.</span> Open the floor.</p>
+<p>Prompts: why does a small gap not imply privacy? When does a larger score favour OUT?</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S54.</p>
+</div>
+</article>
+
+</body>
+</html>

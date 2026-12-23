@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Privacy 1 — Privacy by Randomized Release · Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  .deriv { background: var(--light); border-left: 3px solid var(--yonsei-blue); padding: 12px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Privacy &middot; Week 1 Lecture: Privacy by Randomized Release &mdash; Notes</h1>
+<p class="meta">Companion to <code>w01-dp-randomized-response.html</code> (49 slides, 120 minutes). Audience: master-level students who know discrete probability, expectation, variance and independence. Rigorous mode: definitions, theorems and the main proofs are on the slides; this note expands every step.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by slide number and title. Each article gives the pace (section, minutes for the slide, elapsed time at its end), a one-sentence <em>Message</em>, an explanation sufficient to teach the slide in reading order, then <em>Details</em> (full algebra, qualifiers, figure provenance) and <em>Sources</em> (evidence IDs E02, E03, E04 of the course job record, with the baseline file and page).</p>
+<p class="meta"><strong>What the lecture does.</strong> Motivation and trust: an aggregate count, a difference attack, the protected unit, central versus local models, and why outputs must overlap (slides 1&ndash;9). The definition of $\varepsilon$-differential privacy with replace-one neighbours and events, and how to read it (10&ndash;18). Randomized response: the mechanism, its parameters, the one-bit privacy proof and the report-vector proof (19&ndash;36). Estimation: an unbiased estimator of the mean, its variance, Chebyshev and a sufficient sample size (37&ndash;46). Recap, a check question and discussion (47&ndash;49).</p>
+<p class="meta"><strong>Conventions.</strong> Dataset $D = (x_1,\dots,x_n)$, $x_i \in \{0,1\}$, with fixed public $n$. Neighbours $D \simeq D'$: replace one record (add/remove is named once as a different convention). Mechanism $M$, event $T$, privacy parameter $\varepsilon \ge 0$. Randomized response reports the truth with probability $\rho = \tfrac12 + \gamma$, $0 \lt \gamma \lt \tfrac12$, so $\rho = e^{\varepsilon}/(1+e^{\varepsilon})$. Reports $Y_i$, mean $\mu = \frac1n\sum_i x_i$, estimator $\hat\mu$. Expectations and variances in section 03 are conditional on the fixed dataset $D$: only the coins are random. All names and numbers are synthetic or illustrative.</p>
+<p class="meta"><strong>Timing.</strong> Total 120 minutes. Sections: Motivation and trust (slides 1&ndash;9) 20 min; Pure differential privacy (10&ndash;18) 30 min; Randomized response and privacy (19&ndash;36) 40 min; Estimation and accuracy (37&ndash;46) 20 min; Synthesis and discussion (47&ndash;49) 10 min. Per-slide minutes are approximate shares and include pauses. If time is short, shorten slides 5&ndash;9; do not cut the proofs on slides 24&ndash;35 or 38&ndash;45.</p>
+
+<!-- S01 — Title -->
+<article>
+<h2>1. Privacy by Randomized Release</h2>
+<p class="pace">Motivation and trust &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> This lecture protects one record of a dataset and still releases a useful statistic.</p>
+<p>Read the strip on the title: records $x_1,\dots,x_n$ enter a randomizer and only its output is released. The whole lecture is about that middle box: what it must guarantee (differential privacy), one concrete randomizer for a single bit (randomized response), and how accurately the population mean can be recovered from its output.</p>
+<div class="detail"><h3>Details</h3>
+<p>Rigorous mode, 120 minutes. Definitions, theorems and every main proof are on the slides; this note expands each step. This is not a general security survey: no encryption, access control or system attacks.</p>
+<h3>Sources</h3>
+<p>E02 &mdash; baseline <code>backup/01-dp/dp1-reconstruction.html</code>, &sect;01 &ldquo;Motivating attacks&rdquo; pp3&ndash;8 and &sect;02 &ldquo;Formal setup&rdquo; pp9&ndash;14 (motivation only). E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;.</p>
+</div>
+</article>
+
+<!-- S02 — Contents -->
+<article>
+<h2>2. Contents</h2>
+<p class="pace">Motivation and trust &middot; &asymp;1 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Three questions in order: what to protect, one mechanism that protects it, and what the mechanism still lets us estimate.</p>
+<ol><li><strong>Privacy target</strong> (slides 3&ndash;18): neighbouring datasets, events, the definition of $\varepsilon$-differential privacy and how to read it.</li><li><strong>Randomized response</strong> (19&ndash;36): the one-bit mechanism, its privacy proof, and the proof for the whole report vector.</li><li><strong>Statistical utility</strong> (37&ndash;46): an unbiased estimate of the mean, its variance, and a sufficient sample size; then a recap and one check question (47&ndash;49).</li></ol>
+<div class="detail"><h3>Details</h3>
+<p>The section names match the three dividers exactly. No other mechanism is introduced in this lecture.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;. E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S03 — 01 Privacy target -->
+<article>
+<h2>3. 01 Privacy target</h2>
+<p class="pace">Motivation and trust &middot; &asymp;0.5 min &middot; elapsed &asymp;2 min</p>
+<p class="msg"><span class="kt">Message.</span> Before any formula, decide what a release is supposed to protect.</p>
+<p>The motif reads left to right: many records are combined into one aggregate; the question mark asks what that aggregate may reveal about a single record. Pause on the question and move on.</p>
+<div class="detail"><h3>Details</h3>
+<p>Structural divider; no new content.</p>
+<h3>Sources</h3>
+<p>E02 &mdash; baseline <code>backup/01-dp/dp1-reconstruction.html</code>, &sect;01 &ldquo;Motivating attacks&rdquo; pp3&ndash;8 and &sect;02 &ldquo;Formal setup&rdquo; pp9&ndash;14 (motivation only).</p>
+</div>
+</article>
+
+<!-- S04 — An aggregate still uses every record -->
+<article>
+<h2>4. An aggregate still uses every record</h2>
+<p class="pace">Motivation and trust &middot; &asymp;3.5 min &middot; elapsed &asymp;5.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A released count is useful, but every row contributed to it.</p>
+<p>Read the table first: five synthetic respondents, one binary condition $x_i$. The flow on the right turns the rows into the count $\sum_i x_i = 2$ and the count into a decision (open a clinic or not). The decision needs only the aggregate.</p><p>Ask the class: does publishing &ldquo;2&rdquo; reveal anything about Ana? On its own, perhaps little. The next slide shows that two such answers together can.</p>
+<div class="detail"><h3>Details</h3>
+<p>All names and values are synthetic. No real data and no empirical claim about any population. The question in the highlight is answered on the next slide and formalised from slide 10 on.</p>
+<h3>Sources</h3>
+<p>E02 &mdash; baseline <code>backup/01-dp/dp1-reconstruction.html</code>, &sect;01 &ldquo;Motivating attacks&rdquo; pp3&ndash;8 and &sect;02 &ldquo;Formal setup&rdquo; pp9&ndash;14 (motivation only).</p>
+</div>
+</article>
+
+<!-- S05 — Two exact counts can reveal one bit -->
+<article>
+<h2>5. Two exact counts can reveal one bit</h2>
+<p class="pace">Motivation and trust &middot; &asymp;3.5 min &middot; elapsed &asymp;9 min</p>
+<p class="msg"><span class="kt">Message.</span> Two accurate aggregate answers, compared, isolate one person's bit.</p>
+<p>Read both queries before doing any arithmetic. Query $q_A$ counts everyone except Carol and returns $10$; query $q_B$ counts everyone and returns $11$. Each is an aggregate over many people. Their difference is $q_B - q_A = 1$, which is exactly Carol's bit.</p><p>The lesson is not that counts are bad. It is that accuracy for many related questions can isolate one contribution; a guarantee must therefore talk about how much one record can move the output.</p>
+<div class="detail"><h3>Details</h3>
+<p>Synthetic difference attack with illustrative totals $10$ and $11$. This is motivation only: the reconstruction theorem of the baseline deck is not used, and no claim is made that every aggregate release is unsafe.</p>
+<h3>Sources</h3>
+<p>E02 &mdash; baseline <code>backup/01-dp/dp1-reconstruction.html</code>, &sect;01 &ldquo;Motivating attacks&rdquo; pp3&ndash;8 and &sect;02 &ldquo;Formal setup&rdquo; pp9&ndash;14 (motivation only).</p>
+</div>
+</article>
+
+<!-- S06a — One record is the unit of protection -->
+<article>
+<h2>6. One record is the unit of protection</h2>
+<p class="pace">Motivation and trust &middot; &asymp;2 min &middot; elapsed &asymp;11 min</p>
+<p class="msg"><span class="kt">Message.</span> A guarantee starts by naming the change it protects against: here, one record replaced.</p>
+<p>Read the two strips column by column. Both datasets have the same public size $n=6$; they agree everywhere except position 3 (red), where $D$ has $1$ and $D'$ has $0$. Such a pair is called neighbouring, written $D \simeq D'$.</p><p>Everything that follows compares the output on $D$ with the output on $D'$. If the two output laws are close, an observer cannot tell well which value position 3 holds.</p>
+<div class="detail"><h3>Details</h3>
+<p>Replace-one adjacency with fixed, public $n$ is the convention of this course; it is defined formally on slide 10, where the add/remove convention is named once as an alternative.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;.</p>
+</div>
+</article>
+
+<!-- S06b — A person may own several records -->
+<article>
+<h2>7. A person may own several records</h2>
+<p class="pace">Motivation and trust &middot; &asymp;1.5 min &middot; elapsed &asymp;12.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Protecting one row is not automatically protecting one person.</p>
+<p>Same strip, now labelled by owner. Ana owns rows 2 and 5. Replacing row 2 (a neighbouring change) leaves row 5 untouched, so a record-level guarantee speaks about one of Ana's rows at a time.</p><p>Do not claim more on this slide: whether Ana as a person is protected depends on how many rows she owns and how the guarantee extends; the check question on slide 48 returns to this.</p>
+<div class="detail"><h3>Details</h3>
+<p>No group-privacy formula is stated in this lecture. The point is only that the protected unit must be named; user-level protection is not claimed.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;.</p>
+</div>
+</article>
+
+<!-- S07 — Who sees the raw records? -->
+<article>
+<h2>8. Who sees the raw records?</h2>
+<p class="pace">Motivation and trust &middot; &asymp;4 min &middot; elapsed &asymp;16.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Central and local models differ in who must be trusted with the raw records.</p>
+<p>Left card, central model: every $x_i$ goes to a curator, who runs $M$ and publishes $M(D)$. The curator sees all raw records; the analyst sees only $M(D)$. Right card, local model: each $x_i$ is randomized by $R$ on the person's own device, and the collector receives only $Y_1,\dots,Y_n$. Nobody else sees $x_i$.</p><p>The slide answers one question, who sees what. It does not compare accuracy: the local model typically pays in accuracy, but that is a separate question not argued here.</p>
+<div class="detail"><h3>Details</h3>
+<p>Randomized response, the mechanism of section 02, is a local mechanism. The trust assumption of the local model (the device and its coins are not observed) is made explicit on slide 36.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;.</p>
+</div>
+</article>
+
+<!-- S08 — Privacy needs overlapping outputs -->
+<article>
+<h2>9. Privacy needs overlapping outputs</h2>
+<p class="pace">Motivation and trust &middot; &asymp;3.5 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> Randomness helps only when the output laws for neighbouring datasets overlap.</p>
+<p>Left panel: an exact count puts all its mass on $11$ under $D$ and on $10$ under $D'$. The two spikes never overlap, so one observation tells the world exactly. Right panel: a noisy count spreads each world over many values; the two curves overlap heavily, so any single observed value is plausible under both.</p><p>Stress the highlight: randomness alone is not enough. Noise that kept the two worlds' outputs in disjoint ranges would still reveal the record. What matters is overlap, and the definition on slide 12 quantifies it.</p>
+<div class="detail"><h3>Details</h3>
+<p>The curves are schematic: densities $f_c(z) = \tfrac12 e^{-|z-c|}$ centred at $c = 11$ and $c = 10$, plotted only to show overlap. No mechanism is defined or claimed private here; noise calibration is not part of this lecture. Figure inputs are recorded in the SVG comment of the deck.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;.</p>
+</div>
+</article>
+
+<!-- S09 — Neighbouring datasets differ in one record -->
+<article>
+<h2>10. Neighbouring datasets differ in one record</h2>
+<p class="pace">Pure differential privacy &middot; &asymp;3.5 min &middot; elapsed &asymp;23.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Neighbours are two datasets of the same public size that differ in exactly one position.</p>
+<p>Read the definition card. $D=(x_1,\dots,x_n)$ and $D'=(x'_1,\dots,x'_n)$ have the same $n$, and $x_j = x'_j$ for all $j$ except one position $i$. Then write $D \simeq D'$. The relation is symmetric: $D \simeq D'$ iff $D' \simeq D$.</p><p>The table names the other convention once so that it is never confused with ours. Add/remove adjacency lets one record be present or absent, so $n$ changes by one. This course uses replace-one throughout; every later statement depends on that choice.</p>
+<div class="detail"><h3>Details</h3>
+<p>Under replace-one the size $n$ is public and fixed. Results stated for one convention need not transfer unchanged to the other, so the convention is stated with every guarantee.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;.</p>
+</div>
+</article>
+
+<!-- S10 — An event is a set of outputs -->
+<article>
+<h2>11. An event is a set of outputs</h2>
+<p class="pace">Pure differential privacy &middot; &asymp;3.5 min &middot; elapsed &asymp;27 min</p>
+<p class="msg"><span class="kt">Message.</span> A guarantee is stated for sets of outputs, not only for single values.</p>
+<p>Two rows: the output law of $M(D)$ (blue, top) and of $M(D')$ (red, bottom). The shaded interval $T$ is an event, a set of possible outputs. The quantities to compare are the shaded areas $\Pr[M(D)\in T]$ and $\Pr[M(D')\in T]$.</p><p>Why events and not points? For a continuous output every single value has probability $0$, so a point-wise comparison says nothing. An event such as &ldquo;the released count lies between 12 and 14&rdquo; has positive probability and is what an observer can actually test.</p>
+<div class="detail"><h3>Details</h3>
+<p>Schematic curves as on slide 9: $f_c(z) = \tfrac12 e^{-|z-c|}$ with $c=11$ for $D$ and $c=10$ for $D'$, and $T=[12,14]$. Their masses on $T$ are $\tfrac12(e^{-1}-e^{-3}) \approx 0.159$ and $\tfrac12(e^{-2}-e^{-4}) \approx 0.059$ (ratio $e \approx 2.72$); Checked exactly in <code>checks/p1_check.py</code>. These numbers are not used on the slide.</p><p><strong>Discrete counterpart.</strong> If the output is a bit, the events are $\varnothing$, $\{0\}$, $\{1\}$ and $\{0,1\}$, and $\Pr[M(D)\in T] = \sum_{y\in T}\Pr[M(D)=y]$. This is the form used in every proof of section 02.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;.</p>
+</div>
+</article>
+
+<!-- S11 — Definition: ε-differential privacy -->
+<article>
+<h2>12. Definition: $\varepsilon$-differential privacy</h2>
+<p class="pace">Pure differential privacy &middot; &asymp;3.5 min &middot; elapsed &asymp;30.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Every event has probability within a factor $e^{\varepsilon}$ across every ordered neighbouring pair.</p>
+<p>Read the card slowly, quantifier by quantifier. $M$ is a randomized mechanism; $\varepsilon \ge 0$ is fixed in advance. The inequality $\Pr[M(D)\in T] \le e^{\varepsilon}\Pr[M(D')\in T]$ must hold <em>for all</em> neighbouring $D \simeq D'$ (both orders count, since each ordered pair is listed) and <em>for all</em> events $T$.</p><p>The probability is over the coins of $M$ only; $D$ and $D'$ are fixed. Dropping either quantifier gives a different and weaker notion.</p>
+<div class="detail"><h3>Details</h3>
+<p>For continuous outputs &ldquo;all events&rdquo; means all measurable sets. In this lecture every output space is finite, so every subset is an event. The definition is the pure ($\delta = 0$) form.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;. Original definition: Dwork, McSherry, Nissim, Smith, &ldquo;Calibrating Noise to Sensitivity in Private Data Analysis&rdquo;, TCC 2006 (as cited in baseline <code>dp2-pure-dp.html</code>, source line 275).</p>
+</div>
+</article>
+
+<!-- S12 — Swap the pair for the lower bound -->
+<article>
+<h2>13. Swap the pair for the lower bound</h2>
+<p class="pace">Pure differential privacy &middot; &asymp;3 min &middot; elapsed &asymp;33.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Applying the definition to the swapped pair gives the reverse inequality.</p>
+<p>Neighbours are symmetric, so the definition applies to $(D,D')$ and to $(D',D)$. Row 1 is the definition as written. Row 2 is the definition with the worlds swapped: $\Pr[M(D')\in T] \le e^{\varepsilon}\Pr[M(D)\in T]$. Dividing row 2 by $e^{\varepsilon} \gt 0$ gives $e^{-\varepsilon}\Pr[M(D')\in T] \le \Pr[M(D)\in T]$.</p><p>Combining both rows gives the two-sided band in the display. Note what is <em>not</em> done: no inequality is flipped algebraically; the lower bound comes from swapping the worlds.</p>
+<div class="detail"><h3>Details</h3>
+<p>Division by $e^{\varepsilon}$ is legal because $e^{\varepsilon} \ge 1 \gt 0$. No probability is divided, so zero probabilities cause no trouble.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;.</p>
+</div>
+</article>
+
+<!-- S13 — e^ε caps the probability ratio -->
+<article>
+<h2>14. $e^{\varepsilon}$ caps the probability ratio</h2>
+<p class="pace">Pure differential privacy &middot; &asymp;3.5 min &middot; elapsed &asymp;37 min</p>
+<p class="msg"><span class="kt">Message.</span> $\varepsilon$ sets a multiplicative cap; smaller $\varepsilon$ allows less change.</p>
+<p>Fix one event and suppose $\Pr[M(D')\in T] = 0.1$. The table reads the cap for three choices: $\varepsilon = 0$ gives factor $1$, so $\Pr[M(D)\in T] \le 0.1$ (no change allowed); $\varepsilon = \ln 2$ gives factor $2$ and cap $0.2$; $\varepsilon = \ln 3$ gives factor $3$ and cap $0.3$. The bars show the caps.</p><p>The highlight is the key reading: $\varepsilon$ bounds a ratio between two worlds. It is not the probability that something is disclosed.</p>
+<div class="detail"><h3>Details</h3>
+<p>Illustrative numbers. $e^{0}=1$, $e^{\ln 2}=2$, $e^{\ln 3}=3$; Checked exactly in <code>checks/p1_check.py</code>. A posterior or odds interpretation would need a prior and a stated experiment and is not claimed here.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;.</p>
+</div>
+</article>
+
+<!-- S14 — Zero stays zero -->
+<article>
+<h2>15. Zero stays zero</h2>
+<p class="pace">Pure differential privacy &middot; &asymp;3 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> If an event is impossible under one neighbour, it must be impossible under the other.</p>
+<p>Put $\Pr[M(D')\in T] = 0$ into the definition: the right side is $e^{\varepsilon}\cdot 0 = 0$, so $\Pr[M(D)\in T] = 0$. A neighbour-exclusive event, with positive mass in one world and zero in the other, is forbidden for every finite $\varepsilon$.</p><p>The table explains why we always use the product form. The ratio form needs a positive denominator and is undefined exactly in this case; the product form needs nothing.</p>
+<div class="detail"><h3>Details</h3>
+<p>By symmetry (slide 13) the same holds with $D$ and $D'$ exchanged.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;.</p>
+</div>
+</article>
+
+<!-- S15 — An exact count fails every finite ε -->
+<article>
+<h2>16. An exact count fails every finite $\varepsilon$</h2>
+<p class="pace">Pure differential privacy &middot; &asymp;3.5 min &middot; elapsed &asymp;43.5 min</p>
+<p class="msg"><span class="kt">Message.</span> An exact count of a binary attribute separates some neighbouring pair, so no finite $\varepsilon$ works.</p>
+<p>Take neighbours whose counts are $11$ and $10$ (one bit replaced) and the singleton event $T = \{11\}$. The exact count puts probability $1$ on $T$ under $D$ and $0$ under $D'$. The definition would require $1 \le e^{\varepsilon}\cdot 0 = 0$, which is false for every finite $\varepsilon$.</p><p>Read the scope line: the argument uses this deterministic count and one such neighbouring pair. It is an instance of slide 15, not a theorem about every deterministic function.</p>
+<div class="detail"><h3>Details</h3>
+<p>A neighbouring pair with counts differing by one exists whenever $n \ge 1$. A constant function is deterministic and trivially $0$-DP, which is why the claim is scoped to a release that separates some neighbours.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;.</p>
+</div>
+</article>
+
+<!-- S16 — DP is not anonymity -->
+<article>
+<h2>17. DP is not anonymity</h2>
+<p class="pace">Pure differential privacy &middot; &asymp;3 min &middot; elapsed &asymp;46.5 min</p>
+<p class="msg"><span class="kt">Message.</span> DP limits the effect of one record on the output law; it does not hide population facts.</p>
+<p>Left card: a fact about the population (&ldquo;the condition is common&rdquo;) remains learnable from a DP release, and such a fact may well apply to you. Right card: what DP controls is how much changing one record moves the output distribution, by a factor at most $e^{\varepsilon}$.</p><p>The highlight separates DP from anonymisation: DP is a property of the mechanism $M$, not of a dataset that has been cleaned of names.</p>
+<div class="detail"><h3>Details</h3>
+<p>No claim that DP suppresses every sensitive inference. The guarantee is relative: the output law is nearly the same whether or not one record holds a given value.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;.</p>
+</div>
+</article>
+
+<!-- S17 — Name the four parts of a guarantee -->
+<article>
+<h2>18. Name the four parts of a guarantee</h2>
+<p class="pace">Pure differential privacy &middot; &asymp;3.5 min &middot; elapsed &asymp;50 min</p>
+<p class="msg"><span class="kt">Message.</span> A privacy claim is complete only when input unit, output, neighbours and $\varepsilon$ are all named.</p>
+<p>Read the table as a template filled in for the mechanism of the next section. Input unit: one record $x_i \in \{0,1\}$. Output: the released bit $Y_i$. Neighbours: replace $x_i$ by $1-x_i$. $\varepsilon$: for example $\ln 3$, so every event's probability changes by a factor at most $3$.</p><p>Ask students to fill the same four rows for any later guarantee before believing it.</p>
+<div class="detail"><h3>Details</h3>
+<p>For one respondent the dataset is the single record $x_i$, so the only neighbouring change is $x_i \to 1 - x_i$. The value $\ln 3$ is illustrative and is the running example of slides 23 and 46.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;. E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S18 — 02 Randomized response -->
+<article>
+<h2>19. 02 Randomized response</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;0.5 min &middot; elapsed &asymp;50.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Privatize a bit on the device, before it is collected.</p>
+<p>The motif is the local model of slide 8 for one person: respondent $x_i$, randomizer $R$, reported bit $Y_i$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Structural divider.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S19 — Tell the truth with probability ρ -->
+<article>
+<h2>20. Tell the truth with probability $\rho$</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;3.5 min &middot; elapsed &asymp;54 min</p>
+<p class="msg"><span class="kt">Message.</span> Randomized response reports the true bit with probability $\rho = \tfrac12+\gamma$ and flips it otherwise.</p>
+<p>Read the tree from the root $x_i$. Upper branch, probability $\rho = \tfrac12 + \gamma$: report $Y_i = x_i$. Lower branch, probability $1-\rho = \tfrac12 - \gamma$: report $Y_i = 1 - x_i$. The two branch probabilities sum to $1$. Throughout, $0 \lt \gamma \lt \tfrac12$, so truth is more likely than a flip but not certain.</p><p>Each respondent uses fresh coins, independent of everyone else's.</p>
+<div class="detail"><h3>Details</h3>
+<p>$\gamma$ is the &ldquo;dial&rdquo;: the advantage of truth over a fair coin. The open range $0 \lt \gamma \lt \tfrac12$ is exactly the range with a finite, positive $\varepsilon$ (slides 21&ndash;22).</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;. Warner, &ldquo;Randomized Response: A Survey Technique for Eliminating Evasive Answer Bias&rdquo;, JASA 1965 (as cited in baseline <code>dp2-pure-dp.html</code>, source line 94).</p>
+</div>
+</article>
+
+<!-- S20 — Both endpoints fail; the dial lives between -->
+<article>
+<h2>21. Both endpoints fail; the dial lives between</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;3.5 min &middot; elapsed &asymp;57.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The two endpoint mechanisms are limiting cases; useful privacy lives strictly between them.</p>
+<p>Read the axis: $\gamma$ from $0$ to $\tfrac12$, endpoints in red, open interval in blue. Then the two cards, separately.</p><p>$\gamma = 0$: a fair coin. $\Pr[Y_i = 1] = \tfrac12$ whatever $x_i$ is, so the mechanism is $0$-DP, but $Y_i$ carries no information about $x_i$ and the estimator of section 03 cannot be formed (it divides by $2\gamma$). $\gamma = \tfrac12$: always the truth. $Y_i = x_i$, so the event $\{x_i\}$ has probability $1$ under one input and $0$ under the other; by slide 15 no finite $\varepsilon$ works.</p>
+<div class="detail"><h3>Details</h3>
+<p>Strictly between, every branch probability is positive, and the truth-to-flip ratio $(\tfrac12+\gamma)/(\tfrac12-\gamma)$ is finite and greater than $1$, giving a finite $\varepsilon \gt 0$. Checked exactly in <code>checks/p1_check.py</code>.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S21 — Set the truth-to-flip ratio to e^ε -->
+<article>
+<h2>22. Set the truth-to-flip ratio to $e^{\varepsilon}$</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;3.5 min &middot; elapsed &asymp;61 min</p>
+<p class="msg"><span class="kt">Message.</span> Fixing the truth-to-flip ratio at $e^{\varepsilon}$ determines $\rho$ and $\gamma$.</p>
+<p>Choose $\rho$ so that truth is $e^{\varepsilon}$ times as likely as a flip. Solve step by step:</p><div class="deriv">$\dfrac{\rho}{1-\rho} = e^{\varepsilon}$<br>$\iff \rho = e^{\varepsilon} - e^{\varepsilon}\rho$<br>$\iff \rho\,(1+e^{\varepsilon}) = e^{\varepsilon}$<br>$\iff \rho = \dfrac{e^{\varepsilon}}{1+e^{\varepsilon}}$.</div><p>Then $\gamma = \rho - \tfrac12 = \dfrac{2e^{\varepsilon} - (1+e^{\varepsilon})}{2(1+e^{\varepsilon})} = \dfrac{e^{\varepsilon}-1}{2(e^{\varepsilon}+1)}$. Going back, $\varepsilon = \ln\dfrac{\rho}{1-\rho} = \ln\dfrac{\frac12+\gamma}{\frac12-\gamma}$.</p>
+<div class="detail"><h3>Details</h3>
+<p>For $\varepsilon \gt 0$ we get $0 \lt \gamma \lt \tfrac12$, matching slide 20; as $\varepsilon \to 0$, $\gamma \to 0$, and as $\varepsilon \to \infty$, $\gamma \to \tfrac12$. All three forms are the same parametrisation; Checked exactly in <code>checks/p1_check.py</code> on 47 rational values of $\gamma$.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S22 — At ε = ln 3, truth wins three to one -->
+<article>
+<h2>23. At $\varepsilon = \ln 3$, truth wins three to one</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;2.5 min &middot; elapsed &asymp;63.5 min</p>
+<p class="msg"><span class="kt">Message.</span> At $\varepsilon = \ln 3$ the respondent tells the truth with probability $3/4$.</p>
+<p>Read the table top to bottom. Factor $e^{\ln 3} = 3$. Truth probability $\rho = 3/(1+3) = 3/4$. Flip probability $1/4$. Dial $\gamma = 3/4 - 1/2 = 1/4$. Ratio $\rho/(1-\rho) = 3$, the same for either output, because each output is the truth for one input and a flip for the other.</p>
+<div class="detail"><h3>Details</h3>
+<p>$\ln 3 \approx 1.10$. The value is an illustrative choice for teaching, not a deployment statistic or recommendation. Checked exactly in <code>checks/p1_check.py</code>.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S23 — Theorem: randomized response is ε-DP -->
+<article>
+<h2>24. Theorem: randomized response is $\varepsilon$-DP</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;3 min &middot; elapsed &asymp;66.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One randomized-response bit is $\varepsilon$-DP with $\varepsilon = \ln(\rho/(1-\rho))$.</p>
+<p>State the theorem from the card: the channel $R$, the dial $0 \lt \gamma \lt \tfrac12$, the same $\varepsilon$ as slide 22, and the claim for all inputs $x, x'$ and all events $T \subseteq \{0,1\}$. Here the &ldquo;dataset&rdquo; is one record, so the neighbours are the two inputs.</p><p>The proof plan is three short steps: output $y=1$, output $y=0$, then sum over $T$.</p>
+<div class="detail"><h3>Details</h3>
+<p>The claim includes $x = x'$, where it reads $p \le e^{\varepsilon}p$ and is trivial. This is a property of the output law of $R$. It is not a statement about a posterior belief: deniability in the posterior sense would require a prior, and is not claimed.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S24a — Proof — output y = 1 -->
+<article>
+<h2>25. Proof &mdash; output $y = 1$</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;2 min &middot; elapsed &asymp;68.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For output $1$, every ratio of input probabilities is $e^{\varepsilon}$, $e^{-\varepsilon}$ or $1$.</p>
+<p>Left table: $\Pr[R(1)=1] = \rho$ and $\Pr[R(0)=1] = 1-\rho$. Right display: the ratios $\Pr[R(x)=1]/\Pr[R(x')=1]$ over the four ordered pairs $(x,x')$.</p><div class="deriv">$(1,0)$: $\rho/(1-\rho) = e^{\varepsilon}$.<br>$(0,1)$: $(1-\rho)/\rho = e^{-\varepsilon} \le e^{\varepsilon}$, because $\varepsilon \ge 0$.<br>$(1,1)$ and $(0,0)$: ratio $1 \le e^{\varepsilon}$.</div><p>Both denominators $\rho$ and $1-\rho$ are positive because $0 \lt \gamma \lt \tfrac12$, so the division is legal. Multiplying back gives the highlight.</p>
+<div class="detail"><h3>Details</h3>
+<p>Denominators: $\rho = \tfrac12+\gamma \gt 0$ and $1-\rho = \tfrac12-\gamma \gt 0$. Checked exactly in <code>checks/p1_check.py</code>.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S24b — Proof (continued) — output y = 0 -->
+<article>
+<h2>26. Proof (continued) &mdash; output $y = 0$</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;1.5 min &middot; elapsed &asymp;70 min</p>
+<p class="msg"><span class="kt">Message.</span> Output $0$ gives the same two values with roles swapped, so the same bound holds.</p>
+<p>For $y = 0$: $\Pr[R(0)=0] = \rho$ and $\Pr[R(1)=0] = 1-\rho$. Only the inputs have swapped roles; the set of ratios is the same as on the previous slide. Hence for every output $y \in \{0,1\}$ and every $x, x'$: $\Pr[R(x)=y] \le e^{\varepsilon}\Pr[R(x')=y]$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Both outputs and all four ordered input pairs are now covered.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S25 — Proof (continued) — sum over the event -->
+<article>
+<h2>27. Proof (continued) &mdash; sum over the event</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;3 min &middot; elapsed &asymp;73 min</p>
+<p class="msg"><span class="kt">Message.</span> Summing the pointwise bound over the outputs in $T$ proves the theorem for every event.</p>
+<p>Any event $T \subseteq \{0,1\}$ is a disjoint union of single outputs, so</p><div class="deriv">$\Pr[R(x)\in T] = \sum_{y\in T}\Pr[R(x)=y]$<br>$\le \sum_{y\in T} e^{\varepsilon}\Pr[R(x')=y]$ &nbsp;(slides 25&ndash;26, term by term)<br>$= e^{\varepsilon}\Pr[R(x')\in T]$.</div><p>The table checks the four events: $\varnothing$ gives $0 \le 0$; a singleton is the previous two slides; $\{0,1\}$ gives $1 \le e^{\varepsilon}$. No step divides, so the empty event causes no trouble. &#8718;</p>
+<div class="detail"><h3>Details</h3>
+<p>Checked exactly in <code>checks/p1_check.py</code> for all four events and all ordered input pairs on a grid of $\gamma$ values.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S26 — Each respondent releases one randomized bit -->
+<article>
+<h2>28. Each respondent releases one randomized bit</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;3 min &middot; elapsed &asymp;76 min</p>
+<p class="msg"><span class="kt">Message.</span> The released object is the whole vector of reports, one independent randomized bit per person.</p>
+<p>Read the figure row by row: record $x_j$ enters its own copy of $R$ and produces $Y_j$; the collector receives the vector $(Y_1,\dots,Y_n)$. The mechanism is $M(D) = (R(x_1),\dots,R(x_n))$ with coins independent across $j$.</p><p>Changing one record $x_i$ affects only the $i$-th row. The question for the next theorem: does releasing $n$ reports cost $n\varepsilon$? It does not, because the change touches one row.</p>
+<div class="detail"><h3>Details</h3>
+<p>Adjacency is replace-one on the dataset $D=(x_1,\dots,x_n)$, fixed public $n$. This is one release per person, not repeated releases of the same person's bit.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;. E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S27 — Theorem: the report vector is ε-DP -->
+<article>
+<h2>29. Theorem: the report vector is $\varepsilon$-DP</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;3 min &middot; elapsed &asymp;79 min</p>
+<p class="msg"><span class="kt">Message.</span> The whole report vector is $\varepsilon$-DP with the same $\varepsilon$ as one respondent.</p>
+<p>State the theorem from the card: $M(D) = (R(x_1),\dots,R(x_n))$, independent coins, $\varepsilon = \ln(\rho/(1-\rho))$; for all $D \simeq D'$ and all $T \subseteq \{0,1\}^n$ the DP inequality holds.</p><p>The highlight gives the reason in words: each person answers once, and a neighbouring change touches one person.</p>
+<div class="detail"><h3>Details</h3>
+<p>Not to be confused with releasing the same person's bit many times, which this theorem does not cover. The proof below uses only independence and cancellation; it does not use any composition theorem.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S28a — Proof outline — report vector -->
+<article>
+<h2>30. Proof outline &mdash; report vector</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;1.5 min &middot; elapsed &asymp;80.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Four steps: factor, cancel, bound one factor, sum.</p>
+<p>Setup: $D \simeq D'$ differ only at position $i$. Target: the DP inequality for all $T \subseteq \{0,1\}^n$. Read the four steps aloud; each gets its own slide and the recap collects them.</p>
+<div class="detail"><h3>Details</h3>
+<p>Proof bracket (setup &rarr; outline &rarr; steps &rarr; recap) because the proof has four logical steps.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S28b — Step 1 — factor one output vector -->
+<article>
+<h2>31. Step 1 &mdash; factor one output vector</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;1 min &middot; elapsed &asymp;81.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Independent coins make the probability of one output vector a product of $n$ positive factors.</p>
+<p>Fix $y = (y_1,\dots,y_n)$. Because the coins are independent, $\Pr[M(D)=y] = \prod_{j=1}^{n}\Pr[R(x_j)=y_j]$. Each factor is $\rho$ (if $y_j = x_j$) or $1-\rho$ (otherwise), and both are positive.</p>
+<div class="detail"><h3>Details</h3>
+<p>Positivity of each factor is used in Step 3 to multiply an inequality by $C(y)$.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S28c — Step 2 — cancel the shared factors -->
+<article>
+<h2>32. Step 2 &mdash; cancel the shared factors</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;1.5 min &middot; elapsed &asymp;83 min</p>
+<p class="msg"><span class="kt">Message.</span> All factors for unaffected people are identical in the two worlds.</p>
+<p>Read the table by column. For $j \ne i$, $x_j = x'_j$, so the factor $\Pr[R(x_j)=y_j]$ is the same under $D$ and $D'$. Only column $i$ (highlighted) can differ. Collect the shared columns into $C(y) = \prod_{j\ne i}\Pr[R(x_j)=y_j] \gt 0$. Then $\Pr[M(D)=y] = \Pr[R(x_i)=y_i]\,C(y)$ and $\Pr[M(D')=y] = \Pr[R(x'_i)=y_i]\,C(y)$ with the same $C(y)$.</p>
+<div class="detail"><h3>Details</h3>
+<p>This cancellation of unaffected users is the whole point; no $n$-fold multiplication of privacy loss occurs.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S29a — Step 3 — one surviving factor, one e^ε -->
+<article>
+<h2>33. Step 3 &mdash; one surviving factor, one $e^{\varepsilon}$</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;1 min &middot; elapsed &asymp;84 min</p>
+<p class="msg"><span class="kt">Message.</span> The one-respondent bound applied to position $i$ gives a single factor $e^{\varepsilon}$.</p>
+<p>By slides 25&ndash;26, $\Pr[R(x_i)=y_i] \le e^{\varepsilon}\Pr[R(x'_i)=y_i]$. Multiply both sides by $C(y) \gt 0$; the direction is kept. The result is $\Pr[M(D)=y] \le e^{\varepsilon}\Pr[M(D')=y]$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Checked exactly in <code>checks/p1_check.py</code> for $n=3$: the worst single-vector ratio is exactly $e^{\varepsilon}$, not $e^{3\varepsilon}$.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S29b — Step 4 — sum over the event -->
+<article>
+<h2>34. Step 4 &mdash; sum over the event</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;1.5 min &middot; elapsed &asymp;85.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Summing the pointwise bound over the vectors in $T$ gives every event.</p>
+<p>Any $T \subseteq \{0,1\}^n$ is a finite disjoint union of single vectors. Sum Step 3 over $y \in T$ term by term, as on slide 27. The two extreme events check out: $\varnothing$ gives $0 \le 0$, $\{0,1\}^n$ gives $1 \le e^{\varepsilon}$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Checked exactly in <code>checks/p1_check.py</code> for $n = 3$, all $2^8 = 256$ events, all neighbouring pairs.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S29c — Recap — one changed record, one e^ε -->
+<article>
+<h2>35. Recap &mdash; one changed record, one $e^{\varepsilon}$</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;1.5 min &middot; elapsed &asymp;87 min</p>
+<p class="msg"><span class="kt">Message.</span> The chain uses steps 1&ndash;4 in order and ends with the same $\varepsilon$ as one respondent.</p>
+<p>Read the chain line by line with the step labels: (4) write the event as a sum; (1, 2) factor each term and pull out $C(y)$; (3) bound the surviving factor; (1, 2, 4) reassemble the product and the sum under $D'$. &#8718;</p>
+<div class="detail"><h3>Details</h3>
+<p>The only assumptions used: independent coins across people, replace-one adjacency, and $0 \lt \gamma \lt \tfrac12$.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S30 — The collector sees only the reports -->
+<article>
+<h2>36. The collector sees only the reports</h2>
+<p class="pace">Randomized response and privacy &middot; &asymp;3 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> Local randomization means the collector never receives raw records, provided the device and its coins are trusted.</p>
+<p>Read the figure: inside the dashed boundary (the respondent's device) $x_i$ enters $R$; only $Y_i$ crosses to the collector. The collector's view is the report vector, which is what the theorem protects; the intended use is statistical estimation from those reports (section 03).</p><p>Then the two cards. Assumed: $R$ runs where $x_i$ lives and its coins stay private. Not claimed: any protection if the device or the coins leak.</p>
+<div class="detail"><h3>Details</h3>
+<p>The guarantee concerns the law of the released reports. It is not a claim about system security in general.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;. E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S31 — 03 Statistical utility -->
+<article>
+<h2>37. 03 Statistical utility</h2>
+<p class="pace">Estimation and accuracy &middot; &asymp;0.5 min &middot; elapsed &asymp;90.5 min</p>
+<p class="msg"><span class="kt">Message.</span> From the noisy reports, recover the dataset mean $\mu$.</p>
+<p>Motif: reports, their average $\bar Y$, then a corrected estimate $\hat\mu$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Structural divider.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S32 — Each report is a biased coin -->
+<article>
+<h2>38. Each report is a biased coin</h2>
+<p class="pace">Estimation and accuracy &middot; &asymp;3 min &middot; elapsed &asymp;93.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Given the fixed dataset, each report has mean $2\gamma x_i + \tfrac12 - \gamma$.</p>
+<p>Fix $D$; the only randomness is the coins of $R$. The target is $\mu = \frac1n\sum_i x_i$, a property of this dataset, not of a population. The table: if $x_i = 1$, $\Pr[Y_i=1] = \tfrac12+\gamma$; if $x_i = 0$, it is $\tfrac12-\gamma$. Since $Y_i$ is a bit, its mean is that probability.</p><p>One line covers both rows: $\mathbb{E}[Y_i\mid D] = 2\gamma x_i + \tfrac12 - \gamma$. Check: $x_i=1$ gives $\tfrac12+\gamma$; $x_i=0$ gives $\tfrac12-\gamma$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Conditioning on $D$ means $x_i$ are constants, not Bernoulli draws from a population. Checked exactly in <code>checks/p1_check.py</code>.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S33a — Average the reports, then invert -->
+<article>
+<h2>39. Average the reports, then invert</h2>
+<p class="pace">Estimation and accuracy &middot; &asymp;2 min &middot; elapsed &asymp;95.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Average the reports, then undo the known shift and scale.</p>
+<p>Average: $\bar Y = \frac1n\sum_i Y_i$. Linearity gives $\mathbb{E}[\bar Y\mid D] = \frac1n\sum_i(2\gamma x_i + \tfrac12-\gamma) = 2\gamma\mu + \tfrac12-\gamma$. Read the flow: subtract the shift $\tfrac12-\gamma$, divide by the scale $2\gamma$. That defines $\hat\mu = (\bar Y - \tfrac12 + \gamma)/(2\gamma)$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Division by $2\gamma$ needs $\gamma \gt 0$; this is why the fair coin ($\gamma = 0$) gives nothing to estimate.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S33b — The estimate is unbiased -->
+<article>
+<h2>40. The estimate is unbiased</h2>
+<p class="pace">Estimation and accuracy &middot; &asymp;1.5 min &middot; elapsed &asymp;97 min</p>
+<p class="msg"><span class="kt">Message.</span> Conditional on the dataset, $\hat\mu$ has expectation exactly $\mu$.</p>
+<p>Expectation passes through an affine map:</p><div class="deriv">$\mathbb{E}[\hat\mu\mid D] = \dfrac{\mathbb{E}[\bar Y\mid D] - \tfrac12 + \gamma}{2\gamma}$<br>$= \dfrac{2\gamma\mu + \tfrac12 - \gamma - \tfrac12 + \gamma}{2\gamma} = \dfrac{2\gamma\mu}{2\gamma} = \mu.$</div><p>The table is a warning: at $\gamma = \tfrac14$, $\bar Y = 0$ gives $\hat\mu = -\tfrac12$ and $\bar Y = 1$ gives $\tfrac32$. Unbiased on average, yet a single estimate can leave $[0,1]$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Clamping $\hat\mu$ to $[0,1]$ would lose unbiasedness and is not analysed in this lecture. Checked exactly in <code>checks/p1_check.py</code> by enumerating all report vectors for $n = 4$.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S34a — Independent reports: variances add -->
+<article>
+<h2>41. Independent reports: variances add</h2>
+<p class="pace">Estimation and accuracy &middot; &asymp;1.5 min &middot; elapsed &asymp;98.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Shifts drop out of the variance; the scale enters squared and independent variances add.</p>
+<p>Given $D$, the $Y_i$ are independent (independent coins). Step 1: $\hat\mu = \frac{1}{2\gamma}\bar Y + \text{const}$, so $\mathrm{Var}(\hat\mu\mid D) = \frac{1}{4\gamma^2}\mathrm{Var}(\bar Y\mid D)$. Step 2: $\bar Y = \frac1n\sum_i Y_i$ and independence give $\mathrm{Var}(\bar Y\mid D) = \frac{1}{n^2}\sum_i\mathrm{Var}(Y_i\mid D)$.</p>
+<div class="detail"><h3>Details</h3>
+<p>The variance is over the coins only, conditional on the fixed dataset.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S34b — Each report has variance 1/4 − γ² -->
+<article>
+<h2>42. Each report has variance $\tfrac14 - \gamma^2$</h2>
+<p class="pace">Estimation and accuracy &middot; &asymp;2 min &middot; elapsed &asymp;100.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Every report has the same variance, which gives the exact variance of $\hat\mu$ and a clean bound.</p>
+<p>A bit with success probability $p$ has variance $p(1-p)$. Here $p = \tfrac12\pm\gamma$, and either sign gives $(\tfrac12+\gamma)(\tfrac12-\gamma) = \tfrac14-\gamma^2$. Inserting $n$ equal terms:</p><div class="deriv">$\mathrm{Var}(\hat\mu\mid D) = \dfrac{1}{4\gamma^2n^2}\cdot n\big(\tfrac14-\gamma^2\big) = \dfrac{\tfrac14-\gamma^2}{4n\gamma^2} \le \dfrac{1/4}{4n\gamma^2} = \dfrac{1}{16n\gamma^2}.$</div>
+<div class="detail"><h3>Details</h3>
+<p>The exact expression is used on slide 46 to compare with the bound. Checked exactly in <code>checks/p1_check.py</code> by full enumeration for $n=4$.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S35a — Recall — Chebyshev's inequality -->
+<article>
+<h2>43. Recall &mdash; Chebyshev's inequality</h2>
+<p class="pace">Estimation and accuracy &middot; &asymp;1.5 min &middot; elapsed &asymp;102 min</p>
+<p class="msg"><span class="kt">Message.</span> A variance bound gives a tail bound.</p>
+<p>Recall first, in its own step. For a random variable $Z$ with finite variance and any $a \gt 0$: $\Pr(|Z-\mathbb{E}Z| \gt a) \le \mathrm{Var}\,Z/a^2$. The figure shades the two tails, the set where $Z$ is more than $a$ from its mean.</p>
+<div class="detail"><h3>Details</h3>
+<p>The bell curve is schematic; Chebyshev needs no distributional shape. Proof (not on slide): apply Markov's inequality to $(Z-\mathbb{E}Z)^2$ at level $a^2$.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S35b — Apply Chebyshev to the estimate -->
+<article>
+<h2>44. Apply Chebyshev to the estimate</h2>
+<p class="pace">Estimation and accuracy &middot; &asymp;1.5 min &middot; elapsed &asymp;103.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With the variance bound, the error probability is at most $1/(16n\gamma^2\alpha^2)$.</p>
+<p>Substitute as in the table: $Z = \hat\mu$, $\mathbb{E}Z = \mu$ (unbiasedness), $a = \alpha \gt 0$, everything conditional on $D$. Then apply the variance bound from slide 42. The highlight: the bound shrinks like $1/n$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Probabilities are over the coins only, with $D$ fixed.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S36 — A sufficient sample size -->
+<article>
+<h2>45. A sufficient sample size</h2>
+<p class="pace">Estimation and accuracy &middot; &asymp;3.5 min &middot; elapsed &asymp;107 min</p>
+<p class="msg"><span class="kt">Message.</span> $n = \lceil 1/(16\gamma^2\beta\alpha^2)\rceil$ makes the failure probability at most $\beta$.</p>
+<p>Goal: failure probability at most $\beta$, with $0 \lt \beta \lt 1$ and $\alpha \gt 0$. Solve the bound for $n$:</p><div class="deriv">$\dfrac{1}{16n\gamma^2\alpha^2} \le \beta \iff 1 \le 16n\gamma^2\alpha^2\beta \iff n \ge \dfrac{1}{16\gamma^2\beta\alpha^2}.$</div><p>Since $n$ is an integer, rounding up gives the smallest $n$ satisfying this sufficient condition.</p>
+<div class="detail"><h3>Details</h3>
+<p>All quantities are positive, so multiplying through keeps the direction. The result is sufficient, not minimal: Chebyshev is loose and the exact variance is below the bound. Checked exactly in <code>checks/p1_check.py</code>.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S37 — Worked example: 50,000 respondents -->
+<article>
+<h2>46. Worked example: 50,000 respondents</h2>
+<p class="pace">Estimation and accuracy &middot; &asymp;3 min &middot; elapsed &asymp;110 min</p>
+<p class="msg"><span class="kt">Message.</span> At $\varepsilon = \ln 3$, error $0.02$ with failure probability $0.05$ needs at most $50{,}000$ respondents by this bound.</p>
+<p>Read the parameters before the result. $\gamma = 1/4$ (from $\varepsilon = \ln 3$), $\alpha = 0.02$, $\beta = 0.05$. Then $16\gamma^2 = 16/16 = 1$, $\alpha^2 = 0.0004$, and $16\gamma^2\beta\alpha^2 = 0.05\times 0.0004 = 0.00002$. So $n = 1/0.00002 = 50{,}000$, already an integer.</p>
+<div class="detail"><h3>Details</h3>
+<p>Illustrative numbers chosen for teaching, not a measured deployment requirement and not optimal sample complexity. At $n = 50{,}000$ the bound equals $0.05$ exactly; the exact variance is $(\tfrac14-\tfrac1{16})/(4\cdot 50{,}000/16) = 3/200{,}000$, below the bound $1/50{,}000$. Checked exactly in <code>checks/p1_check.py</code>.</p>
+<h3>Sources</h3>
+<p>E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S38 — Recap — one mechanism, two questions -->
+<article>
+<h2>47. Recap &mdash; one mechanism, two questions</h2>
+<p class="pace">Synthesis and discussion &middot; &asymp;4.5 min &middot; elapsed &asymp;114.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Privacy and utility are separate claims about the same mechanism, in different probability set-ups.</p>
+<p>Read the table by column. Privacy compares two neighbouring datasets, randomness over the coins of $M$, for every event $T$, with result a factor at most $e^{\varepsilon}$. Utility fixes one dataset, randomness again over the coins, for the single event $|\hat\mu-\mu| \gt \alpha$, with result a probability at most $\beta$.</p><p>The highlight is the trade-off: lowering $\gamma$ lowers $\varepsilon$ and raises the required $n$, since $n$ scales like $1/\gamma^2$.</p>
+<div class="detail"><h3>Details</h3>
+<p>This is the single global summary of the lecture; local proof recaps (slide 35) are separate.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;. E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+<!-- S39 — Check: one person, three rows -->
+<article>
+<h2>48. Check: one person, three rows</h2>
+<p class="pace">Synthesis and discussion &middot; &asymp;4.5 min &middot; elapsed &asymp;119 min</p>
+<p class="msg"><span class="kt">Message.</span> If one person owns several records, record-level DP alone is not the stated guarantee for that person.</p>
+<p>Give students two minutes. Ana owns rows 1, 3 and 5, each released by randomized response at $\varepsilon = \ln 3$. Is Ana protected at $\ln 3$? Then reveal the answer in the highlight: no, the stated guarantee is about one record; changing Ana's data changes three records, and record-level DP alone does not state a guarantee for that.</p>
+<div class="detail"><h3>Details</h3>
+<p>No group-privacy formula is introduced or used here. The answer only asks students to notice the mismatch of units, as on slide 7.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;.</p>
+</div>
+</article>
+
+<!-- S40 — One record, one e^ε -->
+<article>
+<h2>49. One record, one $e^{\varepsilon}$</h2>
+<p class="pace">Synthesis and discussion &middot; &asymp;1 min &middot; elapsed &asymp;120 min</p>
+<p class="msg"><span class="kt">Message.</span> Discuss the guarantee, the trust model and the accuracy cost.</p>
+<p>Open the floor. Suggested prompts: which of the four parts of a guarantee (slide 18) is easiest to get wrong; what changes if the device is not trusted; how $n$ grows as $\varepsilon$ shrinks.</p>
+<div class="detail"><h3>Details</h3>
+<p>Closer only; no new theorem.</p>
+<h3>Sources</h3>
+<p>E03 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp14&ndash;27 (source lines 247&ndash;453); Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;. E04 &mdash; baseline <code>backup/01-dp/dp2-pure-dp.html</code> pp3&ndash;13 and pp23&ndash;27; Dwork and Roth 2014, &sect;3.2 &ldquo;Randomized Response&rdquo;.</p>
+</div>
+</article>
+
+</body>
+</html>

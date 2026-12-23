@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Data Privacy · Week 3 — Privacy across a Pipeline · Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  .deriv { background: var(--light); border-left: 3px solid var(--yonsei-blue); padding: 12px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+
+</style>
+</head>
+<body>
+
+<h1>Privacy across a Pipeline: Speaker Notes</h1>
+<p class="meta">Companion to <code>w03-privacy-properties.html</code> (46 slides, 120 minutes). Data Privacy, week 3. Audience: master-level students who know discrete probability and the pure $\varepsilon$-DP definition. Rigorous mode: theorems and their main proofs are on the slides; this note expands every step.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by slide number and title. Each article gives the pace (section, minutes for the slide, elapsed time at its end), a one-sentence <em>Message</em>, an explanation sufficient to teach the slide, then <em>Details</em> (full algebra, assumptions, figure provenance) and <em>Sources</em> (evidence IDs E03, E07, E08, E12 of the job record and baseline locators in <code>backup/01-dp/dp3-properties.html</code>).</p>
+<p class="meta"><strong>What the lecture does.</strong> Post-processing with a preimage proof and a seed average (slides 6&ndash;11); adaptive composition, proved by factoring, bounding and summing a discrete transcript law, then induction (12&ndash;18); group privacy by a chain of neighbours (19&ndash;22); amplification by a hidden fixed-size sample, with an explicit coupling proof (23&ndash;38); a release ledger with three illustrative releases and an audit (39&ndash;43); synthesis and a discussion question on revealed samples (44&ndash;46).</p>
+<p class="meta"><strong>Conventions.</strong> $D = (x_1,\dots,x_n)$ with public fixed $n$; $D \simeq D'$ means the two datasets differ by replacing one record (add/remove adjacency is a different convention and is not used). $M$ is $\varepsilon$-DP, $\varepsilon \ge 0$, when $\Pr[M(D)\in T] \le e^{\varepsilon}\Pr[M(D')\in T]$ for all $D \simeq D'$ and every event $T$. Sampling: $n$ records, sample size $m$, $q = m/n$, $\varepsilon' = \ln(1 + q(e^{\varepsilon}-1))$. All datasets, budgets and pipelines on the slides are illustrative.</p>
+<p class="meta"><strong>Timing.</strong> Total 120 minutes. Sections: Opening (slides 1&ndash;4) 10 min; Privacy properties (5&ndash;22) 50 min; Hidden subsampling (23&ndash;38) 35 min; Release ledger (39&ndash;43) 15 min; Synthesis (44&ndash;46) 10 min. Per-slide minutes are in each article. If time is short, compress slides 18 and 22 to one minute each; do not cut the coupling slides 30&ndash;32.</p>
+
+<!-- S01 — Privacy across a Pipeline -->
+<article>
+<h2>1. Privacy across a Pipeline</h2>
+<p class="pace">Opening &middot; &asymp;0.75 min &middot; elapsed &asymp;0.75 min</p>
+<p class="msg"><span class="kt">Message.</span> A privacy guarantee is a statement about everything that is released, so we must account for every step of a pipeline.</p>
+<p>Open with the picture on the slide: data enter, several queries run, their answers are released, and other people transform those answers further. The guarantee of week 2 was about one mechanism. Today asks what remains true when mechanisms are chained, repeated, applied to groups of records, or applied to a hidden random sample.</p>
+<p>The four tools of the lecture are post-processing, composition, group privacy and amplification by subsampling. Each is a theorem with explicit premises; the work today is to state those premises precisely and prove the results.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (post-processing, composition, groups), E12 (presentation rules). Baseline <code>backup/01-dp/dp3-properties.html</code> p1 (title).</p>
+<h3>Sources</h3>
+<p>Rigorous mode: statement, proof, then application. The main proofs on the slides are post-processing (slides 8&ndash;10), adaptive composition (slides 14&ndash;17), group privacy (slide 21) and fixed-size amplification by hidden subsampling (slides 27&ndash;37).</p>
+</div>
+</article>
+
+<!-- S02 — Three Accounting Questions -->
+<article>
+<h2>2. Three Accounting Questions</h2>
+<p class="pace">Opening &middot; &asymp;0.75 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The lecture answers three accounting questions: what processing costs, what a hidden sample saves, and how to keep a ledger of releases.</p>
+<p>Read the three items as questions. <strong>Privacy properties:</strong> which operations cost nothing extra, which add up, and what happens when several records change? <strong>Hidden subsampling:</strong> how much does running a mechanism on a random hidden subset reduce the cost? <strong>Release ledger:</strong> how do we combine these rules into a running total for a real sequence of releases?</p>
+<div class="detail"><h3>Details</h3>
+<p>E07, E08. Baseline <code>dp3-properties.html</code> p2 (contents; old order composition, post-processing, group, subsampling).</p>
+<h3>Sources</h3>
+<p>Section dividers on slides 5, 23 and 39 repeat these names in this order. Section times: 50, 35 and 15 minutes, plus 10 minutes of opening and 10 of synthesis.</p>
+</div>
+</article>
+
+<!-- S03 — Recall the Released Guarantee -->
+<article>
+<h2>3. Recall the Released Guarantee</h2>
+<p class="pace">Opening &middot; &asymp;4.25 min &middot; elapsed &asymp;5.75 min</p>
+<p class="msg"><span class="kt">Message.</span> Every theorem today compares the output laws on two replace-one neighbours with the same public size $n$, through the same event $T$.</p>
+<p>Recall the definition from week 2 in the exact form used today. The dataset is a list of $n$ records and $n$ is public. Two datasets are neighbours, written $D \simeq D'$, when they differ by replacing one record; the strip on the right shows $x_3$ replaced by $x_3'$. A mechanism $M$ is $\varepsilon$-DP when, for every pair of neighbours and every event $T$ of outputs, $\Pr[M(D)\in T] \le e^{\varepsilon}\Pr[M(D')\in T]$. Because the pair is ordered, swapping $D$ and $D'$ gives the reverse inequality.</p>
+<p>Stress the two roles. What is protected is the content of a single record: an observer of the output should not be able to tell well which of the two values sits there. What is released is only the output. Everything today is a statement about how this guarantee survives processing, repetition, larger changes and sampling. Mention once that some texts use add/remove neighbours (datasets of size $n$ and $n\pm1$); that is a different convention, and we do not mix it in.</p>
+<div class="detail"><h3>Details</h3>
+<p>E03 (definition; Dwork and Roth 2014, &sect;2.3 &ldquo;Formalizing Differential Privacy&rdquo;). Baseline <code>dp3-properties.html</code> p4 (recall), <code>dp2-pure-dp.html</code> pp14&ndash;27. Strip: diagram by the speaker.</p>
+<h3>Sources</h3>
+<p>The probability is over the coins of $M$ only; the datasets are fixed. $\varepsilon = 0$ means the output law does not depend on any single record. The inequality is between probabilities, so no division is needed and events of probability zero are allowed: if the right side is zero, so is the left.</p>
+</div>
+</article>
+
+<!-- S04 — A Dashboard Has Many Steps -->
+<article>
+<h2>4. A Dashboard Has Many Steps</h2>
+<p class="pace">Opening &middot; &asymp;4.25 min &middot; elapsed &asymp;10 min</p>
+<p class="msg"><span class="kt">Message.</span> Before adding any budgets, count how many steps actually read the raw data.</p>
+<p>Use this synthetic dashboard as the running example. Two queries read the dataset: a noisy count and a noisy mean. A chart is then drawn from their two answers. Ask the class: how many times does the pipeline touch $D$? Twice. The chart uses only released numbers.</p>
+<p>This is the accounting habit for the whole lecture. Blue arrows (raw-data reads) are the only places privacy is spent. Dashed arrows (work on released outputs) cost nothing, which is the post-processing theorem we prove next. The total for this dashboard will be the sum of the two query budgets, which is the composition theorem.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07; E12 (illustrative application). New slide; no baseline page. Diagram by the speaker.</p>
+<h3>Sources</h3>
+<p>The pipeline and its labels are illustrative: no particular dataset, service or budget is claimed. The noise mechanisms are not specified because the accounting argument does not depend on them, only on each query being DP with its own parameter.</p>
+</div>
+</article>
+
+<!-- S05 — Privacy Properties -->
+<article>
+<h2>5. Privacy Properties</h2>
+<p class="pace">Privacy properties &middot; &asymp;0.5 min &middot; elapsed &asymp;10.5 min</p>
+<p class="msg"><span class="kt">Message.</span> This section separates steps that read the data again from steps that only process what was released.</p>
+<p>Name the boundary: on one side, steps that look at $D$; on the other, steps that only see the released output. Post-processing lives on the second side; composition and group privacy are about the first.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07. Baseline <code>dp3-properties.html</code> p11 (post-processing divider) and p3 (composition divider), merged.</p>
+<h3>Sources</h3>
+
+</div>
+</article>
+
+<!-- S06 — Post-Processing Uses Only the Output -->
+<article>
+<h2>6. Post-Processing Uses Only the Output</h2>
+<p class="pace">Privacy properties &middot; &asymp;3 min &middot; elapsed &asymp;13.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A post-processing step receives the released output and possibly its own independent randomness, and nothing else.</p>
+<p>Walk the diagram left to right. The mechanism $M$ is the only box that touches $D$. Its output $Y$ is released. A second analyst applies some function $F$ to $Y$: rounding, plotting, fitting a model to the released numbers, or adding further public noise. $F$ may use its own random seed $U$, but $U$ is drawn independently of $D$ (and of $M$'s coins).</p>
+<p>The red crossed path is the point of the slide: there is no route from $D$ into $F$. That is the premise of the post-processing theorem. Intuitively, anything $F$ computes from $Y$, an attacker could compute from $Y$ themselves, so it cannot reveal more about $D$ than $Y$ already does.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (post-processing premise). Baseline <code>dp3-properties.html</code> p12 (post-processing intuition). Diagram by the speaker.</p>
+<h3>Sources</h3>
+<p>Formally $F$ is a Markov kernel from the output space of $M$ to some new output space; in the classroom setting $F(y) = f(y, U)$ with a measurable $f$ and a seed $U$ independent of $D$ and of $M$.</p>
+</div>
+</article>
+
+<!-- S07 — Post-Processing Theorem -->
+<article>
+<h2>7. Post-Processing Theorem</h2>
+<p class="pace">Privacy properties &middot; &asymp;3 min &middot; elapsed &asymp;16.5 min</p>
+<p class="msg"><span class="kt">Message.</span> If $M$ is $\varepsilon$-DP and $F$ uses only the output and independent randomness, then $F \circ M$ is $\varepsilon$-DP.</p>
+<p>State the theorem with its two premises: $M$ is $\varepsilon$-DP, and $F$ does not read the data (its own coins are independent of $D$). The conclusion is the same DP inequality for the composed map, for every event $T$ in $F$'s output space.</p>
+<p>Point out what the theorem does <em>not</em> say. It gives an upper bound: $F \circ M$ is at least as private as $M$. It may be strictly more private; a constant function $F$ is $0$-DP. So the post-processed parameter is &ldquo;no worse&rdquo;, not &ldquo;equal&rdquo;. The proof comes in two stages: deterministic $F$ (slides 8&ndash;9), then randomized $F$ by averaging over the seed (slide 10).</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (Dwork&ndash;Roth &sect;2.3). Baseline <code>dp3-properties.html</code> p13 (theorem).</p>
+<h3>Sources</h3>
+<p>The event $T$ lives in the output space of $F$, which can differ from the output space of $M$ (for instance, $M$ outputs a real number and $F$ outputs a picture). Keeping the two spaces separate is the content of the proof.</p>
+</div>
+</article>
+
+<!-- S08a — Proof: Pull Back an Event -->
+<article>
+<h2>8. Proof: Pull Back an Event</h2>
+<p class="pace">Privacy properties &middot; &asymp;1.5 min &middot; elapsed &asymp;18 min</p>
+<p class="msg"><span class="kt">Message.</span> An event about $F$'s output is the same as an event about $M$'s output, namely the preimage $F^{-1}(T)$.</p>
+<p>Take $F$ deterministic. $M$ produces outputs in a space $\mathcal{Y}$ and $F$ sends them into a possibly different space $\mathcal{Z}$. Fix any event $T \subseteq \mathcal{Z}$. Which outputs $y$ of $M$ lead into $T$? Exactly those in the preimage $F^{-1}(T) = \{y : F(y) \in T\}$, the blue region on the left.</p>
+<p>So the statements &ldquo;$F(M(D))$ lands in $T$&rdquo; and &ldquo;$M(D)$ lands in $F^{-1}(T)$&rdquo; describe the same outcome of the same randomness. They have the same probability under $D$, and the same under $D'$. That is the whole trick: an event about $F$ is an event about $M$.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (&ldquo;deterministic proof pulls back an event&rdquo;). Baseline <code>dp3-properties.html</code> p14 (deterministic proof), split into two slides here. Diagram by the speaker.</p>
+<h3>Sources</h3>
+<p>For general (non-discrete) spaces, $F$ must be measurable so that $F^{-1}(T)$ is an event of $\mathcal{Y}$; in the discrete classroom setting every subset is an event. The preimage may be empty (then both probabilities are $0$) or all of $\mathcal{Y}$ (then both are $1$).</p>
+</div>
+</article>
+
+<!-- S08b — Proof: Apply the Guarantee to the Preimage -->
+<article>
+<h2>9. Proof: Apply the Guarantee to the Preimage</h2>
+<p class="pace">Privacy properties &middot; &asymp;1.75 min &middot; elapsed &asymp;19.75 min</p>
+<p class="msg"><span class="kt">Message.</span> Apply the DP inequality of $M$ to the event $F^{-1}(T)$, then translate back.</p>
+<p>Three lines. First line: rewrite the $F$-event as the $M$-event from the previous slide. Second line: $M$ is $\varepsilon$-DP and $F^{-1}(T)$ is one particular event of $M$'s outputs, so the DP inequality applies to it. Third line: translate back, using the same equivalence for $D'$.</p>
+<p>Since $D \simeq D'$ and $T$ were arbitrary, the composed mechanism $F \circ M$ satisfies the definition with the same $\varepsilon$. Nothing in the argument divides by a probability, so an event with probability zero is handled automatically.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07. Baseline <code>dp3-properties.html</code> p14.</p>
+<h3>Sources</h3>
+<p>The inequality uses $\varepsilon$-DP of $M$ for a single event chosen after seeing $F$ and $T$; this is legitimate because the definition holds for <em>every</em> event simultaneously.</p>
+</div>
+</article>
+
+<!-- S09 — Proof: Average Independent Seeds -->
+<article>
+<h2>10. Proof: Average Independent Seeds</h2>
+<p class="pace">Privacy properties &middot; &asymp;3 min &middot; elapsed &asymp;22.75 min</p>
+<p class="msg"><span class="kt">Message.</span> A randomized post-processor is an average of deterministic ones, with weights that do not depend on the data, so the bound survives averaging.</p>
+<p>Write the random map as a deterministic function $f(y,u)$ of the output and a seed $u$, with the seed drawn from a fixed law $\nu$. Condition on the seed. For each fixed $u$, $f(\cdot,u)$ is a deterministic post-processor, so the previous slide gives the inequality for that $u$. Multiply by $\nu(u) \ge 0$ and sum: nonnegative combinations of inequalities are inequalities.</p>
+<p>The last line needs the same weights on both sides. That is exactly where independence is used: if the seed law depended on $D$, the left side would average with $\nu_D$ and the right with $\nu_{D'}$, and the step would fail. This is the formal content of &ldquo;post-processing must not look at the data&rdquo;.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (&ldquo;randomized proof averages over independent seeds&rdquo;). Baseline <code>dp3-properties.html</code> p15 (randomized post-processing).</p>
+<h3>Sources</h3>
+<p>First line: by independence of $U$ from $M$'s coins, $\Pr[f(M(D),U)\in T] = \sum_u \Pr[U=u]\,\Pr[f(M(D),u)\in T]$. For a general seed space, replace the sum by $\int \Pr[f(M(D),u)\in T]\,\nu(du)$; the same three steps go through by monotonicity of the integral.</p>
+</div>
+</article>
+
+<!-- S10 — Raw Access Breaks the Premise -->
+<article>
+<h2>11. Raw Access Breaks the Premise</h2>
+<p class="pace">Privacy properties &middot; &asymp;3 min &middot; elapsed &asymp;25.75 min</p>
+<p class="msg"><span class="kt">Message.</span> A step that reads the raw data again is a new mechanism, not post-processing, so the theorem gives no guarantee for it.</p>
+<p>Contrast two steps applied after releasing a noisy number $Y$. On the left, rounding or plotting $Y$ uses only $Y$: post-processing, free. On the right, the analyst divides $Y$ by the exact number of smokers $c(D)$, read directly from the dataset without noise. Now the step has an arrow from $D$; the premise of the theorem fails.</p>
+<p>Be careful with the conclusion. The theorem no longer applies, so it gives no guarantee. That is not the same as proving the result leaks: some such algorithms might still be DP by a separate argument. In this example the exact denominator is itself a function of the data released without noise, which is exactly the kind of access the ledger must charge.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (&ldquo;additional access to raw data is not post-processing&rdquo;). Baseline <code>dp3-properties.html</code> p16 (&ldquo;No privacy laundering&rdquo;), restated so that it does not claim every such algorithm fails DP.</p>
+<h3>Sources</h3>
+<p>The &ldquo;smokers&rdquo; denominator is an illustrative choice. Its point is that a data-dependent quantity enters the output without going through a DP mechanism. To make the right-hand pipeline DP one would release a noisy $c(D)$ as a second query and account for both with composition.</p>
+</div>
+</article>
+
+<!-- S11 — Queries May Depend on Answers -->
+<article>
+<h2>12. Queries May Depend on Answers</h2>
+<p class="pace">Privacy properties &middot; &asymp;3 min &middot; elapsed &asymp;28.75 min</p>
+<p class="msg"><span class="kt">Message.</span> In an adaptive pipeline the second query is chosen after seeing the first answer; both read the data, and the release is the whole transcript.</p>
+<p>An analyst asks a first question $M_1$, sees the answer $y_1$, and then decides what to ask next: the second mechanism $M_2(D, y_1)$ depends on $y_1$. Both mechanisms read $D$ (blue arrows). The dashed arrow carries the earlier <em>answer</em>, not the data.</p>
+<p>The released object is the pair $(Y_1, Y_2)$, the transcript. The two answers are generally dependent, both because they read the same data and because $y_1$ chooses the second query. The composition theorem must therefore not assume that the queries are independent, and it does not.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (adaptive composition). Baseline <code>dp3-properties.html</code> p6 (adaptive setting). Diagram by the speaker.</p>
+<h3>Sources</h3>
+<p>The example of slide 4 is the non-adaptive special case, where $M_2$ ignores $y_1$. Adaptivity covers analysts who refine their questions, and training loops whose next step depends on earlier released values.</p>
+</div>
+</article>
+
+<!-- S12 — Adaptive Composition Theorem -->
+<article>
+<h2>13. Adaptive Composition Theorem</h2>
+<p class="pace">Privacy properties &middot; &asymp;3.25 min &middot; elapsed &asymp;32 min</p>
+<p class="msg"><span class="kt">Message.</span> If each round is DP given every possible earlier answer, the transcript is DP with the sum of the parameters.</p>
+<p>Read the premise slowly. The first round is $\varepsilon_1$-DP as usual. The second round is a family of mechanisms, one for each value $y_1$ the first answer could take; we require <em>every one of them</em> to be $\varepsilon_2$-DP. &ldquo;Fresh coins&rdquo; means the second round's randomness is new, not reused from the first.</p>
+<p>The conclusion is about the transcript $(Y_1, Y_2)$, through any event $T$ of pairs. Notation: $\Pr_D$ means the whole two-round run on data $D$. The proof on the next three slides factors, bounds and sums.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (Dwork&ndash;Roth &sect;3.5 &ldquo;Composition Theorems&rdquo;). Baseline <code>dp3-properties.html</code> p7 (theorem; the baseline also cites Dwork, McSherry, Nissim and Smith, TCC 2006, not re-verified here).</p>
+<h3>Sources</h3>
+<p>&ldquo;For every fixed $y_1$&rdquo; is what makes adaptivity harmless: whichever question the analyst picks, that question is private. A second round whose privacy depends on $y_1$ only on average is not covered.</p>
+</div>
+</article>
+
+<!-- S13 — Proof: Factor the Transcript -->
+<article>
+<h2>14. Proof: Factor the Transcript</h2>
+<p class="pace">Privacy properties &middot; &asymp;3 min &middot; elapsed &asymp;35 min</p>
+<p class="msg"><span class="kt">Message.</span> The probability of a transcript is a product of a first-round factor and a second-round factor, and both worlds use the same $y_1$.</p>
+<p>Work in the discrete classroom setting: each output takes countably many values, so the joint law is a pmf. The probability of seeing $(y_1, y_2)$ on data $D$ is the probability that the first round outputs $y_1$ times the probability that the second round, run with that $y_1$ and fresh coins, outputs $y_2$.</p>
+<p>The table is the plan for the next slide. In both worlds we condition on the <em>same</em> value $y_1$, so the second-round factors compare the same mechanism $M_2(\cdot, y_1)$ on $D$ and $D'$. That is exactly the premise &ldquo;for every fixed $y_1$&rdquo;.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (&ldquo;factor the joint law, or discrete pmf for the classroom proof&rdquo;). Baseline <code>dp3-properties.html</code> p8.</p>
+<h3>Sources</h3>
+<p>Fresh coins make the second factor equal to $\Pr[M_2(D, y_1) = y_2]$: once $y_1$ is fixed, the second round's randomness is independent of the first. For continuous outputs, replace pmfs by densities with respect to a common reference measure, or integrate the kernel bound over $T$ directly; the inequalities of the next slide then hold almost everywhere and the sum becomes an integral.</p>
+</div>
+</article>
+
+<!-- S14 — Proof: Bound Each Factor -->
+<article>
+<h2>15. Proof: Bound Each Factor</h2>
+<p class="pace">Privacy properties &middot; &asymp;3.25 min &middot; elapsed &asymp;38.25 min</p>
+<p class="msg"><span class="kt">Message.</span> Each factor obeys its own DP inequality; multiplying the two gives a pointwise bound with exponent $\varepsilon_1 + \varepsilon_2$.</p>
+<p>Apply the definition of DP to the event consisting of the single point $y_1$ for $M_1$, and to the single point $y_2$ for $M_2(\cdot, y_1)$. Then multiply. If $0 \le a \le b$ and $0 \le c \le d$, then $ac \le bc \le bd$; that is all we use.</p>
+<p>Emphasise why we work with inequalities and not with ratios $p_D/p_{D'}$: some transcripts may have probability zero under $D'$, and a ratio would be undefined. The inequality form covers them: if $p_{D'}(y_1, y_2) = 0$, the bound forces $p_D(y_1, y_2) = 0$ as well.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (&ldquo;bound each factor&rdquo;). Baseline <code>dp3-properties.html</code> pp8&ndash;9.</p>
+<h3>Sources</h3>
+<p>Product step written out: $p_D(y_1)\,p_D(y_2\mid y_1) \le e^{\varepsilon_1}p_{D'}(y_1)\,p_D(y_2\mid y_1) \le e^{\varepsilon_1}p_{D'}(y_1)\,e^{\varepsilon_2}p_{D'}(y_2\mid y_1)$, using $p_D(y_2\mid y_1)\ge 0$ for the first inequality and $e^{\varepsilon_1}p_{D'}(y_1)\ge 0$ for the second.</p>
+</div>
+</article>
+
+<!-- S15 — Proof: Sum Transcript Events -->
+<article>
+<h2>16. Proof: Sum Transcript Events</h2>
+<p class="pace">Privacy properties &middot; &asymp;3 min &middot; elapsed &asymp;41.25 min</p>
+<p class="msg"><span class="kt">Message.</span> Summing the pointwise bound over any set of transcripts gives the DP inequality for the full transcript.</p>
+<p>An event $T$ is any set of pairs $(y_1, y_2)$. Its probability is the sum of the pmf over the pairs in $T$; sum the inequality from the previous slide term by term. The constant $e^{\varepsilon_1+\varepsilon_2}$ factors out. Since $D \simeq D'$ and $T$ were arbitrary, the transcript mechanism is $(\varepsilon_1+\varepsilon_2)$-DP.</p>
+<p>Stress what is protected: the whole transcript, both answers together. If the pipeline only publishes the final answer $Y_2$, that is a function of the transcript, so post-processing gives the same bound. Recap the three steps aloud before moving on.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07. Baseline <code>dp3-properties.html</code> p9 (conclusion).</p>
+<h3>Sources</h3>
+<p>For continuous outputs the sum is an integral of the pointwise density bound over $T$, which is where the density extension from the note to slide 14 is used.</p>
+</div>
+</article>
+
+<!-- S16 — Many Releases Share a Budget -->
+<article>
+<h2>17. Many Releases Share a Budget</h2>
+<p class="pace">Privacy properties &middot; &asymp;3.25 min &middot; elapsed &asymp;44.5 min</p>
+<p class="msg"><span class="kt">Message.</span> By induction, $k$ adaptive rounds cost at most the sum of their parameters, provided those parameters are fixed in advance.</p>
+<p>Extend the two-round theorem by induction on $k$. Suppose the first $k-1$ rounds, as one mechanism with output $(Y_1,\dots,Y_{k-1})$, are $(\varepsilon_1+\cdots+\varepsilon_{k-1})$-DP. Round $k$ is $\varepsilon_k$-DP for every fixed past transcript. Apply the two-round theorem with &ldquo;first round&rdquo; = the first $k-1$ rounds and &ldquo;second round&rdquo; = round $k$. The base case $k=1$ is the premise.</p>
+<p>Name the assumption carefully: $k$ and the $\varepsilon_j$ are fixed before the run. A pipeline that decides how many rounds to run, or how much budget to give the next round, based on earlier answers is not covered by this statement; such &ldquo;privacy filters&rdquo; need a separate theorem, which we do not cover.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (&ldquo;costs add&rdquo;; limits: no advanced composition). Baseline <code>dp3-properties.html</code> p10 ($k$-fold composition).</p>
+<h3>Sources</h3>
+<p>The bound is a sufficient accounting rule. Tighter (&ldquo;advanced&rdquo;) composition bounds exist under relaxed definitions; they are not used or claimed here.</p>
+</div>
+</article>
+
+<!-- S17 — Cached Output Is Not a New Query -->
+<article>
+<h2>18. Cached Output Is Not a New Query</h2>
+<p class="pace">Privacy properties &middot; &asymp;3 min &middot; elapsed &asymp;47.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Re-publishing a stored answer costs nothing; asking the same query again with fresh noise is a new access and is charged.</p>
+<p>Two ways to answer the same question twice. Left: compute one noisy answer and show it twice. The second copy is a function of the first, so post-processing says the pair costs $\varepsilon$, the same as one answer. Right: run the mechanism again with fresh coins. Now there are two independent noisy views of the same data, and averaging them reduces the noise; composition charges at most $2\varepsilon$.</p>
+<p>Practical moral: caching answers saves budget. And a reminder about what composition says: $2\varepsilon$ is an upper bound that is always valid, not a claim that two fresh answers always leak exactly $2\varepsilon$.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (&ldquo;identical repetition of a cached output costs no extra epsilon, but a fresh noisy answer normally composes&rdquo;). New slide; no baseline page.</p>
+<h3>Sources</h3>
+<p>Whether the $2\varepsilon$ bound is attained depends on the mechanism; we neither prove nor claim tightness here.</p>
+</div>
+</article>
+
+<!-- S18 — Group Privacy Changes the Unit -->
+<article>
+<h2>19. Group Privacy Changes the Unit</h2>
+<p class="pace">Privacy properties &middot; &asymp;3 min &middot; elapsed &asymp;50.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A change of several records is a path of one-record changes, so the unit of protection must be stated.</p>
+<p>The DP definition compares neighbours that differ in one record. What if two datasets differ in three records, for example because one person contributed three rows? Build a path: replace the differing records one at a time. Each step is a neighbouring pair, and after three steps we reach $D'$. The blue cells show the accumulated changes.</p>
+<p>This exposes the unit question. A mechanism that is $\varepsilon$-DP at the record level protects one row. A person who contributed several rows is a multi-record change, and the guarantee for that person is weaker. The next slide makes &ldquo;weaker&rdquo; precise.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (group proof by chaining). Baseline <code>dp3-properties.html</code> p17 (group privacy divider) and p18. Diagram by the speaker.</p>
+<h3>Sources</h3>
+<p>The order of the hops is arbitrary; any order of replacing the differing positions gives a valid path of length $t$. All intermediate datasets have the same size $n$, which matches the replace-one convention.</p>
+</div>
+</article>
+
+<!-- S19 — Group Privacy Theorem -->
+<article>
+<h2>20. Group Privacy Theorem</h2>
+<p class="pace">Privacy properties &middot; &asymp;3 min &middot; elapsed &asymp;53.5 min</p>
+<p class="msg"><span class="kt">Message.</span> If $D$ and $D'$ differ in at most $t$ records, an $\varepsilon$-DP mechanism satisfies the DP inequality with $t\varepsilon$.</p>
+<p>State it: the factor $e^{\varepsilon}$ becomes $e^{t\varepsilon}$ when up to $t$ records change. The parameter grows linearly with the size of the group. The theorem holds for every event $T$, and the proof uses that one event at every intermediate dataset.</p>
+<p>Scope: this protects a specified change of $t$ records. It becomes a person-level guarantee only if we know that each person contributes at most $t$ records; slide 22 returns to this.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07. Baseline <code>dp3-properties.html</code> p18 (theorem).</p>
+<h3>Sources</h3>
+<p>The exponent is an upper bound; for some mechanisms the true parameter for $t$-record changes is smaller. Nothing here depends on how the records are related to each other.</p>
+</div>
+</article>
+
+<!-- S20 — Proof: Chain Neighbouring Worlds -->
+<article>
+<h2>21. Proof: Chain Neighbouring Worlds</h2>
+<p class="pace">Privacy properties &middot; &asymp;3.25 min &middot; elapsed &asymp;56.75 min</p>
+<p class="msg"><span class="kt">Message.</span> Chain the one-hop DP inequality along the path, with the same event at each step, and multiply.</p>
+<p>Construct the path explicitly: list the $s$ positions where $D$ and $D'$ differ, and replace them one at a time. Each consecutive pair is a replace-one neighbour pair. Then apply the DP inequality $s$ times, always to the same event $T$, and multiply the factors: $e^{\varepsilon}$ per hop.</p>
+<p>The last step pads from $s$ to $t$: since $\varepsilon \ge 0$, $e^{s\varepsilon} \le e^{t\varepsilon}$. No assumption is made about the intermediate datasets beyond their being valid datasets of size $n$; they need not be &ldquo;realistic&rdquo;, because DP holds for all neighbouring pairs.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (&ldquo;chain $t$ single-record replacements and multiply&rdquo;). Baseline <code>dp3-properties.html</code> p19 (proof).</p>
+<h3>Sources</h3>
+<p>Hop $i$ uses $\Pr[M(D_{i-1})\in T] \le e^{\varepsilon}\Pr[M(D_i)\in T]$ and multiplies the running constant by $e^{\varepsilon}$; formally an induction on $i$. If $s = 0$ the datasets are equal and the bound is trivial.</p>
+</div>
+</article>
+
+<!-- S21 — Five Rows Need Five-Row Accounting -->
+<article>
+<h2>22. Five Rows Need Five-Row Accounting</h2>
+<p class="pace">Privacy properties &middot; &asymp;3.25 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> A person with five rows under a record-level $\varepsilon$ mechanism gets the group bound $5\varepsilon$, not $\varepsilon$.</p>
+<p>The illustrative table has twelve rows; user $u$ contributes five of them. The mechanism is $0.2$-DP at the record level. Replacing all of $u$'s rows is a five-record change, so group privacy gives the factor $e^{5\times0.2} = e^{1}$ for $u$.</p>
+<p>Two qualifications. First, this is an upper bound for this user, not the exact leakage. Second, it is not a universal conversion from record-level to user-level privacy: another user may have more rows. A user-level guarantee of $t\varepsilon$ requires a cap that limits every person to at most $t$ rows, enforced before the mechanism runs.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (&ldquo;not an automatically user-level guarantee&rdquo;). Baseline <code>dp3-properties.html</code> p20 (scaling table), replaced by one illustrative user. Numbers checked in <code>checks/p5_check.py</code>.</p>
+<h3>Sources</h3>
+<p>$5 \times 0.2 = 1.0$ exactly. With a cap of $t$ rows per user and record-level $\varepsilon$, group privacy gives $t\varepsilon$ for changing one user's rows (under replace-one, as a change of at most $t$ records). Without a cap the bound grows with the largest contribution.</p>
+</div>
+</article>
+
+<!-- S22 — Hidden Subsampling -->
+<article>
+<h2>23. Hidden Subsampling</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;0.5 min &middot; elapsed &asymp;60.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Not every record takes part in every release; if the sample stays hidden, privacy improves.</p>
+<p>Set up the question: training pipelines rarely touch every record at every step; they draw a random subset. If the identities of the sampled records are not released, a record that was not sampled cannot have influenced the output. How much does this help? The answer depends on the sampler, so we fix one.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08. Baseline <code>dp3-properties.html</code> p21 (subsampling divider).</p>
+<h3>Sources</h3>
+
+</div>
+</article>
+
+<!-- S23 — The Sampling Protocol Matters -->
+<article>
+<h2>24. The Sampling Protocol Matters</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;2.75 min &middot; elapsed &asymp;63.25 min</p>
+<p class="msg"><span class="kt">Message.</span> The amplification theorem is about one specific protocol: a hidden, uniform, fixed-size sample without replacement, fed as a multiset to an $\varepsilon$-DP base mechanism.</p>
+<p>Fix the protocol before any theorem. From the $n$ records, draw a subset $I$ of exactly $m$ indices, uniformly among all $\binom{n}{m}$ subsets. Run the base mechanism $M$ on the sampled records $x_I$, and release only its output $Y$. The set $I$ stays inside the dashed box: it is never released.</p>
+<p>Two technical points matter for the proof. First, $1 \le m \lt n$, and $q = m/n$ is the sampling rate; $m = n$ is no sampling at all. Second, $M$ takes the sample as a multiset, so it cannot depend on which positions were sampled or in what order; equivalently, $M$ is permutation-invariant. Under replace-one adjacency for $m$-record inputs, $M$ is $\varepsilon$-DP.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (setup: uniform $m$-subset, $1\le m\lt n$, multiset or permutation-invariant base, identities not released). Baseline <code>dp3-properties.html</code> pp22&ndash;24 (intuition and definition). Diagram by the speaker.</p>
+<h3>Sources</h3>
+<p>Why insist on multisets: if $M$ received an ordered vector, deleting and re-sorting records could move every coordinate, and two samples that differ by one record would not be one-coordinate neighbours. The multiset formulation avoids that positional assumption, which the old exposition left implicit. Other samplers (Poisson, with replacement) are different protocols with different theorems.</p>
+</div>
+</article>
+
+<!-- S24 — Two Conditional Worlds -->
+<article>
+<h2>25. Two Conditional Worlds</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;2.75 min &middot; elapsed &asymp;66 min</p>
+<p class="msg"><span class="kt">Message.</span> Conditioning on whether the target record was sampled splits each world into an included branch and an excluded branch that both worlds share.</p>
+<p>Fix neighbours $D, D'$ that differ in record $1$ only (the target; the label $1$ is just a name for whichever record differs). Fix one event $T$. Now split on the sample. With probability $q$ the target is in $I$; then the output probability of $T$ is $A$ on $D$ and $A'$ on $D'$. With probability $1-q$ the target is not in $I$; then the sampled records are the same in both worlds, so the conditional probability $B$ is the same on $D$ and on $D'$.</p>
+<p>Warn about a common confusion: $A$, $A'$, $B$ are probabilities of the single event $T$ under conditions, numbers in $[0,1]$. They are not privacy-loss ratios. The whole proof works with these three numbers.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (definitions of $A$, $A'$, $B$). Baseline <code>dp3-properties.html</code> pp26&ndash;28 (plan and comparisons), redrawn as a branch diagram by the speaker.</p>
+<h3>Sources</h3>
+<p>$\Pr[1 \in I] = \binom{n-1}{m-1}/\binom{n}{m} = m/n = q$, the same in both worlds because the sampler does not look at the data. Each conditional probability averages over the sample given the branch and over $M$'s coins.</p>
+</div>
+</article>
+
+<!-- S25 — Amplification Theorem -->
+<article>
+<h2>26. Amplification Theorem</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;2.75 min &middot; elapsed &asymp;68.75 min</p>
+<p class="msg"><span class="kt">Message.</span> Under the stated protocol the effective privacy factor is $1 + q(e^{\varepsilon}-1)$ instead of $e^{\varepsilon}$.</p>
+<p>State the theorem with all its premises on the card: uniform fixed-size sample without replacement, $1 \le m \lt n$, an $\varepsilon$-DP base mechanism on the sampled multiset, and only the mechanism output released. The conclusion: the composite procedure is $\varepsilon'$-DP with $e^{\varepsilon'} = 1 + q(e^{\varepsilon} - 1)$.</p>
+<p>Read the formula as a mixture: with probability $q$ the target is sampled and pays the factor $e^{\varepsilon}$; with probability $1-q$ it is not and pays factor $1$. The effective factor is the average, $q e^{\varepsilon} + (1-q)$. The proof will show why this naive reading is right, but the proof is not &ldquo;average the ratios&rdquo;. For $m = n$ there is no sampling and the base guarantee applies directly, consistent with $q = 1$ in the formula.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (statement and scope). Baseline <code>dp3-properties.html</code> p25 (theorem). No external paper is cited for this statement: E08 labels it a course theorem with a checked classroom proof.</p>
+<h3>Sources</h3>
+<p>$\varepsilon' \le \varepsilon$ always, since $1 + q(e^\varepsilon - 1) \le e^{\varepsilon}$ for $q \le 1$. The proof is on slides 27&ndash;37: outline, condition, two couplings, blend, align, compare, recap.</p>
+</div>
+</article>
+
+<!-- S26 — Proof Route -->
+<article>
+<h2>27. Proof Route</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;2.5 min &middot; elapsed &asymp;71.25 min</p>
+<p class="msg"><span class="kt">Message.</span> The proof has four steps: condition on inclusion, couple samples to get two bounds, blend them so the coefficients align, and compare.</p>
+<p>Fix the setting once for the whole proof: neighbours $D \simeq D'$ that differ in record $1$, and an event $T$. Write $P$ and $P'$ for the probability of $T$ in the two worlds. The goal is $P \le cP'$ with $c = 1 + q(e^{\varepsilon}-1)$; swapping the worlds then gives the reverse inequality.</p>
+<p>Preview the four steps. Step 1 writes $P$ and $P'$ as mixtures. Step 2 proves two bounds on the included-branch probability $A$. Step 3 blends the two bounds with a carefully chosen weight. Step 4 compares the result with $P'$. Warn that the tempting argument &ldquo;the ratio is $e^{\varepsilon}$ with probability $q$ and $1$ otherwise, so average&rdquo; is not a proof: ratios of mixtures are not mixtures of ratios.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08. Baseline <code>dp3-properties.html</code> p26 (proof plan).</p>
+<h3>Sources</h3>
+<p>Each later proof slide carries a tag &ldquo;Step $k$ of 4&rdquo; matching this list. Step 2 has three slides because it contains the coupling, which the old deck left as an exercise.</p>
+</div>
+</article>
+
+<!-- S27 — Proof: Decompose the Event -->
+<article>
+<h2>28. Proof: Decompose the Event</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;2.5 min &middot; elapsed &asymp;73.75 min</p>
+<p class="msg"><span class="kt">Message.</span> Conditioning on whether record 1 is sampled writes $P$ and $P'$ as mixtures with the same weights and the same excluded term $B$.</p>
+<p>Total probability over the two branches gives $P = qA + (1-q)B$ and $P' = qA' + (1-q)B'$, where $B'$ is the excluded-branch probability on $D'$. The weights are the same in both worlds because the sampler ignores the data: $\Pr[1\in I] = q$.</p>
+<p>Why $B' = B$: on the event $1 \notin I$ the sample contains only records $2,\dots,n$, which are identical in $D$ and $D'$. The figure shows one such sample, $I = \{3,4,6\}$: the sampled records are the same multiset in both worlds, so $M$ has the same output law. Averaging over the conditional law of $I$ (the same in both worlds) gives $B' = B$.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (&ldquo;$P = qA + (1-q)B$ and $P' = qA' + (1-q)B$&rdquo;). Baseline <code>dp3-properties.html</code> p27 (step 1). Figure by the speaker.</p>
+<h3>Sources</h3>
+<p>$\binom{n-1}{m-1}/\binom{n}{m} = \frac{(n-1)!\,m!\,(n-m)!}{(m-1)!\,(n-m)!\,n!} = \frac{m}{n}$. Given $1 \notin I$, $I$ is uniform over the $\binom{n-1}{m}$ subsets of $\{2,\dots,n\}$ of size $m$; this law is used again in step 2.</p>
+</div>
+</article>
+
+<!-- S28 — Proof: Compare Included Worlds -->
+<article>
+<h2>29. Proof: Compare Included Worlds</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;2.5 min &middot; elapsed &asymp;76.25 min</p>
+<p class="msg"><span class="kt">Message.</span> When the target is sampled in both worlds, use the same other $m-1$ records; the two samples are neighbours, so $A \le e^{\varepsilon}A'$.</p>
+<p>Couple the two worlds by using the same random set $K$ of other sampled indices. Given $1 \in I$, the rest of the sample $K$ is uniform among $(m-1)$-subsets of $\{2,\dots,n\}$, and its law does not depend on the data. Write $M(x_1, x_K)$ for $M$ run on the multiset $\{x_1\} \cup \{x_i : i \in K\}$.</p>
+<p>For each fixed $K$, the inputs $\{x_1\}\cup x_K$ and $\{x_1'\}\cup x_K$ are $m$-record multisets differing in one record, so the base mechanism's $\varepsilon$-DP gives the inequality inside the expectation. Average over $K$ with the same weights on both sides: $A \le e^{\varepsilon} A'$.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (&ldquo;base DP gives $A \le e^{\varepsilon}A'$&rdquo;). Baseline <code>dp3-properties.html</code> p28 (three comparisons, first one).</p>
+<h3>Sources</h3>
+<p>$\Pr[K = S \mid 1 \in I] = 1/\binom{n-1}{m-1}$ for every $(m-1)$-subset $S$ of $\{2,\dots,n\}$. The figure: blue fill marks the changed record, blue outline the sampled records; in $D'$ the sampled target $x_1'$ is shown filled.</p>
+</div>
+</article>
+
+<!-- S29 — Proof: Couple Inclusion to Exclusion -->
+<article>
+<h2>30. Proof: Couple Inclusion to Exclusion</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;2.75 min &middot; elapsed &asymp;79 min</p>
+<p class="msg"><span class="kt">Message.</span> To compare the included branch with the excluded branch inside world $D$, swap the target for one uniformly chosen unused record.</p>
+<p>Now we need a second bound on $A$, against $B$, inside the single world $D$. Construct a coupling. Draw $K$ as before. Then draw one more index $j$ uniformly from the $n-m$ indices of $\{2,\dots,n\}$ that are not in $K$. Compare two samples: $\{1\} \cup K$, which contains the target, and $K \cup \{j\}$, which replaces the target by $x_j$.</p>
+<p>For every fixed pair $(K, j)$, the two sampled multisets differ in one record ($x_1$ versus $x_j$), so base DP gives the displayed inequality. Everything is about index sets; no position or order of records is used. The left sample has the law of $I$ given $1 \in I$. The open question, answered next, is the law of $K \cup \{j\}$.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (coupling construction). Baseline <code>dp3-properties.html</code> p29, which stated the coupling idea and left &ldquo;Exercise: make this exact&rdquo;; here the construction is explicit and uses sets, not positions.</p>
+<h3>Sources</h3>
+<p>Counting: there are $n-1$ indices in $\{2,\dots,n\}$, of which $m-1$ are in $K$, leaving $(n-1)-(m-1) = n-m \ge 1$ choices for $j$ because $m \lt n$. The figure uses $K = \{3,6\}$ and $j = 5$.</p>
+</div>
+</article>
+
+<!-- S30a — Proof: The Excluded Sample Is Uniform -->
+<article>
+<h2>31. Proof: The Excluded Sample Is Uniform</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;1.5 min &middot; elapsed &asymp;80.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Every target-free $m$-subset arises from exactly $m$ pairs $(K,j)$, so $K \cup \{j\}$ is uniform: it has the law of the sample given $1 \notin I$.</p>
+<p>Fix a target-free set $J$ of size $m$. Which pairs $(K, j)$ produce it? Choose which element of $J$ is $j$; then $K$ is the rest. So there are exactly $m$ preimages. Each pair has probability $\frac{1}{\binom{n-1}{m-1}}\cdot\frac{1}{n-m}$, so $\Pr[K\cup\{j\} = J] = \frac{m}{\binom{n-1}{m-1}(n-m)}$.</p>
+<p>The binomial identity turns this into $1/\binom{n-1}{m}$, which does not depend on $J$: the new sample is uniform over $m$-subsets of $\{2,\dots,n\}$. That is precisely the law of $I$ given $1 \notin I$. Check it on the table: for $n=4$, $m=2$, each of the three sets has two preimages, each of probability $\frac{1}{3}\cdot\frac{1}{2}$, total $\frac13$.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (&ldquo;each target-excluding $m$-subset $J$ has $m$ preimages, giving probability $m/[\binom{n-1}{m-1}(n-m)] = 1/\binom{n-1}{m}$&rdquo;). Baseline <code>dp3-properties.html</code> p29 (gap filled). Related homework: <code>exam/hw1.tex</code> Q2.</p>
+<h3>Sources</h3>
+<p>Identity: $(n-m)\binom{n-1}{m-1} = (n-m)\frac{(n-1)!}{(m-1)!\,(n-m)!} = \frac{(n-1)!}{(m-1)!\,(n-m-1)!} = m\frac{(n-1)!}{m!\,(n-m-1)!} = m\binom{n-1}{m}$. Verified exactly for all $1 \le m \lt n \le 30$, and the uniformity by enumeration for small $n$, in <code>checks/p5_check.py</code>. This is the step the old deck assigned as an exercise.</p>
+</div>
+</article>
+
+<!-- S30b — Proof: Average the Coupled Bound -->
+<article>
+<h2>32. Proof: Average the Coupled Bound</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;1.5 min &middot; elapsed &asymp;82 min</p>
+<p class="msg"><span class="kt">Message.</span> Averaging the coupled inequality over $(K, j)$ gives the second bound $A \le e^{\varepsilon} B$.</p>
+<p>Line one: $A$ averages over $K$ only; adding an independent $j$ that is never used does not change the average. Line two: the per-pair base-DP inequality from slide 30, averaged with the same weights. Line three: by the uniformity just proved, $K \cup \{j\}$ has exactly the law of the sample in the excluded branch, so the average is $B$.</p>
+<p>We now hold two different upper bounds on the same number $A$. Neither alone gives amplification. The next step blends them.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (&ldquo;the latter sample is uniform and averaging gives the bound&rdquo;). Baseline <code>dp3-properties.html</code> p29.</p>
+<h3>Sources</h3>
+<p>Written out: $B = \sum_J \Pr[I = J \mid 1\notin I]\,\Pr[M(x_J)\in T] = \sum_J \Pr[K\cup\{j\} = J]\,\Pr[M(x_J)\in T] = \mathbb{E}_{K,j}\Pr[M(x_j,x_K)\in T]$.</p>
+</div>
+</article>
+
+<!-- S31 — Proof: Blend the Comparisons -->
+<article>
+<h2>33. Proof: Blend the Comparisons</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;2.5 min &middot; elapsed &asymp;84.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Any convex combination of the two bounds is again a bound on $A$; a specific weight $a$ will make the algebra close.</p>
+<p>Split $A$ as $aA + (1-a)A$, bound the first part with $A \le e^{\varepsilon}A'$ and the second with $A \le e^{\varepsilon}B$. This needs only $a \ge 0$ and $1 - a \ge 0$, so that multiplying the inequalities by these weights keeps their direction.</p>
+<p>Now the choice $a = q + (1-q)e^{-\varepsilon}$. It is a weighted average of $1$ and $e^{-\varepsilon}$, both in $(0,1]$ since $\varepsilon \ge 0$; hence $a \in [0,1]$. Why this choice? It is the weight that makes both output terms carry the same factor $c$, as the next two slides show. Nothing about the dependence between $A$ and $B$ is assumed: they are just numbers.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (&ldquo;blend with $a = q + (1-q)e^{-\varepsilon}$&rdquo;). Baseline <code>dp3-properties.html</code> p30 (convex combination).</p>
+<h3>Sources</h3>
+<p>The value of $a$ is forced: requiring $q\,a\,e^{\varepsilon} = q\,c$ gives $a = c\,e^{-\varepsilon} = (1 + q(e^{\varepsilon}-1))e^{-\varepsilon} = q + (1-q)e^{-\varepsilon}$. That $a \in [0,1]$ for all $q\in[0,1]$, $\varepsilon \ge 0$ is checked on a grid in <code>checks/p5_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S32a — Proof: Align the First Coefficient -->
+<article>
+<h2>34. Proof: Align the First Coefficient</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;1.25 min &middot; elapsed &asymp;85.75 min</p>
+<p class="msg"><span class="kt">Message.</span> With this weight, the coefficient of $A'$ is exactly $c$.</p>
+<p>Multiply out: $e^{-\varepsilon}e^{\varepsilon} = 1$, so $a e^{\varepsilon} = q e^{\varepsilon} + 1 - q$, which is $1 + q(e^{\varepsilon}-1) = c$. In the mixture for $P$ the term $qA$ becomes, after blending, $q\,a\,e^{\varepsilon}A' = q\,c\,A'$: the target-included part of $P'$ multiplied by $c$.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (&ldquo;$a e^{\varepsilon} = c$&rdquo;). Baseline <code>dp3-properties.html</code> p31 (rearrange), split into two slides.</p>
+<h3>Sources</h3>
+<p>Exact rational check of $a e^{\varepsilon} = c$ (with $E = e^{\varepsilon}$ as a free rational variable) over a grid of $q$ and $E$ in <code>checks/p5_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S32b — Proof: Align the Second Coefficient -->
+<article>
+<h2>35. Proof: Align the Second Coefficient</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;1.5 min &middot; elapsed &asymp;87.25 min</p>
+<p class="msg"><span class="kt">Message.</span> The coefficient of $B$ is $(1-q)c$, so both terms of the mixture carry the same factor $c$.</p>
+<p>In the blended bound for $P$, $B$ collects two contributions: $q(1-a)e^{\varepsilon}$ from the blended included branch and $1-q$ from the excluded branch. First, $1-a = 1 - q - (1-q)e^{-\varepsilon} = (1-q)(1-e^{-\varepsilon})$; multiplying by $e^{\varepsilon}$ gives $(1-q)(e^{\varepsilon}-1)$. Then factor out $(1-q)$.</p>
+<p>Both terms of $P'$, namely $qA'$ and $(1-q)B$, are now multiplied by the same $c$. That is the whole reason for the choice of $a$.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (&ldquo;$q(1-a)e^{\varepsilon} + 1 - q = (1-q)c$&rdquo;). Baseline <code>dp3-properties.html</code> p31.</p>
+<h3>Sources</h3>
+<p>Line 1: $q(1-a)e^{\varepsilon} = q(1-q)(1-e^{-\varepsilon})e^{\varepsilon} = q(1-q)(e^{\varepsilon}-1)$. Line 2: $q(1-q)(e^\varepsilon-1) + (1-q) = (1-q)[q(e^{\varepsilon}-1) + 1]$. Checked exactly in <code>checks/p5_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S33 — Proof: Compare the Mixtures -->
+<article>
+<h2>36. Proof: Compare the Mixtures</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;2.75 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> Substituting the blend and the aligned coefficients gives $P \le cP'$; the same argument with the worlds swapped gives the reverse.</p>
+<p>Assemble. Line 1 is step 1. Line 2 replaces $A$ in the first term by its blended bound, multiplied by $q \ge 0$, and collects the two $B$ terms. Line 3 uses the two alignment identities. Line 4 is step 1 again, for $D'$.</p>
+<p>For the reverse direction, rename: the argument never used anything special about $D$ versus $D'$, so with roles swapped (target $x_1'$ in $D'$) we get $P' \le cP$. Since $T$ and the neighbour pair were arbitrary, the procedure is $\varepsilon'$-DP with $\varepsilon' = \ln c$. No step divides by a probability.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (&ldquo;hence $P \le cP'$; swap neighbours for reverse; $\varepsilon' = \ln c$&rdquo;). Baseline <code>dp3-properties.html</code> p31.</p>
+<h3>Sources</h3>
+<p>The swap redoes steps 1&ndash;3 with $A$ and $A'$ exchanged: one needs $A' \le e^{\varepsilon}A$ and $A' \le e^{\varepsilon}B$, which follow from the same couplings in world $D'$. The excluded-branch term $B$ is the same in both worlds.</p>
+</div>
+</article>
+
+<!-- S34 — Proof Recap -->
+<article>
+<h2>37. Proof Recap</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;2.5 min &middot; elapsed &asymp;92.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One chain carries the whole proof: condition, couple, blend and align, under the scoped protocol.</p>
+<p>Read the chain left to right with the labels. (1) Conditioning on inclusion gives the mixture with a common $B$. (2) The two couplings give the two bounds on $A$; (3) blending with $a$ and aligning the coefficients turns the mixture into $cP'$.</p>
+<p>Restate the scope in the closing line: the result is for a hidden, uniform, fixed-size sample without replacement and an $\varepsilon$-DP base mechanism on the multiset. Change any of these and the proof must be redone.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08. Baseline <code>dp3-properties.html</code> p32 (recap), rewritten as a single labelled chain.</p>
+<h3>Sources</h3>
+<p>The middle expression is the blended bound; $q\,a\,e^{\varepsilon} = qc$ and $q(1-a)e^{\varepsilon} + 1 - q = (1-q)c$ give the last equality. Labels (1)&ndash;(3) correspond to steps 1&ndash;3 of slide 27; step 4 is the chain itself plus the swap.</p>
+</div>
+</article>
+
+<!-- S35 — The Small-ε Shortcut Has Limits -->
+<article>
+<h2>38. The Small-$\varepsilon$ Shortcut Has Limits</h2>
+<p class="pace">Hidden subsampling &middot; &asymp;2.5 min &middot; elapsed &asymp;95 min</p>
+<p class="msg"><span class="kt">Message.</span> $q\varepsilon$ approximates the amplified parameter only for small $\varepsilon$; at $\varepsilon = 1$ it understates it noticeably.</p>
+<p>Two facts: $\ln(1+x) \le x$ gives $\varepsilon' \le q(e^{\varepsilon}-1)$, and $e^{\varepsilon}-1 \approx \varepsilon$ for small $\varepsilon$, so $\varepsilon' \approx q\varepsilon$ <em>when $\varepsilon$ is small</em>. At $\varepsilon = 1$, $e - 1 \approx 1.718$, and the shortcut is off: for $q = 0.1$ the exact value is $0.158565$, not $0.1$; for $q = 0.01$ it is $0.017037$, not $0.01$.</p>
+<p>So in a ledger, compute $\ln(1 + q(e^{\varepsilon}-1))$. The bottom line connects the formula to the theorem's range: $q = 1$ would be $m = n$, which is plain base DP; the formula gives $\ln e^{\varepsilon} = \varepsilon$, consistent.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (&ldquo;$\varepsilon = 1$, $q = .1$ gives $.158565$; $q = .01$ gives $.017037$; $q\varepsilon$ is a small-$\varepsilon$ approximation&rdquo;). Baseline <code>dp3-properties.html</code> p33 (numbers).</p>
+<h3>Sources</h3>
+<p>$\ln(1 + 0.1(e-1)) = 0.158565$ and $\ln(1 + 0.01(e-1)) = 0.017037$ to six decimals; ratios to $q\varepsilon$ are $1.586$ and $1.704$. Both computed in <code>checks/p5_check.py</code>. The upper bound $q(e^{\varepsilon}-1)$ equals $0.171828$ and $0.017183$ in the two rows.</p>
+</div>
+</article>
+
+<!-- S36 — Release Ledger -->
+<article>
+<h2>39. Release Ledger</h2>
+<p class="pace">Release ledger &middot; &asymp;0.75 min &middot; elapsed &asymp;95.75 min</p>
+<p class="msg"><span class="kt">Message.</span> A ledger records one charge for every fresh interaction with the raw data and keeps a running total.</p>
+<p>Bring the rules together: post-processing is free, fresh accesses add, sampling discounts each line. A ledger is the bookkeeping that applies them to a concrete sequence of releases.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07, E08. Baseline <code>dp3-properties.html</code> p34 (minibatch remark) is the nearest old page.</p>
+<h3>Sources</h3>
+
+</div>
+</article>
+
+<!-- S37 — Three Answers Spend One Unit -->
+<article>
+<h2>40. Three Answers Spend One Unit</h2>
+<p class="pace">Release ledger &middot; &asymp;3.5 min &middot; elapsed &asymp;99.25 min</p>
+<p class="msg"><span class="kt">Message.</span> A basic ledger adds the assigned budgets of fresh answers; formatting the released answers adds nothing.</p>
+<p>Three queries, each answered once with fresh noise on the same dataset, with budgets $0.4$, $0.3$ and $0.3$ fixed before the run. Composition says the transcript of three answers is at most $(0.4 + 0.3 + 0.3)$-DP; the bar shows the running total $0.4$, $0.7$, $1.0$. A chart built from the three released answers is post-processing and adds nothing.</p>
+<p>Say clearly what the total means: the release is guaranteed to be $1.0$-DP. That is a sufficient bound; the actual privacy loss may be smaller. A ledger is conservative by design.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07 (composition; &ldquo;no claim that an upper accounting bound is the exact privacy loss&rdquo;). New slide; illustrative budgets.</p>
+<h3>Sources</h3>
+<p>$0.4 + 0.3 + 0.3 = 1.0$ exactly (checked as fractions in <code>checks/p5_check.py</code>). If the queries are adaptive, the same total holds by the adaptive composition theorem, provided each budget is fixed in advance.</p>
+</div>
+</article>
+
+<!-- S38 — Sampling Changes Each Line Item -->
+<article>
+<h2>41. Sampling Changes Each Line Item</h2>
+<p class="pace">Release ledger &middot; &asymp;3.75 min &middot; elapsed &asymp;103 min</p>
+<p class="msg"><span class="kt">Message.</span> With hidden sampling, each line of the ledger is the amplified cost, and composition adds those.</p>
+<p>Now three releases, each run on its own fresh hidden sample at rate $q = 0.1$ with a base mechanism that is $1$-DP. Each release, as a whole procedure, is $0.158565$-DP by the amplification theorem. Composition adds the three line items: at most $0.475695$. Without sampling, three $1$-DP releases would be charged $3$.</p>
+<p>The bottom line is the premise check. Composition needs each round to be DP given every earlier transcript; that holds because each round draws a fresh sample and fresh coins, keeps the sample hidden, and uses an $\varepsilon$-DP base mechanism whatever the earlier answers were.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07, E08 (amplified cost per release, then composition). New slide; illustrative settings. Numbers in <code>checks/p5_check.py</code>.</p>
+<h3>Sources</h3>
+<p>$3 \times 0.158565 = 0.475695$; computing from the unrounded $\varepsilon'$ gives $0.4756955\ldots$, which also rounds to $0.475695$ at six decimals and to $0.476$ in the figure. Bars are to scale: $3$ maps to 720 units, so $0.4757$ maps to about $114$ units, three segments of $38$.</p>
+</div>
+</article>
+
+<!-- S39 — Do Not Swap Accountants -->
+<article>
+<h2>42. Do Not Swap Accountants</h2>
+<p class="pace">Release ledger &middot; &asymp;3.5 min &middot; elapsed &asymp;106.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The pure-DP amplification formula holds for its scoped protocol only; other samplers and mechanisms need their own results.</p>
+<p>Put the boundary on the board. Left: what we proved, with the three premises that the proof actually used. Right: settings that look similar but are outside the proof. Poisson sampling includes each record independently, so the sample size is random; revealed membership breaks the hidden-sample premise; Gaussian noise and DP-SGD training are usually analysed under other privacy definitions with their own accountants.</p>
+<p>The rule is not &ldquo;those are worse&rdquo; or &ldquo;those are better&rdquo;; it is that this formula has not been proved for them. Do not plug a Gaussian mechanism's parameters into the pure-DP formula, and do not import a formula from another accountant into a pure-DP ledger.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (limits: &ldquo;not Poisson sampling, revealed membership, shuffled-vector ordered adjacency or sampled-Gaussian/RDP accounting&rdquo;). New slide.</p>
+<h3>Sources</h3>
+<p>Deliberately no formula for the right column: deriving sampled-Gaussian or other accountants is out of scope for this lecture and would need its own evidence.</p>
+</div>
+</article>
+
+<!-- S40 — Audit What Is Actually Released -->
+<article>
+<h2>43. Audit What Is Actually Released</h2>
+<p class="pace">Release ledger &middot; &asymp;3.5 min &middot; elapsed &asymp;110 min</p>
+<p class="msg"><span class="kt">Message.</span> The guarantee covers exactly what an observer sees; the audit checks that every raw-data path is charged and nothing else leaks.</p>
+<p>Draw the whole interface of the worked ledger. Data enter one sampler; the sample stays internal; the mechanisms read the sampled records and are charged in the ledger; their outputs form the released transcript; reports and charts are computed from the transcript only and cost nothing.</p>
+<p>The audit is two checks. Every arrow leaving $D$ passes through a mechanism that is in the ledger. And nothing else leaves: if the sampled indices, a debug log, or an exact count is published, that is an extra release with its own cost, and it can invalidate the amplification premise.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07, E08 (guarantee is about the full released transcript; sampled identities not released). New slide; diagram by the speaker.</p>
+<h3>Sources</h3>
+<p>&ldquo;Observed&rdquo; means everything any outsider can see, including the timing or number of releases if those depend on the data. In the illustrative ledger, all of these are fixed in advance.</p>
+</div>
+</article>
+
+<!-- S41 — Four Rules, One Transcript -->
+<article>
+<h2>44. Four Rules, One Transcript</h2>
+<p class="pace">Synthesis &middot; &asymp;4.5 min &middot; elapsed &asymp;114.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Four rules, each with one premise to check, account for the whole released transcript.</p>
+<p>Summarise as four premise &rArr; consequence pairs. Post-processing: if a step sees only the output and independent randomness, it costs nothing. Composition: fresh accesses that are DP for every earlier transcript add. Group privacy: a $t$-record change costs at most $t\varepsilon$, by chaining. Hidden subsampling: a uniform, fixed-size, hidden sample turns $\varepsilon$ into $\ln(1+q(e^{\varepsilon}-1))$.</p>
+<p>Ask students to name, for each rule, the premise they would check first in a real pipeline. Expected answers: no raw access; fixed budgets and fresh coins; the row cap; sample kept hidden and drawn as specified.</p>
+<div class="detail"><h3>Details</h3>
+<p>E07, E08. New synthesis slide.</p>
+<h3>Sources</h3>
+<p>All four are upper bounds. The proofs are on slides 8&ndash;10 (post-processing), 14&ndash;17 (composition), 21 (group) and 27&ndash;37 (amplification).</p>
+</div>
+</article>
+
+<!-- S42 — Check the Hidden Assumption -->
+<article>
+<h2>45. Check the Hidden Assumption</h2>
+<p class="pace">Synthesis &middot; &asymp;4.5 min &middot; elapsed &asymp;119 min</p>
+<p class="msg"><span class="kt">Message.</span> If the sampled identities are released, the amplification argument breaks, because an observer can condition on the target having been sampled.</p>
+<p>Discussion question: a team publishes the model and, for reproducibility, the list of sampled indices. Does the amplification still hold? Work it out. With the sample visible, the observer can look at the event &ldquo;record 1 was sampled and $Y \in T$&rdquo;. Its probability is $qA$ under $D$ and $qA'$ under $D'$. The factor $q$ is the same in both and cancels from any comparison; what remains is the base comparison of $A$ and $A'$, which only the base bound $e^{\varepsilon}$ controls.</p>
+<p>The careful conclusion: the scoped theorem cannot simply be reused, because its hidden-sample premise fails, and this argument yields only the base factor. We do not claim that every protocol with visible samples is equally bad; any such protocol needs its own analysis.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 (limits: revealed membership). New slide; illustrative contrast.</p>
+<h3>Sources</h3>
+<p>With $I$ released, the output is $(I, Y)$. For the event $\{1\in I\}\times T$, $\Pr_D = q A$ and $\Pr_{D'} = q A'$, and $A \le e^{\varepsilon}A'$ is the only bound available from the base mechanism.</p>
+</div>
+</article>
+
+<!-- S43 — Questions -->
+<article>
+<h2>46. Questions</h2>
+<p class="pace">Synthesis &middot; &asymp;1 min &middot; elapsed &asymp;120 min</p>
+<p class="msg"><span class="kt">Message.</span> Close by inviting questions on the unit of protection, the sampling premises and ledger accounting.</p>
+<p>Leave the four-rule slide in mind. Useful prompts if the room is quiet: what is the unit protected by a record-level guarantee? What must stay hidden for amplification? Which steps in your own pipeline read the raw data?</p>
+<div class="detail"><h3>Details</h3>
+<p>E07, E08.</p>
+<h3>Sources</h3>
+
+</div>
+</article>
+
+</body>
+</html>

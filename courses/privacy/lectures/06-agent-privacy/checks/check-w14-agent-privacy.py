@@ -17,7 +17,7 @@ What is verified:
   * Figure asset figs/w14-lermen-fig3-left.png exists and is referenced on S12 (crop checked visually).
   * Structure: deck comment IDs == note comment IDs, titles match, slide counter, note numbering,
     per-row minutes (splits summed by parent ID) equal plan-v1, section budgets 45/35/20/20,
-    elapsed column cumulative to 120; data-slide-id (if present) equals the comment IDs.
+    elapsed column cumulative to 120; data-slide-id on every slide and article equals the comment IDs.
   * Guards: no CCDCOE table numbers, no right-panel numbers, S27 conflict disclosed in the note,
     S47 fresh-randomness qualifier, S52 answer on the main slide, hygiene (orphan entities,
     leaked check output, doubled words, control characters).
@@ -170,7 +170,7 @@ check("structure: slide counter total equals slide count", bool(mm) and int(mm.g
 check("structure: note states the slide count", f"({nslides} slides, 120 minutes)" in ntxt)
 for lbl, txt in (("deck", dtxt), ("note", ntxt)):
     sids = re.findall(r'data-slide-id="([^"]+)"', txt)
-    check(f"structure: {lbl} data-slide-id absent or equal to the comment IDs", sids == [] or sids == ids)
+    check(f"structure: {lbl} data-slide-id on every slide, equal to the comment IDs", sids == ids and len(sids) == nslides)
 paces = re.findall(r'<p class="pace">([^&]*?) &middot; &asymp;([\d.]+) min &middot; elapsed &asymp;([\d.]+) min</p>', ntxt)
 heads = re.findall(r"<h2>(\d+)\. ", ntxt)
 check("structure: one pace line and one numbered heading per article, numbered 1..N",

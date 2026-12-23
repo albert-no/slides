@@ -136,8 +136,8 @@ check('note page numbers run 1..N', [int(h) for h, _ in heads] == list(range(1, 
 check('note h2 titles == comment titles', [html.unescape(t) for _, t in heads] == [html.unescape(t) for _, t in nids])
 SID = lambda t: re.findall(r'data-slide-id="([^"]+)"', t)
 CID = lambda t: [i for i, _ in IDRE.findall(t)]
-check('data-slide-id attributes absent, or equal to the comment IDs',
-      (SID(deck) == [] and SID(note) == []) or (SID(deck) == CID(deck) and SID(note) == CID(note)))
+check('data-slide-id present on every slide and article, equal to the comment IDs, deck == note',
+      len(SID(deck)) == N and SID(deck) == CID(deck) and SID(note) == CID(note) and SID(deck) == SID(note))
 check(f'deck counter "1 / {N}"', f'1 / {N}' in deck)
 check(f'note meta says "{N} slides"', f'{N} slides' in note)
 check('no raw < inside $...$ math in deck or note',

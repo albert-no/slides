@@ -144,10 +144,10 @@ Dividers and TOC must agree: same names, same order, `01`-style numbering.
 
 | Genre | Imitate |
 |---|---|
-| Math-heavy graduate lecture | `courses/privacy/lectures/02-generative/diffusion2-ddpm.html` |
+| Math-heavy graduate lecture | `courses/privacy/lectures/backup/02-generative/diffusion2-ddpm.html` |
 | Undergrad concept-first lecture | `courses/trustworthy-ai/lec02-privacy-dp.html` |
 | Inline HTML+SVG concept diagrams | `courses/trustworthy-ai/lec01-introduction.html` |
-| Diagram with math labels | `courses/privacy/lectures/01-dp/dp8-fl.html` (`.fl4-*`, `.ldp-*`, `.rdm-*`) |
+| Diagram with math labels | `courses/privacy/lectures/backup/01-dp/dp8-fl.html` (`.fl4-*`, `.ldp-*`, `.rdm-*`) |
 | Research / invited talk | `talks/kics260521dllm/kics260521dllm.html` |
 | 5-min recorded video | `talks/icml2026/icml2026.html` |
 | Technical supplement | `courses/trustworthy-ai/lec02tech.html` |
@@ -349,7 +349,7 @@ Format: `Authors (in venue order), "Title", Venue YYYY` — no arXiv ID unless a
 
 **Three sources, in priority order:**
 
-1. **Real paper / public figures — preferred whenever a citable source exists.** If a paper or well-known post already has the figure (panda→gibbon, CLIP Figure 1, a BadNets trigger), capture and cite it: more credible, faster to get right. Reuse figures vetted in sibling decks (`courses/privacy/lectures/03-memorization/figs/`) before re-fetching. **Building an SVG to express what an identifiable paper already illustrates → stop, capture the real figure.**
+1. **Real paper / public figures — preferred whenever a citable source exists.** If a paper or well-known post already has the figure (panda→gibbon, CLIP Figure 1, a BadNets trigger), capture and cite it: more credible, faster to get right. Reuse figures vetted in sibling decks (`courses/privacy/lectures/backup/03-memorization/figs/`) before re-fetching. **Building an SVG to express what an identifiable paper already illustrates → stop, capture the real figure.**
 2. **Inline HTML + SVG concept diagrams** — only when no canonical source figure exists (a mechanism in your own words, a cross-paper comparison, an invented worked example). Shapes and structure in SVG; **any label containing math goes in an HTML overlay span over the wrapper, never in `<text>`** — KaTeX skips SVG, so `$…$` there never renders and the ASCII/Unicode fallbacks authors reach for (`x_0`, `10^-5`, `(1-b)^n`) print literally and sit off the baseline. Plain-word labels may stay in `<text>`. Overlay markup and positioning: §7. One semantic color per role. Shipped: `courses/trustworthy-ai/lec01-introduction.html`, `lec02-privacy-dp.html`.
 3. **TODO-marks** — wanted a visual but can't produce it now? Don't ship a bare slide. Leave `<!-- TODO real figure: <what>, <source paper / Fig N> -->`. First-class authoring debt; `grep -rn "TODO real figure"` finds them all.
 

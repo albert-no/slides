@@ -25,12 +25,12 @@ exams, and the frozen Overleaf archive.
 
 | # | Folder | Topic |
 |---|---|---|
-| 1 | `lectures/01-dp/` | Differential privacy: reconstruction → pure/approx DP → DP-SGD → RDP → PATE → DP-FL capstone (NeurIPS 2023) |
-| 2 | `lectures/02-generative/` | Generative-model review: diffusion (Bayes-route, DDPM, SDE, DDIM, guidance/discrete) + brief LLM deck |
-| 3 | `lectures/03-memorization/` | Memorization in diffusion & LLMs: lawsuits, detection, SAIL, CLIP-pad, canary→ACR |
-| 4 | `lectures/04-mia/` | Membership inference attacks: foundations, shadow models, theory, LiRA/RMIA, LLM MIA |
-| 5 | `lectures/05-unlearning/` | Machine unlearning: certified/Newton, classification & LLM methods, benchmarks, lab |
-| 6 | `lectures/06-watermark/` | LLM watermarking: green-list, distortion-free, undetectable, robustness, radioactivity |
+| 1 | `lectures/backup/01-dp/` | Differential privacy: reconstruction → pure/approx DP → DP-SGD → RDP → PATE → DP-FL capstone (NeurIPS 2023) |
+| 2 | `lectures/backup/02-generative/` | Generative-model review: diffusion (Bayes-route, DDPM, SDE, DDIM, guidance/discrete) + brief LLM deck |
+| 3 | `lectures/backup/03-memorization/` | Memorization in diffusion & LLMs: lawsuits, detection, SAIL, CLIP-pad, canary→ACR |
+| 4 | `lectures/backup/04-mia/` | Membership inference attacks: foundations, shadow models, theory, LiRA/RMIA, LLM MIA |
+| 5 | `lectures/backup/05-unlearning/` | Machine unlearning: certified/Newton, classification & LLM methods, benchmarks, lab |
+| 6 | `lectures/backup/06-watermark/` | LLM watermarking: green-list, distortion-free, undetectable, robustness, radioactivity |
 
 ## Conventions
 

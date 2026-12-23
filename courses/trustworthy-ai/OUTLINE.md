@@ -68,7 +68,7 @@ Built in the **2026-07-15 tech-supplement pass**; all lint-clean, KaTeX-verified
 | File | Parent | Holds | Status |
 |---|---|---|---|
 | `lec01tech.html` | Wk 1 (intro) | adversarial-example ε-ball; threat-model taxonomy (knowledge × timing); Kerckhoffs framing | **drafted** (7 sl) |
-| `lec02tech.html` | Wk 2 (privacy/DP) | (ε,δ)-DP def; **what a reported ε depends on** (unit, add/remove vs replace, group privacy kε, composition period, central vs local — added 2026-09-13); ε/e^ε log-odds; sensitivity Δq; Laplace/Gaussian mechanisms; randomized-response algebra + privacy-vs-accuracy SE bound $1/(2q\sqrt n)$, $q=\tanh(\varepsilon/2)$; DP-SGD (clip C + N(0,σ²C²) + accountant); composition/Rényi. Points to `courses/privacy/lectures/01-dp/` | **drafted, RR accuracy slide added 2026-09-08** (23 sl) |
+| `lec02tech.html` | Wk 2 (privacy/DP) | (ε,δ)-DP def; **what a reported ε depends on** (unit, add/remove vs replace, group privacy kε, composition period, central vs local — added 2026-09-13); ε/e^ε log-odds; sensitivity Δq; Laplace/Gaussian mechanisms; randomized-response algebra + privacy-vs-accuracy SE bound $1/(2q\sqrt n)$, $q=\tanh(\varepsilon/2)$; DP-SGD (clip C + N(0,σ²C²) + accountant); composition/Rényi. Points to `courses/privacy/lectures/backup/01-dp/` | **drafted, RR accuracy slide added 2026-09-08** (23 sl) |
 | `lec03tech.html` | Wk 3 (MIA) | Homer statistic $D_j=(M_j-\mathrm{Pop}_j)(2Y_j-1)$, per-SNP moments, aggregate $T$ + power ($m\approx 28{,}000$ / $39{,}000$ at $\alpha=10^{-6}$); score+threshold; optimal LR test Λ(x); LiRA (shadows on random halves, logit score $\phi(p)$, Gaussian fit, log-LR closed form, equal-variance linear rule + worked example $\log\Lambda\approx1.78$, offline variant); TPR(τ)/FPR(τ)/ROC set; AUC = Pr[S₁>S₀] with proof; base-rate precision table (π=1/100, one convention across deck/note/tech since 2026-09-14); TPR@α + Hayes scale check (AUC 0.55–0.70; 15% coin-flip TPs at α=10⁻³); DP bound TPR ≤ e^ε·FPR + δ; auditing; one plain-language "Intuition" line before each formal block | **updated 2026-09-13** (20 sl) |
 | `lec04tech.html` | Wk 4 (memorization) | k-extractability def (+ Intuition line); discoverable vs extractable (Nasr Defs. 1–2; two games, no containment); memorization-fraction metric; log-linear scaling law; greedy argmax condition + $H(S\mid P_{1:k+1})\le H(S\mid P_{1:k})$; near-verbatim ball $B_\varepsilon$ and $p_\varepsilon$; $k$-CBS deterministic lower bound; control-group excess rate + conformal threshold + OLMo 2 32B table | **updated 2026-09-12** (15 sl) |
 | `lec05tech.html` | Wk 5 (unlearning) | **Formal Goals, Separated (data removal has a retrained reference; suppression/filtering/revocation do not — added 2026-09-14)**; exact vs approx; (ε,δ) unlearning inequality (Guo Eq. 1/§2, two-sided); influence function θ₋ₓ ≈ θ̂ + (1/n)H⁻¹∇ℓ + Hessian infeasibility; gradient ascent; SISA cost E[cost] = n(R+1)(2R+1)/(6SR), full/E = 3R/(2R+1) ↗ 3/2 (S shards, R slices, matching the note); every slide carries the main deck's category badge | **updated 2026-09-14** (12 sl) |
@@ -124,13 +124,13 @@ original draft — safe to delete. All embedded figures are ≤1200px (bundle-sa
 This course is the **light, general-audience** pass over topics treated rigorously
 elsewhere. Reuse / differentiate against:
 
-- **DP** (Wk 2) ↔ `courses/privacy/lectures/01-dp/` (8-deck rigorous series). Lec 2
+- **DP** (Wk 2) ↔ `courses/privacy/lectures/backup/01-dp/` (8-deck rigorous series). Lec 2
   is intuition-only; it points students to the privacy course for the formal treatment.
-- **MIA** (Wk 3) ↔ `courses/privacy/lectures/04-mia/` (5 lectures + notes).
-- **Memorization** (Wk 4) ↔ `courses/privacy/lectures/03-memorization/`.
-- **Unlearning** (Wk 5) ↔ `courses/privacy/lectures/05-unlearning/` and the ICML
+- **MIA** (Wk 3) ↔ `courses/privacy/lectures/backup/04-mia/` (5 lectures + notes).
+- **Memorization** (Wk 4) ↔ `courses/privacy/lectures/backup/03-memorization/`.
+- **Unlearning** (Wk 5) ↔ `courses/privacy/lectures/backup/05-unlearning/` and the ICML
   position talk `talks/icml2026/`.
-- **Watermark** (Wk 11) ↔ `courses/privacy/lectures/06-watermark/`.
+- **Watermark** (Wk 11) ↔ `courses/privacy/lectures/backup/06-watermark/`.
 
 When drafting a stub, read the corresponding leaf `OUTLINE.md` there first and
 **compress, don't re-derive** — link back rather than restating proofs.
@@ -470,7 +470,7 @@ classifier (explicitly historical), DFDC private test. Provenance: C2PA manifest
 supported / on by default / preserved, soft bindings; labelling law (China 1 Sep 2025, Korea 22 Jan 2026,
 EU Art. 50 2 Aug 2026; Art. 50(2) transition to 2 Dec 2026); EU Code of Practice text marking (≥ 200 tokens) and
 the OpenAI (eligible EU ChatGPT / Codex output) and Anthropic (supported Claude models, worldwide) text watermarks. Excludes model-weight watermarks and copyright. Math in `lec11tech.html`.
-Rigorous treatment: `courses/privacy/lectures/06-watermark/`.
+Rigorous treatment: `courses/privacy/lectures/backup/06-watermark/`.
 
 ### Sections (74 slides, 90 min: problem 14 · watermarking 20 · robustness + production 25 · detection 13 · provenance + policy 12 · synthesis 6)
 

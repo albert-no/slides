@@ -5,11 +5,11 @@ exams, and the frozen Overleaf archive.
 
 ## Folder map
 
-- **`lectures/`** — the slide series: 6 numbered topic folders (`01-dp/` … `06-watermark/`).
-  DP is an 8-deck series; generative is a 6-deck review (5 diffusion + 1 LLM); MIA is a 5-deck
-  series; memorization and unlearning are 2-deck series; watermark is a single deck. Full
-  section tables, cross-deck theorem pointers, reading order, and the quick-lookup table live
-  in **`lectures/OUTLINE.md`**.
+- **`lectures/`** — the active 14-week slide series in 6 topic folders (`01-privacy-foundations/`
+  … `06-agent-privacy/`); each week a 120-minute lecture and a 60-minute problem session, every
+  deck with a paired `-note.html`. Weeks 1–3 are built; weeks 4–14 are planned stubs. The
+  pre-refactor series is archived in `lectures/backup/`. Weekly map and status live in
+  **`lectures/OUTLINE.md`**.
 - **`exam/`** — homework / midterm / final set: HW1–4 (`.tex`/`.pdf`, HW4 also `.html`),
   midterms 2025–26 and finals 2024–25 (PDF), 2026/27 final drafts (`.tex`), `hw4old.tex` (prior
   10-problem draft), `backup-problems/` (the 5 problems cut from HW4), and shared style
@@ -21,25 +21,27 @@ exams, and the frozen Overleaf archive.
 - **`privacy.md`**, **`slide.pdf`** — loose course material (syllabus notes; the unlearning
   source talk).
 
-## Lecture topics (see `lectures/OUTLINE.md` for the full index)
+## Lecture topics (see `lectures/OUTLINE.md` for the weekly map)
 
-| # | Folder | Topic |
-|---|---|---|
-| 1 | `lectures/backup/01-dp/` | Differential privacy: reconstruction → pure/approx DP → DP-SGD → RDP → PATE → DP-FL capstone (NeurIPS 2023) |
-| 2 | `lectures/backup/02-generative/` | Generative-model review: diffusion (Bayes-route, DDPM, SDE, DDIM, guidance/discrete) + brief LLM deck |
-| 3 | `lectures/backup/03-memorization/` | Memorization in diffusion & LLMs: lawsuits, detection, SAIL, CLIP-pad, canary→ACR |
-| 4 | `lectures/backup/04-mia/` | Membership inference attacks: foundations, shadow models, theory, LiRA/RMIA, LLM MIA |
-| 5 | `lectures/backup/05-unlearning/` | Machine unlearning: certified/Newton, classification & LLM methods, benchmarks, lab |
-| 6 | `lectures/backup/06-watermark/` | LLM watermarking: green-list, distortion-free, undetectable, robustness, radioactivity |
+| Weeks | Folder | Topic | Status |
+|---|---|---|---|
+| 1–3 | `lectures/01-privacy-foundations/` | Pure DP, randomized response, Laplace and exponential mechanisms, post-processing/composition/group privacy, subsampling | built |
+| 4–6 | `lectures/02-private-learning/` | Approximate DP and Gaussian noise, Rényi DP accounting, DP-SGD | planned |
+| 7–8 | `lectures/03-membership-inference/` | Membership inference as testing, loss attacks to LiRA | planned |
+| 9–11 | `lectures/04-llm-privacy/` | LLM memorization, text watermarking, LLM membership inference | planned |
+| 12–13 | `lectures/05-data-removal/` | Unlearning as comparison with retraining, LLM unlearning | planned |
+| 14 | `lectures/06-agent-privacy/` | Recent privacy risks in agentic AI | planned |
+| — | `lectures/backup/` | Archive of the old six-folder series (DP, generative review, memorization, MIA, unlearning, watermark); not the active syllabus | archived |
 
 ## Conventions
 
-- **Deck/note pairing**: deck = "what is true"; note = "why and how to apply". The diffusion,
-  memorization, MIA, unlearning and watermark decks have note companions; `01-dp/` (8 decks)
-  and `02-generative/llm.html` do not. Filenames use the singular `<deck>-note.html`, except
-  `05-unlearning/`, which uses the plural `<deck>-notes.html` for legacy reasons.
-- **OUTLINE tiers**: this root file = folder map; `lectures/OUTLINE.md` = series index with the
-  cross-deck quick-lookup table and theme connections; each `lectures/NN-*/OUTLINE.md` = that
-  deck's detailed line-numbered outline.
+- **Deck/note pairing**: deck = "what is true"; note = "why and how to apply". In the active
+  series every lecture and problem deck has a `<deck>-note.html`. In the archive, `backup/01-dp/`
+  (8 decks) and `backup/02-generative/llm.html` have no note, and `backup/05-unlearning/` uses the
+  plural `<deck>-notes.html` for legacy reasons.
+- **OUTLINE tiers**: this root file = folder map; `lectures/OUTLINE.md` = 14-week map and folder
+  status; each `lectures/NN-*/OUTLINE.md` = that folder's detailed line-numbered outline;
+  `lectures/backup/OUTLINE.md` = the archived series index with its cross-deck quick-lookup table.
 - **Editing**: edit slides under `lectures/`; reference path from a deck is `../../../../reference/`
   (four levels: deck → `NN-topic` → `lectures` → `privacy` → `courses` → repo root).
+  Archived decks under `lectures/backup/NN-*/` sit one level deeper and use `../../../../../reference/`.

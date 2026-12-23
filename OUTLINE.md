@@ -18,7 +18,9 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
     - `06-vae-diffusion/` — W13–14: ELBO, Gaussian VAE and a brief diffusion connection
     - `backup/` — the original eight topic folders (21 lecture decks with notes and assets); archived, not the active syllabus
   - `notes/` — canonical LaTeX notes (2026); `exam/` — finals 2024–26; `overleaf/` — frozen legacy source
-- **`courses/privacy/`** — Privacy series. Three artifact types: `lectures/` (slides, 6 numbered topic folders), `exam/` (homework/midterm/final set), and `overleaf/` (frozen legacy source). See `courses/privacy/OUTLINE.md`.
+- **`courses/privacy/`** — Privacy series. Three artifact types: `lectures/` (active 14-week series in 6 topic folders, weeks 1–3 built; old series archived in `lectures/backup/`), `exam/` (homework/midterm/final set), and `overleaf/` (frozen legacy source). See `courses/privacy/OUTLINE.md`.
+  - `lectures/01-privacy-foundations/` — W1–W3 (active): pure DP and randomized response, Laplace and exponential mechanisms, post-processing/composition/group privacy and subsampling amplification; 3 lectures (120 min) + 3 problem sessions (60 min), all with notes
+  - `lectures/02-private-learning/` … `06-agent-privacy/` — W4–W14 (planned stubs): private learning, membership inference, LLM privacy, data removal, agent privacy
   - `lectures/backup/01-dp/` — Differential privacy: 8 decks, `dp1`–`dp7` foundations + `dp8-fl.html` capstone (NeurIPS 2023: RRSC result). LaTeX source in `tex/dp.tex`
   - `lectures/backup/02-generative/` — Generative-model review: 5 diffusion lectures (Bayes-route, DDPM, SDE, DDIM, guidance + discrete) + 1 brief LLM deck. `note/2_difffusion.tex` is LaTeX source for Diffusion Lectures 1–2
   - `lectures/backup/03-memorization/` — Memorization in generative models (2 decks split 2026-05: `memorization-diffusion.html` covers intro/lawsuits/Bartz, three formal definitions, diffusion detection, SAIL, CLIP-pad, with companion note `memorization-diffusion-note.html`; `memorization-llm.html` covers exposure theory → Feldman → extraction/Min-K → ACR → books → defenses, math-detail revision 2026-08 at 128 slides with companion note `memorization-llm-note.html`). Paper-figure assets in `figs/`
@@ -159,6 +161,9 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | Unigram-Watermark robustness + adaptive $\delta_t$ | `courses/privacy/lectures/backup/06-watermark/watermark.html:1487-1620` |
 | SynthID-Text production watermark | `courses/privacy/lectures/backup/06-watermark/watermark.html:1705` |
 | dgMARK diffusion-LM watermark (scheme + detection) | `courses/privacy/lectures/backup/06-watermark/watermark.html:1745-1774` |
+| Pure ε-DP, randomized response (bit + report vector), debiased estimate (active course) | `courses/privacy/lectures/01-privacy-foundations/w01-dp-randomized-response.html` (definition `:298`, RR theorem `:502`, vector theorem `:596`) |
+| Laplace mechanism, exponential mechanism privacy + utility (active course) | `courses/privacy/lectures/01-privacy-foundations/w02-private-mechanisms.html` (Laplace `:359`, EM `:567`, utility `:684`) |
+| Post-processing, adaptive composition, group privacy, subsampling amplification (active course) | `courses/privacy/lectures/01-privacy-foundations/w03-privacy-properties.html` (`:220`, `:326`, `:472`, `:573`) |
 | **DP foundations series (dp1–dp7)** | `courses/privacy/lectures/backup/01-dp/dp1`…`dp7-ml-paradigms.html` |
 | DP definition / LDP vs central / PrivUnit | `courses/privacy/lectures/backup/01-dp/dp8-fl.html:364-569` |
 | RRSC + k-closest exact-optimality (NeurIPS 2023) | `courses/privacy/lectures/backup/01-dp/dp8-fl.html:571-822` |

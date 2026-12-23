@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 8 &mdash; From Loss Attacks to LiRA</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- w8l- scoped CSS --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes w8l-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: w8l-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; every figure label is an absolutely-positioned
+   span over the SVG. Percent coordinates come from the viewBox: left = x/W, top = y/H. */
+.w8l-fig { position:relative; width:100%; margin:0 auto; align-self:start; }
+.w8l-fig > svg { display:block; width:100%; height:auto; }
+.w8l-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.w8l-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.w8l-fig .fl-l { transform:translate(0,-50%); }
+.w8l-fig .fl-r { transform:translate(-100%,-50%); }
+.w8l-fig .fl-blue { color:var(--yonsei-blue); }
+.w8l-fig .fl-white { color:#ffffff; }
+.w8l-fig .fl-grey { color:#5a6673; }
+.w8l-fig .fl-red { color:#d94040; }
+.w8l-flow { flex-wrap:nowrap; justify-content:center; gap:10px; }
+.w8l-flow .diagram-box { font-size:1.55rem; padding:12px 18px; }
+.w8l-step { display:inline-block; min-width:1.7em; height:1.7em; line-height:1.7em; border-radius:50%;
+  background:var(--yonsei-blue); color:#fff; text-align:center; font-weight:600; margin-right:12px; }
+.w8l-steps p { margin:12px 0; }
+.w8l-two { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:6px; }
+.w8l-two .diagram-box { font-size:1.55rem; padding:10px 14px; margin:0 auto; max-width:480px; text-align:center; }
+.w8l-two .w8l-down { text-align:center; color:#999; font-size:1.6rem; line-height:1.2; margin:2px 0; }
+.w8l-tab { border-collapse:collapse; margin:6px auto 0; width:auto; }
+.w8l-tab th, .w8l-tab td { padding:8px 22px; text-align:center; border-bottom:1px solid var(--slate); }
+.w8l-tab th { color:var(--yonsei-blue); font-weight:600; font-size:1.25rem; text-transform:none; letter-spacing:0; }
+.w8l-tab td { font-size:1.55rem; }
+.w8l-tab td.w8l-rh { text-align:left; color:var(--charcoal); font-weight:600; }
+.w8l-tab td.w8l-lt { text-align:left; }
+.w8l-tab td.w8l-hi { font-weight:700; color:var(--yonsei-blue); }
+.w8l-sec .diagram-flow { justify-content:flex-start; margin-top:28px; }
+.w8l-sec .diagram-box { font-size:1.55rem; }
+.w8l-toc { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,auto); grid-auto-flow:column;
+  gap:34px 56px; margin-top:20px; }
+.w8l-algo { background:var(--light); border-left:3px solid var(--yonsei-blue); padding:16px 22px;
+  border-radius:0 10px 10px 0; max-width:1040px; margin:0 auto; width:100%; }
+.w8l-algo ol { margin:0; padding-left:0; list-style:none; counter-reset:step; }
+.w8l-algo ol li { counter-increment:step; padding:8px 0 8px 56px; position:relative; line-height:1.45; }
+.w8l-algo ol li::before { content:counter(step) "."; position:absolute; left:12px; top:8px;
+  font-weight:700; color:var(--yonsei-blue); width:36px; text-align:right; }
+.w8l-algo ol li + li { border-top:1px solid var(--slate); }
+.w8l-key { color:var(--gray-text); }
+.w8l-kb { color:var(--yonsei-blue); font-weight:600; }
+.w8l-kg { color:#5a6673; font-weight:600; }
+.w8l-kr { color:#d94040; font-weight:600; }
+.cite.w8l-cite-left { max-width:92% !important; left:28px !important; transform:none !important;
+  text-align:left !important; bottom:48px !important; }
+.slide.active > .cite.w8l-cite-left { animation-name:fadeIn; }
+/* --- end w8l- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — From Loss Attacks to LiRA -->
+<div class="slide title-slide active">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Data Privacy &middot; Week 8</div>
+  <h1>From Loss Attacks<br>to LiRA</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Reading membership evidence against reference score laws</p>
+  <div class="spacer"></div>
+  <div class="diagram-flow w8l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">loss score</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">gap theorem</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">reference models</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">fitted ratio test</div>
+  </div>
+  <div class="spacer"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — From a Useful Score to a Fitted Test -->
+<div class="slide">
+  <h2>From a Useful Score to a Fitted Test</h2>
+  <div class="divider"></div>
+  <div class="toc-list w8l-toc">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Loss Attacks</div>
+        <div class="toc-sub">Why training may change a score</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">A Limited Gap Theorem</div>
+        <div class="toc-sub">What one loss-based attack guarantees</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Reference Intuition</div>
+        <div class="toc-sub">The same example, in and out of training</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">04</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">LiRA Derivation</div>
+        <div class="toc-sub">A fitted Gaussian likelihood ratio</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">05</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">ROC Example</div>
+        <div class="toc-sub">A receiver operating characteristic for a toy</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">06</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Synthesis</div>
+        <div class="toc-sub">Three claims, kept separate</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — Loss Attacks -->
+<div class="slide section-slide left w8l-sec">
+  <div class="section-num">01</div>
+  <h1>Loss Attacks</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Why training may change a score</p>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">trained model</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">score on $(x,y)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">guess IN or OUT</div>
+  </div>
+</div>
+
+<!-- S04 — A Classifier Assigns Probability to Each Label -->
+<div class="slide">
+  <h2>A Classifier Assigns Probability to Each Label</h2>
+  <div class="divider"></div>
+  <p><strong>Training</strong> fits $\theta$ to labelled pairs $(x,y)$; <strong>prediction</strong> maps $x$ to probabilities</p>
+  <!-- Diagram by the speaker. Bars: illustrative vector (0.70, 0.20, 0.06, 0.04), baseline y = 260,
+       height = 280 * probability; true label = second class (red). Sum checked in checks/check-w08-loss-lira.py. -->
+  <div class="w8l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1100 300">
+      <rect x="20" y="110" width="170" height="90" rx="10" fill="#f4f6f9" stroke="#003876" stroke-width="2.5"/>
+      <line x1="196" y1="155" x2="262" y2="155" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="262,147 276,155 262,163" fill="#5a6673"/>
+      <rect x="282" y="110" width="210" height="90" rx="10" fill="#003876"/>
+      <line x1="498" y1="155" x2="564" y2="155" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="564,147 578,155 564,163" fill="#5a6673"/>
+      <line x1="600" y1="260" x2="1080" y2="260" stroke="#5a6673" stroke-width="2.5"/>
+      <rect x="620" y="64" width="80" height="196" fill="#8a97a5"/>
+      <rect x="740" y="204" width="80" height="56" fill="#d94040"/>
+      <rect x="860" y="243.2" width="80" height="16.8" fill="#8a97a5"/>
+      <rect x="980" y="248.8" width="80" height="11.2" fill="#8a97a5"/>
+    </svg>
+    <span class="fl" style="left:9.55%;top:51.67%">input $x$</span>
+    <span class="fl fl-white" style="left:34.27%;top:51.67%">model $f_\theta$</span>
+    <span class="fl fl-sub" style="left:60.00%;top:15.00%">$0.70$</span>
+    <span class="fl fl-sub fl-red" style="left:70.91%;top:61.00%">$0.20$</span>
+    <span class="fl fl-sub" style="left:81.82%;top:74.00%">$0.06$</span>
+    <span class="fl fl-sub" style="left:92.73%;top:76.00%">$0.04$</span>
+    <span class="fl fl-sub" style="left:60.00%;top:94.00%">cat</span>
+    <span class="fl fl-sub fl-red" style="left:70.91%;top:94.00%">dog = $y$</span>
+    <span class="fl fl-sub" style="left:81.82%;top:94.00%">ship</span>
+    <span class="fl fl-sub" style="left:92.73%;top:94.00%">frog</span>
+  </div>
+  <div class="highlight">Confidence $p = f_\theta(x)_y = 0.20$: the entry of the known true label, not the largest entry</div>
+  <div class="cite">Illustrative probabilities; diagram by the speaker</div>
+</div>
+
+<!-- S05 — Cross-Entropy Turns True-Label Confidence into Loss -->
+<div class="slide">
+  <h2>Cross-Entropy Turns True-Label Confidence into Loss</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\ell(\theta; x, y) = -\ln f_\theta(x)_y = -\ln p, \qquad 0 \lt p \lt 1$$</div>
+  <!-- Exact curve l = -ln p on p in [0.02, 1]: X = 100 + 800 p, Y = 300 - 66 l.
+       Polyline from checks/check-w08-loss-lira.py --plots ("S05 loss curve"); points p = 0.9, 0.2. -->
+  <div class="w8l-fig" style="max-width:560px">
+    <svg viewBox="0 0 1000 340">
+      <line x1="100" y1="300" x2="920" y2="300" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="100" y1="300" x2="100" y2="30" stroke="#5a6673" stroke-width="2.5"/>
+      <polyline points="116.0,41.8 132.0,87.6 148.0,114.3 164.0,133.3 180.0,148.0 196.0,160.1 212.0,170.2 228.0,179.0 244.0,186.8 260.0,193.8 276.0,200.1 292.0,205.8 308.0,211.1 324.0,216.0 340.0,220.5 356.0,224.8 372.0,228.8 388.0,232.6 404.0,236.1 420.0,239.5 436.0,242.7 452.0,245.8 468.0,248.7 484.0,251.6 500.0,254.3 516.0,256.8 532.0,259.3 548.0,261.7 564.0,264.0 580.0,266.3 596.0,268.4 612.0,270.5 628.0,272.6 644.0,274.5 660.0,276.5 676.0,278.3 692.0,280.1 708.0,281.9 724.0,283.6 740.0,285.3 756.0,286.9 772.0,288.5 788.0,290.0 804.0,291.6 820.0,293.0 836.0,294.5 852.0,295.9 868.0,297.3 884.0,298.7 900.0,300.0" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="260.0" cy="193.8" r="9" fill="#d94040"/>
+      <circle cx="820.0" cy="293.0" r="9" fill="#d94040"/>
+      <line x1="900" y1="294" x2="900" y2="306" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="500" y1="294" x2="500" y2="306" stroke="#5a6673" stroke-width="2.5"/>
+    </svg>
+    <span class="fl fl-sub" style="left:10.00%;top:95.00%">$0$</span>
+    <span class="fl fl-sub" style="left:50.00%;top:95.00%">$0.5$</span>
+    <span class="fl fl-sub" style="left:90.00%;top:95.00%">$1$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:93.00%;top:88.24%">$p$</span>
+    <span class="fl fl-blue fl-l" style="left:13.50%;top:9.00%">$\ell = -\ln p$</span>
+    <span class="fl fl-sub fl-red fl-l" style="left:28.00%;top:50.00%">$p = 0.2$: $\ell \approx 1.609$</span>
+    <span class="fl fl-sub fl-red fl-r" style="left:84.00%;top:66.00%">$p = 0.9$: $\ell \approx 0.105$</span>
+  </div>
+  <div class="highlight">Higher true-label probability, lower loss; as $p \to 0$ the loss has no upper limit</div>
+  <div class="cite">Exact curve, illustrative probabilities (checks/check-w08-loss-lira.py); diagram by the speaker</div>
+</div>
+
+<!-- S06 — A Simple Membership Rule Thresholds Loss -->
+<div class="slide">
+  <h2>A Simple Membership Rule Thresholds Loss</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">query $(x,y)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">released model</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">loss $\ell$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$\ell \le t$ ?</div>
+  </div>
+  <div class="math-block">$$\hat b = \mathbf 1[\ell \le t] \qquad (\text{IN} = 1,\ \text{OUT} = 0)$$</div>
+  <p><strong>Orientation:</strong> low loss is read as IN; the threshold $t$ sets the operating point</p>
+  <div class="highlight">A natural rule, not an optimal one in general</div>
+  <div class="cite">LOSS attack: Yeom et al., IEEE CSF 2018; Carlini et al., IEEE S&amp;P 2022, &sect;III-B; diagram by the speaker</div>
+</div>
+
+<!-- S07 — Low Loss Alone Is Not Proof of Training Participation -->
+<div class="slide">
+  <h2>Low Loss Alone Is Not Proof of Training Participation</h2>
+  <div class="divider"></div>
+  <p class="w8l-key">Schematic loss laws: <span class="w8l-kb">IN solid</span> &middot; <span class="w8l-kg">OUT dashed</span> &middot; <span class="w8l-kr">shaded: OUT records with $\ell \le t$</span></p>
+  <!-- Schematic (not paper data): IN ~ Gamma(shape 2, scale 0.25), OUT ~ Gamma(shape 3, scale 0.4),
+       l in [0, 3]: X = 100 + 280 l, Y = 300 - 160 pdf. Threshold t = 0.6 at X = 268.
+       Masses below t: IN 0.69, OUT 0.19 (checks/check-w08-loss-lira.py --plots, "S07 ..."). -->
+  <div class="w8l-fig" style="max-width:900px">
+    <svg viewBox="0 0 1000 340">
+      <polygon points="100.0,300.0 114.0,297.2 128.0,290.3 142.0,280.7 156.0,269.7 170.0,258.2 184.0,246.9 198.0,236.2 212.0,226.4 226.0,217.8 240.0,210.5 254.0,204.4 268.0,199.6 268.0,300.0" fill="#d94040" fill-opacity="0.22"/>
+      <line x1="90" y1="300" x2="960" y2="300" stroke="#5a6673" stroke-width="2.5"/>
+      <polyline points="100.0,300.0 114.0,297.2 128.0,290.3 142.0,280.7 156.0,269.7 170.0,258.2 184.0,246.9 198.0,236.2 212.0,226.4 226.0,217.8 240.0,210.5 254.0,204.4 268.0,199.6 282.0,196.0 296.0,193.6 310.0,192.2 324.0,191.7 338.0,192.1 352.0,193.3 366.0,195.1 380.0,197.4 394.0,200.2 408.0,203.3 422.0,206.7 436.0,210.4 450.0,214.2 464.0,218.1 478.0,222.0 492.0,226.0 506.0,230.0 520.0,233.9 534.0,237.7 548.0,241.4 562.0,245.0 576.0,248.5 590.0,251.8 604.0,255.0 618.0,258.1 632.0,261.0 646.0,263.7 660.0,266.3 674.0,268.8 688.0,271.1 702.0,273.2 716.0,275.3 730.0,277.2 744.0,279.0 758.0,280.6 772.0,282.2 786.0,283.6 800.0,284.9 814.0,286.2 828.0,287.3 842.0,288.4 856.0,289.3 870.0,290.2 884.0,291.1 898.0,291.8 912.0,292.5 926.0,293.2 940.0,293.8" fill="none" stroke="#5a6673" stroke-width="4" stroke-dasharray="12 8" stroke-linejoin="round"/>
+      <polyline points="100.0,300.0 114.0,195.2 128.0,128.4 142.0,89.3 156.0,69.9 170.0,64.6 184.0,68.7 198.0,79.0 212.0,93.3 226.0,109.6 240.0,126.8 254.0,144.0 268.0,160.7 282.0,176.4 296.0,191.0 310.0,204.4 324.0,216.5 338.0,227.4 352.0,237.0 366.0,245.6 380.0,253.1 394.0,259.7 408.0,265.4 422.0,270.4 436.0,274.7 450.0,278.4 464.0,281.6 478.0,284.4 492.0,286.7 506.0,288.8 520.0,290.5 534.0,291.9 548.0,293.2 562.0,294.3 576.0,295.2 590.0,295.9 604.0,296.6 618.0,297.1 632.0,297.6 646.0,298.0 660.0,298.3 674.0,298.6 688.0,298.8 702.0,299.0 716.0,299.2 730.0,299.3 744.0,299.4 758.0,299.5 772.0,299.6 786.0,299.7 800.0,299.7 814.0,299.8 828.0,299.8 842.0,299.8 856.0,299.9 870.0,299.9 884.0,299.9 898.0,299.9 912.0,299.9 926.0,299.9 940.0,300.0" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="268" y1="30" x2="268" y2="300" stroke="#d94040" stroke-width="3" stroke-dasharray="8 6"/>
+    </svg>
+    <span class="fl fl-red" style="left:26.80%;top:5.00%">$t$</span>
+    <span class="fl fl-blue fl-l" style="left:19.50%;top:17.00%">IN</span>
+    <span class="fl fl-grey fl-l" style="left:37.00%;top:50.00%">OUT</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:91.00%;top:94.12%">$\ell$</span>
+    <span class="fl fl-sub fl-red fl-l" style="left:56.00%;top:22.00%">IN below $t$: $0.69$ &middot; OUT below $t$: $0.19$</span>
+  </div>
+  <div class="highlight">Unseen examples can be easy too: a low loss is evidence, not proof</div>
+  <div class="cite">Illustrative shapes, not paper data (checks/check-w08-loss-lira.py); diagram by the speaker</div>
+</div>
+
+<!-- S08 — A Limited Gap Theorem -->
+<div class="slide section-slide left w8l-sec">
+  <div class="section-num">02</div>
+  <h1>A Limited Gap Theorem</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Exactly what one loss-based attack achieves &mdash; not a bound on all attacks</p>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">bounded loss</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">coin attack</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$J = \Delta / B$</div>
+  </div>
+</div>
+
+<!-- S09 — This Experiment Samples a Training Record or a Fresh Population Record -->
+<div class="slide">
+  <h2>This Experiment Samples a Training Record or a Fresh Population Record</h2>
+  <div class="divider"></div>
+  <p><strong>New probability space:</strong> a random training set, not a fixed neighbouring pair</p>
+  <div class="w8l-algo">
+    <ol>
+      <li>Draw $S = (z_1,\dots,z_n) \sim P^n$ and train $h = A(S)$, with $A$'s own coins</li>
+      <li>IN $= 1$: $z = z_I$ with index $I \sim \mathrm{Unif}\{1,\dots,n\}$</li>
+      <li>OUT $= 0$: a fresh $z \sim P$, independent of $S$</li>
+    </ol>
+  </div>
+  <div class="highlight">The fresh draw is not conditioned to lie outside $S$: it may repeat a training record</div>
+  <div class="cite w8l-cite-left">Yeom et al., IEEE CSF 2018, Experiment 1 (the paper's training branch $b = 0$ is relabelled IN $= 1$ here); diagram by the speaker</div>
+</div>
+
+<!-- S10 — The Generalization Gap Averages Two Risks -->
+<div class="slide">
+  <h2>The Generalization Gap Averages Two Risks</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} R_{\mathrm{train}} &= \mathbb E_{S,A}\Big[\tfrac1n \textstyle\sum_{i=1}^{n} \ell(h, z_i)\Big] = \mathbb E\big[\ell(h, z_I)\big] \\ R_{\mathrm{pop}} &= \mathbb E_{S,A}\,\mathbb E_{z\sim P}\big[\ell(h, z)\big] \\ \Delta &= R_{\mathrm{pop}} - R_{\mathrm{train}} \end{aligned}$$</div>
+  <p>Outer expectation over $S \sim P^n$ and the training coins of $A$</p>
+  <div class="highlight">Not the risk of one fixed training set; a repeated record counts once per index</div>
+  <div class="cite">Yeom et al., IEEE CSF 2018, Definition 3 (notation adapted); derivation by the speaker</div>
+</div>
+
+<!-- S11 — The Theorem Needs Bounded Loss -->
+<div class="slide">
+  <h2>The Theorem Needs Bounded Loss</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Assumption.</h3>
+    <p>$0 \le \ell(h, z) \le B$ for every model $h$ and record $z$, with a constant $0 \lt B \lt \infty$</p>
+  </div>
+  <div class="w8l-two">
+    <div class="diagram-box">0&ndash;1 loss $\mathbf 1[h(x) \ne y]$: &nbsp;$B = 1$ &check;</div>
+    <div class="diagram-box">cross-entropy $-\ln p$: unbounded &times;</div>
+  </div>
+  <div class="highlight">Clipping, $\min(\ell, B)$, gives a different score with its own gap</div>
+  <div class="cite">Yeom et al., IEEE CSF 2018, Theorem 2 hypothesis; diagram by the speaker</div>
+</div>
+
+<!-- S12 — Turn Bounded Loss into an IN Probability -->
+<div class="slide">
+  <h2>Turn Bounded Loss into an IN Probability</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">loss $\ell \in [0, B]$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\varphi = 1 - \ell / B \in [0, 1]$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">IN with probability $\varphi$</div>
+  </div>
+  <div class="math-block">$$\Pr[\text{guess IN} \mid h, z] = \varphi(h, z) = 1 - \frac{\ell(h, z)}{B}$$</div>
+  <p>The coin is independent of everything else; $\ell = 0$ always says IN, $\ell = B$ never</p>
+  <div class="highlight">A randomized rule, not the deterministic threshold $\mathbf 1[\ell \le t]$</div>
+  <div class="cite">Yeom et al., IEEE CSF 2018, Adversary 1 (relabelled IN $= 1$); diagram by the speaker</div>
+</div>
+
+<!-- S13 — This Attack's Signed Advantage Equals the Normalized Gap -->
+<div class="slide">
+  <h2>This Attack's Signed Advantage Equals the Normalized Gap</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Theorem (coin attack $\varphi = 1 - \ell/B$, with $0 \le \ell \le B$).</h3>
+    <div class="math-block">$$y = 1 - \frac{R_{\mathrm{train}}}{B}, \qquad x = 1 - \frac{R_{\mathrm{pop}}}{B}, \qquad J = y - x = \frac{\Delta}{B}$$</div>
+  </div>
+  <div class="highlight">Signed and exact, for this attack only: no $|\Delta|$, no claim that it is the best attack</div>
+  <div class="cite">Yeom et al., IEEE CSF 2018, Theorem 2 (IN $= 1$ relabelling)</div>
+</div>
+
+<!-- S14 — Training Draws Give Power One Minus Training Risk -->
+<div class="slide">
+  <h2>Proof, Step 1: Training Draws Give Power One Minus Training Risk</h2>
+  <div class="divider"></div>
+  <p>IN branch: condition on $(h, z_I)$; the coin then says IN with probability $\varphi$</p>
+  <div class="math-block">$$\begin{aligned} y = \Pr[\text{IN} \mid \text{IN draw}] &= \mathbb E\big[\varphi(h, z_I)\big] = \mathbb E\Big[1 - \frac{\ell(h, z_I)}{B}\Big] \\ &= 1 - \frac{\mathbb E[\ell(h, z_I)]}{B} = 1 - \frac{R_{\mathrm{train}}}{B} \end{aligned}$$</div>
+  <div class="highlight">Tower property, then linearity, then the definition of $R_{\mathrm{train}}$</div>
+  <div class="cite">Yeom et al., IEEE CSF 2018, proof of Theorem 2; derivation by the speaker</div>
+</div>
+
+<!-- S15 — Fresh Draws Give Size One Minus Population Risk -->
+<div class="slide">
+  <h2>Proof, Step 2: Fresh Draws Give Size One Minus Population Risk</h2>
+  <div class="divider"></div>
+  <p>OUT branch: a fresh $z \sim P$, independent of $S$ and of $A$'s coins</p>
+  <div class="math-block">$$\begin{aligned} x = \Pr[\text{IN} \mid \text{fresh draw}] &= \mathbb E\big[\varphi(h, z)\big] = \mathbb E\Big[1 - \frac{\ell(h, z)}{B}\Big] \\ &= 1 - \frac{\mathbb E_{S,A}\mathbb E_{z\sim P}[\ell(h, z)]}{B} = 1 - \frac{R_{\mathrm{pop}}}{B} \end{aligned}$$</div>
+  <div class="highlight">Same three moves; the expectation now runs over the population draw</div>
+  <div class="cite">Yeom et al., IEEE CSF 2018, proof of Theorem 2; derivation by the speaker</div>
+</div>
+
+<!-- S16 — Subtracting the Rates Proves the Theorem -->
+<div class="slide">
+  <h2>Proof, Step 3: Subtracting the Rates Proves the Theorem</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} J = y - x &\stackrel{(1)\ \text{power}}{=} \Big(1 - \frac{R_{\mathrm{train}}}{B}\Big) - x \\ &\stackrel{(2)\ \text{size}}{=} \Big(1 - \frac{R_{\mathrm{train}}}{B}\Big) - \Big(1 - \frac{R_{\mathrm{pop}}}{B}\Big) \\ &\stackrel{(3)\ \text{subtract}}{=} \frac{R_{\mathrm{pop}} - R_{\mathrm{train}}}{B} = \frac{\Delta}{B} \end{aligned}$$</div>
+  <div class="highlight">An exact signed identity for the coin attack &nbsp;$\blacksquare$</div>
+  <div class="cite">Recap of steps 1&ndash;2; exact check on a discrete example in checks/check-w08-loss-lira.py</div>
+</div>
+
+<!-- S17 — A Positive Gap Supplies One Successful Attack -->
+<div class="slide">
+  <h2>A Positive Gap Supplies One Successful Attack</h2>
+  <div class="divider"></div>
+  <div class="w8l-two">
+    <div>
+      <h3>Holds</h3>
+      <div class="diagram-box">gap $\Delta > 0$</div>
+      <div class="w8l-down">&darr;</div>
+      <div class="diagram-box filled">this coin attack: $J = \Delta/B > 0$</div>
+    </div>
+    <div>
+      <h3>Does not follow</h3>
+      <div class="diagram-box">gap $\Delta \approx 0$</div>
+      <div class="w8l-down">&darr; &times;</div>
+      <div class="diagram-box">&ldquo;the model is private&rdquo;</div>
+    </div>
+  </div>
+  <div class="highlight">A small gap weakens only this attack; other scores may still separate IN from OUT</div>
+  <div class="cite">Consequence of Yeom et al., IEEE CSF 2018, Theorem 2; diagram by the speaker</div>
+</div>
+
+<!-- S18 — Equal Means Need Not Imply Equal Score Laws -->
+<div class="slide">
+  <h2>Equal Means Need Not Imply Equal Score Laws</h2>
+  <div class="divider"></div>
+  <p class="w8l-key">Abstract score laws, $B = 1$: <span class="w8l-kb">IN: $\ell = 0$ or $1$, each $\tfrac12$</span> &middot; <span class="w8l-kg">OUT: $\ell = \tfrac12$ always</span></p>
+  <!-- Exact probability masses: l axis X = 150 + 700 l (l = 0, 1/2, 1 at 150, 500, 850), baseline y = 230,
+       stick height = 160 * mass. Means and rates checked exactly in checks/check-w08-loss-lira.py ("S18"). -->
+  <div class="w8l-fig" style="max-width:820px">
+    <svg viewBox="0 0 1000 290">
+      <line x1="100" y1="230" x2="900" y2="230" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="150" y1="230" x2="150" y2="150" stroke="#003876" stroke-width="7"/>
+      <circle cx="150" cy="150" r="12" fill="#003876"/>
+      <line x1="850" y1="230" x2="850" y2="150" stroke="#003876" stroke-width="7"/>
+      <circle cx="850" cy="150" r="12" fill="#003876"/>
+      <line x1="500" y1="230" x2="500" y2="70" stroke="#5a6673" stroke-width="6" stroke-dasharray="12 8"/>
+      <circle cx="500" cy="70" r="12" fill="#5a6673"/>
+      <polygon points="500,236 488,256 512,256" fill="#d94040"/>
+    </svg>
+    <span class="fl fl-sub fl-blue" style="left:15.00%;top:40.00%">$\tfrac12$</span>
+    <span class="fl fl-sub fl-blue" style="left:85.00%;top:40.00%">$\tfrac12$</span>
+    <span class="fl fl-sub fl-grey" style="left:50.00%;top:12.50%">$1$</span>
+    <span class="fl fl-sub" style="left:15.00%;top:88.00%">$\ell = 0$</span>
+    <span class="fl fl-sub" style="left:85.00%;top:88.00%">$\ell = 1$</span>
+    <span class="fl fl-sub fl-red fl-l" style="left:52.50%;top:93.00%">both means $= \tfrac12$</span>
+  </div>
+  <div class="highlight">Coin attack: $J = 0$. Rule &ldquo;IN iff $\ell \ne \tfrac12$&rdquo;: TPR $1$, FPR $0$, $J = 1$</div>
+  <div class="cite">Score-law example, not a learner (exact check in checks/check-w08-loss-lira.py); diagram by the speaker</div>
+</div>
+
+<!-- S19 — Reference Intuition -->
+<div class="slide section-slide left w8l-sec">
+  <div class="section-num">03</div>
+  <h1>Reference Intuition</h1>
+  <div class="divider"></div>
+  <p class="subtitle">How does this same example score when it is left out?</p>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">models with $(x,y)$</div>
+    <div class="diagram-arrow">vs</div>
+    <div class="diagram-box">models without $(x,y)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">two score laws</div>
+  </div>
+</div>
+
+<!-- S20 — Repeat Training to Measure a Record's Two Score Laws -->
+<div class="slide">
+  <h2>Repeat Training to Measure a Record's Two Score Laws</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">random half of the data</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">train one model</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">repeat: 1,024 models</div>
+  </div>
+  <div class="w8l-two">
+    <div class="diagram-box">record in the half: loss joins its <strong>IN</strong> pile</div>
+    <div class="diagram-box">record left out: loss joins its <strong>OUT</strong> pile</div>
+  </div>
+  <div class="highlight">A measurement study on CIFAR-10, not yet the attack</div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022, &sect;IV-B and Figure 3 caption; diagram by the speaker</div>
+</div>
+
+<!-- S21 — Difficulty and Membership Separation Are Different -->
+<div class="slide">
+  <h2>Difficulty and Membership Separation Are Different</h2>
+  <div class="divider"></div>
+  <p class="w8l-key">Four CIFAR-10 examples &middot; horizontal: loss (log scale) &middot; vertical: count of models &middot; <span class="w8l-kr">red: IN</span> &middot; <span class="w8l-kb">blue: OUT</span></p>
+  <div style="display:flex;justify-content:center;"><img src="figs/lira-per-example-hardness.png" alt="Carlini et al. Figure 3: loss histograms of four CIFAR-10 examples over 1,024 models, members red, non-members blue; panels easy or hard to fit, inlier or outlier" style="height:450px;width:auto;display:block;"></div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022 &mdash; Figure 3 (full figure, uncropped)</div>
+</div>
+
+<!-- S22 — The Same Observed Score Can Carry Different Evidence -->
+<div class="slide">
+  <h2>The Same Observed Score Can Carry Different Evidence</h2>
+  <div class="divider"></div>
+  <p class="w8l-key">Theoretical normal laws, $\sigma = 1$: <span class="w8l-kb">IN solid</span> &middot; <span class="w8l-kg">OUT dashed</span> &middot; <span class="w8l-kr">observed $s = 3$</span></p>
+  <!-- Exact densities, s in [-3, 8]: X = x0 + 460 (s + 3)/11 (x0 = 60 for record A, 600 for record B),
+       Y = 290 - 500 pdf. A: OUT N(0,1), IN N(2,1); B: OUT N(3,1), IN N(5,1).
+       Polylines from checks/check-w08-loss-lira.py --plots ("S22 ..."). s = 3 at X = 310.9 and 850.9. -->
+  <div class="w8l-fig" style="max-width:1060px">
+    <svg viewBox="0 0 1120 330">
+      <line x1="50" y1="290" x2="530" y2="290" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="590" y1="290" x2="1070" y2="290" stroke="#5a6673" stroke-width="2.5"/>
+      <polyline points="60.0,287.8 67.0,286.4 73.9,284.3 80.9,281.2 87.9,276.9 94.8,270.9 101.8,263.0 108.8,252.8 115.8,240.3 122.7,225.2 129.7,208.0 136.7,189.0 143.6,169.0 150.6,149.0 157.6,130.3 164.5,114.0 171.5,101.3 178.5,93.3 185.5,90.5 192.4,93.3 199.4,101.3 206.4,114.0 213.3,130.3 220.3,149.0 227.3,169.0 234.2,189.0 241.2,208.0 248.2,225.2 255.2,240.3 262.1,252.8 269.1,263.0 276.1,270.9 283.0,276.9 290.0,281.2 297.0,284.3 303.9,286.4 310.9,287.8 317.9,288.7 324.8,289.2 331.8,289.6 338.8,289.8 345.8,289.9 352.7,289.9 359.7,290.0 366.7,290.0 373.6,290.0 380.6,290.0 387.6,290.0 394.5,290.0 401.5,290.0 408.5,290.0 415.5,290.0 422.4,290.0 429.4,290.0 436.4,290.0 443.3,290.0 450.3,290.0 457.3,290.0 464.2,290.0 471.2,290.0 478.2,290.0 485.2,290.0 492.1,290.0 499.1,290.0 506.1,290.0 513.0,290.0 520.0,290.0" fill="none" stroke="#5a6673" stroke-width="4" stroke-dasharray="12 8" stroke-linejoin="round"/>
+      <polyline points="60.0,290.0 67.0,290.0 73.9,290.0 80.9,290.0 87.9,290.0 94.8,290.0 101.8,289.9 108.8,289.9 115.8,289.8 122.7,289.6 129.7,289.2 136.7,288.7 143.6,287.8 150.6,286.4 157.6,284.3 164.5,281.2 171.5,276.9 178.5,270.9 185.5,263.0 192.4,252.8 199.4,240.3 206.4,225.2 213.3,208.0 220.3,189.0 227.3,169.0 234.2,149.0 241.2,130.3 248.2,114.0 255.2,101.3 262.1,93.3 269.1,90.5 276.1,93.3 283.0,101.3 290.0,114.0 297.0,130.3 303.9,149.0 310.9,169.0 317.9,189.0 324.8,208.0 331.8,225.2 338.8,240.3 345.8,252.8 352.7,263.0 359.7,270.9 366.7,276.9 373.6,281.2 380.6,284.3 387.6,286.4 394.5,287.8 401.5,288.7 408.5,289.2 415.5,289.6 422.4,289.8 429.4,289.9 436.4,289.9 443.3,290.0 450.3,290.0 457.3,290.0 464.2,290.0 471.2,290.0 478.2,290.0 485.2,290.0 492.1,290.0 499.1,290.0 506.1,290.0 513.0,290.0 520.0,290.0" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+      <polyline points="600.0,290.0 607.0,290.0 613.9,290.0 620.9,290.0 627.9,290.0 634.8,290.0 641.8,290.0 648.8,290.0 655.8,290.0 662.7,290.0 669.7,290.0 676.7,290.0 683.6,289.9 690.6,289.9 697.6,289.8 704.5,289.6 711.5,289.2 718.5,288.7 725.5,287.8 732.4,286.4 739.4,284.3 746.4,281.2 753.3,276.9 760.3,270.9 767.3,263.0 774.2,252.8 781.2,240.3 788.2,225.2 795.2,208.0 802.1,189.0 809.1,169.0 816.1,149.0 823.0,130.3 830.0,114.0 837.0,101.3 843.9,93.3 850.9,90.5 857.9,93.3 864.8,101.3 871.8,114.0 878.8,130.3 885.8,149.0 892.7,169.0 899.7,189.0 906.7,208.0 913.6,225.2 920.6,240.3 927.6,252.8 934.5,263.0 941.5,270.9 948.5,276.9 955.5,281.2 962.4,284.3 969.4,286.4 976.4,287.8 983.3,288.7 990.3,289.2 997.3,289.6 1004.2,289.8 1011.2,289.9 1018.2,289.9 1025.2,290.0 1032.1,290.0 1039.1,290.0 1046.1,290.0 1053.0,290.0 1060.0,290.0" fill="none" stroke="#5a6673" stroke-width="4" stroke-dasharray="12 8" stroke-linejoin="round"/>
+      <polyline points="600.0,290.0 607.0,290.0 613.9,290.0 620.9,290.0 627.9,290.0 634.8,290.0 641.8,290.0 648.8,290.0 655.8,290.0 662.7,290.0 669.7,290.0 676.7,290.0 683.6,290.0 690.6,290.0 697.6,290.0 704.5,290.0 711.5,290.0 718.5,290.0 725.5,290.0 732.4,290.0 739.4,290.0 746.4,290.0 753.3,290.0 760.3,290.0 767.3,289.9 774.2,289.9 781.2,289.8 788.2,289.6 795.2,289.2 802.1,288.7 809.1,287.8 816.1,286.4 823.0,284.3 830.0,281.2 837.0,276.9 843.9,270.9 850.9,263.0 857.9,252.8 864.8,240.3 871.8,225.2 878.8,208.0 885.8,189.0 892.7,169.0 899.7,149.0 906.7,130.3 913.6,114.0 920.6,101.3 927.6,93.3 934.5,90.5 941.5,93.3 948.5,101.3 955.5,114.0 962.4,130.3 969.4,149.0 976.4,169.0 983.3,189.0 990.3,208.0 997.3,225.2 1004.2,240.3 1011.2,252.8 1018.2,263.0 1025.2,270.9 1032.1,276.9 1039.1,281.2 1046.1,284.3 1053.0,286.4 1060.0,287.8" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="310.9" y1="40" x2="310.9" y2="290" stroke="#d94040" stroke-width="3" stroke-dasharray="8 6"/>
+      <line x1="850.9" y1="40" x2="850.9" y2="290" stroke="#d94040" stroke-width="3" stroke-dasharray="8 6"/>
+      <circle cx="310.9" cy="169.0" r="9" fill="#d94040"/>
+      <circle cx="850.9" cy="263.0" r="9" fill="#d94040"/>
+    </svg>
+    <span class="fl fl-sub fl-l" style="left:4.46%;top:6.06%">Record A: $(\mu_{\mathrm O}, \mu_{\mathrm I}) = (0, 2)$</span>
+    <span class="fl fl-sub fl-l" style="left:52.68%;top:6.06%">Record B: $(\mu_{\mathrm O}, \mu_{\mathrm I}) = (3, 5)$</span>
+    <span class="fl fl-sub" style="left:16.56%;top:94.50%">$0$</span>
+    <span class="fl fl-sub" style="left:24.03%;top:94.50%">$2$</span>
+    <span class="fl fl-sub fl-red" style="left:27.76%;top:94.50%">$3$</span>
+    <span class="fl fl-sub fl-red" style="left:75.97%;top:94.50%">$3$</span>
+    <span class="fl fl-sub" style="left:83.44%;top:94.50%">$5$</span>
+    <span class="fl fl-sub fl-red fl-l" style="left:29.20%;top:44.00%">favours IN</span>
+    <span class="fl fl-sub fl-red fl-r" style="left:70.50%;top:44.00%">favours OUT</span>
+  </div>
+  <div class="highlight">Same score, same confidence; the record's own reference laws decide its meaning</div>
+  <div class="cite">Schematic theoretical laws, not Figure 3 data (checks/check-w08-loss-lira.py); diagram by the speaker</div>
+</div>
+
+<!-- S23 — LiRA Derivation -->
+<div class="slide section-slide left w8l-sec">
+  <div class="section-num">04</div>
+  <h1>LiRA Derivation</h1>
+  <div class="divider"></div>
+  <p class="subtitle">The Likelihood Ratio Attack turns reference comparisons into a fitted test</p>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">reference models</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">two fitted laws</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">likelihood ratio</div>
+  </div>
+</div>
+
+<!-- S24 — Reference Models Approximate Repeated Training Worlds -->
+<div class="slide">
+  <h2>Reference Models Approximate Repeated Training Worlds</h2>
+  <div class="divider"></div>
+  <p><strong>Reference (shadow) model:</strong> trained by the attacker, same recipe, on its own data</p>
+  <div class="w8l-two">
+    <div>
+      <h3>Assumed</h3>
+      <div class="diagram-box">known training recipe</div>
+      <div class="w8l-down">+</div>
+      <div class="diagram-box">samples from the same data distribution</div>
+    </div>
+    <div>
+      <h3>Not available</h3>
+      <div class="diagram-box">the private training set</div>
+      <div class="w8l-down">&darr;</div>
+      <div class="diagram-box">mismatch distorts both reference laws</div>
+    </div>
+  </div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022, &sect;IV; diagram by the speaker</div>
+</div>
+
+<!-- S25 — Include or Exclude the Target While Training References -->
+<div class="slide">
+  <h2>Include or Exclude the Target While Training References</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">sample $D_{\mathrm{attack}}$ from the data distribution</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">target $z = (x, y)$</div>
+  </div>
+  <div class="w8l-two">
+    <div>
+      <div class="diagram-box">train on $D_{\mathrm{attack}} \cup \{z\}$</div>
+      <div class="w8l-down">&darr;</div>
+      <div class="diagram-box">IN reference model</div>
+    </div>
+    <div>
+      <div class="diagram-box">train on $D_{\mathrm{attack}} \setminus \{z\}$</div>
+      <div class="w8l-down">&darr;</div>
+      <div class="diagram-box">OUT reference model</div>
+    </div>
+  </div>
+  <div class="highlight">Repeat $N$ times with fresh samples: only the target's presence is controlled</div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022, Algorithm 1, lines 4&ndash;8; diagram by the speaker</div>
+</div>
+
+<!-- S26 — Collect Two Score Samples for This Record -->
+<div class="slide">
+  <h2>Collect Two Score Samples for This Record</h2>
+  <div class="divider"></div>
+  <div class="w8l-two">
+    <div>
+      <div class="diagram-box">IN models $f_{\mathrm{in},1}, \dots, f_{\mathrm{in},N}$</div>
+      <div class="w8l-down">&darr; score on $(x, y)$</div>
+      <div class="diagram-box filled">collection $\mathcal S_{\mathrm{IN}}$</div>
+    </div>
+    <div>
+      <div class="diagram-box">OUT models $f_{\mathrm{out},1}, \dots, f_{\mathrm{out},N}$</div>
+      <div class="w8l-down">&darr; score on $(x, y)$</div>
+      <div class="diagram-box filled">collection $\mathcal S_{\mathrm{OUT}}$</div>
+    </div>
+  </div>
+  <p>Within each collection, the sampled $D_{\mathrm{attack}}$ and the training randomness vary</p>
+  <div class="highlight">The same record $(x, y)$ is scored by every reference model</div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022, Algorithm 1; diagram by the speaker</div>
+</div>
+
+<!-- S27 — The Relevant Confidence Is the True-Label Probability -->
+<div class="slide">
+  <h2>The Relevant Confidence Is the True-Label Probability</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">query $x$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">vector $f_\theta(x)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">read entry $y$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$p$</div>
+  </div>
+  <div class="math-block">$$p = f_\theta(x)_y \qquad \text{for the target model and every reference model}$$</div>
+  <p><strong>Assumed:</strong> the label $y$ is known and a query returns the probability vector</p>
+  <div class="highlight">Not $\max_k f_\theta(x)_k$: the top class need not be the true label</div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022, &sect;IV-C and Algorithm 1; diagram by the speaker</div>
+</div>
+
+<!-- S28 — Logit Scaling Changes the Score Coordinates -->
+<div class="slide">
+  <h2>Logit Scaling Changes the Score Coordinates</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$s = \ln\frac{p}{1 - p}, \qquad 0 \lt p \lt 1$$</div>
+  <!-- Exact map: p axis X = 100 + 800 p (y = 50); s axis X = 500 + 60 s (y = 200), s in [-6.5, 6.5].
+       Connectors for s = -3, 0, 3, 6 at p = logistic(s) = 0.047, 0.5, 0.953, 0.998
+       (checks/check-w08-loss-lira.py --plots, "S28 map"). -->
+  <div class="w8l-fig" style="max-width:760px">
+    <svg viewBox="0 0 1000 250">
+      <line x1="100" y1="50" x2="900" y2="50" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="110" y1="200" x2="890" y2="200" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="137.9" y1="50" x2="320.0" y2="200" stroke="#003876" stroke-width="3"/>
+      <line x1="500.0" y1="50" x2="500.0" y2="200" stroke="#003876" stroke-width="3"/>
+      <line x1="862.1" y1="50" x2="680.0" y2="200" stroke="#003876" stroke-width="3"/>
+      <line x1="898.0" y1="50" x2="860.0" y2="200" stroke="#003876" stroke-width="3"/>
+      <circle cx="137.9" cy="50" r="7" fill="#003876"/><circle cx="500" cy="50" r="7" fill="#003876"/>
+      <circle cx="862.1" cy="50" r="7" fill="#003876"/><circle cx="898.0" cy="50" r="7" fill="#003876"/>
+      <circle cx="320" cy="200" r="7" fill="#003876"/><circle cx="500" cy="200" r="7" fill="#003876"/>
+      <circle cx="680" cy="200" r="7" fill="#003876"/><circle cx="860" cy="200" r="7" fill="#003876"/>
+    </svg>
+    <span class="fl fl-sub fl-grey fl-r" style="left:8.00%;top:20.00%">$p$</span>
+    <span class="fl fl-sub fl-grey fl-r" style="left:9.00%;top:80.00%">$s$</span>
+    <span class="fl fl-sub" style="left:13.79%;top:7.00%">$0.047$</span>
+    <span class="fl fl-sub" style="left:50.00%;top:7.00%">$0.5$</span>
+    <span class="fl fl-sub fl-r" style="left:86.60%;top:7.00%">$0.953$</span>
+    <span class="fl fl-sub fl-l" style="left:89.40%;top:7.00%">$0.998$</span>
+    <span class="fl fl-sub" style="left:32.00%;top:93.00%">$-3$</span>
+    <span class="fl fl-sub" style="left:50.00%;top:93.00%">$0$</span>
+    <span class="fl fl-sub" style="left:68.00%;top:93.00%">$3$</span>
+    <span class="fl fl-sub" style="left:86.00%;top:93.00%">$6$</span>
+  </div>
+  <div class="highlight">Strictly increasing, so rankings are unchanged; that alone says nothing about normality</div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022, &sect;IV-C (the paper's $\phi$ is our $s$); exact map in checks/check-w08-loss-lira.py</div>
+</div>
+
+<!-- S29 — The Paper Motivates Gaussian Fitting Empirically -->
+<div class="slide">
+  <h2>The Paper Motivates Gaussian Fitting Empirically</h2>
+  <div class="divider"></div>
+  <p class="w8l-key">One example &middot; left: confidence &middot; middle: loss (log axis) &middot; right: logit $s$ &middot; colours unnamed in caption</p>
+  <div style="display:flex;justify-content:center;"><img src="figs/lira-logit-scaling.png" alt="Carlini et al. Figure 4: histograms of one example's confidence, cross-entropy loss and logit-scaled confidence; only the logit panel looks approximately normal" style="width:1080px;height:auto;display:block;"></div>
+  <div class="highlight">Approximately normal after logit scaling for this example; not a guarantee for every record</div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022 &mdash; Figure 4 (full figure, uncropped)</div>
+</div>
+
+<!-- S30 — Fitted Parameters Are Estimates, Not Known Laws -->
+<div class="slide">
+  <h2>Fitted Parameters Are Estimates, Not Known Laws</h2>
+  <div class="divider"></div>
+  <!-- Illustrative samples: 12 normal quantiles (i - 1/2)/12 of IN N(2, 0.8^2) and OUT N(0.5, 1.2^2);
+       s axis X = 100 + 100 (s + 3). Sample means 2.000 / 0.500 (checks/check-w08-loss-lira.py --plots, "S30"). -->
+  <div class="w8l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1100 260">
+      <line x1="90" y1="220" x2="1010" y2="220" stroke="#5a6673" stroke-width="2.5"/>
+      <g fill="#003876">
+        <circle cx="461.5" cy="70" r="9"/><circle cx="508.0" cy="70" r="9"/><circle cx="535.0" cy="70" r="9"/><circle cx="556.1" cy="70" r="9"/>
+        <circle cx="574.5" cy="70" r="9"/><circle cx="591.6" cy="70" r="9"/><circle cx="608.4" cy="70" r="9"/><circle cx="625.5" cy="70" r="9"/>
+        <circle cx="643.9" cy="70" r="9"/><circle cx="665.0" cy="70" r="9"/><circle cx="692.0" cy="70" r="9"/><circle cx="738.5" cy="70" r="9"/>
+      </g>
+      <g fill="none" stroke="#5a6673" stroke-width="3">
+        <circle cx="242.2" cy="160" r="9"/><circle cx="312.0" cy="160" r="9"/><circle cx="352.5" cy="160" r="9"/><circle cx="384.2" cy="160" r="9"/>
+        <circle cx="411.8" cy="160" r="9"/><circle cx="437.4" cy="160" r="9"/><circle cx="462.6" cy="160" r="9"/><circle cx="488.2" cy="160" r="9"/>
+        <circle cx="515.8" cy="160" r="9"/><circle cx="547.5" cy="160" r="9"/><circle cx="588.0" cy="160" r="9"/><circle cx="657.8" cy="160" r="9"/>
+      </g>
+      <line x1="600" y1="40" x2="600" y2="100" stroke="#d94040" stroke-width="4"/>
+      <line x1="450" y1="130" x2="450" y2="190" stroke="#d94040" stroke-width="4"/>
+      <line x1="200" y1="214" x2="200" y2="226" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="400" y1="214" x2="400" y2="226" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="600" y1="214" x2="600" y2="226" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="800" y1="214" x2="800" y2="226" stroke="#5a6673" stroke-width="2.5"/>
+    </svg>
+    <span class="fl fl-blue fl-r" style="left:38.00%;top:26.92%">$\mathcal S_{\mathrm{IN}}$</span>
+    <span class="fl fl-grey fl-r" style="left:19.50%;top:61.54%">$\mathcal S_{\mathrm{OUT}}$</span>
+    <span class="fl fl-sub fl-red fl-l" style="left:70.00%;top:26.92%">$\hat\mu_{\mathrm I},\ \hat\sigma_{\mathrm I}$</span>
+    <span class="fl fl-sub fl-red fl-l" style="left:62.00%;top:61.54%">$\hat\mu_{\mathrm O},\ \hat\sigma_{\mathrm O}$</span>
+    <span class="fl fl-sub" style="left:18.18%;top:93.00%">$-2$</span>
+    <span class="fl fl-sub" style="left:36.36%;top:93.00%">$0$</span>
+    <span class="fl fl-sub" style="left:54.55%;top:93.00%">$2$</span>
+    <span class="fl fl-sub" style="left:72.73%;top:93.00%">$4$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:92.50%;top:84.62%">$s$</span>
+  </div>
+  <p>Red ticks: sample means; $\hat\sigma$: sample standard deviations of each collection</p>
+  <div class="highlight">The fit needs $\hat\sigma \gt 0$; identical scores signal a problem to diagnose, not a division by zero</div>
+  <div class="cite">Illustrative samples (checks/check-w08-loss-lira.py); Carlini et al., IEEE S&amp;P 2022, Alg. 1, lines 10&ndash;13</div>
+</div>
+
+<!-- S31 — Query the Target Model After Fitting the Reference Laws -->
+<div class="slide">
+  <h2>Query the Target Model After Fitting the Reference Laws</h2>
+  <div class="divider"></div>
+  <p class="w8l-key">Illustrative fits: <span class="w8l-kb">IN $\mathcal N(2, 0.8^2)$ solid</span> &middot; <span class="w8l-kg">OUT $\mathcal N(0.5, 1.2^2)$ dashed</span> &middot; <span class="w8l-kr">target score $s_{\mathrm{obs}} = 2.6$</span></p>
+  <!-- Exact densities of the illustrative fits, s in [-3, 6]: X = 100 + 100 (s + 3), Y = 300 - 480 pdf.
+       s_obs = 2.6 at X = 660 (checks/check-w08-loss-lira.py --plots, "S31 ..."). -->
+  <div class="w8l-fig" style="max-width:940px">
+    <svg viewBox="0 0 1100 340">
+      <line x1="90" y1="300" x2="1010" y2="300" stroke="#5a6673" stroke-width="2.5"/>
+      <polyline points="100.0,297.7 112.5,296.9 125.0,295.9 137.5,294.6 150.0,293.0 162.5,291.0 175.0,288.5 187.5,285.4 200.0,281.8 212.5,277.5 225.0,272.5 237.5,266.7 250.0,260.2 262.5,252.9 275.0,244.9 287.5,236.2 300.0,226.9 312.5,217.2 325.0,207.2 337.5,197.2 350.0,187.2 362.5,177.7 375.0,168.7 387.5,160.7 400.0,153.7 412.5,148.0 425.0,143.8 437.5,141.3 450.0,140.4 462.5,141.3 475.0,143.8 487.5,148.0 500.0,153.7 512.5,160.7 525.0,168.7 537.5,177.7 550.0,187.2 562.5,197.2 575.0,207.2 587.5,217.2 600.0,226.9 612.5,236.2 625.0,244.9 637.5,252.9 650.0,260.2 662.5,266.7 675.0,272.5 687.5,277.5 700.0,281.8 712.5,285.4 725.0,288.5 737.5,291.0 750.0,293.0 762.5,294.6 775.0,295.9 787.5,296.9 800.0,297.7 812.5,298.3 825.0,298.8 837.5,299.1 850.0,299.4 862.5,299.6 875.0,299.7 887.5,299.8 900.0,299.9 912.5,299.9 925.0,299.9 937.5,300.0 950.0,300.0 962.5,300.0 975.0,300.0 987.5,300.0 1000.0,300.0" fill="none" stroke="#5a6673" stroke-width="4" stroke-dasharray="12 8" stroke-linejoin="round"/>
+      <polyline points="100.0,300.0 112.5,300.0 125.0,300.0 137.5,300.0 150.0,300.0 162.5,300.0 175.0,300.0 187.5,300.0 200.0,300.0 212.5,300.0 225.0,300.0 237.5,300.0 250.0,300.0 262.5,300.0 275.0,299.9 287.5,299.9 300.0,299.8 312.5,299.6 325.0,299.3 337.5,298.9 350.0,298.2 362.5,297.1 375.0,295.4 387.5,293.0 400.0,289.5 412.5,284.6 425.0,278.1 437.5,269.6 450.0,258.7 462.5,245.4 475.0,229.4 487.5,210.9 500.0,190.4 512.5,168.4 525.0,145.8 537.5,123.6 550.0,103.1 562.5,85.5 575.0,72.0 587.5,63.5 600.0,60.6 612.5,63.5 625.0,72.0 637.5,85.5 650.0,103.1 662.5,123.6 675.0,145.8 687.5,168.4 700.0,190.4 712.5,210.9 725.0,229.4 737.5,245.4 750.0,258.7 762.5,269.6 775.0,278.1 787.5,284.6 800.0,289.5 812.5,293.0 825.0,295.4 837.5,297.1 850.0,298.2 862.5,298.9 875.0,299.3 887.5,299.6 900.0,299.8 912.5,299.9 925.0,299.9 937.5,300.0 950.0,300.0 962.5,300.0 975.0,300.0 987.5,300.0 1000.0,300.0" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="660" y1="30" x2="660" y2="300" stroke="#d94040" stroke-width="3" stroke-dasharray="8 6"/>
+      <circle cx="660" cy="119.3" r="9" fill="#003876"/>
+      <circle cx="660" cy="265.5" r="9" fill="#5a6673"/>
+    </svg>
+    <span class="fl fl-sub fl-blue fl-l" style="left:62.00%;top:33.00%">$\hat f_{\mathrm{IN}}(s_{\mathrm{obs}})$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:62.00%;top:72.00%">$\hat f_{\mathrm{OUT}}(s_{\mathrm{obs}})$</span>
+    <span class="fl fl-sub fl-red" style="left:60.00%;top:5.00%">$s_{\mathrm{obs}}$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:92.50%;top:88.24%">$s$</span>
+  </div>
+  <div class="highlight">$s_{\mathrm{obs}}$: same record, same transform, one query; it is never used to fit the laws</div>
+  <div class="cite">Illustrative fits (checks/check-w08-loss-lira.py); Carlini et al., IEEE S&amp;P 2022, Algorithm 1, lines 14&ndash;15</div>
+</div>
+
+<!-- S32 — Analyze an Exact Gaussian Toy Before Trusting a Fit -->
+<div class="slide">
+  <h2>Analyze an Exact Gaussian Toy Before Trusting a Fit</h2>
+  <div class="divider"></div>
+  <p><strong>Change of model:</strong> from here on the two score laws are known exactly (illustrative)</p>
+  <div class="card">
+    <h3>Exact toy.</h3>
+    <div class="math-block">$$s \mid \text{OUT} \sim \mathcal N(\mu_{\mathrm O}, \sigma_{\mathrm O}^2), \qquad s \mid \text{IN} \sim \mathcal N(\mu_{\mathrm I}, \sigma_{\mathrm I}^2), \qquad \sigma_{\mathrm O}, \sigma_{\mathrm I} \gt 0$$</div>
+  </div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">estimated laws</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">exact laws</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">what the ratio does</div>
+  </div>
+  <div class="cite">Our derivation from normal densities; LiRA's Gaussian model from Carlini et al., IEEE S&amp;P 2022, &sect;IV-C</div>
+</div>
+
+<!-- S33 — Write the Two Normal Densities at One Score -->
+<div class="slide">
+  <h2>Write the Two Normal Densities at One Score</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\mathcal N(s; \mu, \sigma^2) = \frac{1}{\sigma\sqrt{2\pi}}\exp\!\Big(-\frac{(s - \mu)^2}{2\sigma^2}\Big)$$</div>
+  <div class="w8l-two">
+    <div class="diagram-box">$f_{\mathrm{IN}}(s) = \mathcal N(s; \mu_{\mathrm I}, \sigma_{\mathrm I}^2)$</div>
+    <div class="diagram-box">$f_{\mathrm{OUT}}(s) = \mathcal N(s; \mu_{\mathrm O}, \sigma_{\mathrm O}^2)$</div>
+  </div>
+  <div class="highlight">Both densities are positive at every $s$, so $\Lambda(s) = f_{\mathrm{IN}}(s) / f_{\mathrm{OUT}}(s)$ is always defined</div>
+  <div class="cite">Our derivation from normal densities</div>
+</div>
+
+<!-- S34 — Taking the Ratio Yields a Quadratic Log Score -->
+<div class="slide">
+  <h2>Taking the Ratio Yields a Quadratic Log Score</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \log\Lambda(s) &= \ln f_{\mathrm{IN}}(s) - \ln f_{\mathrm{OUT}}(s) \\ &= \Big[-\ln\sigma_{\mathrm I} - \frac{(s - \mu_{\mathrm I})^2}{2\sigma_{\mathrm I}^2}\Big] - \Big[-\ln\sigma_{\mathrm O} - \frac{(s - \mu_{\mathrm O})^2}{2\sigma_{\mathrm O}^2}\Big] \\ &= \ln\frac{\sigma_{\mathrm O}}{\sigma_{\mathrm I}} + \frac{(s - \mu_{\mathrm O})^2}{2\sigma_{\mathrm O}^2} - \frac{(s - \mu_{\mathrm I})^2}{2\sigma_{\mathrm I}^2} \end{aligned}$$</div>
+  <div class="highlight">The $\ln\sqrt{2\pi}$ terms cancel; with unequal variances, $\log\Lambda$ is quadratic in $s$</div>
+  <div class="cite">Our derivation (numerical check in checks/check-w08-loss-lira.py)</div>
+</div>
+
+<!-- S35 — Equal Variances Cancel the Normalization Term -->
+<div class="slide">
+  <h2>Equal Variances Cancel the Normalization Term</h2>
+  <div class="divider"></div>
+  <p>Set $\sigma_{\mathrm I} = \sigma_{\mathrm O} = \sigma \gt 0$; the means may differ. Write $a = s - \mu_{\mathrm O}$, $b = s - \mu_{\mathrm I}$</p>
+  <div class="math-block">$$\begin{aligned} \log\Lambda(s) &= \underbrace{\ln\tfrac{\sigma}{\sigma}}_{=\,0} + \frac{a^2 - b^2}{2\sigma^2} = \frac{(a - b)(a + b)}{2\sigma^2} \\ &= \frac{(\mu_{\mathrm I} - \mu_{\mathrm O})\,(2s - \mu_{\mathrm I} - \mu_{\mathrm O})}{2\sigma^2} \end{aligned}$$</div>
+  <div class="highlight">Difference of squares: $a - b = \mu_{\mathrm I} - \mu_{\mathrm O}$ and $a + b = 2s - \mu_{\mathrm I} - \mu_{\mathrm O}$</div>
+  <div class="cite">Our derivation (exact check in checks/check-w08-loss-lira.py)</div>
+</div>
+
+<!-- S36 — Expanding the Squares Makes the Score Linear -->
+<div class="slide">
+  <h2>Expanding the Squares Makes the Score Linear</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\log\Lambda(s) = \frac{\mu_{\mathrm I} - \mu_{\mathrm O}}{\sigma^2}\Big(s - \frac{\mu_{\mathrm I} + \mu_{\mathrm O}}{2}\Big)$$</div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">slope $(\mu_{\mathrm I} - \mu_{\mathrm O})/\sigma^2$</div>
+    <div class="diagram-arrow">&middot;</div>
+    <div class="diagram-box filled">zero at the midpoint $\tfrac{\mu_{\mathrm I} + \mu_{\mathrm O}}{2}$</div>
+  </div>
+  <p>Halve the factor $2s - \mu_{\mathrm I} - \mu_{\mathrm O}$ against the $2$ in $2\sigma^2$</p>
+  <div class="highlight">Equal variances: the log ratio is a straight line in the logit score</div>
+  <div class="cite">Our derivation (exact and numerical checks in checks/check-w08-loss-lira.py)</div>
+</div>
+
+<!-- S37 — Higher Scores Favour IN Only Under a Mean-Order Assumption -->
+<div class="slide">
+  <h2>Higher Scores Favour IN Only Under a Mean-Order Assumption</h2>
+  <div class="divider"></div>
+  <!-- Sign-of-slope sketch only (no numeric scale): lines of slope +, -, 0 through each panel's midpoint. -->
+  <div class="w8l-fig" style="max-width:1020px">
+    <svg viewBox="0 0 1080 250">
+      <g stroke="#5a6673" stroke-width="2.5">
+        <line x1="30" y1="125" x2="330" y2="125"/><line x1="180" y1="20" x2="180" y2="230"/>
+        <line x1="390" y1="125" x2="690" y2="125"/><line x1="540" y1="20" x2="540" y2="230"/>
+        <line x1="750" y1="125" x2="1050" y2="125"/><line x1="900" y1="20" x2="900" y2="230"/>
+      </g>
+      <line x1="50" y1="215" x2="310" y2="35" stroke="#003876" stroke-width="5"/>
+      <line x1="410" y1="35" x2="670" y2="215" stroke="#003876" stroke-width="5"/>
+      <line x1="770" y1="125" x2="1030" y2="125" stroke="#003876" stroke-width="5"/>
+    </svg>
+    <span class="fl fl-sub fl-grey fl-l" style="left:31.00%;top:58.00%">$s$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:64.30%;top:58.00%">$s$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:97.60%;top:58.00%">$s$</span>
+  </div>
+  <table class="w8l-tab">
+    <tr><th>$\mu_{\mathrm I} \gt \mu_{\mathrm O}$</th><th>$\mu_{\mathrm I} \lt \mu_{\mathrm O}$</th><th>$\mu_{\mathrm I} = \mu_{\mathrm O}$</th></tr>
+    <tr><td>large $s$ favours IN</td><td>small $s$ favours IN</td><td>$\log\Lambda \equiv 0$: no evidence</td></tr>
+  </table>
+  <div class="cite">Sign of the slope in the equal-variance formula; diagram by the speaker</div>
+</div>
+
+<!-- S38 — The Same Confidence Yields Different Likelihood Ratios -->
+<div class="slide">
+  <h2>The Same Confidence Yields Different Likelihood Ratios</h2>
+  <div class="divider"></div>
+  <p>Records A and B from the same-score example: $\sigma = 1$, observed $s = 3$, so $p = 1/(1 + e^{-3}) \approx 0.9526$ for both</p>
+  <table class="w8l-tab">
+    <tr><th>record</th><th>$(\mu_{\mathrm O}, \mu_{\mathrm I})$</th><th>$\log\Lambda(3)$</th><th>$\Lambda(3)$</th></tr>
+    <tr><td class="w8l-rh">A</td><td>$(0, 2)$</td><td>$2\,(3 - 1) = 4$</td><td class="w8l-hi">$e^{4} \approx 54.60$</td></tr>
+    <tr><td class="w8l-rh">B</td><td>$(3, 5)$</td><td>$2\,(3 - 4) = -2$</td><td class="w8l-hi">$e^{-2} \approx 0.135$</td></tr>
+  </table>
+  <div class="highlight">$\Lambda$ compares two densities; it is not the probability that the record is IN</div>
+  <div class="cite">Synthetic parameters; our calculation (checks/check-w08-loss-lira.py)</div>
+</div>
+
+<!-- S39 — Choose the Decision Threshold for the Desired False-Positive Rate -->
+<div class="slide">
+  <h2>Choose the Decision Threshold for the Desired False-Positive Rate</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\text{guess IN} \iff \log\Lambda(s) \gt k, \qquad \Pr_{\text{OUT}}\big[\log\Lambda(s) \gt k\big] = a$$</div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">target FPR $a$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">OUT-law tail</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">threshold $k$</div>
+  </div>
+  <p>$k = 0$ is only one choice; a low target FPR usually needs $k$ well above $0$</p>
+  <div class="highlight">Posterior odds $=$ $\Lambda \times$ prior odds: $\Lambda$ alone is not the odds of membership</div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022, &sect;III&ndash;IV (fixed low-FPR evaluation); diagram by the speaker</div>
+</div>
+
+<!-- S40 — The Fitted Test Is Only as Faithful as Its Reference Laws -->
+<div class="slide">
+  <h2>The Fitted Test Is Only as Faithful as Its Reference Laws</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">fitted Gaussians</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">predicted FPR at $k$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">independent check</div>
+  </div>
+  <div class="w8l-two">
+    <div class="diagram-box">exact known laws: ratio test is most powerful at its size</div>
+    <div class="diagram-box">estimated or misspecified laws: no such guarantee</div>
+  </div>
+  <div class="highlight">Neyman&ndash;Pearson optimality belongs to the exact toy, not to the fitted attack</div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022, &sect;IV; diagram by the speaker</div>
+</div>
+
+<!-- S41 — LiRA's Method Is a Five-Stage Chain -->
+<div class="slide">
+  <h2>LiRA's Method Is a Five-Stage Chain</h2>
+  <div class="divider"></div>
+  <div class="w8l-algo">
+    <ol>
+      <li><strong>Reference worlds:</strong> train IN and OUT models for the target $(x, y)$</li>
+      <li><strong>Scores:</strong> logit of the true-label confidence, $s$, on every reference model</li>
+      <li><strong>Fit:</strong> $\hat\mu_{\mathrm I}, \hat\sigma_{\mathrm I}$ and $\hat\mu_{\mathrm O}, \hat\sigma_{\mathrm O}$ from the two collections</li>
+      <li><strong>Ratio:</strong> $\log\hat\Lambda(s_{\mathrm{obs}})$ from the target model's single score</li>
+      <li><strong>Threshold:</strong> guess IN when $\log\hat\Lambda \gt k$, with $k$ set for the target FPR</li>
+    </ol>
+  </div>
+  <div class="cite">Online LiRA, Carlini et al., IEEE S&amp;P 2022, Algorithm 1; summary by the speaker</div>
+</div>
+
+<!-- S42 — ROC Example -->
+<div class="slide section-slide left w8l-sec">
+  <div class="section-num">05</div>
+  <h1>ROC Example</h1>
+  <div class="divider"></div>
+  <p class="subtitle">One exact Gaussian toy, followed to a low false-positive rate &mdash; theoretical, not a benchmark</p>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">exact laws</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">threshold at FPR $a$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">TPR and the curve</div>
+  </div>
+</div>
+
+<!-- S43 — Fix the Two Laws Before Choosing a Threshold -->
+<div class="slide">
+  <h2>Fix the Two Laws Before Choosing a Threshold</h2>
+  <div class="divider"></div>
+  <p>Record A again, exact laws: $s \mid \text{OUT} \sim \mathcal N(0, 1)$, $\;s \mid \text{IN} \sim \mathcal N(2, 1)$</p>
+  <div class="math-block">$$\log\Lambda(s) = \frac{2 - 0}{1}\Big(s - \frac{2 + 0}{2}\Big) = 2s - 2$$</div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">$\mu_{\mathrm I} \gt \mu_{\mathrm O}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$\log\Lambda \gt k \iff s \gt c = \tfrac{k + 2}{2}$</div>
+  </div>
+  <div class="highlight">Because the means are ordered, thresholding the score is the ratio test</div>
+  <div class="cite">Theoretical example; our calculation (checks/check-w08-loss-lira.py)</div>
+</div>
+
+<!-- S44 — A Target FPR Determines an OUT Quantile -->
+<div class="slide">
+  <h2>A Target FPR Determines an OUT Quantile</h2>
+  <div class="divider"></div>
+  <p>$\Phi$: the standard normal cumulative distribution function. Target FPR $a = 0.001$</p>
+  <div class="math-block">$$\Pr_{\text{OUT}}[s \gt c] = 1 - \Phi(c) = 0.001 \;\Longrightarrow\; c = \Phi^{-1}(0.999) \approx 3.090232$$</div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">score $s \gt c$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">guess IN</div>
+    <div class="diagram-arrow">&middot;</div>
+    <div class="diagram-box">same as $k = 2c - 2 \approx 4.18$</div>
+  </div>
+  <div class="highlight">Only the OUT law sets the threshold; $c$ is rounded to six decimals</div>
+  <div class="cite">Theoretical example; our calculation (checks/check-w08-loss-lira.py)</div>
+</div>
+
+<!-- S45 — The IN Tail Gives Power at That Threshold -->
+<div class="slide">
+  <h2>The IN Tail Gives Power at That Threshold</h2>
+  <div class="divider"></div>
+  <p>Under IN, $s - 2 \sim \mathcal N(0, 1)$</p>
+  <div class="math-block">$$\text{TPR} = \Pr_{\text{IN}}[s \gt c] = 1 - \Phi(c - 2) = 1 - \Phi(1.090232) \approx 0.137805$$</div>
+  <table class="w8l-tab">
+    <tr><th>FPR</th><th>TPR</th></tr>
+    <tr><td>$0.1\%$</td><td class="w8l-hi">$13.78\%$</td></tr>
+  </table>
+  <div class="cite">Theoretical values for exact laws, not a measured result; our calculation (checks/check-w08-loss-lira.py)</div>
+</div>
+
+<!-- S46 — Varying the Threshold Traces a Theoretical ROC -->
+<div class="slide">
+  <h2>Varying the Threshold Traces a Theoretical ROC</h2>
+  <div class="divider"></div>
+  <p class="w8l-key">Horizontal: FPR $a$ (log scale) &middot; vertical: TPR &middot; <span class="w8l-kb">solid: exact toy</span> &middot; <span class="w8l-kg">dashed: chance, TPR $=$ FPR</span></p>
+  <!-- Exact curve TPR(a) = 1 - Phi(Phi^-1(1 - a) - 2), log10 a in [-4, 0]:
+       X = 120 + 200 (log10 a + 4), Y = 340 - 300 TPR. Point a = 0.001: (320.0, 298.7).
+       Polylines from checks/check-w08-loss-lira.py --plots ("S46 ..."). -->
+  <div class="w8l-fig" style="max-width:900px">
+    <svg viewBox="0 0 1000 380">
+      <line x1="120" y1="340" x2="930" y2="340" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="120" y1="340" x2="120" y2="30" stroke="#5a6673" stroke-width="2.5"/>
+      <g stroke="#5a6673" stroke-width="2.5">
+        <line x1="320" y1="334" x2="320" y2="346"/><line x1="520" y1="334" x2="520" y2="346"/>
+        <line x1="720" y1="334" x2="720" y2="346"/><line x1="920" y1="334" x2="920" y2="346"/>
+        <line x1="114" y1="190" x2="126" y2="190"/><line x1="114" y1="40" x2="126" y2="40"/>
+      </g>
+      <polyline points="120.0,340.0 132.5,340.0 145.0,340.0 157.5,340.0 170.0,339.9 182.5,339.9 195.0,339.9 207.5,339.9 220.0,339.9 232.5,339.9 245.0,339.9 257.5,339.9 270.0,339.8 282.5,339.8 295.0,339.8 307.5,339.7 320.0,339.7 332.5,339.7 345.0,339.6 357.5,339.5 370.0,339.5 382.5,339.4 395.0,339.3 407.5,339.2 420.0,339.1 432.5,338.9 445.0,338.7 457.5,338.5 470.0,338.3 482.5,338.1 495.0,337.8 507.5,337.4 520.0,337.0 532.5,336.5 545.0,336.0 557.5,335.4 570.0,334.7 582.5,333.8 595.0,332.9 607.5,331.8 620.0,330.5 632.5,329.0 645.0,327.3 657.5,325.4 670.0,323.1 682.5,320.5 695.0,317.5 707.5,314.0 720.0,310.0 732.5,305.4 745.0,300.0 757.5,293.8 770.0,286.7 782.5,278.4 795.0,268.9 807.5,257.8 820.0,245.1 832.5,230.4 845.0,213.5 857.5,193.9 870.0,171.3 882.5,145.2 895.0,115.0 907.5,80.2 920.0,40.0" fill="none" stroke="#5a6673" stroke-width="4" stroke-dasharray="12 8" stroke-linejoin="round"/>
+      <polyline points="120.0,327.2 132.5,326.1 145.0,325.0 157.5,323.8 170.0,322.6 182.5,321.2 195.0,319.8 207.5,318.2 220.0,316.5 232.5,314.8 245.0,312.9 257.5,310.9 270.0,308.7 282.5,306.4 295.0,304.0 307.5,301.4 320.0,298.7 332.5,295.8 345.0,292.7 357.5,289.4 370.0,286.0 382.5,282.3 395.0,278.5 407.5,274.5 420.0,270.2 432.5,265.8 445.0,261.1 457.5,256.2 470.0,251.1 482.5,245.8 495.0,240.2 507.5,234.4 520.0,228.4 532.5,222.1 545.0,215.7 557.5,209.0 570.0,202.2 582.5,195.1 595.0,187.9 607.5,180.5 620.0,173.0 632.5,165.4 645.0,157.6 657.5,149.8 670.0,142.0 682.5,134.1 695.0,126.3 707.5,118.5 720.0,110.9 732.5,103.4 745.0,96.1 757.5,89.0 770.0,82.3 782.5,75.9 795.0,69.8 807.5,64.3 820.0,59.2 832.5,54.7 845.0,50.7 857.5,47.4 870.0,44.7 882.5,42.6 895.0,41.1 907.5,40.3 920.0,40.0" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="320.0" cy="298.7" r="10" fill="#d94040"/>
+    </svg>
+    <span class="fl fl-sub" style="left:12.00%;top:95.00%">$10^{-4}$</span>
+    <span class="fl fl-sub" style="left:32.00%;top:95.00%">$10^{-3}$</span>
+    <span class="fl fl-sub" style="left:52.00%;top:95.00%">$10^{-2}$</span>
+    <span class="fl fl-sub" style="left:72.00%;top:95.00%">$10^{-1}$</span>
+    <span class="fl fl-sub" style="left:92.00%;top:95.00%">$1$</span>
+    <span class="fl fl-sub fl-r" style="left:10.80%;top:89.47%">$0$</span>
+    <span class="fl fl-sub fl-r" style="left:10.80%;top:50.00%">$0.5$</span>
+    <span class="fl fl-sub fl-r" style="left:10.80%;top:10.53%">$1$</span>
+    <span class="fl fl-sub fl-red fl-r" style="left:31.00%;top:66.00%">$(0.001,\ 0.1378)$</span>
+  </div>
+  <div class="cite">Theoretical curve for exact laws, not the paper's results (checks/check-w08-loss-lira.py)</div>
+</div>
+
+<!-- S47 — Zero Observed False Positives Can Still Occur at Nonzero FPR -->
+<div class="slide">
+  <h2>Zero Observed False Positives Can Still Occur at Nonzero FPR</h2>
+  <div class="divider"></div>
+  <p>Test $m = 1000$ held-out non-members; each is a false positive independently with probability $a = 0.001$</p>
+  <div class="math-block">$$\Pr[\text{no false positive}] = (1 - 0.001)^{1000} \approx 0.368$$</div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">true FPR $0.1\%$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">about $37\%$ of such tests show $0$ errors</div>
+  </div>
+  <div class="highlight">An observed $0$ out of $1000$ is not a measured FPR of $0$</div>
+  <div class="cite">Elementary binomial calculation under independence (checks/check-w08-loss-lira.py)</div>
+</div>
+
+<!-- S48 — Keep Fitting, Threshold Selection and Final Evaluation Distinct -->
+<div class="slide">
+  <h2>Keep Fitting, Threshold Selection and Final Evaluation Distinct</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">fit reference laws</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">choose $k$ for FPR $a$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">evaluate on fresh records</div>
+  </div>
+  <p>Separate data per stage; the last reports FPR and TPR at $k$</p>
+  <div class="w8l-two">
+    <div class="diagram-box"><strong>Toy ROC:</strong> one record, its two exact laws</div>
+    <div class="diagram-box"><strong>Pooled ROC:</strong> many target records, one rule, counted outcomes</div>
+  </div>
+  <div class="highlight">Data used to fit or select cannot also serve as the final evaluation</div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022, &sect;III-B and &sect;V (evaluation practice); diagram by the speaker</div>
+</div>
+
+<!-- S49 — Gaussian Tail Estimates Still Require Validation -->
+<div class="slide">
+  <h2>Gaussian Tail Estimates Still Require Validation</h2>
+  <div class="divider"></div>
+  <div class="w8l-two">
+    <div class="card">
+      <h3>Model-implied FPR</h3>
+      <p>Tail of the fitted OUT Gaussian beyond $k$; wrong if the fit is wrong</p>
+    </div>
+    <div class="card">
+      <h3>Held-out observed rate</h3>
+      <p>Count on fresh non-members; noisy when FPR is small</p>
+    </div>
+  </div>
+  <div class="highlight">Neither one, nor a failed attack, proves differential privacy</div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022, &sect;V&ndash;VI; diagram by the speaker</div>
+</div>
+
+<!-- S50 — Synthesis -->
+<div class="slide section-slide left w8l-sec">
+  <div class="section-num">06</div>
+  <h1>Synthesis</h1>
+  <div class="divider"></div>
+  <p class="subtitle">What the score comparison establishes, and what it does not</p>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">signal</div>
+    <div class="diagram-arrow">&middot;</div>
+    <div class="diagram-box">one attack</div>
+    <div class="diagram-arrow">&middot;</div>
+    <div class="diagram-box filled">fitted evidence</div>
+  </div>
+</div>
+
+<!-- S51 — The Practical Chain Preserves Three Separate Claims -->
+<div class="slide">
+  <h2>The Practical Chain Preserves Three Separate Claims</h2>
+  <div class="divider"></div>
+  <div class="w8l-steps">
+    <p><span class="w8l-step">1</span><strong>Loss is a signal:</strong> low loss leans IN, and proves nothing alone</p>
+    <p><span class="w8l-step">2</span><strong>A gap gives one attack:</strong> the coin attack has $J = \Delta/B$ under bounded loss</p>
+    <p><span class="w8l-step">3</span><strong>LiRA fits reference evidence:</strong> per-record IN/OUT laws, then $\log\hat\Lambda$ and a threshold</p>
+  </div>
+  <div class="diagram-flow w8l-flow">
+    <div class="diagram-box">claims 1, 2, 3</div>
+    <div class="diagram-arrow">&rarr; &times;</div>
+    <div class="diagram-box">one privacy certificate</div>
+  </div>
+  <div class="cite">Summary by the speaker; Yeom et al., IEEE CSF 2018; Carlini et al., IEEE S&amp;P 2022</div>
+</div>
+
+<!-- S52 — A Defensible Report States the Experiment and Operating Point -->
+<div class="slide">
+  <h2>A Defensible Report States the Experiment and Operating Point</h2>
+  <div class="divider"></div>
+  <table class="w8l-tab">
+    <tr><th>item</th><th>what to state</th></tr>
+    <tr><td class="w8l-rh">access</td><td class="w8l-lt">query interface, known labels, which scores</td></tr>
+    <tr><td class="w8l-rh">references</td><td class="w8l-lt">recipe, data source, number of models, score direction</td></tr>
+    <tr><td class="w8l-rh">operating point</td><td class="w8l-lt">target FPR $a$, observed FPR and TPR</td></tr>
+    <tr><td class="w8l-rh">uncertainty</td><td class="w8l-lt">held-out sizes; what zero errors could mean</td></tr>
+  </table>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022, &sect;III-B and &sect;VI; report card by the speaker</div>
+</div>
+
+<!-- S53 — Reference Comparison Is Enough Here -->
+<div class="slide">
+  <h2>Reference Comparison Is Enough Here</h2>
+  <div class="divider"></div>
+  <div class="w8l-two">
+    <div>
+      <h3>Kept</h3>
+      <div class="diagram-box">IN/OUT reference laws for each record</div>
+      <div class="w8l-down">+</div>
+      <div class="diagram-box">false-positive validation on held-out data</div>
+    </div>
+    <div>
+      <h3>Left out</h3>
+      <div class="diagram-box">probability-calibration theory</div>
+      <div class="w8l-down">&nbsp;</div>
+      <div class="diagram-box">variants beyond online LiRA</div>
+    </div>
+  </div>
+  <div class="highlight">The question is how this record scores when trained with it versus without it</div>
+  <div class="cite">Scope note by the speaker; Carlini et al., IEEE S&amp;P 2022, &sect;IV</div>
+</div>
+
+<!-- S54 — Questions -->
+<div class="slide end-slide no-footer">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Loss signal &middot; one gap attack &middot; a fitted likelihood ratio</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 54</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

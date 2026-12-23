@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 10 &mdash; Text Watermarking: Mechanism and Detection</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- w10l- scoped CSS --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes w10l-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: w10l-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; every figure label is an absolutely-positioned
+   span over the SVG. Percent coordinates come from the viewBox: left = x/W, top = y/H. */
+.w10l-fig { position:relative; width:100%; margin:0 auto; align-self:start; }
+.w10l-fig > svg { display:block; width:100%; height:auto; }
+.w10l-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.w10l-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.w10l-fig .fl-blue { color:var(--yonsei-blue); }
+.w10l-fig .fl-grey { color:#5a6673; }
+.w10l-fig .fl-green { color:#2e8b57; }
+.w10l-flow { flex-wrap:nowrap; justify-content:center; gap:10px; }
+.w10l-flow .diagram-box { font-size:1.55rem; padding:12px 18px; }
+.w10l-flow .diagram-box.w10l-mark { border-color:#2e8b57; border-width:4px; }
+.w10l-two { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:6px; }
+.w10l-two .diagram-box { font-size:1.55rem; padding:10px 14px; margin:0 auto; max-width:520px; text-align:center; }
+.w10l-two .w10l-down { text-align:center; color:#999; font-size:1.6rem; line-height:1.2; margin:2px 0; }
+.w10l-three { display:grid; grid-template-columns:1fr 1fr 1fr; gap:28px; margin-top:6px; }
+.w10l-three .diagram-box { font-size:1.55rem; padding:12px 14px; }
+.w10l-chips { display:flex; justify-content:center; gap:14px; margin:14px 0; flex-wrap:nowrap; }
+.w10l-chip { min-width:64px; padding:10px 14px; border-radius:10px; border:3px solid #8a97a5;
+  text-align:center; font-weight:600; font-size:1.55rem; color:#5a6673; background:#fff; }
+.w10l-chip.w10l-g { border-color:#2e8b57; color:#2e8b57; background:rgba(46,139,87,0.10); }
+.w10l-chip .w10l-y { display:block; color:var(--charcoal); font-weight:500; }
+.w10l-tab { border-collapse:collapse; margin:6px auto 0; width:auto; }
+.w10l-tab th, .w10l-tab td { padding:14px 22px; text-align:center; border-bottom:1px solid var(--slate); }
+.w10l-tab th { color:var(--yonsei-blue); font-weight:600; font-size:1.25rem; text-transform:none; letter-spacing:0; }
+.w10l-tab td { font-size:1.55rem; }
+.w10l-tab td.w10l-rh { text-align:left; color:var(--charcoal); font-weight:600; }
+.w10l-tab td.w10l-lt { text-align:left; }
+.w10l-sec .diagram-flow { justify-content:flex-start; margin-top:28px; }
+.w10l-sec .diagram-box { font-size:1.55rem; }
+.w10l-toc { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,auto); grid-auto-flow:column;
+  gap:34px 56px; margin-top:20px; }
+.w10l-key { color:var(--gray-text); }
+.w10l-kb { color:var(--yonsei-blue); font-weight:600; }
+.w10l-kg { color:#2e8b57; font-weight:600; }
+.w10l-kgr { color:#5a6673; font-weight:600; }
+.w10l-yl { color:#9a7400; font-weight:600; }
+.w10l-img { display:flex; justify-content:center; margin:10px 0; }
+.w10l-img img { display:block; width:1080px; max-width:100%; height:auto; }
+.cite.w10l-cite-left { max-width:92% !important; left:28px !important; transform:none !important;
+  text-align:left !important; bottom:48px !important; }
+.slide.active > .cite.w10l-cite-left { animation-name:fadeIn; }
+.w10l-bar { shape-rendering:crispEdges; }
+/* --- end w10l- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Text Watermarking: Mechanism and Detection -->
+<div class="slide title-slide active">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Data Privacy &middot; Week 10</div>
+  <h1>Text Watermarking:<br>Mechanism and Detection</h1>
+  <div class="divider"></div>
+  <p class="subtitle">What can a statistical origin marker tell us?</p>
+  <div class="spacer"></div>
+  <div class="diagram-flow w10l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">logit boost</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">green mass</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">green count</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">qualified evidence</div>
+  </div>
+  <div class="spacer"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — Promotion, Counting, Interpretation -->
+<div class="slide">
+  <h2>Promotion, Counting, Interpretation</h2>
+  <div class="divider"></div>
+  <div class="toc-list w10l-toc">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Origin and Motivation</div>
+        <div class="toc-sub">An inserted signal, not truth or membership</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Probability Promotion</div>
+        <div class="toc-sub">A logit boost raises the green mass</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Toy-Null Detection</div>
+        <div class="toc-sub">Count green hits under a stated model</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">04</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Worked Questions</div>
+        <div class="toc-sub">Mass, count and length, step by step</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">05</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">SynthID Context</div>
+        <div class="toc-sub">A 2024 production-oriented study</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">06</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Synthesis</div>
+        <div class="toc-sub">Mechanism and evidence, kept apart</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — Origin and Motivation -->
+<div class="slide section-slide left w10l-sec">
+  <div class="section-num">01</div>
+  <h1>Origin and Motivation</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Origin is not truth, and not training membership</p>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">generator</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">text with a signal</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">origin evidence</div>
+  </div>
+</div>
+
+<!-- S04 — A Watermark Is Inserted During Generation -->
+<div class="slide">
+  <h2>A Watermark Is Inserted During Generation</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">LLM probabilities</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">modified sampling</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">text</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">detector</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">score</div>
+  </div>
+  <div class="w10l-two">
+    <div>
+      <h3>Watermark</h3>
+      <p>A signal put in on purpose at generation; the detector knows the rule</p>
+    </div>
+    <div>
+      <h3>Post-hoc guess</h3>
+      <p>A style classifier applied afterwards; no signal was inserted</p>
+    </div>
+  </div>
+  <div class="highlight">This lecture: the deliberately inserted kind only</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3; Dathathri et al., Nature 2024; diagram by the speaker</div>
+</div>
+
+<!-- S05 — Origin Is a Different Target Than Membership -->
+<div class="slide">
+  <h2>Origin Is a Different Target Than Membership</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w10l-flow"><div class="diagram-box filled">one synthetic text</div></div>
+  <div class="w10l-two">
+    <div>
+      <div class="diagram-box">Origin: produced by this watermarked generator?</div>
+      <div class="w10l-down">&darr;</div>
+      <div class="diagram-box">tool: watermark detector</div>
+    </div>
+    <div>
+      <div class="diagram-box">Membership: in the training data of model $M$?</div>
+      <div class="w10l-down">&darr;</div>
+      <div class="diagram-box">tool: membership inference</div>
+    </div>
+  </div>
+  <p class="muted">Neither answer certifies: truth &middot; ownership &middot; differential privacy (DP)</p>
+  <div class="highlight">Two different questions about the same text</div>
+  <div class="cite">Dathathri et al., Nature 2024; Duan et al., COLM 2024 (membership setting); diagram by the speaker</div>
+</div>
+
+<!-- S06a — Recall: Logits Become Next-Token Probabilities -->
+<div class="slide">
+  <h2>Recall: Logits Become Next-Token Probabilities</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Recall (softmax next-token probabilities).</h3>
+    <p>Fixed context $x_{\lt t}$; the model outputs a logit $a_v$ for each token $v \in V$</p>
+    <div class="math-block">$$p(v) = \frac{e^{a_v}}{\sum_{w \in V} e^{a_w}}, \qquad p(v) \gt 0, \qquad \sum_{v \in V} p(v) = 1$$</div>
+  </div>
+  <div class="highlight">The next token is drawn: $x_t \sim p(\cdot)$, then appended to the context</div>
+  <div class="cite">Course baseline backup/02-generative/llm.html, pp.&nbsp;31&ndash;32 and 69&ndash;77; restated by the speaker</div>
+</div>
+
+<!-- S06b — A Sampling Change Enters Before the Draw -->
+<div class="slide">
+  <h2>A Sampling Change Enters Before the Draw</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">context $x_{\lt t}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">trained model</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box w10l-mark">logits $a_v$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box w10l-mark">probabilities $p(v)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">draw $x_t$</div>
+  </div>
+  <p class="w10l-key"><span class="w10l-kg">Green border:</span> where a watermark rule can change sampling</p>
+  <p>Trained parameters stay fixed, as with a temperature change</p>
+  <div class="highlight">A watermark changes the sampler, not the training</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3; diagram by the speaker</div>
+</div>
+
+<!-- S07 — Probability Promotion -->
+<div class="slide section-slide left w10l-sec">
+  <div class="section-num">02</div>
+  <h1>Probability Promotion</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Raise a selected set's probability at sampling time; training unchanged</p>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">green list $G$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">logit boost $\eta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">promoted mass $q_G$</div>
+  </div>
+</div>
+
+<!-- S08 — A Green List Selects Token Identities -->
+<div class="slide">
+  <h2>A Green List Selects Token Identities</h2>
+  <div class="divider"></div>
+  <div class="w10l-chips">
+    <div class="w10l-chip">A</div>
+    <div class="w10l-chip w10l-g">B</div>
+    <div class="w10l-chip">C</div>
+    <div class="w10l-chip w10l-g">D</div>
+  </div>
+  <p class="w10l-key">Toy vocabulary $V = \{A, B, C, D\}$ &middot; <span class="w10l-kg">green list $G = \{B, D\}$</span> &middot; <span class="w10l-kgr">complement $\{A, C\}$</span></p>
+  <div class="math-block">$$\gamma = \frac{|G|}{|V|} = \frac{2}{4} = 0.5$$</div>
+  <p>$G$ comes from a rule shared by generator and detector; its construction is not covered</p>
+  <div class="highlight">$\gamma$ counts identities: it says nothing about probability</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3, Algorithm 2 (list rule kept abstract); toy by the speaker</div>
+</div>
+
+<!-- S09 — The Green Mass Depends on the Model -->
+<div class="slide">
+  <h2>The Green Mass Depends on the Model</h2>
+  <div class="divider"></div>
+  <p>Green mass $g = \sum_{v \in G} p(v)$; same $G = \{B, D\}$ and $\gamma = 0.5$ in both panels</p>
+  <p class="w10l-key">Bars: $p(v)$ for each token &middot; <span class="w10l-kg">green: in $G$</span> &middot; <span class="w10l-kgr">grey: not in $G$</span></p>
+  <!-- Illustrative bars: baseline y = 270, height = 500 * p. Left: uniform 0.25 each; right: (0.4, 0.3, 0.2, 0.1).
+       Coordinates generated from these inputs and asserted in checks/check-w10-text-watermarking.py. -->
+  <div class="w10l-fig" style="max-width:860px">
+<svg viewBox="0 0 1000 330">
+  <line x1="70" y1="270" x2="490" y2="270" stroke="#5a6673" stroke-width="2.5"/>
+  <line x1="530" y1="270" x2="950" y2="270" stroke="#5a6673" stroke-width="2.5"/>
+  <rect class="w10l-bar" x="95.0" y="145.0" width="70.0" height="125.0" fill="#8a97a5"/>
+  <rect class="w10l-bar" x="195.0" y="145.0" width="70.0" height="125.0" fill="#2e8b57"/>
+  <rect class="w10l-bar" x="295.0" y="145.0" width="70.0" height="125.0" fill="#8a97a5"/>
+  <rect class="w10l-bar" x="395.0" y="145.0" width="70.0" height="125.0" fill="#2e8b57"/>
+  <rect class="w10l-bar" x="555.0" y="70.0" width="70.0" height="200.0" fill="#8a97a5"/>
+  <rect class="w10l-bar" x="655.0" y="120.0" width="70.0" height="150.0" fill="#2e8b57"/>
+  <rect class="w10l-bar" x="755.0" y="170.0" width="70.0" height="100.0" fill="#8a97a5"/>
+  <rect class="w10l-bar" x="855.0" y="220.0" width="70.0" height="50.0" fill="#2e8b57"/>
+</svg>
+<span class="fl fl-sub" style="left:13.00%;top:37.88%">$0.25$</span>
+<span class="fl fl-grey" style="left:13.00%;top:90.00%">A</span>
+<span class="fl fl-sub" style="left:23.00%;top:37.88%">$0.25$</span>
+<span class="fl fl-green" style="left:23.00%;top:90.00%">B</span>
+<span class="fl fl-sub" style="left:33.00%;top:37.88%">$0.25$</span>
+<span class="fl fl-grey" style="left:33.00%;top:90.00%">C</span>
+<span class="fl fl-sub" style="left:43.00%;top:37.88%">$0.25$</span>
+<span class="fl fl-green" style="left:43.00%;top:90.00%">D</span>
+<span class="fl fl-sub" style="left:59.00%;top:15.15%">$0.4$</span>
+<span class="fl fl-grey" style="left:59.00%;top:90.00%">A</span>
+<span class="fl fl-sub" style="left:69.00%;top:30.30%">$0.3$</span>
+<span class="fl fl-green" style="left:69.00%;top:90.00%">B</span>
+<span class="fl fl-sub" style="left:79.00%;top:45.45%">$0.2$</span>
+<span class="fl fl-grey" style="left:79.00%;top:90.00%">C</span>
+<span class="fl fl-sub" style="left:89.00%;top:60.61%">$0.1$</span>
+<span class="fl fl-green" style="left:89.00%;top:90.00%">D</span>
+<span class="fl fl-sub" style="left:28.00%;top:6.67%">uniform base: $g = 0.5$</span>
+<span class="fl fl-sub" style="left:74.00%;top:6.67%">toy base: $g = 0.4$</span>
+  </div>
+  <div class="cite">Illustrative distributions, not model outputs; diagram by the speaker</div>
+</div>
+
+<!-- S10 — A Positive Logit Boost Favours Green Tokens -->
+<div class="slide">
+  <h2>A Positive Logit Boost Favours Green Tokens</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$a'_v = a_v + \eta\, \mathbf 1[v \in G], \qquad p_\eta(v) = \frac{e^{a'_v}}{\sum_{w \in V} e^{a'_w}}$$</div>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">logits $a_v$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box w10l-mark">add $\eta$ on $G$ only</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">normalize</div>
+  </div>
+  <p>$\eta \gt 0$ is the watermark bias, not the DP $\delta$ (the paper writes $\delta$)</p>
+  <div class="highlight">$G$ is taken as given: no key or pseudorandom construction here</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3, Algorithm 2 (bias renamed $\eta$)</div>
+</div>
+
+<!-- S11 — Exponentiation Multiplies Selected Weights -->
+<div class="slide">
+  <h2>Exponentiation Multiplies Selected Weights</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} e^{a_v + \eta} &= e^{\eta}\, e^{a_v} = b\, e^{a_v}, \qquad b = e^{\eta} \gt 1 \\ p_\eta(v) &= \frac{w(v)}{\sum_{u \in V} w(u)}, \qquad w(v) = \begin{cases} b\, p(v), & v \in G \\ p(v), & v \notin G \end{cases} \end{aligned}$$</div>
+  <p>Divide top and bottom by $\sum_{u} e^{a_u}$: each $e^{a_v}$ becomes $p(v)$</p>
+  <div class="highlight">Functional algebra of the sampler, not a security proof</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3; derivation by the speaker</div>
+</div>
+
+<!-- S12 — The Normalizer Includes Both Groups -->
+<div class="slide">
+  <h2>The Normalizer Includes Both Groups</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} Z = \sum_{u \in V} w(u) &= b \sum_{v \in G} p(v) + \sum_{v \notin G} p(v) \\ &= b g + (1 - g) = 1 + (b - 1) g \end{aligned}$$</div>
+  <p>Uses only $\sum_{v \in V} p(v) = 1$: <strong>no assumption $g = \gamma$</strong></p>
+  <div class="highlight">Green part $bg$ plus the untouched remainder $1 - g$</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3; derivation by the speaker</div>
+</div>
+
+<!-- S13 — Dividing Yields the Promoted Mass -->
+<div class="slide">
+  <h2>Dividing Yields the Promoted Mass</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$q(v) = \frac{w(v)}{Z}, \qquad q_G = \sum_{v \in G} q(v) = \frac{b g}{1 + (b - 1) g}$$</div>
+  <p>$q_G$: probability that the next draw is green, after normalization</p>
+  <div class="highlight">Depends on the base distribution only through its green mass $g$</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3; derivation by the speaker</div>
+</div>
+
+<!-- S14a — Subtracting the Base Mass Factors the Gain -->
+<div class="slide">
+  <h2>Subtracting the Base Mass Factors the Gain</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} q_G - g &= \frac{b g - g\,[1 + (b - 1) g]}{Z} \\ &= \frac{(b - 1) g - (b - 1) g^2}{Z} \\ &= \frac{(b - 1)\, g\, (1 - g)}{Z} \end{aligned}$$</div>
+  <div class="highlight">The gain is a product of three factors over a normalizer</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3; derivation by the speaker</div>
+</div>
+
+<!-- S14b — Promotion Is Strict for Interior Mass -->
+<div class="slide">
+  <h2>Promotion Is Strict for Interior Mass</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{gathered} \underbrace{b - 1}_{\gt 0 \text{ as } \eta \gt 0} \qquad \underbrace{g}_{\gt 0} \qquad \underbrace{1 - g}_{\gt 0} \qquad \underbrace{Z = 1 + (b - 1) g}_{\ge 1} \\[6pt] 0 \lt g \lt 1 \ \Longrightarrow\ q_G - g = \frac{(b - 1) g (1 - g)}{Z} \gt 0 \end{gathered}$$</div>
+  <p><strong>Not necessarily $q_G \gt \gamma$:</strong> with $\gamma = 0.5$, $g = 0.1$ and $b = 2$, $\;q_G = 2/11 \approx 0.18$</p>
+  <div class="highlight">The boost raises the green mass above $g$, not above $\gamma$</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3; derivation and counterexample by the speaker</div>
+</div>
+
+<!-- S15 — The Endpoint Cases Cannot Move Mass -->
+<div class="slide">
+  <h2>The Endpoint Cases Cannot Move Mass</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} g = 0: &\quad q_G = \frac{0}{1} = 0 \qquad \text{no green token has probability} \\ g = 1: &\quad q_G = \frac{b}{b} = 1 \qquad \text{all probability is already green} \end{aligned}$$</div>
+  <p class="muted">Limit $\eta \to 0$: $b \to 1$, so $q_G \to g$ for every $g$</p>
+  <div class="highlight">The strict inequality needs $0 \lt g \lt 1$ and $\eta \gt 0$</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3; endpoint cases by the speaker</div>
+</div>
+
+<!-- S16 — Four Tokens Separate Size From Mass -->
+<div class="slide">
+  <h2>Four Tokens Separate Size From Mass</h2>
+  <div class="divider"></div>
+  <p class="w10l-key">Base $p = (0.4, 0.3, 0.2, 0.1)$ on A&ndash;D &middot; <span class="w10l-kg">green: $G = \{B, D\}$</span> &middot; dashed outline: identity fraction</p>
+  <!-- Illustrative bars: baseline y = 270, height = 400 * value. Tokens p = (0.4, 0.3, 0.2, 0.1);
+       summary: gamma = 2/4 (dashed outline), g = 0.3 + 0.1 (solid). Asserted in the check script. -->
+  <div class="w10l-fig" style="max-width:900px">
+<svg viewBox="0 0 1000 330">
+  <line x1="60" y1="270" x2="480" y2="270" stroke="#5a6673" stroke-width="2.5"/>
+  <line x1="560" y1="270" x2="960" y2="270" stroke="#5a6673" stroke-width="2.5"/>
+  <line x1="520" y1="30" x2="520" y2="300" stroke="#c3cad3" stroke-width="2" stroke-dasharray="8 6"/>
+  <rect class="w10l-bar" x="85.0" y="110.0" width="70.0" height="160.0" fill="#8a97a5"/>
+  <rect class="w10l-bar" x="185.0" y="150.0" width="70.0" height="120.0" fill="#2e8b57"/>
+  <rect class="w10l-bar" x="285.0" y="190.0" width="70.0" height="80.0" fill="#8a97a5"/>
+  <rect class="w10l-bar" x="385.0" y="230.0" width="70.0" height="40.0" fill="#2e8b57"/>
+  <rect class="w10l-bar" x="595.0" y="70.0" width="110.0" height="200.0" fill="none" stroke="#2e8b57" stroke-width="5" stroke-dasharray="12 7"/>
+  <rect class="w10l-bar" x="795.0" y="110.0" width="110.0" height="160.0" fill="#2e8b57"/>
+</svg>
+<span class="fl fl-sub" style="left:12.00%;top:27.27%">$0.4$</span>
+<span class="fl fl-grey" style="left:12.00%;top:90.00%">A</span>
+<span class="fl fl-sub" style="left:22.00%;top:39.39%">$0.3$</span>
+<span class="fl fl-green" style="left:22.00%;top:90.00%">B</span>
+<span class="fl fl-sub" style="left:32.00%;top:51.52%">$0.2$</span>
+<span class="fl fl-grey" style="left:32.00%;top:90.00%">C</span>
+<span class="fl fl-sub" style="left:42.00%;top:63.64%">$0.1$</span>
+<span class="fl fl-green" style="left:42.00%;top:90.00%">D</span>
+<span class="fl fl-green" style="left:65.00%;top:15.15%">$\gamma = 0.5$</span>
+<span class="fl fl-sub" style="left:65.00%;top:90.00%">identities</span>
+<span class="fl fl-green" style="left:85.00%;top:27.27%">$g = 0.4$</span>
+<span class="fl fl-sub" style="left:85.00%;top:90.00%">mass</span>
+  </div>
+  <div class="highlight">Half the identities carry 0.4 of the mass: $\gamma = 0.5$ but $g = 0.4$</div>
+  <div class="cite">Fixed synthetic input, not an LLM measurement; diagram by the speaker</div>
+</div>
+
+<!-- S17 — A Doubled Green Weight Gives Z = 1.4 -->
+<div class="slide">
+  <h2>A Doubled Green Weight Gives $Z = 1.4$</h2>
+  <div class="divider"></div>
+  <p>Boost $\eta = \ln 2$, so $b = e^{\ln 2} = 2$</p>
+  <div class="math-block">$$\begin{aligned} \text{green weights:}&\quad 2(0.3) + 2(0.1) = 0.8 = b g \\ \text{other weights:}&\quad 0.4 + 0.2 = 0.6 = 1 - g \\ Z &= 0.8 + 0.6 = 1.4 = 1 + (2 - 1)(0.4) \end{aligned}$$</div>
+  <div class="highlight">Weights $0.8$ and $0.6$ are not probabilities: they sum to $1.4$</div>
+  <div class="cite">Illustrative calculation, not an LLM measurement (checks/check-w10-text-watermarking.py)</div>
+</div>
+
+<!-- S18 — The Final Distribution Sums to One -->
+<div class="slide">
+  <h2>The Final Distribution Sums to One</h2>
+  <div class="divider"></div>
+  <p class="w10l-key">Each token: light bar = base $p$, solid bar = promoted $q$ &middot; <span class="w10l-kg">green: $G = \{B, D\}$</span></p>
+  <!-- Illustrative paired bars: baseline y = 270, height = 500 * value. Base (0.4, 0.3, 0.2, 0.1);
+       promoted (2/7, 3/7, 1/7, 1/7) = weights / 1.4. Asserted in the check script. -->
+  <div class="w10l-fig" style="max-width:900px">
+<svg viewBox="0 0 1000 330">
+  <line x1="60" y1="270" x2="940" y2="270" stroke="#5a6673" stroke-width="2.5"/>
+  <rect class="w10l-bar" x="75.0" y="70.0" width="70.0" height="200.0" fill="#8a97a5" fill-opacity="0.3" stroke="#8a97a5" stroke-width="2.5"/>
+  <rect class="w10l-bar" x="175.0" y="127.1" width="70.0" height="142.9" fill="#8a97a5"/>
+  <rect class="w10l-bar" x="295.0" y="120.0" width="70.0" height="150.0" fill="#2e8b57" fill-opacity="0.3" stroke="#2e8b57" stroke-width="2.5"/>
+  <rect class="w10l-bar" x="395.0" y="55.7" width="70.0" height="214.3" fill="#2e8b57"/>
+  <rect class="w10l-bar" x="515.0" y="170.0" width="70.0" height="100.0" fill="#8a97a5" fill-opacity="0.3" stroke="#8a97a5" stroke-width="2.5"/>
+  <rect class="w10l-bar" x="615.0" y="198.6" width="70.0" height="71.4" fill="#8a97a5"/>
+  <rect class="w10l-bar" x="735.0" y="220.0" width="70.0" height="50.0" fill="#2e8b57" fill-opacity="0.3" stroke="#2e8b57" stroke-width="2.5"/>
+  <rect class="w10l-bar" x="835.0" y="198.6" width="70.0" height="71.4" fill="#2e8b57"/>
+</svg>
+<span class="fl fl-sub fl-grey" style="left:11.00%;top:15.15%">$0.4$</span>
+<span class="fl fl-sub" style="left:21.00%;top:32.47%">$2/7$</span>
+<span class="fl fl-grey" style="left:16.00%;top:90.00%">A</span>
+<span class="fl fl-sub fl-grey" style="left:33.00%;top:30.30%">$0.3$</span>
+<span class="fl fl-sub fl-green" style="left:43.00%;top:10.82%">$3/7$</span>
+<span class="fl fl-green" style="left:38.00%;top:90.00%">B</span>
+<span class="fl fl-sub fl-grey" style="left:55.00%;top:45.45%">$0.2$</span>
+<span class="fl fl-sub" style="left:65.00%;top:54.11%">$1/7$</span>
+<span class="fl fl-grey" style="left:60.00%;top:90.00%">C</span>
+<span class="fl fl-sub fl-grey" style="left:77.00%;top:60.61%">$0.1$</span>
+<span class="fl fl-sub fl-green" style="left:87.00%;top:54.11%">$1/7$</span>
+<span class="fl fl-green" style="left:82.00%;top:90.00%">D</span>
+  </div>
+  <div class="highlight">Green total $q_G = 3/7 + 1/7 = 4/7 \approx 0.571$, up from $g = 0.4$ (not set to $\gamma$)</div>
+  <div class="cite">Illustrative calculation, not an LLM measurement; diagram by the speaker</div>
+</div>
+
+<!-- S19 — A Single-Step Result Is Not a Text-Level Guarantee -->
+<div class="slide">
+  <h2>A Single-Step Result Is Not a Text-Level Guarantee</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">$t = 1$: $\;p_1, G_1 \to g_1$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$t = 2$: $\;p_2, G_2 \to g_2$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\cdots$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$t = n$: $\;p_n, G_n \to g_n$</div>
+  </div>
+  <p>Each position has its own context, distribution, list and mass</p>
+  <p>The formula holds per step with $g = g_t$; $g_t$ may be near $0$ or $1$</p>
+  <div class="highlight">A per-step shift in mass, not a guarantee about a whole text</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3; diagram by the speaker</div>
+</div>
+
+<!-- S20 — Toy-Null Detection -->
+<div class="slide section-slide left w10l-sec">
+  <div class="section-num">03</div>
+  <h1>Toy-Null Detection</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Model first, significance second: the independence assumption is stated</p>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">green count $C$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">toy null model</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">threshold test</div>
+  </div>
+</div>
+
+<!-- S21 — A Detector Counts Green Hits -->
+<div class="slide">
+  <h2>A Detector Counts Green Hits</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">text $x_1, \dots, x_n$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">matching list rule: $G_t$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$Y_t = \mathbf 1[x_t \in G_t]$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$C = \sum_t Y_t$</div>
+  </div>
+  <div class="w10l-chips">
+    <div class="w10l-chip w10l-g">1</div><div class="w10l-chip">0</div><div class="w10l-chip w10l-g">1</div><div class="w10l-chip w10l-g">1</div><div class="w10l-chip">0</div><div class="w10l-chip w10l-g">1</div><div class="w10l-chip">0</div><div class="w10l-chip w10l-g">1</div><div class="w10l-chip w10l-g">1</div><div class="w10l-chip">0</div>
+  </div>
+  <p class="w10l-key">Illustrative indicators for $n = 10$ positions: <span class="w10l-kg">green hits</span> give $C = 6$</p>
+  <div class="highlight">Needs this watermark's rule: other generators need not carry it</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3.1; illustrative indicators; diagram by the speaker</div>
+</div>
+
+<!-- S22 — The Toy Null Is IID Bernoulli -->
+<div class="slide">
+  <h2>The Toy Null Is IID Bernoulli</h2>
+  <div class="divider"></div>
+  <p><strong>Toy null $H_0$</strong> (an assumption, not a theorem):</p>
+  <div class="math-block">$$Y_1, \dots, Y_n \stackrel{\text{iid}}{\sim} \mathrm{Bernoulli}(\gamma), \qquad C = \sum_{t=1}^{n} Y_t$$</div>
+  <p>iid: independent and identically distributed; $n \ge 1$, $\;0 \lt \gamma \lt 1$</p>
+  <p><strong>New probability space:</strong> $n$ independent coins, not the text generator</p>
+  <div class="highlight">Independence of indicators in real text is not asserted</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3.1 (null hypothesis); toy model stated by the speaker</div>
+</div>
+
+<!-- S23 — A Sum of Bernoulli Variables Is Binomial -->
+<div class="slide">
+  <h2>A Sum of Bernoulli Variables Is Binomial</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\Pr[C = k] = \binom{n}{k} \gamma^{k} (1 - \gamma)^{n - k}, \qquad k = 0, 1, \dots, n$$</div>
+  <p class="w10l-key">Probability mass of $C$ for $n = 10$, $\gamma = 0.5$ &middot; horizontal: count $k$ &middot; needs iid indicators</p>
+  <!-- Exact pmf Bin(10, 0.5): bar centre x = 100 + 80 k, baseline y = 260, height = 900 * P(C = k).
+       Asserted in checks/check-w10-text-watermarking.py. -->
+  <div class="w10l-fig" style="max-width:720px">
+<svg viewBox="0 0 1000 320">
+  <line x1="60" y1="260" x2="940" y2="260" stroke="#5a6673" stroke-width="2.5"/>
+  <rect class="w10l-bar" x="75.0" y="259.1" width="50.0" height="0.9" fill="#003876"/>
+  <rect class="w10l-bar" x="155.0" y="251.2" width="50.0" height="8.8" fill="#003876"/>
+  <rect class="w10l-bar" x="235.0" y="220.4" width="50.0" height="39.6" fill="#003876"/>
+  <rect class="w10l-bar" x="315.0" y="154.5" width="50.0" height="105.5" fill="#003876"/>
+  <rect class="w10l-bar" x="395.0" y="75.4" width="50.0" height="184.6" fill="#003876"/>
+  <rect class="w10l-bar" x="475.0" y="38.5" width="50.0" height="221.5" fill="#003876"/>
+  <rect class="w10l-bar" x="555.0" y="75.4" width="50.0" height="184.6" fill="#003876"/>
+  <rect class="w10l-bar" x="635.0" y="154.5" width="50.0" height="105.5" fill="#003876"/>
+  <rect class="w10l-bar" x="715.0" y="220.4" width="50.0" height="39.6" fill="#003876"/>
+  <rect class="w10l-bar" x="795.0" y="251.2" width="50.0" height="8.8" fill="#003876"/>
+  <rect class="w10l-bar" x="875.0" y="259.1" width="50.0" height="0.9" fill="#003876"/>
+</svg>
+<span class="fl fl-sub fl-grey" style="left:10.00%;top:89.06%">$0$</span>
+<span class="fl fl-sub fl-grey" style="left:18.00%;top:89.06%">$1$</span>
+<span class="fl fl-sub fl-grey" style="left:26.00%;top:89.06%">$2$</span>
+<span class="fl fl-sub fl-grey" style="left:34.00%;top:89.06%">$3$</span>
+<span class="fl fl-sub fl-grey" style="left:42.00%;top:89.06%">$4$</span>
+<span class="fl fl-sub fl-grey" style="left:50.00%;top:89.06%">$5$</span>
+<span class="fl fl-sub fl-grey" style="left:58.00%;top:89.06%">$6$</span>
+<span class="fl fl-sub fl-grey" style="left:66.00%;top:89.06%">$7$</span>
+<span class="fl fl-sub fl-grey" style="left:74.00%;top:89.06%">$8$</span>
+<span class="fl fl-sub fl-grey" style="left:82.00%;top:89.06%">$9$</span>
+<span class="fl fl-sub fl-grey" style="left:90.00%;top:89.06%">$10$</span>
+<span class="fl fl-sub" style="left:50.00%;top:5.79%">$0.246$</span>
+<span class="fl fl-sub fl-grey" style="left:96.00%;top:89.06%">$k$</span>
+  </div>
+  <div class="cite">Exact binomial probabilities for an illustrative $n$; diagram by the speaker</div>
+</div>
+
+<!-- S24 — Linearity Gives the Expected Green Count -->
+<div class="slide">
+  <h2>Linearity Gives the Expected Green Count</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \mathbb E[Y_t] &= 1 \cdot \gamma + 0 \cdot (1 - \gamma) = \gamma \\ \mathbb E[C] &= \mathbb E\Big[\sum_{t=1}^{n} Y_t\Big] = \sum_{t=1}^{n} \mathbb E[Y_t] = n \gamma \end{aligned}$$</div>
+  <p>Linearity of expectation: <strong>independence is not used here</strong></p>
+  <div class="highlight">Pin: $n = 100$, $\gamma = 0.5$ $\;\Rightarrow\;$ $\mathbb E[C] = 50$</div>
+  <div class="cite">Standard probability; derivation by the speaker</div>
+</div>
+
+<!-- S25 — Independence Removes Covariance Terms -->
+<div class="slide">
+  <h2>Independence Removes Covariance Terms</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \operatorname{Var}(C) &= \sum_{t} \operatorname{Var}(Y_t) + 2 \sum_{s \lt t} \operatorname{Cov}(Y_s, Y_t) \\ &\stackrel{\text{indep.}}{=} \sum_{t} \operatorname{Var}(Y_t) = n \gamma (1 - \gamma) \end{aligned}$$</div>
+  <p>$\operatorname{Var}(Y_t) = \mathbb E[Y_t^2] - \gamma^2 = \gamma - \gamma^2$, since $Y_t^2 = Y_t$</p>
+  <p><strong>Independence enters here:</strong> every covariance is $0$</p>
+  <div class="highlight">Pin: $n = 100$, $\gamma = 0.5$ $\;\Rightarrow\;$ $\operatorname{Var}(C) = 25$, standard deviation $5$</div>
+  <div class="cite">Standard probability; derivation by the speaker</div>
+</div>
+
+<!-- S26 — The z-Score Measures Excess in Null Standard Deviations -->
+<div class="slide">
+  <h2>The $z$-Score Measures Excess in Null Standard Deviations</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$z = \frac{C - n\gamma}{\sqrt{n \gamma (1 - \gamma)}}, \qquad \text{under } H_0: \ \mathbb E[z] = 0, \ \ \operatorname{Var}(z) = 1$$</div>
+  <p>Mean $0$ and variance $1$ hold exactly under the toy null</p>
+  <div class="highlight">Not exactly normal for finite $n$: $C$ takes only $n + 1$ values</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3.1 (z-statistic); moments derived by the speaker</div>
+</div>
+
+<!-- S27 — A Threshold Turns a Score Into a Test -->
+<div class="slide">
+  <h2>A Threshold Turns a Score Into a Test</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">score $z$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$z \ge z_0$ ?</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">yes: flag &middot; no: no detection</div>
+  </div>
+  <div class="math-block">$$\text{false-positive rate (FPR)} = \Pr_{H_0}[\,z \ge z_0\,]$$</div>
+  <p>Fix $z_0$ and the reject direction before looking at the text</p>
+  <div class="highlight">The FPR is a property of the null model and $z_0$, not of one text</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3.1; diagram by the speaker</div>
+</div>
+
+<!-- S28 — Sixty-Five Green Hits Give z = 3 -->
+<div class="slide">
+  <h2>Sixty-Five Green Hits Give $z = 3$</h2>
+  <div class="divider"></div>
+  <p>New worked illustration: $n = 100$, $\gamma = 0.5$, observed $C = 65$</p>
+  <div class="math-block">$$\begin{aligned} \mathbb E[C] &= 100 \times 0.5 = 50 \\ \sqrt{\operatorname{Var}(C)} &= \sqrt{100 \times 0.5 \times 0.5} = 5 \\ z &= (65 - 50) / 5 = 3 \end{aligned}$$</div>
+  <div class="highlight">A score, not an empirical FPR: its error rate needs a model or validation</div>
+  <div class="cite">Illustrative numbers by the speaker (checks/check-w10-text-watermarking.py)</div>
+</div>
+
+<!-- S29 — A Normal Tail Is Only an Approximation -->
+<div class="slide">
+  <h2>A Normal Tail Is Only an Approximation</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">$C \sim \mathrm{Bin}(100, 0.5)$: exact model</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">standardize to $z$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">treat $z$ as $\mathcal N(0, 1)$</div>
+  </div>
+  <div class="math-block">$$\Pr[\mathcal N(0,1) \ge 3] = 1 - \Phi(3) \approx 0.00135 \qquad (\text{approximate tail})$$</div>
+  <p>$\Phi$: standard normal cumulative distribution function</p>
+  <div class="highlight">Not $\Pr[\text{text is human}]$, and not a likelihood ratio</div>
+  <div class="cite">Normal approximation; value checked in checks/check-w10-text-watermarking.py</div>
+</div>
+
+<!-- S30 — The Exact Binomial Tail Is About .00176 -->
+<div class="slide">
+  <h2>The Exact Binomial Tail Is About $0.00176$</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \Pr[C \ge 65] &= \sum_{k=65}^{100} \binom{100}{k} 2^{-100} \approx 0.00176 \\ \Pr[C \gt 65] &= \Pr[C \ge 66] \approx 0.00089 \end{aligned}$$</div>
+  <p>The two differ by the single point $\Pr[C = 65] \approx 0.00086$</p>
+  <p>The normal value $0.00135$ understates this exact tail</p>
+  <div class="highlight">Exact under the toy null only: neither is a measured real-text FPR</div>
+  <div class="cite">Exact sums under $\mathrm{Bin}(100, 0.5)$ (checks/check-w10-text-watermarking.py)</div>
+</div>
+
+<!-- S31 — Real Text May Violate the Toy Premise -->
+<div class="slide">
+  <h2>Real Text May Violate the Toy Premise</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">a context repeats</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">same list $G_s = G_t$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$Y_s$ and $Y_t$ move together</div>
+  </div>
+  <p>Then covariances need not vanish, and $\operatorname{Var}(C) \ne n\gamma(1 - \gamma)$ in general</p>
+  <p>Distinct contexts alone do not prove independence either</p>
+  <div class="highlight">The iid premise is a modelling choice to be checked, not a fact</div>
+  <div class="cite">Kirchenbauer et al., ICML 2023, &sect;3.1 (repeated text); diagram by the speaker</div>
+</div>
+
+<!-- S32 — Empirical Null Checks Remain Necessary -->
+<div class="slide">
+  <h2>Empirical Null Checks Remain Necessary</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">matched unwatermarked texts</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">detector at fixed $z_0$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$k$ false positives in $m$</div>
+  </div>
+  <p>Match source, length and decoder; keep these texts held out</p>
+  <p>Report $k/m$ with its uncertainty; $k = 0$ is not a zero population rate</p>
+  <div class="highlight">Empirical FPR is an uncertain estimate, not a security guarantee</div>
+  <div class="cite">Duan et al., COLM 2024 (matched-control principle); diagram by the speaker</div>
+</div>
+
+<!-- S33 — Count Models and Text Evidence Have Different Scope -->
+<div class="slide">
+  <h2>Count Models and Text Evidence Have Different Scope</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">assumption: iid toy null</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">calculation: $z$, tails</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">validation: matched texts</div>
+  </div>
+  <div class="highlight">Each step keeps its own scope: model, arithmetic, evidence</div>
+  <div class="cite">Block recap by the speaker</div>
+</div>
+
+<!-- S34 — Worked Questions -->
+<div class="slide section-slide left w10l-sec">
+  <div class="section-num">04</div>
+  <h1>Worked Questions</h1>
+  <div class="divider"></div>
+  <p class="subtitle">New lecture illustrations, not past exam questions</p>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">mass</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">count</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">length</div>
+  </div>
+</div>
+
+<!-- S35 — Question: What Does a ln 3 Boost Do? -->
+<div class="slide">
+  <h2>Question: What Does a $\ln 3$ Boost Do?</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Question (new lecture illustration).</h3>
+    <p>Uniform base on A&ndash;D with $G = \{B, D\}$, so $g = \gamma = 0.5$; boost $\eta = \ln 3$</p>
+    <p>Find the promoted green mass $q_G$</p>
+  </div>
+  <p>Tool: $q_G = b g / (1 + (b - 1) g)$ with $b = e^{\eta}$</p>
+  <div class="highlight">Attempt: 1 minute; the answer is on the next page</div>
+  <div class="cite">Illustrative distribution by the speaker</div>
+</div>
+
+<!-- S36 — The Promoted Mass Is Three Quarters -->
+<div class="slide">
+  <h2>The Promoted Mass Is Three Quarters</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} b &= e^{\ln 3} = 3 \\ q_G &= \frac{3 \times 0.5}{1 + (3 - 1) \times 0.5} = \frac{1.5}{2} = 0.75 \end{aligned}$$</div>
+  <p>Here $g = \gamma$ only because the base is uniform; in general they differ</p>
+  <div class="highlight">Green mass rises from $0.5$ to $0.75$</div>
+  <div class="cite">Illustrative calculation (checks/check-w10-text-watermarking.py)</div>
+</div>
+
+<!-- S37 — Question: What Changes With Text Length? -->
+<div class="slide">
+  <h2>Question: What Changes With Text Length?</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Question (new lecture illustration).</h3>
+    <p><strong>New probability space:</strong> toy alternative, $Y_1, \dots, Y_n$ iid Bernoulli$(q)$, fixed $q \gt \gamma$</p>
+    <p>The detector still standardizes with the null: $z = (C - n\gamma) / \sqrt{n\gamma(1 - \gamma)}$</p>
+    <p>Find $\mathbb E[z]$ as a function of $n$</p>
+  </div>
+  <div class="highlight">Attempt: 1.5 minutes; a toy alternative, not arbitrary real text</div>
+  <div class="cite">Toy alternative stated by the speaker</div>
+</div>
+
+<!-- S38 — Expectation Yields a Square-Root Trend -->
+<div class="slide">
+  <h2>Expectation Yields a Square-Root Trend</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \mathbb E[z] &= \frac{\mathbb E[C] - n\gamma}{\sqrt{n\gamma(1 - \gamma)}} = \frac{n q - n \gamma}{\sqrt{n \gamma (1 - \gamma)}} \\ &= (q - \gamma) \sqrt{\frac{n}{\gamma (1 - \gamma)}} \end{aligned}$$</div>
+  <p>Linearity gives $\mathbb E[C] = nq$; the denominator is a constant</p>
+  <div class="highlight">Expected $z$ only: observed $z$ varies; not an FPR or power formula</div>
+  <div class="cite">Derivation by the speaker under the stated toy alternative</div>
+</div>
+
+<!-- S39 — Four Times the Length Doubles Expected z -->
+<div class="slide">
+  <h2>Four Times the Length Doubles Expected $z$</h2>
+  <div class="divider"></div>
+  <p class="w10l-key">Theoretical: $\gamma = 0.5$, $q = 0.75$ $\;\Rightarrow\;$ $\mathbb E[z] = 0.25\sqrt{n / 0.25} = 0.5\sqrt n$</p>
+  <!-- Theoretical bars: baseline y = 270, height = 45 * E[z]; E[z] = 2.5 (n = 25) and 5 (n = 100).
+       Asserted in checks/check-w10-text-watermarking.py. -->
+  <div class="w10l-fig" style="max-width:860px">
+<svg viewBox="0 0 1000 320">
+  <line x1="200" y1="270" x2="800" y2="270" stroke="#5a6673" stroke-width="2.5"/>
+  <rect class="w10l-bar" x="270.0" y="157.5" width="160.0" height="112.5" fill="#003876"/>
+  <rect class="w10l-bar" x="570.0" y="45.0" width="160.0" height="225.0" fill="#003876"/>
+</svg>
+<span class="fl fl-blue" style="left:35.00%;top:42.34%">$\mathbb E[z] = 2.5$</span>
+<span class="fl fl-sub" style="left:35.00%;top:92.81%">$n = 25$</span>
+<span class="fl fl-blue" style="left:65.00%;top:7.19%">$\mathbb E[z] = 5$</span>
+<span class="fl fl-sub" style="left:65.00%;top:92.81%">$n = 100$</span>
+  </div>
+  <div class="highlight">Two theoretical values under this iid alternative, not model measurements</div>
+  <div class="cite">Theoretical values (checks/check-w10-text-watermarking.py); diagram by the speaker</div>
+</div>
+
+<!-- S40 — Question: Does a Positive Score Certify Truth? -->
+<div class="slide">
+  <h2>Question: Does a Positive Score Certify Truth?</h2>
+  <div class="divider"></div>
+  <div class="w10l-two">
+    <div>
+      <h3>Supported, under stated assumptions</h3>
+      <div class="diagram-box">evidence that the text passed through the watermarked sampler</div>
+    </div>
+    <div>
+      <h3>Not addressed</h3>
+      <div class="diagram-box">factual accuracy &middot; training membership &middot; ownership</div>
+    </div>
+  </div>
+  <div class="highlight"><strong>Answer: No.</strong> Origin evidence says nothing about whether the content is true</div>
+  <div class="cite">Dathathri et al., Nature 2024 (scope of detection); diagram by the speaker</div>
+</div>
+
+<!-- S41 — Question: Is No Detection Proof of Human Authorship? -->
+<div class="slide">
+  <h2>Question: Is No Detection Proof of Human Authorship?</h2>
+  <div class="divider"></div>
+  <p class="w10l-key">Declared limits of a negative result:</p>
+  <ul>
+    <li>The detector looks only for the watermark it is configured for</li>
+    <li>Short text: small $n$, small expected $z$</li>
+    <li>A strict $z_0$ for a low FPR misses some watermarked text</li>
+  </ul>
+  <div class="highlight"><strong>Answer: No.</strong> Absence of this evidence, not proof of a human author</div>
+  <div class="cite">Declared limits by the speaker; Dathathri et al., Nature 2024 (scope)</div>
+</div>
+
+<!-- S42 — A Threshold Needs an Error Target -->
+<div class="slide">
+  <h2>A Threshold Needs an Error Target</h2>
+  <div class="divider"></div>
+  <div class="w10l-two">
+    <div>
+      <h3>Hypothetical 1: corpus filtering</h3>
+      <div class="diagram-box">false positive: a human document is dropped</div>
+      <div class="w10l-down">&darr;</div>
+      <div class="diagram-box">a moderate FPR target may be tolerable</div>
+    </div>
+    <div>
+      <h3>Hypothetical 2: a review trigger</h3>
+      <div class="diagram-box">false positive: a person wrongly suspected</div>
+      <div class="w10l-down">&darr;</div>
+      <div class="diagram-box">very low FPR target, plus human review</div>
+    </div>
+  </div>
+  <div class="highlight">Choose $z_0$ from the error target before testing</div>
+  <div class="cite">Synthetic scenarios by the speaker; no real case or person</div>
+</div>
+
+<!-- S43 — Basic Questions Can Be Asked Without Advanced Theory -->
+<div class="slide">
+  <h2>Basic Questions Can Be Asked Without Advanced Theory</h2>
+  <div class="divider"></div>
+  <table class="w10l-tab">
+    <tr><th>question</th><th>assumption needed</th><th>answer</th></tr>
+    <tr><td class="w10l-rh">mass</td><td class="w10l-lt">fixed $p$, $G$ and $\eta$ at one step</td><td>$q_G = 0.75$</td></tr>
+    <tr><td class="w10l-rh">count</td><td class="w10l-lt">iid toy null, $n = 100$, $\gamma = 0.5$</td><td>$z = 3$, exact tail $\approx 0.00176$</td></tr>
+    <tr><td class="w10l-rh">length</td><td class="w10l-lt">iid alternative with fixed $q$</td><td>$\mathbb E[z] = 0.5\sqrt n$</td></tr>
+  </table>
+  <p>Each answer is valid only under its own row's assumption</p>
+  <div class="cite">Answers from this lecture's worked illustrations (checks/check-w10-text-watermarking.py)</div>
+</div>
+
+<!-- S44 — SynthID Context -->
+<div class="slide section-slide left w10l-sec">
+  <div class="section-num">05</div>
+  <h1>SynthID Context</h1>
+  <div class="divider"></div>
+  <p class="subtitle">A 2024 production-oriented study, not a current deployment report</p>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">generation</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">detection</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">evaluation goals</div>
+  </div>
+</div>
+
+<!-- S45 — SynthID Modifies the Generation Interface -->
+<div class="slide">
+  <h2>SynthID Modifies the Generation Interface</h2>
+  <div class="divider"></div>
+  <p class="w10l-key"><span class="w10l-yl">Yellow:</span> the LLM, unchanged &middot; <span class="w10l-kb">blue:</span> watermarking components &middot; dashed: append and repeat</p>
+  <div class="w10l-img"><img src="figs/synthid2024-fig1-gen.png" alt="Dathathri et al. Figure 1, generation panel: preceding text goes to the LLM, giving a distribution; a random seed generator takes the watermarking key and preceding text and gives a seed; the sampling algorithm uses the distribution and the seed to output the next token, which is appended"></div>
+  <p>Key and seed generator stay black boxes; no retraining</p>
+  <div class="cite w10l-cite-left">Dathathri et al., Nature 2024 &mdash; Figure 1 (cropped: generation panel only; caption and top panel omitted)</div>
+</div>
+
+<!-- S46 — Detection Scores Text Without the Generating LLM -->
+<div class="slide">
+  <h2>Detection Scores Text Without the Generating LLM</h2>
+  <div class="divider"></div>
+  <p class="w10l-key">Inputs: text and watermarking key &middot; output: a score, then a threshold decision</p>
+  <div class="w10l-img"><img src="figs/synthid2024-fig1-det.png" alt="Dathathri et al. Figure 1, detection row: text x_1 to x_T and the watermarking key enter a scoring function; the score is compared with a threshold to decide watermarked or not watermarked"></div>
+  <p>No call to the generating LLM is needed at detection time</p>
+  <div class="highlight">The detector still needs its specified configuration and key</div>
+  <div class="cite w10l-cite-left">Dathathri et al., Nature 2024 &mdash; Figure 1 (cropped: detection row only)</div>
+</div>
+
+<!-- S47 — Deployment Evaluation Has Several Goals -->
+<div class="slide">
+  <h2>Deployment Evaluation Has Several Goals</h2>
+  <div class="divider"></div>
+  <div class="w10l-three">
+    <div class="diagram-box">text quality: preserved?</div>
+    <div class="diagram-box">detectability: signal found?</div>
+    <div class="diagram-box">latency: extra compute at generation?</div>
+  </div>
+  <p>Configurable: preserve quality, or trade some quality for detectability</p>
+  <div class="highlight">Separate axes: no single ranking follows</div>
+  <div class="cite">Dathathri et al., Nature 2024, p.&nbsp;819; diagram by the speaker, no numbers</div>
+</div>
+
+<!-- S48 — Synthesis -->
+<div class="slide section-slide left w10l-sec">
+  <div class="section-num">06</div>
+  <h1>Synthesis</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Keep mechanism claims and evidence claims separate</p>
+  <div class="diagram-flow w10l-flow">
+    <div class="diagram-box">mechanism</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">audit</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">scoped evidence</div>
+  </div>
+</div>
+
+<!-- S49 — Promotion Is Not Privacy Protection -->
+<div class="slide">
+  <h2>Promotion Is Not Privacy Protection</h2>
+  <div class="divider"></div>
+  <table class="w10l-tab">
+    <tr><th></th><th>text watermark</th><th>differential privacy</th></tr>
+    <tr><td class="w10l-rh">acts on</td><td>sampling of generated text</td><td>the training algorithm</td></tr>
+    <tr><td class="w10l-rh">gives</td><td>evidence of origin</td><td>$(\varepsilon, \delta)$ bound per training record</td></tr>
+    <tr><td class="w10l-rh">not given</td><td>any training-data guarantee</td><td>a marker on generated text</td></tr>
+  </table>
+  <div class="highlight">Neither gives truth or ownership automatically</div>
+  <div class="cite">Contrast by the speaker; Kirchenbauer et al., ICML 2023; Dathathri et al., Nature 2024</div>
+</div>
+
+<!-- S50 — A Defensible Detector Reports Its Assumptions -->
+<div class="slide">
+  <h2>A Defensible Detector Reports Its Assumptions</h2>
+  <div class="divider"></div>
+  <table class="w10l-tab">
+    <tr><th>audit item</th><th>what to state</th></tr>
+    <tr><td class="w10l-rh">null model</td><td class="w10l-lt">toy iid null or empirical null, and why</td></tr>
+    <tr><td class="w10l-rh">threshold</td><td class="w10l-lt">$z_0$ and FPR target, fixed in advance</td></tr>
+    <tr><td class="w10l-rh">matched evaluation</td><td class="w10l-lt">source, length, decoder; held-out texts</td></tr>
+    <tr><td class="w10l-rh">uncertainty</td><td class="w10l-lt">counts $k$ of $m$; no calibration claim</td></tr>
+  </table>
+  <div class="cite">Audit card by the speaker</div>
+</div>
+
+<!-- S51 — From Green Mass to Scoped Evidence -->
+<div class="slide">
+  <h2>From Green Mass to Scoped Evidence</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \eta \gt 0 \ &\stackrel{\text{boost}}{\Longrightarrow}\ q_G = \frac{b g}{1 + (b - 1) g} \gt g \quad (0 \lt g \lt 1) \\ &\stackrel{\text{count}}{\Longrightarrow}\ C = \sum_t Y_t, \quad z = \frac{C - n\gamma}{\sqrt{n\gamma(1 - \gamma)}} \\ &\stackrel{\text{iid toy null}}{\Longrightarrow}\ \mathbb E[z] = 0, \ \operatorname{Var}(z) = 1; \ \text{binomial tail} \end{aligned}$$</div>
+  <div class="highlight">Then validate the FPR on matched texts: origin evidence under stated assumptions</div>
+  <div class="cite">Closing chain by the speaker</div>
+</div>
+
+<!-- S52 — Questions -->
+<div class="slide end-slide no-footer">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Green mass &middot; green count &middot; scoped evidence</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 54</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

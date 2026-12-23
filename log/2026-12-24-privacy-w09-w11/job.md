@@ -3,11 +3,11 @@ size: large
 deck: courses/privacy/lectures/04-llm-privacy/ (six new main decks and six paired instructor notes)
 audience / mode / duration: master's students; rigorous selected theory with stepwise LLM background; W9–W11 each120-minute lecture+60-minute historical problem session (540min total)
 baseline: a7b70fc195c20f6cabcc264315b3e68dbe169271
-id commit: SHA pending; required ID-only commit has not yet been independently identified or verified
-branch: 2026-12-24-privacy-w09-w11 (REST-verified pushed head cd40bd70b27cbaef6bfc40b3effdc760329d3df0; local checkpoint e86efb00e183eeaa5940f634a1d265d252318878 reported not pushed; remaining draft/ID inventory pending)
+id commit: e9891bf00ae9367fa57561bfbcb05a2b6a4277e5 (pushed; all12HTML changes verified attribute-only)
+branch: 2026-12-24-privacy-w09-w11 (REST-verified pushed head 8faf6282df4c1deed20dce80b3492ee2e907fd5f)
 pr: none; child of 2026-12-23-privacy-14week-refactor, no separate PR
 state: in-work
-round: 0 of 3
+round: 1 of 3
 albert decisions:
   - 2026-12-23 20:15KST C18 approves parentplan-v2 stages1–3; C19–C22 authorize sequential folders, per-folder commits, actual-limit five-hour recovery and brief Slack commit/limit updates. This full stage4 plan implements that approval without curriculum/time/depth changes.
   - 2026-12-24: parent integration checkpointa7b70fc195c20f6cabcc264315b3e68dbe169271 verified as direct child of approved folder3 closeout478926a2189686662bf3c65a2b8de7244a10a794. Only parent job/evidence/work-r0-folder3 logs changed; frozen earlier reports unchanged; all six reviewer parent records matched before living updates; GitHub REST parent head matches. Course incomplete3/6integrated,639main+639notes,1440min. Administrative verification does not consume a parent content-review round.
@@ -32,11 +32,19 @@ albert decisions:
   - 2026-12-24 01:36KST: builder confirms nothing pushed beyond cd40bd7. Independently verified REST child head cd40bd70b27cbaef6bfc40b3effdc760329d3df0. Exact ancestry: baselinea7b70fc →157c257524d47f366f5d3e3471c742ccf68fbfbc (four child planning-record copies only) →cd40bd70b27cbaef6bfc40b3effdc760329d3df0 (folder4 leaf stub registration only). No teaching deck content is included in that pushed checkpoint. Plan-v1, requests and evidence copies are byte-identical; initial job.md contains the01:06 acknowledgment version and differs from the current working header only by subsequent recorded living updates.
   - P7 leaf/three-ancestor outlines and work-r1 remain in progress per builder. Refresh this living header at the next push; no change to the work order or frozen plan. Await completed pushed work-r1 and full commit inventory. Still in-work round0/3, no content review/approval; parent integration and folders5–6 remain held. No actual limit/timer.
 
+  - 2026-12-24 01:40KST: complete work-r1 received at 8faf6282df4c1deed20dce80b3492ee2e907fd5f. GitHub REST child head matches; all four reviewer records byte-identical before this update. ID-only commit e9891bf00ae9367fa57561bfbcb05a2b6a4277e5 independently verified: all12HTML diffs add only main/article data-slide-id attributes. State in-review, round1/3; full independent content/source/visual review underway. Builder reports248main+248notes/540min; these are not yet independently accepted. Content/outlines through604d2d6, all report-listed commits now pushed. Parent/laterfolders/F09/PR/merge held; no actual limit/timer.
+
+
+  - 2026-12-24 round1 review complete: exact8faf6282df4c1deed20dce80b3492ee2e907fd5f verdict revise. Full independent source/main/note/render review accepts the structure and all reported splits:54/29/54/27/50/34=248main+248notes,540min. Twelve blockers F01–F12 concern quantity semantics, statistical/model/game qualifications, epsilon-zero note wording, missing glyphs and two absent exhibits. Nonblocking F13–F14 are check-coverage/source/wording cleanups. Six checks/twelve lints pass; no page/note overflow; findings govern approval, not passing checks alone.
+  - Complete plan-v2.md supersedes plan-v1 for round2; planner owns the positive-score versus positive-detection repair and clarifies recap numerical premises/null-model switch. Evidence E20–E23 appended, requests C01–C22 unchanged. Scope/depth/argument/all teaching budgets unchanged; no further Albert curriculum approval needed. Keep stable IDs and accepted splits; additional necessary splits divide existing minutes. Do not alter frozen earlier records.
+  - Work order issued with plan-v2/review-r1: state in-work, round1/3 consumed. Implement F01–F12, disposition F13–F14, refresh this child's living records and scoped outlines, return complete work-r2 with exact pushedSHA/new-commit purposes/ID-page mapping/checks/changed-and-neighbour renders. No parent records copied during child work. Parent remainsa7b70fc,3/6integrated639main+639notes1440min; child built cumulative887main+887notes1980min is NOT parent integration. Folders5–6/F09/PR/merge held. No actual sessionlimit/timer. Slack new-commit update already sent for this handoff; no duplicate routine review-round post.
+
 ## Sizing and gate
 Large: three new lectures and three historical problem sessions in a structural refactor. Parent approved audience/objectives/exclusions/evidence/argument/time budgets supply stages1–3. This plan is the complete stage4 work order. Maximum three review rounds; only blockers trigger another. Reviewer writes planning/review records only, never teaching sources or commits.
 
 ## Records and next action
 - requests.md: unchangedC01–C22, append-only.
-- evidence.md: E01–E19, append-only; exact local baseline, primary published versions, checked math/solution contracts and figure provenance. Later clarification entries, if any, supersede only what they explicitly name.
-- plan-v1.md: full slide-level specifications, six disjoint pair packages plus sharedP7, complete time/request/source coverage. Frozen when announced.
-- job.md: livingheader. Next expected pointer: child initial log commit or complete work-r1 with exact pushed SHA. Initial push must copy only thischild's records, not parentlivingupdates.
+- evidence.md: E01–E23, append-only; source facts, checked examples, round1 clarifications and independent QA. Corrections supersede only the wording/adoption choices they explicitly name.
+- plan-v1.md: frozen historical specification. plan-v2.md: complete active round2 specification, same scope/time, with explicit corrections and accepted split mapping. Both frozen once announced.
+- review-r1.md: frozen round1 verdict revise, F01–F12 blocking; F13–F14 nonblocking.
+- job.md: living header. Next expected pointer: complete work-r2 with exact pushed SHA. Copy only this child's current records, not parent living updates.

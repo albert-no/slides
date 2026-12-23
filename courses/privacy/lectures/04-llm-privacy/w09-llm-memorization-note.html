@@ -33,7 +33,7 @@
 <h1>Data Privacy &middot; Week 9: LLM Foundations and Memorization &mdash; Notes</h1>
 <p class="meta">Companion to <code>w09-llm-memorization.html</code> (54 slides, 120 minutes). Audience: master-level students who know probability, conditional probability and logarithms; no deep-learning expertise is assumed. Rigorous mode: the chain-rule derivation, the rank–exposure threshold proof and the repeated-draw formula are on the slides; this note adds the reasoning between lines.</p>
 <p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by slide number and title. Each article gives the pace (section, minutes for the slide, elapsed time at its end), a one-sentence <em>Message</em>, the explanation to give in class, then <em>Details</em> where needed and <em>Sources</em> (plan row, evidence IDs, paper locators and baseline pages in <code>backup/02-generative/</code> and <code>backup/03-memorization/</code>).</p>
-<p class="meta"><strong>Conventions.</strong> Tokens $x_1,\dots,x_T$, prefix $x_{\lt t}$, vocabulary $V$, logits $a_v$, $p(v)=\exp(a_v)/\sum_u\exp(a_u)$. $L_{\mathrm{sum}}=-\sum_t\ln p_\theta(x_t\mid x_{\lt t})$ in nats (natural log), $L_{\mathrm{mean}}=L_{\mathrm{sum}}/T$, $\mathrm{PPL}=\exp(L_{\mathrm{mean}})$. Canaries: $N$ candidates, rank $r$ with a fixed code-order tie rule, exposure $E=\log_2N-\log_2r$ in bits, list budget $K$. Repeated draws: single-draw match probability $q$, $m$ independent draws, success $1-(1-q)^m$; Hayes et al. write $p_z$, $n$ and $p$. IN $=1$, OUT $=0$. All strings are synthetic and public; all toy numbers are illustrative and reproduced by <code>checks/check-w09-llm-memorization.py</code>. Its <code>--plots</code> option generates the plotted coordinates; the script does not compare them with the slides' SVG. Papers: Carlini, Liu, Erlingsson, Kos, Song, “The Secret Sharer”, USENIX Security 2019; Hayes et al., “Measuring memorization in language models via probabilistic extraction”, NAACL 2025, pp. 9266&ndash;9291.</p>
+<p class="meta"><strong>Conventions.</strong> Tokens $x_1,\dots,x_T$, prefix $x_{\lt t}$, vocabulary $V$, logits $a_v$, $p(v)=\exp(a_v)/\sum_u\exp(a_u)$. $L_{\mathrm{sum}}=-\sum_t\ln p_\theta(x_t\mid x_{\lt t})$ in nats (natural log), $L_{\mathrm{mean}}=L_{\mathrm{sum}}/T$ in nats per token, $\mathrm{PPL}=\exp(L_{\mathrm{mean}})$ (dimensionless). Canaries: $N$ candidates, ordinal rank $r$ with a fixed code-order tie rule, exposure $E=\log_2N-\log_2r$ in bits, list budget $K$. Repeated draws: single-draw match probability $q$, $m$ independent draws, success $1-(1-q)^m$; Hayes et al. write $p_z$, $n$ and $p$. IN $=1$, OUT $=0$. All strings are synthetic and public; all toy numbers are illustrative and reproduced by <code>checks/check-w09-llm-memorization.py</code>. Its <code>--plots</code> option generates the plotted coordinates; the script does not compare them with the slides' SVG. Papers: Carlini, Liu, Erlingsson, Kos, Song, “The Secret Sharer”, USENIX Security 2019; Hayes et al., “Measuring memorization in language models via probabilistic extraction”, NAACL 2025, pp. 9266&ndash;9291.</p>
 <p class="meta"><strong>Timing.</strong> Total 120 minutes. Sections: Language-model background (slides 1&ndash;16) 40 min; Likelihood and loss (slides 17&ndash;26) 20 min; Controlled canaries (slides 27&ndash;38) 30 min; Probabilistic measurement (slides 39&ndash;48) 20 min; Synthesis (slides 49&ndash;54) 10 min. If time is short, shorten the background walk-throughs (S05&ndash;S09) and the synthesis checklist, not the proofs or the worked examples.</p>
 
 <!-- S01 — LLM Foundations and Memorization -->
@@ -87,7 +87,7 @@
 <article data-slide-id="S05">
 <h2>5. Tokens Are Model Inputs</h2>
 <p class="pace">Language-model background &middot; &asymp;3 min &middot; elapsed &asymp;7.5 min</p>
-<p class="msg"><span class="kt">Message.</span> A model never sees characters or words; it sees token IDs from a fixed vocabulary $V$.</p>
+<p class="msg"><span class="kt">Message.</span> The model consumes token IDs from a fixed vocabulary $V$ rather than the displayed raw text.</p>
 <p>The split and the IDs on the slide are made up for illustration and do not come from any real tokenizer. The point is the interface: text in, a sequence of integers out.</p>
 <p>Because a different tokenizer cuts the same text differently, every probability, loss and perplexity later in the lecture is tied to one tokenizer.</p>
 <div class="detail"><h3>Details</h3>
@@ -198,12 +198,13 @@
 </div>
 </article>
 
-<!-- S13b — Pretraining Lowers Loss on Those Targets -->
+<!-- S13b — Pretraining Aims to Lower Average Loss -->
 <article data-slide-id="S13b">
-<h2>14. Pretraining Lowers Loss on Those Targets</h2>
+<h2>14. Pretraining Aims to Lower Average Loss</h2>
 <p class="pace">Language-model background &middot; &asymp;2.5 min &middot; elapsed &asymp;32 min</p>
-<p class="msg"><span class="kt">Message.</span> Training adjusts $\theta$ to lower the average negative log-probability of the observed targets.</p>
+<p class="msg"><span class="kt">Message.</span> Pretraining adjusts $\theta$ to lower the corpus-average negative log-probability of the observed targets.</p>
 <p>The loss on one pair is $-\ln p_\theta(x_t \mid x_{\lt t})$; pretraining minimises its average over the corpus.</p>
+<p>That is an objective for the average, not a promise for each target: an update that lowers the average loss need not make every observed target more probable.</p>
 <p>Whatever the model retains about its data, it retains in $\theta$. That is why the later measurements all query the trained model.</p>
 <div class="detail"><h3>Details</h3>
 <p>Second half of plan row S13. The objective is the mean per-token negative log-likelihood, as in the baseline.</p>
@@ -231,8 +232,8 @@
 <h2>16. Supplied Context Is Not a Training Update</h2>
 <p class="pace">Language-model background &middot; &asymp;4 min &middot; elapsed &asymp;40 min</p>
 <p class="msg"><span class="kt">Message.</span> Text supplied in the prompt at inference time conditions the output but does not update $\theta$.</p>
-<p>Left: pretraining or SFT data changes the parameters, and the change persists. Right: a document pasted into the prompt is used for this answer only, with the same $\theta$.</p>
-<p>So an output that repeats context is not evidence that the context was a training record. Today's measurements concern the training route.</p>
+<p>Left: pretraining or SFT data changes the parameters, and the change can persist into later answers. That does not mean every training record is reproduced. Right: a document pasted into the prompt is available in this inference context, with the same $\theta$.</p>
+<p>Supplying text in the prompt does not by itself update these parameters or establish training membership. Nor does it show the text was absent from training: the same text may also be a training record. An output that repeats context is therefore no evidence either way. Today's measurements concern the training route.</p>
 <div class="detail"><h3>Sources</h3>
 <p>Plan S15; E02.</p>
 </div>
@@ -344,8 +345,8 @@
 <article data-slide-id="S23b">
 <h2>25. Mean Loss Converts to a Perplexity of About 2.52</h2>
 <p class="pace">Likelihood and loss &middot; &asymp;1.5 min &middot; elapsed &asymp;59 min</p>
-<p class="msg"><span class="kt">Message.</span> Worked example, step 2: the mean loss $0.9242$ gives a perplexity of about $2.52$.</p>
-<p>Divide by three tokens, then exponentiate: $16^{1/3}\approx2.5198$. Its reciprocal $0.3969$ is the geometric mean of the three factors.</p>
+<p class="msg"><span class="kt">Message.</span> Worked example, step 2: the mean loss $\ln 16/3\approx0.9242$ gives a perplexity of about $2.52$.</p>
+<p>Divide by three tokens, then exponentiate: $\exp(\ln 16/3)=16^{1/3}\approx2.5198$. Its reciprocal $16^{-1/3}=(0.5\cdot0.25\cdot0.5)^{1/3}$ is exactly the geometric mean of the three factors, $\approx0.3969$.</p>
 <p>Read it as: on average the model was as uncertain as a fair choice among about two and a half options per token.</p>
 <div class="detail"><h3>Sources</h3>
 <p>Plan S23; E02; <code>checks/check-w09-llm-memorization.py</code>.</p>
@@ -636,8 +637,8 @@
 <article data-slide-id="S45">
 <h2>48. The Measurement Remains Conditional</h2>
 <p class="pace">Probabilistic measurement &middot; &asymp;1 min &middot; elapsed &asymp;110 min</p>
-<p class="msg"><span class="kt">Message.</span> Every match probability is conditional on model, prefix, target, decoder and number of draws.</p>
-<p>Change one item and $q$ must be estimated again.</p>
+<p class="msg"><span class="kt">Message.</span> The single-draw match probability $q$ is conditional on model, prefix, target and decoder; the number of draws $m$ sets the repetition budget.</p>
+<p>Changing the model, prefix, target or decoder may change $q$, so $q$ must be estimated again. With $q$ fixed, changing $m$ leaves the single-draw probability unchanged but changes the repeated-match probability $1-(1-q)^m$.</p>
 <div class="detail"><h3>Sources</h3>
 <p>Plan S45; E05, E06.</p>
 </div>
@@ -659,7 +660,7 @@
 <h2>50. Three Measurements Answer Different Questions</h2>
 <p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;113.5 min</p>
 <p class="msg"><span class="kt">Message.</span> Likelihood, candidate rank and repeated match answer three different questions.</p>
-<p>Likelihood: how well $\theta$ predicts a given text. Rank and exposure: where an inserted code sits among fixed alternatives. Repeated match: how often a decoder emits the target.</p>
+<p>Likelihood: how well $\theta$ predicts a given text. Rank and exposure: where an inserted code sits among fixed alternatives (rank is an ordinal position; exposure is in bits). Repeated match: how often a decoder emits the target.</p>
 <p>A number from one column cannot stand in for another.</p>
 <div class="detail"><h3>Sources</h3>
 <p>Plan S47; E02&ndash;E06.</p>
@@ -671,7 +672,7 @@
 <h2>51. A Defensible Comparison Fixes Its Experiment</h2>
 <p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;116.5 min</p>
 <p class="msg"><span class="kt">Message.</span> Report a measurement together with the four settings that define it.</p>
-<p>Model and tokenizer; scored span and record boundaries; candidate space and tie rule; decoder and number of draws.</p>
+<p>The slide lays them out as a four-row audit table: setup (model and tokenizer); scored record (scored span and record boundaries); candidate convention (candidate space and tie rule); sampling budget (decoder and number of draws).</p>
 <p>Without them, two numbers cannot be compared.</p>
 <div class="detail"><h3>Sources</h3>
 <p>Plan S48; E02&ndash;E06.</p>
@@ -682,9 +683,9 @@
 <article data-slide-id="S49">
 <h2>52. Does High Exposure Prove Training Membership? No</h2>
 <p class="pace">Synthesis &middot; &asymp;2 min &middot; elapsed &asymp;118.5 min</p>
-<p class="msg"><span class="kt">Message.</span> No: high exposure ranks an inserted code high; it does not prove that an unknown string was trained on.</p>
-<p>In a canary experiment membership is known by design, and exposure measures how high the inserted code rose.</p>
-<p>For an unknown string, a high rank could mean it was trained on or that it is simply predictable.</p>
+<p class="msg"><span class="kt">Message.</span> No: high exposure places an inserted code near the top of the candidate ranking; it does not prove that an unknown string was trained on.</p>
+<p>In a canary experiment membership is known by design, and exposure shows where the inserted code ranks among the fixed candidates. The experiment shown makes no before/after rank comparison.</p>
+<p>For an unknown string, a place near the top of the ranking could mean it was trained on or that it is simply predictable.</p>
 <div class="detail"><h3>Sources</h3>
 <p>Plan S49; E03, E04.</p>
 </div>
@@ -695,7 +696,7 @@
 <h2>53. From Token Scores to Scoped Evidence</h2>
 <p class="pace">Synthesis &middot; &asymp;1 min &middot; elapsed &asymp;119.5 min</p>
 <p class="msg"><span class="kt">Message.</span> The recap: four steps, each evidence inside its own experiment.</p>
-<p>Tokens and conditional probabilities; likelihood in nats; canary rank and exposure in bits; repeated draws for one setup and decoder.</p>
+<p>Tokens and conditional probabilities; total log loss in nats, mean log loss in nats per token, and dimensionless perplexity; canary rank (an ordinal position) and exposure in bits; repeated draws for one setup and decoder.</p>
 <div class="detail"><h3>Sources</h3>
 <p>Plan S50.</p>
 </div>

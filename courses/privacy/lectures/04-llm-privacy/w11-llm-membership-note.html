@@ -166,7 +166,7 @@
 <h2>11. Recall Mean Next-Token Loss</h2>
 <p class="pace">Sequence-loss score &middot; &asymp;3 min &middot; elapsed &asymp;23.5 min</p>
 <p class="msg"><span class="kt">Message.</span> The mean next-token loss averages $-\ln p_\theta(x_t \mid x_{\lt t})$ over a fixed scored span.</p>
-<p>For a scored span $x_1, \dots, x_T$ with true prefixes $x_{\lt t}$, the mean loss is $L_{\mathrm{mean}} = -\frac1T\sum_t \ln p_\theta(x_t \mid x_{\lt t})$, in nats. The total is $L_{\mathrm{sum}} = T L_{\mathrm{mean}}$ and perplexity is $e^{L_{\mathrm{mean}}}$. The tokenizer, the scored span and the conditioning prefix are fixed parts of the definition.</p>
+<p>For a scored span $x_1, \dots, x_T$ with true prefixes $x_{\lt t}$, the mean loss is $L_{\mathrm{mean}} = -\frac1T\sum_t \ln p_\theta(x_t \mid x_{\lt t})$, in nats per token. The total log loss is $L_{\mathrm{sum}} = T L_{\mathrm{mean}}$, in nats, and perplexity $e^{L_{\mathrm{mean}}}$ is dimensionless; the &ldquo;nats&rdquo; on the slide refers to the losses only. The tokenizer, the scored span and the conditioning prefix are fixed parts of the definition.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>Plan S11; E02, E13. Baseline <code>mia5-llm.html</code> p8 (“Perplexity Baseline”).</p>
@@ -262,7 +262,7 @@
 <h2>19. Recall LiRA's Same-Record Comparison</h2>
 <p class="pace">Sequence-loss score &middot; &asymp;2 min &middot; elapsed &asymp;44.5 min</p>
 <p class="msg"><span class="kt">Message.</span> LiRA compares one record's score across worlds where it was and was not trained on, not losses of different records.</p>
-<p>Recall the idea only: for a fixed record $x^\star$, consider its score distribution under models trained with it (IN) and without it (OUT). The difficulty of $x^\star$ shifts both curves together, so the comparison isolates the training event. This lecture does not build an LLM reference model or a reference-contrast score; the point is the contrast with comparing different records' losses.</p>
+<p>Recall the idea only: for a fixed record $x^\star$, consider its score distribution under models trained with it (IN) and without it (OUT). Holding the record fixed accounts for its record-specific baseline under the matched IN/OUT setup. It does not guarantee that difficulty translates both laws equally, and it does not remove every confound. This lecture does not build an LLM reference model or a reference-contrast score; the point is the contrast with comparing different records' losses.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>Plan S19; E13, E19. LiRA: Carlini et al., IEEE S&amp;P 2022. Baseline pp35–36 (Reference Model) omitted per the plan guardrail.</p>
@@ -468,10 +468,10 @@
 <h2>36. Duan Evaluates Known-Data Pretrained Models</h2>
 <p class="pace">Matched evaluation &middot; &asymp;3 min &middot; elapsed &asymp;87 min</p>
 <p class="msg"><span class="kt">Message.</span> Duan et al. evaluate pretrained models whose training data are known.</p>
-<p>Target model: Pythia-DEDUP 12B, trained on the deduplicated Pile. Members come from the Pile training split and nonmembers from its test split. Records are documents over 100 words, truncated to 200 words. The slides show a selection: two of seven domains (Wikipedia, GitHub) and two of five attacks (LOSS, Min-K% Prob). The metric is AUC, the area under the ROC curve.</p>
+<p>Target model: Pythia-DEDUP 12B, trained on the deduplicated Pile. Members come from the Pile training split and nonmembers from its test split. Records are documents over 100 words, truncated to at most 200 words. The slides show a selection: two of seven domains (Wikipedia, GitHub) and two of five attacks (LOSS, Min-K% Prob). The metric is AUC, the area under the ROC curve.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>Plan S36; E15, E19. Duan et al., COLM 2024, §3 (p3). Baseline <code>mia5-llm.html</code> p65 (“Do MIAs Work on LLMs?”).</p>
+<p>Plan S36; E15, E19. Duan et al., COLM 2024, §3 (pp3–4). Baseline <code>mia5-llm.html</code> p65 (“Do MIAs Work on LLMs?”).</p>
 </div>
 </article>
 
@@ -540,7 +540,7 @@
 <h2>42. Separate Choosing and Evaluating the Test</h2>
 <p class="pace">Matched evaluation &middot; &asymp;3 min &middot; elapsed &asymp;103 min</p>
 <p class="msg"><span class="kt">Message.</span> Fit, select and evaluate on separate splits.</p>
-<p>Use one development split to fit anything that needs fitting, a second to select $\kappa$ and the threshold $t$, and the test split once, at the end. Choosing $\kappa$ or $t$ by test-set AUC makes the reported number optimistic.</p>
+<p>Use one development split to fit anything that needs fitting, a second to select $\kappa$ and the threshold $t$, and the test split once, at the end. Two different selections can reuse the test: choosing the score or $\kappa$ by its test AUC, and choosing the operating threshold $t$ by its test FPR and TPR. Either makes the reported number optimistic. They differ in what they look at: for a fixed scoring rule, moving $t$ changes the operating point but not the score's full ROC AUC, so $t$ is selected from threshold-specific rates, not from AUC.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>Plan S42; E15.</p>
@@ -552,7 +552,7 @@
 <h2>43. Report Uncertainty at Low False-Positive Rates</h2>
 <p class="pace">Matched evaluation &middot; &asymp;3 min &middot; elapsed &asymp;106 min</p>
 <p class="msg"><span class="kt">Message.</span> Zero observed false positives does not mean a zero population FPR.</p>
-<p>Illustrative: $n_0 = 1000$ OUT records and none flagged, so the observed $x$ is $0$. But if the true FPR were $0.001$, the probability of seeing no false positives would be $(1 - 0.001)^{1000} \approx 0.368$. Report an interval or upper bound with the sample size, not the point estimate alone.</p>
+<p>Illustrative: a fixed test and $n_0 = 1000$ iid OUT records, none flagged, so the observed $x$ is $0$. If each record has the common false-positive probability $0.001$, the probability of seeing no false positives would be $(1 - 0.001)^{1000} \approx 0.368$. Report an interval or upper bound with the sample size, not the point estimate alone.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>Plan S43; E15. Checked in <code>checks/check-w11-llm-membership.py</code>.</p>
@@ -564,7 +564,7 @@
 <h2>44. A Failed Attack Is Not a DP Guarantee</h2>
 <p class="pace">Matched evaluation &middot; &asymp;2 min &middot; elapsed &asymp;108 min</p>
 <p class="msg"><span class="kt">Message.</span> A failed attack is not a differential-privacy guarantee.</p>
-<p>A membership evaluation measures one attack with one score on one finite split, and estimates its $(x, y)$. $(\varepsilon, \delta)$-DP constrains every neighbouring pair and every event, so every test obeys $y \le e^{\varepsilon} x + \delta$. A weak attack bounds nothing; a strong one gives a lower bound on leakage for that setting.</p>
+<p>A membership evaluation measures one attack with one score on one finite split, and estimates its benchmark $(x, y)$ over a population of member and nonmember records. $(\varepsilon, \delta)$-DP is a statement about each fixed neighbouring pair of training sets: for the two released models of that pair, every test obeys $y \le e^{\varepsilon} x + \delta$, where $x$ and $y$ are that test's rates on the pair. The Duan benchmark rates are not automatically such a pair's rates. A weak attack gives no upper-bound privacy certificate. A successful, valid test can give lower-bound evidence within its declared experiment; whether it bears on a DP claim depends on matching that experiment to the DP game.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>Plan S44; E12, E15.</p>
@@ -612,7 +612,7 @@
 <h2>48. Does a High Score Prove Membership? No</h2>
 <p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;116.5 min</p>
 <p class="msg"><span class="kt">Message.</span> No: a high score is evidence within a declared experiment, not proof for one record.</p>
-<p>A score ranks records; only a threshold makes a decision. Its error rates come from a matched held-out test, with uncertainty. Rare language or a shifted OUT set can raise the score too.</p>
+<p>A score ranks records; only a threshold makes a decision. Its error rates come from a matched held-out test, with uncertainty. Easy, predictable nonmembers can score highly. Direction matters: $S$ and $S_K$ are minus a loss, so rare, low-probability tokens lower them. Changing the OUT set does not change a fixed record's score, but a shifted OUT composition can increase the apparent IN/OUT separation.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>Plan S48; E13, E14, E15.</p>

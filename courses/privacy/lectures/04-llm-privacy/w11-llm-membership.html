@@ -347,7 +347,7 @@
   <div class="card">
     <h3>Recall (next-token loss).</h3>
     <div class="math-block">$$L_{\mathrm{mean}}(x) = -\frac{1}{T}\sum_{t=1}^{T} \ln p_\theta(x_t \mid x_{\lt t})$$</div>
-    <p>$L_{\mathrm{sum}} = T\,L_{\mathrm{mean}}$ &nbsp;&middot;&nbsp; $\mathrm{PPL} = e^{L_{\mathrm{mean}}}$ &nbsp;&middot;&nbsp; natural log, nats</p>
+    <p>$L_{\mathrm{sum}} = T\,L_{\mathrm{mean}}$ &nbsp;&middot;&nbsp; $\mathrm{PPL} = e^{L_{\mathrm{mean}}}$ &nbsp;&middot;&nbsp; natural log: losses in nats, PPL unitless</p>
   </div>
   <div class="highlight">Fixed: tokenizer, scored span $x_1, \dots, x_T$, true prefix $x_{\lt t}$</div>
   <div class="cite">Notation as in the autoregressive background; diagram by the speaker</div>
@@ -440,7 +440,7 @@
 <div class="slide" data-slide-id="S15">
   <h2>Equal Per-Token Loss Need Not Mean Equal Total</h2>
   <div class="divider"></div>
-  <p><strong>Toy NLL arrays</strong> (nats, not real text): A $= (1, 1)$, B $= (1, 1, 1, 1)$</p>
+  <p><strong>Toy negative log-likelihood (NLL) arrays</strong> (nats, not real text): A $= (1, 1)$, B $= (1, 1, 1, 1)$</p>
   <!-- Bars: Y = 260 - 50 v; grey = token NLLs, blue stack = total. From checks --plots ("S15 bars"). -->
   <div class="w11l-fig" style="max-width:900px">
     <svg viewBox="0 0 1000 300">
@@ -892,7 +892,6 @@
       <rect x="350" y="180" width="420" height="16" rx="4" fill="#003876"/>
       <rect x="410" y="204" width="420" height="16" rx="4" fill="#b8c0c8"/>
       <rect x="470" y="228" width="420" height="16" rx="4" fill="#b8c0c8"/>
-      1 FAILED
     </svg>
     <span class="fl fl-sub" style="left:14.00%;top:16.80%">1</span>
     <span class="fl fl-sub" style="left:20.00%;top:16.80%">2</span>
@@ -922,11 +921,11 @@
   <table class="w11l-tab">
     <tr><td class="w11l-rh">model</td><td class="w11l-lt">Pythia-DEDUP 12B, trained on the deduplicated Pile</td></tr>
     <tr><td class="w11l-rh">IN / OUT</td><td class="w11l-lt">Pile train split / Pile test split</td></tr>
-    <tr><td class="w11l-rh">records</td><td class="w11l-lt">documents over 100 words, truncated to 200 words</td></tr>
+    <tr><td class="w11l-rh">records</td><td class="w11l-lt">documents over 100 words, truncated to at most 200 words</td></tr>
     <tr><td class="w11l-rh">shown here</td><td class="w11l-lt">Wikipedia, GitHub; LOSS and Min-K% Prob</td></tr>
     <tr><td class="w11l-rh">metric</td><td class="w11l-lt">AUC: area under the ROC curve</td></tr>
   </table>
-  <div class="cite">Duan et al., COLM 2024, &sect;3 (p3); selection of 2 of 7 domains and 2 of 5 attacks by the speaker</div>
+  <div class="cite">Duan et al., COLM 2024, &sect;3 (pp3&ndash;4); selection of 2 of 7 domains and 2 of 5 attacks by the speaker</div>
 </div>
 
 <!-- S37 — Domain Gaps Exceed Score Gaps in the Selected Cells -->
@@ -1075,7 +1074,8 @@
     <div class="diagram-arrow">&rarr;</div>
     <div class="diagram-box filled">evaluate<span class="w11l-bsub">test split, once</span></div>
   </div>
-  <p><strong>Choosing</strong> $\kappa$ or $t$ by test-set AUC makes the reported number optimistic</p>
+  <p><strong>Reusing the test</strong> to pick the score or $\kappa$ (by AUC) or $t$ (by FPR, TPR) inflates the report</p>
+  <p class="muted">For a fixed score, moving $t$ does not change its AUC</p>
   <div class="highlight">Fit, select and evaluate on disjoint matched splits</div>
   <div class="cite">Protocol by the speaker; diagram by the speaker</div>
 </div>
@@ -1091,8 +1091,8 @@
       <rect x="50" y="10" width="900" height="90" fill="url(#w11l-grid)"/>
     </svg>
   </div>
-  <p><strong>Illustrative:</strong> $n_0 = 1000$ OUT records, none flagged, so observed $x = 0$</p>
-  <div class="math-block">$$\text{if true } x = 0.001: \quad P(\text{no false positives}) = (1 - 0.001)^{1000} \approx 0.368$$</div>
+  <p><strong>Illustrative:</strong> fixed test, $n_0 = 1000$ iid OUT records, none flagged: observed $x = 0$</p>
+  <div class="math-block">$$\text{common FPR } 0.001: \quad P(\text{no false positives}) = (1 - 0.001)^{1000} \approx 0.368$$</div>
   <div class="highlight">Zero observed FPR is not zero population FPR: report an interval</div>
   <div class="cite">Illustrative counts (checks/check-w11-llm-membership.py); diagram by the speaker</div>
 </div>
@@ -1105,15 +1105,15 @@
     <div class="card">
       <h3>Membership evaluation</h3>
       <p>One attack, one score, one finite split</p>
-      <p>Estimates $(x, y)$ for that test only</p>
+      <p>Estimates benchmark $(x, y)$ over a record population</p>
     </div>
     <div class="card">
       <h3>$(\varepsilon, \delta)$-DP</h3>
-      <p>Every neighbouring pair, every event</p>
-      <p>Every test obeys $y \le e^{\varepsilon} x + \delta$</p>
+      <p>For each fixed neighbouring release pair:</p>
+      <p>every test obeys $y \le e^{\varepsilon} x + \delta$, with $(x, y)$ its rates on that pair</p>
     </div>
   </div>
-  <div class="highlight">A weak attack bounds nothing; a strong one gives a lower bound on leakage</div>
+  <div class="highlight">A weak attack gives no upper-bound privacy certificate</div>
   <div class="cite">Bound: the $(\varepsilon, \delta)$-DP event inequality applied to the event “test says IN”; diagram by the speaker</div>
 </div>
 
@@ -1184,7 +1184,7 @@
     <ol>
       <li>A score ranks records; only a threshold turns it into a decision</li>
       <li>Error rates come from a matched held-out test, with uncertainty</li>
-      <li>Rare language or a shifted OUT set can raise the score too</li>
+      <li>Easy, predictable nonmembers can score highly</li>
     </ol>
   </div>
   <div class="highlight">A high score is evidence within a declared experiment, not proof for one record</div>

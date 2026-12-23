@@ -27,7 +27,7 @@ exams, and the frozen Overleaf archive.
 |---|---|---|---|
 | 1–3 | `lectures/01-privacy-foundations/` | Pure DP, randomized response, Laplace and exponential mechanisms, post-processing/composition/group privacy, subsampling | built |
 | 4–6 | `lectures/02-private-learning/` | Approximate DP and Gaussian noise, Rényi DP accounting, DP-SGD | built, in review |
-| 7–8 | `lectures/03-membership-inference/` | Membership inference as testing, loss attacks to LiRA | planned |
+| 7–8 | `lectures/03-membership-inference/` | Membership inference as testing, loss attacks to LiRA | built, in review |
 | 9–11 | `lectures/04-llm-privacy/` | LLM memorization, text watermarking, LLM membership inference | planned |
 | 12–13 | `lectures/05-data-removal/` | Unlearning as comparison with retraining, LLM unlearning | planned |
 | 14 | `lectures/06-agent-privacy/` | Recent privacy risks in agentic AI | planned |

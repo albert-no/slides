@@ -170,9 +170,9 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | (ε, δ)-DP, privacy loss tail bound, Gaussian mechanism with proof (active course) | `courses/privacy/lectures/02-private-learning/w04-approximate-dp.html` (definition `:228`, tail bound `:365`, Gaussian `:548`) |
 | Rényi DP, Gaussian divergence, RDP composition, RDP → (ε, δ) conversion (active course) | `courses/privacy/lectures/02-private-learning/w05-renyi-accounting.html` (RDP `:375`, Gaussian `:418`, composition `:597`, conversion `:702`) |
 | DP-SGD: clipping sensitivity, Poisson sampling, RDP ledger, release boundary (active course) | `courses/privacy/lectures/02-private-learning/w06-dp-sgd.html` (clipping `:400`, algorithm `:578`, ledger `:755`, conversion `:786`) |
-| LLM chain-rule loss, canary rank and exposure, repeated-sampling match probability (active course) | `courses/privacy/lectures/04-llm-privacy/w09-llm-memorization.html` (chain rule `:498`, exposure `:768`, threshold `:848`, repeated draws `:994`) |
-| Green-list promotion proof, toy-null green count and z-score, exact binomial tail (active course) | `courses/privacy/lectures/04-llm-privacy/w10-text-watermarking.html` (promotion `:328-394`, moments `:593-614`, exact tail `:668`) |
-| LLM membership: sequence loss, Min-K score, matched evaluation (Duan et al.) (active course) | `courses/privacy/lectures/04-llm-privacy/w11-llm-membership.html` (loss `:391-478`, Min-K `:661-736`, evaluation `:919-1048`) |
+| LLM chain-rule loss, canary rank and exposure, repeated-sampling match probability (active course) | `courses/privacy/lectures/04-llm-privacy/w09-llm-memorization.html` (chain rule `:504`, exposure `:774`, threshold `:854`, repeated draws `:1000`) |
+| Green-list promotion proof, toy-null green count and z-score, exact binomial tail (active course) | `courses/privacy/lectures/04-llm-privacy/w10-text-watermarking.html` (promotion `:329-395`, moments `:594-615`, exact tail `:669`) |
+| LLM membership: sequence loss, Min-K score, matched evaluation (Duan et al.) (active course) | `courses/privacy/lectures/04-llm-privacy/w11-llm-membership.html` (loss `:391-478`, Min-K `:661-736`, evaluation `:918-1047`) |
 | **DP foundations series (dp1–dp7)** | `courses/privacy/lectures/backup/01-dp/dp1`…`dp7-ml-paradigms.html` |
 | DP definition / LDP vs central / PrivUnit | `courses/privacy/lectures/backup/01-dp/dp8-fl.html:364-569` |
 | RRSC + k-closest exact-optimality (NeurIPS 2023) | `courses/privacy/lectures/backup/01-dp/dp8-fl.html:571-822` |

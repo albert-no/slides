@@ -34,12 +34,13 @@ Checks: `checks/check-w09-llm-memorization.py`, `check-w09-problems.py`, `check-
 - that the deck's and note's comment IDs, `data-slide-id` attributes, titles and order agree, and the `1 / N` total.
 
 Where sympy is unavailable, the identities are checked with exact `Fraction` polynomial arithmetic plus numeric grids. These SVG coordinates are re-parsed from the deck and compared with their formulas:
-- W9 lecture: S07/S11 bars, S20 stack and the S22 toy points;
 - W9 problems: S17 and S23b curves, ticks and markers;
 - W10 lecture: the S09/S16/S18/S23/S39 bars;
 - W10 problems: the S22 lines, polygon and dots, and the S24 bars;
 - W11 lecture: the S13/S15/S23/S27/S37 bars, S19 and S38 curves, S20/S28 marks and S35 windows (generated fragments must occur verbatim in the deck);
 - W11 problems: every CDF, `h` and staircase path.
+
+The W9 lecture script is the exception: with `--plots` it only generates the coordinates of its S07/S11, S20, S22, S31 and S42 figures, which were pasted into the deck; it does not compare them with the deck's SVG. Those figures were checked on the renders only.
 
 No script inspects the raster figures, label placement or the rendered layout; those were checked on the renders.
 
@@ -57,36 +58,36 @@ All other diagrams are inline SVG/HTML by the speaker.
 
 | Section | Slides | Pages | Min | Line |
 |---|---|---|---|---|
-| **Language-model background** | S01–S15: training vs generation, tokens, records, next-token prediction, logits, embeddings, causal context, softmax, sampling, pretraining (S13a/b), SFT, context ≠ update | 1–16 | 40 | `:89-439` |
-| **Likelihood and loss** | S16–S24: chain rule and proof, negative log, mean loss, perplexity, toy 1/16 → 2.52 (S23a/b), low loss is ambiguous | 17–26 | 20 | `:465-629` |
-| **Controlled canaries** | S25–S36: canary, template, comparable scores, rank, tie rule, exposure, rank 2 of 16 = 3 bits, list budget ↔ threshold and proof, no universal verdict | 27–38 | 30 | `:651-897` |
-| **Probabilistic measurement** | S37–S45: fixed prefix/suffix, greedy vs stochastic, no-match products, 1% accumulates, Hayes et al. (S43a/b, Fig. 2 on S44), conditional scope | 39–48 | 20 | `:919-1088` |
-| Synthesis | S46–S51 | 49–54 | 10 | `:1108-1196` |
+| **Language-model background** | S01–S15: training vs generation, tokens, records, next-token prediction, logits, embeddings, causal context, softmax, sampling, pretraining (S13a/b), SFT, context ≠ update | 1–16 | 40 | `:95-445` |
+| **Likelihood and loss** | S16–S24: chain rule and proof, negative log, mean loss, perplexity, toy 1/16 → 2.52 (S23a/b), low loss is ambiguous | 17–26 | 20 | `:471-635` |
+| **Controlled canaries** | S25–S36: canary, template, comparable scores, rank, tie rule, exposure, rank 2 of 16 = 3 bits, list budget ↔ threshold and proof, no universal verdict | 27–38 | 30 | `:657-903` |
+| **Probabilistic measurement** | S37–S45: fixed prefix/suffix, greedy vs stochastic, no-match products, 1% accumulates, Hayes et al. (S43a/b, Fig. 2 on S44), conditional scope | 39–48 | 20 | `:925-1094` |
+| Synthesis | S46–S51 | 49–54 | 10 | `:1114-1205` |
 
-Chain rule: S18 `:498`, proof S19 `:509`. Exposure: S31 `:768`. Threshold relation: S34 `:848`, proof S35 `:887`. Repeated draws: S41 `:994`. Hayes figure: S44 `:1078`. Recap: S47 `:1123`. The code-order tie rule (S30 `:752`) is labelled an adaptation; the note gives the paper's ≤-count alternative.
+Chain rule: S18 `:504`, proof S19 `:515`. Exposure: S31 `:774`. Threshold relation: S34 `:854`, proof S35 `:893`. Repeated draws: S41 `:1000`. Hayes figure: S44 `:1084`. Recap: S47 `:1129`. The code-order tie rule (S30 `:758`) is labelled an adaptation; the note gives the paper's ≤-count alternative.
 
 ## w09-problems.html — Gaussian score tests: historical problems (60 min)
 
 | Section | Slides | Pages | Min | Line |
 |---|---|---|---|---|
 | **Gaussian likelihood ratio** — F26 P2(a) | S01–S09: LiRA recall (S04a/b), task, attempt (p7), quadratic terms, log scale ratio, model-specific evidence | 1–10 | 20 | `:50-179` |
-| **Equal-variance boundary** — F26 P2(b) | S10–S17: task, attempt (p13), cancellation, monotone ratio, cutoff, strict conventions, midpoint figure | 11–18 | 20 | `:200-280` |
-| **ROC and interpretation** — F26 P2(c) | S18–S26: ROC recall (S19a/b), attempt (p22), OUT quantile, IN law, toy at FPR 0.001 (S23a/b), not a certificate | 19–29 | 20 | `:307-456` |
+| **Equal-variance boundary** — F26 P2(b) | S10–S17: task, attempt (p13), cancellation, monotone ratio, cutoff, strict conventions, midpoint figure | 11–18 | 20 | `:200-281` |
+| **ROC and interpretation** — F26 P2(c) | S18–S26: ROC recall (S19a/b), attempt (p22), OUT quantile, IN law, toy at FPR 0.001 (S23a/b), not a certificate | 19–29 | 20 | `:308-457` |
 
-Log-ratio: S07–S08 `:160-169`. Cutoff: S15 `:259`; strict vs non-strict: S16 `:269`. ROC: S21–S22 `:354-365`; toy (`c ≈ 1.910`, TPR ≈ 0.138, new classroom arithmetic): S23a–S23b `:376-387`. The unequal-variance part of (b) is omitted; this is noted on S11 `:208`, and the note quotes the original wording.
+Log-ratio: S07–S08 `:160-169`. Cutoff: S15 `:260`; strict vs non-strict: S16 `:270`. ROC: S21–S22 `:355-366`; toy (`c ≈ 1.910`, TPR ≈ 0.138, new classroom arithmetic): S23a–S23b `:377-388`. The unequal-variance part of (b) is omitted; this is noted on S11 `:208`, and the note quotes the original wording.
 
 ## w10-text-watermarking.html — Text watermarking: mechanism and detection (120 min)
 
 | Section | Slides | Pages | Min | Line |
 |---|---|---|---|---|
-| **Origin and motivation** | S01–S06b: inserted at generation, origin vs membership, logits recall and sampling change (S06a/b) | 1–7 | 15 | `:76-232` |
-| **Probability promotion** | S07–S19: green list, green mass, boost, normalizer, promoted mass, gain and strictness (S14a/b), endpoints, toy `Z = 1.4`, single step only | 8–21 | 30 | `:253-486` |
-| **Toy-null detection** | S20–S33: green count, iid null, binomial, mean and variance, z-score, threshold, 65 hits → z = 3, normal approximation, exact tail ≈ .00176, null violations | 22–35 | 30 | `:505-713` |
-| **Worked questions** | S34–S43: ln 3 boost → 3/4, length → √n trend, positive score ≠ truth, no detection ≠ human, error targets | 36–45 | 25 | `:728-867` |
-| **SynthID context** | S44–S47: generation interface (Fig. 1 crop), detection without the LLM (crop), deployment goals | 46–49 | 10 | `:881-917` |
-| Synthesis | S48–S52 | 50–54 | 10 | `:931-983` |
+| **Origin and motivation** | S01–S06b: inserted at generation, origin vs membership, logits recall and sampling change (S06a/b) | 1–7 | 15 | `:77-233` |
+| **Probability promotion** | S07–S19: green list, green mass, boost, normalizer, promoted mass, gain and strictness (S14a/b), endpoints, toy `Z = 1.4`, single step only | 8–21 | 30 | `:254-487` |
+| **Toy-null detection** | S20–S33: green count, iid null, binomial, mean and variance, z-score, threshold, 65 hits → z = 3, normal approximation, exact tail ≈ .00176, null violations | 22–35 | 30 | `:506-714` |
+| **Worked questions** | S34–S43: ln 3 boost → 3/4, length → √n trend, positive detection ≠ truth, no detection ≠ human, error targets | 36–45 | 25 | `:729-881` |
+| **SynthID context** | S44–S47: generation interface (Fig. 1 crop), detection without the LLM (crop), deployment goals | 46–49 | 10 | `:895-931` |
+| Synthesis | S48–S52 | 50–54 | 10 | `:945-998` |
 
-Proposition and proof on slides: S10–S15 `:328-394` (promoted mass S13 `:365`, gain S14a `:375`, strictness and the 2/11 counterexample S14b `:384`, endpoints and the η → 0 limit S15 `:394`). Toy-null moments: S24–S26 `:593-614`. Exact tail: S30 `:668`. Length trend: S38–S39 `:781-791`. The baseline theorem "z is standard normal" is not taught; only mean 0 and variance 1 are proved, and normality is called approximate (S29 `:651`).
+Proposition and proof on slides: S10–S15 `:329-395` (promoted mass S13 `:366`, gain S14a `:376`, strictness and the 2/11 counterexample S14b `:385`, endpoints and the η → 0 limit S15 `:395`). Toy-null moments: S24–S26 `:594-615`. Exact tail: S30 `:669`. Length trend: S38–S39 `:782-792`. The baseline theorem "z is standard normal" is not taught; only mean 0 and variance 1 are proved, and normality is called approximate (S29 `:652`).
 
 ## w10-problems.html — DP limits on membership tests: historical problems (60 min)
 
@@ -108,7 +109,7 @@ Ceilings: S09–S10 `:198-209`. Repair of `../../exam/hw4.tex` line 138 (directi
 | **Matched evaluation** | S32–S45: source mismatch, matched context, near duplicates, Duan et al. selected cells, AUC vs low FPR, temporal shift (Fig. 4 on S40), choose vs evaluate, uncertainty, failed attack ≠ DP | 32–45 | 35 | `:828-1121` |
 | Synthesis | S46–S50 | 46–50 | 10 | `:1138-1213` |
 
-Sequence loss: S13–S16 `:391-478`. Min-K: S24–S26 `:661-689`, toy S27–S28 `:700-736`. Duan results: S36–S41 `:919-1048`. Low-FPR reporting: S43 `:1084`. Sole global recap: S49 `:1195`. Reference-model contrast and LiRA cells are not taught; LiRA is recalled conceptually on S19 `:550`.
+Sequence loss: S13–S16 `:391-478`. Min-K: S24–S26 `:661-689`, toy S27–S28 `:700-736`. Duan results: S36–S41 `:918-1047`. Low-FPR reporting: S43 `:1084`. Sole global recap: S49 `:1195`. Reference-model contrast and LiRA cells are not taught; LiRA is recalled conceptually on S19 `:550`.
 
 ## w11-problems.html — Generalization gap and threshold leakage (60 min)
 

@@ -4,10 +4,10 @@ deck: courses/infotheory/lectures/ (14-week replacement series; existing 01–08
 audience / mode / duration: AAI5016 master's students / rigorous / 14 teaching weeks × scheduled (120+60) minutes; authored targets (90+40) minutes weekly, 42 scheduled hours
 baseline: 0f511326363c1080354ebb4b16b13ce89b329de5
 id commit: recorded per topic subjob; first folder bb28ef3dac0cb2ce062c9db3bd8f91397eaeecfa
-branch: 2026-12-22-infotheory-14week-refactor (PR head ce7bf424fe89c3b5d9e6db78419f43b7d994fc8e verified local/origin/GitHub REST; clarity W1–W12 approved/integrated; final W13–W14 clarity plan-v1 released)
+branch: 2026-12-22-infotheory-14week-refactor (PR head ce7bf424fe89c3b5d9e6db78419f43b7d994fc8e verified local/origin/GitHub REST; clarity W1–W12 approved/integrated; final W13–W14 clarity draft9f4839e reviewed; plan-v2 round2 released)
 pr: 86 — https://github.com/albert-no/slides/pull/86
 state: in-work
-round: original cumulative audit1 completed; clarity W1–W12 approved/integrated; W13–W14 clarity round1 in-work under C27; final cumulative clarity audit pending
+round: original cumulative audit1 completed; clarity W1–W12 approved/integrated; W13–W14 clarity round2 in-work after review-r1 revise under C27; final cumulative clarity audit pending
 albert decisions:
   - 2026-12-22 20:10 KST (C23): Albert requests an update after each commit or any limit hit. slides sends slides-review a one-line commit/status pointer with each new SHA; slides-review reports it to Albert, distinguishing committed, in-review and approved states. This replaces the previous milestone-only reporting cadence, not the review/merge gates.
   - 2026-12-22: Requested 14-week proposal, 2 lecture hours plus 1 problem-solving hour weekly; narrow/deep selection at existing depth; important deep-learning applications; archive existing 01–08 under lectures/backup/.
@@ -206,3 +206,6 @@ The child closeout gate is complete. **Authorize slides to fast-forward the exis
   - W13–W14 clarity first record 260ff3c9a3e5abc5e5826c154aa4b482e62d76fc pushed/verified: direct child of ce7bf42, seven authorized log-only changes and eight exact reviewer copies. P1–P4 build in progress, no teaching review yet. Parent/PR86 remains ce7bf42 open/unmerged and main unchanged. Refresh living records at next normal push; no extra record-only commit required.
 
   - C28, Albert Dec23 13:37KST: “update PR#86 accordingly. remove all other sub branches”. Complete parent plan-v8 authorizes cleanup of41 named completed local refs/11 remote topic refs, with verified preservation bundle and clean-worktree checks. This limited direct order supersedes no-branch-deletion for these refactor branches only. Active W13–W14 clarity/c13 workers stay until reviewed work is integrated, then removed under the same authorization. Parent/main/unrelated refs remain; no merge/force-push authority. Copy plan-v8/current living files with next normal child push, no parent-only commit.
+
+  - Final-folderwork-r1 exact9f4839e reviewed: full215main+pairednotes and215mainvisualread;4checks/8lints/outlines/415pxnotes/printscale pass. Sevenblocking clarity/evidence/designcorrections releasedinchildplan-v2, F08optional; scope/map/minutesunchanged. E71/childE27–E28holdaudit. Candidate1393remainsunapprovedchild; parent1310atce7bf42.
+  - C28 completed11remote/41localrefsindependentlyabsent. Bundle/all41originaltips/31cleanworktreeremovals reportedby slides, separatephysicalmountnotreviewer-visible. Retainbundleand5activecurrentjobrefsuntilapprovedintegration; cleanupthenunderexistingplan-v8. PR86metadataupdated/verifiedsameheadce7bf42/open/unmerged(E72). No newparentplan/commit/advance/mainpush/merge. Copycurrentparentjob/evidencewithnormalchildrevision; finalcumulativeauditandremainingcleanupstillpending.

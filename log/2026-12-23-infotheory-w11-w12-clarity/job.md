@@ -4,10 +4,10 @@ deck: courses/infotheory/lectures/05-information-bottleneck/ (lectures11–12 an
 audience / mode / duration: AAI5016 master's / rigorous theory and friendlier application exposition / two90-minute lectures and two40-minute problem sessions
 baseline: 6a7fd4404d05c74f5cb66094ce7851b63e198395
 id commit: inherited IDs; mapped splits accompany main/note content, no new ID-only pass
-branch: 2026-12-23-infotheory-w11-w12-clarity (created from baseline; pushed record78574d65354b9ae551d2755ce46e589277ff11be)
+branch: 2026-12-23-infotheory-w11-w12-clarity (reviewed pushed head aa43e23e999631297b1f0c71b0ffb88432f8aae7; created from baseline)
 pr: 86 — https://github.com/albert-no/slides/pull/86 (sole cumulative parent PR; no child PR)
 state: in-work
-round: 1 in-work; as-needed rounds under Albert C27
+round: 2 in-work after review-r1 revise; as-needed rounds under Albert C27
 albert decisions:
   - C24–C26 require stepwise slides, fuller deep-learning background and meaningful readability hierarchy. C27 authorizes as-needed review rounds and sequential continuation. C23 requires exact commit/limit reports; C22 actual limits pause work five hours.
   - Medium clarity scope: existing argument, sources, selected theorems/proofs/examples and historical questions remain; no new literature or theorem unit. Parent plans v6/v7 and original90/40 targets apply.
@@ -22,3 +22,8 @@ albert decisions:
   - Dec23 12:22KST local package integration0cf03fa8397b2a52a897a065fc07a5d1a69994c7 verified through git; P1b888f19/P273f9853/P34c0ee32/P49daf48c, merge commitsdd0ebf3/f983c99/3a785b1/0cf03fa. This is not a review handoff or approval. Origin-tracking child remains78574d6; parent local remains6a7fd44. Slides reports content-preservation and shared-surface checks underway; await pushedwork-r1 before full review.
   - Dec23 12:25KST integration correctione75f437ff5beeb9460c255d41aa0131b170149bd verified as direct child of0cf03fa; diff touches only L11 main/note (S19b Markov premise and S36a limitations per commit description). Local, not pushed; origin-tracking child still78574d6, parent local6a7fd44. Slides reports lint/four suites passing and full main/notes inspection underway; those checks are not independently reviewed yet. Await pushedwork-r1.
   - Dec23 12:30KST print-fix commit5efc9ff46a251dcd14377f166282b6ef65412d34 verified as direct child ofe75f437, only one L12 main line changed. Local/not pushed; origin-tracking child78574d6 and parent local6a7fd44 unchanged. Slides reports print scale checked against6a7fd44 on all four decks, all199main pages read,8HTML lints and4suites passing; note read/outlines remain in progress. Independent print/content validation awaits exact pushedwork-r1; this checkpoint is not approval.
+  - Work-r1 exactaa43e23e999631297b1f0c71b0ffb88432f8aae7 (contentbc7c3e06c2f2cb48482e4b25ebbfc6221462b3da) verified local/origin/GitHub REST; all eight reviewer record copies matched before this refresh. Full first clarity review underway; parent/PR86 remains6a7fd44 open/unmerged. Reviewer audit-plan remains untracked as already required by plan-v1 §6.
+
+  - Review-r1 of exactaa43e23 is revise: five blockers F01–F05 concern sufficiency scope, reciprocal row factor, generally-biased qualifier, label information versus remaining uncertainty, and marginal-sum versus joint entropy. F06–F07 optional method/recipe scope preferences. All199 main/paired notes read and all199 main pages visually checked;4suites/8lints pass,199IDs/all123group budgets/90/90/40/40/work pauses preserved. All4print scales independently matchbaseline; narrow notes415/415 with0scrollers. E27/E28 and review-r1 hold details.
+  - Complete plan-v2 releases only the bounded correction round2, retaining69/65/33/32 and unchanged teaching scope. Copy review-r1/plan-v2 and current childliving files plus current parentjob/evidence with the child revision record; requests unchanged. Do not copy audit-plan/audit-r1 or rewrite frozen work-r1. Clarify P11 baseline teaching order versus exam order in work-r2.
+  - Await exact pushedwork-r2 with F01–F07 dispositions, changed/neighbour visual checks, changed-note inspection and common integrity checks. Parent/PR86 remains6a7fd44; W13–W14 held through approval, child-log-only closeout and separately verified parent integration. No actual usage limit, new PR or merge order.

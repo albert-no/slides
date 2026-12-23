@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Data Privacy &middot; Week 4: Approximate Differential Privacy &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Data Privacy &middot; Week 4: Approximate Differential Privacy &mdash; Notes</h1>
+<p class="meta">Companion to <code>w04-approximate-dp.html</code> (52 slides, 120 minutes). Audience: master-level students who know pure differential privacy, the Laplace mechanism, Gaussian densities and expectation. Rigorous mode: definitions, the loss-tail lemma, the Gaussian mechanism theorem and both proofs are on the slides; this note adds the reasoning between lines.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by slide number and title. Each article gives the pace (section, minutes for the slide, elapsed time at its end), a one-sentence <em>Message</em>, the explanation to give in class, then <em>Details</em> where needed and <em>Sources</em> (evidence IDs and pages of the baseline deck <code>backup/01-dp/dp4-approximate-dp.html</code>).</p>
+<p class="meta"><strong>Conventions.</strong> Fixed public $n$; $D \simeq D'$ replaces one record; events $S$. $M$ is $(\varepsilon,\delta)$-DP if $\Pr[M(D)\in S]\le e^{\varepsilon}\Pr[M(D')\in S]+\delta$ for every ordered neighbouring pair and every event. For a fixed ordered pair, $P$ and $Q$ are the laws of $M(D)$ and $M(D')$ with densities $p$ and $q$; the privacy loss is $L(y)=\ln\frac{p(y)}{q(y)}$ and the random loss is $L(Y)$ with $Y\sim P$. Gaussian noise $\mathcal N(0,\sigma^2 I_d)$; centres $u=f(D)$, $u'=f(D')$, displacement $v=u-u'$, $a=\|v\|_2/\sigma$; sensitivities $\Delta_1$, $\Delta_2$; Laplace noise $\mathrm{Lap}(b)$.</p>
+<p class="meta"><strong>Timing.</strong> Total 120 minutes. Sections: Additive slack (slides 1&ndash;11) 20 min; Privacy loss (slides 12&ndash;23) 30 min; Gaussian noise (slides 24&ndash;43) 45 min; Vector releases (slides 44&ndash;48) 15 min; Recap (slides 49&ndash;52) 10 min. Proof steps take about 2.5 minutes each; if time is short, shorten the intuition picture (slide 28) and the recaps, not the steps.</p>
+
+<!-- S01 — Approximate Differential Privacy -->
+<article>
+<h2>1. Approximate Differential Privacy</h2>
+<p class="pace">Additive slack &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Gaussian noise is the natural way to release many numbers, and it forces us to allow a small additive slack $\delta$.</p>
+<p>Name the three steps in the subtitle flow: an event bound with $+\,\delta$, a privacy-loss tail that implies it, and the Gaussian release that has such a tail. Everything in the lecture serves one goal: a complete, checked proof that Gaussian noise of a stated scale gives $(\varepsilon,\delta)$-DP.</p>
+<div class="detail"><h3>Details</h3>
+<p>Rigorous mode: definitions, the tail lemma, the Gaussian theorem and both proofs are on the slides; this note adds the reasoning between lines.</p>
+<h3>Sources</h3>
+<p>Plan S01; E01&ndash;E04.</p>
+</div>
+</article>
+
+<!-- S02 — Contents -->
+<article>
+<h2>2. Contents</h2>
+<p class="pace">Additive slack &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Four parts: additive slack, privacy loss, Gaussian noise, vector releases.</p>
+<p>Part 1 shows why pure DP fails for Gaussian noise and defines the slack. Part 2 measures evidence with the log-density ratio and proves that a tail bound on it suffices. Part 3 proves the Gaussian mechanism theorem in full. Part 4 applies it to a vector of counts.</p>
+<div class="detail"><h3>Details</h3>
+<p>The plan titles this slide &ldquo;From events to noise&rdquo;; the slide keeps the deck-wide heading &ldquo;Contents&rdquo; with the four planned section names.</p>
+<h3>Sources</h3>
+<p>Plan S02.</p>
+</div>
+</article>
+
+<!-- S03 — Additive Slack -->
+<article>
+<h2>3. Additive Slack</h2>
+<p class="pace">Additive slack &middot; &asymp;0.5 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Rare events need a rule of their own: a multiplicative factor cannot control them.</p>
+<p>Read the flow: the $e^{\varepsilon}$ ratio from pure DP, then an additive $+\,\delta$, giving $(\varepsilon,\delta)$-DP. Say the motivation in one sentence: some useful mechanisms put tiny probability on outputs where the ratio is huge.</p>
+<div class="detail"><h3>Details</h3>
+<p>Avoid calling $\delta$ a &ldquo;failure probability&rdquo; here; slides 10&ndash;11 show why that reading is only sometimes right.</p>
+<h3>Sources</h3>
+<p>Plan S03; E02.</p>
+</div>
+</article>
+
+<!-- S04 — Recall the Event Guarantee -->
+<article>
+<h2>4. Recall the Event Guarantee</h2>
+<p class="pace">Additive slack &middot; &asymp;3 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Pure $\varepsilon$-DP bounds every event probability by a factor $e^{\varepsilon}$, for every ordered neighbouring pair.</p>
+<p>Restate the contract exactly, because the new definition only adds one term to it. $n$ is fixed and public; $D \simeq D'$ replaces one record; the probability is over the mechanism's coins with the dataset fixed.</p>
+<p>Stress the ordered pair: the bound is checked for $(D,D')$ and for $(D',D)$. Later the privacy loss is defined per ordered pair, and slide 23 shows the two directions can have different bad sets.</p>
+<div class="detail"><h3>Details</h3>
+<p>$\varepsilon \ge 0$. Events $S$ are measurable sets of outputs; for densities this is the usual Borel setting.</p>
+<h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, &sect;2.3; E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p4.</p>
+</div>
+</article>
+
+<!-- S05 — Shifted Gaussians Overlap -->
+<article>
+<h2>5. Shifted Gaussians Overlap</h2>
+<p class="pace">Additive slack &middot; &asymp;3 min &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Adding $\mathcal N(0,\sigma^2)$ noise to neighbouring answers gives two laws of the same shape, shifted.</p>
+<p>The example: $f(D) = 1$, $f(D') = 0$, $\sigma = 1$. $P$ is the law of $M(D)$, centred at $1$; $Q$ is the law of $M(D')$, centred at $0$. Both densities are positive everywhere, so every output is possible under both datasets.</p>
+<p>Ask the class: is the ratio $p(y)/q(y)$ bounded? It looks harmless near the middle. The next slide computes it.</p>
+<div class="detail"><h3>Details</h3>
+<p>Curves are exact $\mathcal N(1,1)$ and $\mathcal N(0,1)$ densities computed by <code>checks/w4l_check.py --plots</code>. The values are illustrative: $\sigma = 1$ is far too small for a useful privacy level.</p>
+<h3>Sources</h3>
+<p>E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p5.</p>
+</div>
+</article>
+
+<!-- S06a — The Log Ratio Grows Linearly -->
+<article>
+<h2>6. The Log Ratio Grows Linearly</h2>
+<p class="pace">Additive slack &middot; &asymp;1.5 min &middot; elapsed &asymp;9 min</p>
+<p class="msg"><span class="kt">Message.</span> For two unit-variance Gaussians one unit apart, $\ln(p/q) = y - \tfrac12$: linear, hence unbounded.</p>
+<p>The normalizers cancel because the variances are equal; expand the squares and only a linear term survives. The red band is where $L(y) > \varepsilon$ with $\varepsilon = 1$, that is $y > \varepsilon + \tfrac12 = 1.5$.</p>
+<p>Whatever $\varepsilon$ we pick, the line crosses it eventually. That is the whole obstacle.</p>
+<div class="detail"><h3>Details</h3>
+<p>$\ln\frac{p(y)}{q(y)} = \frac{-(y-1)^2 + y^2}{2} = y - \tfrac12$. The general version, with centres $u, u'$ and scale $\sigma$, is slides 30&ndash;31.</p>
+<h3>Sources</h3>
+<p>E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p5.</p>
+</div>
+</article>
+
+<!-- S06b — A Tail Event Breaks Every ε -->
+<article>
+<h2>7. A Tail Event Breaks Every ε</h2>
+<p class="pace">Additive slack &middot; &asymp;1.5 min &middot; elapsed &asymp;10.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For every finite $\varepsilon$ some event violates the pure bound, so Gaussian noise is never pure DP.</p>
+<p>Fix $\varepsilon$ and take $S = \{y > \varepsilon + \tfrac12\}$. On $S$ the density ratio exceeds $e^{\varepsilon}$ pointwise. $Q(S) > 0$ because the Gaussian density is positive, so integrating the strict pointwise inequality over a set of positive length gives $P(S) > e^{\varepsilon} Q(S)$.</p>
+<p>Conclusion: a larger $\varepsilon$ only moves the threshold. We need an additive term that pays for this tail.</p>
+<div class="detail"><h3>Details</h3>
+<p>The strict inequality after integration needs $S$ to have positive Lebesgue measure, which holds for a half-line.</p>
+<h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, App. A; E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p5.</p>
+</div>
+</article>
+
+<!-- S07 — Approximate Differential Privacy -->
+<article>
+<h2>8. Approximate Differential Privacy</h2>
+<p class="pace">Additive slack &middot; &asymp;3 min &middot; elapsed &asymp;13.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $(\varepsilon,\delta)$-DP adds a constant $\delta$ to the right-hand side of the event bound.</p>
+<p>Read the definition slowly; the only change from slide 4 is $+\,\delta$. It must still hold for every ordered pair and every event. Range: $\varepsilon \ge 0$, $0 \le \delta \lt 1$; $\delta = 0$ is pure DP.</p>
+<p>Do not interpret $\delta$ yet. The next three slides show that its meaning depends on the mechanism.</p>
+<div class="detail"><h3>Details</h3>
+<p>$\delta \ge 1$ would make the bound vacuous, hence $\delta \lt 1$. The definition is due to Dwork, Kenthapadi, McSherry, Mironov and Naor (EUROCRYPT 2006); Dwork &amp; Roth state it as Def. 2.4.</p>
+<h3>Sources</h3>
+<p>Dwork et al., EUROCRYPT 2006; Dwork &amp; Roth 2014, Def. 2.4; E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p6.</p>
+</div>
+</article>
+
+<!-- S08 — Multiplicative Versus Additive Slack -->
+<article>
+<h2>9. Multiplicative Versus Additive Slack</h2>
+<p class="pace">Additive slack &middot; &asymp;3 min &middot; elapsed &asymp;16.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The factor $e^{\varepsilon}$ controls likely events; the additive $\delta$ controls events that are rare under $D'$.</p>
+<p>Left column: if $Q(S) = 0$, pure DP forces $P(S) = 0$, while approximate DP only asks $P(S) \le \delta$. Right column: if $Q(S)$ is sizeable, $e^{\varepsilon}$ scales it and $\delta$ is a small fixed addition.</p>
+<p>So $\delta$ is a budget for events that are rare under $D'$, not a ratio.</p>
+<div class="detail"><h3>Details</h3>
+<p>No safe value of $\delta$ is recommended in this lecture; the baseline's recommendation page (p11) is omitted because the evidence does not support it.</p>
+<h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, Def. 2.4; E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p7.</p>
+</div>
+</article>
+
+<!-- S09a — Dataset-or-Bot Is (0, δ)-DP -->
+<article>
+<h2>10. Dataset-or-Bot Is (0, δ)-DP</h2>
+<p class="pace">Additive slack &middot; &asymp;2 min &middot; elapsed &asymp;18.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A mechanism that publishes the whole dataset with probability $\delta$ is $(0,\delta)$-DP.</p>
+<p>The mechanism flips a coin; with probability $\delta$ it outputs $D$, otherwise the symbol $\bot$. For neighbours, $\mathbf 1[D \in S] \le \mathbf 1[D' \in S] + 1$ and the $\bot$ term is identical, so the bound with $\varepsilon = 0$ holds. At $S = \{D\}$ the slack is used in full.</p>
+<p>Here $\delta$ really is the probability of a catastrophic leak. That is the warning the baseline draws, and it is correct for this mechanism.</p>
+<div class="detail"><h3>Details</h3>
+<p>Check: $\Pr[M(D)\in S] - \Pr[M(D')\in S] = \delta(\mathbf 1[D\in S] - \mathbf 1[D'\in S]) \le \delta$. Verified in <code>checks/w4l_check.py</code>.</p>
+<h3>Sources</h3>
+<p>E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> pp8&ndash;10 (example kept; interpretation corrected on the next slide).</p>
+</div>
+</article>
+
+<!-- S09b — δ Is Slack, Not Always a Leak Probability -->
+<article>
+<h2>11. δ Is Slack, Not Always a Leak Probability</h2>
+<p class="pace">Additive slack &middot; &asymp;1.5 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> In general $\delta$ is the slack in an event bound; it need not equal any tail probability of the loss.</p>
+<p>Two outputs with $P = (0.55, 0.45)$ and $Q = (0.45, 0.55)$. With $\varepsilon = 0$, the largest event gap is $0.55 - 0.45 = 0.1$, so the pair is $(0, 0.1)$-DP. Yet the loss is positive with probability $0.55$ under $P$.</p>
+<p>So &ldquo;with probability $\delta$ something bad happens&rdquo; is a property of particular mechanisms, not of the definition. Keep this example: the tail lemma in Part 2 is one-directional because of it.</p>
+<div class="detail"><h3>Details</h3>
+<p>Event gaps: the events $\{1\}$, $\{0\}$, $\emptyset$, $\{0,1\}$ give $P - Q = 0.1, -0.1, 0, 0$; the reverse pair is symmetric. Loss: $L(1) = \ln(55/45) > 0$, $L(0) \lt 0$. Both checked in <code>checks/w4l_check.py</code>.</p>
+<p>The evidence marks this counterexample as an optional note; it is on the main slide because it carries the corrected interpretation and is referenced on slides 16 and 50.</p>
+<h3>Sources</h3>
+<p>E02 (optional counterexample); our calculation; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> pp8&ndash;10 (interpretation repaired).</p>
+</div>
+</article>
+
+<!-- S10 — Privacy Loss -->
+<article>
+<h2>12. Privacy Loss</h2>
+<p class="pace">Privacy loss &middot; &asymp;0.5 min &middot; elapsed &asymp;20.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 2 turns the event bound into a statement about one random variable, the privacy loss.</p>
+<p>Flow: an output $y$, its log-density ratio, and how often that ratio exceeds $\varepsilon$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Section B, 30 minutes, slides 12&ndash;23.</p>
+<h3>Sources</h3>
+<p>Plan S10; E02.</p>
+</div>
+</article>
+
+<!-- S11 — Two Laws, One Output -->
+<article>
+<h2>13. Two Laws, One Output</h2>
+<p class="pace">Privacy loss &middot; &asymp;2.5 min &middot; elapsed &asymp;23 min</p>
+<p class="msg"><span class="kt">Message.</span> An observer sees one output and weighs which of two laws produced it; $p(y)/q(y)$ is that evidence.</p>
+<p>Fix an ordered pair. Running $M$ on $D$ gives law $P$ with density $p$; on $D'$, law $Q$ with density $q$. The observer sees $y$. The likelihood ratio $p(y)/q(y)$ says how much more likely $y$ is under $D$.</p>
+<p>This is the hypothesis-testing view; it makes the next definition natural.</p>
+<div class="detail"><h3>Details</h3>
+<p>We assume densities exist and are positive (true for Gaussian noise). Discrete mechanisms use probability mass functions; the two-output example on slide 11 is such a case.</p>
+<h3>Sources</h3>
+<p>Mironov, CSF 2017, &sect;II; E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p13.</p>
+</div>
+</article>
+
+<!-- S12 — The Privacy Loss Is a Log-Density Ratio -->
+<article>
+<h2>14. The Privacy Loss Is a Log-Density Ratio</h2>
+<p class="pace">Privacy loss &middot; &asymp;2.5 min &middot; elapsed &asymp;25.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The privacy loss is $L(y) = \ln(p(y)/q(y))$, evaluated at a random output $Y \sim P$.</p>
+<p>Positive loss favours $D$, negative favours $D'$, zero is no evidence. The random variable $L(Y)$ uses $Y$ drawn from $P$, the law under $D$; that fixes the direction.</p>
+<p>Gaussian example from slide 6: $L(y) = y - \tfrac12$ and $Y \sim \mathcal N(1,1)$, so $L(Y) \sim \mathcal N(\tfrac12, 1)$.</p>
+<div class="detail"><h3>Details</h3>
+<p>The loss depends on the ordered pair $(D, D')$. Swapping roles gives a different random variable, in general with a different law.</p>
+<h3>Sources</h3>
+<p>Mironov, CSF 2017, &sect;II; Dwork &amp; Roth 2014, App. A; E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p13.</p>
+</div>
+</article>
+
+<!-- S13 — Pure DP Bounds the Loss Almost Surely -->
+<article>
+<h2>15. Pure DP Bounds the Loss Almost Surely</h2>
+<p class="pace">Privacy loss &middot; &asymp;2.5 min &middot; elapsed &asymp;28 min</p>
+<p class="msg"><span class="kt">Message.</span> Under pure $\varepsilon$-DP, $|L(Y)| \le \varepsilon$ with probability one, not necessarily at every $y$.</p>
+<p>Upper bound: suppose $S = \{p > e^{\varepsilon} q\}$ has $P(S) > 0$. Integrating the strict inequality on $S$ gives $P(S) > e^{\varepsilon} Q(S)$, contradicting pure DP. So $L(Y) \le \varepsilon$ almost surely. Lower bound: same argument for the pair $(D', D)$.</p>
+<p>For Gaussian noise $L(Y)$ is an unbounded Gaussian, so pure DP fails, which is slide 7 again in loss language.</p>
+<div class="detail"><h3>Details</h3>
+<p>Why &ldquo;almost surely&rdquo;: densities can be changed on a null set without changing the mechanism, so a pointwise statement &ldquo;for all $y$&rdquo; is false in general. The baseline wrote &ldquo;for all $y$&rdquo;; the slide corrects it.</p>
+<p>The lower bound uses $P \ll Q$ and $Q \ll P$, which hold under pure DP.</p>
+<h3>Sources</h3>
+<p>Derivation by the speaker; E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p14 (corrected to almost sure).</p>
+</div>
+</article>
+
+<!-- S14 — A Loss Tail Bound Is Sufficient -->
+<article>
+<h2>16. A Loss Tail Bound Is Sufficient</h2>
+<p class="pace">Privacy loss &middot; &asymp;3 min &middot; elapsed &asymp;31 min</p>
+<p class="msg"><span class="kt">Message.</span> If the loss exceeds $\varepsilon$ with probability at most $\delta$ for every ordered pair, the mechanism is $(\varepsilon,\delta)$-DP.</p>
+<p>State the lemma with its hypotheses: densities exist and are positive, and the tail bound holds for every ordered pair. The proof follows on slides 18&ndash;22.</p>
+<p>Emphasize the direction. The converse fails: the two-output example is $(0, 0.1)$-DP but its loss tail is $0.55$. So the tail bound is a tool for proving DP, not a restatement of it.</p>
+<div class="detail"><h3>Details</h3>
+<p>Positivity of $q$ keeps $L$ finite; it holds for Gaussian noise. If $q = 0$ where $p > 0$, the loss is $+\infty$ there and those outputs count in the tail.</p>
+<h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, App. A; Mironov, CSF 2017, &sect;II; E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p16 (sufficient direction only).</p>
+</div>
+</article>
+
+<!-- S15 — The Loss Law Has a Tail -->
+<article>
+<h2>17. The Loss Law Has a Tail</h2>
+<p class="pace">Privacy loss &middot; &asymp;2.5 min &middot; elapsed &asymp;33.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For the unit example the loss is $\mathcal N(\tfrac12, 1)$, and its mass above $\varepsilon = 1$ is about $0.31$.</p>
+<p>The shaded area is $\Pr[L(Y) > 1] = \Pr[N > 0.5] \approx 0.3085$. By the lemma this pair is $(1, 0.31)$-DP.</p>
+<p>Say clearly that $0.31$ is useless as a privacy level: $\sigma = 1$ was chosen to make the picture visible. Part 3 chooses $\sigma$ so the tail is below a small $\delta$.</p>
+<div class="detail"><h3>Details</h3>
+<p>$0.3085$ is computed in <code>checks/w4l_check.py</code>; the curve is the exact density.</p>
+<h3>Sources</h3>
+<p>E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p15.</p>
+</div>
+</article>
+
+<!-- S16 — Proof Route: Split by the Loss -->
+<article>
+<h2>18. Proof Route: Split by the Loss</h2>
+<p class="pace">Privacy loss &middot; &asymp;2 min &middot; elapsed &asymp;35.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Proof plan: split outputs into good ones (loss at most $\varepsilon$) and bad ones, bound each part, add.</p>
+<p>Fix one ordered pair and one event $S$; the target is $P(S) \le e^{\varepsilon} Q(S) + \delta$. The four steps are on the slide; each gets its own page.</p>
+<div class="detail"><h3>Details</h3>
+<p>Because $S$ and the pair are arbitrary, proving the target for them proves the definition.</p>
+<h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, App. A; E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p17.</p>
+</div>
+</article>
+
+<!-- S17 — Proof, Step 1: Partition the Event -->
+<article>
+<h2>19. Proof, Step 1: Partition the Event</h2>
+<p class="pace">Privacy loss &middot; &asymp;3 min &middot; elapsed &asymp;38.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Split $S$ into the part where the ratio is at most $e^{\varepsilon}$ and the rest.</p>
+<p>$G = \{p \le e^{\varepsilon} q\} = \{L \le \varepsilon\}$. Then $S = (S\cap G) \cup (S\setminus G)$, disjoint, so probabilities add.</p>
+<div class="detail"><h3>Details</h3>
+<p>The two descriptions of $G$ coincide because $q > 0$ and $\ln$ is increasing.</p>
+<h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, App. A; E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> pp17&ndash;18.</p>
+</div>
+</article>
+
+<!-- S18 — Proof, Step 2: Bound the Rare Part -->
+<article>
+<h2>20. Proof, Step 2: Bound the Rare Part</h2>
+<p class="pace">Privacy loss &middot; &asymp;2.5 min &middot; elapsed &asymp;41 min</p>
+<p class="msg"><span class="kt">Message.</span> The bad part of $S$ has $P$-probability at most the loss tail, hence at most $\delta$.</p>
+<p>$S\setminus G \subseteq \{L > \varepsilon\}$; monotonicity of $P$ and the hypothesis give the bound. This is the only place the hypothesis enters.</p>
+<p>The bound does not depend on $S$: every event pays at most $\delta$ for its bad outputs.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, App. A; E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p18.</p>
+</div>
+</article>
+
+<!-- S19 — Proof, Step 3: Integrate the Ratio -->
+<article>
+<h2>21. Proof, Step 3: Integrate the Ratio</h2>
+<p class="pace">Privacy loss &middot; &asymp;3 min &middot; elapsed &asymp;44 min</p>
+<p class="msg"><span class="kt">Message.</span> On the good set, integrate $p \le e^{\varepsilon} q$ to get $P(S\cap G) \le e^{\varepsilon} Q(S)$.</p>
+<p>Pointwise inequality, integrate over $S\cap G$, then enlarge the domain to $S$ using $q \ge 0$.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, App. A; E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p19.</p>
+</div>
+</article>
+
+<!-- S20 — Proof, Step 4: Combine -->
+<article>
+<h2>22. Proof, Step 4: Combine</h2>
+<p class="pace">Privacy loss &middot; &asymp;3 min &middot; elapsed &asymp;47 min</p>
+<p class="msg"><span class="kt">Message.</span> Adding the two bounds gives $P(S) \le e^{\varepsilon} Q(S) + \delta$ for every event and every ordered pair.</p>
+<p>Walk the labelled chain: (1) partition, (2) rare part, (3) good part. Since the event and the pair were arbitrary, $M$ is $(\varepsilon,\delta)$-DP.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, App. A; E02; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p20.</p>
+</div>
+</article>
+
+<!-- S21 — Keep the Two Directions Distinct -->
+<article>
+<h2>23. Keep the Two Directions Distinct</h2>
+<p class="pace">Privacy loss &middot; &asymp;3 min &middot; elapsed &asymp;50 min</p>
+<p class="msg"><span class="kt">Message.</span> Each ordered pair has its own loss and its own bad set; the hypothesis must be checked for both.</p>
+<p>For the unit example with $\varepsilon = 1$: the pair $(D,D')$ has bad set $y > 1.5$, weighted by $P$; the pair $(D',D)$ has bad set $y \lt -0.5$, weighted by $Q$. Both masses are about $0.31$.</p>
+<p>They agree here by the symmetry of the Gaussian, not in general. The Gaussian proof handles both directions at once because $a$ depends only on $|u - u'|$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Masses: $P(Y > 1.5) = Q(Y \lt -0.5) = \Pr[N > 0.5] \approx 0.3085$, checked in <code>checks/w4l_check.py</code>.</p>
+<h3>Sources</h3>
+<p>New slide (plan S21); E02.</p>
+</div>
+</article>
+
+<!-- S22 — Gaussian Noise -->
+<article>
+<h2>24. Gaussian Noise</h2>
+<p class="pace">Gaussian noise &middot; &asymp;0.5 min &middot; elapsed &asymp;50.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 3 proves the Gaussian mechanism theorem completely.</p>
+<p>Flow: Euclidean sensitivity, add $\mathcal N(0,\sigma^2 I_d)$, conclude $(\varepsilon,\delta)$-DP.</p>
+<div class="detail"><h3>Details</h3>
+<p>Section C, 45 minutes, slides 24&ndash;43. If time is short, shorten slide 28 (picture), not the proof steps.</p>
+<h3>Sources</h3>
+<p>Plan S22; E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p28.</p>
+</div>
+</article>
+
+<!-- S23 — Euclidean Sensitivity -->
+<article>
+<h2>25. Euclidean Sensitivity</h2>
+<p class="pace">Gaussian noise &middot; &asymp;2 min &middot; elapsed &asymp;52.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $\Delta_2$ is the largest Euclidean distance between query answers on neighbouring datasets.</p>
+<p>Every $f(D)$ lies in the ball of radius $\Delta_2$ around $f(D')$. Laplace calibration used $\Delta_1$ with $\|\cdot\|_1$; the Gaussian uses $\|\cdot\|_2$, because Gaussian densities depend on squared Euclidean distance.</p>
+<div class="detail"><h3>Details</h3>
+<p>For $d = 1$, $\Delta_1 = \Delta_2$. For vectors, $\Delta_2 \le \Delta_1 \le \sqrt d\,\Delta_2$; Part 4 shows a case where both ends are attained by the same change.</p>
+<h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, Thm. 3.22; E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p29 (norm-comparison detour omitted).</p>
+</div>
+</article>
+
+<!-- S24 — The Gaussian Noise Mechanism -->
+<article>
+<h2>26. The Gaussian Noise Mechanism</h2>
+<p class="pace">Gaussian noise &middot; &asymp;2 min &middot; elapsed &asymp;54.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Add independent $\mathcal N(0,\sigma^2)$ noise to each coordinate of the query answer.</p>
+<p>$M(D) = f(D) + Z$ with $Z \sim \mathcal N(0,\sigma^2 I_d)$ independent of the data. The only design choice is $\sigma$, given $\varepsilon$, $\delta$ and $\Delta_2$.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, Thm. 3.22; E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p30.</p>
+</div>
+</article>
+
+<!-- S25 — The Gaussian Mechanism Theorem -->
+<article>
+<h2>27. The Gaussian Mechanism Theorem</h2>
+<p class="pace">Gaussian noise &middot; &asymp;3 min &middot; elapsed &asymp;57.5 min</p>
+<p class="msg"><span class="kt">Message.</span> On $0 \lt \varepsilon \lt 1$ and $0 \lt \delta \le \tfrac12$, the scale $\sigma \ge c\Delta_2/\varepsilon$ with $c = \sqrt{2\ln(1.25/\delta)}$ suffices.</p>
+<p>Read every hypothesis aloud. $\Delta_2 > 0$ (a constant query needs no noise); $\varepsilon \lt 1$ is used in the threshold check; $\delta \le \tfrac12$ is the range our proof covers.</p>
+<p>This is a sufficient scale on a stated range. It is not the smallest $\sigma$ that works.</p>
+<div class="detail"><h3>Details</h3>
+<p>The restriction $\delta \le \tfrac12$ is the range of the proof given here (E03), which keeps $c^2 > 1$. The evidence does not claim validity of the classical formula for all $\varepsilon$, nor that it is the optimal scale.</p>
+<h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, Thm. 3.22 and App. A; E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p30.</p>
+</div>
+</article>
+
+<!-- S26 — Only the Shift Matters -->
+<article>
+<h2>28. Only the Shift Matters</h2>
+<p class="pace">Gaussian noise &middot; &asymp;2 min &middot; elapsed &asymp;59.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Spherical noise has no preferred direction, so privacy depends only on the length $\|u - u'\|_2$.</p>
+<p>Intuition before algebra: rotate the picture and nothing changes. Steps 1&ndash;2 prove it by showing the loss law depends on $u, u'$ only through $a = \|v\|_2/\sigma$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Notation: $u = f(D)$, $u' = f(D')$, displacement $v = u - u'$. The plan used $v$ loosely; the deck fixes it as this vector throughout.</p>
+<h3>Sources</h3>
+<p>E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p31.</p>
+</div>
+</article>
+
+<!-- S27 — Proof Route: Loss, Law, Tail, Scale -->
+<article>
+<h2>29. Proof Route: Loss, Law, Tail, Scale</h2>
+<p class="pace">Gaussian noise &middot; &asymp;2 min &middot; elapsed &asymp;61.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Four steps: compute the loss, identify its law, bound a Gaussian tail, then choose the scale.</p>
+<p>Target: the loss tail is at most $\delta$ for every ordered pair; the tail lemma then gives the event bound. Do $d = 1$ first, then reduce vectors to the same law.</p>
+<div class="detail"><h3>Details</h3>
+<p>The baseline called step 1 &ldquo;complete the square&rdquo;; the algebra is a difference of squares, and the slide names it so.</p>
+<h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, App. A; E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p32 (misnomer fixed).</p>
+</div>
+</article>
+
+<!-- S28 — Step 1: Cancel the Normalizers -->
+<article>
+<h2>30. Step 1: Cancel the Normalizers</h2>
+<p class="pace">Gaussian noise &middot; &asymp;2.5 min &middot; elapsed &asymp;64 min</p>
+<p class="msg"><span class="kt">Message.</span> With equal variances the Gaussian normalizing constants cancel in the log ratio.</p>
+<p>Write both densities; take the log of the ratio; the $1/\sqrt{2\pi\sigma^2}$ factors cancel and only the exponents remain.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, App. A; E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p33.</p>
+</div>
+</article>
+
+<!-- S29 — Step 1: Cancel the Quadratic Terms -->
+<article>
+<h2>31. Step 1: Cancel the Quadratic Terms</h2>
+<p class="pace">Gaussian noise &middot; &asymp;2.5 min &middot; elapsed &asymp;66.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The $y^2$ terms cancel, leaving a loss linear in $y$.</p>
+<p>Difference of squares: $(y-u')^2 - (y-u)^2 = (u-u')(2y-u-u')$. Rewrite $2y - u - u' = 2(y-u) + (u-u')$ so the loss is centred at the true mean $u$, which is convenient for the next step.</p>
+<div class="detail"><h3>Details</h3>
+<p>Identity checked symbolically with exact fractions in <code>checks/w4l_check.py</code>.</p>
+<h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, App. A; E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p34.</p>
+</div>
+</article>
+
+<!-- S30 — Step 2: Substitute the Output -->
+<article>
+<h2>32. Step 2: Substitute the Output</h2>
+<p class="pace">Gaussian noise &middot; &asymp;2.5 min &middot; elapsed &asymp;69 min</p>
+<p class="msg"><span class="kt">Message.</span> Under $P$, $Y - u = Z$, so the loss is a scaled Gaussian plus a constant.</p>
+<p>Substitute $Y = u + Z$. The random part is $(u-u')Z/\sigma^2$; the constant is $(u-u')^2/(2\sigma^2)$.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, App. A; E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p35.</p>
+</div>
+</article>
+
+<!-- S31 — Step 2: Read the Loss Law -->
+<article>
+<h2>33. Step 2: Read the Loss Law</h2>
+<p class="pace">Gaussian noise &middot; &asymp;2.5 min &middot; elapsed &asymp;71.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With $a = |u-u'|/\sigma$, the loss is $\mathcal N(a^2/2, a^2)$.</p>
+<p>A constant times a centred Gaussian is centred Gaussian with variance multiplied by the square. Adding the constant shifts the mean to $a^2/2$.</p>
+<p>The sign of $u - u'$ does not matter: $-Z$ has the same law as $Z$. If $a = 0$ the loss is identically zero.</p>
+<div class="detail"><h3>Details</h3>
+<p>Mean $a^2/2$ equals half the variance: this is the Gaussian &ldquo;mean equals half variance&rdquo; property of the privacy loss.</p>
+<h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, App. A; Mironov, CSF 2017; E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p35.</p>
+</div>
+</article>
+
+<!-- S32 — Step 2: Project the Vector Noise -->
+<article>
+<h2>34. Step 2: Project the Vector Noise</h2>
+<p class="pace">Gaussian noise &middot; &asymp;2.5 min &middot; elapsed &asymp;74 min</p>
+<p class="msg"><span class="kt">Message.</span> In $d$ dimensions only the component of $Z$ along $v$ enters the loss, and it is Gaussian with variance $\sigma^2\|v\|_2^2$.</p>
+<p>The same algebra with inner products gives $L(Y) = v\cdot Z/\sigma^2 + \|v\|_2^2/(2\sigma^2)$. The picture: drop $Z$ onto the line through $v$.</p>
+<p>Independent coordinates: $v\cdot Z = \sum_j v_j Z_j$ is a sum of independent centred Gaussians with variances $v_j^2\sigma^2$, so its variance is $\sigma^2\|v\|_2^2$.</p>
+<div class="detail"><h3>Details</h3>
+<p>The figure is schematic (disc = typical noise region).</p>
+<h3>Sources</h3>
+<p>E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p39 and p41 (picture).</p>
+</div>
+</article>
+
+<!-- S33 — Step 2: Recover the Same Law -->
+<article>
+<h2>35. Step 2: Recover the Same Law</h2>
+<p class="pace">Gaussian noise &middot; &asymp;2.5 min &middot; elapsed &asymp;76.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The vector loss has the scalar law with $a = \|v\|_2/\sigma \le \Delta_2/\sigma$.</p>
+<p>Divide by $\sigma^2$, add the constant; the result is $\mathcal N(a^2/2, a^2)$ exactly as in the scalar case. The only data-dependent quantity is $\|v\|_2$, bounded by $\Delta_2$ for every neighbouring pair.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, App. A; E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p40.</p>
+</div>
+</article>
+
+<!-- S34a — Step 3: A Usable Gaussian Tail -->
+<article>
+<h2>36. Step 3: A Usable Gaussian Tail</h2>
+<p class="pace">Gaussian noise &middot; &asymp;1.5 min &middot; elapsed &asymp;78 min</p>
+<p class="msg"><span class="kt">Message.</span> We need $\Pr[N > t] \le \tfrac12 e^{-t^2/2}$ for $t \ge 0$; the proof shifts the integration variable.</p>
+<p>State the lemma and its range $t \ge 0$. Substituting $s \mapsto t + s$ and expanding $(t+s)^2$ factors the density as $\phi(s)e^{-ts}e^{-t^2/2}$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Dwork &amp; Roth use a related Gaussian tail bound in App. A; this version is chosen because its proof fits two slides.</p>
+<h3>Sources</h3>
+<p>E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p36.</p>
+</div>
+</article>
+
+<!-- S34b — Step 3: Prove the Tail Bound -->
+<article>
+<h2>37. Step 3: Prove the Tail Bound</h2>
+<p class="pace">Gaussian noise &middot; &asymp;1.5 min &middot; elapsed &asymp;79.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Since $e^{-ts} \le 1$ for $t, s \ge 0$, the tail is at most $e^{-t^2/2}$ times half the total mass.</p>
+<p>Point at the sign condition: the inequality $e^{-ts} \le 1$ needs $ts \ge 0$. This is why step 4 must first show that the threshold is non-negative.</p>
+<div class="detail"><h3>Details</h3>
+<p>Checked numerically on a grid of $t$ in <code>checks/w4l_check.py</code>.</p>
+<h3>Sources</h3>
+<p>E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p36.</p>
+</div>
+</article>
+
+<!-- S35 — Step 4: Standardize the Event -->
+<article>
+<h2>38. Step 4: Standardize the Event</h2>
+<p class="pace">Gaussian noise &middot; &asymp;2.5 min &middot; elapsed &asymp;82 min</p>
+<p class="msg"><span class="kt">Message.</span> Writing $L(Y) = a^2/2 + aN$, the bad event is $N > t(a) = \varepsilon/a - a/2$.</p>
+<p>Fix an ordered pair with $a > 0$. Subtract $a^2/2$ and divide by $a > 0$; dividing by a positive number keeps the direction of the inequality.</p>
+<p>Warn against squaring $t(a)$ before knowing its sign: if $t(a) \lt 0$, the tail lemma does not apply.</p>
+<div class="detail"><h3>Details</h3>
+<p>The baseline divided by $u - u'$, which may be negative; using $a = |u-u'|/\sigma > 0$ repairs this.</p>
+<h3>Sources</h3>
+<p>E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p36 (signed division repaired).</p>
+</div>
+</article>
+
+<!-- S36 — Step 4: Check the Threshold -->
+<article>
+<h2>39. Step 4: Check the Threshold</h2>
+<p class="pace">Gaussian noise &middot; &asymp;3 min &middot; elapsed &asymp;85 min</p>
+<p class="msg"><span class="kt">Message.</span> The scale choice gives $a \le \varepsilon/c$, so $t(a) \ge c - \varepsilon/(2c)$, which is positive on the stated range.</p>
+<p>$t(a) = \varepsilon/a - a/2$ decreases in $a$, so the worst case is the largest allowed $a$, namely $\varepsilon/c$. Evaluate: $t(\varepsilon/c) = c - \varepsilon/(2c)$.</p>
+<p>Positivity: $\delta \le \tfrac12$ gives $c^2 \ge 2\ln 2.5 \approx 1.83 > 1$, so $c > 1$; with $\varepsilon \lt 1$, $c - \varepsilon/(2c) > c - 1/(2c) > 0$.</p>
+<div class="detail"><h3>Details</h3>
+<p>$a \le \Delta_2/\sigma \le \varepsilon/c$ because $\sigma \ge c\Delta_2/\varepsilon$. The threshold bound, sign and range are checked in <code>checks/w4l_check.py</code>.</p>
+<h3>Sources</h3>
+<p>E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p37.</p>
+</div>
+</article>
+
+<!-- S37a — Step 4: Keep the Correction -->
+<article>
+<h2>40. Step 4: Keep the Correction</h2>
+<p class="pace">Gaussian noise &middot; &asymp;1.75 min &middot; elapsed &asymp;86.75 min</p>
+<p class="msg"><span class="kt">Message.</span> Squaring gives $t(a)^2 \ge c^2 - \varepsilon$, not $c^2$; the correction must be carried.</p>
+<p>Expand $(c - \varepsilon/(2c))^2 = c^2 - \varepsilon + \varepsilon^2/(4c^2)$, drop the non-negative last term, and use $\varepsilon \lt 1$.</p>
+<p>This is the missing-constant gap in the archived proof: it claimed $t^2 \ge c^2$, which is false. The constant $1.25$ in $c$ exists to absorb this correction.</p>
+<div class="detail"><h3>Details</h3>
+<p>Both sides are positive (slide 39), so squaring preserves the inequality.</p>
+<h3>Sources</h3>
+<p>E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p37 (correction kept).</p>
+</div>
+</article>
+
+<!-- S37b — Step 4: Finish the Tail -->
+<article>
+<h2>41. Step 4: Finish the Tail</h2>
+<p class="pace">Gaussian noise &middot; &asymp;1.75 min &middot; elapsed &asymp;88.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The tail is at most $(2\sqrt e/5)\,\delta \approx 0.659\,\delta$, hence below $\delta$.</p>
+<p>Apply the tail lemma with $t = t(a) > 0$ and $t^2 > c^2 - 1$: $\tfrac12 e^{-t^2/2} \le \tfrac12 e^{1/2} e^{-c^2/2}$. By definition of $c$, $e^{-c^2/2} = \delta/1.25$. Multiply: $\tfrac{\sqrt e}{2}\cdot\tfrac{\delta}{1.25} = \tfrac{2\sqrt e}{5}\delta$.</p>
+<div class="detail"><h3>Details</h3>
+<p>$2\sqrt e/5 \approx 0.6595$, checked in <code>checks/w4l_check.py</code>.</p>
+<h3>Sources</h3>
+<p>E03, E16; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p37.</p>
+</div>
+</article>
+
+<!-- S38 — Proof Recap: Close the Event Bound -->
+<article>
+<h2>42. Proof Recap: Close the Event Bound</h2>
+<p class="pace">Gaussian noise &middot; &asymp;3 min &middot; elapsed &asymp;91.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Loss law, tail bound and scale give a loss tail below $\delta$ for every ordered pair; the tail lemma gives the event bound.</p>
+<p>Walk the labelled chain: (1,2) the loss law turns the tail into a standard Gaussian tail; (3) the half-Gaussian bound needs $t > 0$; (4) the scale check gives $\le (2\sqrt e/5)\delta$. The last line is the lemma of slide 16.</p>
+<p>Uniformity: the argument used only $a \le \Delta_2/\sigma$, true for every ordered neighbouring pair, so the bound is uniform.</p>
+<div class="detail"><h3>Sources</h3>
+<p>E03; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p38.</p>
+</div>
+</article>
+
+<!-- S39 — Sufficient, Not Optimal -->
+<article>
+<h2>43. Sufficient, Not Optimal</h2>
+<p class="pace">Gaussian noise &middot; &asymp;3.5 min &middot; elapsed &asymp;95 min</p>
+<p class="msg"><span class="kt">Message.</span> The theorem covers a stated range and gives a sufficient, not minimal, scale.</p>
+<p>Row 1: the covered range. Row 2: $\varepsilon \ge 1$ or $\delta > \tfrac12$ is outside this proof; say only that, not whether the scale fails there. Row 3: $\Delta_2 = 0$ means a constant query, release it exactly.</p>
+<p>Smaller $\sigma$ can also be $(\varepsilon,\delta)$-DP; the classical formula is not tight.</p>
+<div class="detail"><h3>Details</h3>
+<p>No claim is made here about which smaller scale is optimal; that would need a source not in this lecture's evidence.</p>
+<h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, Thm. 3.22; E03 (range statement); new slide.</p>
+</div>
+</article>
+
+<!-- S40 — Vector Releases -->
+<article>
+<h2>44. Vector Releases</h2>
+<p class="pace">Vector releases &middot; &asymp;0.5 min &middot; elapsed &asymp;95.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 4 applies the theorem to a vector of counts and compares two norms.</p>
+<p>Flow: $d$ counts, their $\Delta_1$ and $\Delta_2$, then the noise scale.</p>
+<div class="detail"><h3>Details</h3>
+<p>Section D, 15 minutes, slides 44&ndash;48.</p>
+<h3>Sources</h3>
+<p>Plan S40; E04.</p>
+</div>
+</article>
+
+<!-- S41 — One Record Changes Many Counts -->
+<article>
+<h2>45. One Record Changes Many Counts</h2>
+<p class="pace">Vector releases &middot; &asymp;3 min &middot; elapsed &asymp;98.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With records in $\{0,1\}^d$, the column-count query takes values in $\{0,\dots,n\}^d$, and one record touches every coordinate.</p>
+<p>Read the synthetic table: $n = 4$ records, $d = 6$ attributes. $f(D)$ sums the columns. The counts are integers from $0$ to $n$, not bits.</p>
+<div class="detail"><h3>Details</h3>
+<p>The baseline gave the range as $\{0,1\}^d$; that is the record space, not the query range. The slide uses $\{0,\dots,n\}^d$.</p>
+<h3>Sources</h3>
+<p>E04; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p29 and p42 (range fixed).</p>
+</div>
+</article>
+
+<!-- S42 — Two Norms of One Change -->
+<article>
+<h2>46. Two Norms of One Change</h2>
+<p class="pace">Vector releases &middot; &asymp;3.5 min &middot; elapsed &asymp;102 min</p>
+<p class="msg"><span class="kt">Message.</span> Changing one record moves every count by at most one, so $\Delta_1 = d$ while $\Delta_2 = \sqrt d$.</p>
+<p>Replace the all-zero record by the all-one record: every count rises by one. The change vector $(1,\dots,1)$ has $\ell_1$ length $d$ and $\ell_2$ length $\sqrt d$.</p>
+<p>Upper bounds: any change lies in $\{-1,0,1\}^d$, so $\|\cdot\|_1 \le d$ and $\|\cdot\|_2 \le \sqrt d$; the example attains both.</p>
+<div class="detail"><h3>Details</h3>
+<p>This assumes all-zero and all-one records are allowed in the data domain; otherwise the sensitivities can be smaller.</p>
+<h3>Sources</h3>
+<p>E04; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> pp29, 42; checked in <code>checks/w4l_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S43 — Substitute Into the Scale -->
+<article>
+<h2>47. Substitute Into the Scale</h2>
+<p class="pace">Vector releases &middot; &asymp;4 min &middot; elapsed &asymp;106 min</p>
+<p class="msg"><span class="kt">Message.</span> For $d = 100$, $\varepsilon = 0.5$, $\delta = 10^{-5}$: $\Delta_2 = 10$, $c \approx 4.8448$, $\sigma \approx 96.90$.</p>
+<p>Check the range first: all three conditions hold, so the theorem applies. Then substitute.</p>
+<p>$c = \sqrt{2\ln(125000)} \approx 4.8448$; $\sigma = 4.8448 \times 10 / 0.5 \approx 96.896$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Values are illustrative and checked in <code>checks/w4l_check.py</code> ($c = 4.84481$, $\sigma = 96.8961$).</p>
+<h3>Sources</h3>
+<p>E04, E16; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p42.</p>
+</div>
+</article>
+
+<!-- S44 — Compare the Named Scales -->
+<article>
+<h2>48. Compare the Named Scales</h2>
+<p class="pace">Vector releases &middot; &asymp;4 min &middot; elapsed &asymp;110 min</p>
+<p class="msg"><span class="kt">Message.</span> Per coordinate, the Laplace parameter is $b = 200$ and the Gaussian $\sigma \approx 96.90$ under different guarantees.</p>
+<p>Laplace with $\Delta_1 = 100$ gives $b = 200$ and pure $\varepsilon$-DP. Gaussian with $\Delta_2 = 10$ gives $\sigma \approx 96.90$ and $(\varepsilon, 10^{-5})$-DP.</p>
+<p>Do not call this a win for either. The guarantees differ, and $b$ is not a standard deviation: Laplace standard deviation is $\sqrt 2\, b \approx 282.84$, Gaussian variance is $\sigma^2 \approx 9388.9$. Compare like with like before drawing utility conclusions.</p>
+<div class="detail"><h3>Details</h3>
+<p>$\sqrt 2 \times 200 = 282.84$; $96.896^2 \approx 9388.9$. The baseline's &ldquo;Gaussian wins&rdquo; claim is omitted.</p>
+<h3>Sources</h3>
+<p>E04; baseline <code>backup/01-dp/dp4-approximate-dp.html</code> p43 (comparison claim omitted).</p>
+</div>
+</article>
+
+<!-- S45 — From Loss to Release -->
+<article>
+<h2>49. From Loss to Release</h2>
+<p class="pace">Recap &middot; &asymp;4 min &middot; elapsed &asymp;114 min</p>
+<p class="msg"><span class="kt">Message.</span> Ratio, loss, tail, event bound: one chain from the definition to a calibrated Gaussian release.</p>
+<p>Retrace the arrows: the density ratio defines the loss; a tail bound on the loss gives the event bound (sufficient lemma); for Gaussian noise the loss is $\mathcal N(a^2/2, a^2)$ with $a \le \Delta_2/\sigma$; the classical scale makes the tail below $\delta$ on the stated range.</p>
+<div class="detail"><h3>Details</h3>
+<p>Each arrow corresponds to a proved slide: tail lemma 16&ndash;22, Gaussian proof 29&ndash;42.</p>
+<h3>Sources</h3>
+<p>E02&ndash;E04; new summary slide.</p>
+</div>
+</article>
+
+<!-- S46a — Is δ Always a Leak Probability? -->
+<article>
+<h2>50. Is δ Always a Leak Probability?</h2>
+<p class="pace">Recap &middot; &asymp;2.5 min &middot; elapsed &asymp;116.5 min</p>
+<p class="msg"><span class="kt">Message.</span> No: $\delta$ is additive slack in an event bound; it is a leak probability only for some mechanisms.</p>
+<p>Ask first, then reveal. Dataset-or-bot: yes, $\delta$ is the probability of publishing $D$. Two-output example: $(0, 0.1)$-DP but the loss is positive with probability $0.55$.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S46 (split); E02.</p>
+</div>
+</article>
+
+<!-- S46b — Does Finite Gaussian Noise Give Pure DP? -->
+<article>
+<h2>51. Does Finite Gaussian Noise Give Pure DP?</h2>
+<p class="pace">Recap &middot; &asymp;2.5 min &middot; elapsed &asymp;119 min</p>
+<p class="msg"><span class="kt">Message.</span> No: for any nonzero shift the Gaussian loss is unbounded, so $\delta > 0$ is needed.</p>
+<p>Combine slide 15 (pure DP forces $|L(Y)| \le \varepsilon$ almost surely) with slide 33 (the loss is $\mathcal N(a^2/2, a^2)$, which exceeds any level with positive probability when $a > 0$).</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S46 (split); E02&ndash;E03.</p>
+</div>
+</article>
+
+<!-- S47 — Questions -->
+<article>
+<h2>52. Questions</h2>
+<p class="pace">Recap &middot; &asymp;1 min &middot; elapsed &asymp;120 min</p>
+<p class="msg"><span class="kt">Message.</span> Open the floor: mechanism, assumptions, and when $(\varepsilon,\delta)$ needs accounting across many releases.</p>
+<p>Suggested prompts: which hypothesis of the theorem fails for $\varepsilon = 2$? Why does the tail lemma not have a converse?</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S47; E01.</p>
+</div>
+</article>
+
+</body>
+</html>

@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Problem Session 6 &mdash; Gaussian KL from First Principles</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- w6p- scoped CSS --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes w6p-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: w6p-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; every figure label is an absolutely-positioned
+   span over the SVG. Percent coordinates come from the viewBox: left = x/W, top = y/H. */
+.w6p-card { padding:20px 28px; }
+.w6p-card h3 { margin-bottom:8px; }
+.w6p-card p { margin:6px 0; }
+.w6p-card .math-block { margin:8px 0; }
+.w6p-loc { color:var(--yonsei-blue); font-weight:700; }
+.w6p-corr { color:var(--yonsei-blue); font-weight:700; }
+.w6p-fig { position:relative; width:100%; margin:4px auto 0; }
+.w6p-fig > svg { display:block; width:100%; height:auto; }
+.w6p-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.w6p-fig .fl-sub { font-weight:500; color:var(--gray-text); }
+.w6p-fig .fl-blue { color:var(--yonsei-blue); }
+.w6p-fig .fl-amber { color:#b45309; }
+.w6p-fig .fl-l { transform:translate(0,-50%); }
+.w6p-fig .fl-r { transform:translate(-100%,-50%); }
+.w6p-split { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:32px; align-items:center; margin-top:6px; }
+.w6p-step { display:inline-block; min-width:1.7em; height:1.7em; line-height:1.7em; border-radius:50%;
+  background:var(--yonsei-blue); color:#fff; text-align:center; font-weight:600; margin-right:12px; }
+.w6p-steps p { margin:12px 0; }
+.w6p-rec { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:12px; }
+.w6p-rec .card { padding:20px 22px; }
+.w6p-rec h3 { margin:0 0 8px; }
+.w6p-rec p { margin:6px 0; }
+/* --- end w6p- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Gaussian KL from First Principles -->
+<div class="slide title-slide active">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Privacy &middot; Problem Session 6</div>
+  <h1>Gaussian KL from First Principles</h1>
+  <div class="divider"></div>
+  <p class="subtitle">One historical task: KL divergence between two spherical Gaussians</p>
+  <p>Adapted from archived Homework 3, Q4</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — Compute, Then Interpret -->
+<div class="slide">
+  <h2>Compute, Then Interpret</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="display:grid;grid-template-rows:repeat(3,auto);gap:34px;margin-top:20px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Historical Task</div>
+        <div class="toc-sub">Two spherical Gaussian laws, one target identity</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Density Calculation</div>
+        <div class="toc-sub">Normalizers, log ratio, moments, cross term</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Sanity Checks</div>
+        <div class="toc-sub">Change one feature of the laws at a time</div>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:26px;">60 minutes, student attempt included</p>
+</div>
+
+<!-- S03a — Recall: KL Divergence Has a Direction -->
+<div class="slide">
+  <h2>Recall: KL Divergence Has a Direction</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> the first argument fixes where we average</p>
+  <div class="card w6p-card">
+    <h3>Recall (KL divergence).</h3>
+    <p>Laws $P,Q$ on $\mathbb R^d$ with densities $p,q$:</p>
+    <div class="math-block">$$\mathrm{KL}(P\|Q)=\mathbb E_{X\sim P}\Big[\ln\frac{p(X)}{q(X)}\Big]$$</div>
+  </div>
+  <div class="highlight">Expectation under $P$, &nbsp;the <strong>first</strong> argument; &nbsp;natural log, so KL is in nats</div>
+  <p class="muted">Swapping $P$ and $Q$ changes the question, and in general the answer</p>
+  <div class="cite">Standard definition; job evidence E05, E13</div>
+</div>
+
+<!-- S03b — Recall: KL Versus Rényi Divergence -->
+<div class="slide">
+  <h2>Recall: KL Versus Rényi Divergence</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> RDP bounds a different quantity, at orders $\alpha\gt1$</p>
+  <div class="card w6p-card">
+    <h3>Recall (Rényi divergence, order $\alpha\gt1$).</h3>
+    <div class="math-block">$$D_\alpha(P\|Q)=\frac{1}{\alpha-1}\ln\int p(y)^{\alpha}\,q(y)^{1-\alpha}\,dy$$</div>
+    <p>RDP guarantee: an <strong>upper bound</strong> $r(\alpha)$ on $D_\alpha$ for every ordered neighbouring pair</p>
+  </div>
+  <div class="highlight">Today: KL of one fixed Gaussian pair &nbsp;&middot;&nbsp; no privacy guarantee is computed</div>
+  <div class="cite">Mironov, &ldquo;R&eacute;nyi Differential Privacy&rdquo;, CSF 2017 (arXiv 1702.07476v3); job evidence E05</div>
+</div>
+
+<!-- S04 — Historical Task -->
+<div class="slide section-slide left">
+  <div class="section-num">01</div>
+  <h1>Historical Task</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Compare two spherical Gaussian laws</p>
+</div>
+
+<!-- S05 — Specify Both Distributions -->
+<div class="slide">
+  <h2>Specify Both Distributions</h2>
+  <div class="divider"></div>
+  <div class="w6p-split">
+    <div class="card w6p-card">
+      <p><span class="w6p-loc">Archived HW3, Q4.</span> &ldquo;Show that&rdquo; for</p>
+      <p>$P=\mathcal N(\mu_0,\sigma_0^2 I_d)$</p>
+      <p>$Q=\mathcal N(\mu_1,\sigma_1^2 I_d)$</p>
+      <p>$\mu_0,\mu_1\in\mathbb R^d$, &nbsp;$\sigma_0,\sigma_1\gt0$, &nbsp;dimension $d$</p>
+    </div>
+    <div class="w6p-fig">
+      <svg viewBox="0 0 400 320" aria-label="Two circles: radius sigma0 around mu0 for P, radius sigma1 around mu1 for Q, with an arrow from mu0 to mu1">
+        <circle cx="120" cy="220" r="60" fill="#1a5296" fill-opacity="0.18" stroke="#1a5296" stroke-width="3"/>
+        <circle cx="240" cy="160" r="90" fill="none" stroke="#003876" stroke-width="3" stroke-dasharray="9 6"/>
+        <line x1="120" y1="220" x2="228" y2="166" stroke="#666" stroke-width="2.5"/>
+        <polygon points="240,160 222,161 229,174" fill="#666"/>
+        <circle cx="120" cy="220" r="6" fill="#1a5296"/>
+        <circle cx="240" cy="160" r="6" fill="#003876"/>
+      </svg>
+      <span class="fl fl-blue" style="left:24%;top:76%">$\mu_0$</span>
+      <span class="fl fl-blue" style="left:67%;top:47%">$\mu_1$</span>
+      <span class="fl" style="left:30%;top:94%">$P$: radius $\sigma_0$</span>
+      <span class="fl" style="left:75%;top:14%">$Q$: radius $\sigma_1$</span>
+    </div>
+  </div>
+  <p><span class="w6p-corr">Correction:</span> the prompt's &ldquo;$\sigma_1,\sigma_2\gt0$&rdquo; should read $\sigma_0,\sigma_1\gt0$</p>
+  <div class="cite">Adapted from archived Homework 3, Q4 (hw3.tex lines 235&ndash;241); $P,Q$ named by the speaker. Diagram by the speaker: one-SD circles, illustrative $d=2$, $\sigma_1=1.5\,\sigma_0$</div>
+</div>
+
+<!-- S06 — The Target Identity -->
+<div class="slide">
+  <h2>The Target Identity</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> three terms, each with its own source</p>
+  <div class="math-block">$$\mathrm{KL}(P\|Q)=\underbrace{\frac{\|\mu_1-\mu_0\|^2}{2\sigma_1^2}}_{\text{mean shift}}+\underbrace{\frac d2\Big(\frac{\sigma_0^2}{\sigma_1^2}-1\Big)}_{\text{variance ratio}}+\underbrace{d\ln\frac{\sigma_1}{\sigma_0}}_{\text{normalizers}}$$</div>
+  <p>Denominators carry $\sigma_1^2$: the variance of $Q$, the <strong>second</strong> argument</p>
+  <p class="muted">The prompt writes $\log$; the identity holds with the natural log, in nats</p>
+  <div class="cite">Identity as stated in archived Homework 3, Q4 (hw3.tex lines 236&ndash;240), with $\log$ written $\ln$ and $P,Q$ for the two laws</div>
+</div>
+
+<!-- S07 — Try the Density Calculation -->
+<div class="slide">
+  <h2>Try the Density Calculation</h2>
+  <div class="divider"></div>
+  <p><strong>Task (8 minutes):</strong> prove the identity from the densities</p>
+  <div class="w6p-steps">
+    <p><span class="w6p-step">1</span>Write $\ln\big(p(x)/q(x)\big)$ &nbsp;<span class="muted">keep both normalizers</span></p>
+    <p><span class="w6p-step">2</span>Compute $\mathbb E\,\|X-\mu_0\|^2$</p>
+    <p><span class="w6p-step">3</span>Handle the cross term $\langle X-\mu_0,\ \mu_0-\mu_1\rangle$</p>
+  </div>
+  <div class="highlight">Every expectation is under $P$: &nbsp;$X\sim\mathcal N(\mu_0,\sigma_0^2 I_d)$</div>
+</div>
+
+<!-- S08 — Proof Route: Four Stages -->
+<div class="slide">
+  <h2>Proof Route: Four Stages</h2>
+  <div class="divider"></div>
+  <p>Target, &nbsp;with $X\sim P$:</p>
+  <div class="math-block">$$\mathrm{KL}(P\|Q)=\mathbb E_{P}\Big[\ln\frac{p(X)}{q(X)}\Big]$$</div>
+  <div class="w6p-steps">
+    <p><span class="w6p-step">1</span><strong>Density ratio:</strong> normalizers and exponents</p>
+    <p><span class="w6p-step">2</span><strong>Centre at $\mu_0$:</strong> rewrite the $Q$-centred square</p>
+    <p><span class="w6p-step">3</span><strong>Moments:</strong> second moment and cross term under $P$</p>
+    <p><span class="w6p-step">4</span><strong>Assemble:</strong> substitute and simplify</p>
+  </div>
+  <div class="cite">Proof structure follows the archived solution (hw3.tex lines 243&ndash;259), with the corrections labelled on each step</div>
+</div>
+
+<!-- S09 — Density Calculation -->
+<div class="slide section-slide left">
+  <div class="section-num">02</div>
+  <h1>Density Calculation</h1>
+  <div class="divider"></div>
+  <p class="subtitle">The normalizer matters as well as the exponent</p>
+</div>
+
+<!-- S10 — Proof, Step 1a: Normalize Each Density -->
+<div class="slide">
+  <h2>Proof, Step 1a: Normalize Each Density</h2>
+  <div class="divider"></div>
+  <div class="card w6p-card">
+    <p><strong>Recall (Gaussian density).</strong> $\mathcal N(\mu,\sigma^2)$ on $\mathbb R$: &nbsp;$(2\pi\sigma^2)^{-1/2}\exp\!\big(-(x-\mu)^2/(2\sigma^2)\big)$</p>
+  </div>
+  <p>$\sigma_j^2 I_d$: independent coordinates, so $d$ scalar factors multiply</p>
+  <div class="math-block">$$p_j(x)=(2\pi\sigma_j^2)^{-d/2}\exp\!\Big(-\frac{\|x-\mu_j\|^2}{2\sigma_j^2}\Big),\qquad p=p_0,\ \ q=p_1$$</div>
+  <p><span class="w6p-corr">Correction:</span> the archived solution's normalizer $1/\sqrt{(2\pi\sigma_j)^d}$ needs $\sigma_j^2$</p>
+  <div class="cite">Correction of the archived solution (hw3.tex line 248); job evidence E13</div>
+</div>
+
+<!-- S11 — Proof, Step 1b: Take the Log Ratio -->
+<div class="slide">
+  <h2>Proof, Step 1b: Take the Log Ratio</h2>
+  <div class="divider"></div>
+  <p>Normalizer ratio: $\;(2\pi\sigma_1^2)^{d/2}/(2\pi\sigma_0^2)^{d/2}=(\sigma_1/\sigma_0)^d$</p>
+  <div class="math-block">$$\ln\frac{p(x)}{q(x)}=\underbrace{d\ln\frac{\sigma_1}{\sigma_0}}_{\text{constant}}\;\underbrace{-\;\frac{\|x-\mu_0\|^2}{2\sigma_0^2}}_{\text{centred at }\mu_0}\;\underbrace{+\;\frac{\|x-\mu_1\|^2}{2\sigma_1^2}}_{\text{centred at }\mu_1}$$</div>
+  <div class="highlight">$\mathrm{KL}(P\|Q)$ averages all three terms with $X\sim P$</div>
+  <p class="muted">Sign check: the $P$ exponent enters with $-$, the $Q$ exponent with $+$</p>
+  <div class="cite">Derivation by the speaker, following hw3.tex lines 247&ndash;249</div>
+</div>
+
+<!-- S12 — Proof, Step 2: Centre the Second Square -->
+<div class="slide">
+  <h2>Proof, Step 2: Centre the Second Square</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> $X\sim P$ is centred at $\mu_0$, not at $\mu_1$</p>
+  <div class="math-block">$$\begin{aligned} X-\mu_1&=(X-\mu_0)+(\mu_0-\mu_1)\\ \|X-\mu_1\|^2&=\|X-\mu_0\|^2+2\langle X-\mu_0,\,\mu_0-\mu_1\rangle+\|\mu_0-\mu_1\|^2\end{aligned}$$</div>
+  <div class="highlight">The cross term is random: &nbsp;for a given $X$ it can be positive or negative</div>
+  <p><span class="w6p-corr">Correction:</span> the archived solution omits it before averaging; keep it</p>
+  <div class="cite">Correction of the archived solution (hw3.tex lines 251&ndash;255); job evidence E13</div>
+</div>
+
+<!-- S13 — Proof, Step 3a: The Centred Moment -->
+<div class="slide">
+  <h2>Proof, Step 3a: The Centred Moment</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> each of the $d$ coordinates contributes $\sigma_0^2$</p>
+  <div class="math-block">$$\mathbb E_P\|X-\mu_0\|^2=\sum_{j=1}^{d}\mathbb E_P\big[(X_j-\mu_{0,j})^2\big]=\sum_{j=1}^{d}\sigma_0^2=d\,\sigma_0^2$$</div>
+  <p>Under $P$: &nbsp;$X_j\sim\mathcal N(\mu_{0,j},\sigma_0^2)$ for each coordinate $j$</p>
+  <div class="highlight">The factor $d$ counts coordinates; &nbsp;$\sigma_0^2$ is the variance of $P$</div>
+  <div class="cite">Derivation by the speaker; hw3.tex line 257</div>
+</div>
+
+<!-- S14 — Proof, Step 3b: The Cross Term Averages to Zero -->
+<div class="slide">
+  <h2>Proof, Step 3b: The Cross Term Averages to Zero</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> $\mu_0-\mu_1$ is a fixed vector, so linearity applies</p>
+  <div class="math-block">$$\mathbb E_P\langle X-\mu_0,\,\mu_0-\mu_1\rangle=\big\langle\,\mathbb E_P[X-\mu_0],\,\mu_0-\mu_1\big\rangle=\langle 0,\,\mu_0-\mu_1\rangle=0$$</div>
+  <div class="highlight">Zero <strong>in expectation</strong> only; &nbsp;pointwise the term is not zero</div>
+  <p class="muted">The archived solution's reason $\mathbb E_P[X-\mu_0]=0$ is used here, after expansion</p>
+  <div class="cite">Derivation by the speaker; the reason is quoted from hw3.tex line 251</div>
+</div>
+
+<!-- S15a — Proof, Step 4a: Assemble the Q-Centred Moment -->
+<div class="slide">
+  <h2>Proof, Step 4a: Assemble the $Q$-Centred Moment</h2>
+  <div class="divider"></div>
+  <p>Take $\mathbb E_P$ of the expansion in step 2, term by term</p>
+  <div class="math-block">$$\begin{aligned}\mathbb E_P\|X-\mu_1\|^2&=\mathbb E_P\|X-\mu_0\|^2+2\,\mathbb E_P\langle X-\mu_0,\,\mu_0-\mu_1\rangle+\|\mu_0-\mu_1\|^2\\ &=d\,\sigma_0^2+0+\|\mu_0-\mu_1\|^2\end{aligned}$$</div>
+  <div class="highlight">Spread of $P$ plus the squared distance between the means</div>
+  <div class="cite">Derivation by the speaker; steps 2, 3a, 3b</div>
+</div>
+
+<!-- S15b — Proof, Step 4b: Substitute into KL -->
+<div class="slide">
+  <h2>Proof, Step 4b: Substitute into KL</h2>
+  <div class="divider"></div>
+  <p>Insert both moments into the averaged log ratio of step 1b</p>
+  <div class="math-block">$$\begin{aligned}\mathrm{KL}(P\|Q)&=d\ln\frac{\sigma_1}{\sigma_0}-\frac{\mathbb E_P\|X-\mu_0\|^2}{2\sigma_0^2}+\frac{\mathbb E_P\|X-\mu_1\|^2}{2\sigma_1^2}\\ &=d\ln\frac{\sigma_1}{\sigma_0}-\frac{d\,\sigma_0^2}{2\sigma_0^2}+\frac{d\,\sigma_0^2+\|\mu_0-\mu_1\|^2}{2\sigma_1^2}\\ &=\frac{\|\mu_1-\mu_0\|^2}{2\sigma_1^2}+\frac d2\Big(\frac{\sigma_0^2}{\sigma_1^2}-1\Big)+d\ln\frac{\sigma_1}{\sigma_0}\quad\blacksquare\end{aligned}$$</div>
+  <p class="muted">Last line: collect the two $d/2$ terms; &nbsp;$\|\mu_0-\mu_1\|=\|\mu_1-\mu_0\|$</p>
+  <div class="cite">Derivation by the speaker; matches the target of hw3.tex lines 236&ndash;240</div>
+</div>
+
+<!-- S16 — Proof Recap: Three Terms Remain -->
+<div class="slide">
+  <h2>Proof Recap: Three Terms Remain</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}\mathrm{KL}(P\|Q)&\overset{(1)\ \text{log ratio}}{=}\mathbb E_P\Big[d\ln\frac{\sigma_1}{\sigma_0}-\frac{\|X-\mu_0\|^2}{2\sigma_0^2}+\frac{\|X-\mu_1\|^2}{2\sigma_1^2}\Big]\\ &\overset{(2,3)\ \text{centre, moments}}{=}d\ln\frac{\sigma_1}{\sigma_0}-\frac d2+\frac{d\,\sigma_0^2+\|\mu_0-\mu_1\|^2}{2\sigma_1^2}\\ &\overset{(4)\ \text{assemble}}{=}\frac{\|\mu_1-\mu_0\|^2}{2\sigma_1^2}+\frac d2\Big(\frac{\sigma_0^2}{\sigma_1^2}-1\Big)+d\ln\frac{\sigma_1}{\sigma_0}\end{aligned}$$</div>
+  <div class="cite">Recap of steps 1&ndash;4; derivation by the speaker</div>
+</div>
+
+<!-- S17 — Sanity Checks -->
+<div class="slide section-slide left">
+  <div class="section-num">03</div>
+  <h1>Sanity Checks</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Change one feature of the laws at a time</p>
+</div>
+
+<!-- S18a — Identical Laws Give Zero -->
+<div class="slide">
+  <h2>Identical Laws Give Zero</h2>
+  <div class="divider"></div>
+  <p>Set $\mu_0=\mu_1$ &nbsp;and&nbsp; $\sigma_0=\sigma_1=\sigma$, &nbsp;so $P=Q$</p>
+  <div class="math-block">$$\mathrm{KL}(P\|P)=\frac{\|0\|^2}{2\sigma^2}+\frac d2\,(1-1)+d\ln 1=0\ \text{nats}$$</div>
+  <div class="highlight">Each of the three terms vanishes on its own</div>
+  <p class="muted">A check of the formula, not an extra historical question</p>
+  <div class="cite">Substitution by the speaker; job evidence E13</div>
+</div>
+
+<!-- S18b — Equal Variance Leaves the Mean Shift -->
+<div class="slide">
+  <h2>Equal Variance Leaves the Mean Shift</h2>
+  <div class="divider"></div>
+  <p>Set $\sigma_0=\sigma_1=\sigma$: &nbsp;both variance terms are zero</p>
+  <p>Illustrative: &nbsp;$d=2$, &nbsp;$\sigma=2$, &nbsp;$\mu_0=(0,0)$, &nbsp;$\mu_1=(1,2)$, &nbsp;so $\|\mu_1-\mu_0\|^2=5$</p>
+  <div class="math-block">$$\begin{aligned}\mathrm{KL}(P\|Q)&=\frac{\|\mu_1-\mu_0\|^2}{2\sigma^2}\\ &=\frac{5}{2\cdot 4}=0.625\ \text{nats}\end{aligned}$$</div>
+  <div class="highlight">With equal variances, KL depends only on the squared mean distance</div>
+  <div class="cite">Substitution by the speaker; illustrative values from job evidence E13</div>
+</div>
+
+<!-- S19a — Reversing KL Changes the Answer -->
+<div class="slide">
+  <h2>Reversing KL Changes the Answer</h2>
+  <div class="divider"></div>
+  <p>Illustrative: &nbsp;$d=2$, &nbsp;$\mu_0=\mu_1$, &nbsp;$\sigma_0=1$, &nbsp;$\sigma_1=2$</p>
+  <div class="math-block">$$\begin{aligned}\mathrm{KL}(P\|Q)&=0+\tfrac22\big(\tfrac14-1\big)+2\ln 2=\ln 4-\tfrac34\approx0.6363\ \text{nats}\\ \mathrm{KL}(Q\|P)&=0+\tfrac22\big(\tfrac41-1\big)+2\ln\tfrac12=3-\ln 4\approx1.6137\ \text{nats}\end{aligned}$$</div>
+  <p>Reverse direction: swap the roles $\sigma_0\leftrightarrow\sigma_1$ in the identity</p>
+  <div class="highlight">KL is not symmetric: &nbsp;the direction is part of the question</div>
+  <div class="cite">Substitution by the speaker; illustrative values from job evidence E13</div>
+</div>
+
+<!-- S19b — Wide Q Puts Mass Where P Is Thin -->
+<div class="slide">
+  <h2>Wide $Q$ Puts Mass Where $P$ Is Thin</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> averaging under $Q$ visits the tails, where $\ln(q/p)$ is large</p>
+  <div class="w6p-fig" style="max-width:900px;">
+    <!-- generated by checks/w6p_fig.py: px = 80+(x+6)*880/12, py = 290-560*density -->
+    <svg viewBox="0 0 1000 330" aria-label="Densities of one coordinate: narrow P with standard deviation 1 and wide Q with standard deviation 2; shaded tails beyond plus and minus 3 where q is much larger than p">
+      <rect x="80" y="30" width="220" height="260" fill="#F59E0B" opacity="0.16"/>
+      <rect x="740" y="30" width="220" height="260" fill="#F59E0B" opacity="0.16"/>
+      <line x1="80" y1="290" x2="960" y2="290" stroke="#666" stroke-width="2.5"/>
+      <line x1="80" y1="30" x2="80" y2="290" stroke="#666" stroke-width="2.5"/>
+      <g stroke="#666" stroke-width="2.5"><line x1="80" y1="290" x2="80" y2="300"/><line x1="226.7" y1="290" x2="226.7" y2="300"/><line x1="373.3" y1="290" x2="373.3" y2="300"/><line x1="520" y1="290" x2="520" y2="300"/><line x1="666.7" y1="290" x2="666.7" y2="300"/><line x1="813.3" y1="290" x2="813.3" y2="300"/><line x1="960" y1="290" x2="960" y2="300"/><line x1="70" y1="178" x2="80" y2="178"/><line x1="70" y1="66" x2="80" y2="66"/></g>
+      <polyline data-w6p="q19" points="80.0,288.8 87.3,288.6 94.7,288.3 102.0,288.1 109.3,287.8 116.7,287.5 124.0,287.1 131.3,286.7 138.7,286.2 146.0,285.7 153.3,285.1 160.7,284.4 168.0,283.7 175.3,282.9 182.7,282.1 190.0,281.1 197.3,280.1 204.7,278.9 212.0,277.7 219.3,276.3 226.7,274.9 234.0,273.3 241.3,271.6 248.7,269.8 256.0,267.9 263.3,265.8 270.7,263.7 278.0,261.4 285.3,258.9 292.7,256.4 300.0,253.7 307.3,251.0 314.7,248.1 322.0,245.1 329.3,242.0 336.7,238.9 344.0,235.6 351.3,232.3 358.7,229.0 366.0,225.6 373.3,222.2 380.7,218.9 388.0,215.5 395.3,212.2 402.7,208.9 410.0,205.7 417.3,202.6 424.7,199.6 432.0,196.7 439.3,194.0 446.7,191.4 454.0,189.1 461.3,186.9 468.7,184.9 476.0,183.2 483.3,181.7 490.7,180.5 498.0,179.5 505.3,178.9 512.7,178.4 520.0,178.3 527.3,178.4 534.7,178.9 542.0,179.5 549.3,180.5 556.7,181.7 564.0,183.2 571.3,184.9 578.7,186.9 586.0,189.1 593.3,191.4 600.7,194.0 608.0,196.7 615.3,199.6 622.7,202.6 630.0,205.7 637.3,208.9 644.7,212.2 652.0,215.5 659.3,218.9 666.7,222.2 674.0,225.6 681.3,229.0 688.7,232.3 696.0,235.6 703.3,238.9 710.7,242.0 718.0,245.1 725.3,248.1 732.7,251.0 740.0,253.7 747.3,256.4 754.7,258.9 762.0,261.4 769.3,263.7 776.7,265.8 784.0,267.9 791.3,269.8 798.7,271.6 806.0,273.3 813.3,274.9 820.7,276.3 828.0,277.7 835.3,278.9 842.7,280.1 850.0,281.1 857.3,282.1 864.7,282.9 872.0,283.7 879.3,284.4 886.7,285.1 894.0,285.7 901.3,286.2 908.7,286.7 916.0,287.1 923.3,287.5 930.7,287.8 938.0,288.1 945.3,288.3 952.7,288.6 960.0,288.8" fill="none" stroke="#003876" stroke-width="4" stroke-dasharray="12 7"/>
+      <polyline data-w6p="p19" points="80.0,290.0 87.3,290.0 94.7,290.0 102.0,290.0 109.3,290.0 116.7,290.0 124.0,290.0 131.3,290.0 138.7,290.0 146.0,290.0 153.3,290.0 160.7,290.0 168.0,290.0 175.3,290.0 182.7,290.0 190.0,290.0 197.3,290.0 204.7,290.0 212.0,290.0 219.3,290.0 226.7,289.9 234.0,289.9 241.3,289.8 248.7,289.8 256.0,289.7 263.3,289.5 270.7,289.3 278.0,289.0 285.3,288.7 292.7,288.2 300.0,287.5 307.3,286.7 314.7,285.6 322.0,284.2 329.3,282.4 336.7,280.2 344.0,277.5 351.3,274.1 358.7,270.1 366.0,265.4 373.3,259.8 380.7,253.3 388.0,245.8 395.3,237.3 402.7,227.9 410.0,217.5 417.3,206.2 424.7,194.0 432.0,181.3 439.3,168.0 446.7,154.5 454.0,141.0 461.3,127.8 468.7,115.1 476.0,103.4 483.3,92.8 490.7,83.8 498.0,76.4 505.3,71.0 512.7,67.7 520.0,66.6 527.3,67.7 534.7,71.0 542.0,76.4 549.3,83.8 556.7,92.8 564.0,103.4 571.3,115.1 578.7,127.8 586.0,141.0 593.3,154.5 600.7,168.0 608.0,181.3 615.3,194.0 622.7,206.2 630.0,217.5 637.3,227.9 644.7,237.3 652.0,245.8 659.3,253.3 666.7,259.8 674.0,265.4 681.3,270.1 688.7,274.1 696.0,277.5 703.3,280.2 710.7,282.4 718.0,284.2 725.3,285.6 732.7,286.7 740.0,287.5 747.3,288.2 754.7,288.7 762.0,289.0 769.3,289.3 776.7,289.5 784.0,289.7 791.3,289.8 798.7,289.8 806.0,289.9 813.3,289.9 820.7,290.0 828.0,290.0 835.3,290.0 842.7,290.0 850.0,290.0 857.3,290.0 864.7,290.0 872.0,290.0 879.3,290.0 886.7,290.0 894.0,290.0 901.3,290.0 908.7,290.0 916.0,290.0 923.3,290.0 930.7,290.0 938.0,290.0 945.3,290.0 952.7,290.0 960.0,290.0" fill="none" stroke="#1a5296" stroke-width="4"/>
+    </svg>
+    <span class="fl fl-blue fl-l" style="left:55.5%;top:20%">$p$: &nbsp;$\sigma_0=1$</span>
+    <span class="fl fl-blue fl-l" style="left:69%;top:58%">$q$: &nbsp;$\sigma_1=2$ (dashed)</span>
+    <span class="fl fl-amber" style="left:19%;top:16%">tails: $q\gg p$</span>
+    <span class="fl fl-amber" style="left:85%;top:16%">tails: $q\gg p$</span>
+    <span class="fl fl-sub" style="left:8%;top:95.5%">$-6$</span>
+    <span class="fl fl-sub" style="left:22.7%;top:95.5%">$-4$</span>
+    <span class="fl fl-sub" style="left:37.3%;top:95.5%">$-2$</span>
+    <span class="fl fl-sub" style="left:52%;top:95.5%">$0$</span>
+    <span class="fl fl-sub" style="left:66.7%;top:95.5%">$2$</span>
+    <span class="fl fl-sub" style="left:81.3%;top:95.5%">$4$</span>
+    <span class="fl fl-sub" style="left:96%;top:95.5%">$6$</span>
+    <span class="fl fl-sub fl-r" style="left:6.5%;top:53.9%">$0.2$</span>
+    <span class="fl fl-sub fl-r" style="left:6.5%;top:20%">$0.4$</span>
+  </div>
+  <p class="muted" style="margin-top:14px;">One coordinate of each law, common mean $0$; &nbsp;shaded: $|x|\ge3$</p>
+  <div class="cite">Plot by the speaker from the normal densities (checks/w6p_fig.py); illustrative values from job evidence E13</div>
+</div>
+
+<!-- S20a — Finite KL, Unbounded Privacy Loss -->
+<div class="slide">
+  <h2>Finite KL, Unbounded Privacy Loss</h2>
+  <div class="divider"></div>
+  <p>Illustrative $d=1$: &nbsp;$P=\mathcal N(1,1)$, &nbsp;$Q=\mathcal N(0,1)$, &nbsp;$\mathrm{KL}(P\|Q)=\tfrac12$ nat</p>
+  <div class="w6p-fig" style="max-width:860px;">
+    <!-- generated by checks/w6p_fig.py: px = 80+(x+3)*880/7, py = 165-35*L -->
+    <svg viewBox="0 0 1000 330" aria-label="Privacy loss L of x equals x minus one half, a straight line that crosses any fixed level epsilon; the region where L exceeds epsilon is shaded">
+      <rect x="645.7" y="25" width="314.3" height="280" fill="#F59E0B" opacity="0.16"/>
+      <line x1="80" y1="165" x2="960" y2="165" stroke="#666" stroke-width="2.5"/>
+      <line x1="80" y1="25" x2="80" y2="305" stroke="#666" stroke-width="2.5"/>
+      <g stroke="#666" stroke-width="2.5"><line x1="80" y1="165" x2="80" y2="175"/><line x1="205.7" y1="165" x2="205.7" y2="175"/><line x1="331.4" y1="165" x2="331.4" y2="175"/><line x1="457.1" y1="165" x2="457.1" y2="175"/><line x1="582.9" y1="165" x2="582.9" y2="175"/><line x1="708.6" y1="165" x2="708.6" y2="175"/><line x1="834.3" y1="165" x2="834.3" y2="175"/><line x1="960" y1="165" x2="960" y2="175"/><line x1="70" y1="60" x2="80" y2="60"/><line x1="70" y1="270" x2="80" y2="270"/></g>
+      <line x1="80" y1="130" x2="960" y2="130" stroke="#b45309" stroke-width="2.5" stroke-dasharray="9 6"/>
+      <polyline data-w6p="l20" points="80.0,287.5 142.9,270.0 205.7,252.5 268.6,235.0 331.4,217.5 394.3,200.0 457.1,182.5 520.0,165.0 582.9,147.5 645.7,130.0 708.6,112.5 771.4,95.0 834.3,77.5 897.1,60.0 960.0,42.5" fill="none" stroke="#003876" stroke-width="4"/>
+    </svg>
+    <span class="fl fl-blue fl-l" style="left:58%;top:12%">loss $L(x)=x-1/2$</span>
+    <span class="fl fl-amber fl-l" style="left:9.5%;top:33%">$\varepsilon=1$</span>
+    <span class="fl fl-amber" style="left:80.3%;top:85%">$S=\{x: L(x)\gt\varepsilon\}$</span>
+    <span class="fl fl-sub" style="left:20.6%;top:58%">$-2$</span>
+    <span class="fl fl-sub" style="left:45.7%;top:58%">$0$</span>
+    <span class="fl fl-sub" style="left:70.9%;top:58%">$2$</span>
+    <span class="fl fl-sub" style="left:96%;top:58%">$4$</span>
+    <span class="fl fl-sub fl-r" style="left:6.5%;top:18.2%">$3$</span>
+    <span class="fl fl-sub fl-r" style="left:6.5%;top:81.8%">$-3$</span>
+  </div>
+  <div class="highlight">For every $\varepsilon$: &nbsp;$\Pr_P[S]\gt e^{\varepsilon}\Pr_Q[S]$, &nbsp;so no pure DP for this pair</div>
+  <div class="cite">Plot by the speaker from the stated formula (checks/w6p_fig.py); job evidence E03, E13</div>
+</div>
+
+<!-- S20b — The Rényi Match Is a Pair Identity -->
+<div class="slide">
+  <h2>The Rényi Match Is a Pair Identity</h2>
+  <div class="divider"></div>
+  <p>Equal-variance pair &nbsp;$\mathcal N(\mu_0,\sigma^2 I_d)$, $\mathcal N(\mu_1,\sigma^2 I_d)$:</p>
+  <div class="math-block">$$D_\alpha(P\|Q)=\frac{\alpha\,\|\mu_0-\mu_1\|^2}{2\sigma^2}\ \xrightarrow{\ \alpha\to1\ }\ \frac{\|\mu_0-\mu_1\|^2}{2\sigma^2}=\mathrm{KL}(P\|Q)$$</div>
+  <p>A match computed for <strong>this</strong> Gaussian pair, not a conversion rule</p>
+  <div class="highlight"><strong>Answer:</strong> finite KL does not give pure DP; &nbsp;no general KL-to-DP conversion here</div>
+  <div class="cite">Gaussian Rényi divergence: Mironov, CSF 2017 (arXiv 1702.07476v3), job evidence E06; KL from the identity above (E13)</div>
+</div>
+
+<!-- S21 — One Calculation, Three Checks -->
+<div class="slide">
+  <h2>One Calculation, Three Checks</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> three common slips, each with its fix</p>
+  <div class="w6p-rec">
+    <div class="card">
+      <h3>01 Direction</h3>
+      <p>Expect under $P$, the first argument</p>
+      <p class="muted">Slip: averaging under $Q$ computes $\mathrm{KL}(Q\|P)$</p>
+    </div>
+    <div class="card">
+      <h3>02 Normalizers</h3>
+      <p>Keep $(2\pi\sigma_j^2)^{-d/2}$</p>
+      <p class="muted">Slip: dropping them loses $d\ln(\sigma_1/\sigma_0)$</p>
+    </div>
+    <div class="card">
+      <h3>03 Cross term</h3>
+      <p>Expand first, then average</p>
+      <p class="muted">Slip: setting it to zero pointwise</p>
+    </div>
+  </div>
+  <div class="highlight">Check units: KL in nats; &nbsp;$\sigma_0^2/\sigma_1^2$ is unit-free</div>
+  <div class="cite">Corrections adapted from the archived Homework 3, Q4 solution; the archived file is unchanged</div>
+</div>
+
+<!-- S22 — Questions -->
+<div class="slide end-slide no-footer">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Variance units, KL direction, and which guarantee is actually claimed</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 27</div>
+
+</div><!-- end deck -->
+
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

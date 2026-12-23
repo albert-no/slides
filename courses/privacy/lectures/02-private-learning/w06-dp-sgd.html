@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 6 &mdash; How DP-SGD Works</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- w6l- scoped CSS --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes w6l-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: w6l-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; every figure label is an absolutely-positioned
+   span over the SVG. Percent coordinates come from the viewBox: left = x/W, top = y/H. */
+.w6l-fig { position:relative; width:100%; margin:0 auto; align-self:start; }
+.w6l-fig > svg { display:block; width:100%; height:auto; }
+.w6l-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.w6l-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.w6l-fig .fl-l { transform:translate(0,-50%); }
+.w6l-fig .fl-r { transform:translate(-100%,-50%); }
+.w6l-fig .fl-blue  { color:var(--yonsei-blue); }
+.w6l-fig .fl-grey  { color:#5a6673; }
+.w6l-fig .fl-red   { color:#d94040; }
+.w6l-parab { max-width:700px; }
+.w6l-clipfig { max-width:600px; }
+.w6l-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:36px; align-items:center; margin-top:4px; }
+.w6l-split.w6l-wide { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
+.w6l-split > div > p { margin:10px 0; }
+.w6l-split .math-block { margin:8px 0; }
+.w6l-flow { flex-wrap:nowrap; justify-content:center; gap:10px; }
+.w6l-flow .diagram-box { font-size:1.55rem; padding:12px 18px; }
+.w6l-card { padding:20px 30px; }
+.w6l-card h3 { margin-bottom:8px; }
+.w6l-card p { margin:6px 0; }
+.w6l-card .math-block { margin:10px 0; }
+.w6l-step { display:inline-block; min-width:1.7em; height:1.7em; line-height:1.7em; border-radius:50%;
+  background:var(--yonsei-blue); color:#fff; text-align:center; font-weight:600; margin-right:12px; }
+.w6l-steps p { margin:12px 0; }
+.w6l-tag { display:inline-block; font-weight:600; color:var(--yonsei-blue); border:2px solid var(--yonsei-blue);
+  border-radius:16px; padding:0 14px; margin-right:12px; }
+.w6l-tag.w6l-red { color:#d94040; border-color:#d94040; }
+.w6l-strip { display:grid; grid-template-columns:auto repeat(8, 70px) auto; gap:12px 10px; align-items:center;
+  justify-content:center; font-size:1.55rem; margin:10px 0 8px; }
+.w6l-strip .w6l-lab { text-align:right; color:var(--gray-text); padding-right:8px; }
+.w6l-strip .w6l-bit { border:2px solid #b8c4d2; border-radius:8px; padding:6px 0; text-align:center; }
+.w6l-strip .w6l-bit.w6l-on { background:var(--yonsei-blue); color:#fff; border-color:var(--yonsei-blue); font-weight:600; }
+.w6l-strip .w6l-sum { padding-left:14px; font-weight:600; color:var(--yonsei-blue); }
+.w6l-two { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:6px; }
+.w6l-two h3 { margin-bottom:10px; }
+.w6l-two .diagram-box { font-size:1.55rem; padding:10px 14px; margin:0 auto; max-width:460px; }
+.w6l-two .w6l-down { text-align:center; color:#999; font-size:1.6rem; line-height:1.2; margin:2px 0; }
+.w6l-tab { border-collapse:collapse; margin:6px auto 0; width:auto; }
+.w6l-tab th, .w6l-tab td { padding:8px 22px; text-align:center; border-bottom:1px solid var(--slate); }
+.w6l-tab th { color:var(--yonsei-blue); font-weight:600; font-size:1.25rem; text-transform:none; letter-spacing:0; }
+.w6l-tab td { font-size:1.55rem; }
+.w6l-tab td.w6l-rh { text-align:right; color:var(--gray-text); }
+.w6l-tab td.w6l-lt { text-align:left; }
+.w6l-tab td.w6l-hi { font-weight:700; color:var(--yonsei-blue); }
+.w6l-tab td.w6l-no { font-weight:600; color:#d94040; }
+.w6l-tight .math-block { margin:8px 0; }
+.w6l-tight p { margin:8px 0; }
+.w6l-sec .diagram-flow { justify-content:center; margin-top:28px; }
+.w6l-sec .diagram-box { font-size:1.55rem; }
+.w6l-recall { padding:10px 16px; }
+.w6l-recall p { margin:6px 0; }
+.w6l-recall .math-block { margin:8px 0; }
+.w6l-algo { background:var(--light); border-left:3px solid var(--yonsei-blue); padding:16px 22px;
+  border-radius:0 10px 10px 0; max-width:1040px; width:100%; margin:4px auto 0; }
+.w6l-algo > p { margin:2px 0 6px; }
+.w6l-algo ol { margin:0; padding-left:0; list-style:none; counter-reset:step; }
+.w6l-algo ol li { counter-increment:step; padding:8px 0 8px 56px; position:relative; line-height:1.45; }
+.w6l-algo ol li::before { content:counter(step) "."; position:absolute; left:12px; top:8px;
+  font-weight:700; color:var(--yonsei-blue); width:36px; text-align:right; }
+.w6l-algo ol li + li { border-top:1px solid var(--slate); }
+.w6l-chain { display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:nowrap; margin:10px 0; }
+.w6l-chain .diagram-box { font-size:1.55rem; padding:10px 14px; }
+.w6l-chain .diagram-arrow { font-size:1.6rem; }
+/* --- end w6l- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — How DP-SGD Works -->
+<div class="slide title-slide active">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Data Privacy &middot; Week 6</div>
+  <h1>How DP-SGD Works</h1>
+  <div class="divider"></div>
+  <p class="subtitle">A private model comes from a controlled training procedure</p>
+  <div class="spacer"></div>
+  <div class="diagram-flow w6l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">records</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">clipped gradients</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">noisy updates</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">accounted model</div>
+  </div>
+  <div class="spacer"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="display:grid;grid-template-rows:repeat(4,auto);gap:30px;margin-top:20px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Learning Task</div>
+        <div class="toc-sub">Loss, gradient and one SGD step</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Private Update</div>
+        <div class="toc-sub">Clip, sample, add noise, normalize</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Privacy Accounting</div>
+        <div class="toc-sub">Per-step cost, composition, conversion</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">04</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Release Boundary</div>
+        <div class="toc-sub">What the guarantee covers and what it does not</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — Learning Task -->
+<div class="slide section-slide left w6l-sec">
+  <div class="section-num">01</div>
+  <h1>Learning Task</h1>
+  <div class="divider"></div>
+  <p class="subtitle">How a model learns from labelled records</p>
+  <div class="diagram-flow w6l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">records</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">loss</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">gradient</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">parameter step</div>
+  </div>
+</div>
+
+<!-- S04 — Training Records Are Labelled Examples -->
+<div class="slide">
+  <h2>Training Records Are Labelled Examples</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> the training records are the data we protect</p>
+  <div class="w6l-two">
+    <div>
+      <h3>Training</h3>
+      <div class="diagram-box">records $(x_i, y_i)$, $i = 1,\dots,n$</div>
+      <div class="w6l-down">&darr;</div>
+      <div class="diagram-box filled">fitted parameters $\theta$</div>
+    </div>
+    <div>
+      <h3>Inference</h3>
+      <div class="diagram-box">new input $x$</div>
+      <div class="w6l-down">&darr;</div>
+      <div class="diagram-box">prediction $f_\theta(x)$</div>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:14px">Example record: input $x = 2$, label $y = 1$ (synthetic)</p>
+  <div class="highlight"><strong>Protected:</strong> each training record $(x_i, y_i)$, not later query inputs</div>
+  <div class="cite">Synthetic example; diagram by the speaker; course baseline dp5 p4</div>
+</div>
+
+<!-- S05 — A Model Is a Parameterized Map -->
+<div class="slide">
+  <h2>A Model Is a Parameterized Map</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> the parameters $\theta$ select one predictor</p>
+  <div class="diagram-flow w6l-flow">
+    <div class="diagram-box">input $x$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$f_\theta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">prediction $f_\theta(x)$</div>
+  </div>
+  <div class="math-block">$$\begin{aligned} \text{scalar model:}\quad & f_\theta(x) = \theta x, \quad \theta \in \mathbb R \\ \text{general model:}\quad & \theta \in \mathbb R^{d} \ \text{(e.g. all network weights)} \end{aligned}$$</div>
+  <div class="highlight"><strong>Learning:</strong> choose $\theta$ using the training records</div>
+  <div class="cite">Diagram by the speaker; course baseline dp5 pp4&ndash;6</div>
+</div>
+
+<!-- S06 — A Loss Scores One Prediction -->
+<div class="slide">
+  <h2>A Loss Scores One Prediction</h2>
+  <div class="divider"></div>
+  <div class="card w6l-card">
+    <h3>Squared loss for one record.</h3>
+    <div class="math-block">$$\ell(\theta; x, y) \;=\; \tfrac12\,(\theta x - y)^2 \;\ge\; 0$$</div>
+  </div>
+  <p><strong>Example:</strong> $\theta = 0$, record $(x, y) = (2, 1)$</p>
+  <div class="math-block">$$\begin{aligned} \text{prediction:}\quad & \theta x = 0 \cdot 2 = 0 \\ \text{error:}\quad & \theta x - y = -1 \\ \text{loss:}\quad & \tfrac12 (-1)^2 = 0.5 \end{aligned}$$</div>
+  <p class="muted">Point: a large loss means a poor fit to that record</p>
+  <div class="cite">Synthetic record; course baseline dp5 p5</div>
+</div>
+
+<!-- S07 — Training Minimizes the Average Loss -->
+<div class="slide">
+  <h2>Training Minimizes the Average Loss</h2>
+  <div class="divider"></div>
+  <p><strong>Empirical loss</strong> on the dataset $D$ of $n$ records</p>
+  <div class="math-block">$$L_D(\theta) \;=\; \frac1n \sum_{i=1}^{n} \ell(\theta; x_i, y_i)$$</div>
+  <div class="diagram-flow w6l-flow">
+    <div class="diagram-box">$\ell(\theta; x_1, y_1)$</div>
+    <div class="diagram-box">$\cdots$</div>
+    <div class="diagram-box">$\ell(\theta; x_n, y_n)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">average $L_D(\theta)$</div>
+  </div>
+  <div class="highlight"><strong>Point:</strong> every record enters $L_D$; the population loss is a separate goal</div>
+  <div class="cite">Course baseline dp5 pp5&ndash;6 (empirical risk minimization)</div>
+</div>
+
+<!-- S08 — The Gradient Points Uphill -->
+<div class="slide">
+  <h2>The Gradient Points Uphill</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> slope $-2$ at $\theta = 0$, so the loss falls as $\theta$ grows</p>
+  <div class="w6l-fig w6l-parab">
+    <svg viewBox="0 0 1000 380" aria-label="Loss parabola with tangent at theta zero">
+      <line x1="120" y1="320" x2="880" y2="320" stroke="#5a6673" stroke-width="2"/>
+      <line x1="260" y1="315" x2="260" y2="325" stroke="#5a6673" stroke-width="2"/>
+      <line x1="500" y1="315" x2="500" y2="325" stroke="#5a6673" stroke-width="2"/>
+      <line x1="740" y1="315" x2="740" y2="325" stroke="#5a6673" stroke-width="2"/>
+      <polyline fill="none" stroke="#003876" stroke-width="4" points="140.0,72.5 164.0,104.4 188.0,134.1 212.0,161.6 236.0,186.9 260.0,210.0 284.0,230.9 308.0,249.6 332.0,266.1 356.0,280.4 380.0,292.5 404.0,302.4 428.0,310.1 452.0,315.6 476.0,318.9 500.0,320.0 524.0,318.9 548.0,315.6 572.0,310.1 596.0,302.4 620.0,292.5 644.0,280.4 668.0,266.1 692.0,249.6 716.0,230.9 740.0,210.0 764.0,186.9 788.0,161.6 812.0,134.1 836.0,104.4 860.0,72.5"/>
+      <line x1="164" y1="122" x2="380" y2="320" stroke="#d94040" stroke-width="3" stroke-dasharray="10 6"/>
+      <circle cx="260" cy="210" r="9" fill="#d94040"/>
+    </svg>
+    <span class="fl fl-r" style="left:24%;top:62%">$\ell = 0.5$</span>
+    <span class="fl fl-red" style="left:50%;top:28%">red line: slope $-2$</span>
+    <span class="fl fl-blue fl-l" style="left:86%;top:30%">$\ell(\theta; 2, 1)$</span>
+    <span class="fl fl-sub fl-grey" style="left:26%;top:92%">$0$</span>
+    <span class="fl fl-sub fl-grey" style="left:50%;top:92%">$0.5$</span>
+    <span class="fl fl-sub fl-grey" style="left:74%;top:92%">$1$</span>
+    <span class="fl fl-grey" style="left:91.5%;top:84%">$\theta$</span>
+  </div>
+  <div class="math-block">$$\frac{\partial \ell}{\partial \theta} = (\theta x - y)\,x \;\stackrel{\theta = 0}{=}\; (0 - 1)\cdot 2 = -2$$</div>
+  <div class="cite">Curve plotted from the formula ($x = 2$, $y = 1$); diagram by the speaker</div>
+</div>
+
+<!-- S09 — One Gradient Step Lowers the Loss -->
+<div class="slide">
+  <h2>One Gradient Step Lowers the Loss</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\theta_1 = \theta_0 - \eta\, g = 0 - 0.1 \cdot (-2) = 0.2, \qquad \ell: \ 0.5 \to 0.18$$</div>
+  <div class="w6l-fig w6l-parab">
+    <svg viewBox="0 0 1000 380" aria-label="Loss parabola with a step from theta 0 to 0.2">
+      <line x1="120" y1="320" x2="880" y2="320" stroke="#5a6673" stroke-width="2"/>
+      <line x1="260" y1="315" x2="260" y2="325" stroke="#5a6673" stroke-width="2"/>
+      <line x1="356" y1="315" x2="356" y2="325" stroke="#5a6673" stroke-width="2"/>
+      <line x1="500" y1="315" x2="500" y2="325" stroke="#5a6673" stroke-width="2"/>
+      <line x1="740" y1="315" x2="740" y2="325" stroke="#5a6673" stroke-width="2"/>
+      <polyline fill="none" stroke="#003876" stroke-width="4" points="140.0,72.5 164.0,104.4 188.0,134.1 212.0,161.6 236.0,186.9 260.0,210.0 284.0,230.9 308.0,249.6 332.0,266.1 356.0,280.4 380.0,292.5 404.0,302.4 428.0,310.1 452.0,315.6 476.0,318.9 500.0,320.0 524.0,318.9 548.0,315.6 572.0,310.1 596.0,302.4 620.0,292.5 644.0,280.4 668.0,266.1 692.0,249.6 716.0,230.9 740.0,210.0 764.0,186.9 788.0,161.6 812.0,134.1 836.0,104.4 860.0,72.5"/>
+      <path d="M268,200 Q320,190 348,268" fill="none" stroke="#d94040" stroke-width="3"/>
+      <polygon points="348,268 338,256 352,254" fill="#d94040"/>
+      <circle cx="260" cy="210" r="9" fill="#5a6673"/>
+      <circle cx="356" cy="280.4" r="9" fill="#d94040"/>
+      <circle cx="500" cy="320" r="8" fill="#003876"/>
+    </svg>
+    <span class="fl fl-r" style="left:22%;top:58%">$\theta_0 = 0$</span>
+    <span class="fl fl-red fl-l" style="left:38%;top:62%">$\theta_1 = 0.2$</span>
+    <span class="fl fl-sub fl-grey" style="left:26%;top:92%">$0$</span>
+    <span class="fl fl-sub fl-grey" style="left:35.6%;top:92%">$0.2$</span>
+    <span class="fl fl-sub fl-grey" style="left:50%;top:92%">$0.5$</span>
+    <span class="fl fl-sub fl-grey" style="left:74%;top:92%">$1$</span>
+  </div>
+  <p><strong>Point:</strong> $\eta = 0.1$ moves $\theta$ toward the minimum at $0.5$</p>
+  <div class="cite">Curve plotted from the formula; step values checked in checks/w6l_check.py</div>
+</div>
+
+<!-- S10 — SGD Uses One Random Record per Step -->
+<div class="slide">
+  <h2>SGD Uses One Random Record per Step</h2>
+  <div class="divider"></div>
+  <div class="w6l-steps">
+    <p><span class="w6l-step">1</span>Draw an index $I$ uniformly from $\{1, \dots, n\}$</p>
+    <p><span class="w6l-step">2</span>Compute $g_I = \nabla_\theta\, \ell(\theta; x_I, y_I)$</p>
+    <p><span class="w6l-step">3</span>Update $\theta \leftarrow \theta - \eta\, g_I$</p>
+  </div>
+  <div class="math-block">$$\mathbb E[\,g_I \mid \theta\,] \;=\; \sum_{i=1}^{n} \tfrac1n\, g_i \;=\; \nabla L_D(\theta)$$</div>
+  <div class="highlight"><strong>Not privacy:</strong> the step still shows the chosen record&rsquo;s exact gradient</div>
+  <div class="cite">Course baseline dp5 pp37&ndash;38 (SGD and unbiasedness)</div>
+</div>
+
+<!-- S11 — Neural Networks Fit the Same Template -->
+<div class="slide">
+  <h2>Neural Networks Fit the Same Template</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> each record yields one gradient vector in $\mathbb R^d$</p>
+  <div class="diagram-flow w6l-flow">
+    <div class="diagram-box">record $(x_i, y_i)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">network $f_\theta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">loss $\ell$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$g_i \in \mathbb R^d$</div>
+  </div>
+  <p>Backpropagation computes $g_i = \nabla_\theta\, \ell(\theta; x_i, y_i)$</p>
+  <div class="math-block">$$\|g_i\| \;=\; \Big(\sum_{j=1}^{d} g_{i,j}^2\Big)^{1/2} \quad \text{for any } d$$</div>
+  <div class="cite">Abadi et al., &ldquo;Deep Learning with Differential Privacy&rdquo;, CCS 2016, &sect;2.2; diagram by the speaker</div>
+</div>
+
+<!-- S12 — The Whole Training Run Is the Mechanism -->
+<div class="slide">
+  <h2>The Whole Training Run Is the Mechanism</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> privacy must cover every step that touches $D$</p>
+  <div class="w6l-chain">
+    <div class="diagram-box">$\theta_0$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">step on $D$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\theta_1$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\cdots$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">released $\theta_T$</div>
+  </div>
+  <div class="highlight"><strong>Start:</strong> $\theta_0$ is public or drawn independently of $D$</div>
+  <p class="muted">The schedule ($T$, step sizes) is also fixed before training</p>
+  <div class="cite">Abadi et al., CCS 2016, Algorithm 1; diagram by the speaker</div>
+</div>
+
+<!-- S13 — Private Update -->
+<div class="slide section-slide left w6l-sec">
+  <div class="section-num">02</div>
+  <h1>Private Update</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Clip, sample, add noise, normalize</p>
+  <div class="diagram-flow w6l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">clip</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">sample</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">noise</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">normalize and step</div>
+  </div>
+</div>
+
+<!-- S14 — One Record Can Move a Gradient Arbitrarily -->
+<div class="slide">
+  <h2>One Record Can Move a Gradient Arbitrarily</h2>
+  <div class="divider"></div>
+  <p>Squared loss at $\theta = 0$; record $(x, y) = (K, 1)$ with $K &gt; 0$</p>
+  <div class="math-block">$$g = (\theta x - y)\,x \;=\; (0 - 1)\cdot K \;=\; -K$$</div>
+  <div class="w6l-split">
+    <div class="diagram-box">$K = 10 \;\Rightarrow\; g = -10$</div>
+    <div class="diagram-box">$K = 1000 \;\Rightarrow\; g = -1000$</div>
+  </div>
+  <div class="highlight"><strong>Point:</strong> raw gradient sensitivity is unbounded, so no fixed noise scale covers it</div>
+  <div class="cite">Course baseline dp5 p42 (sensitivity problem); values in checks/w6l_check.py</div>
+</div>
+
+<!-- S15 — Fix the State, Then Compare Datasets -->
+<div class="slide">
+  <h2>Fix the State, Then Compare Datasets</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> with $\theta_t$ fixed, one record changes one gradient</p>
+  <div class="math-block">$$g_i \;=\; \nabla_\theta\, \ell(\theta_t; x_i, y_i) \quad \text{depends only on } \theta_t \text{ and record } i$$</div>
+  <div class="w6l-strip">
+    <div class="w6l-lab">$D$</div>
+    <div class="w6l-bit">$g_1$</div><div class="w6l-bit">$g_2$</div><div class="w6l-bit">$g_3$</div><div class="w6l-bit w6l-on">$g_4$</div>
+    <div class="w6l-bit">$g_5$</div><div class="w6l-bit">$g_6$</div><div class="w6l-bit">$g_7$</div><div class="w6l-bit">$g_8$</div>
+    <div class="w6l-sum"></div>
+    <div class="w6l-lab">$D'$</div>
+    <div class="w6l-bit">$g_1$</div><div class="w6l-bit">$g_2$</div><div class="w6l-bit">$g_3$</div><div class="w6l-bit w6l-on">$g_4'$</div>
+    <div class="w6l-bit">$g_5$</div><div class="w6l-bit">$g_6$</div><div class="w6l-bit">$g_7$</div><div class="w6l-bit">$g_8$</div>
+    <div class="w6l-sum"></div>
+  </div>
+  <p class="muted">Later states differ too; the accounting handles that by conditioning</p>
+  <div class="cite">Abadi et al., CCS 2016, &sect;3.1; strip with $n = 8$ by the speaker</div>
+</div>
+
+<!-- S16 — Clipping Caps Each Gradient's Length -->
+<div class="slide">
+  <h2>Clipping Caps Each Gradient&rsquo;s Length</h2>
+  <div class="divider"></div>
+  <div class="card w6l-card">
+    <h3>Definition (clipping at public threshold $C &gt; 0$).</h3>
+    <div class="math-block">$$\mathrm{clip}_C(g) \;=\; \frac{g}{\max\!\big(1,\ \|g\|/C\big)}, \qquad \bar g = \mathrm{clip}_C(g)$$</div>
+  </div>
+  <div class="w6l-split">
+    <div class="diagram-box">$\|g\| \le C$: keep $g$ unchanged</div>
+    <div class="diagram-box filled">$\|g\| &gt; C$: rescale to length $C$</div>
+  </div>
+  <p><strong>Point:</strong> the denominator is at least $1$, so $g = 0$ is fine</p>
+  <div class="cite">Abadi et al., CCS 2016, &sect;3.1 and Algorithm 1</div>
+</div>
+
+<!-- S17 — Proof: Clipped Length Is the Smaller of the Two -->
+<div class="slide">
+  <h2>Proof: Clipped Length Is the Smaller of the Two</h2>
+  <div class="divider"></div>
+  <p><strong>Claim:</strong> $\|\bar g\| = \min(\|g\|, C)$ and $\bar g$ keeps the direction of $g$</p>
+  <div class="math-block">$$\begin{aligned} \|g\| \le C:\quad & \max(1, \|g\|/C) = 1 \;\Rightarrow\; \bar g = g, \ \ \|\bar g\| = \|g\| \\ \|g\| &gt; C:\quad & \max(1, \|g\|/C) = \|g\|/C \;\Rightarrow\; \bar g = \tfrac{C}{\|g\|}\, g, \ \ \|\bar g\| = C \end{aligned}$$</div>
+  <p>Both cases divide $g$ by a positive number, so the direction is unchanged</p>
+  <div class="highlight"><strong>Cost:</strong> long gradients shrink, so the clipped average is biased</div>
+  <div class="cite">Our two-case derivation from the definition in Abadi et al., CCS 2016, &sect;3.1</div>
+</div>
+
+<!-- S18 — Clipping in a Picture -->
+<div class="slide">
+  <h2>Clipping in a Picture</h2>
+  <div class="divider"></div>
+  <div class="w6l-split w6l-wide">
+    <div class="w6l-fig w6l-clipfig">
+      <svg viewBox="0 0 640 340" aria-label="Clipping two gradients at C equals 2">
+        <line x1="150" y1="300" x2="560" y2="300" stroke="#5a6673" stroke-width="2"/>
+        <line x1="300" y1="300" x2="300" y2="40" stroke="#5a6673" stroke-width="2"/>
+        <path d="M200,300 A100,100 0 0 1 400,300" fill="rgba(0,56,118,0.06)" stroke="#003876" stroke-width="2.5" stroke-dasharray="8 5"/>
+        <line x1="300" y1="300" x2="450" y2="100" stroke="#b8c4d2" stroke-width="4"/>
+        <circle cx="450" cy="100" r="7" fill="#b8c4d2"/>
+        <line x1="300" y1="300" x2="360" y2="220" stroke="#d94040" stroke-width="5"/>
+        <circle cx="360" cy="220" r="8" fill="#d94040"/>
+        <line x1="303" y1="300" x2="303" y2="250" stroke="#003876" stroke-width="6"/>
+        <circle cx="303" cy="250" r="8" fill="#003876"/>
+        <line x1="368" y1="214" x2="440" y2="180" stroke="#d94040" stroke-width="1.5"/>
+      </svg>
+      <span class="fl fl-grey fl-l" style="left:72.5%;top:25%">$g = (3, 4)$</span>
+      <span class="fl fl-red fl-l" style="left:69.5%;top:53%">$\bar g = (1.2, 1.6)$</span>
+      <span class="fl fl-blue fl-r" style="left:45.5%;top:73.5%">$(0, 1)$</span>
+      <span class="fl fl-blue fl-r" style="left:30%;top:63%">$C = 2$</span>
+    </div>
+    <div class="w6l-tight">
+      <div class="math-block" style="margin: 8px 0;">$$\|(3,4)\| = 5 &gt; 2$$</div>
+      <div class="math-block" style="margin: 8px 0;">$$\bar g = \tfrac25\,(3, 4) = (1.2, 1.6)$$</div>
+      <p>$\|(0,1)\| = 1 \le 2$: kept</p>
+    </div>
+  </div>
+  <p><strong>Point:</strong> only the long gradient is shortened, along its own direction</p>
+  <div class="cite">Illustrative vectors from E08; drawn to scale (50 px per unit); diagram by the speaker</div>
+</div>
+
+<!-- S19 — Replace-One: The Clipped Sum Moves by at Most 2C -->
+<div class="slide">
+  <h2>Replace-One: The Clipped Sum Moves by at Most $2C$</h2>
+  <div class="divider"></div>
+  <p><span class="w6l-tag">replace-one</span>$D \simeq D'$ differ in record $i$; sum $S(D) = \sum_j \bar g_j$</p>
+  <div class="math-block">$$\begin{aligned} \|S(D) - S(D')\| &amp;= \|\bar g_i - \bar g_i'\| \\ &amp;\le \|\bar g_i\| + \|\bar g_i'\| \;\le\; 2C \end{aligned}$$</div>
+  <p><strong>Attained:</strong> $\bar g_i = C u$ and $\bar g_i' = -C u$ for a unit vector $u$</p>
+  <div class="highlight"><strong>Point:</strong> $\Delta_2 = 2C$ for the clipped sum under replace-one</div>
+  <div class="cite">Our derivation (triangle inequality); E08 sensitivity statement</div>
+</div>
+
+<!-- S20 — A Fixed-Size Average Has Sensitivity 2C/n -->
+<div class="slide">
+  <h2>A Fixed-Size Average Has Sensitivity $2C/n$</h2>
+  <div class="divider"></div>
+  <p><span class="w6l-tag">replace-one</span>dataset size $n$ is public and the same for $D$ and $D'$</p>
+  <div class="math-block">$$\Big\|\frac1n S(D) - \frac1n S(D')\Big\| \;=\; \frac1n\,\|S(D) - S(D')\| \;\le\; \frac{2C}{n}$$</div>
+  <div class="highlight"><strong>Point:</strong> dividing by a public constant scales the sensitivity</div>
+  <p class="muted">This needs clipping of each record before the sum</p>
+  <div class="cite">Our derivation; E08 sensitivity statement</div>
+</div>
+
+<!-- S21 — Clip Each Record, Not the Average -->
+<div class="slide">
+  <h2>Clip Each Record, Not the Average</h2>
+  <div class="divider"></div>
+  <p>Scalar gradients, $n \ge 2$, $K \ge nC$; clip only the average</p>
+  <table class="w6l-tab">
+    <tr><th></th><th>record gradients</th><th>raw average</th><th>clipped average</th></tr>
+    <tr><td class="w6l-rh">$D$</td><td>$(K, 0, \dots, 0)$</td><td>$K/n \ge C$</td><td class="w6l-hi">$C$</td></tr>
+    <tr><td class="w6l-rh">$D'$</td><td>$(K, -2K, 0, \dots, 0)$</td><td>$-K/n \le -C$</td><td class="w6l-hi">$-C$</td></tr>
+  </table>
+  <div class="highlight"><strong>Point:</strong> one changed record moves the output by $2C$, not $2C/n$</div>
+  <div class="cite">E16 counterexample (our calculation); checked for $n = 2, 4, 10$ in checks/w6l_check.py</div>
+</div>
+
+<!-- S22 — DP-SGD Switches to Add/Remove Neighbours -->
+<div class="slide">
+  <h2>DP-SGD Switches to Add/Remove Neighbours</h2>
+  <div class="divider"></div>
+  <p><span class="w6l-tag w6l-red">add/remove</span>$D'$ is $D$ with one record added or removed</p>
+  <div class="math-block">$$\|S(D) - S(D')\| \;=\; \|\bar g_{\text{extra}}\| \;\le\; C$$</div>
+  <table class="w6l-tab">
+    <tr><th>adjacency</th><th>clipped-sum $\Delta_2$</th></tr>
+    <tr><td>replace-one (course default)</td><td>$2C$</td></tr>
+    <tr><td>add/remove (DP-SGD accountant)</td><td class="w6l-hi">$C$</td></tr>
+  </table>
+  <div class="cite">Abadi et al., CCS 2016, &sect;3.1; Mironov, Talwar &amp; Zhang 2019, arXiv 1908.10530, Def. 3</div>
+</div>
+
+<!-- S23 — Poisson Sampling Includes Each Record Independently -->
+<div class="slide">
+  <h2>Poisson Sampling Includes Each Record Independently</h2>
+  <div class="divider"></div>
+  <p>Each step: include each record with public probability $q$, fresh coins</p>
+  <div class="w6l-strip">
+    <div class="w6l-lab">step $t$</div>
+    <div class="w6l-bit w6l-on">1</div><div class="w6l-bit">2</div><div class="w6l-bit">3</div><div class="w6l-bit w6l-on">4</div>
+    <div class="w6l-bit">5</div><div class="w6l-bit">6</div><div class="w6l-bit w6l-on">7</div><div class="w6l-bit">8</div>
+    <div class="w6l-sum">size $3$</div>
+    <div class="w6l-lab">step $t{+}1$</div>
+    <div class="w6l-bit">1</div><div class="w6l-bit w6l-on">2</div><div class="w6l-bit">3</div><div class="w6l-bit">4</div>
+    <div class="w6l-bit">5</div><div class="w6l-bit">6</div><div class="w6l-bit">7</div><div class="w6l-bit">8</div>
+    <div class="w6l-sum">size $1$</div>
+    <div class="w6l-lab">step $t{+}2$</div>
+    <div class="w6l-bit">1</div><div class="w6l-bit">2</div><div class="w6l-bit">3</div><div class="w6l-bit">4</div>
+    <div class="w6l-bit">5</div><div class="w6l-bit">6</div><div class="w6l-bit">7</div><div class="w6l-bit">8</div>
+    <div class="w6l-sum">empty</div>
+  </div>
+  <div class="highlight"><strong>Point:</strong> batch size is random; an empty batch is allowed</div>
+  <p class="muted">Which records were chosen is never released</p>
+  <div class="cite">Illustrative draws, not real coin flips; Abadi et al., CCS 2016, &sect;3.1; Mironov, Talwar &amp; Zhang 2019</div>
+</div>
+
+<!-- S24a — Recall: The Gaussian Mechanism -->
+<div class="slide">
+  <h2>Recall: The Gaussian Mechanism</h2>
+  <div class="divider"></div>
+  <div class="card w6l-recall">
+    <p><strong>Recall (Gaussian mechanism).</strong> Query $f$ with $L_2$ sensitivity $\Delta_2 &gt; 0$</p>
+    <div class="math-block">$$M(D) = f(D) + Z, \quad Z \sim \mathcal N(0, \sigma^2 I_d), \quad \sigma \ge \frac{\Delta_2\sqrt{2 \ln(1.25/\delta)}}{\varepsilon}$$</div>
+    <p>If $0 &lt; \varepsilon &lt; 1$ and $0 &lt; \delta \le 1/2$, then $M$ is $(\varepsilon, \delta)$-DP</p>
+  </div>
+  <p><strong>Point:</strong> noise SD scales with $\Delta_2$; this bound is sufficient, not optimal</p>
+  <div class="cite">Dwork &amp; Roth 2014, Theorem 3.22 (classroom range of $\varepsilon, \delta$)</div>
+</div>
+
+<!-- S24b — Add Noise with SD zC to the Clipped Sum -->
+<div class="slide">
+  <h2>Add Noise with SD $zC$ to the Clipped Sum</h2>
+  <div class="divider"></div>
+  <p>Sampled index set $\mathcal I_t$; public noise multiplier $z &gt; 0$</p>
+  <div class="math-block">$$U_t \;=\; \sum_{i \in \mathcal I_t} \bar g_i \;+\; Z_t, \qquad Z_t \sim \mathcal N\big(0,\ z^2 C^2 I_d\big)$$</div>
+  <div class="diagram-flow w6l-flow">
+    <div class="diagram-box">clipped sum</div>
+    <div class="diagram-arrow">$+$</div>
+    <div class="diagram-box">fresh $Z_t$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">noisy sum $U_t$</div>
+  </div>
+  <div class="highlight"><strong>Point:</strong> noise SD over sensitivity is $zC / C = z$ under add/remove</div>
+  <div class="cite">Abadi et al., CCS 2016, Algorithm 1 (noise $\mathcal N(0, \sigma^2 C^2 I)$, here $\sigma = z$)</div>
+</div>
+
+<!-- S25 — Divide by a Public B Only After the Noise -->
+<div class="slide">
+  <h2>Divide by a Public $B$ Only After the Noise</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\tilde g_t \;=\; U_t / B, \qquad B &gt; 0 \ \text{fixed before training (e.g. } B = 100)$$</div>
+  <table class="w6l-tab">
+    <tr><th>divide by</th><th>status</th></tr>
+    <tr><td>public $B$, after the noise</td><td class="w6l-hi">post-processing of $U_t$</td></tr>
+    <tr><td>realized size $|\mathcal I_t|$ or private $n$</td><td class="w6l-no">uses private information</td></tr>
+  </table>
+  <p><strong>Empty batch:</strong> sum is $0$, so $U_t = Z_t$; noise is still added</p>
+  <div class="cite">Mironov, Talwar &amp; Zhang 2019 (E09 setup); Abadi et al., CCS 2016, Algorithm 1</div>
+</div>
+
+<!-- S26a — The DP-SGD Algorithm -->
+<div class="slide">
+  <h2>The DP-SGD Algorithm</h2>
+  <div class="divider"></div>
+  <div class="w6l-algo">
+    <p><strong>Public:</strong> $\theta_0$, $q$, $C$, $z$, $B$, $T$, step sizes $\eta_t$. For $t = 0, \dots, T-1$:</p>
+    <ol>
+      <li>Sample $\mathcal I_t$: include each record independently with probability $q$</li>
+      <li>For $i \in \mathcal I_t$: $g_i = \nabla_\theta\, \ell(\theta_t; x_i, y_i)$ and $\bar g_i = \mathrm{clip}_C(g_i)$</li>
+      <li>$U_t = \sum_{i \in \mathcal I_t} \bar g_i + Z_t$, with fresh $Z_t \sim \mathcal N(0, z^2C^2 I_d)$</li>
+      <li>$\theta_{t+1} = \theta_t - \eta_t\, U_t / B$</li>
+    </ol>
+  </div>
+  <p><strong>Output:</strong> $\theta_T$; the accounting covers $U_0, \dots, U_{T-1}$</p>
+  <div class="cite">Adapted from Abadi et al., CCS 2016, Algorithm 1 (Poisson sampling as in Mironov, Talwar &amp; Zhang 2019)</div>
+</div>
+
+<!-- S26b — One Step with Numbers -->
+<div class="slide">
+  <h2>One Step with Numbers</h2>
+  <div class="divider"></div>
+  <p>Sampled gradients $(3,4)$ and $(0,1)$; $C = 2$, $B = 2$, $\eta = 0.1$, $\theta_t = (1,1)$</p>
+  <div class="math-block">$$\begin{aligned} \text{clip and sum:}\quad & (1.2, 1.6) + (0, 1) = (1.2, 2.6) \\ \text{add noise } (0.2, -0.6):\quad & U_t = (1.4, 2.0) \\ \text{divide by } B = 2:\quad & \tilde g_t = (0.7, 1.0) \end{aligned}$$</div>
+  <p><strong>Update:</strong> $\theta_{t+1} = (1, 1) - 0.1\,(0.7, 1.0) = (0.93, 0.90)$</p>
+  <div class="highlight"><strong>Illustrative:</strong> the noise is a chosen value, not a reported random draw</div>
+  <div class="cite">E08 illustration; update with $\theta_t = (1,1)$ is our added example; checked in checks/w6l_check.py</div>
+</div>
+
+<!-- S27 — Privacy Accounting -->
+<div class="slide section-slide left w6l-sec">
+  <div class="section-num">03</div>
+  <h1>Privacy Accounting</h1>
+  <div class="divider"></div>
+  <p class="subtitle">$T$ noisy updates, one ledger</p>
+  <div class="diagram-flow w6l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">per-step cost</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">sum over $T$ steps</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">convert to $(\varepsilon, \delta)$</div>
+  </div>
+</div>
+
+<!-- S28 — Each Step Is a Gaussian Release Given the State -->
+<div class="slide">
+  <h2>Each Step Is a Gaussian Release Given the State</h2>
+  <div class="divider"></div>
+  <p><span class="w6l-tag w6l-red">add/remove</span>fix $\theta_t$; full batch first ($q = 1$)</p>
+  <div class="diagram-flow w6l-flow">
+    <div class="diagram-box">$D \mapsto \sum_{i} \bar g_i$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\Delta_2 \le C$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$+\,\mathcal N(0, z^2C^2 I_d)$</div>
+  </div>
+  <div class="highlight"><strong>Point:</strong> at $q = 1$ each step is a Gaussian mechanism with $\Delta_2 / \sigma \le 1/z$</div>
+  <p class="muted">Sampling ($q &lt; 1$) needs a different, published bound</p>
+  <div class="cite">E08 sensitivity; E09 interface; diagram by the speaker</div>
+</div>
+
+<!-- S29a — Recall: Rényi Differential Privacy -->
+<div class="slide">
+  <h2>Recall: R&eacute;nyi Differential Privacy</h2>
+  <div class="divider"></div>
+  <div class="card w6l-recall">
+    <p><strong>Recall (R&eacute;nyi divergence via the loss).</strong> Order $\alpha &gt; 1$; $P, Q$ with densities $p_D, p_{D'}$</p>
+    <div class="math-block">$$e^{(\alpha - 1) D_\alpha(P \| Q)} \;=\; \mathbb E_{Y \sim P}\big[e^{(\alpha - 1) L(Y)}\big], \qquad L(y) = \ln \frac{p_D(y)}{p_{D'}(y)}$$</div>
+    <p><strong>RDP:</strong> $D_\alpha\big(M(D) \,\|\, M(D')\big) \le r(\alpha)$ for every ordered neighbouring pair</p>
+  </div>
+  <p><strong>Point:</strong> $r(\alpha)$ is an upper bound we carry in a ledger</p>
+  <div class="cite">Mironov, &ldquo;R&eacute;nyi Differential Privacy&rdquo;, CSF 2017 (arXiv 1702.07476v3), Def. 4</div>
+</div>
+
+<!-- S29b — Recall: Gaussian RDP -->
+<div class="slide">
+  <h2>Recall: Gaussian RDP</h2>
+  <div class="divider"></div>
+  <div class="card w6l-recall">
+    <p><strong>Recall (Gaussian pair).</strong> Same covariance $\sigma^2 I_d$, means $u, v$</p>
+    <div class="math-block">$$D_\alpha\big(\mathcal N(u, \sigma^2 I_d) \,\|\, \mathcal N(v, \sigma^2 I_d)\big) \;=\; \frac{\alpha\, \|u - v\|^2}{2\sigma^2}$$</div>
+    <p>So a query with sensitivity $\Delta_2$ costs $r(\alpha) \le \alpha \Delta_2^2 / (2\sigma^2)$</p>
+  </div>
+  <p><strong>Point:</strong> cost grows with $\Delta_2 / \sigma$ squared</p>
+  <div class="cite">Mironov, CSF 2017, &sect;IV (Gaussian mechanism)</div>
+</div>
+
+<!-- S29c — A Full-Batch Step Costs α/(2z²) -->
+<div class="slide">
+  <h2>A Full-Batch Step Costs $\alpha/(2z^2)$</h2>
+  <div class="divider"></div>
+  <p>Substitute $\sigma = zC$ into the Gaussian RDP bound ($q = 1$)</p>
+  <div class="math-block">$$r(\alpha) \;\le\; \frac{\alpha\, C^2}{2 z^2 C^2} \;=\; \frac{\alpha}{2 z^2}$$</div>
+  <table class="w6l-tab">
+    <tr><th>adjacency</th><th>$\Delta_2$</th><th>per-step $r(\alpha)$</th></tr>
+    <tr><td>add/remove</td><td>$C$</td><td class="w6l-hi">$\alpha / (2z^2)$</td></tr>
+    <tr><td>replace-one</td><td>$2C$</td><td>$2\alpha / z^2$</td></tr>
+  </table>
+  <div class="cite">E06 Gaussian RDP; E09 $q = 1$ reduction; replace-one row is our substitution</div>
+</div>
+
+<!-- S30 — Sampled Steps Use a Published Accountant -->
+<div class="slide">
+  <h2>Sampled Steps Use a Published Accountant</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w6l-flow">
+    <div class="diagram-box">$q$, $z$, order $\alpha$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">sampled-Gaussian accountant</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">upper bound $r_\alpha(q, z)$</div>
+  </div>
+  <div class="card w6l-card">
+    <h3>Assumptions behind $r_\alpha(q, z)$.</h3>
+    <p>Poisson sampling with fresh coins; <strong>add/remove</strong> neighbours</p>
+    <p>Clipped-sum sensitivity $C$; noise SD $zC$; membership not released</p>
+  </div>
+  <p><strong>Point:</strong> we use $r_\alpha(q, z)$ as a black box; $r_\alpha(1, z) = \alpha/(2z^2)$</p>
+  <div class="cite">Mironov, Talwar &amp; Zhang 2019, arXiv 1908.10530v1, Def. 3, &sect;&sect;3.1, 3.3</div>
+</div>
+
+<!-- S31 — A q² Slogan Is Not a Guarantee -->
+<div class="slide">
+  <h2>A $q^2$ Slogan Is Not a Guarantee</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> only a verified upper bound may enter the ledger</p>
+  <div class="w6l-two">
+    <div class="card w6l-card">
+      <h3>Allowed</h3>
+      <p>$r_\alpha(q, z)$ computed by the published method</p>
+      <p>Its stated assumptions checked</p>
+    </div>
+    <div class="card w6l-card">
+      <h3>Not allowed</h3>
+      <p>&ldquo;Cost is about $q^2$ times the full cost&rdquo;</p>
+      <p>A rule of thumb with no proof</p>
+    </div>
+  </div>
+  <div class="highlight"><strong>Source caveat:</strong> arXiv v1 Thm. 4 prints the inequality reversed; the proof gives an upper bound</div>
+  <div class="cite">Mironov, Talwar &amp; Zhang 2019, arXiv 1908.10530v1, Thm. 4 and its proof (E09)</div>
+</div>
+
+<!-- S32a — Recall: Adaptive Composition -->
+<div class="slide">
+  <h2>Recall: Adaptive Composition</h2>
+  <div class="divider"></div>
+  <div class="card w6l-recall">
+    <p><strong>Recall (adaptive RDP composition).</strong> Step $t$ may depend on earlier outputs</p>
+    <p>If, for <strong>every fixed history</strong>, step $t$ is $(\alpha, r_t)$-RDP, then</p>
+    <div class="math-block">$$r_{\mathrm{total}}(\alpha) \;\le\; \sum_{t} r_t \quad \text{at the same order } \alpha$$</div>
+  </div>
+  <p><strong>Point:</strong> bounds add; steps need not be independent</p>
+  <div class="cite">Mironov, CSF 2017 (arXiv 1702.07476v3), adaptive composition (E06)</div>
+</div>
+
+<!-- S32b — DP-SGD Steps Are Adaptive -->
+<div class="slide">
+  <h2>DP-SGD Steps Are Adaptive</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> each step uses the state built from earlier noisy sums</p>
+  <div class="w6l-chain">
+    <div class="diagram-box">$\theta_0$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$U_0$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\theta_1$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$U_1$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\cdots$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$U_{T-1}$</div>
+  </div>
+  <p>Given $U_0, \dots, U_{t-1}$, the state $\theta_t$ is a fixed public value</p>
+  <div class="highlight"><strong>So:</strong> for every history, step $t$ costs at most $r_\alpha(q, z)$</div>
+  <div class="cite">E06 composition setup; Abadi et al., CCS 2016, Algorithm 1; diagram by the speaker</div>
+</div>
+
+<!-- S33 — Sum the Ledger at a Common Order -->
+<div class="slide">
+  <h2>Sum the Ledger at a Common Order</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$r_{\mathrm{total}}(\alpha) \;\le\; \sum_{t=0}^{T-1} r_\alpha(q_t, z_t) \;=\; T\, r_\alpha(q, z) \quad (\text{fixed } q, z)$$</div>
+  <div class="w6l-chain">
+    <div class="diagram-box">$r_\alpha(q,z)$</div>
+    <div class="diagram-arrow">$+$</div>
+    <div class="diagram-box">$r_\alpha(q,z)$</div>
+    <div class="diagram-arrow">$+ \cdots +$</div>
+    <div class="diagram-box">$r_\alpha(q,z)$</div>
+    <div class="diagram-arrow">$=$</div>
+    <div class="diagram-box filled">$T\, r_\alpha(q,z)$</div>
+  </div>
+  <p><strong>Point:</strong> add bounds at the same $\alpha$, for each $\alpha$ on our list</p>
+  <p class="muted">The sum is an upper bound, not the exact cost</p>
+  <div class="cite">Mironov, CSF 2017, composition (E06); Mironov, Talwar &amp; Zhang 2019 (E09)</div>
+</div>
+
+<!-- S34a — Recall: From RDP to (ε, δ) -->
+<div class="slide">
+  <h2>Recall: From RDP to $(\varepsilon, \delta)$</h2>
+  <div class="divider"></div>
+  <div class="card w6l-recall">
+    <p><strong>Recall (conversion).</strong> If $M$ is $(\alpha, r(\alpha))$-RDP and $0 &lt; \delta &lt; 1$, then $M$ is $(\varepsilon, \delta)$-DP with</p>
+    <div class="math-block">$$\varepsilon \;=\; r(\alpha) + \frac{\ln(1/\delta)}{\alpha - 1}$$</div>
+  </div>
+  <p><strong>Point:</strong> the result is sufficient, not the smallest valid $\varepsilon$</p>
+  <div class="cite">Mironov, CSF 2017 (arXiv 1702.07476v3), conversion to $(\varepsilon, \delta)$ (E06)</div>
+</div>
+
+<!-- S34b — Convert Once, over a Finite List of Orders -->
+<div class="slide">
+  <h2>Convert Once, over a Finite List of Orders</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\varepsilon(\delta) \;=\; \min_{\alpha \in \mathcal A} \Big[\, r_{\mathrm{total}}(\alpha) + \frac{\ln(1/\delta)}{\alpha - 1} \,\Big], \qquad \mathcal A \text{ finite, chosen in advance}$$</div>
+  <div class="w6l-steps">
+    <p><span class="w6l-step">1</span>Keep a ledger $r_{\mathrm{total}}(\alpha)$ for each $\alpha \in \mathcal A$</p>
+    <p><span class="w6l-step">2</span>Convert once, after the last step</p>
+  </div>
+  <div class="highlight"><strong>Point:</strong> any order in $\mathcal A$ gives a valid $\varepsilon$; take the smallest</div>
+  <div class="cite">E06 conversion; E07 finite-order grid</div>
+</div>
+
+<!-- S35 — Full-Batch Example: The Ledger -->
+<div class="slide">
+  <h2>Full-Batch Example: The Ledger</h2>
+  <div class="divider"></div>
+  <p><span class="w6l-tag w6l-red">add/remove</span>$q = 1$, $T = 100$, $z = 20$, order $\alpha = 10$</p>
+  <div class="math-block">$$\begin{aligned} \text{per step:}\quad & \frac{\alpha}{2z^2} = \frac{10}{2 \cdot 400} = 0.0125 \\ \text{total:}\quad & T \cdot 0.0125 = 100 \cdot 0.0125 = 1.25 \end{aligned}$$</div>
+  <div class="highlight"><strong>Point:</strong> with no sampling, $C$ cancels and the ledger is exact arithmetic</div>
+  <p class="muted">No sampled ($q &lt; 1$) numbers here: those come from the accountant</p>
+  <div class="cite">E07 calculation (no subsampling); checked in checks/w6l_check.py</div>
+</div>
+
+<!-- S36 — Full-Batch Example: ε ≈ 2.529 at δ = 10⁻⁵ -->
+<div class="slide">
+  <h2>Full-Batch Example: $\varepsilon \approx 2.529$ at $\delta = 10^{-5}$</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> order $10$ is the best of these; $\ln(10^5) \approx 11.513$</p>
+  <table class="w6l-tab">
+    <tr><th>$\alpha$</th><th>$r_{\mathrm{total}}(\alpha) = \alpha / 8$</th><th>$\ln(10^5)/(\alpha - 1)$</th><th>$\varepsilon$ bound</th></tr>
+    <tr><td>$5$</td><td>$0.625$</td><td>$2.878$</td><td>$3.503$</td></tr>
+    <tr><td>$10$</td><td>$1.25$</td><td>$1.279$</td><td class="w6l-hi">$2.529$</td></tr>
+    <tr><td>$20$</td><td>$2.5$</td><td>$0.606$</td><td>$3.106$</td></tr>
+  </table>
+  <div class="cite">E07 values ($\alpha = 2$ gives $11.763$); E16 consistency; checked in checks/w6l_check.py</div>
+</div>
+
+<!-- S37 — The Released Model Is Post-Processing -->
+<div class="slide">
+  <h2>The Released Model Is Post-Processing</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\theta_T \;=\; F\big(\theta_0,\ U_0, \dots, U_{T-1};\ \text{public schedule}\big)$$</div>
+  <div class="diagram-flow w6l-flow">
+    <div class="diagram-box filled">accounted $U_0, \dots, U_{T-1}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\theta_T$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">predictions $f_{\theta_T}(x)$</div>
+  </div>
+  <div class="highlight"><strong>Point:</strong> $\theta_T$ and its predictions keep the same $(\varepsilon, \delta)$</div>
+  <p class="muted">Not free: any new access to the training records</p>
+  <div class="cite">E06 post-processing; E10 model boundary; diagram by the speaker</div>
+</div>
+
+<!-- S38 — Change the Sampler, Change the Proof -->
+<div class="slide">
+  <h2>Change the Sampler, Change the Proof</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> $r_\alpha(q, z)$ covers only the sampler it was proved for</p>
+  <table class="w6l-tab">
+    <tr><th>batches drawn by</th><th>covered by $r_\alpha(q, z)$ here?</th></tr>
+    <tr><td class="w6l-lt">Poisson, rate $q$, fresh each step</td><td class="w6l-hi">yes, under its assumptions</td></tr>
+    <tr><td class="w6l-lt">full batch ($q = 1$)</td><td class="w6l-hi">yes: $\alpha / (2z^2)$</td></tr>
+    <tr><td class="w6l-lt">shuffling or fixed-size batches</td><td class="w6l-no">no: needs its own analysis</td></tr>
+  </table>
+  <div class="cite">E09 scope; E01 (a fixed-size hidden-sampling pure-DP theorem is a different mechanism)</div>
+</div>
+
+<!-- S39 — Release Boundary -->
+<div class="slide section-slide left w6l-sec">
+  <div class="section-num">04</div>
+  <h1>Release Boundary</h1>
+  <div class="divider"></div>
+  <p class="subtitle">What the guarantee covers and what it does not</p>
+  <div class="diagram-flow w6l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">who sees raw data</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">which unit</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">which accesses count</div>
+  </div>
+</div>
+
+<!-- S40 — DP-SGD Trusts the Trainer -->
+<div class="slide">
+  <h2>DP-SGD Trusts the Trainer</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> DP-SGD protects the output, not the training process</p>
+  <div class="diagram-flow w6l-flow">
+    <div class="diagram-box">raw records</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">trainer: gradients, clipping</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">noisy $U_t$, then $\theta_T$</div>
+  </div>
+  <table class="w6l-tab">
+    <tr><th>sees raw records or raw gradients</th><th>sees only accounted output</th></tr>
+    <tr><td>the trainer (central DP)</td><td>users of $\theta_T$</td></tr>
+  </table>
+  <div class="highlight"><strong>Federated placement alone</strong> (gradients on devices) is not a DP guarantee</div>
+  <div class="cite">E10; course baseline dp7 pp17&ndash;21 (where the privacy barrier sits)</div>
+</div>
+
+<!-- S41 — A Record Is Not a Person -->
+<div class="slide">
+  <h2>A Record Is Not a Person</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> the neighbour unit decides who is protected</p>
+  <div class="w6l-two">
+    <div>
+      <h3>Record-level</h3>
+      <div class="diagram-box">add or remove one record</div>
+      <div class="w6l-down">&darr;</div>
+      <div class="diagram-box filled">the stated $(\varepsilon, \delta)$</div>
+    </div>
+    <div>
+      <h3>Person with $k$ records</h3>
+      <div class="diagram-box">add or remove $k$ records</div>
+      <div class="w6l-down">&darr;</div>
+      <div class="diagram-box">not covered by that statement</div>
+    </div>
+  </div>
+  <div class="highlight"><strong>For people:</strong> rerun the analysis with the person as the unit</div>
+  <div class="cite">E10 (record vs person); diagram by the speaker</div>
+</div>
+
+<!-- S42 — Mixing Records Breaks the One-Gradient Argument -->
+<div class="slide">
+  <h2>Mixing Records Breaks the One-Gradient Argument</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> the $C$ bound needs each gradient to depend on one record</p>
+  <div class="w6l-two">
+    <div>
+      <h3>Per-record computation</h3>
+      <div class="diagram-box">$g_i$ uses $\theta_t$ and record $i$</div>
+      <div class="w6l-down">&darr;</div>
+      <div class="diagram-box filled">one record moves one $\bar g_i$</div>
+    </div>
+    <div>
+      <h3>Cross-record normalization</h3>
+      <div class="diagram-box">$g_i$ uses batch statistics</div>
+      <div class="w6l-down">&darr;</div>
+      <div class="diagram-box">one record moves many $g_j$</div>
+    </div>
+  </div>
+  <div class="highlight"><strong>Then:</strong> the sensitivity $C$ is no longer proved; redo the analysis</div>
+  <div class="cite">E08 (no claim that every layer keeps per-record sensitivity); diagram by the speaker</div>
+</div>
+
+<!-- S43 — Tuning on Private Data Spends Budget -->
+<div class="slide">
+  <h2>Tuning on Private Data Spends Budget</h2>
+  <div class="divider"></div>
+  <table class="w6l-tab">
+    <tr><th>action</th><th>extra privacy cost?</th></tr>
+    <tr><td class="w6l-lt">predict with the released $\theta_T$</td><td class="w6l-hi">no: post-processing</td></tr>
+    <tr><td class="w6l-lt">tune $C$, $\eta_t$ or retry runs on $D$</td><td class="w6l-no">yes: account every run</td></tr>
+    <tr><td class="w6l-lt">evaluate on a private validation set</td><td class="w6l-no">yes: another access</td></tr>
+    <tr><td class="w6l-lt">validate on public data</td><td class="w6l-hi">no protected access</td></tr>
+  </table>
+  <div class="cite">E10 (validation, tuning and restarts); E09 (data-dependent choices not covered)</div>
+</div>
+
+<!-- S44 — Pretraining Is Outside the Guarantee -->
+<div class="slide">
+  <h2>Pretraining Is Outside the Guarantee</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w6l-flow">
+    <div class="diagram-box">public pretraining data</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\theta_0$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">DP-SGD on private $D$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\theta_T$</div>
+  </div>
+  <p><strong>Point:</strong> the $(\varepsilon, \delta)$ protects records of the private $D$ only</p>
+  <div class="highlight"><strong>No certificate</strong> about the pretraining records, whatever they contain</div>
+  <p class="muted">$\theta_0$ must not be built from $D$</p>
+  <div class="cite">E10; course baseline dp5 p58 (public pretraining, private fine-tuning)</div>
+</div>
+
+<!-- S45 — Choosing C Trades Bias Against Noise -->
+<div class="slide">
+  <h2>Choosing $C$ Trades Bias Against Noise</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> privacy is proved for any public $C$; accuracy is not</p>
+  <div class="w6l-two">
+    <div class="card w6l-card">
+      <h3>Small $C$</h3>
+      <p>More gradients clipped</p>
+      <p>More bias in the update</p>
+    </div>
+    <div class="card w6l-card">
+      <h3>Large $C$</h3>
+      <p>Noise SD $zC$ grows</p>
+      <p>Noisier updates</p>
+    </div>
+  </div>
+  <div class="highlight"><strong>No accuracy certificate:</strong> we prove no utility theorem here</div>
+  <div class="cite">E08 (clipping bias; no convergence claim); diagram by the speaker</div>
+</div>
+
+<!-- S46a — A Guarantee Statement Names Its Fields (1/2) -->
+<div class="slide">
+  <h2>A Guarantee Statement Names Its Fields (1/2)</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> an $\varepsilon$ without its fields is not checkable</p>
+  <table class="w6l-tab">
+    <tr><th>field</th><th>this lecture&rsquo;s choice</th></tr>
+    <tr><td class="w6l-lt">protected unit</td><td class="w6l-lt">one record, add/remove</td></tr>
+    <tr><td class="w6l-lt">sampler</td><td class="w6l-lt">Poisson, public rate $q$</td></tr>
+    <tr><td class="w6l-lt">noise and clipping</td><td class="w6l-lt">public $z$ and $C$; steps $T$</td></tr>
+  </table>
+  <div class="cite">E09 assumptions; E10 boundary</div>
+</div>
+
+<!-- S46b — A Guarantee Statement Names Its Fields (2/2) -->
+<div class="slide">
+  <h2>A Guarantee Statement Names Its Fields (2/2)</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> the fields also say how $\varepsilon$ was computed</p>
+  <table class="w6l-tab">
+    <tr><th>field</th><th>this lecture&rsquo;s choice</th></tr>
+    <tr><td class="w6l-lt">accountant</td><td class="w6l-lt">$r_\alpha(q, z)$; finite order set $\mathcal A$</td></tr>
+    <tr><td class="w6l-lt">conversion</td><td class="w6l-lt">once, at the stated $\delta$</td></tr>
+    <tr><td class="w6l-lt">released and excluded</td><td class="w6l-lt">$\theta_T$; tuning runs listed</td></tr>
+  </table>
+  <div class="cite">E06 conversion; E09 accountant; E10 boundary</div>
+</div>
+
+<!-- S47 — Recap: The DP-SGD Pipeline -->
+<div class="slide">
+  <h2>Recap: The DP-SGD Pipeline</h2>
+  <div class="divider"></div>
+  <h3>Each step</h3>
+  <div class="diagram-flow w6l-flow">
+    <div class="diagram-box">Poisson $q$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">clip at $C$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">sum $+\ \mathcal N(0, z^2C^2 I_d)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$\div B$, step</div>
+  </div>
+  <h3>The ledger</h3>
+  <div class="diagram-flow w6l-flow">
+    <div class="diagram-box">$r_\alpha(q, z)$ per step</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\times\, T$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">convert once: $(\varepsilon, \delta)$</div>
+  </div>
+  <div class="cite">Summary of this lecture; diagram by the speaker</div>
+</div>
+
+<!-- S48a — Exercise: Two Release Decisions -->
+<div class="slide">
+  <h2>Exercise: Two Release Decisions</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> decide whether the reported $(\varepsilon, \delta)$ still holds</p>
+  <div class="w6l-two">
+    <div class="card w6l-card">
+      <h3>Case 1</h3>
+      <p>Train $20$ runs on $D$ with different $C$</p>
+      <p>Report only the best run&rsquo;s $\varepsilon$</p>
+    </div>
+    <div class="card w6l-card">
+      <h3>Case 2</h3>
+      <p>One accounted run</p>
+      <p>Release every $\theta_t$, not just $\theta_T$</p>
+    </div>
+  </div>
+  <p class="muted">Question: valid as reported, or not?</p>
+  <div class="cite">Exercise by the speaker; settings illustrative</div>
+</div>
+
+<!-- S48b — Exercise: Answers -->
+<div class="slide">
+  <h2>Exercise: Answers</h2>
+  <div class="divider"></div>
+  <div class="w6l-two">
+    <div class="card w6l-card">
+      <h3>Case 1: not valid</h3>
+      <p>All $20$ runs read $D$</p>
+      <p>Each run enters the ledger</p>
+    </div>
+    <div class="card w6l-card">
+      <h3>Case 2: valid</h3>
+      <p>Each $\theta_t$ is a function of $\theta_0, U_0, \dots, U_{t-1}$</p>
+      <p>The ledger already covers all $U_t$</p>
+    </div>
+  </div>
+  <div class="highlight"><strong>Point:</strong> count data accesses, not released files</div>
+  <div class="cite">E06 post-processing and composition; E10 boundary</div>
+</div>
+
+<!-- S49 — Questions? -->
+<div class="slide end-slide no-footer">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Clip &middot; sample &middot; noise &middot; account</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 57</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

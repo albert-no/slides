@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Privacy &middot; Problem Session 4: Private Regression from Stable Statistics &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 4px; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Problem Session 4 &middot; Private Regression from Stable Statistics &mdash; Notes</h1>
+<p class="meta">Companion to <code>w04-problems.html</code> (27 slides, 60 minutes including student attempts). One historical homework question, Homework 2, Problem 3 &ldquo;Regression&rdquo;, worked as three linked tasks: (a) the least-squares slope has infinite sensitivity; (b) its two sufficient statistics have bounded sensitivity; (c) an $\varepsilon$-DP algorithm for arbitrary real data. Prerequisites: pure DP, $\ell_1$ sensitivity and the Laplace mechanism, basic composition and post-processing. Each is restated as a Recall card (slides 3&ndash;5). Nothing in this session uses the Gaussian mechanism or approximate DP.</p>
+<p class="meta"><strong>Timing.</strong> Total 60 minutes. Recall 5 (slides 1&ndash;5); Unstable slope 15 (slides 6&ndash;11); Private statistics 15 (slides 12&ndash;17); Total algorithm 20 (slides 18&ndash;25); Check 5 (slides 26&ndash;27). The student-attempt slides 8, 14 and 20 take 6, 5 and 6 minutes of those budgets.</p>
+<p class="meta"><strong>Conventions.</strong> Privacy parameter $\varepsilon\gt0$; mechanism $M$; datasets $D,D'$ of public fixed size $n$ whose rows are pairs $(x_i,y_i)$. Neighbours $D\simeq D'$ means <em>replace-one</em> adjacency: the datasets differ in exactly one row. Pure DP: $\Pr[M(D)\in S]\le e^{\varepsilon}\Pr[M(D')\in S]$ for every ordered neighbouring pair and every event $S$ (the event letter $S$ is unrelated to the statistics $S_{xy},S_{xx}$). In this session $b\gt0$ is the public <em>data bound</em>, so Laplace scales are written $\mathrm{Lap}(\lambda)$, density $\frac1{2\lambda}e^{-|z|/\lambda}$. $S_{xy}=\sum_ix_iy_i$, $S_{xx}=\sum_ix_i^2$; after clipping, $A$ and $B$ denote the same sums of clipped values. The homework source uses the plain epsilon symbol and a macro for the reals; quotations below render them as $arepsilon$ and $\mathbb R$.</p>
+<p class="meta"><strong>Sources.</strong> Archived homework <code>courses/privacy/exam/hw2.tex</code> (Homework 2, due April 13, 2026), Problem 3 &ldquo;Regression&rdquo;: prompt lines 148&ndash;167 (part (a) line 160, part (b) line 161, part (c) lines 162&ndash;165), original solution lines 169&ndash;184. Job evidence E11 (historical task, corrected solution, illustrative realization) and E01 (Recall cards rather than re-derivation). The archived homework is not edited; every change to the original solution is labelled on the slide as a correction or adaptation. All arithmetic was checked with exact fractions in <code>checks/w4p_check.py</code> (our calculation).</p>
+
+<!-- S01 — Private Regression from Stable Statistics -->
+<article>
+<h2>1. Private Regression from Stable Statistics</h2>
+<p class="pace">Recall &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One historical homework question, taken apart into three tasks and finished as a classroom algorithm.</p>
+<p>Name the source: Homework 2, Problem 3, parts (a)&ndash;(c). The prompts are the original ones; the solution is worked again, and where the archived solution has a gap the slide says so. Part (c) is adapted: the original asked students to implement the algorithm; here it is designed on the board.</p>
+</article>
+
+<!-- S02 — Three Linked Tasks -->
+<article>
+<h2>2. Three Linked Tasks</h2>
+<p class="pace">Recall &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Unstable slope, private statistics, total algorithm: one argument in three steps.</p>
+<p>The three items match the section dividers. Part (a) shows why the obvious route (noise on the slope) fails; part (b) finds two quantities with bounded sensitivity; part (c) assembles them into an algorithm that is private on every real input and returns a number for every noise draw.</p>
+</article>
+
+<!-- S03a — Recall: Sensitivity and Laplace -->
+<article>
+<h2>3. Recall: Sensitivity and Laplace</h2>
+<p class="pace">Recall &middot; &asymp;1.5 min &middot; elapsed &asymp;2.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Adding $\mathrm{Lap}(\Delta_1(f)/\varepsilon)$ noise to a real-valued query with finite sensitivity gives $\varepsilon$-DP.</p>
+<p>Read the card top to bottom. Adjacency: public fixed $n$, one row replaced. Sensitivity: the largest change of $f$ over all neighbouring pairs. Mechanism: $f(D)$ plus Laplace noise whose scale is the sensitivity divided by the budget. The muted line fixes the probability space: the only randomness is the fresh noise $Z$, drawn independently of the data; the dataset is fixed.</p>
+<div class="detail">
+<h3>Why it holds (one line)</h3>
+<p>For outputs $y$, the log density ratio is</p>
+<p>$$\begin{aligned}\ln\frac{p_D(y)}{p_{D'}(y)}&=\frac{|y-f(D')|-|y-f(D)|}{\lambda}\\ &\le\frac{|f(D)-f(D')|}{\lambda}\le\varepsilon\end{aligned}$$</p>
+<p>with $\lambda=\Delta_1(f)/\varepsilon$, by the triangle inequality; integrating over an event $S$ gives the DP inequality. Source: E01 (accepted course material on the Laplace mechanism, reused by Recall, not re-derived).</p>
+</div>
+</article>
+
+<!-- S03b — Recall: Budgets Add -->
+<article>
+<h2>4. Recall: Budgets Add</h2>
+<p class="pace">Recall &middot; &asymp;1.5 min &middot; elapsed &asymp;4 min</p>
+<p class="msg"><span class="kt">Message.</span> Releasing an $\varepsilon_1$-DP and an $\varepsilon_2$-DP output of the same data is $(\varepsilon_1+\varepsilon_2)$-DP, provided the two mechanisms use independent coins.</p>
+<p>Follow the flow: one dataset, two releases, one pair. The condition line names the assumption that matters today: independent noise. The muted line pre-empts a common mistake: both statistics later read the <em>same</em> rows, so the budgets add; parallel composition (which lets disjoint subsets share a budget) does not apply.</p>
+<div class="detail">
+<h3>Statement used</h3>
+<p>Basic (sequential) composition for pure DP: if $M_1$ is $\varepsilon_1$-DP, $M_2$ is $\varepsilon_2$-DP and their internal randomness is independent, then $D\mapsto(M_1(D),M_2(D))$ is $(\varepsilon_1+\varepsilon_2)$-DP. The adaptive version also holds; it is not needed here because both releases are fixed in advance. Source: E01.</p>
+</div>
+</article>
+
+<!-- S03c — Recall: Post-Processing Is Free -->
+<article>
+<h2>5. Recall: Post-Processing Is Free</h2>
+<p class="pace">Recall &middot; &asymp;1 min &middot; elapsed &asymp;5 min</p>
+<p class="msg"><span class="kt">Message.</span> Any function of the private output and public constants keeps the same $\varepsilon$.</p>
+<p>The amber box is the new step: $g(Y)$. The condition line is the only requirement: $g$ never reads $D$. Today $g$ will be a division with a public floor $\tau$.</p>
+<div class="detail">
+<h3>Why it holds</h3>
+<p>For deterministic measurable $g$ and any event $S$: $\Pr[g(M(D))\in S]=\Pr[M(D)\in g^{-1}(S)]\le e^{\varepsilon}\Pr[M(D')\in g^{-1}(S)]=e^{\varepsilon}\Pr[g(M(D'))\in S]$. Source: E01.</p>
+</div>
+</article>
+
+<!-- S04 — Unstable Slope -->
+<article>
+<h2>6. Unstable Slope (divider)</h2>
+<p class="pace">Unstable slope &middot; &asymp;0.5 min &middot; elapsed &asymp;5.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A ratio of two bounded sums can still move without bound when one row changes.</p>
+<p>The counterexample in this section keeps both denominators strictly positive; it does not rely on the undefined case $0/0$.</p>
+</article>
+
+<!-- S05 — Historical Task: Slope Sensitivity -->
+<article>
+<h2>7. Historical Task: Slope Sensitivity</h2>
+<p class="pace">Unstable slope &middot; &asymp;1.5 min &middot; elapsed &asymp;7 min</p>
+<p class="msg"><span class="kt">Message.</span> Show that the least-squares slope through the origin has infinite global sensitivity on $[-b,b]$-bounded data.</p>
+<p>Read the card: $n$ rows, each coordinate in $[-b,b]$, a line through the origin, the OLS formula, then part (a). The muted line states the setting we prove it in: public $b\gt0$ and fixed $n$; $\hat\beta$ is undefined when $S_{xx}=0$, and the proof will not use that case to fake a large jump.</p>
+<div class="detail">
+<h3>Original wording (lines 148&ndash;160)</h3>
+<p>&ldquo;<strong>Regression:</strong> Consider a dataset where each of its $n$ rows is a pair of real numbers $(x_i,y_i)$, each from an interval $[-b,b]$. Suppose we wish to find a best-fit linear relationship $y_i\approx\beta x_i$ between the $y$&rsquo;s and the $x$&rsquo;s. Non-privately, a standard way to estimate $\beta$ is via the OLS regression formula $\hat\beta=\hat\beta(x,y)=\frac{S_{xy}}{S_{xx}}=\frac{\sum_ix_iy_i}{\sum_ix_i^2}$. This is called ordinary least-squares (OLS) regression, since $\hat\beta$ is the minimizer of the mean-squared residuals $\frac1n\sum_i(y_i-\hat\beta x_i)^2$.&rdquo;</p>
+<p>&ldquo;(a) Show that the function $\hat\beta(x,y)$ has infinite global sensitivity, and hence we cannot get a useful DP estimate of it via a direct application of the Laplace or Gaussian mechanisms.&rdquo;</p>
+<p>The slide quotes part (a) up to &ldquo;sensitivity&rdquo;; the Gaussian mechanism is mentioned in the original but is not needed: finite-scale Laplace already fails.</p>
+<h3>Why the minimizer is $S_{xy}/S_{xx}$</h3>
+<p>For $S_{xx}\gt0$, $\frac{d}{d\beta}\frac1n\sum_i(y_i-\beta x_i)^2=-\frac2n(S_{xy}-\beta S_{xx})$, which vanishes at $\beta=S_{xy}/S_{xx}$; the objective is a convex quadratic in $\beta$, so this is the minimizer.</p>
+</div>
+</article>
+
+<!-- S06 — Student Attempt: Shrink the Denominator -->
+<article>
+<h2>8. Student Attempt: Shrink the Denominator</h2>
+<p class="pace">Unstable slope &middot; &asymp;6 min &middot; elapsed &asymp;13 min</p>
+<p class="msg"><span class="kt">Message.</span> Students build two neighbouring legal datasets, both with positive denominator, whose slopes are arbitrarily far apart.</p>
+<p>The three cards are the constraints a valid answer must meet: every coordinate in $[-b,b]$; exactly one row replaced; $S_{xx}\gt0$ in both datasets so both slopes are defined. The goal line is the claim to prove. Pause; give about six minutes in pairs. Do not show the next slide until the time is up.</p>
+<div class="detail">
+<h3>Hint if a group is stuck</h3>
+<p>The slope is a ratio. Which of the two sums can you make tiny while keeping the other one comparatively large? Try putting a row with a very small $x$ and the largest allowed $y$.</p>
+<h3>Likely mistakes</h3>
+<p>Using a dataset with $S_{xx}=0$ (all $x_i=0$) and claiming the slope &ldquo;jumps to infinity&rdquo;: the ratio is undefined there, so this proves nothing about sensitivity. Choosing a row outside $[-b,b]$, for instance $(1,0)$ when $b\lt1$. Changing two rows at once.</p>
+</div>
+</article>
+
+<!-- S07 — Solution: Choose a Legal Pair -->
+<article>
+<h2>9. Solution: Choose a Legal Pair</h2>
+<p class="pace">Unstable slope &middot; &asymp;3 min &middot; elapsed &asymp;16 min</p>
+<p class="msg"><span class="kt">Message.</span> $D$ has row 1 equal to $(b,0)$; $D_u$ has row 1 equal to $(u,b)$ with $0\lt u\le b$; all other rows are $(0,0)$ in both.</p>
+<p>Each panel is the square $[-b,b]^2$. The amber dot is row 1; the grey dot at the origin stands for rows $2,\dots,n$. Both amber dots lie inside or on the boundary of the square for every $b\gt0$, and only row 1 differs, so $D\simeq D_u$. The figure is drawn to scale for the illustrative choice $u=b/4$; the argument uses every $u\in(0,b]$.</p>
+<div class="detail">
+<h3>Source and correction</h3>
+<p>Original solution, <code>hw2.tex</code> lines 173&ndash;175: &ldquo;Let $X=\{(1,0),\dots,(0,0)\}$ and $X'=\{(u,v),(0,0),\dots,(0,0)\}$. Then $\hat\beta(X)=0$, and $\hat\beta(X')=v/u$.&rdquo; Two corrections, labelled on the slide: the row $(1,0)$ lies outside $[-b,b]$ whenever $b\lt1$, so we use $(b,0)$; and $(u,v)$ was unconstrained, so we fix $v=b$ and require $0\lt u\le b$, which keeps both rows in the domain. The idea of the original solution is kept. E11 records both changes.</p>
+<p>Figure: diagram by the speaker; coordinates are linear in the data (half-width $130$ px $=b$), checked in <code>checks/w4p_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S08 — Solution: The Slope Diverges -->
+<article>
+<h2>10. Solution: The Slope Diverges</h2>
+<p class="pace">Unstable slope &middot; &asymp;3 min &middot; elapsed &asymp;19 min</p>
+<p class="msg"><span class="kt">Message.</span> The slopes are $0$ and $b/u$, both denominators are positive, so the sensitivity of $\hat\beta$ is infinite.</p>
+<p>Read the three rows. For $D$, rows $2,\dots,n$ contribute $0$ to both sums, so</p>
+<p>$$S_{xy}(D)=b\cdot0=0,\qquad S_{xx}(D)=b^2\gt0,$$</p>
+<p>and $\hat\beta(D)=0$. For $D_u$,</p>
+<p>$$S_{xy}(D_u)=ub,\qquad S_{xx}(D_u)=u^2\gt0,$$</p>
+<p>$$\hat\beta(D_u)=\frac{ub}{u^2}=\frac bu.$$</p>
+<p>Hence $|\hat\beta(D_u)-\hat\beta(D)|=b/u$, and choosing $u=b/k$ gives difference $k$ for every integer $k\ge1$. So $\Delta_1(\hat\beta)=\sup_{D\simeq D'}|\hat\beta(D)-\hat\beta(D')|=\infty$.</p>
+<p>The highlight is the consequence asked for in part (a): the Laplace mechanism needs a finite scale $\Delta_1/\varepsilon$, and no finite scale is calibrated to an infinite sensitivity.</p>
+<div class="detail">
+<h3>Qualifier</h3>
+<p>&ldquo;Infinite sensitivity&rdquo; rules out the direct sensitivity-calibrated mechanism; it does not by itself prove that every private slope estimator is useless. That is why parts (b)&ndash;(c) change the released quantities.</p>
+</div>
+</article>
+
+<!-- S09 — Define the Baseline at Zero -->
+<article>
+<h2>11. Define the Baseline at Zero</h2>
+<p class="pace">Unstable slope &middot; &asymp;1 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> Setting $\hat\beta=0$ when $S_{xx}=0$ makes the slope a total function but leaves its sensitivity infinite.</p>
+<p>The case definition fixes the domain issue: $\hat\beta$ now has a value on every dataset. The right card says what it does not fix: the pair $D,D_u$ from the previous page has $S_{xx}\gt0$ on both sides, so the convention never applies to it, and the gap $b/u$ is unchanged. The muted line repeats this: the divergence argument does not depend on the convention.</p>
+</article>
+
+<!-- S10 — Private Statistics -->
+<article>
+<h2>12. Private Statistics (divider)</h2>
+<p class="pace">Private statistics &middot; &asymp;0.5 min &middot; elapsed &asymp;20.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Instead of adding noise to the ratio, release the numerator and the denominator separately.</p>
+<p>The goal is a mechanism; noise on the raw ratio is not an option after part (a).</p>
+</article>
+
+<!-- S11 — Historical Task: Bounded Changes -->
+<article>
+<h2>13. Historical Task: Bounded Changes</h2>
+<p class="pace">Private statistics &middot; &asymp;1 min &middot; elapsed &asymp;21.5 min</p>
+<p class="msg"><span class="kt">Message.</span> When one row changes, each statistic changes by one row's contribution.</p>
+<p>Read part (b), then the display: if $D$ and $D'$ differ only in row $i$, every other term cancels in both sums, so $S_{xy}(D)-S_{xy}(D')=x_iy_i-x_i'y_i'$ and $S_{xx}(D)-S_{xx}(D')=x_i^2-x_i'^2$, with all four numbers in $[-b,b]$. Sensitivity is therefore the width of the set of possible single-row contributions.</p>
+<div class="detail">
+<h3>Original wording (line 161)</h3>
+<p>&ldquo;(b) Show that $S_{xy}$ and $S_{xx}$ have global sensitivity that is bounded solely as a function of $b$, and hence each of these can be approximated in a DP manner using the Laplace mechanism.&rdquo; The slide quotes it up to &ldquo;$b$&rdquo;.</p>
+</div>
+</article>
+
+<!-- S12 — Student Attempt: Find Both Ranges -->
+<article>
+<h2>14. Student Attempt: Find Both Ranges</h2>
+<p class="pace">Private statistics &middot; &asymp;5 min &middot; elapsed &asymp;26.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Students find the range of $x_iy_i$ and of $x_i^2$ over $[-b,b]^2$, and a pair of rows attaining each width.</p>
+<p>Two cards, two blanks each, one question each: which two rows realise the widest gap? The rule under the cards turns a range into a sensitivity. Give about five minutes.</p>
+<div class="detail">
+<h3>Likely mistakes</h3>
+<p>Answering $2b^2$ for both statistics (forgetting that a square is never negative). Answering $b^2$ for the product (looking only at $x_iy_i\ge0$). Giving an upper bound without a pair that attains it: the bound is still correct, but the slide asks for attainment, which shows it cannot be improved.</p>
+</div>
+</article>
+
+<!-- S13 — Solution: Products Have Width 2b² -->
+<article>
+<h2>15. Solution: Products Have Width $2b^2$</h2>
+<p class="pace">Private statistics &middot; &asymp;3 min &middot; elapsed &asymp;29.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $\Delta_1(S_{xy})=2b^2$, attained by replacing $(b,b)$ with $(b,-b)$.</p>
+<p>The number line is to scale in units of $b^2$. Since $|x|,|y|\le b$, $|xy|\le b^2$, so every product lies in $[-b^2,b^2]$. The two amber endpoints are attained: row $(b,-b)$ gives $-b^2$, row $(b,b)$ gives $b^2$. For neighbours differing in row $i$,</p>
+<p>$$\begin{aligned}|x_iy_i-x_i'y_i'|&\le b^2-(-b^2)\\ &=2b^2,\end{aligned}$$</p>
+<p>with equality for the pair of rows above. So $\Delta_1(S_{xy})=2b^2$ exactly.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Original solution line 176: &ldquo;Sensitivity of $S_{xy}$ is $b\cdot b-b\cdot(-b)=2b^2$&rdquo;. Same value; the slide adds the range argument that shows it is an upper bound. Checked on a grid of rows (including endpoints) in <code>checks/w4p_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S14 — Solution: Squares Have Width b² -->
+<article>
+<h2>16. Solution: Squares Have Width $b^2$</h2>
+<p class="pace">Private statistics &middot; &asymp;3 min &middot; elapsed &asymp;32.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $\Delta_1(S_{xx})=b^2$, not $2b^2$, attained by replacing $x_i=0$ with $x_i=b$.</p>
+<p>Same scale as the product slide, so the bar is visibly half as wide. Squares are never negative: $x_i^2\in[0,b^2]$. Hence $|x_i^2-x_i'^2|\le b^2-0=b^2$, with equality for a row with $x_i=0$ replaced by one with $x_i=b$ (the $y$ values do not matter for $S_{xx}$).</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Original solution line 176: &ldquo;sensitivity of $S_{xx}$ is $b\cdot b-0\cdot0=b^2$&rdquo;. Same value.</p>
+</div>
+</article>
+
+<!-- S15 — Separate Budgets Add -->
+<article>
+<h2>17. Separate Budgets Add</h2>
+<p class="pace">Private statistics &middot; &asymp;2.5 min &middot; elapsed &asymp;35 min</p>
+<p class="msg"><span class="kt">Message.</span> Giving each statistic half the budget and adding independent Laplace noise yields an $\varepsilon$-DP pair.</p>
+<p>Follow the fork. The upper branch releases $S_{xy}$ with noise $\mathrm{Lap}\big(2b^2/(\varepsilon/2)\big)$, which is $\frac\varepsilon2$-DP by the Laplace recall with $\Delta_1=2b^2$. The lower branch releases $S_{xx}$ with $\mathrm{Lap}\big(b^2/(\varepsilon/2)\big)$, also $\frac\varepsilon2$-DP. With independent noise, composition gives $\frac\varepsilon2+\frac\varepsilon2=\varepsilon$ for the pair. In this section the data are already in $[-b,b]$; Section 03 removes that assumption.</p>
+<p>The muted line names the wrong shortcut: both statistics read every row, so this is not parallel composition, and each release cannot be given the full $\varepsilon$.</p>
+<div class="detail">
+<h3>Direct check of the composition step</h3>
+<p>The pair $(\tilde S_{xy},\tilde S_{xx})$ has the product density $p_D(a,c)=p^{(1)}_D(a)\,p^{(2)}_D(c)$ because the two noises are independent. Each factor ratio is at most $e^{\varepsilon/2}$, so $p_D(a,c)\le e^{\varepsilon}p_{D'}(a,c)$ pointwise; integrating over an event $S\subseteq\mathbb R^2$ gives the DP inequality.</p>
+</div>
+</article>
+
+<!-- S16 — Total Algorithm -->
+<article>
+<h2>18. Total Algorithm (divider)</h2>
+<p class="pace">Total algorithm &middot; &asymp;0.5 min &middot; elapsed &asymp;35.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The final algorithm must accept every real input and return a number for every noise draw.</p>
+<p>Two gaps remain: real data need not lie in $[-b,b]$, and the noisy denominator can be zero or negative. Both are closed by deterministic steps: clipping before the release and a public floor after it.</p>
+</article>
+
+<!-- S17 — Adapted Historical Task: Any Real Input -->
+<article>
+<h2>19. Adapted Historical Task: Any Real Input</h2>
+<p class="pace">Total algorithm &middot; &asymp;1.5 min &middot; elapsed &asymp;37 min</p>
+<p class="msg"><span class="kt">Message.</span> Design an $\varepsilon$-DP slope estimator for arbitrary real rows using only the public $b$ and $\varepsilon$, plus a fixed public floor $\tau\gt0$.</p>
+<p>The card restates part (c) in its adapted form. The blue label marks our addition: the original prompt has no rule for a noisy denominator, so we add a fixed public $\tau\gt0$. The muted line records the second adaptation: the original asked for an implementation; here the algorithm is designed and checked on the board.</p>
+<div class="detail">
+<h3>Original wording (lines 162&ndash;165)</h3>
+<p>&ldquo;(c) Using Part (b) with basic composition and post-processing, devise and implement an $\varepsilon$-DP algorithm for approximating $\hat\beta$ on an arbitrary dataset with $x_i,y_i\in\mathbb R$. In addition to the dataset $((x_1,y_1),\ldots,(x_n,y_n))$, your implementation should take as input parameters a clipping bound $b$ and the privacy-loss parameter $\varepsilon$.&rdquo;</p>
+<h3>Adaptation labels</h3>
+<p>(1) Implementation submission replaced by an explicit algorithm and worked arithmetic. (2) Added convention: public $\tau\gt0$, fixed before seeing data. Source: E11.</p>
+</div>
+</article>
+
+<!-- S18 — Student Attempt: Four Design Questions -->
+<article>
+<h2>20. Student Attempt: Four Design Questions</h2>
+<p class="pace">Total algorithm &middot; &asymp;6 min &middot; elapsed &asymp;43 min</p>
+<p class="msg"><span class="kt">Message.</span> Students answer four design questions: clipping, noise scales, budget proof, denominator rule.</p>
+<p>The four cards are the four decisions; none of them is answered on the slide. Give about six minutes. The next five pages answer them in order: clipping (page 21), scales (22), denominator (23), proof (24), example (25).</p>
+<div class="detail">
+<h3>Likely mistakes</h3>
+<p>Clipping only $x$ (then $x_iy_i$ is unbounded). Clipping after computing the sums (then the sums have unbounded sensitivity). Using the full $\varepsilon$ for each statistic. Writing the scale without $\varepsilon$, as the archived solution did. Dividing by the raw noisy denominator, which can be $0$ or negative. Choosing $\tau$ from the data, which would consume privacy budget that the proof does not account for.</p>
+</div>
+</article>
+
+<!-- S19 — Clip Before Computing Statistics -->
+<article>
+<h2>21. Clip Before Computing Statistics</h2>
+<p class="pace">Total algorithm &middot; &asymp;2 min &middot; elapsed &asymp;45 min</p>
+<p class="msg"><span class="kt">Message.</span> Clip $x_i$ and $y_i$ separately to $[-b,b]$, then form $A=\sum_i\bar x_i\bar y_i$ and $B=\sum_i\bar x_i^2$.</p>
+<p>Read the flow left to right; the amber box is the new step. The definition line gives $\mathrm{clip}_b(t)=\max\{-b,\min\{b,t\}\}$. Because clipping acts row by row, neighbours $D\simeq D'$ (one row replaced, any real values) produce clipped datasets that differ in at most one row, all of whose coordinates lie in $[-b,b]$. Section 02&rsquo;s bounds then apply: $|A(D)-A(D')|\le2b^2$ and $|B(D)-B(D')|\le b^2$, on the <em>original</em> unbounded domain $\mathbb R^2$.</p>
+<p>The muted line separates privacy from the target: the guarantee covers all real inputs, but what the algorithm estimates is the clipped-data slope $A/B$, which equals the raw OLS slope only when no coordinate exceeds $b$ in absolute value.</p>
+</article>
+
+<!-- S20 — Solution: Calibrate Both Noises -->
+<article>
+<h2>22. Solution: Calibrate Both Noises</h2>
+<p class="pace">Total algorithm &middot; &asymp;3 min &middot; elapsed &asymp;48 min</p>
+<p class="msg"><span class="kt">Message.</span> $\tilde A=A+\mathrm{Lap}(4b^2/\varepsilon)$ and $\tilde B=B+\mathrm{Lap}(2b^2/\varepsilon)$, with independent fresh noise.</p>
+<p>Each scale is sensitivity divided by the half budget:</p>
+<p>$$\frac{2b^2}{\varepsilon/2}=\frac{4b^2}{\varepsilon},\qquad \frac{b^2}{\varepsilon/2}=\frac{2b^2}{\varepsilon}.$$</p>
+<p>The probability space: the dataset is fixed; $Z_1,Z_2$ are drawn independently of each other and of the data. The blue &ldquo;Correction&rdquo; line labels the change to the archived solution.</p>
+<div class="detail">
+<h3>General split and the correction</h3>
+<p>Any split $\alpha\in(0,1)$ works: give $S_{xx}$ the budget $\alpha\varepsilon$ and $S_{xy}$ the budget $(1-\alpha)\varepsilon$. Then</p>
+<p>$$\begin{aligned}Z_{xx}&\sim\mathrm{Lap}\Big(\frac{b^2}{\alpha\varepsilon}\Big),\\ Z_{xy}&\sim\mathrm{Lap}\Big(\frac{2b^2}{(1-\alpha)\varepsilon}\Big),\end{aligned}$$</p>
+<p>and the budgets sum to $\alpha\varepsilon+(1-\alpha)\varepsilon=\varepsilon$. The slide uses $\alpha=\frac12$.</p>
+<p>Original solution, lines 177&ndash;179: &ldquo;$Z_{xx}$ be Laplace random variable with parameter $b^2/\alpha\varepsilon$&rdquo; (correct) and &ldquo;$Z_{xy}$ be a Laplace random variable with parameter $2b^2/(1-\alpha)$&rdquo;. The second scale omits $\varepsilon$; with it the $S_{xy}$ release would be $(1-\alpha)$-DP rather than $(1-\alpha)\varepsilon$-DP. <strong>Correction</strong> (E11): $2b^2/((1-\alpha)\varepsilon)$.</p>
+<p>The archived solution ends by asking students to discuss the $\alpha$ that minimizes some loss between $\beta$ and $\hat\beta$ (line 184). That utility question is not part of this session (E11: no optimal data-chosen split is established); any split fixed in advance gives the same privacy guarantee.</p>
+</div>
+</article>
+
+<!-- S21 — Solution: Stabilize the Denominator -->
+<article>
+<h2>23. Solution: Stabilize the Denominator</h2>
+<p class="pace">Total algorithm &middot; &asymp;3 min &middot; elapsed &asymp;51 min</p>
+<p class="msg"><span class="kt">Message.</span> Release $\tilde\beta=\tilde A/\max\{\tilde B,\tau\}$ with a fixed public $\tau\gt0$: defined for every noise draw, but neither unbiased nor accurate by guarantee.</p>
+<p>The Laplace noise has unbounded support, so $\tilde B$ can be $0$ or negative even though $B\ge0$. The floor keeps the denominator at least $\tau\gt0$ for every value of $\tilde B$, so the ratio is always defined. Because $\tau$ is fixed and public, the map $(a,c)\mapsto a/\max\{c,\tau\}$ uses no data.</p>
+<p>The highlight is a qualifier the claim needs: $\tilde\beta$ is not the unbiased OLS slope, and the session proves no accuracy bound for it.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>The original solution computes $\tilde\beta=\tilde S_{xy}/\tilde S_{xx}$ (line 180) with no rule for a non-positive denominator. The floor is our added convention (E11). Other total rules (for example output $0$ when $\tilde B\le\tau$) would also be valid post-processing; we do not claim that this one is optimal.</p>
+</div>
+</article>
+
+<!-- S22 — The Privacy Proof Follows the Path -->
+<article>
+<h2>24. The Privacy Proof Follows the Path</h2>
+<p class="pace">Total algorithm &middot; &asymp;2 min &middot; elapsed &asymp;53 min</p>
+<p class="msg"><span class="kt">Message.</span> Clipping, two Laplace releases, composition, post-processing: $\tilde\beta$ is $\varepsilon$-DP on all real datasets.</p>
+<p>Read the four cards in order. (1) If $D\simeq D'$ differ in row $i$, the clipped datasets differ at most in row $i$, with coordinates in $[-b,b]$, so $|A(D)-A(D')|\le2b^2$ and $|B(D)-B(D')|\le b^2$. (2) The Laplace recall makes $\tilde A$ and $\tilde B$ each $\frac\varepsilon2$-DP as mechanisms on the raw data. (3) The noises are fresh and independent, so the pair $(\tilde A,\tilde B)$ is $\varepsilon$-DP. (4) $\tilde\beta$ is a function of $(\tilde A,\tilde B)$ and the public $\tau$ only, so it is $\varepsilon$-DP.</p>
+<p>The muted line stresses the post-processing condition: after the release, nothing (in particular not the raw $B$) is read from the data.</p>
+<div class="detail">
+<h3>Equation chain</h3>
+<p>For every ordered pair $D\simeq D'$ and every event $S\subseteq\mathbb R$, with $g(a,c)=a/\max\{c,\tau\}$ and $T=g^{-1}(S)$, and writing $P=(\tilde A,\tilde B)$:</p>
+<p>$$\begin{aligned}\Pr[\tilde\beta(D)\in S]&=\Pr[P(D)\in T]\\ &\le e^{\varepsilon/2+\varepsilon/2}\Pr[P(D')\in T]\\ &=e^{\varepsilon}\Pr[\tilde\beta(D')\in S].\end{aligned}$$</p>
+<p>Sources: E11 (solution path), E01 (recalled theorems).</p>
+</div>
+</article>
+
+<!-- S23 — A Small Denominator Changes the Estimate -->
+<article>
+<h2>25. A Small Denominator Changes the Estimate</h2>
+<p class="pace">Total algorithm &middot; &asymp;2 min &middot; elapsed &asymp;55 min</p>
+<p class="msg"><span class="kt">Message.</span> In one chosen noise realization the clipped-data slope is $1.2$ but the released slope is $4$, because the noisy denominator fell below $\tau$.</p>
+<p>All numbers are illustrative, not from the homework (E11). Parameters $b=1$, $\varepsilon=2$, $\tau=0.5$; two rows $(1,1)$ and $(0.5,1)$, already in $[-1,1]$, so clipping changes nothing.</p>
+<p>$$\begin{aligned}A&=1\cdot1+0.5\cdot1=1.5,\\ B&=1^2+0.5^2=1.25,\\ A/B&=1.2.\end{aligned}$$</p>
+<p>Noise scales: $4b^2/\varepsilon=2$ and $2b^2/\varepsilon=1$. Take the draws $Z_1=+0.5$ and $Z_2=-1$:</p>
+<p>$$\begin{aligned}\tilde A&=1.5+0.5=2,\\ \tilde B&=1.25-1=0.25,\\ \tilde\beta&=\frac{2}{\max\{0.25,0.5\}}=\frac{2}{0.5}=4.\end{aligned}$$</p>
+<p>Without the floor the ratio would be $2/0.25=8$. The point is the mechanism, not a frequency: this is one chosen realization, not a simulation, and it makes no claim about how often such a draw occurs.</p>
+</article>
+
+<!-- S24 — Privacy and Accuracy Are Separate -->
+<article>
+<h2>26. Privacy and Accuracy Are Separate</h2>
+<p class="pace">Check &middot; &asymp;4 min &middot; elapsed &asymp;59 min</p>
+<p class="msg"><span class="kt">Message.</span> Bounded statistics give a privacy proof on every input; the unstable ratio still needs its own utility analysis.</p>
+<p>Left card: what was proved. Right card: what was not. Ask the question on the slide and wait for answers before revealing the highlight: is a tiny noisy denominator safe for accuracy? The explicit answer is <strong>not guaranteed</strong>. The floor $\tau$ makes the output defined, not close to $A/B$; when $B$ itself is small compared with the noise scale $2b^2/\varepsilon$, the ratio can be far off, as the example showed; and clipping biases the target when data exceed $b$.</p>
+<div class="detail">
+<h3>Scope</h3>
+<p>No error bound, optimal $\tau$ or optimal split is claimed here (E11, &ldquo;does not establish&rdquo;). Choosing $\tau$ or $\alpha$ from the data would need its own privacy accounting.</p>
+</div>
+</article>
+
+<!-- S25 — Questions -->
+<article>
+<h2>27. Questions</h2>
+<p class="pace">Check &middot; &asymp;1 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> Check three assumptions: the noise scale includes $\varepsilon$, clipping comes before the sums, and the denominator rule is public and total.</p>
+<p>No new problem is assigned here.</p>
+</article>
+
+</body>
+</html>

@@ -341,7 +341,7 @@ close(E_col, res_dot["L"], "expected column loss = InfoNCE L_N (symmetric model)
 ok(ln(N2) - (E_row + E_col) / 2 <= I_bin + TOL, "ln N - E L_sym <= I(U;V)")
 
 # ---------------------------------------------------------------------------
-# Figure geometry stated in the deck's SVG comments (S21, S22, S31)
+# Figure geometry stated in the deck's SVG comments (S21b, S22b, S31b)
 # ---------------------------------------------------------------------------
 here = os.path.dirname(os.path.abspath(__file__))
 deck_p = os.path.join(here, "..", "lecture10-infonce-clip.html")
@@ -354,38 +354,38 @@ def slide_chunk(deck, sid):
 
 if os.path.exists(deck_p):
     deck = open(deck_p, encoding="utf-8").read()
-    # S21: bar x 100..900 is I(X;Y); split at 100 + 800 * bound / I = 500
-    s21 = slide_chunk(deck, "S21")
+    # S21b: bar x 100..900 is I(X;Y); split at 100 + 800 * bound / I = 500
+    s21 = slide_chunk(deck, "S21b")
     I21 = ln(2) - hb(0.25)
     bound21 = ln(2) - (0.5 * ln(2) + 0.5 * hb(0.25))
     split = 100 + 800 * bound21 / I21
-    close(split, 500, "S21 split point", tol=1e-9)
-    ok('<rect x="100" y="70" width="400"' in s21 and '<rect x="500" y="70" width="400"' in s21, "S21 bars")
-    ok("M 100 160 L 100 172 L 900 172 L 900 160" in s21, "S21 brace spans I")
-    # S22: X = 120 + 90 (t - 1), t = log2 K; Y = 290 - 36 v
-    s22 = slide_chunk(deck, "S22")
+    close(split, 500, "S21b split point", tol=1e-9)
+    ok('<rect x="100" y="70" width="400"' in s21 and '<rect x="500" y="70" width="400"' in s21, "S21b bars")
+    ok("M 100 160 L 100 172 L 900 172 L 900 160" in s21, "S21b brace spans I")
+    # S22b: X = 120 + 90 (t - 1), t = log2 K; Y = 290 - 36 v
+    s22 = slide_chunk(deck, "S22b")
     X = lambda t: 120 + 90 * (t - 1)
     Y = lambda v: 290 - 36 * v
     for t, lab in ((1, 2), (4, 16), (7, 128), (10, 1024)):
-        ok(2 ** t == lab, "S22 tick label")
+        ok(2 ** t == lab, "S22b tick label")
         if t > 1:
-            ok(f'<line x1="{X(t):g}" y1="284"' in s22, f"S22 tick at K = {lab}")
+            ok(f'<line x1="{X(t):g}" y1="284"' in s22, f"S22b tick at K = {lab}")
     y2, y1024 = Y(ln(2)), Y(ln(1024))
-    ok(f'y1="{y2:.1f}" x2="{X(10):g}" y2="{y1024:.1f}"' in s22, "S22 ln K endpoints")
-    ok(f'y1="{Y(3):g}" x2="950" y2="{Y(3):g}"' in s22, "S22 I = 3 level")
+    ok(f'y1="{y2:.1f}" x2="{X(10):g}" y2="{y1024:.1f}"' in s22, "S22b ln K endpoints")
+    ok(f'y1="{Y(3):g}" x2="950" y2="{Y(3):g}"' in s22, "S22b I = 3 level")
     tc = 3 / ln(2)
-    ok(f'cx="{X(tc):.1f}" cy="{Y(3):g}"' in s22, "S22 crossing at K = e^3")
-    close(Y(3) / 330 * 100, 55.2, "S22 '3' label height", tol=0.05)
-    close(Y(0) / 330 * 100, 87.9, "S22 '0' label height", tol=0.05)
-    # S31: y = 115 - 300 v for the row-1 gradient of toy row (2, 1, 0)
-    s31 = slide_chunk(deck, "S31")
+    ok(f'cx="{X(tc):.1f}" cy="{Y(3):g}"' in s22, "S22b crossing at K = e^3")
+    close(Y(3) / 330 * 100, 55.2, "S22b '3' label height", tol=0.05)
+    close(Y(0) / 330 * 100, 87.9, "S22b '0' label height", tol=0.05)
+    # S31b: y = 115 - 300 v for the row-1 gradient of toy row (2, 1, 0)
+    s31 = slide_chunk(deck, "S31b")
     e = [math.exp(v) for v in (2, 1, 0)]
     g = [e[0] / sum(e) - 1, e[1] / sum(e), e[2] / sum(e)]
-    ok(f'y="115" width="90" height="{-300 * g[0]:.1f}"' in s31, "S31 bar j=1")
-    ok(f'y="{115 - 300 * g[1]:.1f}" width="90" height="{300 * g[1]:.1f}"' in s31, "S31 bar j=2")
-    ok(f'y="{115 - 300 * g[2]:.1f}" width="90" height="{300 * g[2]:.1f}"' in s31, "S31 bar j=3")
+    ok(f'y="115" width="90" height="{-300 * g[0]:.1f}"' in s31, "S31b bar j=1")
+    ok(f'y="{115 - 300 * g[1]:.1f}" width="90" height="{300 * g[1]:.1f}"' in s31, "S31b bar j=2")
+    ok(f'y="{115 - 300 * g[2]:.1f}" width="90" height="{300 * g[2]:.1f}"' in s31, "S31b bar j=3")
     for v, s in zip(g, ("-0.335", "+0.245", "+0.090")):
-        ok(f"{v:+.3f}" == s, f"S31 label {s}")
+        ok(f"{v:+.3f}" == s, f"S31b label {s}")
 
 # ---------------------------------------------------------------------------
 # Structure: deck/note ID pairing, page numbers and timing
@@ -394,8 +394,8 @@ note_p = os.path.join(here, "..", "lecture10-infonce-clip-note.html")
 if os.path.exists(deck_p) and os.path.exists(note_p):
     deck = open(deck_p, encoding="utf-8").read()
     note = open(note_p, encoding="utf-8").read()
-    did = re.findall(r"<!-- (S\d\d[a-z]?) — ", deck)
-    nid = re.findall(r"<!-- (S\d\d[a-z]?) — ", note)
+    did = re.findall(r"<!-- (S\d\d[a-z]?\d?) — ", deck)
+    nid = re.findall(r"<!-- (S\d\d[a-z]?\d?) — ", note)
     ok(did == nid, "deck and note carry the same ID comments in the same order")
     n_slides = len(re.findall(r'<div class="slide[ "]', deck))
     ok(n_slides == len(did), "one ID comment per slide")

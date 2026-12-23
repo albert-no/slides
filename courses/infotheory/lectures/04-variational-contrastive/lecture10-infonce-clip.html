@@ -52,6 +52,21 @@
 .v10-tag { font-weight:600; color:var(--yonsei-blue); }
 .v10-tag-app { color:#5a6673; }
 /* --- end v10- --- */
+/* --- BEGIN w10- (P2) --- */
+/* Two labelled matrices side by side (row view, column view). */
+.w10-two { display:grid; grid-template-columns:1fr 1fr; gap:40px; justify-items:center; margin:4px 0 8px; }
+.w10-two .v10-fig { max-width:300px !important; margin:0 auto; }
+/* Hypothesis cards: 2 x 2 grid, compact padding. */
+.w10-hyp { display:grid; grid-template-columns:1fr 1fr; gap:18px 28px; margin:12px 0; }
+.w10-hyp .card { padding:12px 18px; }
+.w10-hyp .card h3 { margin:0; }
+.w10-hyp .card p { margin:4px 0 0; }
+/* Two-gap exhibit cards. */
+.w10-gaps { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin:12px 0; }
+.w10-gaps .card { padding:12px 18px; }
+.w10-gaps .card h3 { margin:0; }
+.w10-gaps .card p { margin:4px 0 0; }
+/* --- END w10- --- */
 </style>
 </head>
 <body data-brand-logo="../../../../reference/kor-eng2.png">
@@ -88,7 +103,7 @@
       <div class="toc-rule"></div>
       <div>
         <div class="toc-label">Paired Representation Learning</div>
-        <div class="toc-sub">CLIP&rsquo;s row and column losses</div>
+        <div class="toc-sub">CLIP&rsquo;s encoders, score matrix and two directional losses</div>
       </div>
     </div>
     <div class="toc-item">
@@ -103,11 +118,36 @@
   <p class="muted" style="margin-top:22px;">Units: natural log $\ln$, so information in nats; bits $=$ nats$/\ln 2$</p>
 </div>
 
-<!-- S03 — Find the Paired Caption -->
-<div class="slide" data-slide-id="S03">
-  <h2>Find the Paired Caption</h2>
+<!-- S03a — A Paired Caption Supplies the Training Target -->
+<div class="slide" data-slide-id="S03a">
+  <h2>A Paired Caption Supplies the Training Target</h2>
   <div class="divider"></div>
-  <!-- geometry: viewBox 1000x300. image box (60..260, 60..240), centre (160,150).
+  <!-- geometry: viewBox 1000x240. image box (60..260, 20..200), centre (160,110).
+       arrow (280,110) -> (540,110) with head at 540. caption box (560..960, 82..138), centre (760,110). -->
+  <div class="v10-fig" style="max-width:860px;">
+    <svg viewBox="0 0 1000 240">
+      <rect x="60" y="20" width="200" height="180" rx="10" fill="#f3f5f8" stroke="#5a6673" stroke-width="3"/>
+      <circle cx="205" cy="65" r="18" fill="#8a95a3"/>
+      <path d="M 75 185 L 135 100 L 175 150 L 205 120 L 245 185 Z" fill="#8a95a3"/>
+      <line x1="280" y1="110" x2="530" y2="110" stroke="#003876" stroke-width="5"/>
+      <path d="M 548 110 L 526 98 L 526 122 Z" fill="#003876"/>
+      <rect x="560" y="82" width="400" height="56" rx="8" fill="rgba(0,56,118,0.10)" stroke="#003876" stroke-width="4"/>
+    </svg>
+    <span class="fl" style="left:16%;top:93.5%">image $x$</span>
+    <span class="fl fl-blue" style="left:41%;top:33%">observed pair</span>
+    <span class="fl fl-blue" style="left:76%;top:45.8%">&ldquo;a dog on grass&rdquo;</span>
+    <span class="fl fl-sub fl-blue" style="left:76%;top:72%">caption $y$: the training target</span>
+  </div>
+  <p>The caption comes with the data: a target to match, not a model&rsquo;s answer</p>
+  <p>Goal: a compatibility score $f(x,y)$, high when $y$ belongs with $x$</p>
+  <p class="muted">Illustrative image and caption, not from any dataset or model</p>
+</div>
+
+<!-- S03b — Candidate Matching Selects Among Supplied Texts -->
+<div class="slide" data-slide-id="S03b">
+  <h2>Candidate Matching Selects Among Supplied Texts</h2>
+  <div class="divider"></div>
+    <!-- geometry: viewBox 1000x300. image box (60..260, 60..240), centre (160,150).
        caption boxes x 560..960, height 56, tops 14, 88, 162, 236 (centres 42, 116, 190, 264).
        arrows from (270,150) to (550, centre). paired caption = second box (blue). -->
   <div class="v10-fig" style="max-width:900px;">
@@ -131,7 +171,8 @@
     <span class="fl fl-grey" style="left:76%;top:88%">&ldquo;a bowl of soup&rdquo;</span>
     <span class="fl fl-blue" style="left:41%;top:30%">score $f(x,y_j)$</span>
   </div>
-  <p>Point: learn a score $f$ by picking the paired item out of a candidate list</p>
+  <p>Positive: the paired caption &middot; alternatives: the other supplied captions</p>
+  <p>Matching picks one listed caption by score; it never writes a new caption</p>
   <p class="muted">Illustrative items, not the output of any trained model</p>
 </div>
 
@@ -143,24 +184,61 @@
   <p class="subtitle">A sampled task, its posterior and an information bound</p>
 </div>
 
-<!-- S05 — Recall: The Ratio Critic -->
-<div class="slide" data-slide-id="S05">
-  <h2>Recall: The Ratio Critic</h2>
+<!-- S05a — The Ratio Corrects for How Common a Candidate Is -->
+<div class="slide" data-slide-id="S05a">
+  <h2>The Ratio Corrects for How Common a Candidate Is</h2>
   <div class="divider"></div>
   <div class="card v10-recall"><p><strong>Recall (setup).</strong> Finite alphabets, $p_{XY}(x,y) \gt 0$ for every pair</p></div>
-  <div class="math-block">$$\begin{aligned}
-    r(x,y) &= \frac{p_{XY}(x,y)}{p_X(x)\,p_Y(y)} = \frac{p_{Y|X}(y \mid x)}{p_Y(y)}\\
-    I(X;Y) &= \mathbb E_{p_{XY}} \ln r(X,Y) = D\bigl(p_{XY} \,\|\, p_X p_Y\bigr) \;\text{nats}
-  \end{aligned}$$</div>
+  <div class="math-block">$$r(x,y) = \frac{p_{XY}(x,y)}{p_X(x)\,p_Y(y)} = \frac{p_{Y|X}(y \mid x)}{p_Y(y)}$$</div>
+  <div class="w10-gaps">
+    <div class="card"><h3>Numerator $p_{Y|X}(y \mid x)$</h3><p>how often $y$ comes with this $x$</p></div>
+    <div class="card"><h3>Denominator $p_Y(y)$</h3><p>how common $y$ is overall</p></div>
+  </div>
   <p>Ratio $r$: how much more often $y$ comes with $x$ than alone</p>
+</div>
+
+<!-- S05b — MI Averages the Log-Ratio on Positive Pairs -->
+<div class="slide" data-slide-id="S05b">
+  <h2>MI Averages the Log-Ratio on Positive Pairs</h2>
+  <div class="divider"></div>
+  <div class="card v10-recall"><p><strong>Recall (mutual information as KL).</strong> Average $\ln r$ over pairs drawn together</p></div>
+  <div class="math-block">$$I(X;Y) = \mathbb E_{p_{XY}} \ln r(X,Y) = D\bigl(p_{XY} \,\|\, p_X p_Y\bigr) \;\text{nats}$$</div>
+  <p>The expectation uses the joint law: positive pairs, not the product</p>
   <p class="muted">The ratio divides by $p_Y(y)$; a conditional score $p_{Y|X}$ alone is not $r$</p>
 </div>
 
-<!-- S06 — One Positive, K−1 Negatives -->
-<div class="slide" data-slide-id="S06">
-  <h2>One Positive, $K-1$ Negatives</h2>
+<!-- S06a — Choose an Anchor and a Uniform Positive Slot -->
+<div class="slide" data-slide-id="S06a">
+  <h2>Choose an Anchor and a Uniform Positive Slot</h2>
   <div class="divider"></div>
-  <!-- geometry: viewBox 1000x280. X box (400..600, 14..80). slots y 170..260 (centre 215),
+  <!-- geometry: as S06b. viewBox 1000x280. X box (400..600, 14..80). slots x 40..240, 290..490, 540..740, 790..990
+       (centres 140, 390, 640, 890), y 158..272. J = 2: slot 2 blue; arrow X -> slot 2 marks the positive slot. -->
+  <div class="v10-fig" style="max-width:960px;">
+    <svg viewBox="0 0 1000 280">
+      <rect x="400" y="14" width="200" height="66" rx="8" fill="#f3f5f8" stroke="#1a1a1a" stroke-width="3"/>
+      <line x1="470" y1="80" x2="404" y2="146" stroke="#003876" stroke-width="5"/>
+      <path d="M 394 156 L 392 136 L 414 144 Z" fill="#003876"/>
+      <rect x="40" y="158" width="200" height="114" rx="8" fill="#ffffff" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="290" y="158" width="200" height="114" rx="8" fill="rgba(0,56,118,0.10)" stroke="#003876" stroke-width="5"/>
+      <rect x="540" y="158" width="200" height="114" rx="8" fill="#ffffff" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="790" y="158" width="200" height="114" rx="8" fill="#ffffff" stroke="#8a95a3" stroke-width="3"/>
+    </svg>
+    <span class="fl" style="left:50%;top:16.8%">$X \sim p_X$</span>
+    <span class="fl fl-blue fl-l" style="left:62%;top:28%">positive slot $J = 2$</span>
+    <span class="fl fl-grey" style="left:14%;top:77%">slot 1</span>
+    <span class="fl fl-blue" style="left:39%;top:77%">slot 2</span>
+    <span class="fl fl-grey" style="left:64%;top:77%">slot 3</span>
+    <span class="fl fl-grey" style="left:89%;top:77%">slot 4</span>
+  </div>
+  <p>Draw the anchor $X \sim p_X$; then $J$ uniform on $\{1, \dots, K\}$, independent of $X$</p>
+  <p>$K \ge 2$ slots in total, here $K = 4$: the positive takes one of the $K$</p>
+</div>
+
+<!-- S06b — Fill One Slot Conditionally and the Others Marginally -->
+<div class="slide" data-slide-id="S06b">
+  <h2>Fill One Slot Conditionally and the Others Marginally</h2>
+  <div class="divider"></div>
+    <!-- geometry: viewBox 1000x280. X box (400..600, 14..80). slots y 170..260 (centre 215),
        x 40..240, 290..490, 540..740, 790..990 (centres 140, 390, 640, 890), y 158..272. J = 2: slot 2 blue.
        arrow X -> slot 2 only (negatives ignore X). -->
   <div class="v10-fig" style="max-width:960px;">
@@ -184,109 +262,207 @@
     <span class="fl fl-sub fl-grey" style="left:64%;top:86%">$p_Y$</span>
     <span class="fl fl-sub fl-grey" style="left:89%;top:86%">$p_Y$</span>
   </div>
-  <p>$K=4$ candidates in total: the positive is one of the $K$</p>
-  <p>Given $X, J$: candidates independent; negatives IID $p_Y$</p>
+  <p>Given $(X, J)$: the $K$ candidates are drawn mutually independently</p>
+  <p>$Y_J \sim p_{Y|X}(\cdot \mid X)$; the $K-1$ negatives IID $p_Y$, not using $X$</p>
 </div>
 
-<!-- S07 — A Softmax Over Positions -->
-<div class="slide" data-slide-id="S07">
-  <h2>A Softmax Over Positions</h2>
+<!-- S07a — Softmax Predicts the Positive Position -->
+<div class="slide" data-slide-id="S07a">
+  <h2>Softmax Predicts the Positive Position</h2>
   <div class="divider"></div>
   <p>Data $Z = (X, Y_1, \dots, Y_K)$; any real score $f(x,y)$</p>
-  <div class="math-block">$$\begin{aligned}
-    q_f(j \mid Z) &= \frac{e^{f(X,Y_j)}}{\sum_{l=1}^{K} e^{f(X,Y_l)}}, \qquad j = 1,\dots,K\\
-    L_K(f) &= \mathbb E\bigl[-\ln q_f(J \mid Z)\bigr]
-  \end{aligned}$$</div>
-  <p>InfoNCE loss $=$ cross-entropy for the positive&rsquo;s index $J$</p>
-  <p class="muted">$q_f$ is a distribution over positions $j$, not a model of $p_{Y|X}$</p>
+  <div class="diagram-flow v10-flow">
+    <div class="diagram-box">scores $f(X, Y_j)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">exponentiate</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">divide by the sum</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$q_f(j \mid Z)$</div>
+  </div>
+  <div class="math-block">$$q_f(j \mid Z) = \frac{e^{f(X,Y_j)}}{\sum_{l=1}^{K} e^{f(X,Y_l)}}, \qquad j = 1,\dots,K$$</div>
+  <p>The denominator sums all $K$ candidates, the positive included</p>
 </div>
 
-<!-- S08 — Loss Is Not Bounded by ln K -->
-<div class="slide" data-slide-id="S08">
-  <h2>Loss Is Not Bounded by $\ln K$</h2>
+<!-- S07b — InfoNCE Is Expected Log-Loss for That Position -->
+<div class="slide" data-slide-id="S07b">
+  <h2>InfoNCE Is Expected Log-Loss for That Position</h2>
   <div class="divider"></div>
+  <div class="math-block">$$L_K(f) = \mathbb E\bigl[-\ln q_f(J \mid Z)\bigr]$$</div>
+  <p>InfoNCE loss $=$ cross-entropy for the positive&rsquo;s index $J$</p>
+  <p>Expectation over the whole experiment: a population number, not one batch</p>
+  <p class="muted">$q_f$ is a distribution over positions $j$, not a model of $p_{Y|X}$</p>
+  <div class="cite">InfoNCE: van den Oord et al. 2018, &sect;2.3</div>
+</div>
+
+<!-- S08a — Equal Scores Give Loss ln K -->
+<div class="slide" data-slide-id="S08a">
+  <h2>Equal Scores Give Loss $\ln K$</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    f(X, Y_j) = s \text{ for all } j \;&\Longrightarrow\; q_f(j \mid Z) = \frac{e^{s}}{K e^{s}} = \frac1K\\
+    &\Longrightarrow\; L_K = \ln K
+  \end{aligned}$$</div>
   <table class="v10-tab">
     <tr><th>$K=2$ scores $(f_1, f_2)$, positive $J=1$</th><th class="num">loss $-\ln q_f(1 \mid Z)$</th></tr>
     <tr><td>equal: $(0, 0)$</td><td class="num">$\ln 2 \approx 0.693$</td></tr>
-    <tr><td>confident and wrong: $(-4, 0)$</td><td class="num">$\ln(1+e^{4}) \approx 4.018$</td></tr>
   </table>
-  <p>Equal scores give $L_K = \ln K$; wrong confidence costs more</p>
+  <p>Uniform positions: the bound value $\ln K - L_K$ is $0$</p>
+</div>
+
+<!-- S08b — Confidently Wrong Scores Can Have Arbitrarily Large Loss -->
+<div class="slide" data-slide-id="S08b">
+  <h2>Confidently Wrong Scores Can Have Arbitrarily Large Loss</h2>
+  <div class="divider"></div>
+  <p>$K = 2$, positive $J = 1$, scores $(f_1, f_2) = (-4, 0)$: confident and wrong</p>
+  <div class="math-block">$$-\ln q_f(1 \mid Z) = -\ln \frac{e^{-4}}{e^{-4} + e^{0}} = \ln(1+e^{4}) \approx 4.018 \;\gt\; \ln 2$$</div>
+  <p>Scores $(s, 0)$: loss $\ln(1 + e^{-s}) \to \infty$ as $s \to -\infty$</p>
   <p class="muted">Cross-entropy has no finite upper bound</p>
 </div>
 
-<!-- S09 — Bayes Identifies the Positive -->
-<div class="slide" data-slide-id="S09">
-  <h2>Bayes Identifies the Positive</h2>
+<!-- S09a — Bayes Starts With the Candidate Experiment -->
+<div class="slide" data-slide-id="S09a">
+  <h2>Bayes Starts With the Candidate Experiment</h2>
   <div class="divider"></div>
   <p>Write $r_j = r(x, y_j)$; joint probability of slot $j$ and data $z$:</p>
   <div class="math-block">$$\begin{aligned}
     P(J=j, Z=z) &= \tfrac1K\, p_X(x)\, p_{Y|X}(y_j \mid x) \textstyle\prod_{l \ne j} p_Y(y_l)\\
-    &= \tfrac1K\, \underbrace{p_X(x) \textstyle\prod_{l=1}^{K} p_Y(y_l)}_{\text{same for every } j}\; r_j\\
-    P(J=j \mid Z=z) &= r_j \big/ \textstyle\sum_{l=1}^{K} r_l \;=:\; \pi_j
+    &= \tfrac1K\, \underbrace{p_X(x) \textstyle\prod_{l=1}^{K} p_Y(y_l)}_{\text{same for every } j}\; r_j
   \end{aligned}$$</div>
-  <p>The shared factor cancels; the denominator sums all $K$ slots</p>
+  <p>Step: multiply and divide slot $j$ by $p_Y(y_j)$</p>
 </div>
 
-<!-- S10 — The Optimal Score Is a Ratio -->
-<div class="slide" data-slide-id="S10">
-  <h2>The Optimal Score Is a Ratio</h2>
+<!-- S09b — Normalizing Across Slots Gives the Ratio Posterior -->
+<div class="slide" data-slide-id="S09b">
+  <h2>Normalizing Across Slots Gives the Ratio Posterior</h2>
+  <div class="divider"></div>
+  <p>Recap: $P(J=j, Z=z) = \tfrac1K \cdot (\text{shared factor}) \cdot r_j$</p>
+  <div class="math-block">$$P(J=j \mid Z=z) = \frac{P(J=j, Z=z)}{\sum_{l=1}^{K} P(J=l, Z=z)} = \frac{r_j}{\sum_{l=1}^{K} r_l} \;=:\; \pi_j$$</div>
+  <p>The shared factor cancels; the denominator sums all $K$ slots</p>
+  <p class="muted">$\pi$ is a posterior over positions, not $p_{Y|X}(y_j \mid x)$</p>
+</div>
+
+<!-- S10a — Conditional Cross-Entropy Is Minimized at the True Index Posterior -->
+<div class="slide" data-slide-id="S10a">
+  <h2>Conditional Cross-Entropy Is Minimized at the True Index Posterior</h2>
   <div class="divider"></div>
   <div class="card v10-recall"><p><strong>Recall (Gibbs).</strong> $\mathbb E_\pi[-\ln q] = H(\pi) + D(\pi \,\|\, q) \ge H(\pi)$, equality iff $q = \pi$</p></div>
-  <div class="math-block">$$\begin{aligned}
-    L_K(f) &\ge H(J \mid Z), \quad \text{equality iff } q_f(\cdot \mid Z) = \pi(\cdot \mid Z)\\
-    f^*(x,y) &= \ln r(x,y) + c(x) \;\Longrightarrow\; q_{f^*}(j \mid z) = \frac{r_j\, e^{c(x)}}{\sum_l r_l\, e^{c(x)}} = \pi_j
-  \end{aligned}$$</div>
-  <p>One optimal family: the shift $c(x)$ cancels in each softmax</p>
+  <p>Given $Z$: $J \sim \pi(\cdot \mid Z)$, so the loss given $Z$ is $\mathbb E_\pi[-\ln q_f]$</p>
+  <div class="math-block">$$L_K(f) \ge H(J \mid Z), \quad \text{equality iff } q_f(\cdot \mid Z) = \pi(\cdot \mid Z)$$</div>
 </div>
 
-<!-- S11 — Candidate Context Changes the Posterior -->
-<div class="slide" data-slide-id="S11">
-  <h2>Candidate Context Changes the Posterior</h2>
+<!-- S10b — A Log-Ratio Score Realizes That Posterior -->
+<div class="slide" data-slide-id="S10b">
+  <h2>A Log-Ratio Score Realizes That Posterior</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    f^*(x,y) &= \ln r(x,y) + c(x) \;\Longrightarrow\; e^{f^*(x, y_j)} = r_j\, e^{c(x)}\\
+    q_{f^*}(j \mid z) &= \frac{r_j\, e^{c(x)}}{\sum_l r_l\, e^{c(x)}} = \pi_j
+  \end{aligned}$$</div>
+  <p>The shift $c(x)$ is common to every term of one softmax, so it cancels</p>
+  <p class="muted">One optimal family; no claim that every learned critic reaches it</p>
+</div>
+
+<!-- S11a — Repeated Candidate Values Leave Their Positions Ambiguous -->
+<div class="slide" data-slide-id="S11a">
+  <h2>Repeated Candidate Values Leave Their Positions Ambiguous</h2>
   <div class="divider"></div>
   <p>Recall: fair $X$, $Y = X \oplus N$, $N \sim \mathrm{Bern}(\tfrac14)$; $\;r = \tfrac32$ if $y = x$, else $\tfrac12$</p>
   <table class="v10-tab">
     <tr><th>$K=2$ candidates</th><th>$(r_1, r_2)$</th><th class="num">$\pi_1$</th></tr>
     <tr><td>equal values $y_1 = y_2$</td><td>$(r, r)$</td><td class="num">$1/2$</td></tr>
-    <tr><td>$y_1 = x \ne y_2$</td><td>$(\tfrac32, \tfrac12)$</td><td class="num">$3/4$</td></tr>
   </table>
+  <p>Equal values give equal ratios, so neither slot is favoured</p>
   <p class="muted">Equal values: $\pi_1 = \tfrac12$ even when $p_{Y|X}(y_1 \mid x) = \tfrac34$</p>
 </div>
 
-<!-- S12 — The InfoNCE Lower Bound -->
-<div class="slide" data-slide-id="S12">
-  <h2>The InfoNCE Lower Bound</h2>
+<!-- S11b — Different Candidates Change the Index Posterior -->
+<div class="slide" data-slide-id="S11b">
+  <h2>Different Candidates Change the Index Posterior</h2>
+  <div class="divider"></div>
+  <table class="v10-tab">
+    <tr><th>$K=2$ candidates</th><th>$(r_1, r_2)$</th><th class="num">$\pi_1$</th></tr>
+    <tr><td>equal values $y_1 = y_2$</td><td>$(r, r)$</td><td class="num">$1/2$</td></tr>
+    <tr><td>$y_1 = x \ne y_2$</td><td>$(\tfrac32, \tfrac12)$</td><td class="num">$3/4$</td></tr>
+  </table>
+  <div class="math-block">$$\pi_1 = \frac{3/2}{3/2 + 1/2} = \frac34$$</div>
+  <p>Same source law, same $x$: only the candidate set changed</p>
+</div>
+
+<!-- S12a — The Bound Requires a Specific Candidate Experiment -->
+<div class="slide" data-slide-id="S12a">
+  <h2>The Bound Requires a Specific Candidate Experiment</h2>
+  <div class="divider"></div>
+  <div class="w10-hyp">
+    <div class="card"><h3>H1 &middot; Finite law</h3><p>Finite alphabets, $p_{XY} \gt 0$</p></div>
+    <div class="card"><h3>H2 &middot; Slots</h3><p>$K \ge 2$, the positive included</p></div>
+    <div class="card"><h3>H3 &middot; Positive slot</h3><p>$X \sim p_X$; $J$ uniform, independent of $X$</p></div>
+    <div class="card"><h3>H4 &middot; Draws</h3><p>Given $(X,J)$, independent: $Y_J \sim p_{Y|X}(\cdot \mid X)$, others $\sim p_Y$</p></div>
+  </div>
+  <p>The theorem is proved for exactly this sampling law</p>
+</div>
+
+<!-- S12b — The Population Loss Gives the InfoNCE Lower Bound -->
+<div class="slide" data-slide-id="S12b">
+  <h2>The Population Loss Gives the InfoNCE Lower Bound</h2>
   <div class="divider"></div>
   <div class="card">
     <h3>Theorem (InfoNCE bound).</h3>
-    <p>Finite alphabets, $p_{XY} \gt 0$, $K \ge 2$. $X \sim p_X$; $J$ uniform on $\{1,\dots,K\}$, independent of $X$. Given $(X,J)$, candidates independent: $Y_J \sim p_{Y|X}(\cdot \mid X)$, each other $\sim p_Y$. For every real $f$:</p>
+    <p>Assume H1&ndash;H4: finite $p_{XY} \gt 0$; $K \ge 2$; $J$ uniform, independent of $X$; given $(X,J)$, independent draws $Y_J \sim p_{Y|X}(\cdot \mid X)$, others $\sim p_Y$. For every real $f$:</p>
     <div class="math-block">$$\ln K - L_K(f) \;\le\; I(X;Y) \quad \text{nats}$$</div>
   </div>
   <p>$L_K$: population expected cross-entropy; $K$ counts the positive</p>
   <div class="cite">van den Oord et al. 2018, &sect;2.3 &middot; Poole et al. 2019, Eq. 10</div>
 </div>
 
-<!-- S13 — Proof Route: Two Gaps -->
+<!-- S13 — Proof Route: Separate Batch and Critic Gaps -->
 <div class="slide" data-slide-id="S13">
-  <h2>Proof Route: Two Gaps</h2>
+  <h2>Proof Route: Separate Batch and Critic Gaps</h2>
   <div class="divider"></div>
   <div class="math-block">$$I(X;Y) - \bigl(\ln K - L_K(f)\bigr) \;=\; \text{batch gap} + \text{critic gap} \;\ge\; 0$$</div>
   <ul class="num v10-steps">
-    <li><strong>Batch laws:</strong> actual law $P$ against an independent reference $Q_0$</li>
+    <li><strong>Batch laws:</strong> $P$ on $(J,Z)$, its marginal $M$ on $Z$, a reference $Q_0$ on $Z$</li>
     <li><strong>Positive log-ratio:</strong> split $\ln r_J$ into an index part and a batch part</li>
     <li><strong>Identify:</strong> index entropy $H(J \mid Z)$ and a batch KL</li>
     <li><strong>Critic:</strong> the cross-entropy gap of an arbitrary $f$</li>
   </ul>
 </div>
 
-<!-- S14 — Proof: Two Batch Laws -->
-<div class="slide" data-slide-id="S14">
-  <h2>Proof: Two Batch Laws</h2>
+<!-- S14a — Proof: The Reference Batch Makes Every Slot Independent -->
+<div class="slide" data-slide-id="S14a">
+  <h2>Proof: The Reference Batch Makes Every Slot Independent</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$Q_0(z) = p_X(x) \textstyle\prod_{j=1}^{K} p_Y(y_j) \qquad \text{(reference: all slots } p_Y)$$</div>
+  <!-- geometry: viewBox 1000x230. x box (400..600, 14..80). slots x 40..240, 290..490, 540..740, 790..990
+       (centres 140, 390, 640, 890), y 120..220 (centre 170). no arrow, no blue slot: no slot uses x. -->
+  <div class="v10-fig" style="max-width:860px;">
+    <svg viewBox="0 0 1000 230">
+      <rect x="400" y="14" width="200" height="66" rx="8" fill="#f3f5f8" stroke="#1a1a1a" stroke-width="3"/>
+      <rect x="40" y="120" width="200" height="100" rx="8" fill="#f3f5f8" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="290" y="120" width="200" height="100" rx="8" fill="#f3f5f8" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="540" y="120" width="200" height="100" rx="8" fill="#f3f5f8" stroke="#8a95a3" stroke-width="3"/>
+      <rect x="790" y="120" width="200" height="100" rx="8" fill="#f3f5f8" stroke="#8a95a3" stroke-width="3"/>
+    </svg>
+    <span class="fl" style="left:50%;top:20.4%">$x \sim p_X$</span>
+    <span class="fl fl-grey fl-l" style="left:62%;top:20.4%">no slot uses $x$</span>
+    <span class="fl fl-grey" style="left:14%;top:73.9%">$p_Y$</span>
+    <span class="fl fl-grey" style="left:39%;top:73.9%">$p_Y$</span>
+    <span class="fl fl-grey" style="left:64%;top:73.9%">$p_Y$</span>
+    <span class="fl fl-grey" style="left:89%;top:73.9%">$p_Y$</span>
+  </div>
+  <p>A law on $Z$ alone: no positive slot, no index $J$</p>
+  <p class="muted">$Q_0$ is a reference law, not how candidates are drawn</p>
+</div>
+
+<!-- S14b — Proof: The Actual Joint Law Reweights One Slot -->
+<div class="slide" data-slide-id="S14b">
+  <h2>Proof: The Actual Joint Law Reweights One Slot</h2>
   <div class="divider"></div>
   <div class="math-block">$$\begin{aligned}
-    Q_0(z) &= p_X(x) \textstyle\prod_{j=1}^{K} p_Y(y_j) && \text{(reference: all slots } p_Y)\\
-    P(J=j, Z=z) &= Q_0(z)\, r_j / K && \text{(actual experiment)}
+    P(J=j, Z=z) &= \tfrac1K\, p_X(x)\, p_{Y|X}(y_j \mid x) \textstyle\prod_{l \ne j} p_Y(y_l)\\
+    &= Q_0(z)\, r_j / K \qquad \text{(actual experiment)}
   \end{aligned}$$</div>
-  <!-- geometry: viewBox 1000x210. Q0: four 44px squares at x 150..362, y 58..102 (centre 256, 80).
+    <!-- geometry: viewBox 1000x210. Q0: four 44px squares at x 150..362, y 58..102 (centre 256, 80).
        P: rows j = 1..4 at y 6, 46, 86, 126 (34px squares, x step 46 from 680; centre x 766); blue = slot j. -->
   <div class="v10-fig" style="max-width:900px;">
     <svg viewBox="0 0 1000 210">
@@ -316,25 +492,34 @@
     <span class="fl fl-r" style="left:65%;top:38%">$P$</span>
     <span class="fl fl-sub fl-blue" style="left:76.6%;top:88%">row $j$: weight $\tfrac1K$, slot $j$ blue</span>
   </div>
-  <p class="muted">$r_j = r(x, y_j)$; $Q_0$ is a reference law, not how candidates are drawn</p>
+  <p class="muted">$r_j = r(x, y_j)$; $P$ is a law on $(J, Z)$, $Q_0$ a law on $Z$</p>
 </div>
 
-<!-- S15 — Proof: Normalize the Batch Ratio -->
-<div class="slide" data-slide-id="S15">
-  <h2>Proof: Normalize the Batch Ratio</h2>
+<!-- S15a — Proof: Marginalizing the Slot Produces the Batch Law -->
+<div class="slide" data-slide-id="S15a">
+  <h2>Proof: Marginalizing the Slot Produces the Batch Law</h2>
   <div class="divider"></div>
   <p>Recap: $P(J=j, Z=z) = Q_0(z)\, r_j / K$ from the last step</p>
   <div class="math-block">$$\begin{aligned}
     \bar r(z) &= \tfrac1K \textstyle\sum_{j=1}^{K} r_j\\
-    M(z) &= \textstyle\sum_{j} P(J=j, Z=z) = Q_0(z)\, \bar r(z) && \text{(law of } Z \text{ under } P)\\
-    \mathbb E_{Q_0} \bar r &= \textstyle\sum_z Q_0(z)\, \bar r(z) = \sum_z M(z) = 1
+    M(z) &= \textstyle\sum_{j} P(J=j, Z=z) = Q_0(z)\, \bar r(z) && \text{(law of } Z \text{ under } P)
   \end{aligned}$$</div>
+  <p>Summing out $J$ leaves the actual law of the batch $Z$</p>
+</div>
+
+<!-- S15b — Proof: The Batch Ratio Has Unit Mean Under Q0 -->
+<div class="slide" data-slide-id="S15b">
+  <h2>Proof: The Batch Ratio Has Unit Mean Under $Q_0$</h2>
+  <div class="divider"></div>
+  <p>Recap: $M = Q_0\, \bar r$ is a probability law on $Z$</p>
+  <div class="math-block">$$\mathbb E_{Q_0} \bar r = \textstyle\sum_z Q_0(z)\, \bar r(z) = \sum_z M(z) = 1$$</div>
+  <p>Not a unit-mean claim under the actual law $P$</p>
   <p class="muted">Unit mean under $Q_0$ only: the binary source has $\mathbb E_P\, r_J = \tfrac54$</p>
 </div>
 
-<!-- S16 — Proof: Split the Positive Score -->
-<div class="slide" data-slide-id="S16">
-  <h2>Proof: Split the Positive Score</h2>
+<!-- S16a — Proof: Factor the Positive Ratio Into Two Pieces -->
+<div class="slide" data-slide-id="S16a">
+  <h2>Proof: Factor the Positive Ratio Into Two Pieces</h2>
   <div class="divider"></div>
   <p>Recap: $\pi_j = r_j / \sum_l r_l$ (Bayes) and $\bar r = \tfrac1K \sum_l r_l$</p>
   <div class="math-block">$$\begin{aligned}
@@ -342,68 +527,127 @@
     r_J &= K \pi_J \cdot \bar r\\
     \ln r_J &= \ln(K \pi_J) + \ln \bar r && \text{(exact, every outcome)}
   \end{aligned}$$</div>
-  <div class="math-block" style="margin:8px 0;">$$\mathbb E_P \ln r_J = I(X;Y) \quad \text{since } (X, Y_J) \sim p_{XY}$$</div>
+  <p>Every factor is positive, so the logarithm is defined everywhere</p>
 </div>
 
-<!-- S17 — Proof: Identify Index Uncertainty -->
-<div class="slide" data-slide-id="S17">
-  <h2>Proof: Identify Index Uncertainty</h2>
+<!-- S16b — Proof: The Positive Pair Still Has the Original Joint Law -->
+<div class="slide" data-slide-id="S16b">
+  <h2>Proof: The Positive Pair Still Has the Original Joint Law</h2>
   <div class="divider"></div>
-  <p>Recap: under $P$, $J$ is uniform and $P(J=j \mid Z) = \pi_j$</p>
+  <p>Under $P$, the positive is drawn from $p_{Y|X}(\cdot \mid X)$ whatever $J$ is</p>
+  <div class="math-block">$$\begin{aligned}
+    I(X;Y) = \mathbb E_P \ln r_J & && \text{since } (X, Y_J) \sim p_{XY}\\
+    = \mathbb E_P \ln(K \pi_J) + \mathbb E_P \ln \bar r & && \text{(split, in expectation)}
+  \end{aligned}$$</div>
+  <p>Next: identify each expectation under $P$</p>
+</div>
+
+<!-- S17a — Proof: The Index Term Is ln K Minus Conditional Entropy -->
+<div class="slide" data-slide-id="S17a">
+  <h2>Proof: The Index Term Is $\ln K$ Minus Conditional Entropy</h2>
+  <div class="divider"></div>
+  <p>Recap: under $P$, $P(J=j \mid Z) = \pi_j$</p>
   <div class="math-block">$$\begin{aligned}
     \mathbb E_P \ln(K \pi_J) &= \ln K + \mathbb E_P \ln P(J \mid Z)\\
-    &= \ln K - H(J \mid Z)\\
-    &= H(J) - H(J \mid Z) = I(J; Z)
+    &= \ln K - H(J \mid Z)
   \end{aligned}$$</div>
+  <p>The second term is minus the conditional entropy of the slot</p>
+</div>
+
+<!-- S17b — Proof: Uniform J Identifies the Index Information -->
+<div class="slide" data-slide-id="S17b">
+  <h2>Proof: Uniform $J$ Identifies the Index Information</h2>
+  <div class="divider"></div>
+  <p>Recap: under $P$, $J$ is uniform, so $H(J) = \ln K$</p>
+  <div class="math-block">$$\ln K - H(J \mid Z) = H(J) - H(J \mid Z) = I(J; Z)$$</div>
+  <p>Reading: how much the candidates reveal about the positive&rsquo;s slot</p>
   <p class="muted">Entropies of the actual pair $(J, Z) \sim P$, not of $Q_0$</p>
 </div>
 
-<!-- S18 — Proof: Identify the Batch KL -->
-<div class="slide" data-slide-id="S18">
-  <h2>Proof: Identify the Batch KL</h2>
+<!-- S18a — Proof: Average the Batch Term Under Its Marginal -->
+<div class="slide" data-slide-id="S18a">
+  <h2>Proof: Average the Batch Term Under Its Marginal</h2>
   <div class="divider"></div>
   <p>Recap: $\bar r$ depends on $Z$ only, and $Z \sim M = Q_0 \bar r$</p>
-  <div class="math-block">$$\begin{aligned}
-    \mathbb E_P \ln \bar r(Z) &= \textstyle\sum_z M(z) \ln \bar r(z)\\
-    &= \textstyle\sum_z M(z) \ln \dfrac{M(z)}{Q_0(z)} = D(M \,\|\, Q_0) \ge 0
-  \end{aligned}$$</div>
+  <div class="math-block">$$\mathbb E_P \ln \bar r(Z) = \textstyle\sum_z M(z) \ln \bar r(z)$$</div>
+  <p>Only the law of $Z$ matters: $J$ has been summed out</p>
+</div>
+
+<!-- S18b — Proof: The Batch Term Is a Nonnegative KL -->
+<div class="slide" data-slide-id="S18b">
+  <h2>Proof: The Batch Term Is a Nonnegative KL</h2>
+  <div class="divider"></div>
+  <p>Recap: $\bar r = M / Q_0$, both probability laws on $Z$</p>
+  <div class="math-block">$$\textstyle\sum_z M(z) \ln \bar r(z) = \sum_z M(z) \ln \dfrac{M(z)}{Q_0(z)} = D(M \,\|\, Q_0) \ge 0$$</div>
   <div class="highlight">$I(X;Y) = \ln K - H(J \mid Z) + D(M \,\|\, Q_0)$</div>
   <p class="muted">An exact identity: no Jensen step anywhere</p>
 </div>
 
-<!-- S19 — Proof: Account for Critic Error -->
-<div class="slide" data-slide-id="S19">
-  <h2>Proof: Account for Critic Error</h2>
+<!-- S19a — Proof: Condition the Critic Loss on the Candidate Set -->
+<div class="slide" data-slide-id="S19a">
+  <h2>Proof: Condition the Critic Loss on the Candidate Set</h2>
   <div class="divider"></div>
-  <p>Recap: Gibbs, $\mathbb E_\pi[-\ln q] = H(\pi) + D(\pi \,\|\, q)$; $\;Z \sim M$</p>
+  <p>Recap: given $Z$, $J \sim \pi(\cdot \mid Z)$; and $Z \sim M$</p>
+  <div class="math-block">$$L_K(f) = \mathbb E_{M} \textstyle\sum_j \pi_j(Z)\, \bigl[-\ln q_f(j \mid Z)\bigr]$$</div>
+  <p>Inner sum: cross-entropy of $q_f(\cdot \mid Z)$ under the true $\pi(\cdot \mid Z)$</p>
+</div>
+
+<!-- S19b — Proof: Critic Mismatch Adds an Expected KL -->
+<div class="slide" data-slide-id="S19b">
+  <h2>Proof: Critic Mismatch Adds an Expected KL</h2>
+  <div class="divider"></div>
+  <p>Recap: Gibbs, $\mathbb E_\pi[-\ln q] = H(\pi) + D(\pi \,\|\, q)$, inside each $Z$</p>
   <div class="math-block">$$\begin{aligned}
-    L_K(f) &= \mathbb E_{M} \textstyle\sum_j \pi_j(Z)\, \bigl[-\ln q_f(j \mid Z)\bigr]\\
-    &= \mathbb E_M H\bigl(\pi(\cdot \mid Z)\bigr) + \mathbb E_M D\bigl(\pi(\cdot \mid Z) \,\|\, q_f(\cdot \mid Z)\bigr)\\
+    L_K(f) &= \mathbb E_M H\bigl(\pi(\cdot \mid Z)\bigr) + \mathbb E_M D\bigl(\pi(\cdot \mid Z) \,\|\, q_f(\cdot \mid Z)\bigr)\\
     &= H(J \mid Z) + \mathbb E_M D(\pi \,\|\, q_f)
   \end{aligned}$$</div>
   <p>The KL term is $\ge 0$ for every finite $f$</p>
   <p class="muted">An optimal $f$ removes this gap only</p>
 </div>
 
-<!-- S20 — Proof Recap: Both Gaps Are Nonnegative -->
-<div class="slide" data-slide-id="S20">
-  <h2>Proof Recap: Both Gaps Are Nonnegative</h2>
+<!-- S20a — Proof Recap: Combine the Two Exact Decompositions -->
+<div class="slide" data-slide-id="S20a">
+  <h2>Proof Recap: Combine the Two Exact Decompositions</h2>
   <div class="divider"></div>
   <div class="math-block">$$\begin{aligned}
     I(X;Y) = \mathbb E_P \ln r_J &= \mathbb E_P \ln(K \pi_J) + \mathbb E_P \ln \bar r && \text{(split)}\\
     &= \ln K - H(J \mid Z) + D(M \,\|\, Q_0) && \text{(KL)}\\
     &= \ln K - L_K(f) + \mathbb E_M D(\pi \,\|\, q_f) + D(M \,\|\, Q_0) && \text{(CE)}
   \end{aligned}$$</div>
-  <div class="highlight">$I(X;Y) - \bigl(\ln K - L_K(f)\bigr) = D(M \,\|\, Q_0) + \mathbb E_M D(\pi \,\|\, q_f) \ge 0 \quad\square$</div>
-  <p>Optimal $f$ zeroes the critic gap; the batch gap does not depend on $f$</p>
+  <p>Split: positive ratio &middot; KL: index entropy plus batch KL &middot; CE: critic decomposition</p>
 </div>
 
-<!-- S21 — Finite Candidates Leave a Gap -->
-<div class="slide" data-slide-id="S21">
-  <h2>Finite Candidates Leave a Gap</h2>
+<!-- S20b — Both Gaps Are Nonnegative, So the Bound Follows -->
+<div class="slide" data-slide-id="S20b">
+  <h2>Both Gaps Are Nonnegative, So the Bound Follows</h2>
+  <div class="divider"></div>
+  <div class="highlight">$I(X;Y) - \bigl(\ln K - L_K(f)\bigr) = D(M \,\|\, Q_0) + \mathbb E_M D(\pi \,\|\, q_f) \ge 0 \quad\square$</div>
+  <div class="w10-gaps">
+    <div class="card"><h3>Batch gap $D(M \,\|\, Q_0) \ge 0$</h3><p>depends only on $p_{XY}$ and $K$, not on $f$</p></div>
+    <div class="card"><h3>Critic gap $\mathbb E_M D(\pi \,\|\, q_f) \ge 0$</h3><p>zero for an optimal $f$</p></div>
+  </div>
+  <p>Drop both gaps: $\ln K - L_K(f) \le I(X;Y)$ for every real $f$</p>
+</div>
+
+<!-- S21a — Two Candidates Give a Computable Optimal Loss -->
+<div class="slide" data-slide-id="S21a">
+  <h2>Two Candidates Give a Computable Optimal Loss</h2>
+  <div class="divider"></div>
+  <p>Binary source, $K=2$, optimal critic $f^* = \ln r$: the loss is $H(J \mid Z)$</p>
+  <table class="v10-tab">
+    <tr><th>candidate values</th><th class="num">probability</th><th>posterior $\pi$</th><th class="num">entropy</th></tr>
+    <tr><td>equal, $y_1 = y_2$</td><td class="num">$\tfrac12$</td><td>$(\tfrac12, \tfrac12)$</td><td class="num">$\ln 2$</td></tr>
+    <tr><td>distinct, $y_1 \ne y_2$</td><td class="num">$\tfrac12$</td><td>$(\tfrac34, \tfrac14)$ or $(\tfrac14, \tfrac34)$</td><td class="num">$h_b(\tfrac14)$</td></tr>
+  </table>
+  <div class="math-block">$$L^* = \tfrac12 \ln 2 + \tfrac12 h_b(\tfrac14) = 0.627741$$</div>
+</div>
+
+<!-- S21b — An Optimal Critic Still Leaves a Batch Gap -->
+<div class="slide" data-slide-id="S21b">
+  <h2>An Optimal Critic Still Leaves a Batch Gap</h2>
   <div class="divider"></div>
   <p>Binary source ($N \sim \mathrm{Bern}(\tfrac14)$), $K=2$, optimal critic $f^* = \ln r$:</p>
-  <!-- geometry (asserted by checks/check-infonce-clip.py): viewBox 1000x210. bar x 100..900 = I = 0.130812;
+    <!-- geometry (asserted by checks/check-infonce-clip.py): viewBox 1000x210. bar x 100..900 = I = 0.130812;
        bound = batch gap = I/2, split at x = 500. bar y 70..140. -->
   <div class="v10-fig" style="max-width:960px;">
     <svg viewBox="0 0 1000 210">
@@ -417,15 +661,27 @@
     <span class="fl" style="left:70%;top:50%">batch gap $0.065406$</span>
     <span class="fl" style="left:50%;top:92%">$I(X;Y) = 0.130812$ nats</span>
   </div>
-  <p>$L^* = \tfrac12 \ln 2 + \tfrac12 h_b(\tfrac14) = 0.627741$; critic gap $0$</p>
+  <p>$L^* = 0.627741$; critic gap $0$; the bound is exactly half of $I$</p>
   <p class="muted">Exact enumeration at $K = 2$; no claim here about large $K$</p>
 </div>
 
-<!-- S22 — The Candidate Ceiling -->
-<div class="slide" data-slide-id="S22">
-  <h2>The Candidate Ceiling</h2>
+<!-- S22a — Nonnegative Loss Caps the Bound at ln K -->
+<div class="slide" data-slide-id="S22a">
+  <h2>Nonnegative Loss Caps the Bound at $\ln K$</h2>
   <div class="divider"></div>
-  <!-- geometry (asserted by checks/check-infonce-clip.py): viewBox 1000x330. t = log2 K in [1,10] -> X = 120 + 90 (t-1);
+  <div class="math-block">$$\begin{aligned}
+    L_K(f) \ge 0 \;&\Longrightarrow\; \ln K - L_K(f) \le \ln K\\
+    \text{bound reaches } I \;&\Longrightarrow\; \ln K \ge I, \text{ i.e. } K \ge e^{I}
+  \end{aligned}$$</div>
+  <p>The cap is on the bound value, not on the loss</p>
+  <p class="muted">Example: $I = 3$ nats needs $K \ge e^{3} \approx 20.09$, so $K \ge 21$</p>
+</div>
+
+<!-- S22b — The Candidate Ceiling Can Sit Below the MI -->
+<div class="slide" data-slide-id="S22b">
+  <h2>The Candidate Ceiling Can Sit Below the MI</h2>
+  <div class="divider"></div>
+    <!-- geometry (asserted by checks/check-infonce-clip.py): viewBox 1000x330. t = log2 K in [1,10] -> X = 120 + 90 (t-1);
        nats v in [0,7] -> Y = 290 - 36 v. ln K: (120, 265.0) to (930, 40.5). hypothetical I = 3: Y = 182.
        crossing K = e^3, t = 4.328, X = 419.5. -->
   <div class="v10-fig" style="max-width:860px;">
@@ -451,7 +707,7 @@
     <span class="fl fl-grey fl-l" style="left:70%;top:65%">hypothetical $I = 3$</span>
     <span class="fl fl-blue fl-l" style="left:43.5%;top:76%">$K = e^{3} \approx 20.1$</span>
   </div>
-  <p>$L_K \ge 0$, so the bound is at most $\ln K$: reaching $I$ needs $K \ge e^{I}$</p>
+  <p>Left of $K = e^{3}$, the ceiling $\ln K$ sits below the hypothetical $I = 3$</p>
   <p class="muted">Necessary, not sufficient; the bound can be negative; no accuracy guarantee</p>
 </div>
 
@@ -460,31 +716,48 @@
   <div class="section-num">02</div>
   <h1>Paired Representation Learning</h1>
   <div class="divider"></div>
-  <p class="subtitle">CLIP&rsquo;s row and column losses</p>
+  <p class="subtitle">CLIP&rsquo;s encoders, score matrix and two directional losses</p>
 </div>
 
-<!-- S24a — CLIP Learns From Paired Data -->
-<div class="slide" data-slide-id="S24a">
-  <h2>CLIP Learns From Paired Data</h2>
+<!-- S24a1 — CLIP Uses Image–Text Pairs as Supervision -->
+<div class="slide" data-slide-id="S24a1">
+  <h2>CLIP Uses Image&ndash;Text Pairs as Supervision</h2>
   <div class="divider"></div>
-  <p>CLIP: Contrastive Language&ndash;Image Pre-training, trained on (image, text) pairs</p>
+  <p>CLIP: Contrastive Language&ndash;Image Pre-training</p>
+  <div class="diagram-flow v10-flow">
+    <div class="diagram-box">observed (image, text) pairs</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">image and text encoders</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">match each image to its text</div>
+  </div>
+  <p>Training signal: which text belongs to which image</p>
+  <p class="muted">Matching, not generating text; no benchmark claims here</p>
+  <div class="cite">Radford et al., ICML 2021 &mdash; Figure 1 (p. 2) &middot; &sect;2.2 (p. 3)</div>
+</div>
+
+<!-- S24a2 — The Text Encoder Converts Each Caption Into Features -->
+<div class="slide" data-slide-id="S24a2">
+  <h2>The Text Encoder Converts Each Caption Into Features</h2>
+  <div class="divider"></div>
   <img class="v10-crop" src="figures/lecture10-radford-fig1-p1-text.png" style="width:930px;" alt="Radford et al. Figure 1 panel 1, top part: captions such as 'Pepper the aussie pup' enter a text encoder that outputs text features T1 to TN">
   <p class="v10-key">Panel (1), top: each caption in a batch &rarr; text encoder &rarr; features $T_1, \dots, T_N$</p>
+  <p>Feature vector: numbers representing the caption, not label probabilities</p>
   <div class="cite">Radford et al., ICML 2021 &mdash; Figure 1, panel (1) (crop)</div>
 </div>
 
-<!-- S24b — Paired Items Sit on the Diagonal -->
+<!-- S24b — Paired Image and Text Features Meet on the Diagonal -->
 <div class="slide" data-slide-id="S24b">
-  <h2>Paired Items Sit on the Diagonal</h2>
+  <h2>Paired Image and Text Features Meet on the Diagonal</h2>
   <div class="divider"></div>
   <img class="v10-crop" src="figures/lecture10-radford-fig1-p1-matrix.png" style="width:900px;" alt="Radford et al. Figure 1 panel 1, bottom part: images enter an image encoder giving I1 to IN; the grid of products Ii times Tj has its diagonal highlighted in blue">
   <p class="v10-key">Images &rarr; image encoder &rarr; $I_1, \dots, I_N$ &middot; grid entry $I_i \cdot T_j$ &middot; blue diagonal: paired $(i, i)$</p>
   <div class="cite">Radford et al., ICML 2021 &mdash; Figure 1, panel (1) (crop)</div>
 </div>
 
-<!-- S25 — Normalize Both Embeddings -->
-<div class="slide" data-slide-id="S25">
-  <h2>Normalize Both Embeddings</h2>
+<!-- S25a — Two Encoders Project Into One Comparison Space -->
+<div class="slide" data-slide-id="S25a">
+  <h2>Two Encoders Project Into One Comparison Space</h2>
   <div class="divider"></div>
   <div class="diagram-flow v10-flow">
     <div class="diagram-box">image $x_i$</div>
@@ -493,7 +766,7 @@
     <div class="diagram-arrow">&rarr;</div>
     <div class="diagram-box filled">projection $W_I$</div>
     <div class="diagram-arrow">&rarr;</div>
-    <div class="diagram-box">unit $u_i$</div>
+    <div class="diagram-box">$W_I\, g(x_i)$</div>
   </div>
   <div class="diagram-flow v10-flow">
     <div class="diagram-box">text $y_j$</div>
@@ -502,18 +775,48 @@
     <div class="diagram-arrow">&rarr;</div>
     <div class="diagram-box filled">projection $W_T$</div>
     <div class="diagram-arrow">&rarr;</div>
-    <div class="diagram-box">unit $v_j$</div>
+    <div class="diagram-box">$W_T\, h(y_j)$</div>
   </div>
+  <p>$g, h$: image and text encoders &middot; $W_I, W_T$: learned linear maps</p>
+  <p>Both projections output vectors of the same dimension, so they can be compared</p>
+</div>
+
+<!-- S25b — Unit Normalization Makes the Dot Product a Cosine -->
+<div class="slide" data-slide-id="S25b">
+  <h2>Unit Normalization Makes the Dot Product a Cosine</h2>
+  <div class="divider"></div>
   <div class="math-block">$$u_i = \frac{W_I\, g(x_i)}{\|W_I\, g(x_i)\|}, \qquad v_j = \frac{W_T\, h(y_j)}{\|W_T\, h(y_j)\|}$$</div>
+  <div class="v10-side">
+  <!-- geometry: viewBox 360x220, unit circle centre (180,120) r 90. raw a to (330,20), unit u at (254.9,70.1);
+       raw b to (60,20), unit v at (110.9,62.4). angle arc r 30 from (205,103.4) to (157,100.8). -->
+  <div class="v10-fig" style="max-width:360px;">
+    <svg viewBox="0 0 360 220">
+      <circle cx="180" cy="120" r="90" fill="none" stroke="#8a95a3" stroke-width="2" stroke-dasharray="6 6"/>
+      <line x1="180" y1="120" x2="330" y2="20" stroke="#8a95a3" stroke-width="3" stroke-dasharray="8 6"/>
+      <line x1="180" y1="120" x2="60" y2="20" stroke="#8a95a3" stroke-width="3" stroke-dasharray="8 6"/>
+      <line x1="180" y1="120" x2="254.9" y2="70.1" stroke="#003876" stroke-width="5"/>
+      <line x1="180" y1="120" x2="110.9" y2="62.4" stroke="#003876" stroke-width="5"/>
+      <path d="M 205 103.4 A 30 30 0 0 0 157 100.8" fill="none" stroke="#1a1a1a" stroke-width="2"/>
+    </svg>
+    <span class="fl fl-blue" style="left:74.4%;top:22%">$u$</span>
+    <span class="fl fl-blue" style="left:24%;top:40%">$v$</span>
+    <span class="fl fl-sub" style="left:50.6%;top:33%">$\theta$</span>
+  </div>
+    <div>
+      <p>Requires $W_I\, g(x_i) \ne 0$ and $W_T\, h(y_j) \ne 0$</p>
+      <p>Length removed, direction kept: $u_i^\top v_j = \cos\theta \in [-1, 1]$</p>
+      <p class="muted">Illustrative 2-D sketch; dashed: raw projections</p>
+    </div>
+  </div>
   <p class="muted">Training updates the maps; the bound below treats them as fixed</p>
 </div>
 
-<!-- S26 — A Matrix of Candidate Scores -->
-<div class="slide" data-slide-id="S26">
-  <h2>A Matrix of Candidate Scores</h2>
+<!-- S26a — A Minibatch Supplies a Matrix of Similarities -->
+<div class="slide" data-slide-id="S26a">
+  <h2>A Minibatch Supplies a Matrix of Similarities</h2>
   <div class="divider"></div>
   <div class="v10-side">
-  <div class="v10-fig" style="max-width:360px;">
+    <div class="v10-fig" style="max-width:360px;">
     <!-- geometry: viewBox 420x380; cells 70x70 from (100,60); diagonal = paired items -->
     <svg viewBox="0 0 420 380">
       <rect x="100" y="60" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
@@ -544,20 +847,92 @@
     <span class="fl fl-sub fl-grey" style="left:58.3%;top:96%">$N=4$ pairs</span>
   </div>
     <div>
+      <p>Minibatch: the $N$ pairs used together in one loss computation</p>
       <div class="math-block">$$S_{ij} = \frac{u_i^\top v_j}{\tau}, \qquad \tau \gt 0$$</div>
-      <p>Row $i$: image $u_i$ against all $N$ texts</p>
-      <p>Column $j$: text $v_j$ against all $N$ images</p>
+      <p>Rows: images &middot; columns: texts</p>
       <p>Diagonal: the $N$ paired items</p>
     </div>
   </div>
 </div>
 
-<!-- S27 — Image-to-Text Classification -->
-<div class="slide" data-slide-id="S27">
-  <h2>Image-to-Text Classification</h2>
+<!-- S26b — The Same Matrix Supports Two Classification Directions -->
+<div class="slide" data-slide-id="S26b">
+  <h2>The Same Matrix Supports Two Classification Directions</h2>
+  <div class="divider"></div>
+  <div class="w10-two">
+    <div class="v10-fig" style="max-width:360px;">
+    <!-- geometry: viewBox 420x380; cells 70x70 from (100,60); diagonal = paired items -->
+    <svg viewBox="0 0 420 380">
+      <rect x="100" y="60" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="60" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="60" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="60" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="130" width="70" height="70" fill="rgba(0,56,118,0.18)" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="130" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="130" width="70" height="70" fill="rgba(0,56,118,0.18)" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="130" width="70" height="70" fill="rgba(0,56,118,0.18)" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="200" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="200" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="200" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="200" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="270" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="270" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="270" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="270" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="130" width="280" height="70" fill="none" stroke="#003876" stroke-width="5"/>
+    </svg>
+    <span class="fl" style="left:16.7%;top:25.0%">$u_1$</span>
+    <span class="fl" style="left:32.1%;top:7.9%">$v_1$</span>
+    <span class="fl fl-blue" style="left:16.7%;top:43.4%">$u_2$</span>
+    <span class="fl" style="left:48.8%;top:7.9%">$v_2$</span>
+    <span class="fl" style="left:16.7%;top:61.8%">$u_3$</span>
+    <span class="fl" style="left:65.5%;top:7.9%">$v_3$</span>
+    <span class="fl" style="left:16.7%;top:80.3%">$u_4$</span>
+    <span class="fl" style="left:82.1%;top:7.9%">$v_4$</span>
+    <span class="fl fl-sub fl-grey" style="left:58.3%;top:96%">$N=4$ pairs</span>
+  </div>
+    <div class="v10-fig" style="max-width:360px;">
+    <!-- geometry: viewBox 420x380; cells 70x70 from (100,60); diagonal = paired items -->
+    <svg viewBox="0 0 420 380">
+      <rect x="100" y="60" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="60" width="70" height="70" fill="rgba(0,56,118,0.18)" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="60" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="60" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="130" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="130" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="130" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="130" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="200" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="200" width="70" height="70" fill="rgba(0,56,118,0.18)" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="200" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="200" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="100" y="270" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="270" width="70" height="70" fill="rgba(0,56,118,0.18)" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="240" y="270" width="70" height="70" fill="#f3f5f8" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="310" y="270" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
+      <rect x="170" y="60" width="70" height="280" fill="none" stroke="#003876" stroke-width="5"/>
+    </svg>
+    <span class="fl" style="left:16.7%;top:25.0%">$u_1$</span>
+    <span class="fl" style="left:32.1%;top:7.9%">$v_1$</span>
+    <span class="fl" style="left:16.7%;top:43.4%">$u_2$</span>
+    <span class="fl fl-blue" style="left:48.8%;top:7.9%">$v_2$</span>
+    <span class="fl" style="left:16.7%;top:61.8%">$u_3$</span>
+    <span class="fl" style="left:65.5%;top:7.9%">$v_3$</span>
+    <span class="fl" style="left:16.7%;top:80.3%">$u_4$</span>
+    <span class="fl" style="left:82.1%;top:7.9%">$v_4$</span>
+    <span class="fl fl-sub fl-grey" style="left:58.3%;top:96%">$N=4$ pairs</span>
+  </div>
+  </div>
+  <p>Row $i$: image $u_i$ against all $N$ texts, its own pair included</p>
+  <p>Column $j$: text $v_j$ against all $N$ images, its own pair included</p>
+</div>
+
+<!-- S27a — One Image Selects Its Paired Text -->
+<div class="slide" data-slide-id="S27a">
+  <h2>One Image Selects Its Paired Text</h2>
   <div class="divider"></div>
   <div class="v10-side">
-  <div class="v10-fig" style="max-width:360px;">
+    <div class="v10-fig" style="max-width:360px;">
     <!-- geometry: viewBox 420x380; cells 70x70 from (100,60); diagonal = paired items -->
     <svg viewBox="0 0 420 380">
       <rect x="100" y="60" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
@@ -589,22 +964,35 @@
     <span class="fl fl-sub fl-grey" style="left:58.3%;top:96%">$N=4$ pairs</span>
   </div>
     <div>
-      <div class="math-block">$$\begin{aligned}
-        \ell_i^{\mathrm{row}} &= -\ln \frac{e^{S_{ii}}}{\sum_{j=1}^{N} e^{S_{ij}}}\\
-        L_{\mathrm{row}} &= \frac1N \sum_{i=1}^{N} \ell_i^{\mathrm{row}}
-      \end{aligned}$$</div>
       <p>Given image $i$: which of the $N$ texts?</p>
+      <div class="math-block">$$\ell_i^{\mathrm{row}} = -\ln \frac{e^{S_{ii}}}{\sum_{j=1}^{N} e^{S_{ij}}}$$</div>
       <p>The denominator includes the positive $S_{ii}$</p>
     </div>
   </div>
 </div>
 
-<!-- S28 — Text-to-Image Classification -->
-<div class="slide" data-slide-id="S28">
-  <h2>Text-to-Image Classification</h2>
+<!-- S27b — Average the Image-to-Text Loss Over the Batch -->
+<div class="slide" data-slide-id="S27b">
+  <h2>Average the Image-to-Text Loss Over the Batch</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow v10-flow">
+    <div class="diagram-box">row losses $\ell_1^{\mathrm{row}}, \dots, \ell_N^{\mathrm{row}}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">average over $i$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$L_{\mathrm{row}}$</div>
+  </div>
+  <div class="math-block">$$L_{\mathrm{row}} = \frac1N \sum_{i=1}^{N} \ell_i^{\mathrm{row}}$$</div>
+  <p>All rows use the same $N$ texts, so the row losses are dependent</p>
+  <p class="muted">Averaging is just a sum: it needs no independence between rows</p>
+</div>
+
+<!-- S28a — One Text Selects Its Paired Image -->
+<div class="slide" data-slide-id="S28a">
+  <h2>One Text Selects Its Paired Image</h2>
   <div class="divider"></div>
   <div class="v10-side">
-  <div class="v10-fig" style="max-width:360px;">
+    <div class="v10-fig" style="max-width:360px;">
     <!-- geometry: viewBox 420x380; cells 70x70 from (100,60); diagonal = paired items -->
     <svg viewBox="0 0 420 380">
       <rect x="100" y="60" width="70" height="70" fill="#003876" stroke="#8a95a3" stroke-width="2"/>
@@ -636,59 +1024,127 @@
     <span class="fl fl-sub fl-grey" style="left:58.3%;top:96%">$N=4$ pairs</span>
   </div>
     <div>
-      <div class="math-block">$$\begin{aligned}
-        \ell_i^{\mathrm{col}} &= -\ln \frac{e^{S_{ii}}}{\sum_{j=1}^{N} e^{S_{ji}}}\\
-        L_{\mathrm{col}} &= \frac1N \textstyle\sum_{i} \ell_i^{\mathrm{col}}\\
-        L_{\mathrm{sym}} &= \tfrac12 \bigl(L_{\mathrm{row}} + L_{\mathrm{col}}\bigr)
-      \end{aligned}$$</div>
       <p>Given text $i$: which of the $N$ images?</p>
-      <p class="muted">Average of the two directions, not their sum</p>
+      <div class="math-block">$$\ell_i^{\mathrm{col}} = -\ln \frac{e^{S_{ii}}}{\sum_{j=1}^{N} e^{S_{ji}}}$$</div>
+      <p>Column $i$ is fixed; the image index $j$ varies</p>
     </div>
   </div>
 </div>
 
-<!-- S29a — A Population Interpretation -->
-<div class="slide" data-slide-id="S29a">
-  <h2>A Population Interpretation</h2>
+<!-- S28b — CLIP Averages the Two Directional Losses -->
+<div class="slide" data-slide-id="S28b">
+  <h2>CLIP Averages the Two Directional Losses</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    L_{\mathrm{col}} &= \frac1N \textstyle\sum_{i} \ell_i^{\mathrm{col}}\\
+    L_{\mathrm{sym}} &= \tfrac12 \bigl(L_{\mathrm{row}} + L_{\mathrm{col}}\bigr)
+  \end{aligned}$$</div>
+  <div class="diagram-flow v10-flow">
+    <div class="diagram-box">$L_{\mathrm{row}}$ and $L_{\mathrm{col}}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">average</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$L_{\mathrm{sym}}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">train both encoders</div>
+  </div>
+  <p>Average of the two directions, not their sum</p>
+  <p class="muted">A training loss for both encoders together, not an MI certificate</p>
+</div>
+
+<!-- S29a1 — The Corollary Uses Fixed Finite Features -->
+<div class="slide" data-slide-id="S29a1">
+  <h2>The Corollary Uses Fixed Finite Features</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow v10-flow">
+    <div class="diagram-box">pairs $(X_i, Y_i)$ IID $p_{XY}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">fixed maps $u, v$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$(U, V)$ finite, $p_{UV} \gt 0$</div>
+  </div>
+  <p>$U = u(X)$ and $V = v(Y)$; temperature $\tau \gt 0$; maps not updated</p>
+  <p class="muted">A finite-feature idealization: real continuous encoders lie outside this proof</p>
+</div>
+
+<!-- S29a2 — Expected Paired Loss Lower-Bounds Feature MI -->
+<div class="slide" data-slide-id="S29a2">
+  <h2>Expected Paired Loss Lower-Bounds Feature MI</h2>
   <div class="divider"></div>
   <div class="card">
     <h3>Corollary (batch loss, in expectation).</h3>
-    <p>Pairs $(X_i, Y_i)$, $i = 1, \dots, N$, IID $p_{XY}$; fixed maps $U = u(X)$, $V = v(Y)$ with $(U,V)$ finite and $p_{UV} \gt 0$; $\tau \gt 0$. Then</p>
+    <p>$N$ pairs IID $p_{XY}$; fixed maps with $(U,V)$ finite and $p_{UV} \gt 0$; $\tau \gt 0$. Then</p>
     <div class="math-block">$$\ln N - \mathbb E\, L_{\mathrm{sym}} \;\le\; I(U;V) \;\le\; I(X;Y)$$</div>
   </div>
+  <p class="v10-tag">Scope: finite features &middot; fixed maps &middot; IID pairs</p>
   <p>Expectation over batches: one realized batch certifies nothing</p>
   <div class="cite">van den Oord et al. 2018 &middot; Radford et al., ICML 2021 &sect;2.2</div>
 </div>
 
-<!-- S29b — Each Direction Is an InfoNCE Experiment -->
-<div class="slide" data-slide-id="S29b">
-  <h2>Each Direction Is an InfoNCE Experiment</h2>
+<!-- S29b1 — Each Direction Has One Joint Positive and Marginal Negatives -->
+<div class="slide" data-slide-id="S29b1">
+  <h2>Each Direction Has One Joint Positive and Marginal Negatives</h2>
   <div class="divider"></div>
   <table class="v10-tab">
     <tr><th>loss</th><th>conditions on</th><th>$N$ candidates</th><th>negatives</th></tr>
     <tr><td>row $i$</td><td>image $U_i$</td><td>$V_1, \dots, V_N$</td><td>IID $p_V$</td></tr>
     <tr><td>column $i$</td><td>text $V_i$</td><td>$U_1, \dots, U_N$</td><td>IID $p_U$</td></tr>
   </table>
-  <p>Fixed slot $i$ $=$ uniform $J$ in expectation; shared candidates: linearity suffices</p>
-  <div class="card v10-recall"><p><strong>Recall (data processing).</strong> $U = u(X)$, $V = v(Y)$ $\Rightarrow$ $I(U;V) \le I(X;Y)$</p></div>
+  <p>Positive in fixed slot $i$: same expected loss as a uniform $J$</p>
+  <p class="muted">The softmax treats positions symmetrically (permutation symmetry)</p>
 </div>
 
-<!-- S30 — The Toy Batch Favors Its Diagonal -->
-<div class="slide" data-slide-id="S30">
-  <h2>The Toy Batch Favors Its Diagonal</h2>
+<!-- S29b2 — Linearity Combines the Bounds and DPI Limits the Features -->
+<div class="slide" data-slide-id="S29b2">
+  <h2>Linearity Combines the Bounds and DPI Limits the Features</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \ln N - \mathbb E L_{\mathrm{row}} &= \tfrac1N \textstyle\sum_i \bigl(\ln N - \mathbb E\, \ell_i^{\mathrm{row}}\bigr) \le I(U;V) && \text{(linearity; each row)}\\
+    \ln N - \mathbb E L_{\mathrm{col}} &\le I(V;U) = I(U;V) && \text{(swap } U, V)\\
+    \ln N - \mathbb E L_{\mathrm{sym}} &\le I(U;V) \le I(X;Y) && \text{(average; DPI)}
+  \end{aligned}$$</div>
+  <div class="card v10-recall"><p><strong>Recall (data processing).</strong> $U = u(X)$, $V = v(Y)$ $\Rightarrow$ $I(U;V) \le I(X;Y)$</p></div>
+  <p class="muted">Rows share candidates: linearity suffices, independence is not needed</p>
+</div>
+
+<!-- S30a — Read the Positive Probability From a Toy Row -->
+<div class="slide" data-slide-id="S30a">
+  <h2>Read the Positive Probability From a Toy Row</h2>
   <div class="divider"></div>
   <div class="math-block">$$S = \begin{pmatrix} 2 & 1 & 0\\ 0 & 2 & 1\\ 1 & 0 & 2 \end{pmatrix}, \qquad N = 3$$</div>
+  <p>Row 1 is $(2, 1, 0)$; its positive $S_{11} = 2$ sits on the diagonal</p>
+  <p>Positive probability in row 1: $\dfrac{e^{2}}{e^{2} + e + 1} = 0.665241$</p>
+  <p class="muted">Illustrative scores, not a measured CLIP batch</p>
+</div>
+
+<!-- S30b — Row and Column Averages Give the Toy Batch Loss -->
+<div class="slide" data-slide-id="S30b">
+  <h2>Row and Column Averages Give the Toy Batch Loss</h2>
+  <div class="divider"></div>
+  <p>Rows 2 and 3 and all columns: cyclic shifts with $2$ on the diagonal</p>
   <p>Every row and column: positive probability $\dfrac{e^2}{e^2 + e + 1} = 0.665241$</p>
   <div class="highlight">$L_{\mathrm{sym}} = \ln(e^2 + e + 1) - 2 = 0.407606$ nats</div>
   <p class="muted">Illustrative scores, not a measured CLIP batch and not an MI estimate</p>
 </div>
 
-<!-- S31 — The Row Gradient Is Contrastive -->
-<div class="slide" data-slide-id="S31">
-  <h2>The Row Gradient Is Contrastive</h2>
+<!-- S31a — Differentiating Row Log-Loss Gives a Contrastive Signal -->
+<div class="slide" data-slide-id="S31a">
+  <h2>Differentiating Row Log-Loss Gives a Contrastive Signal</h2>
   <div class="divider"></div>
-  <div class="math-block">$$\frac{\partial \ell_i^{\mathrm{row}}}{\partial S_{ij}} = \mathrm{softmax}(S_{i\cdot})_j - \mathbb 1\{j = i\}$$</div>
-  <!-- geometry (asserted by checks/check-infonce-clip.py): viewBox 1000x230. zero line y = 115, x 180..820.
+  <div class="math-block">$$\begin{aligned}
+    \ell_i^{\mathrm{row}} &= -S_{ii} + \ln \textstyle\sum_{j} e^{S_{ij}}\\
+    \frac{\partial \ell_i^{\mathrm{row}}}{\partial S_{ij}} &= \mathrm{softmax}(S_{i\cdot})_j - \mathbb 1\{j = i\}
+  \end{aligned}$$</div>
+  <p>Scores as free coordinates: each partial holds the other entries fixed</p>
+  <p>Negative for the positive $j = i$, positive for every alternative</p>
+</div>
+
+<!-- S31b — Free-Score Descent Raises the Positive and Lowers Alternatives -->
+<div class="slide" data-slide-id="S31b">
+  <h2>Free-Score Descent Raises the Positive and Lowers Alternatives</h2>
+  <div class="divider"></div>
+  <p>Gradient of $\ell_1^{\mathrm{row}}$ for the toy row $(2, 1, 0)$:</p>
+    <!-- geometry (asserted by checks/check-infonce-clip.py): viewBox 1000x230. zero line y = 115, x 180..820.
        bar value v -> y = 115 - 300 v; centres x 330, 500, 670, width 90.
        toy row (2,1,0): gradients -0.335, +0.245, +0.090 -> bar ends 215.4, 41.6, 88.0. -->
   <div class="v10-fig" style="max-width:860px;">
@@ -707,41 +1163,64 @@
   <p class="muted">Shared encoder parameters couple the score changes</p>
 </div>
 
-<!-- S32 — Temperature Rescales Score Differences -->
-<div class="slide" data-slide-id="S32">
-  <h2>Temperature Rescales Score Differences</h2>
+<!-- S32a — Temperature Rescales Fixed Cosine Differences -->
+<div class="slide" data-slide-id="S32a">
+  <h2>Temperature Rescales Fixed Cosine Differences</h2>
+  <div class="divider"></div>
+  <p>Fixed cosines $(0.5, 0)$; logits $=$ cosines $/ \tau$</p>
+  <table class="v10-tab">
+    <tr><th class="num">$\tau$</th><th>logits $(0.5, 0) / \tau$</th><th class="num">gap</th></tr>
+    <tr><td class="num">$1$</td><td>$(0.5, 0)$</td><td class="num">$0.5$</td></tr>
+    <tr><td class="num">$0.5$</td><td>$(1, 0)$</td><td class="num">$1$</td></tr>
+  </table>
+  <p>Halving $\tau$ doubles the gap between the same two cosines</p>
+</div>
+
+<!-- S32b — Smaller Temperature Sharpens This Fixed-Score Softmax -->
+<div class="slide" data-slide-id="S32b">
+  <h2>Smaller Temperature Sharpens This Fixed-Score Softmax</h2>
   <div class="divider"></div>
   <table class="v10-tab">
     <tr><th class="num">$\tau$</th><th>scores $(0.5, 0) / \tau$</th><th class="num">$p_1$</th></tr>
     <tr><td class="num">$1$</td><td>$(0.5, 0)$</td><td class="num">$0.622459$</td></tr>
     <tr><td class="num">$0.5$</td><td>$(1, 0)$</td><td class="num">$0.731059$</td></tr>
   </table>
-  <p>Smaller $\tau$ sharpens the softmax over the same cosines</p>
   <p>Paper: logits $\times\, e^{t}$, a learned scale, so $\tau = e^{-t}$</p>
+  <p class="muted">Same cosines throughout: no claim about trained accuracy</p>
   <div class="cite">Radford et al., ICML 2021 &mdash; &sect;2.2, Figure 3 (p. 3)</div>
 </div>
 
-<!-- S33 — A Useful but Restricted Critic -->
-<div class="slide" data-slide-id="S33">
-  <h2>A Useful but Restricted Critic</h2>
+<!-- S33a — Dual Encoders Reuse Features Across All Candidate Pairs -->
+<div class="slide" data-slide-id="S33a">
+  <h2>Dual Encoders Reuse Features Across All Candidate Pairs</h2>
   <div class="divider"></div>
-  <div class="math-block">$$f(x, y) = u(x)^\top v(y) / \tau$$</div>
-  <div class="grid-2">
-    <div class="card">
-      <h3>Computation</h3>
-      <p>$N$ calls per encoder, then one $N \times N$ product: still $N^2$ scores</p>
-    </div>
-    <div class="card">
-      <h3>Expressiveness</h3>
-      <p>Optimum $\ln r + c(x)$ need not be a dot product</p>
-    </div>
+  <div class="diagram-flow v10-flow">
+    <div class="diagram-box">$N$ calls per encoder</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">one $N \times N$ product</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$N^2$ scores</div>
   </div>
+  <div class="math-block">$$f(x, y) = u(x)^\top v(y) / \tau$$</div>
+  <p>Each $u_i$ and $v_j$ is reused in $N$ scores; still $N^2$ scores in total</p>
+  <p class="muted">No speedup figure is claimed</p>
+</div>
+
+<!-- S33b — A Dot-Product Critic May Retain Approximation Error -->
+<div class="slide" data-slide-id="S33b">
+  <h2>A Dot-Product Critic May Retain Approximation Error</h2>
+  <div class="divider"></div>
+  <div class="w10-gaps">
+    <div class="card"><h3>Ideal critic</h3><p>$\ln r(x,y) + c(x)$</p></div>
+    <div class="card"><h3>Allowed critic</h3><p>$u(x)^\top v(y) / \tau$</p></div>
+  </div>
+  <p>The optimum $\ln r + c(x)$ need not be a dot product</p>
   <p>The bound holds for this family; a restricted critic may keep a critic gap</p>
 </div>
 
-<!-- S34 — Negatives Need the Right Law -->
+<!-- S34 — The Bound Requires Marginal Negatives, Not Different Semantics -->
 <div class="slide" data-slide-id="S34">
-  <h2>Negatives Need the Right Law</h2>
+  <h2>The Bound Requires Marginal Negatives, Not Different Semantics</h2>
   <div class="divider"></div>
   <div class="grid-2">
     <div class="card">
@@ -767,59 +1246,77 @@
   <p class="subtitle">Prompts as candidates, not a Bayes guarantee</p>
 </div>
 
-<!-- S36a — Prompts Supply Candidate Texts -->
+<!-- S36a — Label Prompts Supply Candidate Text Representations -->
 <div class="slide" data-slide-id="S36a">
-  <h2>Prompts Supply Candidate Texts</h2>
+  <h2>Label Prompts Supply Candidate Text Representations</h2>
   <div class="divider"></div>
-  <img class="v10-crop" src="figures/lecture10-radford-fig1-p2-prompts.png" style="width:900px;" alt="Radford et al. Figure 1 panel 2: label names plane, car, dog, bird fill the template 'A photo of a {object}.' which enters the text encoder">
+  <img class="v10-crop" src="figures/lecture10-radford-fig1-p2-prompts.png" style="width:820px;" alt="Radford et al. Figure 1 panel 2: label names plane, car, dog, bird fill the template 'A photo of a {object}.' which enters the text encoder">
   <p class="v10-key">Panel (2): each label fills a template; every prompt goes through the text encoder</p>
+  <p>Zero-shot recipe: reuse the trained text encoder; fit no new labelled classifier</p>
   <div class="cite">Radford et al., ICML 2021 &mdash; Figure 1, panel (2) (crop)</div>
 </div>
 
-<!-- S36b — The Image Is Scored Against Every Prompt -->
+<!-- S36b — The Trained Image Encoder Scores Every Prompt Candidate -->
 <div class="slide" data-slide-id="S36b">
-  <h2>The Image Is Scored Against Every Prompt</h2>
+  <h2>The Trained Image Encoder Scores Every Prompt Candidate</h2>
   <div class="divider"></div>
   <img class="v10-crop" src="figures/lecture10-radford-fig1-p3-zeroshot.png" style="width:930px;" alt="Radford et al. Figure 1 panel 3: a test image goes through the image encoder to I1; scores I1 times T1 to TN, with I1 times T3 highlighted, select 'A photo of a dog.'">
   <p class="v10-key">Panel (3): image &rarr; $I_1$; scores $I_1 \cdot T_j$; here $N$ = number of candidate labels</p>
   <div class="cite">Radford et al., ICML 2021 &mdash; Figure 1, panel (3) (crop)</div>
 </div>
 
-<!-- S37 — Predict by Prompt Similarity -->
-<div class="slide" data-slide-id="S37">
-  <h2>Predict by Prompt Similarity</h2>
+<!-- S37a — The Label List and Prompt Template Define the Inference Task -->
+<div class="slide" data-slide-id="S37a">
+  <h2>The Label List and Prompt Template Define the Inference Task</h2>
   <div class="divider"></div>
   <div class="diagram-flow v10-flow">
-    <div class="diagram-box">label list $\mathcal C$</div>
+    <div class="diagram-box">label $c \in \mathcal C$</div>
     <div class="diagram-arrow">&rarr;</div>
     <div class="diagram-box filled">prompt $t_c$</div>
     <div class="diagram-arrow">&rarr;</div>
-    <div class="diagram-box">$v(t_c)$</div>
+    <div class="diagram-box filled">text encoder</div>
     <div class="diagram-arrow">&rarr;</div>
-    <div class="diagram-box filled">compare with $u(x)$</div>
+    <div class="diagram-box">$v(t_c)$</div>
   </div>
-  <div class="math-block">$$\hat c = \arg\max_{c \in \mathcal C}\; u(x)^\top v(t_c)$$</div>
+  <p>Example: $c =$ dog $\;\to\; t_c =$ &ldquo;A photo of a dog.&rdquo;</p>
   <p>The label list and the prompt wording are part of the setup</p>
-  <p class="muted">Illustrative workflow: no accuracy is measured here</p>
-  <div class="cite">Radford et al., ICML 2021 &mdash; &sect;2.5 (p. 4)</div>
+  <p class="muted">Illustrative labels: no accuracy is measured here</p>
 </div>
 
-<!-- S38 — Similarity Is Not Calibrated MAP -->
-<div class="slide" data-slide-id="S38">
-  <h2>Similarity Is Not Calibrated MAP</h2>
+<!-- S37b — Choose the Label Whose Prompt Is Most Similar -->
+<div class="slide" data-slide-id="S37b">
+  <h2>Choose the Label Whose Prompt Is Most Similar</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\hat c = \arg\max_{c \in \mathcal C}\; u(x)^\top v(t_c)$$</div>
+  <p>Trained encoders reused: no supervised fitting on the target task</p>
+  <p>A common temperature $\tau \gt 0$ does not change the argmax</p>
+  <p class="muted">Illustrative workflow: no accuracy is measured here</p>
+  <div class="cite">Radford et al., ICML 2021 &mdash; &sect;2.5 &ldquo;Using CLIP&rdquo; (p. 4)</div>
+</div>
+
+<!-- S38a — An Ideal Ratio Score Divides by the Label Prior -->
+<div class="slide" data-slide-id="S38a">
+  <h2>An Ideal Ratio Score Divides by the Label Prior</h2>
   <div class="divider"></div>
   <p>Ideal case: score $= \ln r(x, c) + b(x)$ for the label variable $C$</p>
-  <div class="math-block">$$\begin{aligned}
-    \arg\max_c \bigl[\ln r(x,c) + b(x)\bigr] &= \arg\max_c\; p_{C|X}(c \mid x) / p_C(c)\\
-    &= \arg\max_c\; p_{C|X}(c \mid x) && \text{if } p_C \text{ is uniform}
-  \end{aligned}$$</div>
+  <div class="math-block">$$\arg\max_c \bigl[\ln r(x,c) + b(x)\bigr] = \arg\max_c\; p_{C|X}(c \mid x) / p_C(c)$$</div>
+  <p>The shift $b(x)$ is common to all labels; the prior $p_C$ stays</p>
+  <p class="muted">Posterior over prior: not automatically the MAP rule</p>
+</div>
+
+<!-- S38b — Uniform Priors Are Sufficient, Not a General CLIP Guarantee -->
+<div class="slide" data-slide-id="S38b">
+  <h2>Uniform Priors Are Sufficient, Not a General CLIP Guarantee</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\arg\max_c\; p_{C|X}(c \mid x) / p_C(c) = \arg\max_c\; p_{C|X}(c \mid x) \quad \text{if } p_C \text{ is uniform}$$</div>
   <div class="highlight">A sufficient route to MAP: correct label ratio &middot; matching label variable &middot; uniform priors</div>
+  <p>Not necessary: nonuniform priors can still agree with MAP, with no guarantee</p>
   <p class="muted">A prompt softmax is not automatically a calibrated class posterior</p>
 </div>
 
-<!-- S39 — One Loss, Distinct Claims -->
+<!-- S39 — One Loss Supports Different Kinds of Claims -->
 <div class="slide" data-slide-id="S39">
-  <h2>One Loss, Distinct Claims</h2>
+  <h2>One Loss Supports Different Kinds of Claims</h2>
   <div class="divider"></div>
   <div class="v10-chain">
     <div class="card"><h3>Candidate experiment</h3><p class="v10-tag">definition</p></div>
@@ -838,7 +1335,7 @@
 </div>
 
 <div class="progress-bar" id="progressBar" style="width:0%"></div>
-<div class="slide-num" id="slideNum">1 / 43</div>
+<div class="slide-num" id="slideNum">1 / 74</div>
 
 </div><!-- end deck -->
 <script src="../../../../reference/deck.js"></script>

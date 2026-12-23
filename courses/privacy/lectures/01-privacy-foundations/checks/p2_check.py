@@ -185,10 +185,27 @@ for s in (F(3), F(2)):
     good &= max_event_ratio(pd, pdp) == s * s
 check("one-hot n=1, k=2: max event ratio over all 15 events = e^eps", good)
 
-# eps/k or eps per bit would be wrong: per-bit eps gives ratio e^(2 eps)
+# eps/k per bit is also valid (conservative for k>2, identical to eps/2 at k=2):
+# per-bit factor u = e^(eps/k); record-level worst ratio u^2 = e^(2eps/k) <= e^eps = u^k for k>=2.
+good = True
+for k in (2, 3, 4):
+    for u in (F(2), F(3)):
+        outs = list(product([0, 1], repeat=k))
+        worst = F(0)
+        for a in range(k):
+            for b in range(k):
+                if a == b:
+                    continue
+                pd = {y: onehot_prob((a,), (y,), k, u) for y in outs}
+                pdp = {y: onehot_prob((b,), (y,), k, u) for y in outs}
+                worst = max(worst, max(pd[y] / pdp[y] for y in outs))
+        good &= worst == u * u and worst <= u ** k and ((worst == u ** k) == (k == 2))
+check("per-bit eps/k (n=1, k=2,3,4): worst ratio e^(2eps/k) <= e^eps, equal only at k=2 (valid, conservative for k>2)", good)
+
+# eps per changed bit is not enough: per-bit eps gives ratio e^(2 eps)
 t = F(3)
 r_full = t / (1 + t)
-check("using eps per changed bit would give worst ratio e^(2eps) = 9 at eps=ln3 (so eps/2 is needed)", (r_full / (1 - r_full)) ** 2 == 9)
+check("using eps per changed bit would give worst ratio e^(2eps) = 9 at eps=ln3 (so eps per changed bit is not enough)", (r_full / (1 - r_full)) ** 2 == 9)
 
 # eps = ln 9 illustration
 s = F(3)

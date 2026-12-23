@@ -103,14 +103,15 @@ for _ in range(20000):
     if pd(fD) > math.exp(eps) * pd(fDp) * (1 + 1e-9):
         ok = False
 check("Laplace density ratio <= e^eps when ||shift||_1 <= Delta_1 (random, d=2)", ok)
-# S21 numbers
+# S21 (calibration) and S21b (95% threshold) numbers
 n, eps, beta = 1000, 1, 0.05
 bS21 = F(1, n) / eps
 thr = float(bS21) * math.log(1 / beta)
 check("S21 scale b = 0.001", bS21 == F(1, 1000))
-check("S21 threshold = ln20/1000 = 0.002996 (6 d.p.)", abs(thr - math.log(20) / 1000) < 1e-15 and rnd(thr, 6) == 0.002996)
+check("S21b threshold = ln20/1000 = 0.002996 (6 d.p.)", abs(thr - math.log(20) / 1000) < 1e-15 and rnd(thr, 6) == 0.002996)
 check("S21 noise std sqrt(2) b = 0.001414 (6 d.p.)", rnd(math.sqrt(2) * 0.001, 6) == 0.001414)
-check("S21 confidence 1 - beta = 0.95", 1 - beta == 0.95)
+check("S21b confidence 1 - beta = 0.95", 1 - beta == 0.95)
+check("S21b note: threshold/scale = ln 20 ~ 3 ('about three times')", abs(thr / float(bS21) - 3) < 0.01)
 
 # --- Laplace density plot (S12): b=1, X = 640 + 120 z, Y = 330 - 560 p(z); p(0)=0.5 -> Y=50
 pts = []

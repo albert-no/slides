@@ -1,10 +1,12 @@
 # privacy/lectures/03-membership-inference/ — Membership inference (W7–W8)
 
-**Status: planned — not yet built.** No decks exist in this folder yet. Its slide-level work order is issued after the previous folder passes review; until then this stub only records the approved scope (14-week course map, 2026-12-23). Archived source material from the old series is in `../backup/`.
+**Status: in build** (job `2026-12-23-privacy-w07-w08`, folder 3 of the 14-week course map). The decks below are being drafted. The section tables, line pointers and ID map are filled in after assembly. Archived source material from the old series is in `../backup/04-mia/` and is unchanged.
 
-Each week will have a lecture, a problem-session deck and paired instructor notes.
+Each week has a 120-minute lecture, a 60-minute problem session, and a paired instructor note for each deck.
 
-| Week | Title | Topics |
-|---|---|---|
-| 7 | Membership inference as testing | Member/nonmember experiment, access, Neyman–Pearson, ROC, priors, low-FPR evaluation |
-| 8 | From loss attacks to LiRA | Loss-based attack, limited generalization-gap result, reference models, IN/OUT score distributions, likelihood ratio, threshold |
+| Week | Deck | Note | Target pages | Time | Topic |
+|---|---|---|---|---|---|
+| 7 | `w07-membership-testing.html` | `w07-membership-testing-note.html` | 51 | 120 | Membership experiment, Neyman–Pearson test and proof, DP testing bounds, priors and low-FPR evaluation |
+| 7 | `w07-problems.html` | `w07-problems-note.html` | 29 | 60 | Midterm 2026 Q2(a–e): hypothesis testing and approximate DP |
+| 8 | `w08-loss-lira.html` | `w08-loss-lira-note.html` | 54 | 120 | Loss attacks, bounded-loss gap theorem, per-record reference intuition, Gaussian LiRA derivation, toy ROC |
+| 8 | `w08-problems.html` | `w08-problems-note.html` | 29 | 60 | HW4 Q1(b–c) with a supplied exact-size threshold: optimality and uniqueness of the likelihood-ratio test |

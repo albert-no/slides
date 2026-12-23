@@ -22,7 +22,7 @@ Part C  Markov forward chains: q(x^{n-1} | x0, tail) = q(x^{n-1} | x0, x^n),
 Part D  Mutations that must FAIL: flipped KL sign, swapped KL order,
         Markov forward law in the star identity (Part C), product outer
         law q(x0) q(tail) in K_n, tail-dropped model conditional.
-Part E  Numbers printed on the deck (S21a, S21b) and in the note match the
+Part E  Numbers printed on the deck (S21a1, S21a2, S21b) and in the note match the
         computed values at the stated rounding; slide counter; no C0
         control characters in deck or note.
 """
@@ -208,7 +208,7 @@ def part_a():
     for x in tab_q:
         xf = tuple(1 - b for b in x)
         good &= all(abs(m.q[y] - tab_q[x]) < TOL and abs(m.p[y] - tab_p[x]) < TOL for y in (x, xf))
-    ok(good, "eight-outcome table in the S21a note (q and p_theta, flip symmetric)")
+    ok(good, "eight-outcome table in the S21a2 note (q and p_theta, flip symmetric)")
     L = m.L_direct()
     R, K2, Kp = m.R(), m.K_n(2), m.K_prior()
     ok(abs(L - (R - K2 - Kp)) < TOL, f"direct L = R - K2 - Kprior  ({L:.12f})")
@@ -357,10 +357,12 @@ def part_e(bits, gap):
     print("Part E: displayed numbers, counter, control characters")
     deck = DECK.read_text(encoding="utf-8")
     note = NOTE.read_text(encoding="utf-8")
-    s21a, s21b = slide_block(deck, "S21a"), slide_block(deck, "S21b")
+    s21a = slide_block(deck, "S21a1") + slide_block(deck, "S21a2")
+    s21b = slide_block(deck, "S21b")
     ok(all(f"Bern}}({p})" in s21a for p in ("0.1", "0.2", "0.3", "0.15")),
-       "S21a shows the four Bernoulli parameters 0.1, 0.2, 0.3, 0.15")
-    ok("=1$ bit" in s21a, "S21a shows the 1-bit model likelihood")
+       "S21a1-S21a2 show the four Bernoulli parameters 0.1, 0.2, 0.3, 0.15")
+    ok("=1$ bit" in s21a, "S21a2 shows the 1-bit model likelihood")
+    ok("=1$ bit" in slide_block(deck, "S21a2"), "the 1-bit value sits on S21a2")
     nums = [float(v) for v in re.findall(r"\d\.\d{6}", s21b)]
     want = [round(bits["-L"], 6), round(bits["-R"], 6), round(bits["K2"], 6),
             round(bits["Kprior"], 6), round(gap, 6)]
@@ -372,9 +374,23 @@ def part_e(bits, gap):
     ok(abs(round(0.780613206306, 6) - 0.780613) < 1e-12 and round(0.192744757022, 6) == 0.192745,
        "note nat values are the E13 values rounded to 6 decimals")
     n_slides = len(re.findall(r'<div class="slide[ "]', deck))
-    ok(n_slides == 25 and "1 / 25" in deck, f"deck has {n_slides} slides and counter 1 / 25")
+    ok(n_slides == 37 and "1 / 37" in deck, f"deck has {n_slides} slides and counter 1 / 37")
     n_art = len(re.findall(r"<article[ >]", note))
     ok(n_art == n_slides, f"note has {n_art} articles, one per slide")
+    deck_ids = re.findall(r'<div class="slide[^"]*"[^>]*data-slide-id="([^"]+)"', deck)
+    note_ids = re.findall(r'<article[^>]*data-slide-id="([^"]+)"', note)
+    ok(len(deck_ids) == n_slides and deck_ids == note_ids,
+       f"deck and note slide-ID sequences are equal ({len(deck_ids)} / {len(note_ids)})")
+    pace = re.findall(r"&asymp;([\d.]+) min(?: \(student work\))? &middot; elapsed &asymp;([\d.]+) min", note)
+    mins = [float(a) for a, _ in pace]
+    run, good = 0.0, len(pace) == n_art
+    for a, e in pace:
+        run += float(a)
+        good &= abs(run - float(e)) < 1e-9
+    ok(good and abs(sum(mins) - 40) < 1e-9,
+       f"note pace lines: {len(pace)} lines, minutes sum {sum(mins):g}, running elapsed consistent, final 40")
+    pause = dict(zip(note_ids, mins)) if len(mins) == len(note_ids) else {}
+    ok(pause.get("S10") == 3 and pause.get("S17") == 5, "work pauses: S10 = 3 min, S17 = 5 min")
     for path, txt in ((DECK, deck), (NOTE, note)):
         bad = [hex(ord(c)) for c in txt if ord(c) < 32 and c not in "\t\n\r"]
         ok(not bad, f"no C0 control characters in {path.name} {bad[:5]}")

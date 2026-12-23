@@ -116,3 +116,38 @@ Append-only. Baseline B=5fa47e3e8c402327f2b0d04dc401c18a4d73242d. All repo point
 - Source/setup: our direct arithmetic using E03/E04/E07 parameters. E08's aggregate-clipping warning has an explicit scalar example: n≥2, K≥nC; raw gradient vectors (K,0,...,0) and (K,−2K,0,...,0) differ in one record. Their clipped averages are C and−C, separated by2C, not2C/n. Clipping each record before averaging retains the stated2C/n bound. This is an illustrative gradient-input example, not a claim about a measured network.
 - Does not establish: that aggregate clipping is never usable with a different sensitivity/noise analysis, or that numerical spot checks replace the analytic Gaussian proof.
 - Label: our calculation / illustrative example.
+
+
+## E17 — Correction to E13: cross-term expansion is elaboration, not a source error
+- Replaces E13's ambiguous instruction to label all listed steps as source corrections. The actual errors are the variance indices in hw3.tex line241 and the density normalizer in line248. Lines251–255 explicitly invoke E[X−mu0]=0 and remove the cross term inside an expectation; that step is valid.
+- Source: exact baseline and reviewed courses/privacy/exam/hw3.tex, Q4 lines235–259, independently reopened during round1. The file is unchanged. Retain the expanded pointwise square and explicit zero-expectation calculation as a teaching elaboration, not a correction of the archived argument. No source-file edit.
+- Does not establish: that the cross term vanishes pointwise. It generally does not.
+- Label: verified provenance correction; planner owns the ambiguity in E13.
+
+## E18 — Common-order accounting does not prohibit every mixed-order sum
+- Corrects plan-v1 P3 S14/S48: the unqualified assertion that r1(2)+r2(10) cannot be an RDP bound is false. Monotonicity permits the order10 bound for step2 to be used at order2; with the usual uniform conditional hypotheses, the displayed sum therefore certifies order2. It does not, from these bounds alone, certify order10.
+- Source: Mironov, Rényi Differential Privacy, arXiv1702.07476v3 (25August2017), Appendix Proposition9 (monotonicity), and Proposition1 (adaptive composition), https://arxiv.org/pdf/1702.07476 . Primary PDF checked during round1.
+- Classroom correction: ask whether that sum certifies order10; answer not from these bounds, and use r1(10)+r2(10). Preserve a common-order ledger. A short note may explain the lower-order use; no new theorem/proof unit is required.
+- Does not establish: arbitrary upward order conversion, or that every mixture of reported costs is valid at the requested order.
+- Label: published properties; direct application to the classroom example. Planner correction, not builder noncompliance.
+
+## E19 — Approximate display values versus certified privacy pairs
+- Clarifies E07/E16 and corrects plan-v1 P3 S46's phrase that “2.529” is itself a valid certified grid value. Exact order10 conversion is 1.25+ln(10^5)/9 = 2.5292139405522477. The continuous minimum of alpha/8+ln(10^5)/(alpha−1) is 1/8+sqrt(ln(10^5)/2) = 2.5242629560940406.
+- Source/setup: our calculation from the already selected Gaussian RDP and conversion theorem, E06/E07; no new accountant. Nearest-rounded values2.529 and2.524 are fine as approximations, not literal pairs certified by these displayed bounds. Upward-rounded three-decimal reports2.530 and2.525 are certified; alternatively retain the exact formulas and mark their approximations.
+- Does not establish: that the actual mechanism fails at the smaller rounded values; only that this argument does not certify them.
+- Label: our arithmetic and conservative reporting rule. Planner owns the earlier imprecision.
+
+## E20 — Required probability-law and parameter qualifications
+- Rényi change of measure: for alpha>1, the Q-expectation identity requires P absolutely continuous with respect to Q. Without that premise, Q does not see P-mass on a Q-null set; D_alpha and the P-moment are infinite in that case. With absolute continuity the identity holds, allowing an infinite moment. Use the Gaussian/finite-RDP common-support setup, or state the premise explicitly. Source: the divergence definition in Mironov v3 §III and direct change-of-measure calculation; not a new theorem unit.
+- KL direction: E_Q[ln(p/q)] = −KL(Q||P). To obtain reverse KL, change both the averaging law and the log ratio. Source: the displayed KL definition and elementary substitution; the Gaussian examples have positive densities and finite expectations.
+- Reveal coins: the coupling in E12 also works for dependent coins when their joint distribution is the same, data-independent distribution for every input and every marginal reveal probability is delta. Arbitrary data-dependent correlations are not covered. In mechanism(a), Pr(any reveal)=Pr(all reveal)=delta; in independent mechanism(b), Pr(any reveal)=1−(1−delta)^n. “Delta is always the chance of a leak” is not a universal interpretation, but it happens to describe (a).
+- Laplace density recall: the nondegenerate scale Delta/epsilon requires epsilon>0 and 0<Delta<infinity; zero sensitivity permits a noiseless release. Source: the accepted first-folder Laplace definition and direct substitution into its density.
+- Does not establish: general distribution conversion or a new privacy guarantee. These are missing premises/sign qualifications for the existing lessons.
+- Label: definitions and our elementary checks.
+
+## E21 — Source locator corrections and checked historical locator
+- Corrects E05's section-level shorthand where it points the RDP definition to §IV: Mironov arXiv1702.07476v3 §III Definition4 is the RDP definition; §VI Proposition7/Corollary3 gives the Gaussian result. Proposition numbers in E06 remain correct. https://arxiv.org/pdf/1702.07476 .
+- Independently reopened the exact reviewed courses/privacy/exam/midterm25.pdf, PDFpage2, printed “Page2of5”: Q2(a–c) is the unit-circle random-record problem and its displayed MSE identity. E12 locator is confirmed, not merely copied from the work report.
+- E09's reversed inequalities in sampled-Gaussian v1 Theorem4 were also rechecked against the proof. That source caveat is valid and should stay. https://arxiv.org/pdf/1908.10530 .
+- Actual local numerical check paths in the delivered folder are checks/w4l_check.py, w4p_check.py, w5l_check.py, w5p_check.py, w6l_check.py and w6p_check.py; the Gaussian-KL plot helper is checks/w6p_fig.py. These supersede any proposed filenames in plan-v1; all six numerical checks pass independently at edaabc5825eaf4c8ed56e25b6b80fb56daa5b914.
+- Label: verified source navigation and reproducibility metadata; no source or shared-script edits.

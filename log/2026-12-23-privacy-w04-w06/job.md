@@ -3,11 +3,11 @@ size: large
 deck: courses/privacy/lectures/02-private-learning/ (W4–W6 lectures, historical problem sessions, paired notes)
 audience / mode / duration: master's students; rigorous selected theory with stepwise supervised-learning background; each week120-minute lecture +60-minute problems
 baseline: 5fa47e3e8c402327f2b0d04dc401c18a4d73242d
-id commit: 7dfcf89eb2c4f0976aa4221dc53b813362757cbe (local; attribute-only verified)
+id commit: 7dfcf89eb2c4f0976aa4221dc53b813362757cbe (pushed; attribute-only verified)
 branch: 2026-12-23-privacy-w04-w06 (created/pushed; initial log checkpoint 33ba875924f6c917bf366911ea28fa37d39acdb5)
 pr: none; part of one final parent course PR
 state: in-work
-round: 0 of 3
+round: 1 of 3
 albert decisions:
   - 2026-12-23 20:15 KST: parent plan-v2 stages1–3 approved (C18); sequential folder builds/commits and actual-limit five-hour recovery approved (C19–C22). Parent plan-v3 controls execution. No separate curriculum change is proposed here.
   - First folder approved atc27f24f713b1f4b6fee0dde6052c5174a64cc21b; child log closeout406cd1e93cc6029e56be599f8880cadfc97592ef and parent integration5fa47e3e8c402327f2b0d04dc401c18a4d73242d independently verified. This child begins only after those gates passed.
@@ -19,6 +19,11 @@ albert decisions:
 
   - 2026-12-23 22:30 KST: local checkpoint chain after33ba875 verified: a70cf8eb1feec5ed16979a1a515652a3d7265887 (leaf deck registration and unchanged child job.md copy), 66ed854f29e75572439c9fb787251eb3df20f1f8 (P1–P6 drafts, paired notes and seven local check/figure helpers), 7dfcf89eb2c4f0976aa4221dc53b813362757cbe (IDs only). ID commit changes only matching data-slide-id attributes in12HTML files; six unique ordered main/note ID sequences agree, counts52/27/54/29/57/27=246main and246notes. No new push claimed or checked.
   - Builder reports12HTML lint checks and six numerical scripts pass; not independently rerun yet. Full246-page render audit and P7 outlines remain underway, work-r1 pending. This is metadata/ID verification only, not content approval or a review round. Remain in-work round0/3; later folders held; no actual session limit or recovery timer.
+
+  - 2026-12-23 22:36 KST: work-r1 received. Exact review target edaabc5825eaf4c8ed56e25b6b80fb56daa5b914, content e1af30ba566c572d1eea4c1c284a3250bde02f4b; REST child head matches. All four reviewer-owned child records byte-identical before this header update. New commits68f23d9 (check IDs),7862fec (render fixes),e1af30b (outlines),edaabc5 (handoff/log). In-review round1/3; full source/math/visual review underway. Later folders held; no limit/timer.
+
+  - 2026-12-23 22:51 KST: round1 completed at edaabc5825eaf4c8ed56e25b6b80fb56daa5b914: revise. review-r1.md records ten blocking findings F01–F10 and nonblocking source/navigation F11. Full246-page main visual review, all246 note articles read/narrow-width checked, all12 lint and six numerical checks pass; source/math/spacing corrections still required. Counts246 accepted with unchanged120/60 budgets.
+  - Active complete plan is plan-v2.md, superseding v1: correct planner-caused mixed-order prohibition and rounded-down certified epsilon, clarify HW3 cross-term elaboration and missing premises. E17–E21 appended; requests unchanged. Send both plan-v2 and review-r1 pointers; state in-work round1/3, next handoff work-r2.md at an exact pushed SHA. Preserve IDs, re-render all style-affected pages and neighbors, report each new commit. No parent integration, later-folder release, PR, first-folder F09 work, session limit or timer.
 
 ## Size and scope
 Large: six new main decks and six instructor-note companions in the second active course folder. Parent approval already covers audience, evidence selection, three-week argument and120/60 budgets. This job supplies stage4, not a new broad literature survey. Cutoff2026-12-23. Keep approximate DP/Gaussian, Gaussian Rényi divergence/composition/conversion, and the DP-SGD mechanism; no diffusion, ERM utility branch, advanced-composition proof, PATE or FL survey.

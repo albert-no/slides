@@ -1,6 +1,6 @@
 # privacy/lectures/05-data-removal/ — Data removal (W12–W13)
 
-**Status: built, in review** (job `2026-12-24-privacy-w12-w13`, folder 5 of the 14-week course map). The style follows folders 1–4. The lectures use rigorous mode: setup → intuition → qualified statement → proof on slides with one logical step per page → worked example. Each problem session goes task → attempt page → stepwise solution → checks. Every lecture runs 120 min and every problem session 60 min. Section budgets are listed below and match the paired notes.
+**Status: built, approved in folder review and integrated on the course branch** (job `2026-12-24-privacy-w12-w13`, `review-r3`, folder 5 of the 14-week course map). The style follows folders 1–4. The lectures use rigorous mode: setup → intuition → qualified statement → proof on slides with one logical step per page → worked example. Each problem session goes task → attempt page → stepwise solution → checks. Every lecture runs 120 min and every problem session 60 min. Section budgets are listed below and match the paired notes.
 
 Archived source (read-only): `../backup/05-unlearning/` (W12 and W13 background). The historical problems come from Homework 4 (`../../exam/hw4.tex` Problem 4, lines 232–290, and Problem 5(b)–(c), lines 296–343). The exam and archive files are unchanged.
 

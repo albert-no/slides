@@ -1,6 +1,6 @@
 # privacy/lectures/06-agent-privacy/ — Agent privacy (W14)
 
-**Status: built, in review** (job `2026-12-24-privacy-w14`, plan-v1; folder 6 of the 14-week course map). Not approved and not integrated until slides-review gives its verdict. The style follows folders 1–5. The lecture is concept-first: study design → metric → selected result → limit of the claim, with source qualifiers in the note. The problem session uses rigorous mode: task → attempt page → stepwise solution → checks. The lecture runs 120 min and the problem session 60 min. Section budgets are listed below and match the paired notes.
+**Status: built, approved in folder review and integrated on the course branch** (job `2026-12-24-privacy-w14`, `review-r2`; folder 6 of the 14-week course map). The style follows folders 1–5. The lecture is concept-first: study design → metric → selected result → limit of the claim, with source qualifiers in the note. The problem session uses rigorous mode: task → attempt page → stepwise solution → checks. The lecture runs 120 min and the problem session 60 min. Section budgets are listed below and match the paired notes.
 
 All examples are synthetic or aggregate. The decks name no real person, handle or profile and show no operational deanonymization prompt, pipeline, code or setting.
 

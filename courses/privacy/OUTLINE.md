@@ -7,7 +7,7 @@ exams, and the frozen Overleaf archive.
 
 - **`lectures/`** — the active 14-week slide series in 6 topic folders (`01-privacy-foundations/`
   … `06-agent-privacy/`); each week a 120-minute lecture and a 60-minute problem session, every
-  deck with a paired `-note.html`. Weeks 1–13 are built, approved and integrated; week 14 is built, in review (not yet approved). The
+  deck with a paired `-note.html`. Weeks 1–14 are built, approved in folder review and integrated. The
   pre-refactor series is archived in `lectures/backup/`. Weekly map and status live in
   **`lectures/OUTLINE.md`**.
 - **`exam/`** — homework / midterm / final set: HW1–4 (`.tex`/`.pdf`, HW4 also `.html`),
@@ -30,7 +30,7 @@ exams, and the frozen Overleaf archive.
 | 7–8 | `lectures/03-membership-inference/` | Membership inference as testing, loss attacks to LiRA | built, approved, integrated |
 | 9–11 | `lectures/04-llm-privacy/` | LLM memorization, text watermarking, LLM membership inference | built, approved, integrated |
 | 12–13 | `lectures/05-data-removal/` | Unlearning as comparison with retraining, LLM unlearning | built, approved, integrated |
-| 14 | `lectures/06-agent-privacy/` | Recent privacy risks in agentic AI | built, in review |
+| 14 | `lectures/06-agent-privacy/` | Recent privacy risks in agentic AI | built, approved, integrated |
 | — | `lectures/backup/` | Archive of the old six-folder series (DP, generative review, memorization, MIA, unlearning, watermark); not the active syllabus | archived |
 
 ## Conventions

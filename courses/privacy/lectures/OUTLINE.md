@@ -1,6 +1,6 @@
 # privacy/lectures/ — Privacy lecture series (14 weeks)
 
-Master-level course on data privacy in machine learning and generative models, rigorous mode for the selected theory. Six topic folders cover 14 weeks. Each week has a 120-minute lecture deck and a 60-minute problem-session deck, and every deck has a paired `<deck>-note.html` instructor note. Folders are built one at a time; a folder's decks exist only once its work order has been released and built.
+Master-level course on data privacy in machine learning and generative models, rigorous mode for the selected theory. Six topic folders cover 14 weeks. Each week has a 120-minute lecture deck and a 60-minute problem-session deck, and every deck has a paired `<deck>-note.html` instructor note. All six folders are built, approved in folder review and integrated on the course branch. Final course review and release status are recorded in the parent job `2026-12-23-privacy-14week-refactor`.
 
 The pre-refactor six-folder series (`01-dp/` … `06-watermark/`) is archived in **`backup/`** (see `backup/OUTLINE.md`). It is reference material, not the active syllabus. Homework and exams are in `../exam/`, and the frozen legacy source is in `../overleaf/`.
 
@@ -13,7 +13,7 @@ The pre-refactor six-folder series (`01-dp/` … `06-watermark/`) is archived in
 | 7–8 | `03-membership-inference/` | Membership inference as hypothesis testing | built, approved (job `2026-12-23-privacy-w07-w08`, review-r2) and integrated on the course branch |
 | 9–11 | `04-llm-privacy/` | LLM memorization, watermarking and LLM membership inference | built, approved (job `2026-12-24-privacy-w09-w11`, review-r3) and integrated on the course branch |
 | 12–13 | `05-data-removal/` | Machine unlearning | built, approved (job `2026-12-24-privacy-w12-w13`, review-r3) and integrated on the course branch |
-| 14 | `06-agent-privacy/` | Recent privacy risks in agentic AI | built, in review (job `2026-12-24-privacy-w14`); not approved |
+| 14 | `06-agent-privacy/` | Recent privacy risks in agentic AI | built, approved (job `2026-12-24-privacy-w14`, review-r2) and integrated on the course branch |
 
 ## Weekly map
 
@@ -34,9 +34,9 @@ The pre-refactor six-folder series (`01-dp/` … `06-watermark/`) is archived in
 | 13 | `05-data-removal/` | LLM unlearning: forgetting and retention — `w13-llm-unlearning.html` (57 slides) | Gaussian unlearning comparisons: historical problems — `w13-problems.html` (28 slides) |
 | 14 | `06-agent-privacy/` | Recent privacy risks in agentic AI — `w14-agent-privacy.html` (54 slides) | NPO gradient weights: historical problems — `w14-problems.html` (36 slides) |
 
-Integrated so far: weeks 1–13, 13 lecture decks and 13 problem decks with 26 paired notes. They have 1060 main pages: weeks 1–3 have 220 (152 + 68), weeks 4–6 have 253 (170 + 83), weeks 7–8 have 166 (106 + 60), weeks 9–11 have 248 (158 + 90) and weeks 12–13 have 173 (113 + 60). Authored time is 13 × (120 + 60) = 2340 minutes (weeks 12–13: 2 × 120 + 2 × 60 = 360). Weeks 1–13 are approved and integrated; these are the integrated totals: 1060 main pages, 1060 notes, 2340 minutes. Week 14 is built, in review and not yet approved or integrated: 90 main pages (54 lecture + 36 problem) with 90 paired notes and 120 + 60 = 180 minutes. Counting it, the built tree has 1150 main pages, 1150 notes and 2520 minutes.
+Integrated: weeks 1–14 in all six folders, 14 lecture decks and 14 problem decks with 28 paired note files. They have 1150 main pages (753 lecture + 397 problem) and 1150 note articles: weeks 1–3 have 220 (152 + 68), weeks 4–6 have 253 (170 + 83), weeks 7–8 have 166 (106 + 60), weeks 9–11 have 248 (158 + 90), weeks 12–13 have 173 (113 + 60) and week 14 has 90 (54 + 36). Authored time is 14 × (120 + 60) = 2520 minutes (42 hours).
 
-Each folder's `OUTLINE.md` is the leaf index: decks, sections and line numbers, proofs, sources and problem provenance. Planned folders hold a stub with the approved weekly scope.
+Each folder's `OUTLINE.md` is the leaf index: decks, sections and line numbers, proofs, sources and problem provenance.
 
 ## Archive
 

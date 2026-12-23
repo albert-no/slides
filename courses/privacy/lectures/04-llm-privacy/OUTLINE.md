@@ -1,6 +1,6 @@
 # privacy/lectures/04-llm-privacy/ — LLM privacy (W9–W11)
 
-**Status: built, in review** (job `2026-12-24-privacy-w09-w11`, folder 4 of the 14-week course map). The style follows folders 1–3. The lectures use rigorous mode: setup → intuition → qualified statement → proof on slides with one logical step per page → worked example. Each problem session goes task → attempt page → stepwise solution → checks. Every lecture runs 120 min and every problem session 60 min. Section budgets are listed below and match the paired notes.
+**Status: built, approved in folder review and integrated on the course branch** (job `2026-12-24-privacy-w09-w11`, `review-r3`, folder 4 of the 14-week course map). The style follows folders 1–3. The lectures use rigorous mode: setup → intuition → qualified statement → proof on slides with one logical step per page → worked example. Each problem session goes task → attempt page → stepwise solution → checks. Every lecture runs 120 min and every problem session 60 min. Section budgets are listed below and match the paired notes.
 
 Archived source (read-only): `../backup/02-generative/llm.html` (W9 background and W10 recall), `../backup/03-memorization/memorization-llm.html` (W9 canaries and exposure), `../backup/06-watermark/watermark.html` (W10) and `../backup/04-mia/mia5-llm.html` (W11). The historical problems come from the 2026 final (`../../exam/final26.tex` Problem 2, lines 132–187) and Homework 4 (`../../exam/hw4.tex` Problem 2, lines 96–146, and Problem 3, lines 156–214). The exam and archive files are unchanged.
 

@@ -1,6 +1,6 @@
 # privacy/lectures/01-privacy-foundations/ — Privacy foundations (W1–W3)
 
-**Status: built, in review** (job `2026-12-23-privacy-w01-w03`, folder 1 of the 14-week course map). Rigorous mode: setup → intuition → qualified theorem → proof on slides, one logical step per page → worked application. Every lecture runs 120 min and every problem session 60 min; section budgets are listed below and match the paired notes.
+**Status: built, approved in folder review and integrated on the course branch** (job `2026-12-23-privacy-w01-w03`, `review-r2`, folder 1 of the 14-week course map). Rigorous mode: setup → intuition → qualified theorem → proof on slides, one logical step per page → worked application. Every lecture runs 120 min and every problem session 60 min; section budgets are listed below and match the paired notes.
 
 Archived source (read-only): `../backup/01-dp/` (`dp1-reconstruction.html`, `dp2-pure-dp.html`, `dp3-properties.html`). Historical problems are adapted from `../../exam/hw1.tex`, `../../exam/hw2.tex` and the 2026 midterm; the exam files are unchanged.
 

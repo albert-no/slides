@@ -1,6 +1,6 @@
 # privacy/lectures/02-private-learning/ — Private learning (W4–W6)
 
-**Status: built, in review** (job `2026-12-23-privacy-w04-w06`, folder 2 of the 14-week course map). The style follows folder 1: rigorous mode, setup → intuition → qualified theorem → proof on slides with one logical step per page → worked application. Every lecture runs 120 min and every problem session 60 min. Section budgets are listed below and match the paired notes.
+**Status: built, approved in folder review and integrated on the course branch** (job `2026-12-23-privacy-w04-w06`, `review-r3`, folder 2 of the 14-week course map). The style follows folder 1: rigorous mode, setup → intuition → qualified theorem → proof on slides with one logical step per page → worked application. Every lecture runs 120 min and every problem session 60 min. Section budgets are listed below and match the paired notes.
 
 Archived source (read-only): `../backup/01-dp/` (`dp4-approximate-dp.html`, `dp6-rdp.html`, `dp5-erm.html`, `dp7-ml-paradigms.html`). Historical problems are adapted from `../../exam/hw1.tex`, `../../exam/hw2.tex`, `../../exam/hw3.tex` and the 2025 midterm (`../../overleaf/hw_exam/midterm25.tex`). The exam and archive files are unchanged.
 

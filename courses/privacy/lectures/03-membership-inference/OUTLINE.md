@@ -1,6 +1,6 @@
 # privacy/lectures/03-membership-inference/ — Membership inference (W7–W8)
 
-**Status: built, in review** (job `2026-12-23-privacy-w07-w08`, folder 3 of the 14-week course map). The style follows folders 1–2: rigorous mode, setup → intuition → qualified theorem → proof on slides with one logical step per page → worked example. Every lecture runs 120 min and every problem session 60 min. Section budgets are listed below and match the paired notes.
+**Status: built, approved in folder review and integrated on the course branch** (job `2026-12-23-privacy-w07-w08`, `review-r2`, folder 3 of the 14-week course map). The style follows folders 1–2: rigorous mode, setup → intuition → qualified theorem → proof on slides with one logical step per page → worked example. Every lecture runs 120 min and every problem session 60 min. Section budgets are listed below and match the paired notes.
 
 Archived source (read-only): `../backup/04-mia/` (`mia1-foundations.html`, `mia3-theory.html`, `mia4-modern.html`). Historical problems are adapted from the 2026 midterm (`../../exam/midterm26.pdf`, TeX `../../overleaf/hw_exam/midterm26.tex` lines 155–246) and Homework 4 (`../../exam/hw4.tex`, Problem 1, lines 35–91). The exam and archive files are unchanged.
 

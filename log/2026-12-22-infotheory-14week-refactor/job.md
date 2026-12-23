@@ -4,10 +4,10 @@ deck: courses/infotheory/lectures/ (14-week replacement series; existing 01–08
 audience / mode / duration: AAI5016 master's students / rigorous / 14 teaching weeks × scheduled (120+60) minutes; authored targets (90+40) minutes weekly, 42 scheduled hours
 baseline: 0f511326363c1080354ebb4b16b13ce89b329de5
 id commit: recorded per topic subjob; first folder bb28ef3dac0cb2ce062c9db3bd8f91397eaeecfa
-branch: 2026-12-22-infotheory-14week-refactor (local/origin/PR86 head e30bd168a8ee9598bd391046e27eba50bb88183a verified; plan-v9 P1 exact three-line documentation commit; all46local/12remote scoped refs absent; final work-r2/physical preservation report pending)
+branch: 2026-12-22-infotheory-14week-refactor (local/origin/PR86 head d90eb75bf5bd9689f6460ca617eaa37e37391f3d verified; final cumulative clarity review approved; closeout pending)
 pr: 86 — https://github.com/albert-no/slides/pull/86
-state: in-work
-round: original cumulative review1 completed; six clarity jobs approved (3/2/3/2/2/3 rounds); final cumulative clarity report/review2 pending under C27
+state: approved
+round: 2 cumulative review completed; approved at d90eb75bf5bd9689f6460ca617eaa37e37391f3d under C27; parent-log-only closeout pending
 albert decisions:
   - 2026-12-22 20:10 KST (C23): Albert requests an update after each commit or any limit hit. slides sends slides-review a one-line commit/status pointer with each new SHA; slides-review reports it to Albert, distinguishing committed, in-review and approved states. This replaces the previous milestone-only reporting cadence, not the review/merge gates.
   - 2026-12-22: Requested 14-week proposal, 2 lecture hours plus 1 problem-solving hour weekly; narrow/deep selection at existing depth; important deep-learning applications; archive existing 01–08 under lectures/backup/.
@@ -233,3 +233,12 @@ The child closeout gate is complete. **Authorize slides to fast-forward the exis
   - Dec23 14:42KST checkpoint e30bd168a8ee9598bd391046e27eba50bb88183a independently verified pushed/local/origin/PR86. Sole child of d0c4ebc; exactly the three outline-line replacements in plan-v9, no other path changed. Teaching and prior preservation checks remain unchanged. P1 complete; no cumulative approval yet.
   - All46scoped local refs and12remote topic refs are now independently absent, including final child/c13refs. Remote heads only parent/main; every unrelated pre-cleanup local/remote-tracking ref preserved. The physical five-tip bundle/clean-worktree evidence is still awaited in work-r2; no independent owner claim about that mount.
   - Continue existing plan-v9 P3; send work-r2 after checks and full cleanup/preservation report. Copy the latest parent/final-child living files with that normal report push; no separate record-only commit needed for this checkpoint. No new scope, teaching edits, PR or merge.
+
+
+## Final cumulative clarity approval — work-r2 reviewed
+
+- Exact pushed d90eb75bf5bd9689f6460ca617eaa37e37391f3d approved in review-r2, no blocking/preference findings. P1 is exact; report/records scoped and seven reviewer copies exact before living refresh. All six teaching trees retain exact approvals;1393paired pages,90/40 and1820minutes verified.
+- Independently reran56HTMLlints and all26recursive Python programs:23numerical/structural suites plus3figure helpers, all pass with identical/no new generated output. Plan-v10 records the correction to v9's24-program enumeration; no teaching/outline change or new review round. Known valid root lookup conventions accepted.
+- C28 scoped cleanup complete: all46local/12remote named refs absent, unrelated refs/main and parent preserved. Exact final5tips were ancestors; registered worktrees removed. Work-r2 contains complete preservation report; physical bundle/cleanliness checks remain explicitly implementation-reported because the owner cannot access that mount. E81/review-r2 state this boundary.
+- **Authorize parent-log-only closeout after d90eb75:** copy frozenreview-r2, frozenplan-v10 and currentparentjob/requests/evidence unchanged, all under log/2026-12-22-infotheory-14week-refactor/. No other file, child record, outline or teaching change; no branch recreation. Normal commit/push, then exact closeout pointer. Owner verifies every post-review commit before final PR metadata refresh.
+- PR86 stays open/unmerged. No new PR, main push, force push or merge. Albert remains the final check; no merge order or actual limit event.

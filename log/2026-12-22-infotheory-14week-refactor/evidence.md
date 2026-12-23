@@ -373,3 +373,28 @@ The source cutoff is the existing course. Original papers below verify retained 
 - Sole blockerF18: sixP06proof-list locators in leaf OUTLINE line118 missed the one-line shift, though section ranges were updated. Childplan-v3 authorizes only the six locator updates and records; teaching/check/figure bytes stay fixed at307171f.133/139leaf boundaries currentlyvalid, all139required. No new source/content/time unit.
 - Parent/PR86 independently verified494dec7 open/unmerged, base/main0f511326363c1080354ebb4b16b13ce89b329de5. C27 permits this routine third round; no escalation, parentFF, nextfolder, main/merge authorization or actual quota event. Parent integrated inventory987; child1152pendingapproval.
 - Label: exact-artifact verification / bounded documentation correction.
+
+
+## E57 — W5–W8 clarity approved; child-log closeout pending
+- Approved exactc4004fcc1a64b4431434865180e7ea503385d08d (doc71401c0); local/origin/RESTverified and11reviewercopiesexact. Review-r3closesF01–F18; all139leafboundarypointersvalid. Sole non-logchangefrom307171f is leafline118; allteaching/check/figure/sharedassetbytesidentical, so existing render/numerical evidence remains applicable.413pairedpages/90–40/workpausesunchanged; childcourse1152.
+- Parent/PR86 independently494dec7open/unmerged, main/base0f511326363c1080354ebb4b16b13ce89b329de5. Nextonlychild-logcloseout, then verification and separate exact integration order; W9–W10 still held. Parentliving/statusrefreshdeferrednextauthorizedtopicrecord. No newPR/main/merge authorization or quota event.
+- Label: exact review approval / preservation and progression gate.
+
+
+## E58 — W5–W8 clarity closeout verified; exact integration authorized
+- Exact pushed15358ea127eab33187975fc9f0b47d0cfd628313 verifiedlocal/origin/GitHubREST, sole direct child of approvedc4004fcc1a64b4431434865180e7ea503385d08d. Diffonlychildlogreview-r3/job/evidence;4reviewercopiesbyte-exactincludingunchangedrequests. No teaching/outline/parent changes afterapprovedSHA.
+- Parentlocal/origin/PR86 remains494dec7ca9b08d104fd11100c8145c92f6570ecd, open/unmerged, main/base0f511326363c1080354ebb4b16b13ce89b329de5. Verifiedancestor relation permits normal fast-forward to15358ea127eab33187975fc9f0b47d0cfd628313. Parentjob.md gives exactworkorder; no newcommit/filecopy/statusrefresh/main/force/delete/merge.
+- AwaitexactintegrationpointerandverificationbeforecompleteW9–W10clarityplanrelease. Currentliving/statusrefreshdeferrednextauthorizedtopicrecord. Noquotaevent.
+- Label: exactcloseout/preservationverification and authorized progression gate.
+
+## E59 — W5–W8 clarity integrated; complete W9–W10 clarity plan released
+- Following10:29KST pointer, local/origin parent refs and GitHub REST PR86 independently match15358ea127eab33187975fc9f0b47d0cfd628313. Open/unmerged; remote main and PR base0f511326363c1080354ebb4b16b13ce89b329de5. Clarifies shorthand in prior checkpoints: local main is oldercaa3470760d4d2416bfccc47779f96e8d6c0a5c2, not the frozen remote baseline. Exact494dec7→15358ea normal fast-forward complete, no new integration commit.
+- Integrated W5–W8 clarity approvedc4004fc/closeout15358ea, allF01–F18closed. Current course1152main/note pages=791lecture+361problem,28pairs,90/40unchanged. No renewed all-course visual-review claim.
+- Complete medium `2026-12-23-infotheory-w09-w10-clarity/plan-v1.md` releases only folder4 at exact15358ea: targets64/74/34/32=204paired pages versus123, preserves all123baseline group budgets and90/90/40/40, P09work4+4+5 andP10work5+5. Course target1233=850+383, not achieved. P1–P4 preserve existing argument/proofs/source set and expand prediction/critic/image-text matching/prompt context. Four existing baseline numerical suites pass; childE18–E22 record exact navigation/source/check details.
+- Deferred parentE45 WLLN/AEP and prior W5clarityE21 RD/Gaussian pointers are now assigned to this child, along with current MI/CE/chain/DPI locators and leaf notation/attribution. Other-folder teaching stays protected. First record copies child4files,currentparentlivingfiles,completedW5clarityjob.md; W5leaf/series status-only refresh allowed. Reviewer scratch is not copied.
+- Parent/PR86 stays15358ea during child review. As-needed rounds perC27, then child-log closeout and separately verified parent integration; W11–W14 clarity held. PR body status refresh does not move branch. No newPR/main/force/delete/merge or actual usage-limit event.
+- Label: exact integration verification, author-authorized medium plan and scoped progression gate.
+
+## E60 — Final W9–W10 plan-v1 count correction before release
+- Supersedes E59's preliminary target counts only. The final DESIGN_SYSTEM §5 check adds a separate DV proof-route frame within the same S22 three-minute budget, and makes its recap a labelled algebraic chain. Final targets **65/74/34/32 =205** paired pages, course **1234 =851lecture+383problem**; all123baseline group budgets/260min/work pauses unchanged. Child E23 records the exact pre-release correction; plan-v1, job headers and prospective map agree. Counts are not yet implemented. Gate/scope/source decisions in E59 are unchanged.
+- Label: final pre-release design/accounting correction, not new course scope.

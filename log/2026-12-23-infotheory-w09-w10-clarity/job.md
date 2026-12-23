@@ -1,0 +1,20 @@
+job: 2026-12-23-infotheory-w09-w10-clarity
+size: medium
+deck: courses/infotheory/lectures/04-variational-contrastive/ (lectures09–10 and problems09–10 with paired notes)
+audience / mode / duration: AAI5016 master's / rigorous theory and friendlier application exposition / two90-minute lectures and two40-minute problem sessions
+baseline: 15358ea127eab33187975fc9f0b47d0cfd628313
+id commit: inherited IDs; mapped splits accompany main/note content, no new ID-only pass
+branch: 2026-12-23-infotheory-w09-w10-clarity (authorized creation from exact baseline; not yet reported created)
+pr: 86 — https://github.com/albert-no/slides/pull/86 (sole cumulative parent PR; no child PR)
+state: in-work
+round: 0; review rounds as needed under Albert C27
+albert decisions:
+  - C24–C26 require friendly stepwise slides, fuller application background and meaningful readability hierarchy. C27 authorizes as-needed review rounds and sequential continuation. C23 requires exact commit/limit reporting; C22 actual limits pause work for five hours.
+  - Medium scope: existing W9–W10 argument, selected sources/theorems/proofs/examples and historical questions stay. No new literature, architecture or theorem unit. Parent plans v6/v7 and original syllabus/timing remain applicable.
+  - W5–W8 clarity approvedc4004fcc1a64b4431434865180e7ea503385d08d, child-log closeout15358ea127eab33187975fc9f0b47d0cfd628313 verified. Following10:29KST integration pointer, parent local/origin/PR86 head independently match15358ea; PR open/unmerged; remote main and PR base0f511326363c1080354ebb4b16b13ce89b329de5. Local main is oldercaa3470, not the remote baseline. Integration gate complete, no new integration commit.
+  - Complete plan-v1 now releases folder4 only, P1–P4. Targets L09/L10/P09/P10 =65/74/34/32 paired pages,205versus123; exact123baseline group budgets,90/90/40/40 and uninterrupted P09work4+4+5/P10work5+5 preserved. Course target1234=851lecture+383problem versus current1152; not achieved before implementation.
+  - Expand paired observations, normalized prediction heads, real critics, image/text encoders, minibatch matching and prompt inference. Retain all main BA/DV/InfoNCE proofs, finite-positive CLIP corollary and population-versus-sample/calibration boundaries. Source evidence E01–E17 inherited unchanged; E18–E23 current baseline/background/locators/checks/heading correction. Four baseline numerical suites pass.
+  - E20 repairs the deferred WLLN/AEP and information/Gaussian RD locators, other current prerequisite references and leaf notation; other-folder teaching remains protected. Root/series/leaf counts and pointers plus completed W5–W8 status-only refresh are authorized shared surfaces.
+  - First record copies child job/requests/evidence/plan-v1, current parent job/requests/evidence and completed W5–W8 clarity job.md unchanged. Do not copy reviewer scratch or rewrite frozen records. Refresh living files at normal record pushes; report every SHA local/pushed.
+  - Work-r1 requires all-page main/note source review and all-main-page visual inspection, four numerical suites,8HTML lints, actual narrow-note checks, ID/time/page maps and protected-file diff. No implementation approval is implied by this plan.
+  - Next gate: exact pushedwork-r1, review/correction rounds as needed, then child-log-only closeout, verification, separate exact parent integration order and verification. Parent/PR86 stays15358ea during child work. W11–W14 clarity held. No main/force push, new PR, branch deletion or merge; no actual usage-limit event or recovery timer.

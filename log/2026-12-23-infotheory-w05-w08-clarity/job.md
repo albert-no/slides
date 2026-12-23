@@ -4,7 +4,7 @@ deck: courses/infotheory/lectures/03-lossy-quantization/ (lectures05–08 and pr
 audience / mode / duration: AAI5016 master's / rigorous, friendlier stepwise exposition / four90-minute lectures and four40-minute problem sessions
 baseline: 494dec7ca9b08d104fd11100c8145c92f6570ecd
 id commit: inherited IDs; splits accompany main/note content, no new ID-only pass
-branch: 2026-12-23-infotheory-w05-w08-clarity (created from exact494dec7; approved pushed headc4004fcc1a64b4431434865180e7ea503385d08d; child-log-only closeout authorized, parent stays494dec7 during child work/review)
+branch: 2026-12-23-infotheory-w05-w08-clarity (created from exact494dec7; approved contentc4004fcc1a64b4431434865180e7ea503385d08d; pushed child-log closeout15358ea127eab33187975fc9f0b47d0cfd628313 verified, parent integrated exact15358ea after the verified10:29KST pointer)
 pr: 86 — https://github.com/albert-no/slides/pull/86 (existing cumulative parent PR; no child PR)
 state: approved
 round: 3 completed; approved under Albert C27
@@ -36,3 +36,7 @@ albert decisions:
 
   - APPROVED: review-r3 atc4004fcc1a64b4431434865180e7ea503385d08d; allF01–F18closed. F18's6locatorscorrect, all139leafboundariesvalid; onlyleafline118changedoutsideauthorizedrecords since307171f, allteaching/check/assetsidentical.413pairedpages/all248budgets/90–40/workpausesunchanged; childcourse1152.
   - NEXT ORDER: one child-log-only closeout afterc4004fc, copying review-r3/currentchildjob/requests/evidence unchanged. Touch only log/2026-12-23-infotheory-w05-w08-clarity/. No parentrecord, outline/status, teaching or otherchild change. Currentparentliving/statusrefreshdeferrednextauthorizedtopicrecord. SendexactpushedcloseoutSHA; parent494dec7andW9–W10stayhelduntilseparateverification/integrationorder/nextplan. No merge or actual quota event.
+
+  - CLOSEOUT VERIFIED:15358ea127eab33187975fc9f0b47d0cfd628313 is the sole direct child afterapprovedc4004fc, touchingonlythischildlog(review-r3/job/evidence). All4reviewercopiesincludingunchangedrequestsmatchedbyte-for-byte;childlocal/origin/GitHubRESTmatch. Parentlocal/origin/PR86still494dec7open/unmerged. Separateexactintegrationorderisnowinparentjob.md; thisupdatedchildheadercopywaitsnextauthorizedtopicrecord. No newchildcommitneeded.
+
+  - INTEGRATION VERIFIED: after10:29KST pointer, parent local/origin/GitHub REST PR86 match15358ea127eab33187975fc9f0b47d0cfd628313, open/unmerged; remote main/base unchanged0f5113. Exact494dec7→15358ea order is complete, no new commit. This child's clarity job is fully complete/integrated; living-header copy and status-only labels belong to the next authorized W9–W10 record. No further child commit or merge order.

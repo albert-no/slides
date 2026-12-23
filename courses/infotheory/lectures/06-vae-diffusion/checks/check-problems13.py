@@ -10,24 +10,24 @@ Source: Final 2025 Problem 3(a)-(b), exam/final25.tex lines 243-271, key 278-293
 
 Covers
   Part A  Mod-3 arithmetic: for each fixed v, u -> u(-)v and u -> u(+)v permute {0,1,2};
-          the S07a table entries; (+) and (-) are inverse.
+          the S07a2 table entries; (+) and (-) are inverse.
   Part B  The chain (i)-(iv) on 2000 random feasible joint laws of (U,V) (some with zeros),
           with D = E d(U,V) + slack <= 1: I = H(U)-H(U|V), H(U|V) = H(Z|V) for Z = U(-)V,
-          H(Z|V) <= H(Z) <= phi(D), and the exact gap identity (S10)
+          H(Z|V) <= H(Z) <= phi(D), and the exact gap identity (S10b)
               I(U;V) = H(U) - phi(D) + I(Z;V) + [phi(D) - H(Z)].
-          Also the S07b counterexample V = U (Z = 0) for an unconditional "translation".
-  Part C  Error entropy (S12): H(Z) = h2(e) + e H(Z | Z!=0) <= h2(e) + e on random ternary laws,
+          Also the S07b2 counterexample V = U (Z = 0) for an unconditional "translation".
+  Part C  Error entropy (S12a-S12b): H(Z) = h2(e) + e H(Z | Z!=0) <= h2(e) + e on random ternary laws,
           equality for the equal split; e = 0 convention.
-  Part D  phi(D) (S13, S14): brute-force maximum of H(Z) over the ternary grid with step 1/240,
+  Part D  phi(D) (S13a-S13b, S14): brute-force maximum of H(Z) over the ternary grid with step 1/240,
           for D = k/24, k = 0..24 (includes 0, 1/4, 2/3, 1), equals the piecewise formula;
           g'(e) = log2(2(1-e)/e) versus a central difference; sign change at 2/3; g(2/3) = log2 3.
-  Part E  Construction (S19-S21) on the same D grid: V uniform, Z independent with
+  Part E  Construction (S19a-S21b) on the same D grid: V uniform, Z independent with
           (1-e*, e*/2, e*/2), e* = min(D, 2/3), U = V(+)Z.  U uniform, Z independent of V,
           H(U|V) = H(Z) = phi(D), distortion = e* <= D, I(U;V) = log2 3 - phi(D) = R(D).
-  Part F  S15 comparison at D = 1 and the exact D = 1/4 table of S22 (Fractions), parsed from
+  Part F  S15 comparison at D = 1 and the exact D = 1/4 table of S22a (Fractions), parsed from
           the deck, with phi(1/4), R(1/4) and the displayed roundings.
   Part G  Deck/note structure: S14 figure block regenerated and compared byte for byte;
-          displayed numbers on S13, S15, S21, S22; slide/article order and comment IDs; pace
+          displayed numbers on S13a/S13b, S15, S21b, S22b; slide/article order and comment IDs; pace
           lines (row minutes, section budgets 1/16/8/15, total 40, 8 student-work minutes);
           slide counter; C0 control characters in deck and note.
   Part H  Mutation tests (each must FAIL): phi = h2(D)+D beyond 2/3 (wrong branch), forcing
@@ -178,7 +178,7 @@ def chain_ok(P, D, phi_fn=phi, reverse_iii=False):
         return False
     gap3 = hz - hzv                                                    # I(Z;V)
     gap4 = phi_fn(D) - hz
-    return isclose(i_, hu - phi_fn(D) + gap3 + gap4, abs_tol=1e-9)    # S10 identity
+    return isclose(i_, hu - phi_fn(D) + gap3 + gap4, abs_tol=1e-9)    # S10b identity
 
 
 nB = 0
@@ -187,16 +187,16 @@ for _ in range(2000):
     P = random_joint()
     d = distortion(P)
     D = min(Fr(1), d + Fr(rng.randint(0, 6), 24))
-    ok(chain_ok(P, D), "chain (i)-(iv) or S10 identity failed on a feasible law")
+    ok(chain_ok(P, D), "chain (i)-(iv) or S10b identity failed on a feasible law")
     if not chain_ok(P, D, reverse_iii=True):
         rev_failed = True
     nB += 1
-# S07b counterexample: V = U uniform gives Z = 0 although H(U) = log2 3
+# S07b2 counterexample: V = U uniform gives Z = 0 although H(U) = log2 3
 Pdiag = [[Fr(1, 3) if u == v else Fr(0) for v in range(3)] for u in range(3)]
 Qd = Z_joint(Pdiag)
 ok(H([sum(Qd[z]) for z in range(3)]) == 0 and isclose(H(marg_u(Pdiag)), LOG3),
    "V = U counterexample")
-print(f"Part B: chain (i)-(iv) and the S10 gap identity on {nB} random feasible laws")
+print(f"Part B: chain (i)-(iv) and the S10b gap identity on {nB} random feasible laws")
 
 # ---------------------------------------------------------------- Part C
 for _ in range(2000):
@@ -347,7 +347,8 @@ ok(f"{LOG3:.3f}" == "1.585" and "1.585" in s15, "S15 shows log2 3 = 1.585")
 
 e, pz, P = construction(Fr(1, 4))
 ok(pz == [Fr(3, 4), Fr(1, 8), Fr(1, 8)], "D = 1/4 noise law")
-s22 = block(deck, "S22")
+s22 = block(deck, "S22a")  # joint table
+s22b = block(deck, "S22b")  # displayed values
 
 
 def parse_table(b):
@@ -364,15 +365,18 @@ def table_ok(b):
     return T == P and sum(map(sum, T)) == 1 and distortion(T) == Fr(1, 4)
 
 
-ok(table_ok(s22), "S22 joint table differs from the construction at D = 1/4")
+ok(table_ok(s22), "S22a joint table differs from the construction at D = 1/4")
 phi14, R14 = phi(Fr(1, 4)), R(Fr(1, 4))
 ok(isclose(phi14, 1.061278124459, abs_tol=1e-12) and isclose(R14, 0.523684376262, abs_tol=1e-12),
    "E12 values phi(1/4), R(1/4)")
 for shown in (f"{LOG3:.4f}", f"{phi14:.4f}", f"{R14:.4f}"):
-    ok(shown in s22, f"S22 missing displayed value {shown}")
+    ok(shown in s22b, f"S22b missing displayed value {shown}")
 ok(f"{LOG3:.4f}" == "1.5850" and f"{phi14:.4f}" == "1.0613" and f"{R14:.4f}" == "0.5237"
    and Fr("1.5850") - Fr("1.0613") == Fr("0.5237"), "S22 roundings")
-ok(r"6\cdot\tfrac1{24}=\tfrac14" in s22, "S22 distortion display")
+ok(r"6\cdot\tfrac1{24}=\tfrac14" in s22b, "S22b distortion display")
+ok(Fr(1, 4) + 2 * Fr(1, 24) == Fr(1, 3) and r"\tfrac14+2\cdot\tfrac1{24}=\tfrac13" in s22
+   and all(sum(r_) == Fr(1, 3) for r_ in P) and all(x == Fr(1, 3) for x in marg_v(P)),
+   "S22a marginal display")
 print("Part F: S15 comparison and the exact D = 1/4 table, phi(1/4) ~ 1.0613, R(1/4) ~ 0.5237 bits")
 
 # ---------------------------------------------------------------- Part G: S14 figure
@@ -392,28 +396,28 @@ ok(all(phi(Fr(k + 1, 150)) > phi(Fr(k, 150)) for k in range(100)), "phi strictly
 print("Part G: S14 figure regenerated exactly (151 + 51 vertices, axes and labels)")
 
 # other displayed strings
-s13 = block(deck, "S13")
-ok(r"\log\frac{2(1-e)}{e}" in s13 and r"e^*=\min\bigl(D,\tfrac23\bigr)" in s13, "S13 displays")
-s21 = block(deck, "S21")
-ok("1.585" in s21 and r"\log 3-h_2(D)-D" in s21, "S21 displays")
-s07a = block(deck, "S07a")
+s13a, s13b = block(deck, "S13a"), block(deck, "S13b")
+ok(r"\log\frac{2(1-e)}{e}" in s13a and r"e^*=\min\bigl(D,\tfrac23\bigr)" in s13b, "S13a/S13b displays")
+s21 = block(deck, "S21b")
+ok("1.585" in s21 and r"\log 3-h_2(D)-D" in s21, "S21b displays")
+s07a = block(deck, "S07a2")
 rows = re.findall(r"<tr>(.*?)</tr>", s07a, re.S)[1:]
 shown = [[int(c) for c in re.findall(r'<td class="tr13-num">\$(\d)\$</td>', r_)] for r_ in rows]
-ok(shown == S07A_TABLE, "S07a permutation table")
+ok(shown == S07A_TABLE, "S07a2 permutation table")
 
 # structure: slide comments, articles, counter
-deck_ids = re.findall(r"<!-- (S\d\d[a-z]?) — ", deck)
-note_ids = re.findall(r"<!-- (S\d\d[a-z]?) — ", note)
+deck_ids = re.findall(r"<!-- (S\d\d[a-z]?\d?) — ", deck)
+note_ids = re.findall(r"<!-- (S\d\d[a-z]?\d?) — ", note)
 slides = re.findall(r'<div class="slide[ "]', deck)
 ok(deck_ids == note_ids, "deck and note comment IDs differ")
 ok(len(slides) == len(deck_ids) == note.count("<article"), "slide/article count")
 ok(f'id="slideNum">1 / {len(slides)}<' in deck, "slide counter total")
-sid_deck = re.findall(r'<div class="slide[^"]*" data-slide-id="(S\d\d[a-z]?)"', deck)
-sid_note = re.findall(r'<article data-slide-id="(S\d\d[a-z]?)"', note)
+sid_deck = re.findall(r'<div class="slide[^"]*" data-slide-id="(S\d\d[a-z]?\d?)"', deck)
+sid_note = re.findall(r'<article data-slide-id="(S\d\d[a-z]?\d?)"', note)
 ok(not (sid_deck or sid_note) or (sid_deck == deck_ids and sid_note == note_ids),
    "data-slide-id, when present, must equal the comment IDs on every slide and article")
-dt = re.findall(r"<!-- (S\d\d[a-z]?) — (.*?) -->", deck)
-nt = re.findall(r"<!-- (S\d\d[a-z]?) — (.*?) -->", note)
+dt = re.findall(r"<!-- (S\d\d[a-z]?\d?) — (.*?) -->", deck)
+nt = re.findall(r"<!-- (S\d\d[a-z]?\d?) — (.*?) -->", note)
 ok(dt == nt, "deck and note comment titles differ")
 h2s = re.findall(r"<h2>(\d+)\. ", note)
 ok([int(x) for x in h2s] == list(range(1, len(slides) + 1)), "note h2 numbers = page numbers")

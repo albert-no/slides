@@ -1,6 +1,6 @@
 # Figure provenance — 06-vae-diffusion, Lecture 13 (package P1)
 
-## lecture13-kingma2014-fig1.png (lecture13 S05)
+## lecture13-kingma2014-fig1.png (lecture13 S05a, p6)
 - Source: D. P. Kingma and M. Welling, "Auto-Encoding Variational Bayes", arXiv 1312.6114v11,
   Figure 1 (PDF page 2). Source PDF sha256
   `bdcb63b79ed88f64f8ee2d43a721930d01dde5441a4dba20ecaa2342b34e017c`.

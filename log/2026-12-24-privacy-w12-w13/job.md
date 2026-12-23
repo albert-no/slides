@@ -7,7 +7,7 @@ id commit: bf9f1be5d0869634fb65e86a2d3ceffce6080b40 (IDs plus four check adaptat
 branch: 2026-12-24-privacy-w12-w13 (created from exact baseline; initial pushed checkpoint 1d73c8965e768762873cea1a713ec80331fa882f)
 pr: none; child of2026-12-23-privacy-14week-refactor, no separate PR
 state: in-work
-round: 1 of 3
+round: 2 of 3
 albert decisions:
   - C18 approves parentplan-v2 stages1–3; C19–C22 authorize sequential folders, per-folder commits, actual-limit five-hour recovery and brief Slack commit/limit updates. This full stage4 plan implements those decisions without a curriculum/depth/time change.
   - Parent4de9483 independently verified: direct child of approved folder4 closeout6f121a8, only three parentlog paths changed, all six parent reviewer copies matched before living updates, frozen prior checkpoints unchanged and REST head matches. Four of six folders integrated,887main+887notes1980min. Administrative verification consumes no parent content-review round.
@@ -34,12 +34,20 @@ albert decisions:
   - Accept six splits, corrected W12 problemS25 interpretation and Dwork–Roth AppendixA.1 citation. E17–E20 append source-locator/protocol/qualification/audit corrections. Frozen plan-v1/work-r1 stay unchanged. Continue on existing branch from55ae905; pair main/notes, split if needed without more minutes, refresh authorized outlines and child records, return complete work-r2 exact pushed SHA and F01–F15 dispositions. No initial checkpoint recreation or history rewrite.
   - Pushed-commit Slack update issued for55ae905 and its content/IDs-checks/outline commits. No actual session limit/timer. Parent remains4de9483, folders1–4 integrated887/887/1980; folder5 built1058/1058/2340 cumulative is not approved or integrated. Folder6/F09/PR/merge/main and accepted teaching remain held.
 
+  - Round2 work pointer received: exact866d789728d7e5690f47ae1bdbc094a1662fb026, reported173 main/notes360min. Exact-commit changed-pages-and-neighbours review in progress; no verdict yet. Parent/folder6/F09/PR/merge gates unchanged.
+
+  - Round2 completed at866d789728d7e5690f47ae1bdbc094a1662fb026 (contentbd76a6e): revise. F04/F10/F14 remain localized blocking items; newF16 handles zero-valued harmonic-mean components andF17 repairs a retained historical-Hessian note sentence missed in r1. Other r1 findings closed, including F15 accounting/assertion scope. Activeplan-v2 unchanged; no new scope/depth/time. Return work-r3 on existingbranch; one routine review round remains.
+  - Independently verified56/32/57/28=173 main/notes360min, all row/section timings;70 changed/paired/neighbour main renders read, changed note text/narrow samples checked;4checks/8lints/print/narrow/geometrypass. Semanticoutlineanchors need F14 despite rangecheckpass. RESTchild866d789/parent4de9483 verified. Sixnewcommits628b0b7,cc49f48,dc0cfa1,45465b3,bd76a6e,866d789; onlyauthorizedchildteaching/checks/threeoutlines/logs.
+  - Accept TOFU §2.2.2 prose normalization with explicit Table1 conflict disclosure (E21). E22 corrects reviewer r1's mistaken two-minute S18 wording: authoritative one minute retained0.5+0.5. No new plan needed, no history/frozen-record rewrite. Builtcumulative1060/1060/2340 remainsunintegrated; parent4de9483 at887/887/1980. Folder6/F09/PR/merge held, no actual sessionlimit/timer.
+
 ## Sizing and approval gate
 Large: two new weekly lecture/problem pairs in a structural refactor. Parent approved audience/objectives/exclusions/evidence/argument/time budgets supply stages1–3. Complete childplan-v1 is the stage4 build contract, released by its pointer. No new curriculum/depth/time approval is needed for these corrected source-faithful implementations. Maximum three review rounds, only blocking findings trigger another. Reviewer writes records only; slides owns every teaching/source edit and commit.
 
 ## Records
 - requests.md: unchanged C01–C22 copied from parent, append-only.
-- evidence.md: E01–E20, append-only source versions, corrected solutions/protocol/qualifiers and independent audit.
+- evidence.md: E01–E22, append-only source versions, corrected solutions/protocol/qualifiers and independent audit.
 - plan-v1.md: frozen original stage4 build order, now superseded for corrections; original targets55/29/53/28=165 each,360min.
 - plan-v2.md: active complete correction order; preserve original row/section/total minutes and existing six splits, allow further splits.
 - review-r1.md: exact55ae905, revise, F01–F14 blocking/F15 nonblocking.
+
+- review-r2.md: exact866d789, revise; five remaining blocking items F04/F10/F14/F16/F17, one review round left.

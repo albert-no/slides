@@ -44,15 +44,15 @@ def close(x, y, msg, tol=TOL):
 
 
 # ---------------------------------------------------------------- problems05, part 1)
-print("problems05 S07-S10: parity counterexample (outcome = (x, y1, y2))")
+print("problems05 S07a-S10b: parity counterexample (outcome = (x, y1, y2))")
 par = {}
 for y1, y2 in itertools.product((0, 1), repeat=2):
     par[(y1 ^ y2, y1, y2)] = F(1, 4)
 assert sum(par.values()) == 1
-# S07: four equiprobable triples, truth table
+# S07a-S07b: four equiprobable triples, truth table
 assert sorted(par) == [(0, 0, 0), (0, 1, 1), (1, 0, 1), (1, 1, 0)]
 print("  ok  four equiprobable triples (x,y1,y2): 000, 011, 101, 110")
-# S08: exact independence X _|_ Y1 and X _|_ Y2 (factorization, not correlation)
+# S08a-S08b: exact independence X _|_ Y1 and X _|_ Y2 (factorization, not correlation)
 for j in (1, 2):
     pxy = marginal(par, (0, j))
     px = marginal(par, (0,))
@@ -74,7 +74,7 @@ close(MI(par, (0,), (1,)) + CMI(par, (0,), (2,), (1,)), MI(par, (0,), (1, 2)),
 close(MI(par, (1,), (2,)), 0.0, "I(Y1;Y2) = 0 (fair independent inputs)")
 
 # ---------------------------------------------------------------- problems05, part 2)
-print("problems05 S16: bottleneck sharpness illustration (E15)")
+print("problems05 S16a-S16b: bottleneck sharpness illustration (E15)")
 # outcome = (b, u, v); X1 = (b,u), X2 = b, X3 = (b,v)
 base = {(b, u, v): F(1, 8) for b, u, v in itertools.product((0, 1), repeat=3)}
 joint = {}
@@ -183,8 +183,8 @@ for mu in (0.5, 1.0, 3.0):
     D = integrate(lambda x: g(x) * math.log(g(x) / f(x)), 0, 2 * mu)
     close(D, -hg - cross, f"    D(g||f) = -h(g) - E_g ln f")
     assert D > 0 and hg < 1 + math.log(mu)
-# illustration table, mean mu = 1 (S17): Exp(1), Gamma(2, scale 1/2), Uniform(0,2)
-print("problems06 S17 illustration, mean 1")
+# illustration table, mean mu = 1 (S17b): Exp(1), Gamma(2, scale 1/2), Uniform(0,2)
+print("problems06 S17b illustration, mean 1")
 close(1.0, 1.0, "Exp(1): h = 1 nat")
 gam = lambda x: 4 * x * math.exp(-2 * x)  # Gamma(shape 2, scale 1/2), mean 1
 close(integrate(gam, 0, 40), 1.0, "Gamma(2, 1/2) normalization")

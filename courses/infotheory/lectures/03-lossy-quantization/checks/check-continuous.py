@@ -219,4 +219,17 @@ if os.path.exists(DECK):
 else:
     print('SKIP figure comparison (deck not found)')
 
+# Deck and note stay in step: same slide IDs in the same order, 65 slides, total shown as 1 / 65.
+NOTE = DECK.replace('.html', '-note.html')
+if os.path.exists(DECK) and os.path.exists(NOTE):
+    import re
+    deck_ids = re.findall(r'<div class="slide[^"]*" data-slide-id="([^"]+)"', open(DECK, encoding='utf-8').read())
+    note_ids = re.findall(r'<article data-slide-id="([^"]+)"', open(NOTE, encoding='utf-8').read())
+    assert deck_ids == note_ids, 'deck and note slide IDs differ'
+    assert len(deck_ids) == 65 and len(set(deck_ids)) == 65, len(deck_ids)
+    assert '1 / 65' in open(DECK, encoding='utf-8').read()
+    ok('IDs: deck and note list the same 65 slide IDs in order')
+else:
+    print('SKIP ID comparison (deck or note not found)')
+
 print('ALL CHECKS PASSED')

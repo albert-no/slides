@@ -39,7 +39,7 @@ ham = lambda a, b: int(a != b)
 sq = lambda a, b: (a - b) ** 2
 assert (ham(x, 2), ham(x, 0)) == (1, 1)
 assert (sq(x, 2), sq(x, 0)) == (1, 9)
-ok("S03: x=3, xhat=2 vs 0 -> Hamming 1,1; squared 1,9")
+ok("S03b: x=3, xhat=2 vs 0 -> Hamming 1,1; squared 1,9")
 
 # ---------- S10: zero-rate distortion ----------
 # fair bit, Hamming: D0 = min_xh E d(X,xh) = 1/2
@@ -54,7 +54,7 @@ D0_b = min(F(3, 4) * ham(0, h) + F(1, 4) * ham(1, h) for h in (0, 1))
 assert D0_b == F(1, 4)
 for r in [F(k, 20) for k in range(21)]:
     assert F(3, 4) * r + F(1, 4) * (1 - r) == F(1, 4) + r / 2
-ok("S27: biased bit P(X=1)=1/4, D=1/4: D0=1/4; independent Bern(r) costs 1/4 + r/2 -> only r=0")
+ok("S27b: biased bit P(X=1)=1/4, D=1/4: D0=1/4; independent Bern(r) costs 1/4 + r/2 -> only r=0")
 
 # ---------- S12: mixing two test channels (random finite checks) ----------
 rng = random.Random(6)
@@ -76,7 +76,7 @@ for trial in range(500):
     for th, (w, qq) in enumerate([(lam, q1), (1 - lam, q2)]):
         I_joint += w * mi(px, qq)
     assert mi(px, ql) <= I_joint + 1e-12
-ok("S12: 500 random mixes: distortion mixes linearly; I(q_lambda) <= lambda I1 + (1-lambda) I2")
+ok("S12a2/S12b1: 500 random mixes: distortion mixes linearly; I(q_lambda) <= lambda I1 + (1-lambda) I2")
 
 # ---------- S21-S24: binary rate-distortion ----------
 D = F(1, 4)
@@ -96,7 +96,7 @@ assert joint[(0, 1)] + joint[(1, 0)] == D                      # P(X != Xhat) = 
 qf = [[joint[(xx, h)] / F(1, 2) for h in (0, 1)] for xx in (0, 1)]
 assert qf == [[F(3, 4), F(1, 4)], [F(1, 4), F(3, 4)]]          # forward law = BSC(1/4)
 assert isclose(mi([F(1, 2), F(1, 2)], qf), R, rel_tol=1e-12)
-ok("S23: backward channel at D=1/4: X fair, distortion 1/4, forward BSC(1/4), I = 1 - H_b(1/4)")
+ok("S23a-S23c: backward channel at D=1/4: X fair, distortion 1/4, forward BSC(1/4), I = 1 - H_b(1/4)")
 # S22: lower bound I >= 1 - H_b(P(E=1)) >= 1 - H_b(D) for random fair-source channels
 for trial in range(2000):
     a, b = rng.random(), rng.random()          # q(1|0)=a, q(0|1)=b
@@ -107,7 +107,7 @@ for trial in range(2000):
     if pe <= 0.5:
         for Dt in (pe, min(0.5, pe + 0.1)):
             assert I >= 1 - Hb(Dt) - 1e-12
-ok("S22: 2000 random channels on a fair bit satisfy I >= 1 - H_b(P(E=1)) >= 1 - H_b(D)")
+ok("S22b: 2000 random channels on a fair bit satisfy I >= 1 - H_b(P(E=1)) >= 1 - H_b(D)")
 # binary R_I by brute force on a grid of channels agrees with 1 - H_b(D)
 grid = [k / 200 for k in range(201)]
 for Dt in (0.05, 0.1, 0.25, 0.4):
@@ -124,16 +124,16 @@ ball = sum(terms)
 assert ball == 190051 and 2 ** n == 16777216
 p_hit = F(ball, 2 ** n)
 assert isclose(float(p_hit), 0.0113279223442, rel_tol=1e-10)
-ok(f"S26: sum_(k<=6) C(24,k) = {ball}; hit probability {ball}/{2**n} = {float(p_hit):.10f}")
+ok(f"S26a: sum_(k<=6) C(24,k) = {ball}; hit probability {ball}/{2**n} = {float(p_hit):.10f}")
 M_asym = 2 ** (n * R)
 assert isclose(M_asym, 23.09, abs_tol=0.01) and ceil(M_asym) == 24
 p_any = 1 - (1 - p_hit) ** 24
 assert round(float(p_any), 4) == 0.2392 and round(float(p_any), 2) == 0.24
 assert round(float(24 * p_hit), 2) == 0.27
-ok(f"S26: 2^(24 R(1/4)) = {M_asym:.2f} -> 24 candidates; P(some hit) = {float(p_any):.4f}; expected hits = {float(24*p_hit):.4f}")
+ok(f"S26b: 2^(24 R(1/4)) = {M_asym:.2f} -> 24 candidates; P(some hit) = {float(p_any):.4f}; expected hits = {float(24*p_hit):.4f}")
 # ball bound used in the note: |B| <= 2^(n H_b(1/4)) and per-candidate probability <= 2^(-n R(1/4))
 assert ball <= 2 ** (n * hb) and float(p_hit) <= 2 ** (-n * R)
-ok(f"note S26: ball bound 2^(-24 R) = {2**(-n*R):.4f} >= {float(p_hit):.4f}")
+ok(f"note S26a: ball bound 2^(-24 R) = {2**(-n*R):.4f} >= {float(p_hit):.4f}")
 
 # ---------- S30-S38: finite checks of the coverage proof (exact enumeration, n = 10) ----------
 # Asymmetric example so that G_n is a proper subset: source P(X=1)=0.3, Hamming distortion,
@@ -176,24 +176,24 @@ for xs in seqs:
         P_bad_src += px_
 assert 0 < n_good_src < len(seqs)
 assert P_bad_src <= 2 * P_bad_joint + 1e-12
-ok(f"S31-S35 (n=10, delta=0.1, I={I:.4f}, d0={d0:.2f}): change of law exact; |G_n| = {n_good_src}/{len(seqs)}; "
+ok(f"S31b-S35b (n=10, delta=0.1, I={I:.4f}, d0={d0:.2f}): change of law exact; |G_n| = {n_good_src}/{len(seqs)}; "
    f"P(bad source) = {P_bad_src:.4f} <= 2 P(bad pair) = {2*P_bad_joint:.4f}; hit >= (1/2)2^(-n(I+delta)) on G_n")
 # S36: (1-u)^M <= exp(-M u)
 for u in (1e-4, 0.01, 0.2, 0.9):
     for M in (1, 10, 1000):
         assert (1 - u) ** M <= exp(-M * u) + 1e-15
-ok("S36: (1-u)^M <= exp(-M u) on a grid")
+ok("S36a/S36b: (1-u)^M <= exp(-M u) on a grid")
 # S39: ceil(2^(nR)) rate overhead <= 1/n
 for nR in (0.3, 4.53, 17.2, 189.0):
     for nb in (24, 100, 1000):
         Mv = ceil(2 ** nR)
         assert log2(Mv) <= nR + 1 + 1e-12
-ok("S39: log2 ceil(2^(nR)) <= nR + 1, so the rate overhead is at most 1/n")
+ok("S39b: log2 ceil(2^(nR)) <= nR + 1, so the rate overhead is at most 1/n")
 
 # ---------- S41: size of an exhaustive random codebook ----------
 nL, RL = 1000, F(19, 100)
 assert nL * RL == 190
-ok("S41: n = 1000, R = 0.19 -> 2^190 codewords of 1000 bits each")
+ok("S41a: n = 1000, R = 0.19 -> 2^190 codewords of 1000 bits each")
 
 # ---------- S24 figure: binary R(D) curve ----------
 # Geometry: viewBox 0 0 1000 460; X = 120 + 1100*D (D in [0, 0.75]); Y = 400 - 330*R.
@@ -214,5 +214,16 @@ if os.path.exists(deck):
     ok("S24 figure: deck path equals the regenerated curve; marker at (395.0, 337.7)")
 else:
     print("PATH", path)
+
+# ---------- structure: deck and note carry the same slide IDs (clarity split, 74 pages) ----------
+import re as _re
+_note = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lecture06-rate-distortion-note.html")
+if os.path.exists(deck) and os.path.exists(_note):
+    _d = _re.findall(r'<div class="slide[^"]*" data-slide-id="([^"]+)"', src)
+    _n = _re.findall(r'<article data-slide-id="([^"]+)"', open(_note, encoding="utf-8").read())
+    assert _d == _n, "deck and note slide-ID sequences differ"
+    assert len(_d) == len(set(_d)) == 74, len(_d)
+    assert "S09" in _d and f"1 / {len(_d)}" in src
+    ok(f"structure: {len(_d)} deck slides = {len(_n)} note articles, same ID order; S09 present; 1 / {len(_d)}")
 
 print("ALL CHECKS PASSED")

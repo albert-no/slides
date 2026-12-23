@@ -3,7 +3,7 @@
 
 Run from the topic folder:  python3 checks/check-problems78.py
 Plain Python (fractions + math); no third-party packages.
-Also (re)writes figures/problems07-rd-curves.svg (the curve plot on problems07 S12).
+Also (re)writes figures/problems07-rd-curves.svg (the curve plot on problems07 S12, page 21).
 Evidence: E07 (symmetric binary RD), E08 (scalar Gaussian RD), E14 (historical answers).
 """
 import math
@@ -101,20 +101,28 @@ def R_sym(D):
     return 1 - Hb(D) if D < 0.5 else 0.0
 
 
-# S06: any positive mass on the forbidden cell gives infinite distortion
+# S06a: any positive mass on the forbidden cell gives infinite distortion
 ok(exp_dist([[F(1, 2) - F(1, 100), F(1, 100)], [F(0), F(1, 2)]], dF) == INF,
    "positive mass on (0,1) must give infinite distortion")
-# S07: the table has the right marginal and distortion t
+# S06b/S07a/S07b: the table has the right marginal and distortion t
 for t in [F(0), F(1, 10), F(1, 4), F(1, 2)]:
     P = table_t(t)
     ok(sum(P[0]) == F(1, 2) and sum(P[1]) == F(1, 2), "row sums = p_X")
     ok(exp_dist(P, dF) == float(t), "E d = t")
     ok(P[1][0] / sum(P[1]) == 2 * t, "conditional flip probability = 2t")
-# S08: closed form I(t) equals the table MI
+# S08a-S08c: closed form I(t) equals the table MI
 for k in range(0, 501):
     t = F(k, 1000)
     ok(close(I_t(t), mi_table(table_t(t))), f"I(t) closed form at t={t}")
-# S09: derivative formula (central difference) and its sign
+# S09a: the two chain-rule terms (central differences)
+for k in range(1, 100):
+    t = k / 200.0
+    h = 1e-6
+    d1 = (Hb(0.5 - t - h) - Hb(0.5 - t + h)) / (2 * h)
+    ok(close(d1, -LOG2((1 + 2 * t) / (1 - 2 * t)), 1e-5), f"d/dt Hb(1/2-t) at t={t}")
+    d2 = (0.5 * Hb(2 * t + 2 * h) - 0.5 * Hb(2 * t - 2 * h)) / (2 * h)
+    ok(close(d2, LOG2((1 - 2 * t) / (2 * t)), 1e-5), f"d/dt Hb(2t)/2 at t={t}")
+# S09a/S09b: derivative formula (central difference) and its sign
 for k in range(1, 100):
     t = k / 200.0
     h = 1e-6
@@ -122,18 +130,18 @@ for k in range(1, 100):
     ana = LOG2(2 * t / (1 + 2 * t))
     ok(close(num, ana, 1e-5), f"I'(t) formula at t={t}")
     ok(ana < 0, "I'(t) < 0 on (0, 1/2)")
-# brute force: the minimum over the feasible interval is at t = min(D, 1/2)
+# S09b brute force: the minimum over the feasible interval is at t = min(D, 1/2)
 for D in [0.0, 0.05, 0.1, 0.25, 0.4, 0.5, 0.7]:
     tmax = min(D, 0.5)
     grid = [tmax * k / 2000 for k in range(2001)]
     best = min(I_t(t) for t in grid)
     ok(close(best, I_t(tmax)), f"optimum at boundary for D={D}")
-# S10 endpoints
+# S10a/S10b endpoints
 ok(close(I_t(0), 1.0), "D=0 gives R=1")
 ok(close(I_t(0.5), 0.0), "t=1/2 gives R=0")
 ok(table_t(F(1, 2)) == [[F(1, 2), 0], [F(1, 2), 0]], "t=1/2 table is constant xhat=0")
 ok(exp_dist(table_t(F(1, 2)), dF) == 0.5, "constant 0 has distortion 1/2")
-# S11 equivalence of the three expressions, and the checked values (E14)
+# S11a/S11b equivalence of the three expressions, and the checked values (E14)
 for k in range(0, 501):
     D = k / 1000.0
     ok(close(R_forb(D), R_forb_alt(D)), f"conditional-entropy form at D={D}")
@@ -163,7 +171,7 @@ ok(close(best, R_forb(0.25), 1e-9), "grid search reproduces R(1/4)")
 # ---------------------------------------------------------------------------
 # Problems07, Part 2 (Final 2024 Problem 3): adding a reproduction column
 # Illustration on the fair binary Hamming source: a duplicate column changes nothing
-# (equality, S17); a zero-distortion column gives rate 0 (strict decrease, note only).
+# (equality, S17a/S17b); a zero-distortion column gives rate 0 (strict decrease, note only).
 # ---------------------------------------------------------------------------
 def rd_grid(dmat, D, steps):
     """Brute-force information RD for a fair binary source and a 3-column alphabet."""
@@ -224,7 +232,7 @@ def Ri(s2, D):
 
 
 rng = random.Random(20261222)
-# (a) decoupling inequality on random jointly Gaussian, non-product channels:
+# (a) problems08 S07a/S10b: decoupling inequality on random jointly Gaussian, non-product channels:
 #     Xhat = A X + W with A full 2x2 and W correlated Gaussian noise
 for trial in range(2000):
     s1, s2 = rng.uniform(0.1, 5), rng.uniform(0.1, 5)
@@ -243,15 +251,15 @@ for trial in range(2000):
     I1 = gauss_mi(C, [0], [2])
     I2 = gauss_mi(C, [1], [3])
     ok(Ivec >= I1 + I2 - 1e-9, "decoupling lemma (a)")
-    # chain-rule identity used on S09: I(X;Y) = I(X1;Y) + I(X2;Y,X1)
+    # chain-rule identity used on S09a-S09c: I(X;Y) = I(X1;Y) + I(X2;Y,X1)
     ok(close(Ivec, gauss_mi(C, [0], [2, 3]) + gauss_mi(C, [1], [2, 3, 0]), 1e-7),
        "I(X;Y) = I(X1;Y) + I(X2;Y,X1)")
-    # (b) each marginal pays its scalar RD: I(Xi;Xhati) >= R_i(D_i)
+    # (b) problems08 S14a/S14b: each marginal pays its scalar RD: I(Xi;Xhati) >= R_i(D_i)
     D1 = SX[0][0] - 2 * SXY[0][0] + SY[0][0]
     D2 = SX[1][1] - 2 * SXY[1][1] + SY[1][1]
     ok(I1 >= Ri(s1, D1) - 1e-9 and I2 >= Ri(s2, D2) - 1e-9, "marginal RD bound (b)")
 
-# (c) product of scalar backward channels: exact source law, distortion D_i, MI = R_i(D_i)
+# (c) problems08 S19a-S19c, S20a/S20b: product of scalar backward channels: exact source law, distortion D_i, MI = R_i(D_i)
 for (s1, s2, D1, D2) in [(1.0, 4.0, 0.25, 1.0), (2.0, 0.5, 0.5, 0.1), (3.0, 1.0, 1.5, 0.9)]:
     # backward: Xi = Xhati + Zi, Xhati ~ N(0, si - Di), Zi ~ N(0, Di), all independent
     v1, v2 = s1 - D1, s2 - D2
@@ -264,7 +272,7 @@ for (s1, s2, D1, D2) in [(1.0, 4.0, 0.25, 1.0), (2.0, 0.5, 0.5, 0.1), (3.0, 1.0,
     ok(close(dist, D1 + D2), "product channel distortion = D1 + D2")
     ok(close(gauss_mi(C, [0, 1], [2, 3]), Ri(s1, D1) + Ri(s2, D2)), "product MI = R1 + R2")
     ok(close(gauss_mi(C, [0], [2]), Ri(s1, D1)), "scalar backward MI = R_1(D_1)")
-# saturation endpoint: R_i(sigma_i^2) = 0, constant reconstruction has distortion sigma_i^2
+# saturation endpoint (problems08 S05a, S21a/S21b): R_i(sigma_i^2) = 0, constant reconstruction has distortion sigma_i^2
 ok(Ri(2.0, 2.0) == 0.0 and Ri(2.0, 3.0) == 0.0 and Ri(2.0, 0.0) == INF, "R_i endpoints")
 # allocation minimum is attained (grid) for a sample budget; equality of bounds is structural
 s1, s2, D = 1.0, 4.0, 2.0
@@ -273,7 +281,7 @@ m = min(Ri(s1, a) + Ri(s2, b) for a, b in grid)
 ok(m < INF and m >= 0, "finite allocation minimum for D > 0")
 
 # ---------------------------------------------------------------------------
-# Figure for problems07 S12: both RD curves, D in [0, 0.6]
+# Figure for problems07 S12 (page 21): both RD curves, D in [0, 0.6]
 # ---------------------------------------------------------------------------
 def write_svg(path):
     W, H = 1000, 330

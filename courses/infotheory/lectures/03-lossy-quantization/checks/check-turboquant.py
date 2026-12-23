@@ -61,7 +61,7 @@ def alpha_d(d):
     return d * c_d(d) ** 2
 
 
-print("S08/S09: coordinate law f_d of a uniform point on the sphere")
+print("S08b1-S09b: coordinate law f_d of a uniform point on the sphere")
 for d in (2, 3, 4, 8, 16):
     m0 = moment_theta(d, lambda t: 1.0, 20000)
     m1 = moment_theta(d, abs, 20000)
@@ -83,8 +83,17 @@ check("sqrt(d)Y1 density at 0 -> 1/sqrt(2 pi)", close(f_d(0, 10000) / 100, 1 / m
 for d in (16, 128):
     tail = 2 * moment_theta(d, lambda t: 1.0 if t > 0.9 else 0.0, 200000) / 2
     check(f"P(|Y1|>0.9) > 0, d={d}", tail > 0, f"({tail:.3e})")
+# S09b: at d=3, sqrt(3) Y1 is uniform on [-sqrt3, sqrt3]; its tail beyond 1 exceeds the Gaussian tail (E17)
+t3 = 1 - 1 / math.sqrt(3)
+tG = math.erfc(1 / math.sqrt(2))
+check("S09b d=3: P(|sqrt3 Y1|>1) = 1 - 1/sqrt3 = 0.42265", round(t3, 5) == 0.42265)
+check("S09b d=3: direct integral of f_3 agrees", close(moment_theta(3, lambda t: 1.0 if abs(t) > 1 / math.sqrt(3) else 0.0, 200000), t3, 1e-4))
+check("S09b Gaussian P(|Z|>1) = 0.31731", round(tG, 5) == 0.31731)
+check("S09b d=3 tail larger than Gaussian although 4th moment 9/5 < 3", t3 > tG and close(3 * 3 / 5, 9 / 5, 1e-15))
+# S08b2: peak of f_128 is about 4.49
+check("S08b2: f_128(0) about 4.49", round(f_d(0, 128), 2) == 4.49, f"({f_d(0, 128):.5f})")
 
-print("S13-S15: one-bit sign quantizer, finite d versus Gaussian limit")
+print("S13a-S15: one-bit sign quantizer, finite d versus Gaussian limit")
 print("       d      c_d*sqrt(d)   alpha_d = d c_d^2   D_d = 1 - alpha_d   D with Gaussian amplitude")
 TAB = {}
 for d in (2, 3, 4, 8, 16, 64, 128, 1536):
@@ -105,7 +114,7 @@ check("alpha_3 = 3/4 exactly", close(alpha_d(3), 0.75, 1e-12))
 check("alpha_2 = 8/pi^2", close(alpha_d(2), 8 / PI ** 2, 1e-12))
 check("alpha_128 rounded 0.6391", round(alpha_d(128), 4) == 0.6391, f"({alpha_d(128):.6f})")
 check("D_128 rounded 0.3609", round(1 - alpha_d(128), 4) == 0.3609)
-check("S13 table: D_3, D_16, D_1536 = 0.2500, 0.3432, 0.3632",
+check("S13c table: D_3, D_16, D_1536 = 0.2500, 0.3432, 0.3632",
       [round(1 - alpha_d(d), 4) for d in (3, 16, 1536)] == [0.25, 0.3432, 0.3632])
 check("S15 shown: 1 - 2/pi = 0.3634", round(1 - 2 / PI, 4) == 0.3634)
 check("alpha_1536 rounded 0.6368", round(alpha_d(1536), 4) == 0.6368, f"({alpha_d(1536):.6f})")
@@ -162,7 +171,7 @@ check("paper's b=2 centroids 0.453/sqrt(d), 1.51/sqrt(d) agree after rounding",
 check("paper's b=1, b=2 MSE values 0.36, 0.117 agree after rounding",
       round(D1, 2) == 0.36 and round(D2, 3) == 0.117)
 
-print("S16/S17: Theorem 1 bound and Panter-Dite step")
+print("S16a-S17b: Theorem 1 bound and Panter-Dite step")
 B = math.sqrt(3) * PI / 2
 check("sqrt(3) pi / 2 = 2.7207", round(B, 4) == 2.7207, f"({B:.6f})")
 reported = {1: 0.36, 2: 0.117, 3: 0.03, 4: 0.009}
@@ -181,7 +190,7 @@ for s2 in (1.0, 1 / 128):
     check(f"Panter-Dite Gaussian constant, s2={s2}", close(I ** 3 / 12, B * s2, 1e-9 * max(1, B * s2)),
           f"({I**3/12:.8f} vs {B*s2:.8f})")
 
-print("S20-S26: QJL mean and variance (exact formulas)")
+print("S20a-S26: QJL mean and variance (exact formulas)")
 check("E|g| = sqrt(2/pi)", close(2 * sum(((i + .5) * 1e-4) * phi((i + .5) * 1e-4) for i in range(100000)) * 1e-4,
                                  math.sqrt(2 / PI), 1e-7))
 check("sqrt(pi/2) * sqrt(2/pi) = 1", close(math.sqrt(PI / 2) * math.sqrt(2 / PI), 1, 1e-15))
@@ -229,11 +238,11 @@ print(f"       seed {SEED}, d={d}, N={N}: mean {mean:.5f} vs <u,v> {uv:.5f}; var
 check("QJL simulation mean within 4 SE of <u,v>", abs(mean - uv) < 4 * se)
 check("QJL simulation variance within 3% of exact", abs(var / ve - 1) < 0.03)
 check("QJL exact variance <= pi||v||^2/(2d)", ve <= PI * v2 / (2 * d))
-# values displayed on slide S25 (4 decimals)
-check("S25 shown: sim mean -1.0802, exact -1.0860", (round(mean, 4), round(uv, 4)) == (-1.0802, -1.0860))
-check("S25 shown: sim var 1.9254, exact 1.9264", (round(var, 4), round(ve, 4)) == (1.9254, 1.9264))
+# values displayed on slide S25b (4 decimals)
+check("S25b shown: sim mean -1.0802, exact -1.0860", (round(mean, 4), round(uv, 4)) == (-1.0802, -1.0860))
+check("S25b shown: sim var 1.9254, exact 1.9264", (round(var, 4), round(ve, 4)) == (1.9254, 1.9264))
 
-print("S27-S31: residual correction, iterated expectation (seeded simulation, d=8, b=2)")
+print("S27a-S31b: residual correction, iterated expectation (seeded simulation, d=8, b=2)")
 
 
 def haar(d, rng):
@@ -294,19 +303,21 @@ check("two-stage estimate unbiased (|mean error| < 4 SE)", abs(mbias) < 4 * math
 check("D_prod = E_Pi[conditional variance] (within 4 SE)", abs(Dprod - Econd) < 4 * sdD)
 check("E||r||^2 matches 1 - d c_d^2 (within 2%)", abs(Er2 / (1 - alpha_d(d)) - 1) < 0.02)
 check("D_prod <= pi ||v||^2 E||r||^2 / (2d)", Dprod <= PI * v2 * (1 - alpha_d(d)) / (2 * d) + 4 * sdD)
-check("S30 shown: D_prod 0.165, E[cond var] 0.167", (round(Dprod, 3), round(Econd, 3)) == (0.165, 0.167))
+check("S30b shown: D_prod 0.165, E[cond var] 0.167", (round(Dprod, 3), round(Econd, 3)) == (0.165, 0.167))
+check("S30b shown: bound 0.181 (rounded from 0.18062)",
+      round(PI * v2 * (1 - alpha_d(d)) / (2 * d), 3) == 0.181 and round(PI * v2 * (1 - alpha_d(d)) / (2 * d), 5) == 0.18062)
 # algebra of the final bound: pi/(2d) * (sqrt3 pi/2) 4^{-(b-1)} = sqrt3 pi^2 4^{-b} / d
-for b in (2, 3, 4, 5, 6):
+for b in (2, 3, 4, 5, 6, 7, 8):
     lhs = PI / (2 * d) * B * 4 ** (-(b - 1))
     rhs = math.sqrt(3) * PI ** 2 * 4 ** (-b) / d
     check(f"final-bound algebra b={b}", close(lhs, rhs, 1e-15))
 check("sqrt(3) pi^2 = 17.09", round(math.sqrt(3) * PI ** 2, 2) == 17.09)
 
-print("S32: payload bits")
+print("S32a: payload bits")
 for (dd, b) in ((128, 2), (128, 4)):
     check(f"d(b-1) + d = bd, d={dd}, b={b}", dd * (b - 1) + dd == b * dd)
 
-print("S37: softmax of unbiased scores is biased (our illustration)")
+print("S37a/S37b: softmax of unbiased scores is biased (our illustration)")
 
 
 def sig(z):
@@ -320,10 +331,10 @@ check("true weight 0.7311", round(w_true, 4) == 0.7311)
 check("noisy mean weight 0.6904", round(w_noisy, 4) == 0.6904)
 check("mean of noisy score is exact", 0.5 * (2.0 + 0.0) == 1.0)
 
-print("S38: cache size formula")
+print("S38a: cache size formula")
 check("2 L H d T scales linearly in T", 2 * 3 * 2 * 4 * 200 == 2 * (2 * 3 * 2 * 4 * 100))
 
-print("S39: Table 1 (Llama-3.1-8B-Instruct rows only)")
+print("S39b: Table 1 (Llama-3.1-8B-Instruct rows only)")
 T1 = {"Full Cache 16": (45.29, 45.16, 26.55, 68.38, 59.54, 46.28, 50.06),
       "TurboQuant 2.5": (44.88, 44.01, 26.75, 68.39, 59.07, 46.03, 49.74),
       "TurboQuant 3.5": (45.01, 45.31, 26.00, 68.63, 59.95, 46.17, 50.06)}
@@ -340,18 +351,37 @@ check("category scores differ between 3.5-bit and full cache despite equal avera
 check("paper's 32x3 + 96x2 example averages 2.25 bits, not 2.5", (32 * 3 + 96 * 2) / 128 == 2.25)
 
 
+print("Deck/note structure: slide IDs, titles and page numbers")
+import os
+import re
+_here = os.path.dirname(os.path.abspath(__file__))
+_deck = open(os.path.join(_here, "..", "lecture08-turboquant.html"), encoding="utf-8").read()
+_note = open(os.path.join(_here, "..", "lecture08-turboquant-note.html"), encoding="utf-8").read()
+_dids = re.findall(r'<div class="slide[^"]*" data-slide-id="(\w+)"', _deck)
+_nids = re.findall(r'<article data-slide-id="(\w+)"', _note)
+check("deck has 81 slides", len(_dids) == 81, f"({len(_dids)})")
+check("note article IDs equal deck slide IDs, in order", _dids == _nids)
+_dt = dict(re.findall(r'<!-- (S\w+) — (.*?) -->\s*\n<div class="slide', _deck))
+_nh = re.findall(r'<h2>(\d+)\. (.*?)</h2>', _note)
+check("note h2 numbers are page numbers 1..N", [int(n) for n, _ in _nh] == list(range(1, len(_dids) + 1)))
+check("note h2 titles equal deck titles", [t for _, t in _nh] == [_dt.get(i) for i in _dids])
+_mins = [float(m) for m in re.findall(r'&asymp;([\d.]+) min &middot; elapsed', _note)]
+_el = [float(m) for m in re.findall(r'elapsed &asymp;([\d.]+) min', _note)]
+check("pace minutes accumulate to elapsed; total 90", len(_mins) == len(_dids) and
+      all(close(sum(_mins[:k + 1]), _el[k], 1e-9) for k in range(len(_el))) and _el[-1] == 90)
+
 # ---------------------------------------------------------------- plot geometry
 def svg_geometry():
     print("\n--- SVG geometry (pasted into lecture08-turboquant.html) ---")
-    # S08b: f_d on [-1,1], d = 3, 16, 128.  X = 70 + 400 (t+1), Y = 400 - 40 * f  (viewBox 940x460)
+    # S08b2: f_d on [-1,1], d = 3, 16, 128.  X = 70 + 400 (t+1), Y = 400 - 40 * f  (viewBox 940x460)
     for dd in (3, 16, 128):
         pts = []
         for i in range(201):
             t = -1 + i / 100
             fv = f_d(t, dd) if abs(t) < 1 else (0.0 if dd > 3 else f_d(0, 3))
             pts.append(f"{70 + 400 * (t + 1):.1f},{400 - 40 * fv:.1f}")
-        print(f"S08b f_{dd}: " + " ".join(pts))
-    # S09: density of sqrt(d) Y1, d = 3, 16, and N(0,1) on z in [-3.5, 3.5].
+        print(f"S08b2 f_{dd}: " + " ".join(pts))
+    # S09a: density of sqrt(d) Y1, d = 3, 16, and N(0,1) on z in [-3.5, 3.5].
     #      X = 470 + 120 z, Y = 400 - 800 * dens  (viewBox 940x460)
     for dd in (3, 16):
         pts = []
@@ -360,9 +390,9 @@ def svg_geometry():
             t = z / math.sqrt(dd)
             dens = f_d(t, dd) / math.sqrt(dd) if abs(t) < 1 else 0.0
             pts.append(f"{470 + 120 * z:.1f},{400 - 800 * dens:.1f}")
-        print(f"S09 d={dd}: " + " ".join(pts))
+        print(f"S09a d={dd}: " + " ".join(pts))
     pts = [f"{470 + 120 * (-3.5 + i / 40):.1f},{400 - 800 * phi(-3.5 + i / 40):.1f}" for i in range(281)]
-    print("S09 N(0,1): " + " ".join(pts))
+    print("S09a N(0,1): " + " ".join(pts))
     # S15: alpha_d versus log2 d, d = 2..2048.  X = 90 + 75 log2 d, Y = 420 - 1500 (alpha - 0.6)
     pts = []
     for k in range(2, 4097):

@@ -33,8 +33,8 @@
 </head>
 
 <h1>Information Theory &middot; Lecture 8: TurboQuant and Attention-Cache Quantization &mdash; Notes</h1>
-<p class="meta">Companion to <code>lecture08-turboquant.html</code> (43 slides). Scheduled slot 2 hours; authored teaching time 90 minutes. Rigorous mode: the exact MSE reduction and the QJL and residual-correction proofs are on the slides; the paper's MSE bound is cited with its proof outline labelled.</p>
-<p class="meta"><strong>Timing.</strong> Opening 3 min &middot; Rotation and Reconstruction 32 min &middot; Residual Inner-Product Correction 38.5 min &middot; Attention and Evidence 16 min &middot; Closing 0.5 min &middot; total 90 min. Each article gives its minutes and the elapsed time at its end. Plan row S08 is split into two slides that share its 4 minutes.</p>
+<p class="meta">Companion to <code>lecture08-turboquant.html</code> (81 slides). Scheduled slot 2 hours; authored teaching time 90 minutes. Rigorous mode: the exact MSE reduction and the QJL and residual-correction proofs are on the slides; the paper's MSE bound is cited with its proof outline labelled.</p>
+<p class="meta"><strong>Timing.</strong> Opening 3 min &middot; Rotation and Reconstruction 32 min &middot; Residual Inner-Product Correction 38.5 min &middot; Attention and Evidence 16 min &middot; Closing 0.5 min &middot; total 90 min. Each article gives its minutes and the elapsed time at its end. Every plan row is taught as its child slides (one step per page) and the children share the row's minutes; plan rows S08a and S08b are each split once more, into S08a1/S08a2 and S08b1/S08b2 (1 min each).</p>
 <p class="meta"><strong>How to use it.</strong> One article per slide, in slide order. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then <em>Details</em> and <em>Sources</em> where needed. Evidence IDs (E09&ndash;E13) refer to the job's evidence file. The main source is Zandieh, Daliri, Hadian, Mirrokni, <em>TurboQuant: Online Vector Quantization with Near-optimal Distortion Rate</em>, ICLR 2026; page numbers are those of the published PDF, and <code>research/turboquant.txt</code> line numbers refer to the reviewer's text extraction of it. Every worked number and both seeded simulations are recomputed by <code>checks/check-turboquant.py</code> (run from the topic folder).</p>
 <p class="meta"><strong>Assumed and recalled.</strong> Scalar quantizer optimality conditions (conditional-mean levels, midpoint thresholds; a Lloyd fixed point need not be optimal) and the one-bit Gaussian quantizer $a^*=\sigma\sqrt{2/\pi}$, $D=(1-2/\pi)\sigma^2$. They appear on slides as recall statements and are not re-proved. Attention: scores, softmax weights, weighted sum of values.</p>
 <p class="meta"><strong>Conventions.</strong> $x\in S^{d-1}$ a fixed unit vector, $d\ge2$; $\Pi$ a Haar-random orthogonal matrix; $Y=\Pi x$; $v$ a fixed query, independent of all quantizer randomness; $S$ a $d\times d$ matrix with iid $\mathcal N(0,1)$ entries, independent of $\Pi$. $b$ = bits per coordinate. Norms $\lVert x\rVert$ and $\gamma$ are stored side information. In attention, values are $v_s$ and weights $a_{t,s}$. $\log=\log_2$.</p>
@@ -55,438 +55,856 @@
 <h2>2. Contents</h2>
 <p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
 <p class="msg"><span class="kt">Message.</span> Three parts: an MSE quantizer, an unbiased inner-product correction, and what both mean for attention.</p>
-<p>Read the three rows. Part 1 builds TurboQuant<sub>mse</sub> and proves its exact reduction to a scalar problem. Part 2 adds the QJL residual sketch and proves unbiasedness and a variance bound. Part 3 maps the theorems onto attention and states the scope of the paper's evidence.</p>
+<p>Read the three rows. Part 1 builds TurboQuant<sub>mse</sub> and proves its exact reduction to a scalar problem. Part 2 adds the QJL residual sketch and proves unbiasedness and a variance bound. Part 3 maps the theorems onto attention and states the scope of the paper's evidence. Before Part 1, two pages introduce the attention roles that the whole lecture uses.</p>
 <div class="detail">
 <h3>Sources</h3><p>Plan rows S01&ndash;S42.</p>
 </div>
 </article>
 
-<!-- S03 — Cached Vectors Must Preserve Attention's Computations -->
-<article data-slide-id="S03">
-<h2>3. Cached Vectors Must Preserve Attention's Computations</h2>
-<p class="pace">Opening &middot; &asymp;2 min &middot; elapsed &asymp;3 min</p>
-<p class="msg"><span class="kt">Message.</span> Attention uses stored keys through inner products and stored values through a weighted average, so a cache quantizer must preserve both computations.</p>
-<p>Notation for the whole lecture. At decoding step $t$ every past token $s\le t$ has a key $k_s$ and a value $v_s$ in $\mathbb R^d$ in the cache. The new query $q_t$ gives scores $q_t^{\top}k_s/\sqrt d$, the softmax turns them into weights $a_{t,s}$, and the output is $\sum_s a_{t,s}v_s$. We write $a_{t,s}$ for the weights because $\alpha_d$ is reserved for the shrink factor of Part 1.</p><p>The two cards say which operation each stored vector feeds. Keys matter only through inner products with a later query; values matter through an average with weights. This is why Part 2 targets inner products, not only reconstruction error.</p>
+<!-- S03a — Attention Uses Queries, Keys and Values -->
+<article data-slide-id="S03a">
+<h2>3. Attention Uses Queries, Keys and Values</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;2 min</p>
+<p class="msg"><span class="kt">Message.</span> When text is generated one token at a time, each token at an attention layer produces a query, a key and a value; the keys and values are kept in a key&ndash;value (KV) cache.</p>
+<p>Notation for the whole lecture. At decoding step $t$ every past token $s\le t$ has a key $k_s$ and a value $v_s$ in $\mathbb R^d$ in the cache; the current token also produces a query $q_t$. The figure shows the three rows: the dashed box is the KV cache, kept for later steps; the query of the current token is used now.</p><p>Read the two cards as roles. The query is what the current token looks for. A key is compared with the query; the value is the content passed on when its key matches.</p>
 <div class="detail">
-<h3>Sources</h3><p>E13: mechanism $q_t^{\top}k_s/\sqrt d$, softmax, weighted sum of values; archive <code>lectures/backup/04-lossy/lossy4-turboquant.html</code> L121&ndash;L194. Paper App. E, &ldquo;KV Cache&rdquo; paragraph (p. 22; <code>research/turboquant.txt</code> L1820&ndash;L1826).</p>
+<h3>Sources</h3><p>E13: mechanism $q_t^{\top}k_s/\sqrt d$, softmax, weighted sum of values; archive <code>lectures/backup/04-lossy/lossy4-turboquant.html</code> L121&ndash;L194. Paper App. E, &ldquo;KV Cache&rdquo; paragraph (p. 22; <code>research/turboquant.txt</code> L1820&ndash;L1826), cited in the footer; cache context also in the paper's introduction (pp. 1&ndash;2).</p>
+</div>
+</article>
+
+<!-- S03b — A Later Query Reuses Cached Keys and Values -->
+<article data-slide-id="S03b">
+<h2>4. A Later Query Reuses Cached Keys and Values</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;3 min</p>
+<p class="msg"><span class="kt">Message.</span> Attention uses stored keys through inner products and stored values through a weighted average, so a cache quantizer must preserve both computations.</p>
+<p>The new query $q_t$ gives scores $q_t^{\top}k_s/\sqrt d$, the softmax turns them into weights $a_{t,s}$, and the output is $\sum_s a_{t,s}v_s$. The past keys and values are read from the cache rather than recomputed; this reuse is why the cache exists. We write $a_{t,s}$ for the weights because $\alpha_d$ is reserved for the shrink factor of Part 1.</p><p>The two cards say which operation each stored vector feeds. Keys matter only through inner products with a later query; values matter through an average with weights. This is why Part 2 targets inner products, not only reconstruction error.</p>
+<div class="detail">
+<h3>Sources</h3><p>E13 (attention mechanism, as on the previous page).</p>
 </div>
 </article>
 
 <!-- S04 — Rotation and Reconstruction -->
 <article data-slide-id="S04">
-<h2>4. Rotation and Reconstruction</h2>
+<h2>5. Rotation and Reconstruction</h2>
 <p class="pace">Rotation and Reconstruction &middot; &asymp;0.5 min &middot; elapsed &asymp;3.5 min</p>
 <p class="msg"><span class="kt">Message.</span> Part 1 builds the MSE quantizer: one random rotation, one scalar codebook.</p>
 <p>Divider. Goal of the part: an exact formula for the reconstruction error and the paper's published bound.</p>
 </article>
 
-<!-- S05 — Weight Storage and KV Storage Are Different -->
-<article data-slide-id="S05">
-<h2>5. Weight Storage and KV Storage Are Different</h2>
-<p class="pace">Rotation and Reconstruction &middot; &asymp;2 min &middot; elapsed &asymp;5.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Weights are fixed and can be compressed offline; the KV cache is created per request at every step, so its quantizer must work online.</p>
-<p>The figure: model weights form one block shared by every request. The cache grows by one key column and one value column per token, and every request has its own. Offline methods can study the weight matrix before deployment; a cache quantizer sees each vector once, when it is written.</p><p>The paper calls its methods data-oblivious and suitable for online use: the rotation, the codebook and the sketch are fixed before any data arrive. That is the design constraint for the rest of the lecture.</p>
+<!-- S05a — Model Weights Are Shared; Caches Belong to Requests -->
+<article data-slide-id="S05a">
+<h2>6. Model Weights Are Shared; Caches Belong to Requests</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Weights are fixed and can be compressed offline; the KV cache is created per request as its tokens arrive.</p>
+<p>The figure: model weights form one block shared by every request. The cache grows by one key column and one value column per token, and every request has its own. Compressing the weights and compressing the cache are different tasks; this lecture is about the cache.</p>
 <div class="detail">
-<h3>Sources</h3><p>E13 (cache versus shared weights). Paper abstract (&ldquo;data-oblivious algorithms, suitable for online applications&rdquo;, <code>research/turboquant.txt</code> L24) and §1 related work (<code>research/turboquant.txt</code> L162).</p>
+<h3>Sources</h3><p>E13 (cache versus shared weights).</p>
 </div>
 </article>
 
-<!-- S06 — Two Distortions Ask Different Questions -->
+<!-- S05b — Online Cache Writes Motivate a Data-Oblivious Quantizer -->
+<article data-slide-id="S05b">
+<h2>7. Online Cache Writes Motivate a Data-Oblivious Quantizer</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;5.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Cache vectors are written online at every step, so the quantizer must be chosen before the data arrive: data-oblivious.</p>
+<p>Offline methods can study the weight matrix before deployment; a cache quantizer sees each vector once, when it is written. The flow shows a new $k_t$, $v_t$ passing through a quantizer that was fixed in advance, and the code being appended to the cache.</p><p>The paper calls its methods data-oblivious and suitable for online use: the rotation, the codebook and the sketch are fixed before any data arrive. That is the design constraint for the rest of the lecture. No runtime or speed claim is made here.</p>
+<div class="detail">
+<h3>Sources</h3><p>E13. Paper abstract (&ldquo;data-oblivious algorithms, suitable for online applications&rdquo;, <code>research/turboquant.txt</code> L24) and §1 related work (<code>research/turboquant.txt</code> L162).</p>
+</div>
+</article>
+
+<!-- S06 — Small Reconstruction Error and Unbiased Products Are Different Goals -->
 <article data-slide-id="S06">
-<h2>6. Two Distortions Ask Different Questions</h2>
+<h2>8. Small Reconstruction Error and Unbiased Products Are Different Goals</h2>
 <p class="pace">Rotation and Reconstruction &middot; &asymp;2 min &middot; elapsed &asymp;7.5 min</p>
 <p class="msg"><span class="kt">Message.</span> Reconstruction error and inner-product error are different targets; both are expectations over the quantizer's randomness with $x$ and $v$ fixed.</p>
-<p>The figure shows a unit vector $x$, its reconstruction $\hat x$, the error vector $x-\hat x$ and its projection on a query direction $v$. $D_{\mathrm{mse}}$ averages the squared length of the error; $D_{\mathrm{prod}}$ averages the squared projection on one fixed query.</p><p>Say explicitly what is random: $x$ and $v$ are fixed (worst case over them is allowed), and $\mathbb E$ is over the random rotation $\Pi$ and, in Part 2, the random sketch $S$. No data distribution appears. For a fixed $v$, $D_{\mathrm{prod}}\le\lVert v\rVert^2D_{\mathrm{mse}}$ by Cauchy&ndash;Schwarz, but a small MSE does not make the mean inner-product error zero (S14).</p>
+<p>The figure shows a unit vector $x$, its reconstruction $\hat x$, the error vector $x-\hat x$ and its projection on a query direction $v$. $D_{\mathrm{mse}}$ averages the squared length of the error; $D_{\mathrm{prod}}$ averages the squared projection on one fixed query.</p><p>Say explicitly what is random: $x$ and $v$ are fixed (worst case over them is allowed), and $\mathbb E$ is over the random rotation $\Pi$ and, in Part 2, the random sketch $S$. No data distribution appears. For a fixed $v$, $D_{\mathrm{prod}}\le\lVert v\rVert^2D_{\mathrm{mse}}$ by Cauchy&ndash;Schwarz, but a small MSE does not make the mean inner-product error zero (page 29).</p>
 <div class="detail">
 <h3>Sources</h3><p>E11, E12. Paper Problem Definition, Eqs. (1)&ndash;(2) (p. 3; <code>research/turboquant.txt</code> L137&ndash;L141). The paper writes the query as $y$; we use $v$.</p>
 </div>
 </article>
 
-<!-- S07 — Orthogonal Rotation Preserves Geometry -->
-<article data-slide-id="S07">
-<h2>7. Orthogonal Rotation Preserves Geometry</h2>
-<p class="pace">Rotation and Reconstruction &middot; &asymp;2 min &middot; elapsed &asymp;9.5 min</p>
-<p class="msg"><span class="kt">Message.</span> An orthogonal rotation preserves lengths and inner products, so errors can be computed in rotated coordinates; this is deterministic.</p>
-<p>The flow is the whole MSE algorithm: rotate, quantize each coordinate with one scalar codebook, rotate back. The first math row is the definition of orthogonality. The second row applies it to the error: $x-\hat x=\Pi^{\top}(\Pi x-\hat Y)$, so its length equals $\lVert Y-\hat Y\rVert$, and $\langle v,x-\hat x\rangle=\langle\Pi v,Y-\hat Y\rangle$.</p><p>Nothing random has been used yet: the identities hold for every orthogonal $\Pi$. Randomness enters on the next slide, to control the law of $Y$.</p>
+<!-- S07a — Orthogonal Rotation Preserves Euclidean Geometry -->
+<article data-slide-id="S07a">
+<h2>9. Orthogonal Rotation Preserves Euclidean Geometry</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;8.5 min</p>
+<p class="msg"><span class="kt">Message.</span> An orthogonal matrix preserves lengths and inner products and is undone by its transpose; this is deterministic.</p>
+<p>The math row is the definition of orthogonality and its two consequences. The figure rotates two vectors $a,b$ by $\Pi$: lengths and the angle between them are unchanged, and $\Pi^{\top}$ brings them back.</p><p>Nothing random has been used yet: the identities hold for every orthogonal $\Pi$. Randomness enters on page 11, to control the law of the rotated vector.</p>
 <div class="detail">
 <h3>Sources</h3><p>E11 (orthogonal invariance). Elementary linear algebra; our derivation.</p>
 </div>
 </article>
 
-<!-- S08a — A Random Rotation Makes Πx Uniform on the Sphere -->
-<article data-slide-id="S08a">
-<h2>8. A Random Rotation Makes $\Pi x$ Uniform on the Sphere</h2>
-<p class="pace">Rotation and Reconstruction &middot; &asymp;2 min (row S08: 4 min, shared) &middot; elapsed &asymp;11.5 min</p>
-<p class="msg"><span class="kt">Message.</span> A Haar-random rotation sends any fixed unit vector to a uniform point on the sphere, and all coordinates of that point share one law.</p>
-<p>Haar measure on the orthogonal group is the unique law invariant under multiplication by fixed orthogonal matrices. The paper draws $\Pi$ from it by QR-decomposing a Gaussian matrix.</p><p>Proof. For fixed orthogonal $U$, $U(\Pi x)=(U\Pi)x$ has the law of $\Pi x$ because $U\Pi\overset d=\Pi$. The only law on $S^{d-1}$ invariant under every rotation is the uniform law, so $Y=\Pi x$ is uniform, whatever the unit vector $x$. Coordinate permutations are orthogonal matrices, so $(Y_1,\dots,Y_d)$ is exchangeable and every $Y_j$ has the law of $Y_1$.</p><p>The figure shows independent draws of $\Pi x$ for one fixed $x$ in $d=2$: they spread uniformly on the circle.</p>
+<!-- S07b — Reconstruction Error Can Be Measured in Rotated Coordinates -->
+<article data-slide-id="S07b">
+<h2>10. Reconstruction Error Can Be Measured in Rotated Coordinates</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;9.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Because rotation preserves geometry, the reconstruction error can be computed in rotated coordinates; rotation itself reduces no error.</p>
+<p>The flow is the whole MSE algorithm: rotate, quantize each coordinate with one scalar codebook, rotate back. The math applies the previous page to the error: $x-\hat x=\Pi^{\top}(\Pi x-\hat Y)$, so its length equals $\lVert Y-\hat Y\rVert$, and $\langle v,x-\hat x\rangle=\langle\Pi v,Y-\hat Y\rangle$.</p><p>The problem becomes quantizing the coordinates $Y_j$. What the rotation buys is control of their law, which the next pages establish.</p>
 <div class="detail">
-<h3>Sources</h3><p>E11. Paper §1.1 &ldquo;generate Π by applying QR decomposition on a random matrix with i.i.d Normal entries&rdquo; (<code>research/turboquant.txt</code> L301). Plan row S08 is split into S08a (uniformity) and S08b (marginal density); row minutes 4, split 2&nbsp;+&nbsp;2.</p>
+<h3>Sources</h3><p>E11 (orthogonal invariance). Our derivation.</p>
 </div>
 </article>
 
-<!-- S08b — Every Coordinate Has the Same Density f_d -->
-<article data-slide-id="S08b">
-<h2>9. Every Coordinate Has the Same Density $f_d$</h2>
-<p class="pace">Rotation and Reconstruction &middot; &asymp;2 min (row S08: 4 min, shared) &middot; elapsed &asymp;13.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Each coordinate of a uniform point on $S^{d-1}$ has the density $f_d$; the coordinates share it but are dependent.</p>
-<p>Lemma 1 of the paper: for $d\ge2$, $Y_j$ has density $f_d(t)=\frac{\Gamma(d/2)}{\sqrt\pi\,\Gamma((d-1)/2)}(1-t^2)^{(d-3)/2}$ on $(-1,1)$. At $d=3$ it is uniform on $[-1,1]$ (Archimedes); at $d=16$ and $d=128$ it concentrates near $0$ with spread about $1/\sqrt d$ (the peak of $f_{128}$ is about $4.49$).</p><p>The coordinates are not independent: $Y_1^2+\dots+Y_d^2=1$ exactly. A large $|Y_1|$ forces the others to be small. Everything in Part 1 uses only the shared marginal, never independence.</p>
+<!-- S08a1 — Haar Rotation Makes the Direction Uniform -->
+<article data-slide-id="S08a1">
+<h2>11. Haar Rotation Makes the Direction Uniform</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;10.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A Haar-random rotation sends any fixed unit vector to a uniformly distributed direction.</p>
+<p>Haar measure on the orthogonal group is the unique law invariant under multiplication by fixed orthogonal matrices. The paper draws $\Pi$ from it by QR-decomposing a Gaussian matrix.</p><p>Proof. For fixed orthogonal $U$, $U(\Pi x)=(U\Pi)x$ has the law of $\Pi x$ because $U\Pi\overset d=\Pi$. The only law on $S^{d-1}$ invariant under every rotation is the uniform law, so $Y=\Pi x$ is uniform, whatever the unit vector $x$. The figure shows independent draws of $\Pi x$ for one fixed $x$ in $d=2$: they spread uniformly on the circle.</p>
 <div class="detail">
-<h3>Details</h3><p>The normalizing constant is checked numerically and $\int t^2f_d=1/d$ is asserted in <code>checks/check-turboquant.py</code> (section S08/S09).</p><h3>Sources</h3><p>E11. Paper Lemma 1, App. B (p. 16; <code>research/turboquant.txt</code> L1329). The figure is our plot of the formula.</p>
+<h3>Sources</h3><p>E11. Paper §1.1 &ldquo;generate Π by applying QR decomposition on a random matrix with i.i.d Normal entries&rdquo; (<code>research/turboquant.txt</code> L301). Plan row S08a is split into S08a1 and S08a2; plan row S08b into S08b1 and S08b2 (1 min each).</p>
 </div>
 </article>
 
-<!-- S09 — Gaussian-Like Does Not Mean IID Gaussian -->
-<article data-slide-id="S09">
-<h2>10. Gaussian-Like Does Not Mean IID Gaussian</h2>
-<p class="pace">Rotation and Reconstruction &middot; &asymp;2 min &middot; elapsed &asymp;15.5 min</p>
-<p class="msg"><span class="kt">Message.</span> One rescaled coordinate tends to $\mathcal N(0,1)$, but the vector is never iid Gaussian at finite $d$.</p>
-<p>The figure plots the density of $\sqrt d\,Y_1$ for $d=3$ (flat on $[-\sqrt3,\sqrt3]$) and $d=16$, against the standard normal (dashed). The $d=16$ curve is already close.</p><p>The limit statement is about one coordinate. Two finite-$d$ facts block an iid-Gaussian reading: every $|Y_j|\le1$, and $\sum_jY_j^2=1$. The fourth moment is $\mathbb E(\sqrt dY_1)^4=3d/(d+2)$. The standardized fourth moment is smaller than the Gaussian value $3$; this does not imply smaller tail probabilities at every threshold. Finite-dimensional coordinates have bounded support and are not exactly Gaussian.</p><p>The paper's text says the coordinates &ldquo;become nearly independent&rdquo; in high dimension; we do not use that statement. Do not claim that the rotation removes every outlier: it makes the law of each coordinate the same, which is what the proof needs.</p>
+<!-- S08a2 — The Coordinates Share a Law, Not Independence -->
+<article data-slide-id="S08a2">
+<h2>12. The Coordinates Share a Law, Not Independence</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;11.5 min</p>
+<p class="msg"><span class="kt">Message.</span> All coordinates of a uniform point on the sphere share one law, but they are not independent.</p>
+<p>Coordinate permutations are orthogonal matrices, so $PY\overset d=Y$: the vector $(Y_1,\dots,Y_d)$ is exchangeable and every $Y_j$ has the law of $Y_1$. This uses only the uniformity from the previous page.</p><p>The coordinates are not independent: $Y_1^2+\dots+Y_d^2=1$ exactly, as the circle in the figure shows for $d=2$. A large $|Y_1|$ forces the others to be small. Everything in Part 1 uses only the shared marginal, never independence.</p>
 <div class="detail">
-<h3>Details</h3><p>$\mathbb E Y_1^4=3/(d(d+2))$ follows from $f_d$ (Beta moments); checked numerically in <code>checks/check-turboquant.py</code>.</p><h3>Sources</h3><p>E11 (scope: not iid, no deterministic outlier removal). Paper §1.1 (<code>research/turboquant.txt</code> L305) for the wording we avoid.</p>
+<h3>Sources</h3><p>E11 (shared marginal, dependent coordinates). Our proof.</p>
 </div>
 </article>
 
-<!-- S10 — Design One Scalar Codebook Offline -->
-<article data-slide-id="S10">
-<h2>11. Design One Scalar Codebook Offline</h2>
-<p class="pace">Rotation and Reconstruction &middot; &asymp;2 min &middot; elapsed &asymp;17.5 min</p>
-<p class="msg"><span class="kt">Message.</span> TurboQuant uses one scalar codebook, optimal for $f_d$ and computed offline once per $(d,b)$.</p>
-<p>Recall card: for a fixed partition, the best levels are the conditional means of the cells; for fixed levels, the best thresholds are the midpoints between neighbours. A codebook satisfying both is a Lloyd fixed point; that is necessary for optimality but not sufficient.</p><p>$C(f_d,b)$ is the minimum one-dimensional cost with $2^b$ levels for a coordinate with density $f_d$. TurboQuant assumes the levels attain this minimum. The figure shows the $b=2$ levels on the $t\sqrt d$ scale: in the Gaussian approximation the thresholds are $0,\pm0.9816$ and the levels $\pm0.4528,\pm1.5104$ (all divided by $\sqrt d$ in the original scale), the symmetric fixed point with cost $0.1175$.</p>
+<!-- S08b1 — A Sphere Coordinate Has an Exact Beta-Type Density -->
+<article data-slide-id="S08b1">
+<h2>13. A Sphere Coordinate Has an Exact Beta-Type Density</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;12.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Each coordinate of a uniform point on $S^{d-1}$ has the exact density $f_d$ on $(-1,1)$.</p>
+<p>Lemma 1 of the paper: for $d\ge2$, $Y_j$ has density $f_d(t)=\frac{\Gamma(d/2)}{\sqrt\pi\,\Gamma((d-1)/2)}(1-t^2)^{(d-3)/2}$ on $(-1,1)$. Read the three bullets: the domain is $|t|\lt1$ because the squares sum to $1$; the shape is the factor $(1-t^2)^{(d-3)/2}$, so at $d=3$ the density is uniform on $[-1,1]$ (Archimedes); the Gamma ratio is only the normalising constant.</p>
 <div class="detail">
-<h3>Details</h3><p>Shared numbers with Lecture 7 (E09): thresholds $\pm0.981598822$, levels $\pm0.452780035,\pm1.510417608$, $D=0.1174818478$ for $\mathcal N(0,1)$; the paper quotes $\pm0.453/\sqrt d,\pm1.51/\sqrt d$. Recomputed in <code>checks/check-turboquant.py</code>.</p><h3>Sources</h3><p>E09, E11. Paper Eq. (3) defines $\mathcal C(f_X,b)$ (p. 5). Archive <code>lectures/backup/04-lossy/lossy4-turboquant.html</code> L202&ndash;L631 (reused only the mechanism; its unique-fixed-point claim is not reused).</p>
+<h3>Details</h3><p>The normalizing constant is checked numerically and $\int t^2f_d=1/d$ is asserted in <code>checks/check-turboquant.py</code> (section S08/S09).</p><h3>Sources</h3><p>E11. Paper Lemma 1, App. B (p. 16; <code>research/turboquant.txt</code> L1329).</p>
 </div>
 </article>
 
-<!-- S11 — Rotate, Index, Reconstruct, Derotate -->
-<article data-slide-id="S11">
-<h2>12. Rotate, Index, Reconstruct, Derotate</h2>
-<p class="pace">Rotation and Reconstruction &middot; &asymp;2 min &middot; elapsed &asymp;19.5 min</p>
-<p class="msg"><span class="kt">Message.</span> The stored code is $d$ indices of $b$ bits; decoding looks up levels and rotates back. The norm is stored separately.</p>
-<p>Algorithm 1 in three steps. $\Pi$ and the levels are public: they are shared between encoder and decoder and are not part of each code. The encoder rotates, then stores for every coordinate the index of the nearest level, $bd$ bits in total. The decoder replaces each index by its level and applies $\Pi^{\top}$.</p><p>The analysis assumes $\lVert x\rVert=1$. For a general vector the paper stores the norm in floating point and rescales; that scalar is extra payload (S32).</p>
+<!-- S08b2 — Finite-Dimensional Marginals Differ from a Gaussian -->
+<article data-slide-id="S08b2">
+<h2>14. Finite-Dimensional Marginals Differ from a Gaussian</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;13.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The plot shows one coordinate's density: flat at $d=3$, concentrating near $0$ with spread about $1/\sqrt d$ as $d$ grows.</p>
+<p>The horizontal axis is the unscaled coordinate $t$. At $d=16$ and $d=128$ the density concentrates near $0$ with spread about $1/\sqrt d$ (the peak of $f_{128}$ is about $4.49$).</p><p>This is a marginal plot: it shows the law of one coordinate. It does not show independent Gaussian coordinates; the dependence of the previous pages still holds.</p>
 <div class="detail">
-<h3>Sources</h3><p>E11. Paper Algorithm 1 (p. 5; <code>research/turboquant.txt</code> L279); norms: overview of techniques, p. 3 (<code>research/turboquant.txt</code> L197).</p>
+<h3>Sources</h3><p>E11. Paper Lemma 1, App. B (p. 16). The figure is our plot of the formula.</p>
 </div>
 </article>
 
-<!-- S12 — Proof: Vector MSE Is a Sum of Scalar Costs -->
-<article data-slide-id="S12">
-<h2>13. Proof: Vector MSE Is a Sum of Scalar Costs</h2>
-<p class="pace">Rotation and Reconstruction &middot; &asymp;4 min &middot; elapsed &asymp;23.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Proof: for every $d\ge2$ and every unit $x$, the expected squared error of Algorithm 1 equals $d\,C(f_d,b)$.</p>
-<p>Row 1: by S07, $\lVert x-\hat x\rVert^2=\lVert Y-\hat Y\rVert^2=\sum_j(Y_j-Q(Y_j))^2$, and expectation is linear. Row 2: each $Y_j$ has the law $f_d$ (S08a/S08b), so every term equals the first. Row 3: write the expectation as an integral against $f_d$; with the optimal levels it is the minimum cost $C(f_d,b)$.</p><p>Stress what was not used: no independence between coordinates, because linearity of expectation needs none; and no Gaussian approximation. For an arbitrary scalar quantizer $Q$ the first two rows still hold, with the cost of that $Q$ in place of $C$.</p>
+<!-- S09a — A Scaled Coordinate Approaches a Standard Gaussian -->
+<article data-slide-id="S09a">
+<h2>15. A Scaled Coordinate Approaches a Standard Gaussian</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;14.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One rescaled coordinate $\sqrt d\,Y_1$ tends to $\mathcal N(0,1)$; this is an asymptotic approximation, not the finite-$d$ law.</p>
+<p>The figure plots the density of $\sqrt d\,Y_1$ for $d=3$ (flat on $[-\sqrt3,\sqrt3]$) and $d=16$, against the standard normal (dashed). The $d=16$ curve is already close.</p><p>The limit statement is about one coordinate as $d\to\infty$. At any finite $d$ the exact law is $f_d$, rescaled.</p>
 <div class="detail">
-<h3>Sources</h3><p>E11 (&ldquo;by orthogonal invariance and linearity alone&rdquo;). Paper App. C.1 first display ($D_{\mathrm{mse}}=d\cdot\mathcal C(f_X,b)$, p. 18). Our write-up.</p>
+<h3>Sources</h3><p>E11.</p>
 </div>
 </article>
 
-<!-- S13 — One-Bit MSE Has a Finite-Dimensional Formula -->
-<article data-slide-id="S13">
-<h2>14. One-Bit MSE Has a Finite-Dimensional Formula</h2>
-<p class="pace">Rotation and Reconstruction &middot; &asymp;3.5 min &middot; elapsed &asymp;27 min</p>
-<p class="msg"><span class="kt">Message.</span> At one bit the optimal symmetric level is $c_d=\mathbb E|Y_1|$ and the exact MSE is $1-d\,c_d^2$, which increases with $d$.</p>
-<p>Restrict to the sign quantizer $Q(t)=c\,\mathrm{sign}(t)$ with levels $\pm c$. Expand the square: $\mathbb E Y_1^2=1/d$ (the $d$ squares sum to $1$), the cross term is $-2c\,\mathbb E|Y_1|$, and the last term is $c^2$. The quadratic in $c$ is minimised at $c=c_d=\mathbb E|Y_1|$, which has the closed form shown. Multiplying the per-coordinate cost by $d$ gives $1-d\,c_d^2$.</p><p>Values: $0.2500$ at $d=3$ (exactly $1/4$), $0.3432$ at $d=16$, $0.3609$ at $d=128$, $0.3632$ at $d=1536$. They increase toward a limit (next two slides).</p>
+<!-- S09b — A Moment Check Does Not Prove a Tail Bound -->
+<article data-slide-id="S09b">
+<h2>16. A Moment Check Does Not Prove a Tail Bound</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;15.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The finite-$d$ fourth moment is below the Gaussian value, but that proves neither smaller tails, nor independence, nor outlier removal.</p>
+<p>Two finite-$d$ facts block an iid-Gaussian reading: every $|Y_j|\le1$, and $\sum_jY_j^2=1$. The fourth moment is $\mathbb E(\sqrt dY_1)^4=3d/(d+2)$. The standardized fourth moment is smaller than the Gaussian value $3$; this does not imply smaller tail probabilities at every threshold. Finite-dimensional coordinates have bounded support and are not exactly Gaussian.</p><p>A concrete case: at $d=3$, $\sqrt3\,Y_1$ is uniform on $[-\sqrt3,\sqrt3]$, so $P(|\sqrt3\,Y_1|\gt1)=1-1/\sqrt3\approx0.42265$, larger than the Gaussian $P(|Z|\gt1)\approx0.31731$, although its fourth moment $9/5$ is smaller than $3$.</p><p>The paper's text says the coordinates &ldquo;become nearly independent&rdquo; in high dimension; we do not use that statement. Do not claim that the rotation removes every outlier: it makes the law of each coordinate the same, which is what the proof needs.</p>
 <div class="detail">
-<h3>Details</h3><p>We optimise only over symmetric sign quantizers; we do not claim this is the optimal two-level quantizer among all codebooks. $c_d=\Gamma(d/2)/(\sqrt\pi\,\Gamma((d+1)/2))$ follows from $\int_0^1t(1-t^2)^{(d-3)/2}dt=1/(d-1)$. All table values are asserted in <code>checks/check-turboquant.py</code>.</p><h3>Sources</h3><p>E11 (one-bit illustration, finite-$d$ identity). Our calculation.</p>
+<h3>Details</h3><p>$\mathbb E Y_1^4=3/(d(d+2))$ follows from $f_d$ (Beta moments); checked numerically in <code>checks/check-turboquant.py</code>, which also asserts the $d=3$ tail comparison.</p><h3>Sources</h3><p>E11 (scope: not iid, no deterministic outlier removal), E17 ($d=3$ tail example). Paper §1.1 (<code>research/turboquant.txt</code> L305) for the wording we avoid.</p>
 </div>
 </article>
 
-<!-- S14 — The Mean Reconstruction Shrinks -->
-<article data-slide-id="S14">
-<h2>15. The Mean Reconstruction Shrinks</h2>
-<p class="pace">Rotation and Reconstruction &middot; &asymp;2 min &middot; elapsed &asymp;29 min</p>
-<p class="msg"><span class="kt">Message.</span> The mean reconstruction is $\alpha_d x$ with $\alpha_d=d\,c_d^2\lt1$, so one-bit TurboQuant<sub>mse</sub> underestimates inner products on average.</p>
-<p>Symmetry: if $U$ is orthogonal with $Ux=x$, then $\Pi U\overset d=\Pi$ and $\hat x(\Pi U)=U^{\top}\hat x(\Pi)$, so $\mathbb E\hat x=U^{\top}\mathbb E\hat x$. The only vectors fixed by every rotation about the axis $x$ lie on that axis, so $\mathbb E\hat x=\alpha x$ for some number $\alpha$.</p><p>Projection: $\alpha=\langle x,\mathbb E\hat x\rangle=\mathbb E\langle\Pi x,\hat Y\rangle=\sum_j\mathbb E\,Y_jc_d\,\mathrm{sign}(Y_j)=d\,c_d\,\mathbb E|Y_1|=d\,c_d^2$. Hence $\mathbb E\langle v,\hat x\rangle=\alpha_d\langle v,x\rangle$ for every fixed $v$, and $\alpha_d=1-D_{\mathrm{mse}}(1)$.</p><p>This is a statement about the mean. A single reconstruction need not point along $x$.</p>
+<!-- S10a — One Coordinate Law Supports a Shared Scalar Codebook -->
+<article data-slide-id="S10a">
+<h2>17. One Coordinate Law Supports a Shared Scalar Codebook</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;16.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Every coordinate has the same law $f_d$, which does not depend on $x$, so one scalar codebook, computed offline once per $(d,b)$, serves every coordinate of every vector.</p>
+<p>The flow: one density, one $b$-bit codebook, used for every $Y_j$. No fitting to each incoming vector is needed, which is what the online setting of page 7 requires.</p><p>The figure shows the $b=2$ levels on the $t\sqrt d$ scale: in the Gaussian approximation the thresholds are $0,\pm0.9816$ and the levels $\pm0.4528,\pm1.5104$ (all divided by $\sqrt d$ in the original scale), the symmetric fixed point with cost $0.1175$.</p>
 <div class="detail">
-<h3>Sources</h3><p>E11 (rotational symmetry, $\alpha_d=d\,c_d^2$; individual reconstructions need not be parallel). Our proof.</p>
+<h3>Details</h3><p>Shared numbers with Lecture 7 (E09): thresholds $\pm0.981598822$, levels $\pm0.452780035,\pm1.510417608$, $D=0.1174818478$ for $\mathcal N(0,1)$; the paper quotes $\pm0.453/\sqrt d,\pm1.51/\sqrt d$. Recomputed in <code>checks/check-turboquant.py</code>.</p><h3>Sources</h3><p>E09, E11.</p>
 </div>
 </article>
 
-<!-- S15 — The Gaussian Limit Recovers 2/π -->
+<!-- S10b — Optimal Cost Requires an Optimal Codebook -->
+<article data-slide-id="S10b">
+<h2>18. Optimal Cost Requires an Optimal Codebook</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;17.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $C(f_d,b)$ is the optimal scalar cost; the theorem assumes levels that attain it, which a Lloyd fixed point alone does not certify.</p>
+<p>Recall card: for a fixed partition, the best levels are the conditional means of the cells; for fixed levels, the best thresholds are the midpoints between neighbours. A codebook satisfying both is a Lloyd fixed point; that is necessary for optimality but not sufficient.</p><p>$C(f_d,b)$ is the minimum one-dimensional cost with $2^b$ levels for a coordinate with density $f_d$. Separate the two roles: the construction computes a codebook for $f_d$ once per $(d,b)$, without data; the theorem assumes those levels attain the minimum.</p>
+<div class="detail">
+<h3>Sources</h3><p>E11. Paper Eq. (3) defines $\mathcal C(f_X,b)$ (p. 5). Archive <code>lectures/backup/04-lossy/lossy4-turboquant.html</code> L202&ndash;L631 (reused only the mechanism; its unique-fixed-point claim is not reused).</p>
+</div>
+</article>
+
+<!-- S11a — Encode by Rotating and Storing Coordinate Indices -->
+<article data-slide-id="S11a">
+<h2>19. Encode by Rotating and Storing Coordinate Indices</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;18.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The encoder rotates and stores, for each coordinate, the index of the nearest level: $d$ indices of $b$ bits.</p>
+<p>Algorithm 1, encoder. $\Pi$ and the levels are public: they are shared between encoder and decoder and are not part of each code. The encoder rotates, then stores for every coordinate the index of the nearest level, $bd$ bits in total. The code is the index vector, not the rotated floating-point coordinates.</p>
+<div class="detail">
+<h3>Sources</h3><p>E11. Paper Algorithm 1 (p. 5; <code>research/turboquant.txt</code> L279).</p>
+</div>
+</article>
+
+<!-- S11b — Decode the Levels and Rotate Back -->
+<article data-slide-id="S11b">
+<h2>20. Decode the Levels and Rotate Back</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;19.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The decoder looks up the levels and rotates back; a non-unit vector's norm is stored separately, outside the $bd$ index bits.</p>
+<p>The decoder replaces each index by its level and applies $\Pi^{\top}$.</p><p>The analysis assumes $\lVert x\rVert=1$. For a general vector the paper stores the norm in floating point and rescales; that scalar is extra payload (pages 63&ndash;64). So $bd$ bits is the index payload, not the total storage.</p>
+<div class="detail">
+<h3>Sources</h3><p>E11. Paper Algorithm 1 (p. 5); norms: overview of techniques, p. 3 (<code>research/turboquant.txt</code> L197).</p>
+</div>
+</article>
+
+<!-- S12a — Rotation Turns Vector Error into a Sum of Scalar Errors -->
+<article data-slide-id="S12a">
+<h2>21. Rotation Turns Vector Error into a Sum of Scalar Errors</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1.5 min &middot; elapsed &asymp;21 min</p>
+<p class="msg"><span class="kt">Message.</span> For every draw of $\Pi$, the vector error equals the sum of the $d$ scalar coordinate errors.</p>
+<p>By page 10, $\lVert x-\hat x\rVert^2=\lVert Y-\hat Y\rVert^2$, and a squared norm is the sum of squared coordinates: $\sum_j(Y_j-Q(Y_j))^2$. The bar shows the total split into the $d$ coordinate pieces; the segment lengths are illustrative.</p><p>This line is exact for every fixed unit $x$ and every draw of $\Pi$; nothing has been averaged yet.</p>
+<div class="detail">
+<h3>Sources</h3><p>E11 (&ldquo;by orthogonal invariance and linearity alone&rdquo;). Our write-up.</p>
+</div>
+</article>
+
+<!-- S12b — Linearity Uses the Marginals Without Independence -->
+<article data-slide-id="S12b">
+<h2>22. Linearity Uses the Marginals Without Independence</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1.5 min &middot; elapsed &asymp;22.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Taking the expectation term by term needs only the shared law of each coordinate, not independence.</p>
+<p>Expectation is linear, so the expectation of the sum is the sum of the expectations. Each $Y_j$ has the law $f_d$ (pages 12 and 13), so every term equals the first, giving $d\,\mathbb E(Y_1-Q(Y_1))^2$.</p><p>Stress what was not used: no independence between coordinates, because linearity of expectation needs none, and no cross terms appear. No Gaussian approximation either.</p>
+<div class="detail">
+<h3>Sources</h3><p>E11. Our write-up.</p>
+</div>
+</article>
+
+<!-- S12c — Optimal Scalar Levels Give d Times the Optimal Cost -->
+<article data-slide-id="S12c">
+<h2>23. Optimal Scalar Levels Give d Times the Optimal Cost</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;23.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Proof complete: for every $d\ge2$ and every unit $x$, the expected squared error equals $d$ times a scalar integral, and $d\,C(f_d,b)$ for the optimal levels.</p>
+<p>Write the expectation as an integral against $f_d$. For an arbitrary scalar quantizer $Q$ the identity holds with the cost of that $Q$; with the optimal levels it is the minimum cost $C(f_d,b)$.</p><p>This exact reduction is separate from the paper's $4^{-b}$ bound on page 31, which needs further steps.</p>
+<div class="detail">
+<h3>Sources</h3><p>E11. Paper App. C.1 first display ($D_{\mathrm{mse}}=d\cdot\mathcal C(f_X,b)$, p. 18). Our write-up.</p>
+</div>
+</article>
+
+<!-- S13a — One-Bit Scalar Error Is a Quadratic in the Amplitude -->
+<article data-slide-id="S13a">
+<h2>24. One-Bit Scalar Error Is a Quadratic in the Amplitude</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1.5 min &middot; elapsed &asymp;25 min</p>
+<p class="msg"><span class="kt">Message.</span> For the one-bit sign quantizer with levels $\pm c$, the scalar error is the quadratic $\frac1d-2c\,c_d+c^2$ with $c_d=\mathbb E|Y_1|$.</p>
+<p>Restrict to the sign quantizer $Q(t)=c\,\mathrm{sign}(t)$ with levels $\pm c$. Expand the square: $\mathbb E Y_1^2=1/d$ (the $d$ squares sum to $1$ and share one law), the cross term is $-2c\,\mathbb E|Y_1|$ because $Y_1\,\mathrm{sign}(Y_1)=|Y_1|$, and the last term is $c^2$.</p>
+<div class="detail">
+<h3>Sources</h3><p>E11 (one-bit illustration, finite-$d$ identity). Our calculation.</p>
+</div>
+</article>
+
+<!-- S13b — The Best Amplitude Gives Total Error 1−d c_d² -->
+<article data-slide-id="S13b">
+<h2>25. The Best Amplitude Gives Total Error 1−d c_d²</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;26 min</p>
+<p class="msg"><span class="kt">Message.</span> The quadratic is minimised at $c=c_d$, and multiplying by $d$ gives the exact one-bit MSE $1-d\,c_d^2$.</p>
+<p>The parabola in the figure is illustrative: its minimum is at $c=c_d$, where the per-coordinate error is $\frac1d-c_d^2$. The closed form of $c_d$ is shown in the box. Multiplying the per-coordinate cost by $d$ gives $1-d\,c_d^2$.</p>
+<div class="detail">
+<h3>Details</h3><p>$c_d=\Gamma(d/2)/(\sqrt\pi\,\Gamma((d+1)/2))$ follows from $\int_0^1t(1-t^2)^{(d-3)/2}dt=1/(d-1)$.</p><h3>Sources</h3><p>E11. Our calculation.</p>
+</div>
+</article>
+
+<!-- S13c — The Finite-Dimensional Values Are Not the Gaussian Limit -->
+<article data-slide-id="S13c">
+<h2>26. The Finite-Dimensional Values Are Not the Gaussian Limit</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;27 min</p>
+<p class="msg"><span class="kt">Message.</span> The exact one-bit MSE is $0.2500$ at $d=3$ and increases with $d$ toward the Gaussian-limit value $1-2/\pi$.</p>
+<p>Values: $0.2500$ at $d=3$ (exactly $1/4$), $0.3432$ at $d=16$, $0.3609$ at $d=128$, $0.3632$ at $d=1536$. They increase toward the limit $\approx0.3634$ of page 30. Each value is exact at its $d$; the Gaussian formula is only the limit.</p>
+<div class="detail">
+<h3>Details</h3><p>We optimise only over symmetric sign quantizers; we do not claim this is the optimal two-level quantizer among all codebooks. All table values are asserted in <code>checks/check-turboquant.py</code>.</p><h3>Sources</h3><p>E11. Our calculation.</p>
+</div>
+</article>
+
+<!-- S14a — Rotational Symmetry Forces the Mean Along x -->
+<article data-slide-id="S14a">
+<h2>27. Rotational Symmetry Forces the Mean Along x</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;0.75 min &middot; elapsed &asymp;27.75 min</p>
+<p class="msg"><span class="kt">Message.</span> By rotational symmetry about $x$, the mean one-bit reconstruction points along $x$: $\mathbb E\hat x=\alpha x$.</p>
+<p>Symmetry: if $U$ is orthogonal with $Ux=x$, then $\Pi U\overset d=\Pi$ and $\hat x(\Pi U)=U^{\top}\hat x(\Pi)$, so $\mathbb E\hat x=U^{\top}\mathbb E\hat x$. The only vectors fixed by every rotation about the axis $x$ lie on that axis, so $\mathbb E\hat x=\alpha x$ for some number $\alpha$.</p><p>This is a statement about the mean. The illustrative draws in the figure scatter around the axis; a single reconstruction need not point along $x$.</p>
+<div class="detail">
+<h3>Sources</h3><p>E11 (rotational symmetry; individual reconstructions need not be parallel). Our proof.</p>
+</div>
+</article>
+
+<!-- S14b — Projection Determines the Shrink Factor -->
+<article data-slide-id="S14b">
+<h2>28. Projection Determines the Shrink Factor</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;0.75 min &middot; elapsed &asymp;28.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Projecting onto $x$ gives the shrink factor $\alpha_d=d\,c_d^2\lt1$.</p>
+<p>Projection: $\alpha=\langle x,\mathbb E\hat x\rangle=\mathbb E\langle\Pi x,\hat Y\rangle=\sum_j\mathbb E\,Y_jc_d\,\mathrm{sign}(Y_j)=d\,c_d\,\mathbb E|Y_1|=d\,c_d^2$. Here $x$ is a fixed unit vector and the expectation is over $\Pi$. Comparing with page 25, $\alpha_d=1-D_{\mathrm{mse}}(1)$.</p>
+<div class="detail">
+<h3>Sources</h3><p>E11 ($\alpha_d=d\,c_d^2$). Our proof.</p>
+</div>
+</article>
+
+<!-- S14c — MSE-Optimal Reconstruction Can Bias an Inner Product -->
+<article data-slide-id="S14c">
+<h2>29. MSE-Optimal Reconstruction Can Bias an Inner Product</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;0.5 min &middot; elapsed &asymp;29 min</p>
+<p class="msg"><span class="kt">Message.</span> The one-bit MSE quantizer shrinks every fixed inner product by $\alpha_d$ on average: small MSE, biased inner products.</p>
+<p>For every fixed $v$, $\mathbb E\langle v,\hat x\rangle=\langle v,\mathbb E\hat x\rangle=\alpha_d\langle v,x\rangle$. So one-bit TurboQuant<sub>mse</sub> underestimates inner products on average, even though its levels give the smallest MSE among sign quantizers. This is the distinction drawn on page 8.</p>
+<div class="detail">
+<h3>Details</h3><p>&ldquo;MSE-optimal&rdquo; in the title refers to the best symmetric sign levels $\pm c_d$ of page 25, not to all two-level codebooks.</p><h3>Sources</h3><p>E11. Our proof.</p>
+</div>
+</article>
+
+<!-- S15 — The One-Bit Mean Shrinkage Approaches 2/π -->
 <article data-slide-id="S15">
-<h2>16. The Gaussian Limit Recovers $2/\pi$</h2>
+<h2>30. The One-Bit Mean Shrinkage Approaches 2/π</h2>
 <p class="pace">Rotation and Reconstruction &middot; &asymp;2 min &middot; elapsed &asymp;31 min</p>
 <p class="msg"><span class="kt">Message.</span> As $d\to\infty$, $\alpha_d$ decreases to $2/\pi$ and the one-bit MSE increases to $1-2/\pi$: the Gaussian sign quantizer, as a limit.</p>
-<p>The figure plots $\alpha_d$ on a log scale of $d$: $\alpha_3=0.75$, $\alpha_{128}\approx0.6391$, limit $2/\pi\approx0.6366$ (dashed). Since $\sqrt d\,c_d\to\sqrt{2/\pi}$, the limits follow.</p><p>Connect to the Gaussian one-bit quantizer: for $X\sim\mathcal N(0,\sigma^2)$ the best level is $a^*=\sigma\sqrt{2/\pi}\approx0.7979\sigma$ and $D=(1-2/\pi)\sigma^2\approx0.3634\sigma^2$. With $\sigma^2=1/d$ and $d$ coordinates the total is $1-2/\pi$. The finite-$d$ value is strictly smaller at every $d$; the Gaussian formula is the limit, not an identity.</p>
+<p>The figure plots $\alpha_d$ on a log scale of $d$: $\alpha_3=0.75$, $\alpha_{128}\approx0.6391$, limit $2/\pi\approx0.6366$ (dashed). Since $\sqrt d\,c_d\to\sqrt{2/\pi}$, the limits follow. This is the mean shrinkage, not a statement that every realization is parallel to $x$.</p><p>Connect to the Gaussian one-bit quantizer: for $X\sim\mathcal N(0,\sigma^2)$ the best level is $a^*=\sigma\sqrt{2/\pi}\approx0.7979\sigma$ and $D=(1-2/\pi)\sigma^2\approx0.3634\sigma^2$. With $\sigma^2=1/d$ and $d$ coordinates the total is $1-2/\pi$. The finite-$d$ value is strictly smaller at every $d$; the Gaussian formula is the limit, not an identity.</p>
 <div class="detail">
 <h3>Details</h3><p>Shared with Lecture 7 (E09): $a^*/\sigma=\sqrt{2/\pi}\approx0.7979$; $1-2/\pi=0.36338023$. <code>checks/check-turboquant.py</code> asserts monotonicity of $\alpha_d$ for $2\le d\lt3000$ and that the optimal finite-$d$ level beats the Gaussian level $\sqrt{2/(\pi d)}$ at each tabulated $d$ (e.g. $d=3$: $0.2500$ against $0.2546$).</p><h3>Sources</h3><p>E09, E11. Paper §1.2 (b=1 discussion, p. 6; <code>research/turboquant.txt</code> L388&ndash;L400) gives the large-$d$ levels $\pm\sqrt{2/(\pi d)}$ and the $2/\pi$ bias.</p>
 </div>
 </article>
 
-<!-- S16 — The Paper Reports a 4^(−b) MSE Rate -->
-<article data-slide-id="S16">
-<h2>17. The Paper Reports a $4^{-b}$ MSE Rate</h2>
-<p class="pace">Rotation and Reconstruction &middot; &asymp;2 min &middot; elapsed &asymp;33 min</p>
-<p class="msg"><span class="kt">Message.</span> The paper's Theorem 1 bounds the MSE by $\frac{\sqrt3\pi}{2}4^{-b}$ for every unit $x$ and reports smaller values for $b\le4$.</p>
-<p>State the hypotheses: integer $b\ge1$, any unit $x$, Algorithm 1 with optimal levels for $f_d$, expectation over $\Pi$. The bound decays as $4^{-b}$: each extra bit divides the error by four.</p><p>The table compares the bound ($\sqrt3\pi/2\approx2.7207$ times $4^{-b}$) with the values the paper reports for small $b$. At $b=1$ the reported $0.36$ is the Gaussian-limit one-bit value of S15.</p>
+<!-- S16a — The Paper Reports a 4^(−b) MSE Bound -->
+<article data-slide-id="S16a">
+<h2>31. The Paper Reports a 4^(−b) MSE Bound</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;32 min</p>
+<p class="msg"><span class="kt">Message.</span> The paper's Theorem 1 bounds the MSE by $\frac{\sqrt3\pi}{2}4^{-b}$ for every unit $x$; we cite it, we do not derive it.</p>
+<p>State the hypotheses: integer $b\ge1$, any unit $x$, Algorithm 1 with optimal levels for $f_d$, expectation over $\Pi$. The bound decays as $4^{-b}$: each extra bit divides the error by four.</p><p>Label it as the paper's theorem. It is not something we have just proved from Gaussian rate&ndash;distortion; its proof outline is on pages 33&ndash;34.</p>
 <div class="detail">
-<h3>Details</h3><p>Bound values $0.6802, 0.1700, 0.0425, 0.0106$ are asserted in <code>checks/check-turboquant.py</code>. The paper writes the bound as &ldquo;$\le\frac{\sqrt3\pi}{2}\cdot\frac1{4^b}$&rdquo;.</p><h3>Sources</h3><p>E11. Paper Theorem 1 (statement begins p. 5, bound and reported values p. 6; <code>research/turboquant.txt</code> L347).</p>
+<h3>Details</h3><p>The paper writes the bound as &ldquo;$\le\frac{\sqrt3\pi}{2}\cdot\frac1{4^b}$&rdquo;.</p><h3>Sources</h3><p>E11. Paper Theorem 1 (statement begins p. 5, bound and reported values p. 6; <code>research/turboquant.txt</code> L347).</p>
 </div>
 </article>
 
-<!-- S17 — What the MSE Proof Outline Uses -->
-<article data-slide-id="S17">
-<h2>18. What the MSE Proof Outline Uses</h2>
-<p class="pace">Rotation and Reconstruction &middot; &asymp;2 min &middot; elapsed &asymp;35 min</p>
-<p class="msg"><span class="kt">Message.</span> The source proof uses one exact step and two approximations; we proved only the exact one.</p>
-<p>Step 1 is S12. Step 2: for $b\le4$ the paper replaces $f_d$ by $\mathcal N(0,1/d)$ &ldquo;for moderate values of $d$&rdquo; and solves for optimal levels numerically, giving $0.36, 0.117, 0.03, 0.009$. Step 3: for $b\gt4$ it applies the Panter&ndash;Dite high-resolution formula; for $\mathcal N(0,1/d)$, $\frac1{12}(\int f^{1/3})^3=\frac{\sqrt3\pi}{2d}$, and multiplying by $d$ gives the bound.</p><p>Say what this means: the finite-$d$ reduction is exact; the numerical constants come from the Gaussian approximation and a high-resolution formula, as the source states them. We do not present the outline as an exact proof for all $d$.</p>
+<!-- S16b — Read the Reported Costs Against That Bound -->
+<article data-slide-id="S16b">
+<h2>32. Read the Reported Costs Against That Bound</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;33 min</p>
+<p class="msg"><span class="kt">Message.</span> For $b\le4$ the paper reports values below the bound; the bound is the theorem, the reported values are approximate scalar costs.</p>
+<p>The table compares the bound ($\sqrt3\pi/2\approx2.7207$ times $4^{-b}$) with the values the paper reports for small $b$. At $b=1$ the reported $0.36$ is the Gaussian-limit one-bit value of page 30. How the reported values were computed is the subject of the next page.</p>
 <div class="detail">
-<h3>Details</h3><p>The Panter&ndash;Dite constant $\frac1{12}(\int\varphi_\sigma^{1/3})^3=\frac{\sqrt3\pi}{2}\sigma^2$ is checked numerically in <code>checks/check-turboquant.py</code>.</p><h3>Sources</h3><p>E11 (label the steps). Paper App. C.1 (p. 18; <code>research/turboquant.txt</code> L1485, L1542&ndash;L1546).</p>
+<h3>Details</h3><p>Bound values $0.6802, 0.1700, 0.0425, 0.0106$ are asserted in <code>checks/check-turboquant.py</code>.</p><h3>Sources</h3><p>E11. Paper Theorem 1 (p. 6; <code>research/turboquant.txt</code> L347).</p>
+</div>
+</article>
+
+<!-- S17a — The Exact Reduction and the Approximation Are Different Steps -->
+<article data-slide-id="S17a">
+<h2>33. The Exact Reduction and the Approximation Are Different Steps</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;34 min</p>
+<p class="msg"><span class="kt">Message.</span> The source proof starts with the exact reduction, which we proved, and then uses a Gaussian approximation for $b\le4$.</p>
+<p>Step 1 is pages 21&ndash;23. Step 2: for $b\le4$ the paper replaces $f_d$ by $\mathcal N(0,1/d)$ &ldquo;for moderate values of $d$&rdquo; and solves for optimal levels numerically, giving $0.36, 0.117, 0.03, 0.009$.</p>
+<div class="detail">
+<h3>Sources</h3><p>E11 (label the steps). Paper App. C.1 (p. 18; <code>research/turboquant.txt</code> L1485, L1542&ndash;L1546).</p>
+</div>
+</article>
+
+<!-- S17b — The Reported Bound Also Uses a High-Resolution Argument -->
+<article data-slide-id="S17b">
+<h2>34. The Reported Bound Also Uses a High-Resolution Argument</h2>
+<p class="pace">Rotation and Reconstruction &middot; &asymp;1 min &middot; elapsed &asymp;35 min</p>
+<p class="msg"><span class="kt">Message.</span> For $b\gt4$ the source applies the Panter&ndash;Dite high-resolution formula; with step 2 this is an approximation, not an exact proof for all $d$.</p>
+<p>Step 3: for $b\gt4$ the paper applies the Panter&ndash;Dite high-resolution formula; for $\mathcal N(0,1/d)$, $\frac1{12}(\int f^{1/3})^3=\frac{\sqrt3\pi}{2d}$, and multiplying by $d$ gives the bound.</p><p>Say what this means: the finite-$d$ reduction is exact; the numerical constants come from the Gaussian approximation and a high-resolution formula, as the source states them. We do not present the outline as an exact proof for all $d$.</p>
+<div class="detail">
+<h3>Details</h3><p>The Panter&ndash;Dite constant $\frac1{12}(\int\varphi_\sigma^{1/3})^3=\frac{\sqrt3\pi}{2}\sigma^2$ is checked numerically in <code>checks/check-turboquant.py</code>.</p><h3>Sources</h3><p>E11. Paper App. C.1 (p. 18; <code>research/turboquant.txt</code> L1485, L1542&ndash;L1546).</p>
 </div>
 </article>
 
 <!-- S18 — Residual Inner-Product Correction -->
 <article data-slide-id="S18">
-<h2>19. Residual Inner-Product Correction</h2>
+<h2>35. Residual Inner-Product Correction</h2>
 <p class="pace">Residual Inner-Product Correction &middot; &asymp;0.5 min &middot; elapsed &asymp;35.5 min</p>
 <p class="msg"><span class="kt">Message.</span> Part 2 changes the objective: unbiased inner products with small variance.</p>
-<p>Divider. S14 showed that the MSE quantizer is biased for inner products. Part 2 removes the bias with a one-bit sketch of the residual.</p>
+<p>Divider. Page 29 showed that the MSE quantizer is biased for inner products. Part 2 removes the bias with a one-bit sketch of the residual.</p>
 </article>
 
-<!-- S19 — Correct the Residual, Not the Whole Vector -->
-<article data-slide-id="S19">
-<h2>20. Correct the Residual, Not the Whole Vector</h2>
-<p class="pace">Residual Inner-Product Correction &middot; &asymp;2 min &middot; elapsed &asymp;37.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Keep the MSE reconstruction and add an unbiased estimate of the residual; then condition on the rotation and average over it.</p>
-<p>Write $x=\hat x_{\mathrm{mse}}+r$. If $\hat r$ is an unbiased estimate of $r$ given the first stage, then $\langle v,\hat x_{\mathrm{mse}}\rangle+\langle v,\hat r\rangle$ is unbiased for $\langle v,x\rangle$: the bias of the first stage is carried by $r$ and cancels.</p><p>The four boxes are the proof route for Part 2: reconstruct, sketch the residual with signs, fix $\Pi$ (so $r$ is a fixed vector and only the sketch is random), then average over $\Pi$. The variance will be proportional to $\lVert r\rVert^2$, which Part 1 made small.</p>
+<!-- S19a — The Missing Vector Is the First-Stage Residual -->
+<article data-slide-id="S19a">
+<h2>36. The Missing Vector Is the First-Stage Residual</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;36.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Keep the MSE reconstruction and correct only what it missed: the residual $r=x-\hat x_{\mathrm{mse}}$.</p>
+<p>Write $x=\hat x_{\mathrm{mse}}+r$. The figure is an illustrative sketch of this decomposition. Stage 2 encodes only $r$, which Part 1 already made small: $\mathbb E\lVert r\rVert^2$ is the MSE of stage 1.</p>
 <div class="detail">
 <h3>Sources</h3><p>E12. Paper §1.2 and Algorithm 2 (p. 6).</p>
 </div>
 </article>
 
-<!-- S20 — QJL Stores Signs of Gaussian Projections -->
-<article data-slide-id="S20">
-<h2>21. QJL Stores Signs of Gaussian Projections</h2>
-<p class="pace">Residual Inner-Product Correction &middot; &asymp;3.5 min &middot; elapsed &asymp;41 min</p>
-<p class="msg"><span class="kt">Message.</span> QJL stores the signs of $d$ Gaussian projections of a unit vector and gives an unbiased inner-product estimate with variance at most $\pi\lVert v\rVert^2/(2d)$.</p>
-<p>QJL stands for Quantized Johnson&ndash;Lindenstrauss: a Gaussian random projection, as in the Johnson&ndash;Lindenstrauss lemma, followed by one-bit quantization of each projection. $S$ is $d\times d$ with iid standard normal entries and is public. The code is $\mathrm{sign}(Su)$, $d$ bits. The decoder multiplies by $S^{\top}$ and rescales by $\sqrt{\pi/2}/d$.</p><p>The claim (Lemma 4 of the paper) holds for every fixed query $v$ that does not depend on $S$. The next six slides prove it.</p>
+<!-- S19b — An Unbiased Residual Correction Can Remove the Bias -->
+<article data-slide-id="S19b">
+<h2>37. An Unbiased Residual Correction Can Remove the Bias</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;37.5 min</p>
+<p class="msg"><span class="kt">Message.</span> An estimate of $r$ that is unbiased given the first stage makes the inner product unbiased; the sketch must be independent of $\Pi$.</p>
+<p>If $\hat r$ is an unbiased estimate of $r$ given the first stage, then $\langle v,\hat x_{\mathrm{mse}}\rangle+\langle v,\hat r\rangle$ is unbiased for $\langle v,x\rangle$: the bias of the first stage is carried by $r$ and cancels.</p><p>The four boxes are the proof route for Part 2: reconstruct, sketch the residual with signs, fix $\Pi$ (so $r$ is a fixed vector and only the sketch is random), then average over $\Pi$. The variance will be proportional to $\lVert r\rVert^2$, which Part 1 made small.</p>
 <div class="detail">
-<h3>Sources</h3><p>E12. Paper Definition 1 and Lemma 4, App. B.2 (p. 17; <code>research/turboquant.txt</code> L1413, L1429). The evidence file labels Lemma 4 &ldquo;Appendix B.3&rdquo;; the published PDF places it in B.2. The paper's proof cites Zandieh et al. (2024a), Lemma 3.2; we give a self-contained proof.</p>
+<h3>Sources</h3><p>E12. Paper §1.2 and Algorithm 2 (p. 6).</p>
 </div>
 </article>
 
-<!-- S21 — QJL Proof Route -->
+<!-- S20a — QJL Stores One Sign per Gaussian Row -->
+<article data-slide-id="S20a">
+<h2>38. QJL Stores One Sign per Gaussian Row</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;38.5 min</p>
+<p class="msg"><span class="kt">Message.</span> QJL stores the signs of $d$ Gaussian projections of a unit vector: $d$ bits.</p>
+<p>QJL stands for Quantized Johnson&ndash;Lindenstrauss: a Gaussian random projection, as in the Johnson&ndash;Lindenstrauss lemma, followed by one-bit quantization of each projection. $S$ is $d\times d$ with iid standard normal entries and is public. The code is $\mathrm{sign}(Su)$, $d$ bits. This is a sign sketch; no JL concentration argument is used.</p>
+<div class="detail">
+<h3>Sources</h3><p>E12. Paper Definition 1, App. B.2 (p. 17; <code>research/turboquant.txt</code> L1413).</p>
+</div>
+</article>
+
+<!-- S20b — The Decoder Recombines Those Signs -->
+<article data-slide-id="S20b">
+<h2>39. The Decoder Recombines Those Signs</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;39.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The decoder adds the rows of $S$ flipped by their stored signs and rescales by $\sqrt{\pi/2}/d$.</p>
+<p>The decoder multiplies by $S^{\top}$, which is the sum of the rows $s_i$ weighted by their signs, and rescales by $\sqrt{\pi/2}/d$. The figure draws three signed rows in two dimensions; their sum leans toward $u$ on average. Why this particular constant appears is proved on page 46.</p>
+<div class="detail">
+<h3>Sources</h3><p>E12. Paper Definition 1 (p. 17).</p>
+</div>
+</article>
+
+<!-- S20c — The Lemma Controls Mean and Query Variance -->
+<article data-slide-id="S20c">
+<h2>40. The Lemma Controls Mean and Query Variance</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1.5 min &middot; elapsed &asymp;41 min</p>
+<p class="msg"><span class="kt">Message.</span> Lemma: for a fixed query $v$ independent of $S$, the QJL estimate is unbiased with variance at most $\pi\lVert v\rVert^2/(2d)$.</p>
+<p>The claim (Lemma 4 of the paper) holds for every fixed query $v$ that does not depend on $S$. $\mathbb E$ and $\mathrm{Var}$ are over $S$. It controls a mean and a variance, not the error of every draw. Pages 41&ndash;51 prove it.</p>
+<div class="detail">
+<h3>Sources</h3><p>E12. Paper Lemma 4, App. B.2 (p. 17; <code>research/turboquant.txt</code> L1429). The evidence file labels Lemma 4 &ldquo;Appendix B.3&rdquo;; the published PDF places it in B.2. The paper's proof cites Zandieh et al. (2024a), Lemma 3.2; we give a self-contained proof.</p>
+</div>
+</article>
+
+<!-- S21 — The QJL Proof Separates Mean from Variance -->
 <article data-slide-id="S21">
-<h2>22. QJL Proof Route</h2>
+<h2>41. The QJL Proof Separates Mean from Variance</h2>
 <p class="pace">Residual Inner-Product Correction &middot; &asymp;1.5 min &middot; elapsed &asymp;42.5 min</p>
 <p class="msg"><span class="kt">Message.</span> Route: write the estimate as an average of $d$ terms $T_i$, then compute their mean and second moment.</p>
-<p>Expand $S^{\top}\mathrm{sign}(Su)=\sum_is_i\,\mathrm{sign}(s_i^{\top}u)$; taking the inner product with $v$ gives the displayed sum. Steps: (1) a Gaussian identity for one row; (2) the mean of $T_i$ and the rescaling; (3) the second moment of $T_i$; (4) the variance of the average of $d$ independent terms.</p>
+<p>Expand $S^{\top}\mathrm{sign}(Su)=\sum_is_i\,\mathrm{sign}(s_i^{\top}u)$; taking the inner product with $v$ gives the displayed sum. Steps: (1) a Gaussian identity for one row, pages 42&ndash;44; (2) the mean of $T_i$ and the rescaling, pages 45&ndash;46; (3) the second moment of $T_i$, pages 47&ndash;48; (4) the variance of the average of $d$ independent terms, pages 49&ndash;50.</p>
 <div class="detail">
 <h3>Sources</h3><p>E12. Our proof route.</p>
 </div>
 </article>
 
-<!-- S22 — Proof: Split a Gaussian Row Along u -->
-<article data-slide-id="S22">
-<h2>23. Proof: Split a Gaussian Row Along $u$</h2>
-<p class="pace">Residual Inner-Product Correction &middot; &asymp;4 min &middot; elapsed &asymp;46.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Step 1: splitting a Gaussian row along $u$ gives $\mathbb E[s\,\mathrm{sign}(u^{\top}s)]=\sqrt{2/\pi}\,u$.</p>
-<p>Let $s\sim\mathcal N(0,I_d)$ and $u$ a unit vector. Put $g=u^{\top}s\sim\mathcal N(0,1)$ and $z=(I-uu^{\top})s$, the part orthogonal to $u$. Then $s=gu+z$. The pair $(g,z)$ is jointly Gaussian and $\mathrm{Cov}(g,z)=u^{\top}(I-uu^{\top})=0$, so $g$ and $z$ are independent, and $\mathbb Ez=0$.</p><p>Hence $\mathbb E[s\,\mathrm{sign}(g)]=\mathbb E[g\,\mathrm{sign}(g)]\,u+\mathbb E[z]\,\mathbb E[\mathrm{sign}(g)]=\mathbb E|g|\,u$, and $\mathbb E|g|=2\int_0^\infty t\varphi(t)\,dt=\sqrt{2/\pi}$. The figure shows the decomposition.</p>
+<!-- S22a — Split a Gaussian Row Along $u$ and Orthogonal to $u$ -->
+<article data-slide-id="S22a">
+<h2>42. Split a Gaussian Row Along $u$ and Orthogonal to $u$</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1.5 min &middot; elapsed &asymp;44 min</p>
+<p class="msg"><span class="kt">Message.</span> Step 1 begins: split a Gaussian row into its part along $u$ and an independent orthogonal part.</p>
+<p>Let $s\sim\mathcal N(0,I_d)$ and $u$ a unit vector. Put $g=u^{\top}s\sim\mathcal N(0,1)$ and $z=(I-uu^{\top})s$, the part orthogonal to $u$. Then $s=gu+z$. The pair $(g,z)$ is jointly Gaussian and $\mathrm{Cov}(g,z)=u^{\top}(I-uu^{\top})=0$, so $g$ and $z$ are independent, and $\mathbb Ez=0$. The figure shows the decomposition.</p><p>This independence comes from the Gaussian rows of $S$. It is not the sphere coordinates of Part 1, which remain dependent.</p>
 <div class="detail">
-<h3>Sources</h3><p>E12 ($s=gu+z$, $\mathbb E[s\,\mathrm{sign}(g)]=\sqrt{2/\pi}u$). Our proof.</p>
+<h3>Sources</h3><p>E12 ($s=gu+z$). Our proof.</p>
 </div>
 </article>
 
-<!-- S23 — Proof: Rescaling Makes the Mean Exact -->
-<article data-slide-id="S23">
-<h2>24. Proof: Rescaling Makes the Mean Exact</h2>
-<p class="pace">Residual Inner-Product Correction &middot; &asymp;2 min &middot; elapsed &asymp;48.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Step 2: each $T_i$ has mean $\sqrt{2/\pi}\langle u,v\rangle$, and the factor $\sqrt{\pi/2}/d$ makes the estimate exactly unbiased.</p>
-<p>$v$ is fixed, so $\mathbb ET_i=v^{\top}\mathbb E[s_i\,\mathrm{sign}(s_i^{\top}u)]$, which is step 1. Summing $d$ equal means and multiplying by $\sqrt{\pi/2}/d$ gives $\langle u,v\rangle$. The two constants have separate jobs: $1/d$ averages the rows, $\sqrt{\pi/2}$ cancels $\mathbb E|g|$.</p>
+<!-- S22b — The Orthogonal Component Has Zero Signed Mean -->
+<article data-slide-id="S22b">
+<h2>43. The Orthogonal Component Has Zero Signed Mean</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;45 min</p>
+<p class="msg"><span class="kt">Message.</span> The orthogonal part averages to zero against the sign, so only the component along $u$ survives.</p>
+<p>Since $s^{\top}u=g$, the stored sign is $\mathrm{sign}(g)$. By independence $\mathbb E[z\,\mathrm{sign}(g)]=\mathbb E[z]\,\mathbb E[\mathrm{sign}(g)]=0$. Hence $\mathbb E[s\,\mathrm{sign}(g)]=\mathbb E[g\,\mathrm{sign}(g)]\,u+\mathbb E[z\,\mathrm{sign}(g)]=\mathbb E|g|\,u$.</p>
 <div class="detail">
 <h3>Sources</h3><p>E12. Our proof.</p>
 </div>
 </article>
 
-<!-- S24 — Proof: Squaring Removes the Sign -->
-<article data-slide-id="S24">
-<h2>25. Proof: Squaring Removes the Sign</h2>
-<p class="pace">Residual Inner-Product Correction &middot; &asymp;2 min &middot; elapsed &asymp;50.5 min</p>
+<!-- S22c — The Parallel Component Contributes $\mathbb{E}|g|$ -->
+<article data-slide-id="S22c">
+<h2>44. The Parallel Component Contributes $\mathbb{E}|g|$</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1.5 min &middot; elapsed &asymp;46.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Step 1 done: $\mathbb E|g|=\sqrt{2/\pi}$, so $\mathbb E[s\,\mathrm{sign}(u^{\top}s)]=\sqrt{2/\pi}\,u$.</p>
+<p>$\mathbb E|g|=2\int_0^\infty t\varphi(t)\,dt$, and $t\varphi(t)$ has antiderivative $-\varphi(t)$, so the integral is $2\varphi(0)=\sqrt{2/\pi}$. One Gaussian row with its sign is, on average, a scaled copy of $u$.</p>
+<div class="detail">
+<h3>Sources</h3><p>E12 ($\mathbb E[s\,\mathrm{sign}(g)]=\sqrt{2/\pi}u$). Our proof.</p>
+</div>
+</article>
+
+<!-- S23a — Each Query-Row Contribution Has the Right Mean -->
+<article data-slide-id="S23a">
+<h2>45. Each Query-Row Contribution Has the Right Mean</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;47.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Step 2 begins: each $T_i$ has mean $\sqrt{2/\pi}\langle u,v\rangle$.</p>
+<p>$v$ is fixed, so $v^{\top}$ moves outside the expectation: $\mathbb ET_i=v^{\top}\mathbb E[s_i\,\mathrm{sign}(s_i^{\top}u)]$, and the last factor is page 44.</p>
+<div class="detail">
+<h3>Sources</h3><p>E12. Our proof.</p>
+</div>
+</article>
+
+<!-- S23b — Decoder Normalization Makes the Estimate Unbiased -->
+<article data-slide-id="S23b">
+<h2>46. Decoder Normalization Makes the Estimate Unbiased</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;48.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The factor $\sqrt{\pi/2}/d$ makes the estimate exactly unbiased.</p>
+<p>Summing $d$ equal means and multiplying by $\sqrt{\pi/2}/d$ gives $\langle u,v\rangle$. The two constants have separate jobs: $1/d$ averages the rows, $\sqrt{\pi/2}$ cancels $\mathbb E|g|$. Linearity is enough: the mean step does not use independence between rows.</p>
+<div class="detail">
+<h3>Sources</h3><p>E12. Our proof.</p>
+</div>
+</article>
+
+<!-- S24a — Squaring Removes the Sign from the Second Moment -->
+<article data-slide-id="S24a">
+<h2>47. Squaring Removes the Sign from the Second Moment</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;49.5 min</p>
 <p class="msg"><span class="kt">Message.</span> Step 3: because $\mathrm{sign}^2=1$ almost surely, $\mathbb ET_i^2=\lVert v\rVert^2$ exactly.</p>
-<p>$s_i^{\top}u$ is a continuous random variable, so it is $0$ with probability $0$ and $\mathrm{sign}^2(s_i^{\top}u)=1$ almost surely. Then $T_i^2=(s_i^{\top}v)^2$ and $\mathbb E(s_i^{\top}v)^2=v^{\top}I\,v=\lVert v\rVert^2$. Subtracting the squared mean gives $\mathrm{Var}\,T_i=\lVert v\rVert^2-\frac2\pi\langle u,v\rangle^2$.</p><p>$s_i^{\top}v$ and $\mathrm{sign}(s_i^{\top}u)$ are dependent when $\langle u,v\rangle\ne0$; the computation never needs them to be independent.</p>
+<p>$s_i^{\top}u$ is a continuous random variable, so it is $0$ with probability $0$ and $\mathrm{sign}^2(s_i^{\top}u)=1$ almost surely. Then $T_i^2=(s_i^{\top}v)^2$ and $\mathbb E(s_i^{\top}v)^2=v^{\top}I\,v=\lVert v\rVert^2$.</p><p>$s_i^{\top}v$ and $\mathrm{sign}(s_i^{\top}u)$ are dependent when $\langle u,v\rangle\ne0$; the computation never needs them to be independent.</p>
 <div class="detail">
 <h3>Sources</h3><p>E12 (&ldquo;an exact second moment&rdquo;). Our proof.</p>
 </div>
 </article>
 
-<!-- S25 — Proof: Independent Rows Average the Variance -->
-<article data-slide-id="S25">
-<h2>26. Proof: Independent Rows Average the Variance</h2>
-<p class="pace">Residual Inner-Product Correction &middot; &asymp;3.5 min &middot; elapsed &asymp;54 min</p>
-<p class="msg"><span class="kt">Message.</span> Step 4: the $d$ rows are independent, so the variance is $\frac1d[\frac\pi2\lVert v\rVert^2-\langle u,v\rangle^2]\le\pi\lVert v\rVert^2/(2d)$.</p>
-<p>The rows of $S$ are independent and identically distributed, so $T_1,\dots,T_d$ are iid and the variance of their sum is $d\,\mathrm{Var}\,T_1$. Multiply by $(\sqrt{\pi/2}/d)^2=\frac{\pi}{2d^2}$ and use step 3. Dropping $-\langle u,v\rangle^2$ gives the bound of Lemma 4.</p><p>The table is a seeded illustration, not a measurement from the paper: $d=16$, $4\times10^4$ independent draws of $S$, fixed unit $u$ and fixed $v$ with $\langle u,v\rangle\approx-1.0860$. The simulated mean and variance agree with the exact values to the expected Monte Carlo accuracy.</p>
+<!-- S24b — Subtracting the Mean Gives the Row Variance -->
+<article data-slide-id="S24b">
+<h2>48. Subtracting the Mean Gives the Row Variance</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;50.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Subtracting the squared mean gives $\mathrm{Var}\,T_i=\lVert v\rVert^2-\frac2\pi\langle u,v\rangle^2$.</p>
+<p>Second moment from page 47 minus the square of the mean from page 45. One row alone can have variance as large as $\lVert v\rVert^2$; the next page averages $d$ rows.</p>
 <div class="detail">
-<h3>Details</h3><p>Simulation: <code>checks/check-turboquant.py</code>, seed 20261222, Python <code>random</code>, $d=16$, $N=40000$; simulated mean $-1.08017$ against $-1.08603$, variance $1.92542$ against exact $1.92636$, bound $2.00007$. The script asserts the mean within 4 standard errors and the variance within 3%.</p><h3>Sources</h3><p>E12. Paper Lemma 4 (p. 17).</p>
+<h3>Sources</h3><p>E12. Our proof.</p>
 </div>
 </article>
 
-<!-- S26 — QJL Recap -->
+<!-- S25a — Independent Rows Reduce the Query Variance by $d$ -->
+<article data-slide-id="S25a">
+<h2>49. Independent Rows Reduce the Query Variance by $d$</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;2 min &middot; elapsed &asymp;52.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Step 4: the $d$ rows are independent, so the variance is $\frac1d[\frac\pi2\lVert v\rVert^2-\langle u,v\rangle^2]\le\pi\lVert v\rVert^2/(2d)$.</p>
+<p>The rows of $S$ are independent and identically distributed, so $T_1,\dots,T_d$ are iid and the variance of their sum is $d\,\mathrm{Var}\,T_1$. This is where row independence is used. Multiply by $(\sqrt{\pi/2}/d)^2=\frac{\pi}{2d^2}$ and use step 3. Dropping $-\langle u,v\rangle^2$ gives the bound of Lemma 4.</p>
+<div class="detail">
+<h3>Sources</h3><p>E12. Paper Lemma 4 (p. 17).</p>
+</div>
+</article>
+
+<!-- S25b — A Seeded Simulation Checks the Exact Formula -->
+<article data-slide-id="S25b">
+<h2>50. A Seeded Simulation Checks the Exact Formula</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1.5 min &middot; elapsed &asymp;54 min</p>
+<p class="msg"><span class="kt">Message.</span> A seeded simulation of our own agrees with the exact mean and variance; it is a check, not part of the proof.</p>
+<p>The table is a seeded illustration, not a measurement from the paper: $d=16$, $4\times10^4$ independent draws of $S$, fixed unit $u$ and fixed $v$ with $\langle u,v\rangle\approx-1.0860$. The simulated mean and variance agree with the exact values of pages 46 and 49 to the expected Monte Carlo accuracy.</p>
+<div class="detail">
+<h3>Details</h3><p>Simulation: <code>checks/check-turboquant.py</code>, seed 20261222, Python <code>random</code>, $d=16$, $N=40000$; simulated mean $-1.08017$ against $-1.08603$, variance $1.92542$ against exact $1.92636$, bound $2.00007$. The script asserts the mean within 4 standard errors and the variance within 3%.</p><h3>Sources</h3><p>E12. Our simulation.</p>
+</div>
+</article>
+
+<!-- S26 — QJL Is Unbiased for a Fixed Independent Query -->
 <article data-slide-id="S26">
-<h2>27. QJL Recap</h2>
+<h2>51. QJL Is Unbiased for a Fixed Independent Query</h2>
 <p class="pace">Residual Inner-Product Correction &middot; &asymp;1.5 min &middot; elapsed &asymp;55.5 min</p>
 <p class="msg"><span class="kt">Message.</span> QJL recap: unbiased for every fixed $v$, variance at most $\pi\lVert v\rVert^2/(2d)$, using $d$ bits.</p>
-<p>Read the labelled chain: row 1 is steps 1&ndash;2, row 2 is step 3, row 3 is the rescaling and step 4. The $1/d$ comes from averaging $d$ independent rows.</p>
+<p>Read the labelled chain: row 1 is steps 1&ndash;2, row 2 is step 3, row 3 is the rescaling and step 4. The $1/d$ comes from averaging $d$ independent rows. The assumptions are Gaussian $S$ with iid rows and $v$ independent of $S$.</p>
 <div class="detail">
 <h3>Sources</h3><p>E12.</p>
 </div>
 </article>
 
-<!-- S27 — Add a Scaled Residual Sketch -->
-<article data-slide-id="S27">
-<h2>28. Add a Scaled Residual Sketch</h2>
-<p class="pace">Residual Inner-Product Correction &middot; &asymp;3.5 min &middot; elapsed &asymp;59 min</p>
-<p class="msg"><span class="kt">Message.</span> Algorithm 2 runs Algorithm 1 at $b-1$ bits and stores QJL signs of the residual plus its norm $\gamma$.</p>
-<p>Step 1 produces $\hat x_{\mathrm{mse}}$, the residual $r$ and $\gamma=\lVert r\rVert$. Step 2 stores $d(b-1)$ index bits, $d$ sign bits and the scalar $\gamma$. Step 3 decodes. $S$ is drawn independently of $\Pi$.</p><p>Two cases. If $\gamma\gt0$, signs are scale-free, so $\mathrm{sign}(Sr)=\mathrm{sign}(Su)$ with $u=r/\gamma$ a unit vector, and the correction is $\gamma\hat u$ from QJL. If $\gamma=0$ the correction is multiplied by $0$, and the reconstruction is exact.</p>
+<!-- S27a — Use $b-1$ Bits for the First-Stage Reconstruction -->
+<article data-slide-id="S27a">
+<h2>52. Use $b-1$ Bits for the First-Stage Reconstruction</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;56.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Algorithm 2 starts with Algorithm 1 at $b-1$ bits and forms the residual $r$ and its norm $\gamma$.</p>
+<p>Step 1 produces $\hat x_{\mathrm{mse}}$, the residual $r$ and $\gamma=\lVert r\rVert$. In this course the total $b\ge2$, so the first stage has at least one bit. Once $\Pi$ is fixed, $r$ and $\gamma$ are determined, before the sketch is drawn.</p>
 <div class="detail">
-<h3>Sources</h3><p>E12 ($\gamma=0$ branch). Paper Algorithm 2 (p. 6; <code>research/turboquant.txt</code> L357). The paper's proof also covers total $b=1$ (a zero-bit first stage, $\hat x_{\mathrm{mse}}=0$); the slides follow the plan and state $b\ge2$.</p>
+<h3>Sources</h3><p>E12. Paper Algorithm 2 (p. 6; <code>research/turboquant.txt</code> L357). The paper's proof also covers total $b=1$ (a zero-bit first stage, $\hat x_{\mathrm{mse}}=0$); the slides follow the plan and state $b\ge2$.</p>
 </div>
 </article>
 
-<!-- S28 — Proof: Condition on the First Stage -->
-<article data-slide-id="S28">
-<h2>29. Proof: Condition on the First Stage</h2>
-<p class="pace">Residual Inner-Product Correction &middot; &asymp;2.5 min &middot; elapsed &asymp;61.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Proof (unbiasedness): given $\Pi$, the first stage is fixed and QJL applies to $u$; the tower rule removes the conditioning.</p>
-<p>Fix $\Pi$. Then $\hat x_{\mathrm{mse}}$, $r$, $\gamma$ and $u$ are fixed vectors, while $S$ is still independent of them. Since $x=\hat x_{\mathrm{mse}}+\gamma u$, the error is $\gamma$ times the QJL error for $u$ (row 1). QJL is unbiased for the fixed $v$ (row 2). Averaging over $\Pi$ keeps the identity (row 3).</p><p>The query must be fixed in advance: if $v$ were chosen after seeing $\Pi$ or $S$, the lemma would not apply.</p>
+<!-- S27b — Use One More Bit per Coordinate for the Residual Direction -->
+<article data-slide-id="S27b">
+<h2>53. Use One More Bit per Coordinate for the Residual Direction</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1.5 min &middot; elapsed &asymp;58 min</p>
+<p class="msg"><span class="kt">Message.</span> Stage 2 stores the QJL signs of the residual and decodes $\hat x_{\mathrm{mse}}+\gamma\hat u$.</p>
+<p>Step 2 stores $d(b-1)$ index bits, $d$ sign bits and the scalar $\gamma$. Step 3 decodes. $S$ is drawn independently of $\Pi$.</p><p>If $\gamma\gt0$, signs are scale-free, so $\mathrm{sign}(Sr)=\mathrm{sign}(Su)$ with $u=r/\gamma$ a unit vector, and the correction is $\gamma\hat u$ from QJL.</p>
+<div class="detail">
+<h3>Sources</h3><p>E12. Paper Algorithm 2 (p. 6; <code>research/turboquant.txt</code> L357).</p>
+</div>
+</article>
+
+<!-- S27c — The Residual Scale Is Side Information -->
+<article data-slide-id="S27c">
+<h2>54. The Residual Scale Is Side Information</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;59 min</p>
+<p class="msg"><span class="kt">Message.</span> The scalars $\gamma$ and $\lVert x\rVert$ are side information that the guarantees assume stored exactly; $\gamma=0$ needs no division.</p>
+<p>If $\gamma=0$ the correction is multiplied by $0$, and the reconstruction is exact; no division by $\gamma$ occurs. Rounding or compressing $\gamma$ or $\lVert x\rVert$ changes the analysis; the guarantees proved here do not cover it.</p>
+<div class="detail">
+<h3>Sources</h3><p>E12 ($\gamma=0$ branch).</p>
+</div>
+</article>
+
+<!-- S28a — Condition on the First Stage Before Using QJL -->
+<article data-slide-id="S28a">
+<h2>55. Condition on the First Stage Before Using QJL</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1.25 min &middot; elapsed &asymp;60.25 min</p>
+<p class="msg"><span class="kt">Message.</span> Given $\Pi$, the first stage is fixed and the query error is $\gamma$ times a QJL error for $u$.</p>
+<p>Fix $\Pi$. Then $\hat x_{\mathrm{mse}}$, $r$, $\gamma$ and $u$ are fixed vectors, while $S$ is still independent of them. Since $x=\hat x_{\mathrm{mse}}+\gamma u$, the error is $\gamma$ times the QJL error for $u$.</p><p>The query must be fixed in advance: if $v$ were chosen after seeing $\Pi$ or $S$, the lemma would not apply.</p>
 <div class="detail">
 <h3>Sources</h3><p>E12 (independence of $S$ and $\Pi$; fixed queries). Our proof.</p>
 </div>
 </article>
 
-<!-- S29 — Proof: Conditional Error Scales with the Residual -->
-<article data-slide-id="S29">
-<h2>30. Proof: Conditional Error Scales with the Residual</h2>
-<p class="pace">Residual Inner-Product Correction &middot; &asymp;2 min &middot; elapsed &asymp;63.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Proof (variance, given $\Pi$): the conditional mean-square error is $\gamma^2$ times the QJL variance, at most $\frac{\pi\lVert v\rVert^2}{2d}\lVert r\rVert^2$.</p>
-<p>Given $\Pi$ the estimate is unbiased, so its conditional mean-square error equals its conditional variance, $\gamma^2\,\mathrm{Var}(\langle v,\hat u\rangle\mid\Pi)$. Insert S25 and $\gamma^2=\lVert r\rVert^2$.</p><p>This bounds an average over the sketch for each fixed rotation. It says nothing about the error of an individual draw, and $\lVert r\rVert$ itself is random.</p>
+<!-- S28b — Conditional Unbiasedness Survives Averaging -->
+<article data-slide-id="S28b">
+<h2>56. Conditional Unbiasedness Survives Averaging</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1.25 min &middot; elapsed &asymp;61.5 min</p>
+<p class="msg"><span class="kt">Message.</span> QJL makes the product unbiased given $\Pi$, and the tower rule removes the conditioning.</p>
+<p>QJL is unbiased for the fixed $v$ (page 46), so the conditional mean given $\Pi$ is $\langle v,x\rangle$. Averaging over $\Pi$ keeps the identity. If $\gamma=0$ the error is $0$ and the identity is trivial. The bias of stage 1 does not matter.</p>
+<div class="detail">
+<h3>Sources</h3><p>E12. Our proof.</p>
+</div>
+</article>
+
+<!-- S29a — Residual Scale Multiplies the Conditional Variance -->
+<article data-slide-id="S29a">
+<h2>57. Residual Scale Multiplies the Conditional Variance</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;62.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Given $\Pi$, the conditional mean-square error is $\gamma^2$ times the QJL variance.</p>
+<p>Given $\Pi$ the estimate is unbiased, so its conditional mean-square error equals its conditional variance, $\gamma^2\,\mathrm{Var}(\langle v,\hat u\rangle\mid\Pi)$. Insert page 49.</p>
+<div class="detail">
+<h3>Sources</h3><p>E12. Our proof.</p>
+</div>
+</article>
+
+<!-- S29b — Conditional MSE Is Bounded by Residual Energy -->
+<article data-slide-id="S29b">
+<h2>58. Conditional MSE Is Bounded by Residual Energy</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;63.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With $\gamma^2=\lVert r\rVert^2$ the conditional bound is $\frac{\pi\lVert v\rVert^2}{2d}\lVert r\rVert^2$: a mean over the sketch, not a pointwise guarantee.</p>
+<p>Drop the $-\langle u,v\rangle^2$ term and use $\gamma^2=\lVert r\rVert^2$. This bounds an average over the sketch for each fixed rotation. It says nothing about the error of an individual draw, and $\lVert r\rVert$ itself is random.</p>
 <div class="detail">
 <h3>Sources</h3><p>E12 (&ldquo;never replace this expectation by a pointwise residual guarantee&rdquo;). Our proof.</p>
 </div>
 </article>
 
-<!-- S30 — Proof: Average over the Rotation -->
-<article data-slide-id="S30">
-<h2>31. Proof: Average over the Rotation</h2>
-<p class="pace">Residual Inner-Product Correction &middot; &asymp;3.5 min &middot; elapsed &asymp;67 min</p>
-<p class="msg"><span class="kt">Message.</span> Proof (average): by iterated expectation, $D_{\mathrm{prod}}\le\frac{\pi\lVert v\rVert^2}{2d}\,\mathbb E_\Pi\lVert r\rVert^2=\frac{\pi\lVert v\rVert^2}{2d}D_{\mathrm{mse}}(b-1)$.</p>
-<p>$D_{\mathrm{prod}}$ is the total expectation of the squared error; write it as the expectation over $\Pi$ of the conditional expectation given $\Pi$ and insert S29. $\mathbb E_\Pi\lVert r\rVert^2$ is the MSE of the first stage, Algorithm 1 at $b-1$ bits.</p><p>No bound on a single residual is required: the expectation over $\Pi$ stays outside. The seeded check uses $d=8$ and $b=2$ (one-bit first stage): $D_{\mathrm{prod}}\approx0.165$ against the average conditional variance $\approx0.167$, both below the bound $0.181$.</p>
+<!-- S30a — Average the Conditional Bound over the Rotation -->
+<article data-slide-id="S30a">
+<h2>59. Average the Conditional Bound over the Rotation</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;2 min &middot; elapsed &asymp;65.5 min</p>
+<p class="msg"><span class="kt">Message.</span> By iterated expectation, $D_{\mathrm{prod}}\le\frac{\pi\lVert v\rVert^2}{2d}\,\mathbb E_\Pi\lVert r\rVert^2=\frac{\pi\lVert v\rVert^2}{2d}D_{\mathrm{mse}}(b-1)$.</p>
+<p>$D_{\mathrm{prod}}$ is the total expectation of the squared error; write it as the expectation over $\Pi$ of the conditional expectation given $\Pi$ and insert page 58. Because the conditional mean is zero, the conditional mean square is the conditional variance. $\mathbb E_\Pi\lVert r\rVert^2$ is the MSE of the first stage, Algorithm 1 at $b-1$ bits.</p><p>No bound on a single residual is required: the expectation over $\Pi$ stays outside.</p>
 <div class="detail">
-<h3>Details</h3><p>Simulation in <code>checks/check-turboquant.py</code>, seed 20261222, $d=8$, $N=30000$ joint draws of $(\Pi,S)$ with $\Pi$ from QR of a Gaussian matrix and the one-bit level $c_8$: mean error $0.00159$; $D_{\mathrm{prod}}=0.16521$ against $\mathbb E_\Pi[\text{cond. var.}]=0.16657$; $\mathbb E\lVert r\rVert^2=0.32453$ against exact $1-8c_8^2=0.32243$; bound $0.18062$. Illustrative, not from the paper.</p><h3>Sources</h3><p>E12. Paper App. C.2 (p. 18).</p>
+<h3>Sources</h3><p>E12. Paper App. C.2 (p. 18).</p>
 </div>
 </article>
 
-<!-- S31 — Residual Correction: The Final Bound -->
-<article data-slide-id="S31">
-<h2>32. Residual Correction: The Final Bound</h2>
-<p class="pace">Residual Inner-Product Correction &middot; &asymp;2 min &middot; elapsed &asymp;69 min</p>
-<p class="msg"><span class="kt">Message.</span> Result: Algorithm 2 is unbiased and $D_{\mathrm{prod}}\le\frac{\sqrt3\pi^2\lVert v\rVert^2}{d}4^{-b}$ for total $b\ge2$.</p>
-<p>The chain: QJL given $\Pi$ (S29), average over $\Pi$ (S30), then Theorem 1 at $b-1$ bits. The last step imports the paper's MSE bound; the first two are our full proofs. Without the imported bound, the exact statement $D_{\mathrm{prod}}\le\frac{\pi\lVert v\rVert^2}{2d}D_{\mathrm{mse}}(b-1)$ still holds.</p><p>Compared with QJL alone the $1/d$ is the same; the gain is the factor $D_{\mathrm{mse}}(b-1)$, which falls as $4^{-b}$. Constant: $\sqrt3\pi^2\approx17.09$.</p>
+<!-- S30b — The Seeded Residual Experiment Checks the Tower Step -->
+<article data-slide-id="S30b">
+<h2>60. The Seeded Residual Experiment Checks the Tower Step</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1.5 min &middot; elapsed &asymp;67 min</p>
+<p class="msg"><span class="kt">Message.</span> Our seeded check at $d=8$, $b=2$ matches the averaged conditional variance and sits below the bound.</p>
+<p>The seeded check uses $d=8$ and $b=2$ (one-bit first stage): $D_{\mathrm{prod}}\approx0.165$ against the average conditional variance $\approx0.167$, both below the bound $0.181$. It is a finite-sample simulation, not a benchmark from the paper.</p>
+<div class="detail">
+<h3>Details</h3><p>Simulation in <code>checks/check-turboquant.py</code>, seed 20261222, $d=8$, $N=30000$ joint draws of $(\Pi,S)$ with $\Pi$ from QR of a Gaussian matrix and the one-bit level $c_8$: mean error $0.00159$; $D_{\mathrm{prod}}=0.16521$ against $\mathbb E_\Pi[\text{cond. var.}]=0.16657$; $\mathbb E\lVert r\rVert^2=0.32453$ against exact $1-8c_8^2=0.32243$; bound $0.18062$ (slide: $0.181$). Illustrative, not from the paper.</p><h3>Sources</h3><p>E12. Our simulation.</p>
+</div>
+</article>
+
+<!-- S31a — The Exact Reduction Uses the First Stage's MSE -->
+<article data-slide-id="S31a">
+<h2>61. The Exact Reduction Uses the First Stage's MSE</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;68 min</p>
+<p class="msg"><span class="kt">Message.</span> Without importing anything, Algorithm 2 is unbiased and $D_{\mathrm{prod}}\le\frac{\pi\lVert v\rVert^2}{2d}D_{\mathrm{mse}}(b-1)$.</p>
+<p>The chain: QJL given $\Pi$ (page 58), average over $\Pi$ (page 59). Both are our full proofs and do not use the paper's scalar-cost bound.</p><p>Compared with QJL alone the $1/d$ is the same; the gain is the factor $D_{\mathrm{mse}}(b-1)$.</p>
+<div class="detail">
+<h3>Sources</h3><p>E12. Our proof.</p>
+</div>
+</article>
+
+<!-- S31b — Importing the Reported Bound Gives the Final Constant -->
+<article data-slide-id="S31b">
+<h2>62. Importing the Reported Bound Gives the Final Constant</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;69 min</p>
+<p class="msg"><span class="kt">Message.</span> Importing Theorem 1 at $b-1$ bits gives the paper's bound $D_{\mathrm{prod}}\le\frac{\sqrt3\pi^2\lVert v\rVert^2}{d}4^{-b}$ for total $b\ge2$.</p>
+<p>The last step imports the paper's MSE bound (page 31). $D_{\mathrm{mse}}(b-1)$ falls as $4^{-b}$, so the product error does too. Constant: $\sqrt3\pi^2\approx17.09$; note $\pi^2$, not $\pi/2$.</p>
 <div class="detail">
 <h3>Details</h3><p>Algebra $\frac{\pi}{2d}\cdot\frac{\sqrt3\pi}{2}4^{-(b-1)}=\frac{\sqrt3\pi^2}{d}4^{-b}$ asserted for $b=2,\dots,8$ in <code>checks/check-turboquant.py</code>. The paper also reports $D_{\mathrm{prod}}\approx1.57/d,0.56/d,0.18/d,0.047/d$ for $b=1..4$ (times $\lVert y\rVert^2$); not shown on the slide.</p><h3>Sources</h3><p>E12. Paper Theorem 2 (statement begins p. 6, bound p. 7; App. C.2, p. 18).</p>
 </div>
 </article>
 
-<!-- S32 — Payload and Scale Are Separate Costs -->
-<article data-slide-id="S32">
-<h2>33. Payload and Scale Are Separate Costs</h2>
-<p class="pace">Residual Inner-Product Correction &middot; &asymp;2 min &middot; elapsed &asymp;71 min</p>
-<p class="msg"><span class="kt">Message.</span> &ldquo;$b$ bits per coordinate&rdquo; counts $bd$ index and sign bits; $\gamma$ and the norm are extra scalars per vector.</p>
-<p>The bar: $d(b-1)$ index bits and $d$ sign bits make $bd$. Two scalars are stored on top for each vector: the residual norm $\gamma$ and, for non-unit inputs, $\lVert x\rVert$. $\Pi$, $S$ and the levels are shared by all vectors (for example regenerated from a seed) and are not per-vector payload.</p><p>The guarantees assume $\gamma$ and $\lVert x\rVert$ are stored exactly; rounding them changes the analysis.</p>
+<!-- S32a — Indices and Signs Total $bd$ Payload Bits -->
+<article data-slide-id="S32a">
+<h2>63. Indices and Signs Total $bd$ Payload Bits</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;70 min</p>
+<p class="msg"><span class="kt">Message.</span> &ldquo;$b$ bits per coordinate&rdquo; counts $d(b-1)$ index bits and $d$ sign bits: $bd$.</p>
+<p>The bar: $d(b-1)$ index bits and $d$ sign bits make $bd$. Nothing else is in this count.</p>
 <div class="detail">
 <h3>Sources</h3><p>E12 (payload is $bd$ plus scalars and metadata). Our accounting.</p>
 </div>
 </article>
 
-<!-- S33 — The Published Histograms Show Different Bias -->
-<article data-slide-id="S33">
-<h2>34. The Published Histograms Show Different Bias</h2>
-<p class="pace">Residual Inner-Product Correction &middot; &asymp;2.5 min &middot; elapsed &asymp;73.5 min</p>
-<p class="msg"><span class="kt">Message.</span> In the paper's experiment at $b=2$, the TurboQuant<sub>prod</sub> error histogram is centred at zero and the TurboQuant<sub>mse</sub> histogram is not.</p>
-<p>How to read the figure. Horizontal axis: signed inner-product error, estimate minus truth; the paper labels it &ldquo;Inner Product Distortion&rdquo;. Zero means no error, so a histogram centred at zero is what unbiasedness predicts. Vertical axis: count, in units of $10^7$. The two panels have different horizontal ranges, so compare positions relative to zero, not widths.</p><p>Setting: DBpedia Entities embedded in $d=1536$ with OpenAI3 embeddings, 100,000 database points, 1,000 queries. This is an embedding experiment, not a KV-cache result. We do not read new numbers off the pixels.</p>
+<!-- S32b — Scales and Shared Parameters Are Additional -->
+<article data-slide-id="S32b">
+<h2>64. Scales and Shared Parameters Are Additional</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1 min &middot; elapsed &asymp;71 min</p>
+<p class="msg"><span class="kt">Message.</span> The per-vector scalars $\gamma$ and $\lVert x\rVert$ are stored on top; $\Pi$, $S$ and the codebook are shared once.</p>
+<p>Two scalars are stored on top for each vector: the residual norm $\gamma$ and, for non-unit inputs, $\lVert x\rVert$. $\Pi$, $S$ and the levels are shared by all vectors (for example regenerated from a seed) and are not per-vector payload.</p><p>The nominal payload is not the same as device memory; no such claim is made.</p>
 <div class="detail">
-<h3>Details</h3><p>Assets: <code>figures/lecture08-fig1-b2-prod.png</code> and <code>figures/lecture08-fig1-b2-mse.png</code>, unmodified crops of the &ldquo;Bitwidth = 2&rdquo; panels of Figure 1, row (a) TurboQuant<sub>prod</sub> and row (b) TurboQuant<sub>mse</sub>, PDF p. 7, rendered with <code>pdftoppm -r 600</code>; crop boxes in 600-dpi pixels (left, top, right, bottom): prod $(1713,2586,2550,3342)$, mse $(1725,3546,2562,4302)$. Panel titles were added as HTML captions; nothing inside the crops was edited.</p><h3>Sources</h3><p>E13. Paper Figure 1 and §2.1 (p. 7; <code>research/turboquant.txt</code> L517&ndash;L525).</p>
+<h3>Sources</h3><p>E12. Our accounting.</p>
+</div>
+</article>
+
+<!-- S33a — The Published Product-Quantizer Errors Are Centered Near Zero -->
+<article data-slide-id="S33a">
+<h2>65. The Published Product-Quantizer Errors Are Centered Near Zero</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1.25 min &middot; elapsed &asymp;72.25 min</p>
+<p class="msg"><span class="kt">Message.</span> In the paper's experiment at $b=2$, the TurboQuant<sub>prod</sub> error histogram is centred at zero.</p>
+<p>How to read the figure. Horizontal axis: signed inner-product error, estimate minus truth; the paper labels it &ldquo;Inner Product Distortion&rdquo;. Zero means no error, so a histogram centred at zero is what unbiasedness predicts. Vertical axis: count, in units of $10^7$.</p><p>Setting: DBpedia Entities embedded in $d=1536$ with OpenAI3 embeddings, 100,000 database points, 1,000 queries. This is an embedding experiment, not a KV-cache result. We do not read new numbers off the pixels.</p>
+<div class="detail">
+<h3>Details</h3><p>Asset: <code>figures/lecture08-fig1-b2-prod.png</code>, an unmodified crop of the &ldquo;Bitwidth = 2&rdquo; panel of Figure 1, row (a) TurboQuant<sub>prod</sub>, PDF p. 7, rendered with <code>pdftoppm -r 600</code>; crop box in 600-dpi pixels (left, top, right, bottom): $(1713,2586,2550,3342)$. Panel titles were added as HTML captions; nothing inside the crop was edited.</p><h3>Sources</h3><p>E13. Paper Figure 1 and §2.1 (p. 7; <code>research/turboquant.txt</code> L517&ndash;L525).</p>
+</div>
+</article>
+
+<!-- S33b — The MSE-Quantizer Histogram Shows a Bias -->
+<article data-slide-id="S33b">
+<h2>66. The MSE-Quantizer Histogram Shows a Bias</h2>
+<p class="pace">Residual Inner-Product Correction &middot; &asymp;1.25 min &middot; elapsed &asymp;73.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The TurboQuant<sub>mse</sub> histogram at $b=2$ is shifted away from zero, the inner-product bias of page 29.</p>
+<p>Same axes as the previous page. The two panels have different horizontal ranges, so compare positions relative to zero, not widths. Same DBpedia setting, $d=1536$; still embedding evidence, not KV-cache quality.</p>
+<div class="detail">
+<h3>Details</h3><p>Asset: <code>figures/lecture08-fig1-b2-mse.png</code>, an unmodified crop of the &ldquo;Bitwidth = 2&rdquo; panel of Figure 1, row (b) TurboQuant<sub>mse</sub>, PDF p. 7, <code>pdftoppm -r 600</code>; crop box $(1725,3546,2562,4302)$. Nothing inside the crop was edited.</p><h3>Sources</h3><p>E13. Paper Figure 1 and §2.1 (p. 7; <code>research/turboquant.txt</code> L517&ndash;L525).</p>
 </div>
 </article>
 
 <!-- S34 — Attention and Evidence -->
 <article data-slide-id="S34">
-<h2>35. Attention and Evidence</h2>
+<h2>67. Attention and Evidence</h2>
 <p class="pace">Attention and Evidence &middot; &asymp;0.5 min &middot; elapsed &asymp;74 min</p>
 <p class="msg"><span class="kt">Message.</span> Part 3 asks what the theorems give in attention and what the paper measured.</p>
 <p>Divider.</p>
 </article>
 
-<!-- S35 — Keys Determine Attention Scores -->
-<article data-slide-id="S35">
-<h2>36. Keys Determine Attention Scores</h2>
-<p class="pace">Attention and Evidence &middot; &asymp;2.5 min &middot; elapsed &asymp;76.5 min</p>
+<!-- S35a — A Stored Key Supplies a Later Attention Score -->
+<article data-slide-id="S35a">
+<h2>68. A Stored Key Supplies a Later Attention Score</h2>
+<p class="pace">Attention and Evidence &middot; &asymp;1.25 min &middot; elapsed &asymp;75.25 min</p>
 <p class="msg"><span class="kt">Message.</span> For keys, Theorem 2 gives unbiased scores $q_t^{\top}\hat k_s$, provided the query does not depend on the quantizer's randomness.</p>
-<p>Map the theorem onto attention: $x\mapsto k_s/\lVert k_s\rVert$ (the norm is stored), $v\mapsto q_t$. Then $\mathbb E\,q_t^{\top}\hat k_s=q_t^{\top}k_s$ for each score, and dividing by $\sqrt d$ keeps it unbiased.</p><p>Scope: the theorem needs $q_t$ fixed independently of $(\Pi,S)$. In a multi-layer model the query at a later layer is computed from earlier outputs that used quantized caches, so it depends on the same randomness. That case is outside the theorem and is a question for experiments.</p>
+<p>Map the theorem onto attention: $x\mapsto k_s/\lVert k_s\rVert$ (the norm is stored), $v\mapsto q_t$. Then $\mathbb E\,q_t^{\top}\hat k_s=q_t^{\top}k_s$ for each score, and dividing by $\sqrt d$ keeps it unbiased.</p>
 <div class="detail">
-<h3>Sources</h3><p>E12, E13 (fixed queries; adaptive queries need separate analysis). Paper App. E, KV Cache (<code>research/turboquant.txt</code> L1820&ndash;L1826): keys and values are quantized with TurboQuant<sub>prod</sub>.</p>
+<h3>Sources</h3><p>E12, E13 (fixed queries). Paper App. E, KV Cache (<code>research/turboquant.txt</code> L1820&ndash;L1826): keys and values are quantized with TurboQuant<sub>prod</sub>.</p>
 </div>
 </article>
 
-<!-- S36 — Fixed Weights Preserve Unbiased Value Averages -->
-<article data-slide-id="S36">
-<h2>37. Fixed Weights Preserve Unbiased Value Averages</h2>
-<p class="pace">Attention and Evidence &middot; &asymp;2 min &middot; elapsed &asymp;78.5 min</p>
-<p class="msg"><span class="kt">Message.</span> With fixed deterministic weights $a_{t,s}\ge 0$, $\sum_s a_{t,s}=1$, unbiased value vectors give an unbiased output, and its error is at most the weighted average of value errors.</p>
-<p>Fix the weights: they do not depend on any quantizer randomness. The values use the unbiased inner-product variant: apply Theorem 2 with $v\mapsto e_j$ for each coordinate $j$, so $\mathbb E\hat v_s=v_s$. Linearity of expectation then gives $\mathbb E\hat o_t=\sum_s a_{t,s}v_s=o_t$. The second row is Jensen for the convex $\lVert\cdot\rVert^2$; it needs $a_{t,s}\ge 0$ and $\sum_s a_{t,s}=1$, and both outputs $\hat o_t$ and $o_t$ use the same weights.</p><p>When the weights are random, for example computed from quantized keys with shared quantization randomness, there is no automatic unbiased-output guarantee. Conditioning on random weights would additionally require $\mathbb E[\hat v_s\mid a]=v_s$, which holds for instance when the weights are independent of the value quantizer's randomness; unconditional unbiasedness $\mathbb E\hat v_s=v_s$ does not imply it. The Jensen bound compares outputs with the same weights, so it does not bound the error caused by changing the attention weights themselves.</p>
+<!-- S35b — Adaptive Queries Are Outside This Fixed-Query Guarantee -->
+<article data-slide-id="S35b">
+<h2>69. Adaptive Queries Are Outside This Fixed-Query Guarantee</h2>
+<p class="pace">Attention and Evidence &middot; &asymp;1.25 min &middot; elapsed &asymp;76.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A query computed from earlier quantized caches depends on the same randomness, so it is outside the fixed-query theorem.</p>
+<p>Scope: the theorem needs $q_t$ fixed independently of $(\Pi,S)$. In a multi-layer model the query at a later layer is computed from earlier outputs that used quantized caches, so it depends on the same randomness. That case is outside the theorem and is a question for experiments (pages 76&ndash;77). We make no unbiasedness claim for it.</p>
+<div class="detail">
+<h3>Sources</h3><p>E12, E13 (adaptive queries need separate analysis).</p>
+</div>
+</article>
+
+<!-- S36a — Fixed Attention Weights Preserve an Unbiased Value Average -->
+<article data-slide-id="S36a">
+<h2>70. Fixed Attention Weights Preserve an Unbiased Value Average</h2>
+<p class="pace">Attention and Evidence &middot; &asymp;1 min &middot; elapsed &asymp;77.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With fixed weights $a_{t,s}\ge 0$, $\sum_s a_{t,s}=1$, unbiased value vectors give an unbiased output.</p>
+<p>Fix the weights: they do not depend on any quantizer randomness. The values use the unbiased inner-product variant: apply Theorem 2 with $v\mapsto e_j$ for each coordinate $j$, so $\mathbb E\hat v_s=v_s$. Linearity of expectation then gives $\mathbb E\hat o_t=\sum_s a_{t,s}v_s=o_t$.</p>
 <div class="detail">
 <h3>Sources</h3><p>E13. Our derivation. The plan writes $\alpha_s$ for the weights; renamed $a_{t,s}$ because $\alpha_d$ is the shrink factor.</p>
 </div>
 </article>
 
-<!-- S37 — Unbiased Scores Do Not Make Softmax Unbiased -->
-<article data-slide-id="S37">
-<h2>38. Unbiased Scores Do Not Make Softmax Unbiased</h2>
-<p class="pace">Attention and Evidence &middot; &asymp;2 min &middot; elapsed &asymp;80.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Unbiased scores do not give unbiased softmax weights: in a two-key example the mean weight is $0.690$, not $0.731$.</p>
-<p>Two keys with true scores $1$ and $0$; the weight of key 1 is $\sigma(\text{gap})$ with $\sigma$ the logistic function. Suppose the estimated gap is $0$ or $2$ with probability $\frac12$ each, mean $1$: unbiased. The mean weight is $\frac12[\sigma(0)+\sigma(2)]\approx0.690$, while the true weight is $\sigma(1)\approx0.731$. The figure shows the chord below the concave part of the curve.</p><p>Answer to the title question: no. Theorem 2 controls score error; the effect on the softmax and on model output has to be measured.</p>
+<!-- S36b — The Same Fixed Weights Give a Jensen Error Bound -->
+<article data-slide-id="S36b">
+<h2>71. The Same Fixed Weights Give a Jensen Error Bound</h2>
+<p class="pace">Attention and Evidence &middot; &asymp;1 min &middot; elapsed &asymp;78.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For the same fixed simplex weights, the output error is at most the weighted average of value errors; random weights get no such guarantee.</p>
+<p>The bound is Jensen for the convex $\lVert\cdot\rVert^2$; it needs $a_{t,s}\ge 0$ and $\sum_s a_{t,s}=1$, and both outputs $\hat o_t$ and $o_t$ use the same weights.</p><p>When the weights are random, for example computed from quantized keys with shared quantization randomness, there is no automatic unbiased-output guarantee. Conditioning on random weights would additionally require $\mathbb E[\hat v_s\mid a]=v_s$, which holds for instance when the weights are independent of the value quantizer's randomness; unconditional unbiasedness $\mathbb E\hat v_s=v_s$ does not imply it. The Jensen bound compares outputs with the same weights, so it does not bound the error caused by changing the attention weights themselves.</p>
+<div class="detail">
+<h3>Sources</h3><p>E13. Our derivation.</p>
+</div>
+</article>
+
+<!-- S37a — Unbiased Scores Can Enter a Nonlinear Softmax -->
+<article data-slide-id="S37a">
+<h2>72. Unbiased Scores Can Enter a Nonlinear Softmax</h2>
+<p class="pace">Attention and Evidence &middot; &asymp;1 min &middot; elapsed &asymp;79.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A two-key example with an unbiased noisy score gap sets up the softmax question.</p>
+<p>Two keys with true scores $1$ and $0$; the weight of key 1 is $\sigma(\text{gap})$ with $\sigma$ the logistic function. Suppose the estimated gap is $0$ or $2$ with probability $\frac12$ each, mean $1$: unbiased. The noise is illustrative, chosen for the arithmetic; it is not TurboQuant's error law.</p>
+<div class="detail">
+<h3>Sources</h3><p>E13. Our example.</p>
+</div>
+</article>
+
+<!-- S37b — The Average Softmax Weight Is Still Biased -->
+<article data-slide-id="S37b">
+<h2>73. The Average Softmax Weight Is Still Biased</h2>
+<p class="pace">Attention and Evidence &middot; &asymp;1 min &middot; elapsed &asymp;80.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Unbiased scores do not give unbiased softmax weights: in the two-key example the mean weight is $0.690$, not $0.731$.</p>
+<p>The mean weight is $\frac12[\sigma(0)+\sigma(2)]\approx0.690$, while the true weight is $\sigma(1)\approx0.731$. The figure shows the chord below the concave part of the curve.</p><p>Answer to the question: no. Theorem 2 controls score error; the effect on the softmax and on model output has to be measured.</p>
 <div class="detail">
 <h3>Details</h3><p>$\sigma(1)=0.7311$, $\frac12[\sigma(0)+\sigma(2)]=0.6904$, asserted in <code>checks/check-turboquant.py</code>. Illustrative noise, not TurboQuant's error law.</p><h3>Sources</h3><p>E13 (unbiased inner products do not imply unbiased softmax). Our example.</p>
 </div>
 </article>
 
-<!-- S38 — Cache Payload Grows with Context -->
-<article data-slide-id="S38">
-<h2>39. Cache Payload Grows with Context</h2>
-<p class="pace">Attention and Evidence &middot; &asymp;2 min &middot; elapsed &asymp;82.5 min</p>
+<!-- S38a — Count the Cached Scalars by Their Roles -->
+<article data-slide-id="S38a">
+<h2>74. Count the Cached Scalars by Their Roles</h2>
+<p class="pace">Attention and Evidence &middot; &asymp;1 min &middot; elapsed &asymp;81.5 min</p>
 <p class="msg"><span class="kt">Message.</span> The cache stores $2LH_{\mathrm{kv}}dT$ scalars for one sequence, linear in context length $T$.</p>
-<p>Two tensors (keys and values), $L$ layers, $H_{\mathrm{kv}}$ key&ndash;value heads per layer, $d$ scalars per head and token, $T$ tokens. With grouped-query attention $H_{\mathrm{kv}}$ is smaller than the number of query heads; use the KV-head count. Batch size multiplies the total.</p><p>Per vector, 16-bit storage costs $16d$ bits; TurboQuant costs $bd$ bits plus the side scalars of S32. We give no gigabyte figures for a specific model.</p>
+<p>Two tensors (keys and values), $L$ layers, $H_{\mathrm{kv}}$ key&ndash;value heads per layer, $d$ scalars per head and token, $T$ tokens. With grouped-query attention $H_{\mathrm{kv}}$ is smaller than the number of query heads; use the KV-head count. The figure is a schematic of the two grids.</p>
 <div class="detail">
 <h3>Details</h3><p>Linearity in each factor is asserted in <code>checks/check-turboquant.py</code>.</p><h3>Sources</h3><p>E13 ($2LH_{\mathrm{kv}}dT$, batch 1, $H_{\mathrm{kv}}$ not query heads).</p>
 </div>
 </article>
 
-<!-- S39 — Reported Average Matches at 3.5 Bits -->
-<article data-slide-id="S39">
-<h2>40. Reported Average Matches at 3.5 Bits</h2>
-<p class="pace">Attention and Evidence &middot; &asymp;3.5 min &middot; elapsed &asymp;86 min</p>
-<p class="msg"><span class="kt">Message.</span> On Llama-3.1-8B-Instruct the paper reports a LongBench average of $50.06$ at 3.5 bits, equal to the 16-bit cache, and $49.74$ at 2.5 bits.</p>
-<p>The bars redraw three numbers from the &ldquo;Average&rdquo; column of Table 1: Full Cache (16 bits) $50.06$, TurboQuant 2.5 bits $49.74$, TurboQuant 3.5 bits $50.06$. The axis starts at $0$.</p><p>Scope. One model, one aggregate column. Per-category scores differ in both directions. The paper reports no error bars or test, so equal rounded averages are not evidence of statistical equivalence. The bit widths are the paper's labels; we do not convert them into device-memory ratios.</p>
+<!-- S38b — Payload Scales with Context, but Metadata Remains -->
+<article data-slide-id="S38b">
+<h2>75. Payload Scales with Context, but Metadata Remains</h2>
+<p class="pace">Attention and Evidence &middot; &asymp;1 min &middot; elapsed &asymp;82.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Per vector, 16-bit storage costs $16d$ bits and TurboQuant $bd$ bits plus side information; we derive no memory or throughput figure.</p>
+<p>Per vector, 16-bit storage costs $16d$ bits; TurboQuant costs $bd$ bits plus the side scalars of pages 63&ndash;64 and the shared $\Pi$, $S$ and codebook. Both grow linearly in $T$, and batch size multiplies the total. We give no gigabyte figures for a specific model.</p>
 <div class="detail">
-<h3>Details</h3><p><code>checks/check-turboquant.py</code> asserts the three values. The reported Average is not the unweighted mean of the six category columns (that mean would be $48.53$, $48.19$, $48.51$); we cite the column as reported. Table 1's caption says LongBench-V1 while §2.3 says the LongBench-E subset; both labels recorded here, the slide says LongBench. The paper's example &ldquo;32 channels at 3 bits, 96 at 2 bits for 2.5-bit precision&rdquo; averages $2.25$ bits, so it is not repeated. The figure is our re-render of the table values, not a crop.</p><h3>Sources</h3><p>E13. Paper Table 1 and §2.3 (p. 9; <code>research/turboquant.txt</code> L885&ndash;L917).</p>
+<h3>Sources</h3><p>E13.</p>
 </div>
 </article>
 
-<!-- S40 — Ideal Randomness and Fast Transforms Differ -->
-<article data-slide-id="S40">
-<h2>41. Ideal Randomness and Fast Transforms Differ</h2>
-<p class="pace">Attention and Evidence &middot; &asymp;2 min &middot; elapsed &asymp;88 min</p>
-<p class="msg"><span class="kt">Message.</span> The proofs assume a Haar rotation and an iid Gaussian sketch; the implementation uses randomized Hadamard transforms, which need their own analysis.</p>
-<p>Left: the assumptions of Theorems 1 and 2. Right: the paper's implementation section replaces dense random matrices by randomized Hadamard transforms (random sign flips followed by the fast Hadamard transform), $O(d\log d)$ instead of $O(d^2)$ per vector.</p><p>A structured transform does not make $\Pi x$ exactly uniform on the sphere, nor $S$ iid Gaussian, so the exact proofs do not transfer unchanged. Its behaviour is a matter for separate analysis or measurement.</p>
+<!-- S39a — The Paper Tests Cache Quantization on an LLM -->
+<article data-slide-id="S39a">
+<h2>76. The Paper Tests Cache Quantization on an LLM</h2>
+<p class="pace">Attention and Evidence &middot; &asymp;1 min &middot; elapsed &asymp;83.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The paper's long-context test runs the whole model with a full or a TurboQuant cache and reports a LongBench average, higher is better.</p>
+<p>Before the bars, introduce the experiment: Llama-3.1-8B-Instruct, the full 16-bit cache or a TurboQuant cache, LongBench tasks such as question answering and summarization, and a reported &ldquo;Average&rdquo; column. This is a full-model task score, not a vector MSE.</p>
+<div class="detail">
+<h3>Details</h3><p>Table 1's caption says LongBench-V1 while §2.3 says the LongBench-E subset; both labels recorded here, the slide says LongBench.</p><h3>Sources</h3><p>E13. Paper §2.3 and Table 1 (p. 9; <code>research/turboquant.txt</code> L885&ndash;L917).</p>
+</div>
+</article>
+
+<!-- S39b — At 3.5 Bits, the Reported Rounded Average Matches -->
+<article data-slide-id="S39b">
+<h2>77. At 3.5 Bits, the Reported Rounded Average Matches</h2>
+<p class="pace">Attention and Evidence &middot; &asymp;2.5 min &middot; elapsed &asymp;86 min</p>
+<p class="msg"><span class="kt">Message.</span> On Llama-3.1-8B-Instruct the paper reports a LongBench average of $50.06$ at 3.5 bits, equal to the 16-bit cache, and $49.74$ at 2.5 bits.</p>
+<p>The bars redraw three numbers from the &ldquo;Average&rdquo; column of Table 1: Full Cache (16 bits) $50.06$, TurboQuant 2.5 bits $49.74$, TurboQuant 3.5 bits $50.06$. The axis starts at $0$.</p><p>Scope. One model, one aggregate column. Per-category scores differ in both directions. The paper reports no error bars or test, so equal rounded averages are not evidence of statistical equivalence. The bit widths are the paper's labels; we do not convert them into device-memory ratios.</p>
+<div class="detail">
+<h3>Details</h3><p><code>checks/check-turboquant.py</code> asserts the three values. The reported Average is not the unweighted mean of the six category columns (that mean would be $48.53$, $48.19$, $48.51$); we cite the column as reported. The paper's example &ldquo;32 channels at 3 bits, 96 at 2 bits for 2.5-bit precision&rdquo; averages $2.25$ bits, so it is not repeated. The figure is our re-render of the table values, not a crop.</p><h3>Sources</h3><p>E13. Paper Table 1 and §2.3 (p. 9; <code>research/turboquant.txt</code> L885&ndash;L917).</p>
+</div>
+</article>
+
+<!-- S40a — The Proof Assumes Haar Rotation and Gaussian Sketch Rows -->
+<article data-slide-id="S40a">
+<h2>78. The Proof Assumes Haar Rotation and Gaussian Sketch Rows</h2>
+<p class="pace">Attention and Evidence &middot; &asymp;1 min &middot; elapsed &asymp;87 min</p>
+<p class="msg"><span class="kt">Message.</span> The proofs assume a Haar rotation, an iid Gaussian sketch and independence from $x$ and $v$; each assumption has a specific role.</p>
+<p>The table names each assumption of Theorems 1 and 2 and the step it serves: the Haar rotation gives the uniform $\Pi x$ and the shared coordinate law; the Gaussian sketch gives the QJL mean and variance; independence from $x$ and $v$ makes them fixed vectors in every expectation.</p>
+<div class="detail">
+<h3>Sources</h3><p>E13.</p>
+</div>
+</article>
+
+<!-- S40b — Structured Fast Transforms Are an Implementation Choice -->
+<article data-slide-id="S40b">
+<h2>79. Structured Fast Transforms Are an Implementation Choice</h2>
+<p class="pace">Attention and Evidence &middot; &asymp;1 min &middot; elapsed &asymp;88 min</p>
+<p class="msg"><span class="kt">Message.</span> The implementation uses randomized Hadamard transforms, which need their own analysis.</p>
+<p>Left: the assumptions of the previous page. Right: the paper's implementation section replaces dense random matrices by randomized Hadamard transforms (random sign flips followed by the fast Hadamard transform), $O(d\log d)$ instead of $O(d^2)$ per vector.</p><p>A structured transform does not make $\Pi x$ exactly uniform on the sphere, nor $S$ iid Gaussian, so the exact proofs do not transfer unchanged. Its behaviour is a matter for separate analysis or measurement. No measured speedup is claimed.</p>
 <div class="detail">
 <h3>Sources</h3><p>E13. Paper App. E, Implementation (heading p. 20, randomized Hadamard p. 21; <code>research/turboquant.txt</code> L1701, L1782&ndash;L1785). The evidence file cites this as &ldquo;Appendix D (pp. 20&ndash;21)&rdquo;; in the published PDF App. D is &ldquo;Additional Experiment&rdquo; and the implementation text is App. E.</p>
 </div>
 </article>
 
-<!-- S41 — Quantize for the Quantity You Need -->
+<!-- S41 — A Vector Guarantee Still Needs a Model-Level Test -->
 <article data-slide-id="S41">
-<h2>42. Quantize for the Quantity You Need</h2>
+<h2>80. A Vector Guarantee Still Needs a Model-Level Test</h2>
 <p class="pace">Attention and Evidence &middot; &asymp;1.5 min &middot; elapsed &asymp;89.5 min</p>
 <p class="msg"><span class="kt">Message.</span> Choose the quantizer for the quantity you need: reconstruction, unbiased inner products, or measured task quality.</p>
-<p>The chain summarises the lecture. Theorem 1 bounds the MSE; the MSE is the residual size; the residual size controls inner-product variance with unbiasedness from QJL; attention quality is a further, nonlinear step that the paper measures rather than proves.</p>
+<p>The chain summarises the lecture. Theorem 1 bounds the MSE; the MSE is the residual size; the residual size controls inner-product variance with unbiasedness from QJL; attention quality is a further, nonlinear step that the paper measures rather than proves. There is no automatic guarantee for softmax weights or task scores.</p>
 <div class="detail">
 <h3>Sources</h3><p>E11&ndash;E13.</p>
 </div>
@@ -494,7 +912,7 @@
 
 <!-- S42 — Questions? -->
 <article data-slide-id="S42">
-<h2>43. Questions?</h2>
+<h2>81. Questions?</h2>
 <p class="pace">Closing &middot; &asymp;0.5 min &middot; elapsed &asymp;90 min</p>
 <p class="msg"><span class="kt">Message.</span> Close and take questions.</p>
 </article>

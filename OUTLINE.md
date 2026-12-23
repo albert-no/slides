@@ -71,10 +71,10 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | KL-regularized RLHF optimum → DPO (+ NPO preview) | `courses/privacy/lectures/02-generative/llm.html:810` (theorem), `:917` (DPO), `:939` (NPO) |
 | Temperature / top-$k$ / nucleus sampling | `courses/privacy/lectures/02-generative/llm.html:975, :987, :1043` |
 | LLM privacy-hook map (loss / verbatim / sampling / conditional) | `courses/privacy/lectures/02-generative/llm.html:1089` |
-| Differential entropy, quantization bridge, Gaussian MaxEnt (active W5) | `courses/infotheory/lectures/03-lossy-quantization/lecture05-continuous-quantization.html:226, :255, :637` |
-| Rate–distortion theorem: converse + random-codebook achievability (active W6) | `courses/infotheory/lectures/03-lossy-quantization/lecture06-rate-distortion.html:295, :317-375, :542-677` |
-| Gaussian R(D) proof, Lloyd–Max, output-weighted error (active W7) | `courses/infotheory/lectures/03-lossy-quantization/lecture07-gaussian-scalar.html:151, :443, :762` |
-| TurboQuant rotation + QJL residual correction, KV-cache attention (active W8) | `courses/infotheory/lectures/03-lossy-quantization/lecture08-turboquant.html:239, :568-653, :719` |
+| Differential entropy, quantization bridge, Gaussian MaxEnt (active W5) | `courses/infotheory/lectures/03-lossy-quantization/lecture05-continuous-quantization.html:299, :337, :924` |
+| Rate–distortion theorem: converse + random-codebook achievability (active W6) | `courses/infotheory/lectures/03-lossy-quantization/lecture06-rate-distortion.html:463, :486-611, :871-1148` |
+| Gaussian R(D) proof, Lloyd–Max, output-weighted error (active W7) | `courses/infotheory/lectures/03-lossy-quantization/lecture07-gaussian-scalar.html:205, :635, :1208` |
+| TurboQuant rotation + QJL residual correction, KV-cache attention (active W8) | `courses/infotheory/lectures/03-lossy-quantization/lecture08-turboquant.html:349, :999-1127, :1263` |
 | Joint vs product classification, Barber–Agakov and Donsker–Varadhan MI bounds, population vs sample (active W9) | `courses/infotheory/lectures/04-variational-contrastive/lecture09-variational-mi.html:215, :293, :507-559, :590, :663` |
 | InfoNCE two-gap lower-bound proof, ln K ceiling, CLIP symmetric loss, zero-shot scoring (active W10) | `courses/infotheory/lectures/04-variational-contrastive/lecture10-infonce-clip.html:256, :269-386, :425, :651, :808` |
 | IB Lagrangian, relevance decomposition (predictive KL), IB as RD, interior stationarity / soft assignment (active W11) | `courses/infotheory/lectures/05-information-bottleneck/lecture11-information-bottleneck.html:348, :361-396, :409, :489, :520-607, :660` |

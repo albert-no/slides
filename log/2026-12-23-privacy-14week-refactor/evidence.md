@@ -1,0 +1,214 @@
+# Evidence register
+
+Append-only. Survey cutoff: 2026-12-23. All repository pointers below are at baseline `deb8210e5fbee14a0f21f731b3609949d9bde0e1` (B). A repo-relative pointer resolves as `https://github.com/albert-no/slides/blob/B/<path>`, replacing B by that SHA. Course sources establish existing scope, not independent correctness. Numerical empirical claims/figures will require full-text setup verification at stage 4; none are needed to approve the syllabus.
+
+## E01 — Existing course and depth boundary
+- Claim: the six folders cover DP, a diffusion-heavy generative review, memorization, MIA, unlearning and watermarking. They already contain substantially more proof material than fits a narrow fourteen-week selection.
+- Source/version: B, `courses/privacy/OUTLINE.md`; `lectures/OUTLINE.md`; six topic leaf `OUTLINE.md` files.
+- Setup: whole-series inventory; no enrollment or learning-outcome measurement.
+- Does not establish: that every existing theorem, paper summary or cross-reference is correct. Several parent lookup line numbers are older than the leaf revision.
+- Label: unresolved (inventory verified; mathematical reuse requires scoped verification).
+
+## E02 — Pure DP and mechanisms
+- Claim: existing randomized-response, Laplace and exponential-mechanism material supports W1–W2 without a new theorem branch.
+- Sources: B, `courses/privacy/lectures/01-dp/dp2-pure-dp.html`, pp3–49, sections 01–04; Dwork–Roth, 2014, §§2.3, 3.2–3.4, https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf (verified primary PDF).
+- Setup: declare adjacency and public dataset size before sensitivities; finite output range for the selected exponential-mechanism example.
+- Does not establish: zero leakage, or equal utility for local and central trust models.
+- Label: published result.
+
+## E03 — Repeated releases
+- Claim: post-processing, adaptive composition, group privacy and one subsampling setting form the W3 proof core.
+- Sources: B, `01-dp/dp3-properties.html`, pp3–34 (lines77–571); Dwork–Roth §§2.3, 3.5; archived HW1 Q2, lines78–97.
+- Setup: separate replace-one from add/remove adjacency and fixed-size sampling from Poisson sampling.
+- Does not establish: interchangeable amplification formulae across samplers; no exact sampled-Gaussian accountant follows just by quoting a pure-DP amplification rule.
+- Label: published result.
+
+## E04 — Approximate DP and Gaussian noise
+- Claim: privacy-loss analysis and Gaussian noise can be retained with their main proofs, while truncated Laplace is cut from the lecture core.
+- Sources: B, `01-dp/dp4-approximate-dp.html`, pp3–20,28–51; Dwork–Roth Theorem3.22 and Appendix A.
+- Setup: the familiar 1.25 constant bound has the stated epsilon range (0,1); sensitivity is L2. Delta is an event-inequality slack, not a universal probability that a person's data is revealed.
+- Does not establish: exact optimal Gaussian calibration or arbitrary-epsilon validity of that sufficient bound.
+- Label: published result.
+
+## E05 — Rényi accounting
+- Claim: Gaussian Rényi divergence, additive adaptive composition and conversion to approximate DP supply the one main accounting route.
+- Sources: B, `01-dp/dp6-rdp.html`, pp22–54; Mironov, CSF2017, arXiv v3, Propositions1,3,7, https://arxiv.org/pdf/1702.07476.
+- Setup: common order alpha>1; add RDP costs then convert. Exact divergence of a Gaussian pair is distinct from a sufficient approximate-DP bound.
+- Does not establish: exact minimal epsilon after conversion or exact privacy for subsampled DP-SGD from an informal q-squared approximation.
+- Label: published result.
+
+## E06 — Private learning application
+- Claim: ERM/SGD background, per-example clipping, Gaussian perturbation, accounting and release form one coherent W6 application.
+- Sources: B, `01-dp/dp5-erm.html`, sections01,04,05 (pp3–9,33–58), selected framing from `dp7-ml-paradigms.html`; Abadi et al., CCS2016, Algorithm1 and privacy-accounting section, https://arxiv.org/abs/1607.00133 (v2). Sampled-accountant boundary: https://arxiv.org/abs/1908.10530.
+- Setup: identify record/user unit, sampler, sum versus average, clipping norm and number of releases. Use a small supervised model for the worked mechanism; LLM fine-tuning is a contextual extension, not a promised utility result.
+- Does not establish: useful LLM accuracy at a chosen privacy budget, or privacy of raw data merely because training is federated.
+- Label: published result.
+
+## E07 — MIA as testing
+- Claim: the membership game, likelihood-ratio testing, ROC and DP-implied testing bounds are already present and support W7.
+- Sources: B, `04-mia/mia1-foundations.html`, sections04–06 (lines844–1674); `exam/hw4.tex`, Q1–2; `overleaf/hw_exam/midterm26.tex`, Q2.
+- Setup: explicit observation/access, member/nonmember sampling experiment, conditional error rates and priors; DP comparison requires neighboring datasets.
+- Does not establish: posterior membership probability from AUC or FPR alone; a failed empirical attack does not certify DP.
+- Label: published result (standard testing/DP facts); historical problem wording subject to E22.
+
+## E08 — Loss, calibration and LiRA
+- Claim: a bounded-loss generalization-gap result and one calibrated attack, LiRA, are enough for W8; the method catalogue can be dropped.
+- Sources: B, `04-mia/mia3-theory.html`, Yeom section; `mia4-modern.html`, section02; Carlini et al., IEEE S&P2022, https://arxiv.org/abs/2112.03570 (v2), method/evaluation; `exam/final26.tex` Q2.
+- Setup: Gaussian score model is an assumption for the classroom calculation. Evaluate low-FPR operating points and calibration, not just average accuracy.
+- Does not establish: Gaussian scores in every model, universal attack optimality of a fitted LiRA, or that small generalization gap guarantees little leakage.
+- Label: published result, with illustrative Gaussian model.
+
+## E09 — LLM prerequisites
+- Claim: tokens, conditional next-token probabilities, training NLL, sampling, and pretraining versus fine-tuning suffice for privacy applications.
+- Source: B, `02-generative/llm.html`, sections01,03,05; retain only contextual decoder/attention explanation from section02.
+- Setup: one toy sequence makes the chain rule and the probability-to-loss conversion visible.
+- Does not establish: a need for full transformer algebra, RLHF/DPO derivations or any diffusion machinery.
+- Label: illustrative example (planned) grounded in existing scope.
+
+## E10 — Memorization measurement
+- Claim: canary/rank/exposure and controlled extraction distinguish memorization measurement from membership decisions.
+- Sources: B, `03-memorization/memorization-llm.html`, pp10–26 and section02; Carlini et al., USENIX Security2019, exposure definition, https://arxiv.org/abs/1802.08232 (v3); Carlini et al., USENIX Security2021, threat model/evaluation, https://arxiv.org/abs/2012.07805 (v2).
+- Setup: synthetic canaries, known candidate space and explicit rank/tie rule; extraction results depend on query access and budget.
+- Does not establish: real-world private-record membership from a fluent completion, universal efficient enumeration, or a cryptographic security claim.
+- Label: published result; classroom rank algebra is illustrative, not a new theorem.
+
+## E11 — LLM MIA validity
+- Claim: score calibration must be paired with matched controls and a stated pretraining/fine-tuning setting.
+- Sources: B, `04-mia/mia5-llm.html`, sections02–04; Duan et al., COLM2024, dataset construction and distribution-shift analysis, https://proceedings.colm.cc/paper_files/paper/2024/hash/874411a224a1934b80d499068384808b-Abstract-Conference.html and https://openreview.net/pdf?id=av0D19pSkU.
+- Setup: train/nontrain source, domain/time/length confounds, baseline access, score threshold and FPR.
+- Does not establish: that MIA never works on LLMs or that every date-based dataset invalidates every possible evaluation. Do not promote existing toy-model scaling or fixed-model oracle propositions to empirical impossibility theorems.
+- Label: published result.
+
+## E12 — Certified unlearning
+- Claim: retraining is the reference distribution; existing influence/Newton and residual-to-noise arguments can form W11 at their existing depth.
+- Sources: B, `05-unlearning/unlearning1-foundations.html`, sections01,03, especially pp24–46; Guo et al., ICML2020, https://proceedings.mlr.press/v119/guo20c.html; `exam/hw4.tex`, Q4–5.
+- Setup: distinguish the full-data influence Hessian from the retained-objective Newton Hessian. The classroom output-noise comparison must noise both outputs; it is not Guo's objective-perturbation construction. Keep valid convex/local smoothness assumptions explicit.
+- Does not establish: certified deletion for nonconvex LLMs, a certificate against a noiseless deterministic retraining point mass, or a guarantee about an interactive deletion history.
+- Label: published result plus explicitly labelled classroom adaptation; historical prompt corrections in E22.
+
+## E13 — LLM unlearning, one objective pair
+- Claim: GA versus NPO and a single retain/forget benchmark are a narrow W12 application; certification and behavioral suppression remain distinct.
+- Sources: B, `05-unlearning/unlearning2-llm.html`, sections01–03; Zhang et al., COLM2024, §§2–3, https://arxiv.org/abs/2404.05868 and https://openreview.net/pdf?id=MXLBXjQkmb; `exam/final26.tex`, Q3(a–c).
+- Setup: fixed positive reference probabilities, stated beta, forget/retain data, evaluation access and budget.
+- Does not establish: a universal bound on parameter-gradient norm merely because the NPO scalar multiplier is bounded; no universal deletion certificate or universal advantage over GA.
+- Label: published result; gradient identities are a classroom calculation.
+
+## E14 — Statistical text watermarking
+- Claim: one green-list mechanism and one SynthID-Text case suffice for W14, reusing hypothesis-testing literacy.
+- Sources: B, `06-watermark/watermark.html`, sections01–02 and SynthID portion of07; `courses/trustworthy-ai/lec11-synthetic-media.html`, pp14–27,37–43 and origin/truth framing. Kirchenbauer et al., ICML2023, §3, https://proceedings.mlr.press/v202/kirchenbauer23a.html; Dathathri et al., Nature2024, Figs1–3 and evaluation, https://www.nature.com/articles/s41586-024-08025-4.
+- Setup: supported generator/detector, token dependence, nominal versus measured FPR, text length and stated sampling conditions.
+- Does not establish: privacy, truthfulness, training-record ownership, or human authorship from absence of a mark. No cryptographic attacks, constructions or removal procedures are part of this proposal.
+- Label: published result.
+
+## E15 — Bounded hallucination connection
+- Claim: a brief reliability comparison can distinguish factual support from memorization and private-data leakage without turning the course into general Trustworthy AI.
+- Sources: B, `courses/trustworthy-ai/lec06-hallucination.html`, pp3–17,53–60,72; paired notes. FActScore, Min et al., EMNLP2023, task/evaluation definition, https://aclanthology.org/2023.emnlp-main.741/; SelfCheckGPT, Manakul et al., EMNLP2023, method/limitations, https://aclanthology.org/2023.emnlp-main.557/.
+- Setup: compare externally supported facts with consistency among generated answers; source quality and benchmark domain matter.
+- Does not establish: consistency implies truth; factuality implies privacy; RAG or abstention removes all errors. No new conformal-prediction proof or full calibration unit.
+- Label: published result.
+
+## E16 — Recent-topic candidates, bounded survey
+- Claim: existing curriculum can be refreshed with a few verified examples rather than a survey of every new attack.
+- Sources: InfoRMIA v2 (2025), §§3–4, https://arxiv.org/html/2510.05582v2; Hayes et al., NAACL2025, probabilistic extraction definition, https://arxiv.org/abs/2410.19482 (v3); Ahmed et al., 2026 preprint, experiment setup, https://arxiv.org/abs/2601.02671 (v1). These appear in the privacy/Trustworthy AI sources already.
+- Setup: InfoRMIA is a candidate token-level illustration in W10; probabilistic extraction and a production-model study are candidates for W13. Production study experiments ran Aug–Sep2025, not the date of this proposal.
+- Does not establish: present-day behavior of those services, known membership of undisclosed training corpora, or general superiority. No numerical result approved without figure-level verification; no reproduction of extracted private/copyrighted content.
+- Label: unresolved (primary identities and scope verified; final example/figure selection held for stage 4).
+
+## E17 — Historical homework 1
+- Claim: existing HW1 supplies non-diffusion privacy exercises.
+- Source: B, `courses/privacy/exam/hw1.tex`, due March31,2026: Q2 subsampling lines78–97; Q4 additive-DP counterexamples lines175–198; Q5 bounded uniform noise lines247–254; Q6 mechanisms lines267–286; Q7 unbounded/bounded means lines314–334.
+- Setup: select only listed problems/subparts after prerequisites; identify adaptations.
+- Does not establish: the stored solution is error-free, or that every old exercise fits sixty minutes unchanged.
+- Label: unresolved (provenance verified, stage-4 solution/timing check pending).
+
+## E18 — Historical homework 2
+- Claim: HW2 supports early RR and private-regression sessions.
+- Source: B, `courses/privacy/exam/hw2.tex`, due April13,2026: Q1(a–b), lines31–46; Q3(a–c), lines148–167. Other selected-era exercises overlap 2025 midterm.
+- Setup: Q1 one-hot response changes two coordinates under replacement; Q3 classroom adaptation replaces implementation with a fully specified algorithm and a worked example, with a defined zero-denominator convention.
+- Does not establish: utility of a noisy ratio near zero; no proof of privacy from an undefined algorithm.
+- Label: unresolved (historical source verified).
+
+## E19 — One diffusion-free exercise from HW3
+- Claim: HW3 Q4 is Gaussian KL and does not require diffusion, unlike most of that sheet.
+- Source: B, `courses/privacy/exam/hw3.tex`, actual enumerated Q4, lines235–241.
+- Setup: spherical multivariate Gaussians, positive variances. Correct the final-line sigma-subscript typo in the adapted statement.
+- Does not establish: a need to retain DDPM, DDIM, score matching or Langevin exercises.
+- Label: published result (standard Gaussian identity); problem provenance verified.
+
+## E20 — Historical homework 4
+- Claim: HW4 provides testing, leakage and unlearning problems, including cumulative sessions during overview weeks.
+- Source: B, `courses/privacy/exam/hw4.tex`: Q1 NP lines35–58; Q2 DP/MIA lines96–116; Q3 generalization gap lines156–193; Q4 influence lines232–255; Q5 certification lines296–323; matching HTML/PDF archive.
+- Setup: select subparts, not the complete five-problem sheet in one hour. E22 identifies required corrections.
+- Does not establish: that backup-problems, hw4old or drafts were assigned.
+- Label: unresolved (provenance verified; solution recheck required).
+
+## E21 — Historical exams
+- Claim: midterm/final archives offer concrete prior questions for the new sessions.
+- Sources: B, `courses/privacy/exam/midterm26.pdf` Q1 central/local variance and Q2 testing/DP; matching `overleaf/hw_exam/midterm26.tex`, lines57–84,155–182. `midterm25.pdf` Q2 random-record release; matching source lines128–137. `final26.pdf` Q2 LiRA and Q3 NPO, matching `exam/final26.tex`, lines132–155,198–226. PDF question text inspected against the source for these selections.
+- Setup: these are 2025/2026 archives. 2027 drafts and unused candidates are NOT historical exam questions. Final25 is diffusion-focused and is not selected.
+- Does not establish: correctness of every archived solution. Final26 Q1 is explicitly excluded.
+- Label: unresolved (historical provenance confirmed; exact adapted solutions/timings held).
+
+## E22 — Corrections required before problem reuse
+- Claim: the following defects should not migrate into new teaching material.
+- Sources: B, HW4 Q1(a): continuity of G does not force G(0)=1 under the written assumptions. Use Q1(b–c) with a supplied positive threshold of exact size; if later assigning (a), repair its support assumptions. HW4 Q2(c) mixes the loose numerical example with a stronger bound; select (a–b), not (c). HW4 Q3(d) is a separate unbounded Gaussian model, not an additional assumption on the bounded-loss model; select (a–c). HW4 Q4 requires a differentiable minimizer path, not just strong convexity at t=0. Q5 must explicitly compare two Gaussian-perturbed outputs and avoid incompatible global strong-convexity/global-Lipschitz assumptions on all of R^d; take a valid local residual bound as supplied. Final26 Q3(d): a bound from above on ||gradient pi|| cannot prove GA divergence; select (a–c), do not repeat the title's universal bounded-versus-divergent claim.
+- Setup: mathematical consistency audit of the planned subparts, not a request to edit the historical originals.
+- Does not establish: a completed full solution audit. Adaptations must be labelled, rechecked and recorded at stage 4.
+- Label: our calculation (logical checks; no generated figure).
+
+## E23 — Core proof guardrails
+- Claim: source-faithful reuse still needs explicit scope where the old presentation overstates it.
+- Sources: B, memorization-llm pp11–17 (exposure and top-N equivalence need a tie convention); dp6 pp45–54 (exact Gaussian divergence is not exact approximate-DP calibration); unlearning1 pp25–46 (full-data versus retained-data Hessian; objective perturbation versus pedagogical output noise); mia5 pp65–86 (empirical studies versus toy models).
+- Setup: retain useful existing derivations with corrected qualifications; do not deepen the syllabus to repair an avoidable claim.
+- Does not establish: all four decks passed review. Selected statements must receive a proof/source check during slide planning and exact-commit review.
+- Label: our calculation (reuse audit).
+
+## E24 — Design and continuity sources
+- Claim: rigorous core proofs can be retained while using more slides; the last two weeks can borrow concept-first exposition without borrowing all Trustworthy AI scope.
+- Sources: B, `PLANNER_BRIEF.md`; `DESIGN_SYSTEM.md` §§1,2,4,5,6,8,9,10; privacy leaf outlines; `courses/trustworthy-ai/OUTLINE.md` course/mode and cross-folder reuse; matching graduate exemplar opening sequence in `02-generative/diffusion2-ddpm.html` (presentation rhythm only).
+- Setup: C12–C14 add a stricter plain-black-prose readability trigger. No type shrinking, fixed page ceiling or automatic migration of a selected main proof to notes.
+- Does not establish: a completed render review. IDs/page mapping and visual acceptance are stage-4/build-review work.
+- Label: unresolved (normative source inspected; implementation not started).
+
+## E25 — LiRA needs reference distributions, not a calibration unit
+- Claim: teach why a fixed record's score is compared under IN and OUT reference distributions as part of LiRA itself. A separate probability-calibration curriculum is not a prerequisite.
+- Sources: Carlini et al., IEEE S&P2022, https://arxiv.org/abs/2112.03570v2, LiRA method; B, `courses/privacy/lectures/04-mia/mia4-modern.html`, section02; E08.
+- Setup: the classroom Gaussian model explicitly assumes score distributions; show their likelihood ratio and a threshold selected for a desired FPR. Distinguish reference-relative evidence from classifier confidence calibration.
+- Does not establish: that fitted references are perfect, or that false-positive validation may be skipped. No ECE, reliability-diagram or temperature-scaling unit is required here.
+- Label: published result; curriculum selection is a planning judgment.
+
+## E26 — Watermark basics suitable for simple questions
+- Claim: green-list sampling and an idealized detection model support basic quantitative questions without the advanced watermark branches.
+- Sources: E14; B, `courses/privacy/lectures/06-watermark/watermark.html`, lines245–405, green mass and null-statistic sections; `courses/trustworthy-ai/lec11tech.html`, green-list/null/z-statistic sections.
+- Setup: if green indicators are assumed independent Bernoulli(gamma) under a toy null, ask for count mean/variance, a standardized score, and how the expected signal changes with length. A short probability-table example can ask how a logit boost changes green mass. State independence as a model, not a fact about every generated text; finite-length normal approximation is not exact.
+- Does not establish: that watermarking is cryptographic privacy, factual verification, or that these are existing historical exam questions. They are proposed new lecture illustrations/possible future assessment questions, pending detailed specification.
+- Label: illustrative example.
+
+## E27 — Two distinct deanonymization source candidates
+- Claim: recent agent-assisted re-identification and swarm-based attribution can anchor W14, but are different studies with different targets/evidence.
+- Source A: Lermen et al., USENIX Security2026, https://www.usenix.org/conference/usenixsecurity26/presentation/lermen (abstract/dataset summary), also arXiv2602.16800. Distinguish Internet-enabled evaluation from closed-world matching. The venue and older preprint summaries differ numerically; no numeric claim is approved here.
+- Source B: Lande and Roskot, CCDCOE December2026 report, official summary https://www.ccdcoe.org/news/2026/who-is-behind-the-name-attributing-cyber-threat-actors-in-open-sources/; linked report, §§5,7. This source specifically describes a swarm of virtual experts for source-backed cyber-threat attribution. Official summary and indexed results/conclusion checked; direct full-PDF web open failed, so detailed figure/metric verification remains pending.
+- Setup: teach the privacy threat and evidence quality at overview level, with synthetic diagrams and aggregate results only. Ask what ground truth, candidate universe and independent evidence support an identity claim.
+- Does not establish: that swarm agreement verifies a person's identity, that all anonymous users can be identified, or that these are the exact paper Albert had in mind. Do not merge the two studies' claims. No live deanonymization, identifying individuals, prompts, operational pipeline instructions or public disclosure of personal information.
+- Label: published result for source A; unresolved detailed evidence for source B (technical report, not presumed peer-reviewed).
+
+## E28 — Other recent issues: agent disclosures and indirect inference
+- Claim: agent privacy evaluation can distinguish inappropriate direct disclosure from indirect clues that reveal an attribute.
+- Sources: InferPriv, Huang et al., October25,2026 preprint v1, §§3–6, https://arxiv.org/html/2610.34640v1; AgentCIScope, Guo et al., October13,2026 preprint v1, §§3–4 and limitations, https://arxiv.org/html/2610.19158v1. Primary pages and section structure verified.
+- Setup: InferPriv is the selected W14 companion case: a recipient learns beyond the information needed for a task. AgentCIScope is optional supporting context about permitted source-to-destination information flow, not an extra mandatory study. Use synthetic task examples; distinguish benchmark inference/judging from observed real-world harm.
+- Does not establish: calibrated individual attribution, a universal service leakage rate, or that good task completion guarantees appropriate disclosure. No performance figures approved until setup/figure audit. These are preprints, not described as established consensus.
+- Label: unresolved (bounded overview selection verified; detailed empirical claims held).
+
+## E29 — Historical-session preservation after moving watermarking
+- Claim: moving watermarking to W10 does not require mislabelling new watermark questions as past exam material.
+- Sources: B, committed `.tex` files in `courses/privacy/exam/` and `courses/privacy/overleaf/hw_exam/`, searched for watermark/green-list/green-token terms; no identified watermark question. E17–E22 cover the actual historical selections.
+- Setup: W10's hour uses earlier-topic HW4 Q2(a–b); new E26 watermark illustrations sit inside the lecture and can later become future assessment material. W11–W14 historical sessions shift so prerequisites remain satisfied.
+- Does not establish: that no watermark question exists in any uninspected external archive or PDF-only collection. No new homework/exam assignment is authorized by this proposal.
+- Label: unresolved (bounded archive search; curriculum mapping verified).
+
+## E30 — First-folder checked refinements
+- Claim: W1–W3 can retain the approved proofs and past problems without new theorem branches; mathematical qualifications must be repaired in the active adaptation, not the archived original.
+- Sources/version: B, dp2-pure-dp.html pp3–49; dp3-properties.html pp3–34; exam/hw1.tex Q5,Q7; exam/hw2.tex Q1; exam/midterm26.pdf Q1, printed pp1–2. Exact source text and PDF checked again on 2026-12-23.
+- Setup/corrections: RR finite-epsilon proof uses 0<gamma<1/2, with endpoints discussed separately. Fixed-size subsampling is on multisets (or a permutation-invariant base mechanism), with a uniform replacement coupling; sorted positional vectors do not automatically differ in one coordinate. HW1 Q7(a) needs strictly disjoint accuracy intervals, including t=0: select means 0 and 2t+1, not 0 and 2t. HW1 Q5 uses a positive-measure support event, not a singleton density argument. M26 Q1 variance is conditional on a fixed dataset; exact matched sample size is epsilon² exp(epsilon) n_c²/[2(exp(epsilon)-1)²], approaching n_c²/2 for small epsilon.
+- Does not establish: a new privacy guarantee, population-sampling variance, privacy amplification for a revealed sample or an interchangeable DP-SGD accountant.
+- Label: our calculation / corrected classroom adaptation. Full solution contracts are in the first-folder evidence and plan.

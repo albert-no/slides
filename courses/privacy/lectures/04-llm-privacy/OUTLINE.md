@@ -1,8 +1,19 @@
 # privacy/lectures/04-llm-privacy/ — LLM privacy (W9–W11)
 
-**Status: planned — not yet built.** No decks exist in this folder yet. Its slide-level work order is issued after the previous folder passes review; until then this stub only records the approved scope (14-week course map, 2026-12-23). Archived source material from the old series is in `../backup/`.
+**Status: in build** (job `2026-12-24-privacy-w09-w11`, folder 4 of the 14-week course map). Decks are being drafted; this stub records the approved scope and registers the six deck/note pairs. Archived source material from the old series is in `../backup/`.
 
-Each week will have a lecture, a problem-session deck and paired instructor notes.
+Each week has a 120-minute lecture, a 60-minute historical problem session and paired instructor notes.
+
+| Week | Deck | Note | Time |
+|---|---|---|---|
+| 9 | `w09-llm-memorization.html` | `w09-llm-memorization-note.html` | 120 |
+| 9 | `w09-problems.html` | `w09-problems-note.html` | 60 |
+| 10 | `w10-text-watermarking.html` | `w10-text-watermarking-note.html` | 120 |
+| 10 | `w10-problems.html` | `w10-problems-note.html` | 60 |
+| 11 | `w11-llm-membership.html` | `w11-llm-membership-note.html` | 120 |
+| 11 | `w11-problems.html` | `w11-problems-note.html` | 60 |
+
+Approved scope:
 
 | Week | Title | Topics |
 |---|---|---|

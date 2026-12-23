@@ -234,3 +234,24 @@ Append-only. Survey cutoff: 2026-12-23. All repository pointers below are at bas
 - Setup: approved folder3 adds166main+166pairedarticles and360minutes. REST parent still5417ca56742d8a942b6279d742cfb02a2c472c72, an ancestor19commits behind. Fast-forward integration is now authorized to exact478926a, followed only by a new parentlog checkpoint. If completed and verified, cumulative totals will be639main+639notes,1440minutes,3/6folders. Currently only2/6 are integrated.
 - Does not establish: completed integration, a completed14-week course, release of folders4–6, a new review round, PR/merge permission or permission to edit reviewed content/first-folderF09. Approval stays pinned to385f0cc.
 - Label: verified closeout and administrative integration authorization.
+
+
+## E34 — Third-folder integration and fourth-folder source checks
+- Claim: pushed parenta7b70fc195c20f6cabcc264315b3e68dbe169271 is the direct child of approvedfolder3closeout478926a2189686662bf3c65a2b8de7244a10a794. Exactlythreeparentlogpaths changed; frozenwork-r0/work-r0-folder2 unchanged, sixreviewerparentrecords matchedbeforelivingupdates, RESTheadmatches. This completes E33's pendingintegration: courseincomplete3/6,639main+639notes,1440min.
+- Sources/version: exactgitparents/diff and RESTrefs checked2026-12-24; work-r0-folder3.md. Folder4 baselinearchivesLLM/memorization/watermark/MIA and F26Q2PDFp5/TeX,HW4Q2–3; published SecretSharerUSENIX2019, KGWICML2023, SynthIDNature2024, Min-KICLR2024, DuanCOLM2024, HayesNAACL2025. Full locators and checked numerical/solution contracts in ../2026-12-24-privacy-w09-w11/evidence.md E01–E18.
+- Setup/corrections: canary rank needs fixedtieconvention and candidate/scoring scope; exposure is notautomaticallyp-value/querycomplexity. Greedy and stochastic measurement differ. Green-list size fractionγ neednot equalbaseprobabilitymassg; independentBernoullinull is a classroomassumption, not a realtext theorem. Gaussianexammodel is unbounded/idealized. HW4Q2solution complementceiling sign/direction corrected, ε0handledwithoutdivision; HW4Q3continuousdensity premise applied totraining-averagedmarginal laws rather than a fixedfiniteempiricalCDF. Source originals untouched.
+- Does not establish: completedfolder4, a newdepth/time/scopeapproval, realworldwatermarkFPRfromtheoryalone, membershipcertaintyfromscores, allLLMsafe/unsafeclaims, permissiontoeditalreadyapprovedfolders/F09 orreleasefolders5–6. NoPR/merge/limit/timer. Basicwatermarknumbersarenewlectureexamples,nothistoricalproblems.
+- Label: verifiedintegration, publishedresultselection and correctedclassroomadaptations.
+
+## E35 — Folder4 final selection follows the one-extension limit
+- Decision/source: parentplan-v2 says one reference comparison or token-level extension forW11. Child evidenceE19 and fullplan-v1 select sequence-loss plusMin-K only, with2min conceptualLiRArecall; no newreference-contrast estimator. Thirty-minute score block and25-minute tokenexample retain the approved budgets.
+- Setup: final child targets51/26/52/27/50/30=236main+236articles,540min; six ID sequences and every section/total checked. Duan Table1 active comparison is LOSS/Min-K forWikipedia(.516/.517) andGitHub(.678/.683), Pythia-DEDUP12B; earlier registeredRef cells notused. No newstudy/depth/scope added. Integrationstatus fromE34 unchanged.
+- Limits/label: planningchoice and checked source selection, not completedslides, empiricalreplication orapproval. Folder4workorderonly; laterfoldersheld.
+
+
+## E36 — Fourth-folder approved closeout and pending integration
+- Claim: child closeout6f121a8f6eb79fef70d552a922dd767caf7be271 is the direct child of approvedfcc2788f03c53f62e81c8c11458d166a94ae1384. Exactly three childlog paths changed:review-r3.md,job.md,evidence.md. All eight reviewer-owned child records match the working copies before living updates; earlier frozen request/plan/review/work records unchanged. REST child head matches6f121a8.
+- Sources/version: exactgit parents/diff and GitHub REST branch refs, independently checked after the2026-12-24 02:19KST closeout pointer. Final content verification in ../2026-12-24-privacy-w09-w11/review-r3.md and evidence.md E25; no open blockers.
+- Setup: approved folder4 adds248main+248pairedarticles and540minutes. Parent REST remainsa7b70fc195c20f6cabcc264315b3e68dbe169271, an ancestor28commits behind. Fast-forward integration is now authorized to exact6f121a8, followed only by a fresh parentlog work-r0-folder4 checkpoint. If completed and verified, cumulative totals will be887main+887notes,1980minutes,4/6folders. Currently only3/6 are integrated.
+- Does not establish: completed integration/course, folder5–6release, a new parentreviewround, permissiontoeditreviewedcontent/outlines/F09, PR/mergepermission or a sessionlimit. Approval remains pinned tofcc2788.
+- Label: verified closeout and administrative integration authorization.

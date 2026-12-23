@@ -4,10 +4,10 @@ deck: courses/privacy/lectures/ (new 14-week series; existing 01–06 to lecture
 audience / mode / duration: master's students; rigorous core, application-focused W13 and concept-first W14; 14 teaching weeks × (120-minute lecture + 60-minute historical problem session)
 baseline: deb8210e5fbee14a0f21f731b3609949d9bde0e1
 id commit: first folder 67ef52f5221af21fa527ade24bf074f900e93169; second folder 7dfcf89eb2c4f0976aa4221dc53b813362757cbe (pushed, ID-only verified); third folder 18f7991da135a53dec279358572414af765090bf (pushed, ID-only verified); fourth folder e9891bf00ae9367fa57561bfbcb05a2b6a4277e5 (pushed, ID-only verified); fifth folder bf9f1be5d0869634fb65e86a2d3ceffce6080b40 (IDs plus four check adaptations; eight HTML files verified attribute-only, accepted historical process exception); sixth folder 84e351cb890ade8a625b5c1f50bdfe5216c314f6 (strict ID-only verified)
-branch: 2026-12-23-privacy-14week-refactor (verified pushed checkpoint ecfc03783cf531f34a9685bdaa322f7fb5b02e0d; all six folders integrated; final cleanup/audit plan-v4 released from that exact execution baseline)
+branch: 2026-12-23-privacy-14week-refactor (approved exact pushed head 919b76ee697f190dea6643ce9b02b324ae871e3a, content ff8d67a2ee8f46593d8e92ea48034b194d75b7a2; all six folders integrated; final parent log-only closeout pending)
 pr: none
-state: in-work
-round: 0 of 3
+state: approved
+round: 1 of 3
 albert decisions:
   - 2026-12-23: requested a 14-week privacy-course proposal, preserving selected theory depth, removing diffusion detail, adding readable stepwise presentation and bounded recent-topic overviews; C01–C14 in requests.md.
   - 2026-12-23 20:08 KST: C15 keeps LiRA and questions a calibration unit; C16 requests earlier watermarking/basic questions; C17 requests recent agent/swarm deanonymization and other issues for W14.
@@ -115,6 +115,11 @@ albert decisions:
   - CumulativepreflightE42: allsixactivefoldertreesexactlymatchapprovedchildcommits;14lectures+14problems/28notes,1150pairedIDs,all120/60pace sums.124legacyfilespreservedwithonlyacceptedpathrepairs; exam/overleaf/reference/sharedscriptsunchanged.28existingchecksreturn0,56HTMLlintclean,actualrelativeHTMLlinksallresolve. Sameinheritedoutlineexternalpathmiss+7warnings. Mainvisualreviewsarecarriedforwardbypreservation,notfreshlyclaimed. No newscientificfinding.
   - **Current workorder: plan-v4.md**, finalcumulativeauditandnarrowcleanupfromexactecfc037. Onlyteachingchange: folder1F09w02noteS21b/article22tailidentitypointer→S20/p20title. Sixactiveleafstatuslinespluslectures/course/rootstatus/countmetadataauthorized; nootherteaching/check/assets/archive/sharedfiles/childlogs. Preserveallfrozenplans/checkpointsandchildrecords; parentlivingrecords+newplan-v4/work-r1onlyinparentlog. Completeexactpushedparentwork-r1isnext; startscontentreviewround1uponreceipt. No newcurriculum/depth/timeapprovalneeded; approvedplan-v2andplan-v3continue.
   - Parentfinalapproval/log-onlycloseout/onePRawaitreview. NoPR/merge/reset/rebase/squash/forcepush/deletion/mainauthorization. No actualsessionlimit/timer. Slackintegrationcommitupdate193sent; do notduplicate.
+
+  - Parentwork-r1 received: exact919b76ee697f190dea6643ce9b02b324ae871e3a, contentff8d67a2ee8f46593d8e92ea48034b194d75b7a2, fromexecutionbaselineecfc037. Sevenreviewerrecordcopiesmatchedbeforethislivingupdate; frozenpredecessorrecordsunchanged. Finalparentreviewround1/3inprogress; noverdict/PRyet.
+
+  - Finalparentreview-r1complete: approvedexact919b76ee697f190dea6643ce9b02b324ae871e3a, contentff8d67a2ee8f46593d8e92ea48034b194d75b7a2; round1/3. Deferredfolder1F09closed; status/countcleanupacceptedincludingroot179–180; no newfindings/plan-v5. E44recordsindependentcumulativeverification,28checks/56lints,1150pairedpages/2520min,archiveandchildpreservation,changednotevisuals andinheritedoutlinewarning. Mainvisual/sourceapprovalscarriedforwardbybyteidentity. Slackcommitupdate197sent.
+  - **Currentauthorizedactiononlyfinalparent-logcloseout:** onecommitdirectlyafter919b76e, confinedlog/2026-12-23-privacy-14week-refactor/. Copyreview-r1unchanged;refreshparentjob/evidence;requests/plansunchanged. Preserveallfrozenplans/work-r0/work-r1/childrecords and allteaching/note/check/figure/outline/archive/sharedfiles. NormalpushreportexactSHA/paths. Reviewerthenverifieslog-onlydescendantandopensonecoursePRagainstmain. NoPRbybuilder, merge/main/historyrewrite/forcepush/deletionauthorization. Noactualsessionlimit/timer.
 
 ## Sizing and gate
 

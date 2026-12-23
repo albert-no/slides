@@ -4,10 +4,10 @@ deck: courses/infotheory/lectures/03-lossy-quantization/ (lectures05–08 and pr
 audience / mode / duration: AAI5016 master's / rigorous, friendlier stepwise exposition / four90-minute lectures and four40-minute problem sessions
 baseline: 494dec7ca9b08d104fd11100c8145c92f6570ecd
 id commit: inherited IDs; splits accompany main/note content, no new ID-only pass
-branch: 2026-12-23-infotheory-w05-w08-clarity (created from exact494dec7; reviewed pushed head8f33cfaf22c1cb6c170d2cbe2ccb81389a9067a3; plan-v2 correction authorized, parent stays494dec7 during child work/review)
+branch: 2026-12-23-infotheory-w05-w08-clarity (created from exact494dec7; reviewed pushed head307171fe8f8d89228698ef8a5b0bd4a342272f30; plan-v3 documentation-only correction authorized, parent stays494dec7 during child work/review)
 pr: 86 — https://github.com/albert-no/slides/pull/86 (existing cumulative parent PR; no child PR)
 state: in-work
-round: 2 in-work; one full review completed, as needed under Albert C27
+round: 3 in-work; two reviews completed, as needed under Albert C27
 albert decisions:
   - C24–C26 require more friendly steps, fuller application context and meaningful plain-text hierarchy. C27 authorizes as-needed reviews and sequential continuation without a fresh routine approval gate.
   - Medium: preserve the existing four-week argument, source set, proofs, historical problems and90/40 targets; no new theorem or literature unit. Re-size only if a genuine scope expansion is proposed.
@@ -25,3 +25,9 @@ albert decisions:
   - Round1 complete at8f33cfaf22c1cb6c170d2cbe2ccb81389a9067a3: review-r1 verdict revise,16 blocking F01–F14/F16–F17 plus optionalF15. plan-v2 now releases correction round2; preserve413 paired pages, all248 baseline group budgets,90/40 and work pauses. Main narrative/background and proof coverage accepted; repair proof/note scope, two capacity pages, two width issues and two locators. Accepted work-r1 plan issues are decided in the frozen review/plan, not by literal title compliance.
   - Full413 main/note source/content review and all413 main-page visual inspection complete;6numerical suites/16lints pass;139leaf boundaries match. Scoped outline-lint0stale with3pre-existing warnings in unchanged course outline; course inventory1152=791+361 on child, not parent. Protected teaching/archives/shared assets unchanged. E23 records precision and audit evidence.
   - Next normal revision record copies review-r1/plan-v2 plus current child living files and current parent job/evidence unchanged; requests remain unchanged. Exact pushed work-r2 must map every finding and report changed+neighbour renders/narrow notes, IDs/timing/pointers/protected diff. Parent/PR86 remains494dec7; W9–W14 teaching held. No closeout/integration/merge authorization, no actual quota event or recovery timer.
+
+  - Round2 handoff: exact pushed307171fe8f8d89228698ef8a5b0bd4a342272f30, contentc72671059a06897b26bcb8d19b2c457a84791ba5. Reviewer copies matched before this header update. Changed-slide/note and neighbour review underway; parent/PR86 remains494dec7.
+
+  - Round2 complete at307171fe8f8d89228698ef8a5b0bd4a342272f30: allF01–F17 closed, including optionalF15 taken. Teaching/note changes accepted; review-r2 verdict revise solely for F18, six missed P06 proof-list locators in leaf OUTLINE line118. plan-v3 releases documentation-only round3; every teaching/check/figure byte must stay identical to307171f. No new slide drafting needed.
+  -27changed/adjacent main pages visually inspected, L08p21print and L05S32bnarrow note checked; all8notes415actualcontent no math scrollers/errors.6numerical suites/16lints pass;413IDs/pace and1152course inventory unchanged.133/139leaf boundaries valid; F18 corrects remaining6. E24 records exact results.
+  - Nextwork-r3 copies review-r2/plan-v3/currentchildliving/currentparentjob+evidence, fixes only the named leaf-doc locators, verifies139boundaries and teaching-byte identity. Parent/PR86 stays494dec7; no approval/closeout/integration/nextfolder/merge order yet. No quota event.

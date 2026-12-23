@@ -366,3 +366,10 @@ The source cutoff is the existing course. Original papers below verify retained 
 - All413main pages and413notes read; all413main-page visuals inspected (three transient capture pages additionally checked in settled print). Sixnumerical suites/16HTML lints pass;139leaf boundaries verified. Two capacity and two width failures remain despite passing lint. Counts65/74/66/81+29/27/32/39, all248baseline group budgets and90/40/work pauses preserved. Childcourse1152=791+361; parent remains987 pending approval/integration. No protected other teaching/archive/reference/shared-script changes.
 - Parent/PR86 remains494dec7ca9b08d104fd11100c8145c92f6570ecd, open/unmerged. Next normal child revision record copies current parent job/evidence; no parent commit or next-folder build. Future L06/L07 prerequisite locators remain assigned to their later clarity jobs, together with E45. No actual quota event or merge authorization.
 - Label: exact review/audit evidence and authorized bounded correction, not new empirical research.
+
+
+## E56 — W5–W8 second clarity review: teaching complete, locator-only correction
+- Exact307171fe8f8d89228698ef8a5b0bd4a342272f30 (contentc726710) closes priorF01–F17; review-r2/childE24 record changed+adjacent27pagevisual and narrow-note verification,6check/16lint passes, unchanged413page/90–40 map and protected bytes.
+- Sole blockerF18: sixP06proof-list locators in leaf OUTLINE line118 missed the one-line shift, though section ranges were updated. Childplan-v3 authorizes only the six locator updates and records; teaching/check/figure bytes stay fixed at307171f.133/139leaf boundaries currentlyvalid, all139required. No new source/content/time unit.
+- Parent/PR86 independently verified494dec7 open/unmerged, base/main0f511326363c1080354ebb4b16b13ce89b329de5. C27 permits this routine third round; no escalation, parentFF, nextfolder, main/merge authorization or actual quota event. Parent integrated inventory987; child1152pendingapproval.
+- Label: exact-artifact verification / bounded documentation correction.

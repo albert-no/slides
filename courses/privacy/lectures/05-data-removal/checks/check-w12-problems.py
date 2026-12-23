@@ -140,7 +140,7 @@ def pY(v): return 300 - 120 * v
 
 
 ppts = [(pX(t), pY(path(t))) for t in ts]
-for sid, nxt in (('S15', 'S16'), ('S17b', 'S18')):
+for sid, nxt in (('S15', 'S16'), ('S17b', 'S18a')):
     sl = deck[deck.index(f'<!-- {sid} '):deck.index(f'<!-- {nxt} ')]
     check(f'{sid} path matches theta(t) = (6-5t)/(3-t) at t = k/20', re.findall(r'<path d="(M[^"]+)"', sl)[0] == fmt_path(ppts))
     check(f'{sid} tangent 2 - t from (160,60) to (800,180)',
@@ -148,7 +148,7 @@ for sid, nxt in (('S15', 'S16'), ('S17b', 'S18')):
     check(f'{sid} endpoints theta_I (800,180), theta_r (800,240), gap bracket 180-240',
           pY(theta_I[z]) == 180 and pY(theta_r) == 240 and 'cx="800" cy="180"' in sl and 'cx="800" cy="240"' in sl
           and 'x1="830" y1="180" x2="830" y2="240"' in sl)
-s17b = deck[deck.index('<!-- S17b'):deck.index('<!-- S18')]
+s17b = deck[deck.index('<!-- S17b'):deck.index('<!-- S18a')]
 check('S17b theta ticks 0.5, 1, 1.5, 2 at y = 240, 180, 120, 60',
       [pY(Fr(k, 2)) for k in (1, 2, 3, 4)] == [240, 180, 120, 60]
       and all(f'y1="{y}" x2="160" y2="{y}"' in s17b for y in (240, 180, 120, 60)))
@@ -178,7 +178,7 @@ check('deck quotes theta_I = 1, theta_r = 1/2, 8/3, 7/3, 5/3 <= 2, H_R = 2/3',
       all(s in deck for s in (r'\theta_I=1', r'\theta_r=\tfrac12', r'\tfrac83,\tfrac73,1', r'\tfrac53', r'H_R=\tfrac23', r'\frac{6-5t}{3-t}')))
 check('deck quotes target 2G/(lambda_F n)', r'\frac{2G}{\lambda_F n}' in deck)
 check('scalar example labelled as added illustration on S11, S17a, S17b',
-      all('dded' in deck[deck.index(f'<!-- {s} '):deck.index(f'<!-- {t} ')] for s, t in (('S11', 'S12'), ('S17a', 'S17b'), ('S17b', 'S18'))))
+      all('dded' in deck[deck.index(f'<!-- {s} '):deck.index(f'<!-- {t} ')] for s, t in (('S11', 'S12'), ('S17a', 'S17b'), ('S17b', 'S18a'))))
 check('original wording quoted only in the note (no "Newton-step approximation" or "certified unlearning" quote in deck)',
       'Newton-step approximation' not in deck and 'used in certified unlearning' not in deck
       and 'Newton-step approximation' in note and 'used to calibrate Gaussian noise' in note)
@@ -197,7 +197,7 @@ check('note comment titles == deck comment titles', TRE.findall(deck) == TRE.fin
 base = [re.match(r'S(\d+)', i).group(1) for i in dids]
 check('plan IDs S01..S29 all present, in order', sorted(set(base), key=int) == [f'{k:02d}' for k in range(1, 30)]
       and base == sorted(base, key=int))
-check(f'slide total 1 / {N}', f'1 / {N}' in deck and N == 31)
+check(f'slide total 1 / {N}', f'1 / {N}' in deck and N == 32)
 check(f'note meta states {N} slides', f'{N} slides' in note)
 H2 = re.findall(r'<article[^>]*>\s*<h2>(\d+)\. ', note)
 check('note h2 numbers are 1..N', H2 == [str(k) for k in range(1, N + 1)])
@@ -230,6 +230,10 @@ check('note intro states 60 minutes and the section subtotals',
       all(s in note for s in ('Total 60 minutes', 'Setup 5', 'Differentiate the path 18', 'Interpret the approximation 12',
                               'Bound deletion-choice sensitivity 20', 'Synthesis 5')))
 check('no \\epsilon in deck or note', '\\epsilon' not in deck and '\\epsilon' not in note)
+
+# leaked check output / orphan entity fragments (review-r1 F11)
+ART = re.compile(r'(?<!&)\b(?:ldquo|rdquo|lsquo|rsquo|ndash|mdash|middot|asymp|nbsp|rarr);|slide slide|FAILED|ALL PASS|Traceback|\[object')
+check('no leaked check output or orphan entity fragments in deck or note', not ART.search(deck) and not ART.search(note))
 
 if FAILS:
     raise SystemExit(f'{len(FAILS)} FAIL')

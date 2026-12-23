@@ -220,6 +220,10 @@ check('attempt pages S08 = 7 min, S19 = 6 min', got.get('S08') == 7 and got.get(
 check('ranges stated as 0<eps<1, 0<delta<=1/2 on the recall slide',
       '0\\lt\\varepsilon\\lt1' in deck and '0\\lt\\delta\\le\\tfrac12' in deck)
 
+# leaked check output / orphan entity fragments (review-r1 F11)
+ART = re.compile(r'(?<!&)\b(?:ldquo|rdquo|lsquo|rsquo|ndash|mdash|middot|asymp|nbsp|rarr);|slide slide|FAILED|ALL PASS|Traceback|\[object')
+check('no leaked check output or orphan entity fragments in deck or note', not ART.search(deck) and not ART.search(note))
+
 if FAILS:
     raise SystemExit('FAILED: ' + ', '.join(FAILS))
 print('ALL PASS')

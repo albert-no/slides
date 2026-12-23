@@ -297,6 +297,11 @@ if os.path.exists(deck) and os.path.exists(note):
 else:
     check("structure: deck and note files exist", False)
 
+# leaked check output / orphan entity fragments (review-r1 F11)
+ART = re.compile(r'(?<!&)\b(?:ldquo|rdquo|lsquo|rsquo|ndash|mdash|middot|asymp|nbsp|rarr);|slide slide|FAILED|ALL PASS|Traceback|\[object')
+_d, _n = (open(p_, encoding="utf-8").read() for p_ in (deck, note))
+check("no leaked check output or orphan entity fragments in deck or note", not ART.search(_d) and not ART.search(_n))
+
 if "--plots" in sys.argv:
     for k_, v_ in FRAG.items():
         print(f"\n[{k_}]\n{v_}")

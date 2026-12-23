@@ -4,10 +4,10 @@ deck: courses/infotheory/lectures/05-information-bottleneck/ (lectures11–12 an
 audience / mode / duration: AAI5016 master's / rigorous theory and friendlier application exposition / two90-minute lectures and two40-minute problem sessions
 baseline: 6a7fd4404d05c74f5cb66094ce7851b63e198395
 id commit: inherited IDs; mapped splits accompany main/note content, no new ID-only pass
-branch: 2026-12-23-infotheory-w11-w12-clarity (reviewed pushed head aa43e23e999631297b1f0c71b0ffb88432f8aae7; created from baseline)
+branch: 2026-12-23-infotheory-w11-w12-clarity (approved pushed head c6cf3854015cc2775f5901d6d759d59ac4cdedfc; created from baseline)
 pr: 86 — https://github.com/albert-no/slides/pull/86 (sole cumulative parent PR; no child PR)
-state: in-work
-round: 2 in-work after review-r1 revise; as-needed rounds under Albert C27
+state: approved
+round: 2 completed; approved under Albert C27
 albert decisions:
   - C24–C26 require stepwise slides, fuller deep-learning background and meaningful readability hierarchy. C27 authorizes as-needed review rounds and sequential continuation. C23 requires exact commit/limit reports; C22 actual limits pause work five hours.
   - Medium clarity scope: existing argument, sources, selected theorems/proofs/examples and historical questions remain; no new literature or theorem unit. Parent plans v6/v7 and original90/40 targets apply.
@@ -27,3 +27,6 @@ albert decisions:
   - Review-r1 of exactaa43e23 is revise: five blockers F01–F05 concern sufficiency scope, reciprocal row factor, generally-biased qualifier, label information versus remaining uncertainty, and marginal-sum versus joint entropy. F06–F07 optional method/recipe scope preferences. All199 main/paired notes read and all199 main pages visually checked;4suites/8lints pass,199IDs/all123group budgets/90/90/40/40/work pauses preserved. All4print scales independently matchbaseline; narrow notes415/415 with0scrollers. E27/E28 and review-r1 hold details.
   - Complete plan-v2 releases only the bounded correction round2, retaining69/65/33/32 and unchanged teaching scope. Copy review-r1/plan-v2 and current childliving files plus current parentjob/evidence with the child revision record; requests unchanged. Do not copy audit-plan/audit-r1 or rewrite frozen work-r1. Clarify P11 baseline teaching order versus exam order in work-r2.
   - Await exact pushedwork-r2 with F01–F07 dispositions, changed/neighbour visual checks, changed-note inspection and common integrity checks. Parent/PR86 remains6a7fd44; W13–W14 held through approval, child-log-only closeout and separately verified parent integration. No actual usage limit, new PR or merge order.
+  - Work-r2 exactc6cf3854015cc2775f5901d6d759d59ac4cdedfc (content4474a7720349adaca8ae03386d24875d3b696b3a) independently verified local/origin/GitHub REST; nine reviewer copies matched before this refresh. Targeted review underway; parent/PR86 remains6a7fd44 open/unmerged, main/base0f511326 unchanged. No approval or integration at this checkpoint.
+  - Review-r2 approves exactc6cf3854015cc2775f5901d6d759d59ac4cdedfc (content4474a7720349adaca8ae03386d24875d3b696b3a); allF01–F07 closed, preferences taken. Targeted16main-page/two-narrow-note visual checks,4suites/8lints/live/narrow/print/pointer integrity pass; E29/review-r2 record details. No plan-v3 or new scope.
+  - Authorized next action is only one child-log closeout afterc6cf385: copy review-r2/currentchildjob/requests/evidence unchanged, touchonlylog/2026-12-23-infotheory-w11-w12-clarity/. Parentfiles/statuslabels/teaching/otherchildrecords untouched; defer refreshedparentlivingfiles and completionlabels to nextauthorizedtopicrecord. Await exactpushedcloseout, independentverification and separate exactparentFForder. Parent/PR86stays6a7fd44; W13–W14held; noactualquotaevent ormergeorder.

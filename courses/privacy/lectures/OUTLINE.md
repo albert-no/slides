@@ -23,7 +23,7 @@ The pre-refactor six-folder series (`01-dp/` … `06-watermark/`) is archived in
 | 2 | `01-privacy-foundations/` | Private numerical and discrete releases — `w02-private-mechanisms.html` (50 slides) | Support, sensitivity and clipping — `w02-problems.html` (21 slides) |
 | 3 | `01-privacy-foundations/` | Privacy across a pipeline — `w03-privacy-properties.html` (47 slides) | The statistical price of local privacy — `w03-problems.html` (27 slides) |
 | 4 | `02-private-learning/` | Approximate DP and Gaussian noise — `w04-approximate-dp.html` (52 slides) | Private regression from stable statistics — `w04-problems.html` (27 slides) |
-| 5 | `02-private-learning/` | Rényi DP and privacy accounting — `w05-renyi-accounting.html` (54 slides) | Random records and additive slack — `w05-problems.html` (29 slides) |
+| 5 | `02-private-learning/` | Rényi DP and privacy accounting — `w05-renyi-accounting.html` (61 slides) | Random records and additive slack — `w05-problems.html` (29 slides) |
 | 6 | `02-private-learning/` | How DP-SGD works — `w06-dp-sgd.html` (57 slides) | Gaussian KL from first principles — `w06-problems.html` (27 slides) |
 | 7 | `03-membership-inference/` | Membership inference as testing | planned |
 | 8 | `03-membership-inference/` | From loss attacks to LiRA | planned |
@@ -34,7 +34,7 @@ The pre-refactor six-folder series (`01-dp/` … `06-watermark/`) is archived in
 | 13 | `05-data-removal/` | LLM unlearning: forgetting and retention | planned |
 | 14 | `06-agent-privacy/` | Recent privacy risks in agentic AI | planned |
 
-Built so far: weeks 1–6, 6 lecture decks and 6 problem decks with 12 paired notes. They have 466 main pages (315 lecture + 151 problem): weeks 1–3 have 220 (152 + 68) and weeks 4–6 have 246 (163 + 83). Authored time is 6 × (120 + 60) = 1080 minutes. Weeks 7–14 are not built. Planned weeks list titles only; their files do not exist yet.
+Built so far: weeks 1–6, 6 lecture decks and 6 problem decks with 12 paired notes. They have 473 main pages (322 lecture + 151 problem): weeks 1–3 have 220 (152 + 68) and weeks 4–6 have 253 (170 + 83). Authored time is 6 × (120 + 60) = 1080 minutes. Weeks 7–14 are not built. Planned weeks list titles only; their files do not exist yet.
 
 Each folder's `OUTLINE.md` is the leaf index: decks, sections and line numbers, proofs, sources and problem provenance. Planned folders hold a stub with the approved weekly scope.
 

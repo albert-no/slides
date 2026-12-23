@@ -165,9 +165,9 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | Pure ε-DP, randomized response (bit + report vector), debiased estimate (active course) | `courses/privacy/lectures/01-privacy-foundations/w01-dp-randomized-response.html` (definition `:306`, RR theorem `:526`, vector theorem `:627`) |
 | Laplace mechanism, exponential mechanism privacy + utility (active course) | `courses/privacy/lectures/01-privacy-foundations/w02-private-mechanisms.html` (Laplace `:359`, EM `:576`, utility `:693`) |
 | Post-processing, adaptive composition, group privacy, subsampling amplification (active course) | `courses/privacy/lectures/01-privacy-foundations/w03-privacy-properties.html` (`:220`, `:326`, `:469`, `:571`) |
-| (ε, δ)-DP, privacy loss tail bound, Gaussian mechanism with proof (active course) | `courses/privacy/lectures/02-private-learning/w04-approximate-dp.html` (definition `:236`, tail bound `:373`, Gaussian `:556`) |
-| Rényi DP, Gaussian divergence, RDP composition, RDP → (ε, δ) conversion (active course) | `courses/privacy/lectures/02-private-learning/w05-renyi-accounting.html` (RDP `:362`, Gaussian `:405`, composition `:577`, conversion `:665`) |
-| DP-SGD: clipping sensitivity, Poisson sampling, RDP ledger, release boundary (active course) | `courses/privacy/lectures/02-private-learning/w06-dp-sgd.html` (clipping `:409`, algorithm `:587`, ledger `:764`, conversion `:795`) |
+| (ε, δ)-DP, privacy loss tail bound, Gaussian mechanism with proof (active course) | `courses/privacy/lectures/02-private-learning/w04-approximate-dp.html` (definition `:228`, tail bound `:365`, Gaussian `:548`) |
+| Rényi DP, Gaussian divergence, RDP composition, RDP → (ε, δ) conversion (active course) | `courses/privacy/lectures/02-private-learning/w05-renyi-accounting.html` (RDP `:375`, Gaussian `:418`, composition `:597`, conversion `:702`) |
+| DP-SGD: clipping sensitivity, Poisson sampling, RDP ledger, release boundary (active course) | `courses/privacy/lectures/02-private-learning/w06-dp-sgd.html` (clipping `:400`, algorithm `:578`, ledger `:755`, conversion `:786`) |
 | **DP foundations series (dp1–dp7)** | `courses/privacy/lectures/backup/01-dp/dp1`…`dp7-ml-paradigms.html` |
 | DP definition / LDP vs central / PrivUnit | `courses/privacy/lectures/backup/01-dp/dp8-fl.html:364-569` |
 | RRSC + k-closest exact-optimality (NeurIPS 2023) | `courses/privacy/lectures/backup/01-dp/dp8-fl.html:571-822` |

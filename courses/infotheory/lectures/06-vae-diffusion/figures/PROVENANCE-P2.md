@@ -15,7 +15,7 @@
   figure ink rows 300-479, columns 657-1892; caption (rows 512-549) excluded.
 - Treatment: figure only, unedited (no recolouring, redrawing or label changes). pdftoppm only.
 - Use: slide S28b (page 53) of `lecture14-gaussian-vae-diffusion.html`, with an external two-line key at
-  body size and the citation "Ho, Jain & Abbeel, arXiv 2006.11239v2, Figure 2 (unedited)".
+  body size and the citation "Ho, Jain & Abbeel, NeurIPS 2020 — Figure 2 (cropped; external key)".
 
 ## Original diagrams and plots (no external source)
 

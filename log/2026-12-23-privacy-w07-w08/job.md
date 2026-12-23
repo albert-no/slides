@@ -3,11 +3,11 @@ size: large
 deck: courses/privacy/lectures/03-membership-inference/ (four new main decks and four paired instructor notes)
 audience / mode / duration: master's students; rigorous selected theory with explicit supervised-learning background; W7–W8 each120-minute lecture+60-minute historical problem session (360min total)
 baseline: 5417ca56742d8a942b6279d742cfb02a2c472c72
-id commit: 18f7991da135a53dec279358572414af765090bf (local, attribute-only verified; not yet pushed)
+id commit: 18f7991da135a53dec279358572414af765090bf (pushed, attribute-only verified)
 branch: 2026-12-23-privacy-w07-w08 (created and pushed; initial log-only checkpoint 6927bef83250e7b9289b2ede26506646cfba85b0)
 pr: none; child of 2026-12-23-privacy-14week-refactor, no separate PR
 state: in-work
-round: 0 of 3
+round: 1 of 3
 albert decisions:
   - 2026-12-23 20:15KST C18 approves parentplan-v2 stages1–3; C19–C22 authorize sequential folders, per-folder commits, actual-limit five-hour recovery and brief Slack commit/limit updates. This stage4 plan implements that approval, without new curriculum/time/depth decisions.
   - Parent integration checkpoint5417ca56742d8a942b6279d742cfb02a2c472c72 independently verified as direct child of approved folder2 closeoutcb0b50567ffa6f01f03f3ecc365953e894feeaa7. Only parent job/evidence/work-r0-folder2 logs changed; frozenwork-r0 unchanged; remoteREST parenthead matches. Folders1–2 are integrated, courseincomplete2/6. All reviewed teaching content/history preserved.
@@ -24,10 +24,17 @@ albert decisions:
   - New local commits:6dd64303a0a102bd3cae56b1b00fdc8b8c23a07e leafregistration; a8307010c4e2d3a5299c410fd6dee39ae2595c06 P1W7lecture; adb49c3b193ec337647b8f77bb64df58496d1cf5 P2W7problems; 02356aca946155f65108afef1ab98c21419645e1 P3W8lecture; fb1df5e36aafa34e2b4300e5c644604fed557017 P4W8problems;8b478bc00c1166a5a6c8fece6ffafd33177fe985/b59f0d2108b660def9764b575bc6f895f583ffe6/feb0f1e6726b8e34e82de3cca67a3b53e28ee203/b08b2c6cfdd029054943ab33b4f5a46f7d5539c8 mergeP1/P2/P3/P4;18f7991 IDs only.
   - Builder reports packagechecks pass; outlines/fullrender/work-r1 still pending. Nothing new pushed since6927bef, explicitly reported; no new push claimed or verified. Remainin-workround0/3, awaitcompletework-r1exactpushedSHA before fullreview. Laterfoldersheld; no actualsessionlimit/timer. Refresh thischildlivingheader atnextpush; do not copyparentlivingrecord.
 
+  - 2026-12-24 00:13KST: fullwork-r1 received at77b1c0cc6e373813287c3986d0aaebb576dcda07, content e0777029747dafe86f21dee2d56633c2f37c6934. RESTchildheadmatches; allfourreviewerrecords byte-identicalbeforethisupdate. In-reviewround1/3; independentfullsource/note/visualreviewnowrequired. Builderflags boundaryfreedom andW7S37proofscope; decisionspendingreview. Newchecks406c4c2,outlines6d22635,figurelabelse077702,report77b1c0c; precedinglocalcommitsnowpushed. No parentintegration/laterfolder/F09/PR/limit/timer.
+
+
+  - 2026-12-24 round1 completed: exactreview77b1c0cc6e373813287c3986d0aaebb576dcda07 (contente0777029747dafe86f21dee2d56633c2f37c6934), verdictrevise. Complete plan-v2 supersedesv1; E17–E21 appended, requestsunchanged. review-r1 lists blockingF01–F09 and nonblockingF10–F12. Repair rate/threshold/DP qualifications, HWboundaryconclusion, NP/AUCnotes, table budgets/rhythm and duplicate recap. Own planner boundary/recap corrections. Accept W7S37's3min independent-coin integral; HW4Q3staysW11.
+  - Independentlyverified52/29/54/31=166main+166notes,360min; fourchecks/eightHTMLlintpass. All166mainpages rendered/visuallyread, allnotesread and widthtested430/1280; scopedoutlinelint0stale/2existingambiguitywarnings. Paperfiguresbyte-identical; M26PDFpp3–4reopened. No source edits byreviewer. No approval/integration yet.
+  - Current work order: copy plan-v2/review-r1 and refreshed child living records unchanged, implement blockers and report all findings in work-r2 at exactpushedSHA. PreserveexistingIDs/time, allowcompliantsplits, re-renderchanged/neighbor/styleaffectedpages. P5explicitlyauthorizes stale cumulativeancestorstatusrepair; acceptedfolder1/2teaching/leafs remainuntouched. Do notcopyparentlivingrecords. Parentstill5417ca5,2/6integrated; folders4–6/F09/PR/mergeheld. No actualsessionlimit/timer.
+
 ## Sizing and records
 Large because this is a new structural folder with two rigorous lectures and two historical-problem sessions. The approved parent audience/objectives/exclusions/evidence/argument/timebudgets supply stages1–3; plan-v1 is the complete stage4 work order. Maximumthree childreviewrounds; onlyblockingfindings cause another round. Reviewer never changes teaching sources or commits.
 
 - requests.md: unchangedC01–C22 from parent, append-only.
-- evidence.md: E01–E16, append-only; inspected local sources atbaseline and primarypapers with exactversions/locators, complete correctedsolution contracts and numerical inputs.
-- plan-v1.md: frozen on announcement; per-slide specs, package fileownership, targetcounts, exacttimings, acceptance and verification.
-- job.md: livingheader; next expected pointer is branchcheckpoint or completework-r1.md. Final childapproval must be followed by verified child-log-only closeout before parentintegration.
+- evidence.md: E01–E21, append-only; inspected local sources atbaseline and primarypapers with exactversions/locators, complete correctedsolution contracts and numerical inputs.
+- plan-v1.md: frozen and superseded. plan-v2.md is the complete current plan; review-r1.md supplies the exact-commit findings.
+- job.md: livingheader; next expected pointer is completework-r2.md at an exactpushedSHA. Final childapproval must be followed by verified child-log-only closeout before parentintegration.

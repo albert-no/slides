@@ -3,7 +3,7 @@ size: large
 deck: courses/privacy/lectures/02-private-learning/ (W4–W6 lectures, historical problem sessions, paired notes)
 audience / mode / duration: master's students; rigorous selected theory with stepwise supervised-learning background; each week120-minute lecture +60-minute problems
 baseline: 5fa47e3e8c402327f2b0d04dc401c18a4d73242d
-id commit: pending separate ID-only commit
+id commit: 7dfcf89eb2c4f0976aa4221dc53b813362757cbe (local; attribute-only verified)
 branch: 2026-12-23-privacy-w04-w06 (created/pushed; initial log checkpoint 33ba875924f6c917bf366911ea28fa37d39acdb5)
 pr: none; part of one final parent course PR
 state: in-work
@@ -16,6 +16,9 @@ albert decisions:
   - 2026-12-23 22:03 KST: complete plan-v1.md released for P1–P7; target220 main pages and220 paired note articles, with exact120/60 budgets and all30 section sums checked. Requests C01–C22 byte-identical to parent; evidence E01–E16, with E15 explicitly correcting E13 date metadata. State in-work, round0/3. Folders3–6 remain held. Parent head rechecked by REST at baseline before release.
 
   - 2026-12-23 22:05 KST: initial checkpoint33ba875924f6c917bf366911ea28fa37d39acdb5 independently verified as direct child of baseline5fa47e3. Exactly four changed files, all child logs; all four copies byte-identical before this header update. GitHub REST branch head matches33ba875. P1–P6 build reported starting; no teaching content submitted/reviewed. Await work-r1, remain in-work round0/3; later folders held. No session limit or recovery timer.
+
+  - 2026-12-23 22:30 KST: local checkpoint chain after33ba875 verified: a70cf8eb1feec5ed16979a1a515652a3d7265887 (leaf deck registration and unchanged child job.md copy), 66ed854f29e75572439c9fb787251eb3df20f1f8 (P1–P6 drafts, paired notes and seven local check/figure helpers), 7dfcf89eb2c4f0976aa4221dc53b813362757cbe (IDs only). ID commit changes only matching data-slide-id attributes in12HTML files; six unique ordered main/note ID sequences agree, counts52/27/54/29/57/27=246main and246notes. No new push claimed or checked.
+  - Builder reports12HTML lint checks and six numerical scripts pass; not independently rerun yet. Full246-page render audit and P7 outlines remain underway, work-r1 pending. This is metadata/ID verification only, not content approval or a review round. Remain in-work round0/3; later folders held; no actual session limit or recovery timer.
 
 ## Size and scope
 Large: six new main decks and six instructor-note companions in the second active course folder. Parent approval already covers audience, evidence selection, three-week argument and120/60 budgets. This job supplies stage4, not a new broad literature survey. Cutoff2026-12-23. Keep approximate DP/Gaussian, Gaussian Rényi divergence/composition/conversion, and the DP-SGD mechanism; no diffusion, ERM utility branch, advanced-composition proof, PATE or FL survey.

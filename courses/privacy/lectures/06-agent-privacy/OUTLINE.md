@@ -1,6 +1,6 @@
 # privacy/lectures/06-agent-privacy/ — Agent privacy (W14)
 
-**Status: planned — not yet built.** No decks exist in this folder yet. Its slide-level work order is issued after the previous folder passes review; until then this stub only records the approved scope (14-week course map, 2026-12-23). Archived source material from the old series is in `../backup/`.
+**Status: in build** (job `2026-12-24-privacy-w14`, plan-v1). Registered decks, not yet complete: `w14-agent-privacy.html` + `w14-agent-privacy-note.html` (lecture, 120 min) and `w14-problems.html` + `w14-problems-note.html` (problem session, 60 min), with local checks in `checks/`. The full section index is added when the build is complete. Archived source material from the old series is in `../backup/`.
 
 Each week will have a lecture, a problem-session deck and paired instructor notes.
 

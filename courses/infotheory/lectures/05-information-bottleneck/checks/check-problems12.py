@@ -11,7 +11,7 @@ Covers
           on 500 random DEPENDENT finite joint laws with random functions F, G
           (finite alphabets: our working assumption, not exam text). Also the
           exam's alternate route I(X1;X2) >= I(Y2;X1) >= I(Y1;Y2).
-  Part B  Shared-bit instructor illustrations (slides S18, S19), exact enumeration
+  Part B  Shared-bit instructor illustrations (slides S18a-S18b, S19a-S19b), exact enumeration
           of independent fair bits U,V,W: X1=(U,V), X2=(U,W), X0=U.
           Equality: X12=(U,V,W) gives 3+1 = 2+2 bits.
           Strict:   X12=(V,W)   gives 2+1 < 2+2 bits, gap 1 bit.
@@ -21,6 +21,9 @@ Covers
           on both examples (gaps 0+0 and 1+0), on one fixed dependent law with
           exact rational masses, and on 500 random dependent laws with
           deterministic F, G, R; Part (b) inequality on the same laws.
+  Part E  Deck/note structure: matching slide-ID sequences, 1 + 14 + 15 + 10 = 40 min,
+          5-minute work pauses on S06 and S13, and the quoted exam fragments of
+          P3(a) and P3(b), concatenated in slide order, match midterm25.tex.
   Part D  Mutation tests: a reversed DPI direction, a wrong gap identity, and the
           swapped X12 label must each FAIL on some instance.
 """
@@ -28,6 +31,7 @@ from fractions import Fraction as Fr
 from itertools import product
 from math import log2, isclose
 import random
+import re
 
 TOL = 1e-10
 
@@ -228,7 +232,7 @@ while nC < 500:
     lhs, t1, t2 = gap_terms(joint, x1, x2, x0, x12)
     ok(isclose(lhs, t1 + t2, abs_tol=1e-9), "gap identity on random law")
     ok(t1 >= -TOL and t2 >= -TOL and lhs >= -TOL, "part (b) inequality on random law")
-    # component bounds used on S14, S15
+    # component bounds used on S14b, S15b
     ok(H(push(joint, x12)) <= H(push(joint, lambda w: w)) + TOL, "H(X12) <= H(X1,X2)")
     ok(H(push(joint, x0)) <= I(joint, x1, x2) + TOL, "H(X0) <= I(X1;X2)")
     # Mutation 2: a wrong identity (minus sign on the conditional MI term)
@@ -236,6 +240,68 @@ while nC < 500:
         wrong_failed = True
     nC += 1
 print(f"Part C: gap identity and part (b) inequality on {nC} random dependent laws")
+
+# ---------------------------------------------------------------- Part E
+import os, html as _html
+_here = os.path.dirname(os.path.abspath(__file__))
+_top = os.path.dirname(_here)
+_deck = open(os.path.join(_top, "problems12-processing-representations.html"), encoding="utf-8").read()
+_note = open(os.path.join(_top, "problems12-processing-representations-note.html"), encoding="utf-8").read()
+_tex = open(os.path.join(_top, "..", "..", "overleaf", "hwexam", "midterm25.tex"), encoding="utf-8").read()
+deck_ids = re.findall(r'<div class="slide[^"]*" data-slide-id="([^"]+)"', _deck)
+note_ids = re.findall(r'<article data-slide-id="([^"]+)"', _note)
+EXPECTED_IDS = ("S01 S02 S03 S04a S04b S05a S05b S06 S07a S07b S08a S08b S09 S10 S11a S11b "
+                "S12a S12b S13 S14a S14b S15a S15b S16a S16b S17 S18a S18b S19a S19b S20 S21").split()
+ok(deck_ids == EXPECTED_IDS, f"deck IDs {deck_ids}")
+ok(note_ids == deck_ids, "note article IDs differ from deck slide IDs")
+ok(f"1 / {len(deck_ids)}" in _deck, "slide-num total does not match slide count")
+arts = re.split(r'<article data-slide-id=', _note)[1:]
+mins, secs, elapsed, heads = [], [], [], []
+for k, a in enumerate(arts, 1):
+    h = re.search(r'<h2>(\d+)\. ', a); heads.append(int(h.group(1)))
+    p = re.search(r'<p class="pace">(.*?) &middot; &asymp;([\d.]+) min.*?elapsed &asymp;([\d.]+) min</p>', a)
+    secs.append(p.group(1)); mins.append(Fr(p.group(2))); elapsed.append(Fr(p.group(3)))
+ok(heads == list(range(1, len(arts) + 1)), "note <h2> numbers are not the page numbers")
+run = Fr(0)
+for m, e in zip(mins, elapsed):
+    run += m
+    ok(run == e, f"elapsed {e} != cumulative {run}")
+ok(run == 40, f"total {run} != 40 min")
+sec_tot = {}
+for sname, m in zip(secs, mins):
+    sec_tot[sname] = sec_tot.get(sname, 0) + m
+ok(list(sec_tot.values()) == [1, 14, 15, 10], f"section totals {sec_tot}")
+for sid in ("S06", "S13"):
+    i = note_ids.index(sid)
+    ok(mins[i] == 5 and "(student work)" in arts[i], f"{sid} is not a 5-minute work pause")
+    blk = _deck.split(f'data-slide-id="{sid}"')[1].split('<div class="slide')[0]
+    ok("Work pause &middot; about 5 minutes" in blk, f"{sid} lacks the work-pause box")
+
+def _norm_tex(t):
+    t = re.sub(r'%.*', '', t)
+    for tok in (r'\underline', r'\it', r'\bf', r'\bea', r'\eea', r'\item', '\\\\'):
+        t = t.replace(tok, '')
+    return re.sub(r'[\s${}]', '', t)
+
+def _quote_text(sid):
+    blk = _deck.split(f'data-slide-id="{sid}"')[1].split('<div class="slide')[0]
+    card = re.search(r'<div class="card p12-q">(.*?)\n  </div>', blk, re.S).group(1)
+    card = re.sub(r'<span class="p12-loc">.*?</span>', '', card)
+    txt = _html.unescape(re.sub(r'<[^>]+>', ' ', card))
+    return re.sub(r'[\s${}]', '', txt)
+
+_texn = _norm_tex(_tex)
+qa = _quote_text("S04a") + _quote_text("S04b")
+qb = _quote_text("S11a") + _quote_text("S11b")
+ok(qa in _texn and qa.startswith("DataProcessingInequality") and qa.endswith("I(Y_1;Y_2)."),
+   "P3(a) fragments do not reproduce midterm25.tex")
+ok(qb in _texn and qb.startswith("Submodularity") and qb.endswith("H(X_2)."),
+   "P3(b) fragments do not reproduce midterm25.tex")
+# mutation: fragments out of order must not match the source
+ok((_quote_text("S04b") + _quote_text("S04a")) not in _texn, "MUTATION NOT CAUGHT: reordered P3(a) fragments")
+ok(not re.search(r'Problem 3\((c|d)\)', _deck), "deck quotes P3(c) or P3(d)")
+print(f"Part E: {len(deck_ids)} slides, deck/note IDs match; sections 1/14/15/10 = 40 min; "
+      "pauses S06, S13; P3(a), P3(b) fragments match the source")
 
 # ---------------------------------------------------------------- Part D
 # Mutation 1: reversed DPI direction must fail on some random instance (collected in Part A).

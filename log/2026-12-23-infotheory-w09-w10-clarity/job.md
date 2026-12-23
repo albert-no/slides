@@ -4,10 +4,10 @@ deck: courses/infotheory/lectures/04-variational-contrastive/ (lectures09–10 a
 audience / mode / duration: AAI5016 master's / rigorous theory and friendlier application exposition / two90-minute lectures and two40-minute problem sessions
 baseline: 15358ea127eab33187975fc9f0b47d0cfd628313
 id commit: inherited IDs; mapped splits accompany main/note content, no new ID-only pass
-branch: 2026-12-23-infotheory-w09-w10-clarity (exact pushed437d9b8ef1953b4506762570d3ecf760e5575527; contentd7d1f93525a3fb8122aad2398bbc2db8ae45bf4f)
+branch: 2026-12-23-infotheory-w09-w10-clarity (exact pushedfd9475e1d0282b21ce6ec82f4b4180f968cf1fb0; contenta970eba25b1a147869d69fefabc902e3b54ecc05)
 pr: 86 — https://github.com/albert-no/slides/pull/86 (sole cumulative parent PR; no child PR)
-state: in-work
-round: 2 in-work; review-r1 revise, as-needed rounds under Albert C27
+state: approved
+round: 2 approved; as-needed rounds under Albert C27
 albert decisions:
   - C24–C26 require friendly stepwise slides, fuller application background and meaningful readability hierarchy. C27 authorizes as-needed review rounds and sequential continuation. C23 requires exact commit/limit reporting; C22 actual limits pause work for five hours.
   - Medium scope: existing W9–W10 argument, selected sources/theorems/proofs/examples and historical questions stay. No new literature, architecture or theorem unit. Parent plans v6/v7 and original syllabus/timing remain applicable.
@@ -23,3 +23,7 @@ albert decisions:
 
   - Round1 complete at437d9b8: review-r1 revise; full205main/paired-note content review and205main-page visual pass. Five blocking corrections F01–F04,F06; optional F05/F07. Expanded narrative/application context and preserved proofs accepted. Four suites/8lints pass;123group budgets and65/74/34/32paired map unchanged. Child E24/E25 record scope/qualification/render findings.
   - Complete plan-v2 releases the bounded correction round on this existing child branch. Copy frozen review-r1/plan-v2 and current child living files plus parent job/evidence with the normal revision record; requests unchanged. Recheck changed slides/notes and neighbours, all four narrow notes, IDs/times/pointers and protected diff; deliver exact pushed work-r2 with every finding disposition. Parent remains15358ea and W11–W14 clarity held. No integration/merge/actual quota event.
+
+  - Round2 approved at exact fd9475e1d0282b21ce6ec82f4b4180f968cf1fb0 (content a970eba25b1a147869d69fefabc902e3b54ecc05). Local/origin/REST and nine reviewer copies verified; all F01–F07 closed, both preferences taken. Review-r2/E26 record source,12-page targeted visual,narrow-note and numerical/structure checks. No new plan required.
+  - Next authorized action is child-log-only closeout: copy frozen review-r2 and current child job/requests/evidence unchanged, commit/push normally. Every post-fd9475e change must remain inside log/2026-12-23-infotheory-w09-w10-clarity/. No parent file, outline/status, teaching, check, asset or other-child change. Current parent living files/status labels wait for the next authorized topic record.
+  - Await exact pushed closeout SHA, independent verification, then separate exact parent fast-forward order and verification. Parent/PR86 remains15358ea; W11–W14 clarity held. No new PR/merge/main/force/delete or actual usage-limit event.

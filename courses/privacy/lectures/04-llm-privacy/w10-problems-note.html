@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Privacy &middot; Problem Session 10: DP Limits on Membership Tests: Historical Problems &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 4px; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Problem Session 10 &middot; DP Limits on Membership Tests: Historical Problems &mdash; Notes</h1>
+<p class="meta">Companion to <code>w10-problems.html</code> (27 slides, 60 minutes including student attempts). One archived exercise: Homework 4, Problem 2, &ldquo;DP $\Rightarrow$ MIA Bounds&rdquo;, parts (a) and (b); part (c) is omitted. Part (a) derives one inequality per test outcome; part (b) bounds the test&rsquo;s signed advantage, first loosely and then by combining both inequalities. The homework problem is about differential privacy (DP) and membership tests; it is not a watermark question, and the session carries no watermark content. The prompt is kept; one step of the original printed solution to part (b) is repaired and labelled as a correction (slides 14, 18, 26 and the correction section below).</p>
+<p class="meta"><strong>Timing.</strong> Total 60 minutes. DP event bounds 22 (slides 1&ndash;10); Combining the bounds 26 (slides 11&ndash;20); Geometry and checks 12 (slides 21&ndash;27). Student attempts: slides 8 (5 min) and 16 (5 min); each attempt page shows the task only, and the answer is on the following main pages.</p>
+<p class="meta"><strong>Conventions.</strong> Mechanism $M$, fixed neighbouring datasets $D_0$ and $D_1$. Membership labels: $D_1$ is the IN world (label 1), $D_0$ the OUT world (label 0); in the course reading $D_1$ is $D_0$ plus one target record, but the homework allows any neighbouring pair. A binary test $\mathcal A$, possibly randomized with an internal coin $U$ independent of the coins of $M$, outputs a bit $B$. False positive rate $x=\mathrm{FPR}=\Pr[\mathcal A(M(D_0))=1]$; true positive rate $y=\mathrm{TPR}=\Pr[\mathcal A(M(D_1))=1]$. Receiver operating characteristic (ROC) coordinates: $x$ horizontal, $y$ vertical. Signed advantage $J=y-x$ (the homework&rsquo;s $\mathrm{Adv}$). Throughout, $a=e^{\varepsilon}\ge1$, $\varepsilon\ge0$ and $0\le\delta\le1$. Probabilities are over the coins of $M$ and of the test only; $D_0,D_1$ never change. This is a different experiment from population-draw membership, where the target record itself is random.</p>
+<p class="meta"><strong>Sources.</strong> <code>courses/privacy/exam/hw4.tex</code>, Problem 2 at lines 95&ndash;153 (statement 96&ndash;117, solution 119&ndash;153); the header gives &ldquo;Due on Monday 11PM, June 8, 2026&rdquo; (line 19). Printed: <code>hw4.pdf</code> p. 1 (statement); <code>hw4sol.pdf</code> pp. 2&ndash;3 (statement and solution). Job evidence E12 (selection, repair, checked solution and toy numbers), E01 (course continuity), E18 (new numbers labelled, never presented as past questions), E19 (clarifies the HW4 Q2 use). The exam files are not edited. All algebra (exact polynomial identities), the boundary cases, the toy numbers and every plotted coordinate are checked in <code>checks/check-w10-problems.py</code> (run <code>python3 -I courses/privacy/lectures/04-llm-privacy/checks/check-w10-problems.py</code> from the repository root). The script checks numbers and SVG coordinates; it does not inspect the rendered picture.</p>
+
+<h2>Original prompt (Homework 4, Problem 2)</h2>
+<p>Verbatim from <code>hw4.tex</code> lines 96&ndash;117 (macros expanded: $\cX\to\mathcal X$, $\cY\to\mathcal Y$, $\cA\to\mathcal A$):</p>
+<blockquote>
+<p><strong>DP $\Rightarrow$ MIA Bounds.</strong> Let $M:\mathcal X^n\to\mathcal Y$ be $(\varepsilon,\delta)$-differentially private, and let $D_0,D_1$ be two neighboring datasets. Consider any (possibly randomized) binary test $\mathcal A:\mathcal Y\to\{0,1\}$ that tries to distinguish</p>
+$$\mathrm{FPR}(\mathcal A)=\Pr[\mathcal A(M(D_0))=1],$$
+$$\mathrm{TPR}(\mathcal A)=\Pr[\mathcal A(M(D_1))=1].$$
+<p>[The printed sentence runs straight into this display; the object of &ldquo;distinguish&rdquo; is missing in the source and is not supplied here.]</p>
+<p>(a) Show that $\mathrm{TPR}(\mathcal A)\le e^{\varepsilon}\mathrm{FPR}(\mathcal A)+\delta$, $\quad 1-\mathrm{FPR}(\mathcal A)\le e^{\varepsilon}(1-\mathrm{TPR}(\mathcal A))+\delta$.</p>
+<p>(b) Define the MI advantage $\mathrm{Adv}(\mathcal A)=\mathrm{TPR}(\mathcal A)-\mathrm{FPR}(\mathcal A)$. Show the loose bound $\mathrm{Adv}(\mathcal A)\le e^{\varepsilon}-1+\delta$. Then, by combining both inequalities of part (a), derive the tighter Kairouz&ndash;Oh&ndash;Viswanath bound $\mathrm{Adv}(\mathcal A)\le\dfrac{e^{\varepsilon}-1+2\delta}{e^{\varepsilon}+1}$.</p>
+<p>(c) Conclude that for $\varepsilon=0.1$ and $\delta=10^{-5}$, no adversary can exceed advantage $\approx0.105$, but for $\varepsilon=8$ the bound is vacuous.</p>
+</blockquote>
+<p><strong>Adaptation label.</strong> Selected parts: (a) and (b). Part (c) and its printed numerical solution are omitted and not reused; the session&rsquo;s numbers ($\varepsilon=\ln2$, $\delta=0.1$) are new illustrative values (slides 22&ndash;24), not part (c). Slide 7 shortens part (a) (&ldquo;$\mathcal A$ is a possibly randomized binary test&rdquo; for &ldquo;Consider any (possibly randomized) binary test $\mathcal A:\mathcal Y\to\{0,1\}$ that tries to distinguish&rdquo;, followed by the FPR/TPR display); slide 15 keeps the part (b) wording, adding only the gloss MI = membership inference in the cite line. The source spells &ldquo;neighboring&rdquo;; the slides use &ldquo;neighbouring&rdquo;. The source writes $\mathrm{Adv}$; the slides write $J$ for the same signed quantity.</p>
+
+<h2>Correction label: original solution to part (b)</h2>
+<p>The original printed solution (<code>hw4.tex</code> lines 136&ndash;146; <code>hw4sol.pdf</code> p. 3) reads: &ldquo;The pair of inequalities from (a) defines a polygonal region in the $(\mathrm{FPR},\mathrm{TPR})$-plane. The maximum of $\mathrm{TPR}-\mathrm{FPR}$ over this region is attained where both inequalities are tight. Rewriting the second inequality as $\mathrm{TPR}\ge1-e^{-\varepsilon}(1-\mathrm{FPR})-\delta e^{-\varepsilon}$, and setting equal to $e^{\varepsilon}\mathrm{FPR}+\delta$, we get $(e^{\varepsilon}-e^{-\varepsilon})\mathrm{FPR}=(1-e^{-\varepsilon})(1-\delta)\implies\mathrm{FPR}^\star=\frac{1-\delta}{e^{\varepsilon}+1}$. Then $\mathrm{TPR}^\star=e^{\varepsilon}\mathrm{FPR}^\star+\delta=(e^{\varepsilon}+\delta)/(e^{\varepsilon}+1)$, so $\mathrm{Adv}^\star=\ldots=\frac{e^{\varepsilon}-1+2\delta}{e^{\varepsilon}+1}$.&rdquo;</p>
+<p><strong>What is wrong (line 138).</strong> Solving $1-x\le a(1-y)+\delta$ for $y$ gives an <em>upper</em> limit,</p>
+$$y\le1-a^{-1}(1-x-\delta),$$
+<p>that is,</p>
+$$y\le1-e^{-\varepsilon}(1-x)+\delta e^{-\varepsilon}.$$
+<p>The printed line has two errors: the inequality points the wrong way ($\ge$ for $\le$), and the $\delta$ term has the wrong sign ($-\delta e^{-\varepsilon}$ for $+\delta e^{-\varepsilon}$). A concrete failure: the always-0 test has $x=y=0$ and is a legitimate test for any mechanism, yet at $a=2$, $\delta=0.1$ the printed form demands $y\ge1-\tfrac12-0.05=0.45$.</p>
+<p><strong>What is right.</strong> The equation on line 142, $(e^{\varepsilon}-e^{-\varepsilon})x=(1-e^{-\varepsilon})(1-\delta)$, is exactly what equating the first ceiling with the <em>corrected</em> second ceiling gives; with the printed form the intersection would instead be $x=\frac1{a+1}-\frac{\delta}{a-1}$. So lines 142&ndash;146 and the final bound are correct. Two further gaps remain in the printed argument: &ldquo;the maximum is attained where both inequalities are tight&rdquo; is asserted, not shown; and line 142 divides by $e^{\varepsilon}-e^{-\varepsilon}$, which is $0$ at $\varepsilon=0$, where both ceilings are the same line and there is no unique corner.</p>
+<p><strong>Repair (slides 14 and 17&ndash;20).</strong> Slide 14 shows the corrected complement ceiling with a visible source-repair notice. The combined bound is then derived without any optimization or corner: substitute $y=x+J$ into both ceilings, keep $x$, add, and divide only by $a+1\ge2$. This proof covers $\varepsilon=0$. The source files are not changed. Marking advice for a re-use: accept the corner argument only if the student also shows the maximum is at the corner and treats $\varepsilon=0$ separately; the additive argument needs neither.</p>
+
+<!-- S01 — DP Limits on Membership Tests: Historical Problems -->
+<article>
+<h2>1. DP Limits on Membership Tests: Historical Problems</h2>
+<p class="pace">DP event bounds &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One archived homework problem, two parts: how differential privacy caps any membership test&rsquo;s advantage.</p>
+<p>Name the source: Homework 4, Problem 2(a)&ndash;(b), due June 8, 2026. Part (c) is omitted. One step in the original printed solution to part (b) is wrong as printed; the session presents the corrected form and labels the correction. This hour is a DP problem about membership tests, not a watermark question.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E12; <code>hw4.tex</code> lines 95&ndash;153 (line 19 gives the due date); <code>hw4.pdf</code> p. 1. 0.5 min.</p>
+</div>
+</article>
+
+<!-- S02 — Events, Advantage, Geometry -->
+<article>
+<h2>2. Events, Advantage, Geometry</h2>
+<p class="pace">DP event bounds &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Three steps: one DP event per test outcome, then one bound on the signed gap, then a picture that corroborates it.</p>
+<p>The three contents items match the dividers on slides 3, 11 and 21. The 60 minutes include two student attempts, on slides 8 and 16; the answers follow on the main slides. Introduce the phrase receiver operating characteristic (ROC) here if the class needs it: the plane of (FPR, TPR) pairs.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Structure of this session; E12. 0.5 min.</p>
+</div>
+</article>
+
+<!-- S03 — DP Event Bounds -->
+<article>
+<h2>3. DP Event Bounds</h2>
+<p class="pace">DP event bounds &middot; &asymp;0.5 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Two fixed neighbouring datasets: a different game from population-draw membership.</p>
+<p>In the population-draw game the target record and the training set are random. Here both datasets are fixed and known; the only randomness is in the mechanism and in the test. DP is a statement about exactly this fixed-pair game, for every pair.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>E12, E01. 0.5 min.</p>
+</div>
+</article>
+
+<!-- S04 — A Test Compares Two Fixed Neighbours -->
+<article>
+<h2>4. A Test Compares Two Fixed Neighbours</h2>
+<p class="pace">DP event bounds &middot; &asymp;3 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The same test is run on the release from each world; its two acceptance rates are the ROC point.</p>
+<p>Read the diagram row by row. Top row: dataset $D_0$, membership label OUT $=0$; the mechanism releases $M(D_0)$; the test $\mathcal A$ outputs 1 (&ldquo;member&rdquo;) with probability $x$, the false positive rate. Bottom row: dataset $D_1$, label IN $=1$; the same test outputs 1 with probability $y$, the true positive rate. The probability space in each row is the coins of $M$ together with the test&rsquo;s own coin; the datasets are not random.</p>
+<p>The ROC point is $(x,y)$, FPR horizontal and TPR vertical. In the course reading $D_1$ contains the target record and $D_0$ does not; the homework allows any neighbouring pair, and nothing below uses which record differs.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>E12; <code>hw4.tex</code> lines 97&ndash;101 (statement and FPR/TPR definitions). Schematic diagram by the speaker. 3 min.</p>
+</div>
+</article>
+
+<!-- S05 — Recall: Approximate Differential Privacy -->
+<article>
+<h2>5. Recall: Approximate Differential Privacy</h2>
+<p class="pace">DP event bounds &middot; &asymp;3 min &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The definition is one inequality, required for every event and for both orders of every neighbouring pair.</p>
+<p>$M$ is $(\varepsilon,\delta)$-DP if for every neighbouring pair $(D,D')$ and every (measurable) event $S$ of outputs, $\Pr[M(D)\in S]\le e^{\varepsilon}\Pr[M(D')\in S]+\delta$. Neighbouring is symmetric, so the inequality also holds with $D$ and $D'$ swapped; the two orders are separate requirements and both will be used. Parameters: $\varepsilon\ge0$, $0\le\delta\le1$ ($\delta=1$ makes the condition vacuous). The probability is over the coins of $M$ only.</p>
+<p>No DP proof is new in this session; the definition is restated so the slides are self-contained.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Standard definition, as used throughout the course (E01, E12). 3 min.</p>
+</div>
+</article>
+
+<!-- S06 — A Randomized Test Is Still Post-Processing -->
+<article>
+<h2>6. A Randomized Test Is Still Post-Processing</h2>
+<p class="pace">DP event bounds &middot; &asymp;2 min &middot; elapsed &asymp;9.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Because the test&rsquo;s coin is independent of $M$ and the test is the same in both worlds, the one-bit output $B$ is itself $(\varepsilon,\delta)$-DP.</p>
+<p>Diagram, left to right: the release $M(D)$; the test $\mathcal A(\cdot,U)$ with its coin $U$ drawn independently of $M$; the bit $B$. The recalled post-processing property says that $D\mapsto\mathcal A(M(D),U)$ is $(\varepsilon,\delta)$-DP. So the DP inequality may be applied directly to the two events of a bit, $\{B=1\}$ and $\{B=0\}$.</p>
+<p>If a student asks why: for each fixed coin value $u$, the set $S_u=\{o:\mathcal A(o,u)=1\}$ is an ordinary event, so $\Pr[M(D)\in S_u]\le e^{\varepsilon}\Pr[M(D')\in S_u]+\delta$; averaging over the law of $U$, which is the same in both worlds, keeps the inequality. This is the original solution&rsquo;s remark (&ldquo;average over its internal randomness&rdquo;). It is the post-processing fact, reused, not a new proof unit.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>E12; <code>hw4.tex</code> line 123. 2 min.</p>
+</div>
+</article>
+
+<!-- S07 — Part (a): Choose Events and Directions -->
+<article>
+<h2>7. Part (a): Choose Events and Directions</h2>
+<p class="pace">DP event bounds &middot; &asymp;2 min &middot; elapsed &asymp;11.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (a) asks for two inequalities, one per test outcome; the statement is correct as printed.</p>
+<p>Read the prompt from the card (full wording above). Translate: $y\le e^{\varepsilon}x+\delta$ and $1-x\le e^{\varepsilon}(1-y)+\delta$. Stress that nothing in part (a) is repaired; the correction concerns the original solution of part (b), slide 14. Do not yet say which events or orders produce each inequality: that is the attempt on the next slide.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Homework 4, Q2(a), <code>hw4.tex</code> lines 96&ndash;107; prompt shortened on the slide (adaptation label above). 2 min.</p>
+</div>
+</article>
+
+<!-- S08 — Attempt: Label Each Event and Order -->
+<article>
+<h2>8. Attempt: Label Each Event and Order</h2>
+<p class="pace">DP event bounds &middot; &asymp;5 min &middot; elapsed &asymp;16.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Student work: for each target inequality, name the event, the ordered pair and what the left side is, before substituting any rate.</p>
+<p>Give 5 minutes. The hint: in $\Pr[M(D)\in S]\le e^{\varepsilon}\Pr[M(D')\in S]+\delta$ the dataset on the left is the world whose probability is bounded. Filled table (reveal only after slides 9&ndash;10):</p>
+<table>
+<tr><th>Target</th><th>Event</th><th>Ordered pair</th><th>Left side is</th></tr>
+<tr><td>$y\le e^{\varepsilon}x+\delta$</td><td>$\{B=1\}$</td><td>$(D_1,D_0)$</td><td>TPR $y$</td></tr>
+<tr><td>$1-x\le e^{\varepsilon}(1-y)+\delta$</td><td>$\{B=0\}$</td><td>$(D_0,D_1)$</td><td>$1-$FPR</td></tr>
+</table>
+<p><strong>Likely mistakes.</strong> (i) Using $\{B=1\}$ twice, once in each order: the second use gives $x\le e^{\varepsilon}y+\delta$, a different (true) inequality, not the target. (ii) Using $\{B=0\}$ with order $(D_1,D_0)$: this gives $1-y\le e^{\varepsilon}(1-x)+\delta$, also true but not the target. (iii) Writing $\Pr[B=1\mid D_1]$ as if the dataset were random; here it is a fixed argument.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Homework 4, Q2(a); scaffold by the speaker. 5 min.</p>
+</div>
+</article>
+
+<!-- S09 — Outcome 1 Gives the First Ceiling -->
+<article>
+<h2>9. Outcome 1 Gives the First Ceiling</h2>
+<p class="pace">DP event bounds &middot; &asymp;2.5 min &middot; elapsed &asymp;19 min</p>
+<p class="msg"><span class="kt">Message.</span> Event $\{B=1\}$ with the ordered pair $(D_1,D_0)$ gives $y\le e^{\varepsilon}x+\delta$.</p>
+<p>Apply DP (via post-processing, slide 6) with $D=D_1$, $D'=D_0$ and event $\{B=1\}$:</p>
+$$\Pr\nolimits_{D_1}[B=1]\le e^{\varepsilon}\Pr\nolimits_{D_0}[B=1]+\delta ,$$
+<p>where $\Pr_{D}$ means the release is $M(D)$.</p>
+<p>The left side is the TPR $y$ by definition, and the right side contains the FPR $x$. Hence $y\le e^{\varepsilon}x+\delta$. Check of direction: the left world $D_1$ is IN, so the bounded quantity is the TPR; the inequality caps $y$ from above, so we call it the first <em>ceiling</em>.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Homework 4, Q2(a), original solution, <code>hw4.tex</code> lines 123&ndash;126 (there with the event $S=\{o:\mathcal A(o)=1\}$); kept. 2.5 min.</p>
+</div>
+</article>
+
+<!-- S10 — Outcome 0 Supplies the Second Ceiling -->
+<article>
+<h2>10. Outcome 0 Supplies the Second Ceiling</h2>
+<p class="pace">DP event bounds &middot; &asymp;3 min &middot; elapsed &asymp;22 min</p>
+<p class="msg"><span class="kt">Message.</span> The complement event $\{B=0\}$ and the reversed order $(D_0,D_1)$ give $1-x\le e^{\varepsilon}(1-y)+\delta$.</p>
+<p>Apply DP with $D=D_0$, $D'=D_1$ and event $\{B=0\}$: $\Pr[\mathcal A(M(D_0))=0]\le e^{\varepsilon}\Pr[\mathcal A(M(D_1))=0]+\delta$. Since $B$ is a bit, $\Pr[\mathcal A(M(D_0))=0]=1-x$ and $\Pr[\mathcal A(M(D_1))=0]=1-y$. Hence $1-x\le e^{\varepsilon}(1-y)+\delta$.</p>
+<p>Both ingredients are essential. With the same event but order $(D_1,D_0)$ one gets $1-y\le e^{\varepsilon}(1-x)+\delta$, which is a floor on $y$, not the target. Slide 14 shows that the target, solved for $y$, is again a ceiling on $y$.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Homework 4, Q2(a), original solution, <code>hw4.tex</code> lines 127&ndash;130; kept. 3 min.</p>
+</div>
+</article>
+
+<!-- S11 — Combining the Bounds -->
+<article>
+<h2>11. Combining the Bounds</h2>
+<p class="pace">Combining the bounds &middot; &asymp;0.5 min &middot; elapsed &asymp;22.5 min</p>
+<p class="msg"><span class="kt">Message.</span> From now on write $a=e^{\varepsilon}$; since $\varepsilon\ge0$, $a\ge1$.</p>
+<p>The two ceilings read $y\le ax+\delta$ and $1-x\le a(1-y)+\delta$. The section turns them into upper bounds on the signed gap $J=y-x$. 0.5 min.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>E12. 0.5 min.</p>
+</div>
+</article>
+
+<!-- S12 — Advantage Is a Signed Gap -->
+<article>
+<h2>12. Advantage Is a Signed Gap</h2>
+<p class="pace">Combining the bounds &middot; &asymp;2 min &middot; elapsed &asymp;24.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $J=y-x$ is the difference of one test&rsquo;s acceptance rates in the two fixed worlds; it can be negative.</p>
+<p>$J\in[-1,1]$ because $x,y\in[0,1]$. Flipping the test&rsquo;s output ($B\mapsto1-B$) gives a new test with rates $1-x$ and $1-y$, so its signed gap is $-J$. We bound $J$ itself, not $|J|$. (Remark, not needed for the problem: because the flipped test is also a test, the same upper bound applies to $-J$, which then bounds $|J|$.) $J$ is not a posterior probability of membership: there is no prior over worlds in this game.</p>
+<p>Goal for the section: an upper bound on $J$ that holds for every test $\mathcal A$.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Homework 4, Q2(b), <code>hw4.tex</code> line 110 ($\mathrm{Adv}=\mathrm{TPR}-\mathrm{FPR}$). The flip remark is our derivation, checked in the script. 2 min.</p>
+</div>
+</article>
+
+<!-- S13 — One Ceiling Gives the Loose Bound -->
+<article>
+<h2>13. One Ceiling Gives the Loose Bound</h2>
+<p class="pace">Combining the bounds &middot; &asymp;3 min &middot; elapsed &asymp;27.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The first ceiling and $x\le1$ give $J\le a-1+\delta$.</p>
+<p>Expanded: $J=y-x\le(ax+\delta)-x$ by the first ceiling; this equals $(a-1)x+\delta$; and since $a-1\ge0$ the right side is non-decreasing in $x$, so $x\le1$ gives $(a-1)x+\delta\le a-1+\delta$. The second ceiling is not used. This is the homework&rsquo;s first claim in part (b), $\mathrm{Adv}\le e^{\varepsilon}-1+\delta$.</p>
+<p>The bound exceeds 1 (and so says nothing beyond $J\le1$) once $a-1+\delta\gt1$, for example at the toy values of slide 24.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Homework 4, Q2(b), original solution, <code>hw4.tex</code> lines 132&ndash;135; kept. 3 min.</p>
+</div>
+</article>
+
+<!-- S14 — The Complement Ceiling Still Points Upward -->
+<article>
+<h2>14. The Complement Ceiling Still Points Upward</h2>
+<p class="pace">Combining the bounds &middot; &asymp;2 min &middot; elapsed &asymp;29.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Solved for $y$, the second inequality is a ceiling: $y\le1-a^{-1}(1-x-\delta)$. The original solution prints it as a floor, with a sign error.</p>
+<p>Steps: $1-x\le a(1-y)+\delta$; subtract $\delta$ and swap sides, $a(1-y)\ge1-x-\delta$; divide by $a\gt0$ (direction kept), $1-y\ge a^{-1}(1-x-\delta)$; rearrange, $y\le1-a^{-1}(1-x-\delta)$.</p>
+<p><strong>Source repair</strong> (amber bar on the slide). The original writes $\mathrm{TPR}\ge1-e^{-\varepsilon}(1-\mathrm{FPR})-\delta e^{-\varepsilon}$, i.e. $y\ge1-a^{-1}(1-x)-a^{-1}\delta$. Correct is $y\le1-a^{-1}(1-x)+a^{-1}\delta$: both the direction and the sign of the $\delta$ term change. Check line: at $a=2$, $\delta=0.1$ the always-0 test ($x=y=0$), which every mechanism admits, would need $y\ge0.45$ under the printed form. The full correction, including why the source&rsquo;s later lines are still right, is in the correction section above.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>E12; <code>hw4.tex</code> lines 136&ndash;139 (the printed line is 138); <code>hw4sol.pdf</code> p. 3. Source file unchanged. 2 min.</p>
+</div>
+</article>
+
+<!-- S15 — Part (b): Combine Rather Than Maximize Separately -->
+<article>
+<h2>15. Part (b): Combine Rather Than Maximize Separately</h2>
+<p class="pace">Combining the bounds &middot; &asymp;2 min &middot; elapsed &asymp;31.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (b)&rsquo;s second task: combine both ceilings into $J\le(a-1+2\delta)/(a+1)$.</p>
+<p>The card reproduces the printed part (b). The name &ldquo;Kairouz&ndash;Oh&ndash;Viswanath bound&rdquo; is the homework&rsquo;s; the session neither adds to nor checks that attribution. In course notation the target is $J\le(a-1+2\delta)/(a+1)$. Maximizing each ceiling separately only reproduces the loose bound; the gain comes from using both at the same operating point $x$.</p>
+<p>Qualifier to say aloud: this is a ceiling valid for every test against every $(\varepsilon,\delta)$-DP mechanism. The homework does not ask, and the session does not claim, that a given mechanism has a test reaching it.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Homework 4, Q2(b), <code>hw4.tex</code> lines 109&ndash;116; wording kept. 2 min.</p>
+</div>
+</article>
+
+<!-- S16 — Attempt: A Bound That Also Covers ε = 0 -->
+<article>
+<h2>16. Attempt: A Bound That Also Covers ε = 0</h2>
+<p class="pace">Combining the bounds &middot; &asymp;5 min &middot; elapsed &asymp;36.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Student work: derive the combined bound by substitution and addition, never dividing by $a-1$.</p>
+<p>Give 5 minutes with the three steps on the slide: substitute $y=x+J$ in each ceiling; keep $x$; combine so that $x$ cancels. The reason for the constraint is that at $\varepsilon=0$, $a-1=0$, and any proof that divides by it (or by $e^{\varepsilon}-e^{-\varepsilon}$, as the printed solution does) does not cover pure-chance mechanisms.</p>
+<p><strong>Likely mistakes.</strong> (i) Using the printed floor of slide 14 and getting a wrong corner $x=\frac1{a+1}-\frac{\delta}{a-1}$. (ii) Maximizing each ceiling over $x$ separately (gives only the loose bound). (iii) Multiplying the second inequality by $a^{-1}$ and then adding with unequal weights, which leaves an $x$ term.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Homework 4, Q2(b); scaffold by the speaker (E12: avoid division by $a-1$). 5 min.</p>
+</div>
+</article>
+
+<!-- S17 — The First Bound Retains x -->
+<article>
+<h2>17. The First Bound Retains x</h2>
+<p class="pace">Combining the bounds &middot; &asymp;3 min &middot; elapsed &asymp;39.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Substituting $y=x+J$ into $y\le ax+\delta$ gives (1): $J\le(a-1)x+\delta$.</p>
+<p>$x+J\le ax+\delta$; subtract $x$ from both sides: $J\le(a-1)x+\delta$. Equivalence, not just implication, since only $x$ was subtracted. This is the first line of the loose bound, but now $x$ is kept rather than replaced by 1.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Solution by the speaker following E12. 3 min.</p>
+</div>
+</article>
+
+<!-- S18 — The Second Bound Retains One Minus x -->
+<article>
+<h2>18. The Second Bound Retains One Minus x</h2>
+<p class="pace">Combining the bounds &middot; &asymp;3 min &middot; elapsed &asymp;42.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Substituting $y=x+J$ into $1-x\le a(1-y)+\delta$ gives (2): $aJ\le(a-1)(1-x)+\delta$.</p>
+<p>Step 1: $1-y=1-x-J$, so $1-x\le a(1-x-J)+\delta=a(1-x)-aJ+\delta$. Step 2: add $aJ$ and subtract $1-x$ on both sides: $aJ\le a(1-x)-(1-x)+\delta$. Step 3: factor, $aJ\le(a-1)(1-x)+\delta$. Every step adds or subtracts the same quantity, so the direction never changes and nothing is divided. This replaces the source&rsquo;s divided (and mis-signed) form of slide 14.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Solution by the speaker following E12; identity checked in the script. 3 min.</p>
+</div>
+</article>
+
+<!-- S19 — Adding Eliminates the Operating Point -->
+<article>
+<h2>19. Adding Eliminates the Operating Point</h2>
+<p class="pace">Combining the bounds &middot; &asymp;3 min &middot; elapsed &asymp;45.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Adding (1) and (2) removes $x$: $(a+1)J\le a-1+2\delta$, hence $J\le(a-1+2\delta)/(a+1)$.</p>
+<p>Adding two valid inequalities is valid: $J+aJ\le(a-1)x+(a-1)(1-x)+2\delta$. The $x$-terms combine to $(a-1)(x+1-x)=a-1$. So $(a+1)J\le a-1+2\delta$. Divide by $a+1$, which is at least 2 and in particular positive, so the direction is kept. The result is the homework&rsquo;s stated bound, valid for every test, every $\varepsilon\ge0$ and every $0\le\delta\le1$.</p>
+<p>Side fact (checked): because $\delta\le1$, $(a-1+2\delta)/(a+1)\le1$, so the combined bound never needs clipping, unlike the loose one.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Solution by the speaker following E12; result as in <code>hw4.tex</code> line 146. 3 min.</p>
+</div>
+</article>
+
+<!-- S20 — The Zero-Epsilon Limit Remains Valid -->
+<article>
+<h2>20. The Zero-Epsilon Limit Remains Valid</h2>
+<p class="pace">Combining the bounds &middot; &asymp;2.5 min &middot; elapsed &asymp;48 min</p>
+<p class="msg"><span class="kt">Message.</span> The additive proof holds at $a=1$: $J\le\delta$; with $\varepsilon=\delta=0$, $J\le0$.</p>
+<p>At $a=1$: $(1-1+2\delta)/(1+1)=\delta$. With also $\delta=0$: $J\le0$, so no test does better than chance; applied to the flipped test it also gives $-J\le0$, so $J=0$ for every test. No $0/0$ appears because no step divided by $a-1$.</p>
+<p>Geometry at the degenerate point: with $a=1$ the first ceiling is $y\le x+\delta$ and the second is $y\le1-(1-x-\delta)=x+\delta$, the same line, for every $\delta$. There is no unique intersection and no optimizer to point to; the bound comes from the algebra, not from a corner. This is why the corner argument of the original solution needs separate treatment here.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>E12 (ε = 0 boundary); both cases checked in the script. 2.5 min.</p>
+</div>
+</article>
+
+<!-- S21 — Geometry and Checks -->
+<article>
+<h2>21. Geometry and Checks</h2>
+<p class="pace">Geometry and checks &middot; &asymp;0.5 min &middot; elapsed &asymp;48.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The picture corroborates the proof on one nondegenerate example; it is not a new theorem.</p>
+<p>0.5 min.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>E12. 0.5 min.</p>
+</div>
+</article>
+
+<!-- S22 — Two Ceilings Bound the Vertical Gap -->
+<article>
+<h2>22. Two Ceilings Bound the Vertical Gap</h2>
+<p class="pace">Geometry and checks &middot; &asymp;2.5 min &middot; elapsed &asymp;51 min</p>
+<p class="msg"><span class="kt">Message.</span> On ROC axes the two ceilings cut out the allowed region; the largest vertical distance above the diagonal is at their corner, $0.4$.</p>
+<p>Reading order: axes FPR $x$ (horizontal) and TPR $y$ (vertical), both from 0 to 1. Blue line: the outcome-1 ceiling $y\le2x+0.1$ (from $(0,0.1)$ to $(0.45,1)$). Amber line: the outcome-0 ceiling $y\le0.55+x/2$ (from $(0,0.55)$ to $(0.9,1)$), the corrected form of slide 14 at $a=2$, $\delta=0.1$. Dashed diagonal: $y=x$, where $J=0$. Shaded: points below both ceilings. The lines meet at $(0.3,0.7)$; the dotted bracket from $(0.3,0.3)$ on the diagonal up to the corner has length $0.4$.</p>
+<p>Why the corner: left of $x=0.3$ the binding ceiling is blue and $J\le x+0.1$ grows with $x$; right of it the binding ceiling is amber and $J\le0.55-x/2$ falls. The parameters are illustrative ($\varepsilon=\ln2$, so $a=2$); the lines are theoretical ceilings, not a measured ROC curve of any mechanism. Other DP constraints (floors from the remaining event/order pairs) exist but are not drawn; they do not affect the upper bound on $J$.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>E12 toy values; plotted by the speaker with $X=150+360x$, $Y=400-360y$ in a $1080\times450$ viewBox; every line, polygon vertex and dot is checked against the formulas in the script. 2.5 min.</p>
+</div>
+</article>
+
+<!-- S23 — The Toy's Largest Allowed Gap Is 0.4 -->
+<article>
+<h2>23. The Toy's Largest Allowed Gap Is 0.4</h2>
+<p class="pace">Geometry and checks &middot; &asymp;2 min &middot; elapsed &asymp;53 min</p>
+<p class="msg"><span class="kt">Message.</span> The closed form at $a=2$, $\delta=0.1$ gives $0.4$, matching the picture.</p>
+<p>$(a-1+2\delta)/(a+1)=(1+0.2)/3=0.4$. Corner: $x^*=(1-\delta)/(a+1)=0.9/3=0.3$ and $y^*=(a+\delta)/(a+1)=2.1/3=0.7$; these formulas are the intersection of the two ceilings, valid when $a\gt1$. Check: $y^*-x^*=0.4$. Both ceilings pass through the corner: $2(0.3)+0.1=0.7$ and $0.55+0.3/2=0.7$.</p>
+<p>Illustrative numbers chosen for the session; they are not the homework&rsquo;s part (c), which is omitted.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>E12 toy; arithmetic checked exactly with fractions in the script. 2 min.</p>
+</div>
+</article>
+
+<!-- S24 — The Loose Numerical Bound Must Be Clipped -->
+<article>
+<h2>24. The Loose Numerical Bound Must Be Clipped</h2>
+<p class="pace">Geometry and checks &middot; &asymp;1.5 min &middot; elapsed &asymp;54.5 min</p>
+<p class="msg"><span class="kt">Message.</span> At the toy values the loose bound is $1.1$, which says no more than $J\le1$; the combined bound is $0.4$.</p>
+<p>Reading the bars from left to right: loose bound $a-1+\delta=2-1+0.1=1.1$, with the part above 1 hatched; the same bound clipped to $\min(1.1,1)=1$; the combined bound $0.4$. Dashed line: $J\le1$, true for every test. All three are upper bounds; none is claimed to be attained by any mechanism.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>E12 (loose 1.1 clipped to 1). Bars plotted with value $v$ at height $200v$ above baseline 300; heights checked in the script. 1.5 min.</p>
+</div>
+</article>
+
+<!-- S25 — Necessary Bounds Do Not Construct an Attack -->
+<article>
+<h2>25. Necessary Bounds Do Not Construct an Attack</h2>
+<p class="pace">Geometry and checks &middot; &asymp;2 min &middot; elapsed &asymp;56.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The DP ceiling is necessary for every test; it is not an achievable ROC curve of any particular mechanism, and a weak attack is not evidence of DP.</p>
+<p>Left card: the ceiling holds for every test and every $(\varepsilon,\delta)$-DP mechanism; it is not attained in general. Right card: a fixed mechanism has its own ROC curve, which may sit far below the ceiling and must be computed or measured separately. The ceiling geometry does not imply that a fixed mechanism attains any particular allowed point.</p>
+<p>The one-way logic: DP $\Rightarrow$ every test has $J\le$ bound. The converse fails: observing a small $J$ for some attacks says nothing about DP, since a better test may exist and DP is a statement about all events.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>E12 (&ldquo;no assertion that a fixed DP mechanism attains every allowed point&rdquo;); interpretation by the speaker. 2 min.</p>
+</div>
+</article>
+
+<!-- S26 — Events Yield Two Ceilings and One Gap Bound -->
+<article>
+<h2>26. Events Yield Two Ceilings and One Gap Bound</h2>
+<p class="pace">Geometry and checks &middot; &asymp;3 min &middot; elapsed &asymp;59.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The whole solution in one chain: two events give two ceilings, which give two bounds on $J$, whose sum gives the combined bound.</p>
+<p><strong>Full solution.</strong> Assume fixed neighbours $D_0,D_1$, an $(\varepsilon,\delta)$-DP mechanism $M$, a test with an independent coin (post-processing), and $a=e^{\varepsilon}$.</p>
+<p>(a) Event $\{B=1\}$, order $(D_1,D_0)$: $y\le ax+\delta$. Event $\{B=0\}$, order $(D_0,D_1)$: $1-x\le a(1-y)+\delta$.</p>
+<p>(b) Loose: $J\le(a-1)x+\delta\le a-1+\delta$. Combined: substituting $y=x+J$, (1) $J\le(a-1)x+\delta$ and (2) $aJ\le(a-1)(1-x)+\delta$; adding, $(a+1)J\le a-1+2\delta$; dividing by $a+1\gt0$,</p>
+$$J\le\frac{a-1+2\delta}{a+1}=\frac{e^{\varepsilon}-1+2\delta}{e^{\varepsilon}+1}.$$
+<p>Valid at $a=1$ ($J\le\delta$; $J\le0$ when $\varepsilon=\delta=0$). The complement ceiling is $y\le1-a^{-1}(1-x-\delta)$, not the printed floor.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Recap of Homework 4, Q2(a)&ndash;(b), with the correction; E12. 3 min.</p>
+</div>
+</article>
+
+<!-- S27 — Questions -->
+<article>
+<h2>27. Questions</h2>
+<p class="pace">Geometry and checks &middot; &asymp;0.5 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> For any DP testing claim ask: which outcome, which order, which direction?</p>
+<p>Outcome: which bit event carries the bound. Order: which world sits on the left. Direction: whether the rearranged inequality caps or floors the TPR. 0.5 min.</p>
+</article>
+
+</body>
+</html>

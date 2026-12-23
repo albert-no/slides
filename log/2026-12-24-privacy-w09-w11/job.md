@@ -4,10 +4,10 @@ deck: courses/privacy/lectures/04-llm-privacy/ (six new main decks and six paire
 audience / mode / duration: master's students; rigorous selected theory with stepwise LLM background; W9–W11 each120-minute lecture+60-minute historical problem session (540min total)
 baseline: a7b70fc195c20f6cabcc264315b3e68dbe169271
 id commit: e9891bf00ae9367fa57561bfbcb05a2b6a4277e5 (pushed; all12HTML changes verified attribute-only)
-branch: 2026-12-24-privacy-w09-w11 (REST-verified pushed head 8faf6282df4c1deed20dce80b3492ee2e907fd5f)
+branch: 2026-12-24-privacy-w09-w11 (REST-verified pushed head 20290e22fcd1a9a264e37fc6eb9fc9f30927411c)
 pr: none; child of 2026-12-23-privacy-14week-refactor, no separate PR
 state: in-work
-round: 1 of 3
+round: 2 of 3
 albert decisions:
   - 2026-12-23 20:15KST C18 approves parentplan-v2 stages1–3; C19–C22 authorize sequential folders, per-folder commits, actual-limit five-hour recovery and brief Slack commit/limit updates. This full stage4 plan implements that approval without curriculum/time/depth changes.
   - 2026-12-24: parent integration checkpointa7b70fc195c20f6cabcc264315b3e68dbe169271 verified as direct child of approved folder3 closeout478926a2189686662bf3c65a2b8de7244a10a794. Only parent job/evidence/work-r0-folder3 logs changed; frozen earlier reports unchanged; all six reviewer parent records matched before living updates; GitHub REST parent head matches. Course incomplete3/6integrated,639main+639notes,1440min. Administrative verification does not consume a parent content-review round.
@@ -39,12 +39,17 @@ albert decisions:
   - Complete plan-v2.md supersedes plan-v1 for round2; planner owns the positive-score versus positive-detection repair and clarifies recap numerical premises/null-model switch. Evidence E20–E23 appended, requests C01–C22 unchanged. Scope/depth/argument/all teaching budgets unchanged; no further Albert curriculum approval needed. Keep stable IDs and accepted splits; additional necessary splits divide existing minutes. Do not alter frozen earlier records.
   - Work order issued with plan-v2/review-r1: state in-work, round1/3 consumed. Implement F01–F12, disposition F13–F14, refresh this child's living records and scoped outlines, return complete work-r2 with exact pushedSHA/new-commit purposes/ID-page mapping/checks/changed-and-neighbour renders. No parent records copied during child work. Parent remainsa7b70fc,3/6integrated639main+639notes1440min; child built cumulative887main+887notes1980min is NOT parent integration. Folders5–6/F09/PR/merge held. No actual sessionlimit/timer. Slack new-commit update already sent for this handoff; no duplicate routine review-round post.
 
+  - 2026-12-24 02:05KST: complete work-r2 received at20290e22fcd1a9a264e37fc6eb9fc9f30927411c; REST head matches. Six reviewer records byte-identical before this update; frozen prior plan/work/request records unchanged. Statein-review,round2/3. Independently rechecking changed main/note articles and neighbours, including all locally style-affected pages. Builder reports allF01–F12 fixed,F13–F14taken and248pages/540min unchanged; not yet approved. Parent/laterfolders/F09/PR/merge held, no actuallimit/timer.
+
+  - 2026-12-24 round2 complete at20290e22fcd1a9a264e37fc6eb9fc9f30927411c: verdict revise. Substantive F01–F11 closed, F12 exhibits implemented; F13–F14 taken. One new blockerF15: W9S48/p51 header+4data rows+highlight=6 body elements; remove redundant header or equivalent compliant simplification. F16 has two optional wording precisions. No other blocking visual/content defect on68changed/adjacent main pages and69note articles reviewed.248main+248notes540min unchanged; checks/lint clean. E24 appended.
+  - review-r2 work order issued; statein-work,round2/3 consumed, plan-v2 unchanged. FixF15/dispositionF16, preserveIDs/time/content, refresh own records/scoped pointers, return completework-r3 exactpushedSHA/commitpurposes/checks/changed+neighbourrenders. Round3 is the final normal round; remaining blockers then escalate. Parentstilla7b70fc3/6integrated; no parentrecords/integration/laterfolder/F09/PR/merge authorization. Noactualsessionlimit/timer. Slack new-commit update already sent (133); no duplicate review-round post.
+
 ## Sizing and gate
 Large: three new lectures and three historical problem sessions in a structural refactor. Parent approved audience/objectives/exclusions/evidence/argument/time budgets supply stages1–3. This plan is the complete stage4 work order. Maximum three review rounds; only blockers trigger another. Reviewer writes planning/review records only, never teaching sources or commits.
 
 ## Records and next action
 - requests.md: unchangedC01–C22, append-only.
-- evidence.md: E01–E23, append-only; source facts, checked examples, round1 clarifications and independent QA. Corrections supersede only the wording/adoption choices they explicitly name.
+- evidence.md: E01–E24, append-only; source facts, checked examples, round1 clarifications and independent QA. Corrections supersede only the wording/adoption choices they explicitly name.
 - plan-v1.md: frozen historical specification. plan-v2.md: complete active round2 specification, same scope/time, with explicit corrections and accepted split mapping. Both frozen once announced.
-- review-r1.md: frozen round1 verdict revise, F01–F12 blocking; F13–F14 nonblocking.
-- job.md: living header. Next expected pointer: complete work-r2 with exact pushed SHA. Copy only this child's current records, not parent living updates.
+- review-r1.md: frozen historical round1 verdict revise. review-r2.md: frozen round2 verdict revise; F15 alone blocks, F16 optional.
+- job.md: living header. Next expected pointer: complete work-r3 with exact pushed SHA. Copy only this child's current records, not parent living updates.

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Data Privacy &middot; Week 11: LLM Membership Inference and Evaluation &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+</style>
+</head>
+
+<h1>Data Privacy &middot; Week 11: LLM Membership Inference and Evaluation &mdash; Notes</h1>
+<p class="meta">Companion to <code>w11-llm-membership.html</code> (50 slides, 120 minutes). Audience: master-level students who know the test rates and the receiver operating characteristic, and the next-token loss of an autoregressive model. Rigorous mode: the two scores and their conventions are defined exactly on the slides; one published study is read closely for the evaluation.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by slide number and title. Each article gives the pace (section, minutes for the slide, elapsed time at its end), a one-sentence <em>Message</em>, the explanation to give in class, then <em>Details</em> where needed and <em>Sources</em> (plan row, evidence IDs, paper locators and baseline pages in <code>backup/04-mia/mia5-llm.html</code>).</p>
+<p class="meta"><strong>Conventions.</strong> IN $=1$, OUT $=0$; FPR $x$, TPR $y$, advantage $J=y-x$. On the token slides $x$ is the candidate text with tokens $x_1, \dots, x_T$ and prefix $x_{\lt t}$; on rate slides $x$ is the FPR. Natural logarithms, losses in nats. Sequence score $S=-L_{\mathrm{mean}}$ and Min-K score $S_K$, both oriented so that larger supports IN. Papers: Duan et al., COLM 2024; Shi et al., ICLR 2024; Carlini et al., IEEE S&amp;P 2022 (LiRA, recalled only). All numbers and plotted shapes are reproduced by <code>checks/check-w11-llm-membership.py</code>; its <code>--plots</code> option prints the SVG fragments, which the script checks against the deck.</p>
+<p class="meta"><strong>Timing.</strong> Total 120 minutes. Sections: Membership setting (slides 1&ndash;9) 20 min; Sequence-loss score (slides 10&ndash;21) 30 min; Token-level score (slides 22&ndash;31) 25 min; Matched evaluation (slides 32&ndash;45) 35 min; Synthesis (slides 46&ndash;50) 10 min. If time is short, shorten the worked rounding examples and the checklist slides, not the confound or evaluation slides.</p>
+
+
+<!-- S01 — LLM Membership Inference and Evaluation -->
+<article>
+<h2>1. LLM Membership Inference and Evaluation</h2>
+<p class="pace">Membership setting &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The lecture asks whether a known candidate record was in a model's training data, and what a score can show about it.</p>
+<p>Read the title flow left to right: a candidate record, a score computed from the model, a threshold that turns the score into a decision, and a matched evaluation that gives the decision error rates. The question is always about a record the analyst already holds; nothing in this lecture recovers or searches for personal data.</p>
+<p>Rigorous mode: definitions and the two scores are stated exactly on the slides; the evidence section reads one published study closely.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S01; E01, E13.</p>
+</div>
+</article>
+
+<!-- S02 — Setting, Scores, Tokens, Controls -->
+<article>
+<h2>2. Setting, Scores, Tokens, Controls</h2>
+<p class="pace">Membership setting &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Five parts: the setting, one sequence score, one token-level extension, matched evaluation, and a synthesis.</p>
+<p>The setting fixes which training event and which record are meant. The sequence-loss score is the reproducible baseline statistic. Min-K% Prob is the only extension. Matched evaluation asks whether a score detects membership or a difference between the IN and OUT datasets. The synthesis states what a score can support.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S02; E01.</p>
+</div>
+</article>
+
+<!-- S03 — Membership Setting -->
+<article>
+<h2>3. Membership Setting</h2>
+<p class="pace">Membership setting &middot; &asymp;0.5 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Before any score, fix the training event, the record unit and what the analyst can observe.</p>
+<p>Three choices define the question: the training stage, the record unit and the score access. Changing any of them changes what IN and OUT mean.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S03; E13.</p>
+</div>
+</article>
+
+<!-- S04 — Membership Refers to a Specified Training Stage -->
+<article>
+<h2>4. Membership Refers to a Specified Training Stage</h2>
+<p class="pace">Membership setting &middot; &asymp;3 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Membership is defined relative to one named training set; text that only appears in a prompt is not a training event.</p>
+<p>A deployed model may pass through pretraining on $D_{\mathrm{pre}}$ and fine-tuning on $D_{\mathrm{ft}}$. A record can be IN one and OUT of the other, so the claim must name the set. Text placed in the prompt context is read at inference time and does not change the weights: being “in the prompt” is a different event from being in a training set.</p>
+<p>Ask the class: if a record was in $D_{\mathrm{ft}}$ but not $D_{\mathrm{pre}}$, which model's membership is in question? The answer depends on which weights the score is computed from.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S04; E02, E13. Baseline <code>backup/04-mia/mia5-llm.html</code> p7 (“Three Threat Models”), reorganised as stages rather than threat models.</p>
+</div>
+</article>
+
+<!-- S05 — The Unit Can Be a Span or a Record -->
+<article>
+<h2>5. The Unit Can Be a Span or a Record</h2>
+<p class="pace">Membership setting &middot; &asymp;3 min &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Whether the record is a whole document or a selected span must be fixed before anything is labelled IN or OUT.</p>
+<p>The same document can be scored whole or through one span. Under the exact-match rule a record is IN only if it occurs verbatim in the named training set. A span can be IN while the surrounding document, edited elsewhere, is OUT; the label belongs to the declared unit.</p>
+<p>Duan et al. discuss this exact-match definition and question whether it is always the right notion for leakage; the lecture adopts it as the working definition and returns to near duplicates in the evaluation section.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S05; E13, E15. Duan et al., COLM 2024, §5 (p8), exact-match membership.</p>
+</div>
+</article>
+
+<!-- S06 — The Score Interface Limits the Test -->
+<article>
+<h2>6. The Score Interface Limits the Test</h2>
+<p class="pace">Membership setting &middot; &asymp;3 min &middot; elapsed &asymp;10.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The test depends on what the model reveals: this lecture assumes access to the log-probability of each supplied token.</p>
+<p>The pipeline reads candidate text, obtains token log-probabilities, combines them into a score $S$ and outputs IN or OUT. That requires the model to return a probability for each supplied token. A text-only interface returns generated text instead, and is not equivalent by default: a score computed with full probabilities need not be available, or behave the same, through text alone.</p>
+<p>State the assumption once and keep it: every score in this lecture is computed from supplied-token probabilities.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S06; E13. Duan et al., COLM 2024, §2 (p2–3). Baseline <code>mia5-llm.html</code> p7, access part of the threat-model slide.</p>
+</div>
+</article>
+
+<!-- S07 — Membership and Reproduction Answer Different Questions -->
+<article>
+<h2>7. Membership and Reproduction Answer Different Questions</h2>
+<p class="pace">Membership setting &middot; &asymp;3 min &middot; elapsed &asymp;13.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Membership inference classifies a known record; a reproduction measurement checks whether a prompt yields an exact continuation.</p>
+<p>Membership inference starts from a known candidate $x$ and asks whether it was in the training set, ending in an IN/OUT decision. A reproduction (extraction-style) measurement starts from a known prefix and a target suffix and asks how likely the model's output is to match exactly. A record can be IN without being reproduced, and a reproduced string need not have been a training record in the declared unit. Neither result determines the other.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S07; E05, E13. Duan et al., COLM 2024, §2 (p3); Hayes et al., NAACL 2025, Definitions 2.1 and 3.1.</p>
+</div>
+</article>
+
+<!-- S08 — Exact Nonmembers May Share Language -->
+<article>
+<h2>8. Exact Nonmembers May Share Language</h2>
+<p class="pace">Membership setting &middot; &asymp;3 min &middot; elapsed &asymp;16.5 min</p>
+<p class="msg"><span class="kt">Message.</span> An exact-match nonmember can share almost all of its wording with a training record.</p>
+<p>The synthetic pair differs only at word 12 (“6” against “5”), so under exact matching the candidate is OUT. Yet 12 of its 13 words, in order, are shared with the training record. Exact OUT says nothing about whether information in the candidate also appears in training data. A fresh draw from the same population can overlap with training records in the same way.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S08; E13, E15. Synthetic sentences; word count and position checked in <code>checks/check-w11-llm-membership.py</code>.</p>
+</div>
+</article>
+
+<!-- S09 — Recall the Test Rates -->
+<article>
+<h2>9. Recall the Test Rates</h2>
+<p class="pace">Membership setting &middot; &asymp;3.5 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> The decision rule is judged by two conditional rates: FPR $x$ in the OUT world and TPR $y$ in the IN world.</p>
+<p>Recall the rates with IN $=1$ and OUT $=0$: $x = P_0(\hat b = 1)$ is the false-positive rate (FPR), $y = P_1(\hat b = 1)$ the true-positive rate (TPR), and $J = y - x$ the advantage. The receiver operating characteristic (ROC) plots $y$ against $x$ as the threshold varies; the dashed diagonal is a test that ignores the data.</p>
+<p>These are rates within each world, not posterior probabilities that a given record is IN. A notation warning: in this lecture $x$ is also the candidate text and $x_t$ its tokens; on rate slides $x$ always means FPR.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S09; E13, E15. Notation from the plan contract (IN=1, OUT=0, $x$=FPR, $y$=TPR, $J=y-x$).</p>
+</div>
+</article>
+
+<!-- S10 — Sequence-Loss Score -->
+<article>
+<h2>10. Sequence-Loss Score</h2>
+<p class="pace">Sequence-loss score &middot; &asymp;0.5 min &middot; elapsed &asymp;20.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One reproducible statistic of the record: the negative mean next-token loss.</p>
+<p>The section builds the baseline score $S = -L_{\mathrm{mean}}$ and the conventions that make it reproducible. Min-K% Prob in the next section is the only extension in this lecture.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S10; E13, E19.</p>
+</div>
+</article>
+
+<!-- S11 — Recall Mean Next-Token Loss -->
+<article>
+<h2>11. Recall Mean Next-Token Loss</h2>
+<p class="pace">Sequence-loss score &middot; &asymp;3 min &middot; elapsed &asymp;23.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The mean next-token loss averages $-\ln p_\theta(x_t \mid x_{\lt t})$ over a fixed scored span.</p>
+<p>For a scored span $x_1, \dots, x_T$ with true prefixes $x_{\lt t}$, the mean loss is $L_{\mathrm{mean}} = -\frac1T\sum_t \ln p_\theta(x_t \mid x_{\lt t})$, in nats. The total is $L_{\mathrm{sum}} = T L_{\mathrm{mean}}$ and perplexity is $e^{L_{\mathrm{mean}}}$. The tokenizer, the scored span and the conditioning prefix are fixed parts of the definition.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S11; E02, E13. Baseline <code>mia5-llm.html</code> p8 (“Perplexity Baseline”).</p>
+</div>
+</article>
+
+<!-- S12 — Score the Supplied Text, Not a Generated Substitute -->
+<article>
+<h2>12. Score the Supplied Text, Not a Generated Substitute</h2>
+<p class="pace">Sequence-loss score &middot; &asymp;2.5 min &middot; elapsed &asymp;26 min</p>
+<p class="msg"><span class="kt">Message.</span> The score reads the model's probabilities for the supplied text; nothing is generated.</p>
+<p>Under teacher forcing every position conditions on the true prefix from the candidate, not on what the model would have produced. So the score measures how probable the given text is under the model. This is scoring access, not a procedure for producing training text.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S12; E02, E13. Baseline <code>mia5-llm.html</code> p8.</p>
+</div>
+</article>
+
+<!-- S13 — Sequence Loss Adds Position-Level Surprises -->
+<article>
+<h2>13. Sequence Loss Adds Position-Level Surprises</h2>
+<p class="pace">Sequence-loss score &middot; &asymp;3 min &middot; elapsed &asymp;29 min</p>
+<p class="msg"><span class="kt">Message.</span> The sequence loss adds the per-position surprises $-\ln p$.</p>
+<p>With supplied probabilities $0.5, 0.25, 0.5$ the bars are $\ln 2, \ln 4, \ln 2$ nats. Their sum is $\ln 16 \approx 2.773$, which equals minus the log of the joint probability $\tfrac12\cdot\tfrac14\cdot\tfrac12 = \tfrac1{16}$. The probabilities are supplied for the exercise, not taken from a model.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S13; E02, E19. Values checked in <code>checks/check-w11-llm-membership.py</code>. Baseline <code>mia5-llm.html</code> p8.</p>
+</div>
+</article>
+
+<!-- S14 — Mean Loss Divides by the Scored Length -->
+<article>
+<h2>14. Mean Loss Divides by the Scored Length</h2>
+<p class="pace">Sequence-loss score &middot; &asymp;3 min &middot; elapsed &asymp;32 min</p>
+<p class="msg"><span class="kt">Message.</span> Dividing by the scored length gives the mean loss; its negative is the score, larger supporting IN.</p>
+<p>$L_{\mathrm{mean}} = \ln 16 / 3 \approx 0.924$ nats, so $S \approx -0.924$ and the perplexity is $16^{1/3} \approx 2.520$. The sign flip makes larger $S$ support IN, the orientation used throughout. $S$ ranks records; it is not a probability of membership.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S14; E13, E19. Values checked in <code>checks/check-w11-llm-membership.py</code>. Baseline <code>mia5-llm.html</code> p8.</p>
+</div>
+</article>
+
+<!-- S15 — Equal Per-Token Loss Need Not Mean Equal Total -->
+<article>
+<h2>15. Equal Per-Token Loss Need Not Mean Equal Total</h2>
+<p class="pace">Sequence-loss score &middot; &asymp;3 min &middot; elapsed &asymp;35 min</p>
+<p class="msg"><span class="kt">Message.</span> Records with the same loss per token can have different totals because they differ in length.</p>
+<p>Toy arrays, not real text: A has token losses $(1, 1)$ and B has $(1, 1, 1, 1)$, in nats. The totals are $2$ and $4$. A raw sum would rank the longer record as less likely only because it is longer.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S15; E19. Baseline <code>mia5-llm.html</code> p9 (“Two Confounds”), length part.</p>
+</div>
+</article>
+
+<!-- S16 — Normalization Gives Both Records Score Minus One -->
+<article>
+<h2>16. Normalization Gives Both Records Score Minus One</h2>
+<p class="pace">Sequence-loss score &middot; &asymp;3 min &middot; elapsed &asymp;38 min</p>
+<p class="msg"><span class="kt">Message.</span> Normalizing by length gives both toy records the same score, $-1$.</p>
+<p>$L_{\mathrm{mean}}(A) = 2/2 = 1$ and $L_{\mathrm{mean}}(B) = 4/4 = 1$, so $S_A = S_B = -1$. This shows equal average loss per token. It does not show equal privacy risk, and length can still matter in other ways, for instance through how much context later tokens see.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S16; E19. Baseline <code>mia5-llm.html</code> p9.</p>
+</div>
+</article>
+
+<!-- S17 — Scoring Conventions Are Part of the Experiment -->
+<article>
+<h2>17. Scoring Conventions Are Part of the Experiment</h2>
+<p class="pace">Sequence-loss score &middot; &asymp;2.5 min &middot; elapsed &asymp;40.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The tokenizer, context, scored positions and end token are part of the experiment and must be declared.</p>
+<p>In the diagram the context positions condition the score but are not scored; $x_1, \dots, x_4$ are scored ($T = 4$); whether the end-of-sequence (EOS) token is scored must be declared. Changing any of these changes the statistic, and so the question the test answers. No particular interface's default is assumed.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S17; E02, E13. Baseline <code>mia5-llm.html</code> p9.</p>
+</div>
+</article>
+
+<!-- S18 — Low Loss May Reflect Easy Language -->
+<article>
+<h2>18. Low Loss May Reflect Easy Language</h2>
+<p class="pace">Sequence-loss score &middot; &asymp;2 min &middot; elapsed &asymp;42.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Generic text can have low loss without any training event: difficulty is a baseline confound.</p>
+<p>The two synthetic sentences carry no membership labels. A model will usually find the generic sentence easier than the specialized one, so a raw loss threshold would tend to call easy text IN. The positions on the axis are illustrative, not measured losses.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S18; E13, E19. Baseline <code>mia5-llm.html</code> p9, difficulty part.</p>
+</div>
+</article>
+
+<!-- S19 — Recall LiRA's Same-Record Comparison -->
+<article>
+<h2>19. Recall LiRA's Same-Record Comparison</h2>
+<p class="pace">Sequence-loss score &middot; &asymp;2 min &middot; elapsed &asymp;44.5 min</p>
+<p class="msg"><span class="kt">Message.</span> LiRA compares one record's score across worlds where it was and was not trained on, not losses of different records.</p>
+<p>Recall the idea only: for a fixed record $x^\star$, consider its score distribution under models trained with it (IN) and without it (OUT). The difficulty of $x^\star$ shifts both curves together, so the comparison isolates the training event. This lecture does not build an LLM reference model or a reference-contrast score; the point is the contrast with comparing different records' losses.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S19; E13, E19. LiRA: Carlini et al., IEEE S&amp;P 2022. Baseline pp35–36 (Reference Model) omitted per the plan guardrail.</p>
+</div>
+</article>
+
+<!-- S20 — A Threshold Changes the Decision, Not the Score -->
+<article>
+<h2>20. A Threshold Changes the Decision, Not the Score</h2>
+<p class="pace">Sequence-loss score &middot; &asymp;3 min &middot; elapsed &asymp;47.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A threshold turns the same score into opposite decisions; it does not change the score.</p>
+<p>With the rule $\hat b = \mathbf 1[S \ge t]$ and $S = -1$: at $t = -0.8$ the score is below the threshold and the decision is OUT; at $t = -1.2$ it is above and the decision is IN. This is an illustration of a rule; there are no labels here and no FPR can be read from it.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S20; E19. Checked in <code>checks/check-w11-llm-membership.py</code>.</p>
+</div>
+</article>
+
+<!-- S21 — A Loss Score Still Needs Matched Evaluation -->
+<article>
+<h2>21. A Loss Score Still Needs Matched Evaluation</h2>
+<p class="pace">Sequence-loss score &middot; &asymp;2.5 min &middot; elapsed &asymp;50 min</p>
+<p class="msg"><span class="kt">Message.</span> Even a sensible loss score needs a threshold chosen separately and rates measured on matched held-out records.</p>
+<p>Fix $S$, choose $t$ on a separate split, then measure $(x, y)$ once on held-out IN and OUT records drawn from the same context. Without that last step the score has no error rates. $S$ is not claimed to be an optimal test, and it is not calibrated by itself.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S21; E13, E15, E19.</p>
+</div>
+</article>
+
+<!-- S22 — Token-Level Score -->
+<article>
+<h2>22. Token-Level Score</h2>
+<p class="pace">Token-level score &middot; &asymp;0.5 min &middot; elapsed &asymp;50.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One extension: a score built from the least likely token positions.</p>
+<p>Min-K% Prob changes only how token losses are combined. Everything about the record, the access and the evaluation stays as before.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S22; E14.</p>
+</div>
+</article>
+
+<!-- S23 — A Mean Can Hide Unlikely Tokens -->
+<article>
+<h2>23. A Mean Can Hide Unlikely Tokens</h2>
+<p class="pace">Token-level score &middot; &asymp;2.5 min &middot; elapsed &asymp;53 min</p>
+<p class="msg"><span class="kt">Message.</span> A mean can hide one very unlikely token among easy ones.</p>
+<p>Toy record A has token losses $(0.2, 0.2, 0.2, 3.4)$ nats; the mean is $1$. The single high-loss position is invisible in the average. Shi et al. hypothesise that nonmember text more often contains a few such outlier tokens; this motivates the score and is not a law of training.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S23; E14. Shi et al., ICLR 2024, §3 (p4). Baseline <code>mia5-llm.html</code> pp49–53 (Min-K estimator).</p>
+</div>
+</article>
+
+<!-- S24 — Min-K Selects the Least Likely Positions -->
+<article>
+<h2>24. Min-K Selects the Least Likely Positions</h2>
+<p class="pace">Token-level score &middot; &asymp;3 min &middot; elapsed &asymp;56 min</p>
+<p class="msg"><span class="kt">Message.</span> Min-K keeps the positions with the smallest token probability, which are those with the largest loss.</p>
+<p>The probabilities of record A are $e^{-0.2} \approx 0.819$ three times and $e^{-3.4} \approx 0.033$. At $\kappa = 0.25$ one position is kept: position 4. Selection is by smallest probability, equivalently largest NLL, not largest probability.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S24; E14. Values checked in <code>checks/check-w11-llm-membership.py</code>. Baseline pp49–53.</p>
+</div>
+</article>
+
+<!-- S25 — Finite Sequences Need a Rounding Rule -->
+<article>
+<h2>25. Finite Sequences Need a Rounding Rule</h2>
+<p class="pace">Token-level score &middot; &asymp;2 min &middot; elapsed &asymp;58 min</p>
+<p class="msg"><span class="kt">Message.</span> A fraction $\kappa$ of $T$ positions needs a rounding rule and a tie rule.</p>
+<p>The classroom convention is $m = \max(1, \lceil \kappa T \rceil)$ for $\kappa \in (0, 1]$, and ties go to the earlier position. Examples: $T = 4$, $\kappa = 0.25$ gives $m = 1$; $T = 10$, $\kappa = 0.2$ gives $2$; $T = 3$, $\kappa = 0.2$ gives $1$; $\kappa = 1$ keeps all $T$. These conventions are ours, not a claim about every published implementation.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>For $\kappa \in (0, 1]$ and $T \ge 1$ the ceiling is already at least 1, so the $\max(1, \cdot)$ is redundant; it is kept as a guard in case $\kappa = 0$ is ever allowed.</p>
+<h3>Sources</h3>
+<p>Plan S25; E14 (classroom convention). Checked in <code>checks/check-w11-llm-membership.py</code>.</p>
+</div>
+</article>
+
+<!-- S26 — Average the Selected Log Probabilities -->
+<article>
+<h2>26. Average the Selected Log Probabilities</h2>
+<p class="pace">Token-level score &middot; &asymp;3 min &middot; elapsed &asymp;61 min</p>
+<p class="msg"><span class="kt">Message.</span> The Min-K score averages the log probabilities of the selected positions; larger supports IN.</p>
+<p>$S_K(x) = \frac1m \sum_{t \in K(x)} \ln p_\theta(x_t \mid x_{\lt t})$, where $K(x)$ is the set of $m$ selected positions. Selection is by position, so a repeated token counts at each place it occurs. At $\kappa = 1$ every position is kept and $S_K = -L_{\mathrm{mean}} = S$, so the orientation matches the sequence score.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S26; E14. Shi et al., ICLR 2024, §3, Eq. 1 (p4), in our notation. Baseline pp49–53.</p>
+</div>
+</article>
+
+<!-- S27 — Two Sequences Can Share Mean Loss 1 -->
+<article>
+<h2>27. Two Sequences Can Share Mean Loss 1</h2>
+<p class="pace">Token-level score &middot; &asymp;3 min &middot; elapsed &asymp;64 min</p>
+<p class="msg"><span class="kt">Message.</span> Two toy sequences with the same total and mean loss.</p>
+<p>A $= (0.2, 0.2, 0.2, 3.4)$ and B $= (1, 1, 1, 1)$, in nats; each sums to $4$, so both means are $1$ and $S_A = S_B = -1$. The bars are losses, not probabilities. The sequence score cannot tell them apart.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S27; E14. Baseline pp49–53 (two documents).</p>
+</div>
+</article>
+
+<!-- S28 — At κ = 0.25 the Tail Scores Differ -->
+<article>
+<h2>28. At $\kappa = 0.25$ the Tail Scores Differ</h2>
+<p class="pace">Token-level score &middot; &asymp;3 min &middot; elapsed &asymp;67 min</p>
+<p class="msg"><span class="kt">Message.</span> At $\kappa = 0.25$ the Min-K scores separate: A gets $-3.4$ and B gets $-1$.</p>
+<p>With $T = 4$, $m = 1$. For A the selected position is 4, so $S_K(A) = \ln p_4 = -3.4$. For B all four positions tie and the tie rule picks position 1, so $S_K(B) = -1$. B ranks above A. This is an ordering of two scores; no membership labels are attached to either record.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S28; E14. Checked in <code>checks/check-w11-llm-membership.py</code>. Baseline pp49–53; the archive's Proposition 5 and its proof are not adopted.</p>
+</div>
+</article>
+
+<!-- S29 — The Score Focuses on Difficult Positions -->
+<article>
+<h2>29. The Score Focuses on Difficult Positions</h2>
+<p class="pace">Token-level score &middot; &asymp;2.5 min &middot; elapsed &asymp;69.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The mean weights every position equally; Min-K puts all weight on the hardest ones.</p>
+<p>For record A, the mean uses weights $\tfrac14$ on each position and gives weighted NLL $1$. Min-K at $\kappa = 0.25$ uses weights $(0, 0, 0, 1)$ and gives $3.4$. Each score is minus its weighted NLL. This explains the mechanism; it is not an additional empirical claim.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S29; E14. Checked in <code>checks/check-w11-llm-membership.py</code>.</p>
+</div>
+</article>
+
+<!-- S30 — Rare Language Can Produce the Same Signal -->
+<article>
+<h2>30. Rare Language Can Produce the Same Signal</h2>
+<p class="pace">Token-level score &middot; &asymp;3 min &middot; elapsed &asymp;72.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Rare language produces the same high-loss tail as unseen text.</p>
+<p>In the synthetic sentence an invented term is split into several tokens, each likely to have high loss. Names, technical jargon, a new domain or a later period can all do this. Token probabilities are conditional on the prefix, not independent trials, and no theorem says members lack hard tokens. So a low $S_K$ can reflect rare language rather than non-membership.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S30; E14, E15. Token split illustrative; no measured values.</p>
+</div>
+</article>
+
+<!-- S31 — A Token Score Still Needs Matched Controls -->
+<article>
+<h2>31. A Token Score Still Needs Matched Controls</h2>
+<p class="pace">Token-level score &middot; &asymp;2.5 min &middot; elapsed &asymp;75 min</p>
+<p class="msg"><span class="kt">Message.</span> A token score needs the same matched evaluation as the sequence score.</p>
+<p>The pipeline is the one from the sequence score with $S_K$ in place of $S$. Both $\kappa$ and the threshold $t$ are choices: they are fixed on development data and never selected on the final test set.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S31; E14, E15.</p>
+</div>
+</article>
+
+<!-- S32 — Matched Evaluation -->
+<article>
+<h2>32. Matched Evaluation</h2>
+<p class="pace">Matched evaluation &middot; &asymp;0.5 min &middot; elapsed &asymp;75.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Does the score detect membership, or a difference between the IN and OUT datasets?</p>
+<p>This section reads one published study, Duan et al. (COLM 2024), closely. Its results are not a universal statement about all LLMs.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S32; E15.</p>
+</div>
+</article>
+
+<!-- S33 — A Source Mismatch Can Mimic Membership -->
+<article>
+<h2>33. A Source Mismatch Can Mimic Membership</h2>
+<p class="pace">Matched evaluation &middot; &asymp;3 min &middot; elapsed &asymp;78.5 min</p>
+<p class="msg"><span class="kt">Message.</span> If IN and OUT records come from different sources, a score can separate them without any membership signal.</p>
+<p>In the illustrative split every IN record comes from a 2019 forum archive and every OUT record from a 2024 news site. A detector of source or date separates the sets perfectly. A high AUC here would measure the context, not membership. The counts are illustrative, not from a study.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S33; E15.</p>
+</div>
+</article>
+
+<!-- S34 — Match the Data-Generating Context -->
+<article>
+<h2>34. Match the Data-Generating Context</h2>
+<p class="pace">Matched evaluation &middot; &asymp;3 min &middot; elapsed &asymp;81.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Match the source, time, length and tokenization of IN and OUT records.</p>
+<p>Draw OUT records from the same domain and collection, the same creation period, the same truncation and scored span, and score them with the same tokenizer and positions. Matching removes the differences one knows about; it cannot prove that none remain.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S34; E15. Duan et al., COLM 2024, §3 (p3), Pile train/test splits from the same domains.</p>
+</div>
+</article>
+
+<!-- S35 — Near Duplicates Complicate Exact Labels -->
+<article>
+<h2>35. Near Duplicates Complicate Exact Labels</h2>
+<p class="pace">Matched evaluation &middot; &asymp;2.5 min &middot; elapsed &asymp;84 min</p>
+<p class="msg"><span class="kt">Message.</span> Under exact labels a nonmember can still share most of its $n$-grams with training data.</p>
+<p>Duan et al. measure the $n$-gram overlap of a candidate as the fraction of its $n$-grams found in the training data. For the 13-word candidate from slide 8 there are $13 - 7 + 1 = 7$ seven-word windows; the two that contain word 12 are not found, so the overlap is $5/7 \approx 71\%$. Deduplication of the Pile splits is at document level, so shared phrases across distinct documents remain.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S35; E15. Duan et al., COLM 2024, §3 (p6). Checked in <code>checks/check-w11-llm-membership.py</code>.</p>
+</div>
+</article>
+
+<!-- S36 — Duan Evaluates Known-Data Pretrained Models -->
+<article>
+<h2>36. Duan Evaluates Known-Data Pretrained Models</h2>
+<p class="pace">Matched evaluation &middot; &asymp;3 min &middot; elapsed &asymp;87 min</p>
+<p class="msg"><span class="kt">Message.</span> Duan et al. evaluate pretrained models whose training data are known.</p>
+<p>Target model: Pythia-DEDUP 12B, trained on the deduplicated Pile. Members come from the Pile training split and nonmembers from its test split. Records are documents over 100 words, truncated to 200 words. The slides show a selection: two of seven domains (Wikipedia, GitHub) and two of five attacks (LOSS, Min-K% Prob). The metric is AUC, the area under the ROC curve.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S36; E15, E19. Duan et al., COLM 2024, §3 (p3). Baseline <code>mia5-llm.html</code> p65 (“Do MIAs Work on LLMs?”).</p>
+</div>
+</article>
+
+<!-- S37 — Domain Gaps Exceed Score Gaps in the Selected Cells -->
+<article>
+<h2>37. Domain Gaps Exceed Score Gaps in the Selected Cells</h2>
+<p class="pace">Matched evaluation &middot; &asymp;3 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> In these selected cells the domain changes AUC far more than the choice of score.</p>
+<p>Wikipedia: LOSS $0.516$, Min-K $0.517$; GitHub: LOSS $0.678$, Min-K $0.683$. The gap between domains for LOSS is $0.162$; within a domain the scores differ by at most $0.005$. Wikipedia sits close to the chance line $0.5$. The cells are a selection and not the best method: in the same row GitHub zlib reaches $0.690$. Higher AUC means better aggregate discrimination in this evaluation, not certainty about any single record.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S37; E15, E19. Duan et al., COLM 2024, Table 1 (p3), Pythia-DEDUP-12B row; bars generated by <code>checks/check-w11-llm-membership.py --plots</code>. Baseline p65.</p>
+</div>
+</article>
+
+<!-- S38 — AUC Does Not Set a Low-FPR Operating Point -->
+<article>
+<h2>38. AUC Does Not Set a Low-FPR Operating Point</h2>
+<p class="pace">Matched evaluation &middot; &asymp;2 min &middot; elapsed &asymp;92 min</p>
+<p class="msg"><span class="kt">Message.</span> AUC averages over all FPRs; it does not tell you the TPR at a low FPR.</p>
+<p>Theoretical example: IN and OUT scores are unit-variance normals with means $1$ apart. Then AUC $= \Phi(1/\sqrt2) \approx 0.760$, yet at $x = 0.01$ the TPR is only $y \approx 0.092$. For membership, where false accusations matter, report $y$ at a fixed low $x$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S38; E15. Theoretical curve; values checked in <code>checks/check-w11-llm-membership.py</code>.</p>
+</div>
+</article>
+
+<!-- S39 — Temporal Controls Change the Comparison -->
+<article>
+<h2>39. Temporal Controls Change the Comparison</h2>
+<p class="pace">Matched evaluation &middot; &asymp;2.5 min &middot; elapsed &asymp;94.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Replacing the nonmembers with later text changes what the test compares.</p>
+<p>In Duan et al.'s temporal setting, members are Wikipedia articles from a dump before March 2020 and nonmembers are Wikipedia articles created from August 2023 onwards. The original nonmembers are the Pile test split, from the same collection as the members. The temporal OUT set differs from IN in time as well as membership. The bar ends are schematic; the start of the members' period is not given on the slide.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S39; E15. Duan et al., COLM 2024, §4 (p7). Baseline p65.</p>
+</div>
+</article>
+
+<!-- S40 — Temporal Shift Changes the Overlap Distribution -->
+<article>
+<h2>40. Temporal Shift Changes the Overlap Distribution</h2>
+<p class="pace">Matched evaluation &middot; &asymp;3 min &middot; elapsed &asymp;97.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Temporally shifted nonmembers have lower 7-gram overlap with the training data.</p>
+<p>Read the axes first. The horizontal axis is the percentage of a record's 7-grams found in the training data; the vertical axis is the proportion of nonmember records in each bin. Neither axis is a score where higher is better. The temporal Wikipedia nonmembers concentrate at lower overlap than the original ones; the paper reports mean overlap $39.3\%$ against $13.9\%$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S40; E15. Duan et al., COLM 2024, Figure 4 (cropped) and §4 text (p8). Baseline p65.</p>
+</div>
+</article>
+
+<!-- S41 — The Figure Diagnoses a Difference, Not Its Only Cause -->
+<article>
+<h2>41. The Figure Diagnoses a Difference, Not Its Only Cause</h2>
+<p class="pace">Matched evaluation &middot; &asymp;2.5 min &middot; elapsed &asymp;100 min</p>
+<p class="msg"><span class="kt">Message.</span> The figure diagnoses a distribution difference; it does not establish its cause.</p>
+<p>What the study shows: temporal nonmembers share fewer 7-grams with training data, and attacks reach higher AUC against them (Table 3). What it does not show: the cause of the shift (the authors “speculate” it comes from new terminology), nor whether earlier reported results are due solely to temporal shift, which they call “inconclusive”. Their conclusion is that thresholds from shifted nonmembers “end up testing for temporal shift rather than membership”.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S41; E15. Duan et al., COLM 2024, §4 and Table 3 (p8). Baseline p65.</p>
+</div>
+</article>
+
+<!-- S42 — Separate Choosing and Evaluating the Test -->
+<article>
+<h2>42. Separate Choosing and Evaluating the Test</h2>
+<p class="pace">Matched evaluation &middot; &asymp;3 min &middot; elapsed &asymp;103 min</p>
+<p class="msg"><span class="kt">Message.</span> Fit, select and evaluate on separate splits.</p>
+<p>Use one development split to fit anything that needs fitting, a second to select $\kappa$ and the threshold $t$, and the test split once, at the end. Choosing $\kappa$ or $t$ by test-set AUC makes the reported number optimistic.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S42; E15.</p>
+</div>
+</article>
+
+<!-- S43 — Report Uncertainty at Low False-Positive Rates -->
+<article>
+<h2>43. Report Uncertainty at Low False-Positive Rates</h2>
+<p class="pace">Matched evaluation &middot; &asymp;3 min &middot; elapsed &asymp;106 min</p>
+<p class="msg"><span class="kt">Message.</span> Zero observed false positives does not mean a zero population FPR.</p>
+<p>Illustrative: $n_0 = 1000$ OUT records and none flagged, so the observed $x$ is $0$. But if the true FPR were $0.001$, the probability of seeing no false positives would be $(1 - 0.001)^{1000} \approx 0.368$. Report an interval or upper bound with the sample size, not the point estimate alone.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S43; E15. Checked in <code>checks/check-w11-llm-membership.py</code>.</p>
+</div>
+</article>
+
+<!-- S44 — A Failed Attack Is Not a DP Guarantee -->
+<article>
+<h2>44. A Failed Attack Is Not a DP Guarantee</h2>
+<p class="pace">Matched evaluation &middot; &asymp;2 min &middot; elapsed &asymp;108 min</p>
+<p class="msg"><span class="kt">Message.</span> A failed attack is not a differential-privacy guarantee.</p>
+<p>A membership evaluation measures one attack with one score on one finite split, and estimates its $(x, y)$. $(\varepsilon, \delta)$-DP constrains every neighbouring pair and every event, so every test obeys $y \le e^{\varepsilon} x + \delta$. A weak attack bounds nothing; a strong one gives a lower bound on leakage for that setting.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S44; E12, E15.</p>
+</div>
+</article>
+
+<!-- S45 — A Credible Claim Names Its Experiment -->
+<article>
+<h2>45. A Credible Claim Names Its Experiment</h2>
+<p class="pace">Matched evaluation &middot; &asymp;2 min &middot; elapsed &asymp;110 min</p>
+<p class="msg"><span class="kt">Message.</span> A credible membership claim names each part of its experiment.</p>
+<p>Model and version; training data and stage; record unit and scored span; access (losses or text only); score, with $\kappa$ for Min-K; matched splits and controls; and the error target, $y$ at a fixed $x$. Without these, a reported AUC cannot be interpreted.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S45; E13, E14, E15.</p>
+</div>
+</article>
+
+<!-- S46 — Synthesis -->
+<article>
+<h2>46. Synthesis</h2>
+<p class="pace">Synthesis &middot; &asymp;0.5 min &middot; elapsed &asymp;110.5 min</p>
+<p class="msg"><span class="kt">Message.</span> What a membership score can and cannot support.</p>
+<p>No new attack: the synthesis separates questions and states the scope of a claim.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S46; E13, E14, E15.</p>
+</div>
+</article>
+
+<!-- S47 — The Same Text Can Raise Different Privacy Questions -->
+<article>
+<h2>47. The Same Text Can Raise Different Privacy Questions</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;113.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Membership, memorization and origin are different questions about the same text.</p>
+<p>Membership asks whether $x$ was in the training set. Memorization asks whether the model can reproduce $x$, as in canary and extraction measurements. Origin asks whether a watermarked model wrote $x$. None of the three says whether the content of $x$ is true.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S47; E03, E05, E11, E13. Carlini et al., USENIX Security 2019; Hayes et al., NAACL 2025; Dathathri et al., Nature 2024.</p>
+</div>
+</article>
+
+<!-- S48 — Does a High Score Prove Membership? No -->
+<article>
+<h2>48. Does a High Score Prove Membership? No</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;116.5 min</p>
+<p class="msg"><span class="kt">Message.</span> No: a high score is evidence within a declared experiment, not proof for one record.</p>
+<p>A score ranks records; only a threshold makes a decision. Its error rates come from a matched held-out test, with uncertainty. Rare language or a shifted OUT set can raise the score too.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S48; E13, E14, E15.</p>
+</div>
+</article>
+
+<!-- S49 — Define the Record, Score It, Test the Controls -->
+<article>
+<h2>49. Define the Record, Score It, Test the Controls</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;119.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Define the record, score it, test it against matched controls, and state a scoped claim.</p>
+<p>Recap: the record is fixed by unit, stage and span; the score is $S$ or $S_K$; the matched test is held out and used once; the claim reports $y$ at fixed $x$. Membership, memorization and origin remain separate, and a failed attack is not DP. The claim holds for the declared model, records and controls.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S49; E13, E14, E15.</p>
+</div>
+</article>
+
+<!-- S50 — Questions? -->
+<article>
+<h2>50. Questions?</h2>
+<p class="pace">Synthesis &middot; &asymp;0.5 min &middot; elapsed &asymp;120 min</p>
+<p class="msg"><span class="kt">Message.</span> Questions.</p>
+<p>Invite questions on the sequence loss, Min-K% Prob and matched evaluation.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan S50; E01.</p>
+</div>
+</article>
+
+</body>
+</html>

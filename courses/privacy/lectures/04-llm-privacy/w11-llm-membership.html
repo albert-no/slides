@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 11 &mdash; LLM Membership Inference and Evaluation</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- w11l- scoped CSS --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes w11l-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: w11l-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; every figure label is an absolutely-positioned
+   span over the SVG. Percent coordinates come from the viewBox: left = x/W, top = y/H. */
+.w11l-fig { position:relative; width:100%; margin:0 auto; align-self:start; }
+.w11l-fig > svg { display:block; width:100%; height:auto; }
+.w11l-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.w11l-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.w11l-fig .fl-l { transform:translate(0,-50%); }
+.w11l-fig .fl-r { transform:translate(-100%,-50%); }
+.w11l-fig .fl-blue { color:var(--yonsei-blue); }
+.w11l-fig .fl-white { color:#ffffff; }
+.w11l-fig .fl-grey { color:#5a6673; }
+.w11l-fig .fl-red { color:#d94040; }
+.w11l-fig .fl-green { color:#2e8b57; }
+.w11l-flow { flex-wrap:nowrap; justify-content:center; gap:10px; }
+.w11l-flow .diagram-box { font-size:1.55rem; padding:12px 18px; text-align:center; }
+.w11l-flow .w11l-bsub { display:block; font-size:1.25rem; font-weight:500; color:#5a6673; }
+.w11l-flow .diagram-box.filled .w11l-bsub { color:#ffffff; }
+.w11l-two { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:6px; }
+.w11l-two .diagram-box { font-size:1.55rem; padding:10px 14px; margin:0 auto; max-width:500px; text-align:center; }
+.w11l-two .w11l-down { text-align:center; color:#999; font-size:1.6rem; line-height:1.2; margin:2px 0; }
+.w11l-two .w11l-colhead { text-align:center; color:var(--yonsei-blue); font-weight:600; }
+.w11l-side { display:grid; grid-template-columns:1.05fr 1fr; gap:36px; align-items:center; }
+.w11l-figkey { display:grid; grid-template-columns:720px 1fr; gap:28px; align-items:center; }
+.w11l-figkey img { width:720px; display:block; }
+.w11l-pair { display:flex; flex-direction:column; gap:18px; }
+.w11l-pair .diagram-box { font-size:1.55rem; text-align:left; }
+.w11l-chips { display:grid; grid-template-columns:1fr 1fr; gap:16px 28px; }
+.w11l-chips .diagram-box { font-size:1.55rem; padding:10px 16px; text-align:left; }
+.w11l-tab { border-collapse:collapse; margin:6px auto 0; width:auto; }
+.w11l-tab th, .w11l-tab td { padding:12px 22px; text-align:center; border-bottom:1px solid var(--slate); }
+.w11l-tab th { color:var(--yonsei-blue); font-weight:600; font-size:1.25rem; text-transform:none; letter-spacing:0; }
+.w11l-tab td { font-size:1.55rem; }
+.w11l-tab td.w11l-rh { text-align:left; color:var(--charcoal); font-weight:600; }
+.w11l-tab td.w11l-lt { text-align:left; }
+.w11l-tab td.w11l-hi { font-weight:700; color:var(--yonsei-blue); }
+.w11l-tab td.w11l-red { font-weight:700; color:#d94040; }
+.w11l-sec .diagram-flow { justify-content:flex-start; margin-top:28px; }
+.w11l-sec .diagram-box { font-size:1.55rem; }
+.w11l-toc { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,auto); grid-auto-flow:column;
+  gap:34px 56px; margin-top:20px; }
+.w11l-algo { background:var(--light); border-left:3px solid var(--yonsei-blue); padding:16px 22px;
+  border-radius:0 10px 10px 0; max-width:1040px; margin:0 auto; width:100%; }
+.w11l-algo ol { margin:0; padding-left:0; list-style:none; counter-reset:step; }
+.w11l-algo ol li { counter-increment:step; padding:8px 0 8px 56px; position:relative; }
+.w11l-algo ol li::before { content:counter(step) "."; position:absolute; left:12px; top:8px;
+  font-weight:700; color:var(--yonsei-blue); width:36px; text-align:right; }
+.w11l-algo ol li + li { border-top:1px solid var(--slate); }
+.w11l-key { color:var(--gray-text); }
+.w11l-kb { color:var(--yonsei-blue); font-weight:600; }
+.w11l-kg { color:#5a6673; font-weight:600; }
+.w11l-kr { color:#d94040; font-weight:600; }
+.cite.w11l-cite-left { max-width:92% !important; left:28px !important; transform:none !important;
+  text-align:left !important; bottom:48px !important; }
+.slide.active > .cite.w11l-cite-left { animation-name:fadeIn; }
+/* --- end w11l- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — LLM Membership Inference and Evaluation -->
+<div class="slide title-slide active">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Data Privacy &middot; Week 11</div>
+  <h1>LLM Membership Inference<br>and Evaluation</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Was this candidate record in the training data, and what can a score show?</p>
+  <div class="spacer"></div>
+  <div class="diagram-flow w11l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">candidate record</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">score</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">threshold</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">matched evaluation</div>
+  </div>
+  <div class="spacer"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — Setting, Scores, Tokens, Controls -->
+<div class="slide">
+  <h2>Setting, Scores, Tokens, Controls</h2>
+  <div class="divider"></div>
+  <div class="toc-list w11l-toc">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Membership Setting</div>
+        <div class="toc-sub">Which training event, which record</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Sequence-Loss Score</div>
+        <div class="toc-sub">One reproducible record statistic</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Token-Level Score</div>
+        <div class="toc-sub">One extension: Min-K% Prob</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">04</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Matched Evaluation</div>
+        <div class="toc-sub">Membership signal or distribution difference</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">05</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Synthesis</div>
+        <div class="toc-sub">What a score can support</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — Membership Setting -->
+<div class="slide section-slide left w11l-sec">
+  <div class="section-num">01</div>
+  <h1>Membership Setting</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Define the training event and the observation</p>
+  <div class="diagram-flow w11l-flow">
+    <div class="diagram-box">training stage</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">record unit</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">score access</div>
+  </div>
+</div>
+
+<!-- S04 — Membership Refers to a Specified Training Stage -->
+<div class="slide">
+  <h2>Membership Refers to a Specified Training Stage</h2>
+  <div class="divider"></div>
+  <p><strong>Name the set:</strong> a record can be IN $D_{\mathrm{ft}}$ and OUT of $D_{\mathrm{pre}}$</p>
+  <!-- Diagram by the speaker: two training stages and one inference-time input. -->
+  <div class="w11l-fig" style="max-width:960px">
+    <svg viewBox="0 0 1100 320">
+      <rect x="20" y="20" width="380" height="80" rx="10" fill="#f4f6f9" stroke="#003876" stroke-width="2.5"/>
+      <line x1="400" y1="60" x2="456" y2="60" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="456,52 470,60 456,68" fill="#5a6673"/>
+      <rect x="470" y="20" width="220" height="80" rx="10" fill="#f4f6f9" stroke="#003876" stroke-width="2.5"/>
+      <line x1="690" y1="60" x2="746" y2="60" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="746,52 760,60 746,68" fill="#5a6673"/>
+      <rect x="760" y="20" width="320" height="80" rx="10" fill="#003876"/>
+      <rect x="380" y="150" width="340" height="80" rx="10" fill="#f4f6f9" stroke="#003876" stroke-width="2.5"/>
+      <polyline points="720,190 860,190 860,114" fill="none" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="852,114 860,100 868,114" fill="#5a6673"/>
+      <rect x="760" y="250" width="320" height="62" rx="10" fill="#ffffff" stroke="#d94040" stroke-width="2.5" stroke-dasharray="10 6"/>
+      <line x1="1040" y1="250" x2="1040" y2="114" stroke="#d94040" stroke-width="3" stroke-dasharray="10 6"/>
+      <polygon points="1032,114 1040,100 1048,114" fill="#d94040"/>
+    </svg>
+    <span class="fl" style="left:19.09%;top:18.75%">pretraining data $D_{\mathrm{pre}}$</span>
+    <span class="fl" style="left:52.73%;top:18.75%">base model</span>
+    <span class="fl fl-white" style="left:83.64%;top:18.75%">fine-tuned model</span>
+    <span class="fl" style="left:50.00%;top:59.38%">fine-tuning data $D_{\mathrm{ft}}$</span>
+    <span class="fl fl-red" style="left:83.64%;top:87.81%">prompt context</span>
+  </div>
+  <div class="highlight">Text in the prompt is read at inference: the weights do not change</div>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S05 — The Unit Can Be a Span or a Record -->
+<div class="slide">
+  <h2>The Unit Can Be a Span or a Record</h2>
+  <div class="divider"></div>
+  <!-- Diagram by the speaker: a synthetic document (grey lines), one selected span (red), two record definitions. -->
+  <div class="w11l-fig" style="max-width:960px">
+    <svg viewBox="0 0 1100 260">
+      <rect x="30" y="20" width="430" height="220" rx="10" fill="#f4f6f9" stroke="#5a6673" stroke-width="2"/>
+      <rect x="60" y="50" width="370" height="14" rx="4" fill="#b8c0c8"/>
+      <rect x="60" y="85" width="370" height="14" rx="4" fill="#b8c0c8"/>
+      <rect x="60" y="120" width="370" height="14" rx="4" fill="#b8c0c8"/>
+      <rect x="60" y="120" width="230" height="14" rx="4" fill="#d94040"/>
+      <rect x="54" y="112" width="242" height="30" rx="6" fill="none" stroke="#d94040" stroke-width="3"/>
+      <rect x="60" y="155" width="370" height="14" rx="4" fill="#b8c0c8"/>
+      <rect x="60" y="190" width="250" height="14" rx="4" fill="#b8c0c8"/>
+      <line x1="460" y1="70" x2="566" y2="70" stroke="#003876" stroke-width="3"/>
+      <polygon points="566,62 580,70 566,78" fill="#003876"/>
+      <polyline points="296,127 520,127 520,190 566,190" fill="none" stroke="#d94040" stroke-width="3"/>
+      <polygon points="566,182 580,190 566,198" fill="#d94040"/>
+      <rect x="580" y="30" width="490" height="80" rx="10" fill="#ffffff" stroke="#003876" stroke-width="2.5"/>
+      <rect x="580" y="150" width="490" height="80" rx="10" fill="#ffffff" stroke="#d94040" stroke-width="2.5"/>
+    </svg>
+    <span class="fl fl-blue" style="left:75.00%;top:26.92%">record = whole document</span>
+    <span class="fl fl-red" style="left:75.00%;top:73.08%">record = selected span</span>
+  </div>
+  <p><strong>Exact-match rule:</strong> IN only if the record occurs verbatim in the named training set</p>
+  <div class="highlight">Fix the record definition before labelling anything IN or OUT</div>
+  <div class="cite">Synthetic document; exact-match membership as in Duan et al., COLM 2024, &sect;5; diagram by the speaker</div>
+</div>
+
+<!-- S06 — The Score Interface Limits the Test -->
+<div class="slide">
+  <h2>The Score Interface Limits the Test</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w11l-flow">
+    <div class="diagram-box">candidate text</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">token log-probabilities</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">score $S$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">IN / OUT</div>
+  </div>
+  <div class="w11l-two">
+    <div>
+      <p class="w11l-colhead">Assumed in this lecture</p>
+      <div class="diagram-box">log-probability of every<br>supplied token</div>
+    </div>
+    <div>
+      <p class="w11l-colhead">Text-only interface</p>
+      <div class="diagram-box">returns generated text,<br>not probabilities</div>
+    </div>
+  </div>
+  <div class="highlight">Full token probabilities are an assumption; a text-only API is not equivalent by default</div>
+  <div class="cite">Score access as in Duan et al., COLM 2024, &sect;2; diagram by the speaker</div>
+</div>
+
+<!-- S07 — Membership and Reproduction Answer Different Questions -->
+<div class="slide">
+  <h2>Membership and Reproduction Answer Different Questions</h2>
+  <div class="divider"></div>
+  <div class="w11l-two">
+    <div>
+      <p class="w11l-colhead">Membership inference</p>
+      <div class="diagram-box">known candidate record $x$</div>
+      <div class="w11l-down">&darr;</div>
+      <div class="diagram-box">was $x$ in the training set?</div>
+      <div class="w11l-down">&darr;</div>
+      <div class="diagram-box filled">IN / OUT decision</div>
+    </div>
+    <div>
+      <p class="w11l-colhead">Reproduction measurement</p>
+      <div class="diagram-box">known prefix, target suffix</div>
+      <div class="w11l-down">&darr;</div>
+      <div class="diagram-box">does the output match exactly?</div>
+      <div class="w11l-down">&darr;</div>
+      <div class="diagram-box filled">match probability</div>
+    </div>
+  </div>
+  <div class="highlight">Neither result determines the other</div>
+  <div class="cite w11l-cite-left">Duan et al., COLM 2024, &sect;2 (p3); Hayes et al., NAACL 2025, Definitions 2.1, 3.1; diagram by the speaker</div>
+</div>
+
+<!-- S08 — Exact Nonmembers May Share Language -->
+<div class="slide">
+  <h2>Exact Nonmembers May Share Language</h2>
+  <div class="divider"></div>
+  <div class="w11l-pair">
+    <div class="diagram-box"><span class="w11l-kb">training record:</span> The library opens at 9 am on weekdays and closes at <span class="w11l-kb">6</span> pm.</div>
+    <div class="diagram-box"><span class="w11l-kg">candidate:</span> The library opens at 9 am on weekdays and closes at <span class="w11l-kr">5</span> pm.</div>
+  </div>
+  <p><strong>Exact match:</strong> the candidate is OUT &middot; <strong>shared wording:</strong> 12 of 13 words</p>
+  <div class="highlight">Exact OUT does not mean that no information is shared</div>
+  <div class="cite">Synthetic sentences (checks/check-w11-llm-membership.py); diagram by the speaker</div>
+</div>
+
+<!-- S09 — Recall the Test Rates -->
+<div class="slide">
+  <h2>Recall the Test Rates</h2>
+  <div class="divider"></div>
+  <div class="w11l-side">
+    <div class="card">
+      <h3>Recall (test rates).</h3>
+      <p>$x = P_0(\hat b = 1)$: false-positive rate (FPR)</p>
+      <p>$y = P_1(\hat b = 1)$: true-positive rate (TPR)</p>
+      <p>$J = y - x$; ROC: receiver operating characteristic, $y$ against $x$</p>
+    </div>
+    <!-- Schematic receiver operating characteristic axes with one operating point (theoretical). -->
+    <div class="w11l-fig" style="max-width:380px">
+      <svg viewBox="0 0 300 300">
+        <line x1="50" y1="250" x2="280" y2="250" stroke="#5a6673" stroke-width="2.5"/>
+        <line x1="50" y1="250" x2="50" y2="20" stroke="#5a6673" stroke-width="2.5"/>
+        <line x1="50" y1="250" x2="280" y2="20" stroke="#b8c0c8" stroke-width="2.5" stroke-dasharray="8 6"/>
+        <circle cx="100" cy="110" r="9" fill="#d94040"/>
+        <line x1="100" y1="110" x2="100" y2="250" stroke="#d94040" stroke-width="2" stroke-dasharray="5 5"/>
+        <line x1="50" y1="110" x2="100" y2="110" stroke="#d94040" stroke-width="2" stroke-dasharray="5 5"/>
+      </svg>
+      <span class="fl fl-red fl-l" style="left:38.00%;top:33.00%">$(x, y)$</span>
+      <span class="fl fl-sub" style="left:90.00%;top:93.00%">$x$</span>
+      <span class="fl fl-sub" style="left:9.00%;top:8.00%">$y$</span>
+    </div>
+  </div>
+  <div class="highlight">$P_0$, $P_1$: rates within the OUT and IN worlds, not posteriors</div>
+  <div class="cite">Here $x$ and $y$ are rates, not tokens; diagram by the speaker</div>
+</div>
+
+<!-- S10 — Sequence-Loss Score -->
+<div class="slide section-slide left w11l-sec">
+  <div class="section-num">02</div>
+  <h1>Sequence-Loss Score</h1>
+  <div class="divider"></div>
+  <p class="subtitle">One reproducible record statistic</p>
+  <div class="diagram-flow w11l-flow">
+    <div class="diagram-box">tokens $x_1, \dots, x_T$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">token losses</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$S = -L_{\mathrm{mean}}$</div>
+  </div>
+</div>
+
+<!-- S11 — Recall Mean Next-Token Loss -->
+<div class="slide">
+  <h2>Recall Mean Next-Token Loss</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Recall (next-token loss).</h3>
+    <div class="math-block">$$L_{\mathrm{mean}}(x) = -\frac{1}{T}\sum_{t=1}^{T} \ln p_\theta(x_t \mid x_{\lt t})$$</div>
+    <p>$L_{\mathrm{sum}} = T\,L_{\mathrm{mean}}$ &nbsp;&middot;&nbsp; $\mathrm{PPL} = e^{L_{\mathrm{mean}}}$ &nbsp;&middot;&nbsp; natural log, nats</p>
+  </div>
+  <div class="highlight">Fixed: tokenizer, scored span $x_1, \dots, x_T$, true prefix $x_{\lt t}$</div>
+  <div class="cite">Notation as in the autoregressive background; diagram by the speaker</div>
+</div>
+
+<!-- S12 — Score the Supplied Text, Not a Generated Substitute -->
+<div class="slide">
+  <h2>Score the Supplied Text, Not a Generated Substitute</h2>
+  <div class="divider"></div>
+  <!-- Diagram by the speaker: four supplied tokens; each position reads the probability of the given token. -->
+  <div class="w11l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1100 230">
+      <rect x="30" y="20" width="230" height="70" rx="10" fill="#f4f6f9" stroke="#003876" stroke-width="2.5"/>
+      <rect x="300" y="20" width="230" height="70" rx="10" fill="#f4f6f9" stroke="#003876" stroke-width="2.5"/>
+      <rect x="570" y="20" width="230" height="70" rx="10" fill="#f4f6f9" stroke="#003876" stroke-width="2.5"/>
+      <rect x="840" y="20" width="230" height="70" rx="10" fill="#f4f6f9" stroke="#003876" stroke-width="2.5"/>
+      <line x1="145" y1="95" x2="145" y2="132" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="137,132 145,146 153,132" fill="#5a6673"/>
+      <line x1="415" y1="95" x2="415" y2="132" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="407,132 415,146 423,132" fill="#5a6673"/>
+      <line x1="685" y1="95" x2="685" y2="132" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="677,132 685,146 693,132" fill="#5a6673"/>
+      <line x1="955" y1="95" x2="955" y2="132" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="947,132 955,146 963,132" fill="#5a6673"/>
+    </svg>
+    <span class="fl" style="left:13.18%;top:23.91%">The</span>
+    <span class="fl" style="left:37.73%;top:23.91%">library</span>
+    <span class="fl" style="left:62.27%;top:23.91%">opens</span>
+    <span class="fl" style="left:86.82%;top:23.91%">at</span>
+    <span class="fl fl-blue" style="left:13.18%;top:78.26%">$p(x_1)$</span>
+    <span class="fl fl-blue" style="left:37.73%;top:78.26%">$p(x_2 \mid x_1)$</span>
+    <span class="fl fl-blue" style="left:62.27%;top:78.26%">$p(x_3 \mid x_{\lt 3})$</span>
+    <span class="fl fl-blue" style="left:86.82%;top:78.26%">$p(x_4 \mid x_{\lt 4})$</span>
+  </div>
+  <p><strong>Teacher forcing:</strong> every position conditions on the supplied prefix</p>
+  <div class="highlight">Nothing is generated: the score reads probabilities of given text</div>
+  <div class="cite">Illustrative tokens; diagram by the speaker</div>
+</div>
+
+<!-- S13 — Sequence Loss Adds Position-Level Surprises -->
+<div class="slide">
+  <h2>Sequence Loss Adds Position-Level Surprises</h2>
+  <div class="divider"></div>
+  <p><strong>Supplied</strong> probabilities $0.5, 0.25, 0.5$; bar height $= -\ln p$ in nats</p>
+  <!-- Bars: Y = 270 - 80 v (v = NLL in nats); coordinates from checks/check-w11-llm-membership.py --plots ("S13 bars"). -->
+  <div class="w11l-fig" style="max-width:900px">
+    <svg viewBox="0 0 1000 320">
+      <line x1="100" y1="270" x2="920" y2="270" stroke="#5a6673" stroke-width="2.5"/>
+      <rect x="120" y="214.5" width="110" height="55.5" fill="#003876"/>
+      <rect x="290" y="159.1" width="110" height="110.9" fill="#003876"/>
+      <rect x="460" y="214.5" width="110" height="55.5" fill="#003876"/>
+      <rect x="740" y="214.5" width="140" height="55.5" fill="#003876" stroke="#ffffff" stroke-width="2"/>
+      <rect x="740" y="103.6" width="140" height="110.9" fill="#6f8fb8" stroke="#ffffff" stroke-width="2"/>
+      <rect x="740" y="48.2" width="140" height="55.5" fill="#003876" stroke="#ffffff" stroke-width="2"/>
+      <line x1="600" y1="160" x2="706" y2="160" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="706,152 720,160 706,168" fill="#5a6673"/>
+    </svg>
+    <span class="fl" style="left:17.50%;top:60.94%">$\ln 2$</span>
+    <span class="fl" style="left:34.50%;top:43.75%">$\ln 4$</span>
+    <span class="fl" style="left:51.50%;top:60.94%">$\ln 2$</span>
+    <span class="fl fl-sub" style="left:17.50%;top:92.19%">$p = 0.5$</span>
+    <span class="fl fl-sub" style="left:34.50%;top:92.19%">$p = 0.25$</span>
+    <span class="fl fl-sub" style="left:51.50%;top:92.19%">$p = 0.5$</span>
+    <span class="fl fl-blue" style="left:81.00%;top:7.81%">$L_{\mathrm{sum}} \approx 2.773$</span>
+    <span class="fl fl-sub" style="left:81.00%;top:92.19%">sum</span>
+  </div>
+  <div class="highlight">$L_{\mathrm{sum}} = -\ln\bigl(\tfrac12 \cdot \tfrac14 \cdot \tfrac12\bigr) = \ln 16$: minus the log of the joint probability</div>
+  <div class="cite">Supplied synthetic probabilities, not a model result (checks/check-w11-llm-membership.py); diagram by the speaker</div>
+</div>
+
+<!-- S14 — Mean Loss Divides by the Scored Length -->
+<div class="slide">
+  <h2>Mean Loss Divides by the Scored Length</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w11l-flow">
+    <div class="diagram-box">$L_{\mathrm{sum}} = \ln 16$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">divide by $T = 3$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$L_{\mathrm{mean}} \approx 0.924$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$S \approx -0.924$</div>
+  </div>
+  <div class="math-block">$$S(x) = -L_{\mathrm{mean}}(x) \qquad \text{(larger } S \text{ supports IN)}$$</div>
+  <div class="highlight">$S$ is a score for ranking records, not a probability of membership</div>
+  <div class="cite">Same supplied probabilities as the previous slide (checks/check-w11-llm-membership.py)</div>
+</div>
+
+<!-- S15 — Equal Per-Token Loss Need Not Mean Equal Total -->
+<div class="slide">
+  <h2>Equal Per-Token Loss Need Not Mean Equal Total</h2>
+  <div class="divider"></div>
+  <p><strong>Toy NLL arrays</strong> (nats, not real text): A $= (1, 1)$, B $= (1, 1, 1, 1)$</p>
+  <!-- Bars: Y = 260 - 50 v; grey = token NLLs, blue stack = total. From checks --plots ("S15 bars"). -->
+  <div class="w11l-fig" style="max-width:900px">
+    <svg viewBox="0 0 1000 300">
+      <line x1="50" y1="260" x2="370" y2="260" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="450" y1="260" x2="950" y2="260" stroke="#5a6673" stroke-width="2.5"/>
+      <rect x="70" y="210.0" width="70" height="50.0" fill="#5a6673"/>
+      <rect x="160" y="210.0" width="70" height="50.0" fill="#5a6673"/>
+      <rect x="270" y="210.0" width="80" height="50.0" fill="#003876" stroke="#ffffff" stroke-width="2"/>
+      <rect x="270" y="160.0" width="80" height="50.0" fill="#6f8fb8" stroke="#ffffff" stroke-width="2"/>
+      <rect x="470" y="210.0" width="70" height="50.0" fill="#5a6673"/>
+      <rect x="560" y="210.0" width="70" height="50.0" fill="#5a6673"/>
+      <rect x="650" y="210.0" width="70" height="50.0" fill="#5a6673"/>
+      <rect x="740" y="210.0" width="70" height="50.0" fill="#5a6673"/>
+      <rect x="850" y="210.0" width="80" height="50.0" fill="#003876" stroke="#ffffff" stroke-width="2"/>
+      <rect x="850" y="160.0" width="80" height="50.0" fill="#6f8fb8" stroke="#ffffff" stroke-width="2"/>
+      <rect x="850" y="110.0" width="80" height="50.0" fill="#003876" stroke="#ffffff" stroke-width="2"/>
+      <rect x="850" y="60.0" width="80" height="50.0" fill="#6f8fb8" stroke="#ffffff" stroke-width="2"/>
+    </svg>
+    <span class="fl fl-sub" style="left:10.50%;top:63.33%">$1$</span>
+    <span class="fl fl-sub" style="left:19.50%;top:63.33%">$1$</span>
+    <span class="fl fl-sub" style="left:50.50%;top:63.33%">$1$</span>
+    <span class="fl fl-sub" style="left:59.50%;top:63.33%">$1$</span>
+    <span class="fl fl-sub" style="left:68.50%;top:63.33%">$1$</span>
+    <span class="fl fl-sub" style="left:77.50%;top:63.33%">$1$</span>
+    <span class="fl fl-blue" style="left:31.00%;top:46.67%">total $2$</span>
+    <span class="fl fl-blue" style="left:89.00%;top:13.33%">total $4$</span>
+    <span class="fl fl-sub" style="left:21.00%;top:95.00%">record A, $T = 2$</span>
+    <span class="fl fl-sub" style="left:70.00%;top:95.00%">record B, $T = 4$</span>
+  </div>
+  <div class="highlight">Same loss per token, totals $2$ and $4$: the sum grows with length</div>
+  <div class="cite">Toy arrays (checks/check-w11-llm-membership.py); diagram by the speaker</div>
+</div>
+
+<!-- S16 — Normalization Gives Both Records Score Minus One -->
+<div class="slide">
+  <h2>Normalization Gives Both Records Score Minus One</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} L_{\mathrm{mean}}(A) &amp;= 2/2 = 1, &amp; S_A &amp;= -1\\ L_{\mathrm{mean}}(B) &amp;= 4/4 = 1, &amp; S_B &amp;= -1 \end{aligned}$$</div>
+  <div class="w11l-two">
+    <div class="card"><h3>Shows</h3><p>Same average loss per token</p></div>
+    <div class="card"><h3>Does not show</h3><p>Equal privacy risk, or no length effect left</p></div>
+  </div>
+  <div class="highlight">Dividing by $T$ removes one length effect, not every one</div>
+  <div class="cite">Toy arrays (checks/check-w11-llm-membership.py)</div>
+</div>
+
+<!-- S17 — Scoring Conventions Are Part of the Experiment -->
+<div class="slide">
+  <h2>Scoring Conventions Are Part of the Experiment</h2>
+  <div class="divider"></div>
+  <!-- Diagram by the speaker: three context tokens (grey, not scored), four record tokens (blue, scored), one end-of-sequence slot (dashed). -->
+  <div class="w11l-fig" style="max-width:1040px">
+    <svg viewBox="0 0 1100 220">
+      <rect x="20" y="40" width="100" height="70" rx="8" fill="#eef0f3" stroke="#5a6673" stroke-width="2"/>
+      <rect x="130" y="40" width="100" height="70" rx="8" fill="#eef0f3" stroke="#5a6673" stroke-width="2"/>
+      <rect x="240" y="40" width="100" height="70" rx="8" fill="#eef0f3" stroke="#5a6673" stroke-width="2"/>
+      <rect x="380" y="40" width="130" height="70" rx="8" fill="#003876"/>
+      <rect x="520" y="40" width="130" height="70" rx="8" fill="#003876"/>
+      <rect x="660" y="40" width="130" height="70" rx="8" fill="#003876"/>
+      <rect x="800" y="40" width="130" height="70" rx="8" fill="#003876"/>
+      <rect x="970" y="40" width="110" height="70" rx="8" fill="#ffffff" stroke="#d94040" stroke-width="2.5" stroke-dasharray="8 6"/>
+      <line x1="20" y1="135" x2="340" y2="135" stroke="#5a6673" stroke-width="3"/>
+      <line x1="380" y1="135" x2="930" y2="135" stroke="#003876" stroke-width="3"/>
+      <line x1="970" y1="135" x2="1080" y2="135" stroke="#d94040" stroke-width="3"/>
+    </svg>
+    <span class="fl fl-sub fl-grey" style="left:16.36%;top:34.09%">context</span>
+    <span class="fl fl-white" style="left:40.45%;top:34.09%">$x_1$</span>
+    <span class="fl fl-white" style="left:53.18%;top:34.09%">$x_2$</span>
+    <span class="fl fl-white" style="left:65.91%;top:34.09%">$x_3$</span>
+    <span class="fl fl-white" style="left:78.64%;top:34.09%">$x_4$</span>
+    <span class="fl fl-sub fl-red" style="left:93.18%;top:34.09%">EOS</span>
+    <span class="fl fl-sub fl-grey" style="left:16.36%;top:75.00%">not scored</span>
+    <span class="fl fl-sub fl-blue" style="left:59.55%;top:75.00%">scored span, $T = 4$</span>
+    <span class="fl fl-sub fl-red" style="left:93.18%;top:75.00%">declare</span>
+  </div>
+  <p><strong>Declare</strong> the tokenizer, the context, the scored positions and the end token</p>
+  <div class="highlight">Change any convention and the score answers a different question</div>
+  <div class="cite">EOS: end-of-sequence token; diagram by the speaker</div>
+</div>
+
+<!-- S18 — Low Loss May Reflect Easy Language -->
+<div class="slide">
+  <h2>Low Loss May Reflect Easy Language</h2>
+  <div class="divider"></div>
+  <div class="w11l-pair">
+    <div class="diagram-box"><span class="w11l-kg">generic:</span> The meeting starts at ten in the morning.</div>
+    <div class="diagram-box"><span class="w11l-kg">specialized:</span> Titrate the buffer to pH 6.2 before the assay.</div>
+  </div>
+  <!-- Schematic loss axis (illustrative positions, not measured). -->
+  <div class="w11l-fig" style="max-width:900px">
+    <svg viewBox="0 0 1000 120">
+      <line x1="100" y1="60" x2="886" y2="60" stroke="#5a6673" stroke-width="3"/>
+      <polygon points="886,52 900,60 886,68" fill="#5a6673"/>
+      <circle cx="260" cy="60" r="12" fill="#003876"/>
+      <circle cx="720" cy="60" r="12" fill="#d94040"/>
+    </svg>
+    <span class="fl fl-sub fl-blue" style="left:26.00%;top:20.00%">generic</span>
+    <span class="fl fl-sub fl-red" style="left:72.00%;top:20.00%">specialized</span>
+    <span class="fl fl-sub fl-grey" style="left:10.00%;top:90.00%">lower loss</span>
+    <span class="fl fl-sub fl-grey" style="left:90.00%;top:90.00%">higher loss</span>
+  </div>
+  <div class="highlight">Text difficulty moves the score with no training event involved</div>
+  <div class="cite">Synthetic sentences; illustrative positions, not measured losses; no membership labels; diagram by the speaker</div>
+</div>
+
+<!-- S19 — Recall LiRA's Same-Record Comparison -->
+<div class="slide">
+  <h2>Recall LiRA's Same-Record Comparison</h2>
+  <div class="divider"></div>
+  <p><strong>One record $x^\star$:</strong> its score under models trained with it (IN) and without it (OUT)</p>
+  <!-- Schematic normal densities (theoretical): OUT N(0,1), IN N(1.5,1); X = 100 + 800 (s + 3)/7.5, Y = 250 - 400 pdf.
+       From checks --plots ("S19 OUT curve", "S19 IN curve"). -->
+  <div class="w11l-fig" style="max-width:860px">
+    <svg viewBox="0 0 1000 280">
+      <line x1="100" y1="250" x2="900" y2="250" stroke="#5a6673" stroke-width="2.5"/>
+      <polyline points="100.0,248.2 113.3,247.4 126.7,246.4 140.0,244.9 153.3,243.0 166.7,240.5 180.0,237.3 193.3,233.3 206.7,228.4 220.0,222.5 233.3,215.5 246.7,207.4 260.0,198.2 273.3,188.0 286.7,176.9 300.0,165.2 313.3,153.2 326.7,141.2 340.0,129.5 353.3,118.7 366.7,109.2 380.0,101.3 393.3,95.3 406.7,91.7 420.0,90.4 433.3,91.7 446.7,95.3 460.0,101.3 473.3,109.2 486.7,118.7 500.0,129.5 513.3,141.2 526.7,153.2 540.0,165.2 553.3,176.9 566.7,188.0 580.0,198.2 593.3,207.4 606.7,215.5 620.0,222.5 633.3,228.4 646.7,233.3 660.0,237.3 673.3,240.5 686.7,243.0 700.0,244.9 713.3,246.4 726.7,247.4 740.0,248.2 753.3,248.8 766.7,249.2 780.0,249.5 793.3,249.7 806.7,249.8 820.0,249.9 833.3,249.9 846.7,249.9 860.0,250.0 873.3,250.0 886.7,250.0 900.0,250.0" fill="none" stroke="#5a6673" stroke-width="5" stroke-linejoin="round"/>
+      <polyline points="100.0,250.0 113.3,250.0 126.7,250.0 140.0,250.0 153.3,249.9 166.7,249.9 180.0,249.9 193.3,249.8 206.7,249.7 220.0,249.5 233.3,249.2 246.7,248.8 260.0,248.2 273.3,247.4 286.7,246.4 300.0,244.9 313.3,243.0 326.7,240.5 340.0,237.3 353.3,233.3 366.7,228.4 380.0,222.5 393.3,215.5 406.7,207.4 420.0,198.2 433.3,188.0 446.7,176.9 460.0,165.2 473.3,153.2 486.7,141.2 500.0,129.5 513.3,118.7 526.7,109.2 540.0,101.3 553.3,95.3 566.7,91.7 580.0,90.4 593.3,91.7 606.7,95.3 620.0,101.3 633.3,109.2 646.7,118.7 660.0,129.5 673.3,141.2 686.7,153.2 700.0,165.2 713.3,176.9 726.7,188.0 740.0,198.2 753.3,207.4 766.7,215.5 780.0,222.5 793.3,228.4 806.7,233.3 820.0,237.3 833.3,240.5 846.7,243.0 860.0,244.9 873.3,246.4 886.7,247.4 900.0,248.2" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+    </svg>
+    <span class="fl fl-grey fl-r" style="left:38.00%;top:26.79%">OUT world</span>
+    <span class="fl fl-blue fl-l" style="left:62.00%;top:26.79%">IN world</span>
+    <span class="fl fl-sub fl-r" style="left:90.00%;top:96.00%">score of $x^\star$</span>
+  </div>
+  <div class="highlight">The comparison is one record across worlds, not different records' losses</div>
+  <div class="cite">Theoretical schematic curves; LiRA: Carlini et al., IEEE S&amp;P 2022; diagram by the speaker</div>
+</div>
+
+<!-- S20 — A Threshold Changes the Decision, Not the Score -->
+<div class="slide">
+  <h2>A Threshold Changes the Decision, Not the Score</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\hat b = \mathbf 1[S \ge t] \qquad (\text{IN} = 1,\ \text{OUT} = 0)$$</div>
+  <!-- Number line X = 100 + 800 (s + 1.5); from checks --plots ("S20 marks"). -->
+  <div class="w11l-fig" style="max-width:900px">
+    <svg viewBox="0 0 1000 270">
+      <line x1="80" y1="150" x2="920" y2="150" stroke="#5a6673" stroke-width="3"/>
+      <line x1="100" y1="140" x2="100" y2="160" stroke="#5a6673" stroke-width="3"/>
+      <line x1="900" y1="140" x2="900" y2="160" stroke="#5a6673" stroke-width="3"/>
+      <circle cx="500.0" cy="150" r="13" fill="#003876"/>
+      <line x1="340.0" y1="80" x2="340.0" y2="200" stroke="#2e8b57" stroke-width="4" stroke-dasharray="10 6"/>
+      <line x1="660.0" y1="80" x2="660.0" y2="200" stroke="#d94040" stroke-width="4"/>
+    </svg>
+    <span class="fl fl-sub" style="left:10.00%;top:88.89%">$-1.5$</span>
+    <span class="fl fl-sub fl-green" style="left:34.00%;top:88.89%">$-1.2$</span>
+    <span class="fl fl-sub" style="left:50.00%;top:88.89%">$-1$</span>
+    <span class="fl fl-sub fl-red" style="left:66.00%;top:88.89%">$-0.8$</span>
+    <span class="fl fl-sub" style="left:90.00%;top:88.89%">$-0.5$</span>
+    <span class="fl fl-blue" style="left:50.00%;top:38.00%">$S = -1$</span>
+    <span class="fl fl-green" style="left:34.00%;top:16.67%">$t = -1.2$: IN</span>
+    <span class="fl fl-red" style="left:66.00%;top:16.67%">$t = -0.8$: OUT</span>
+  </div>
+  <div class="highlight">Same score, opposite decisions: an illustrative rule, with no labels and no known FPR</div>
+  <div class="cite">Toy score from the previous slides (checks/check-w11-llm-membership.py); diagram by the speaker</div>
+</div>
+
+<!-- S21 — A Loss Score Still Needs Matched Evaluation -->
+<div class="slide">
+  <h2>A Loss Score Still Needs Matched Evaluation</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w11l-flow">
+    <div class="diagram-box">score $S$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">threshold $t$<span class="w11l-bsub">separate split</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">held-out IN / OUT<span class="w11l-bsub">matched records</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">rates $(x, y)$</div>
+  </div>
+  <p><strong>The test records</strong> are used once, after $S$ and $t$ are fixed</p>
+  <div class="highlight">Not an optimal test, and not calibrated by itself</div>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S22 — Token-Level Score -->
+<div class="slide section-slide left w11l-sec">
+  <div class="section-num">03</div>
+  <h1>Token-Level Score</h1>
+  <div class="divider"></div>
+  <p class="subtitle">One extension: Min-K% Prob</p>
+  <div class="diagram-flow w11l-flow">
+    <div class="diagram-box">token losses</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">keep the least likely</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">average log-probability</div>
+  </div>
+</div>
+
+<!-- S23 — A Mean Can Hide Unlikely Tokens -->
+<div class="slide">
+  <h2>A Mean Can Hide Unlikely Tokens</h2>
+  <div class="divider"></div>
+  <p><strong>Toy record A:</strong> token NLL $(0.2, 0.2, 0.2, 3.4)$ nats; dashed line: mean $= 1$</p>
+  <!-- Bars: Y = 280 - 70 v; from checks --plots ("S23 bars"). -->
+  <div class="w11l-fig" style="max-width:860px">
+    <svg viewBox="0 0 1000 320">
+      <line x1="170" y1="280" x2="820" y2="280" stroke="#5a6673" stroke-width="2.5"/>
+      <rect x="200" y="266.0" width="110" height="14.0" fill="#5a6673"/>
+      <rect x="360" y="266.0" width="110" height="14.0" fill="#5a6673"/>
+      <rect x="520" y="266.0" width="110" height="14.0" fill="#5a6673"/>
+      <rect x="680" y="42.0" width="110" height="238.0" fill="#d94040"/>
+      <line x1="170" y1="210.0" x2="820" y2="210.0" stroke="#003876" stroke-width="4" stroke-dasharray="12 8"/>
+    </svg>
+    <span class="fl fl-sub" style="left:25.50%;top:78.13%">$0.2$</span>
+    <span class="fl fl-sub" style="left:41.50%;top:78.13%">$0.2$</span>
+    <span class="fl fl-sub" style="left:57.50%;top:78.13%">$0.2$</span>
+    <span class="fl fl-red" style="left:73.50%;top:7.81%">$3.4$</span>
+    <span class="fl fl-blue fl-l" style="left:83.00%;top:65.63%">mean $1$</span>
+    <span class="fl fl-sub" style="left:25.50%;top:95.31%">$t = 1$</span>
+    <span class="fl fl-sub" style="left:41.50%;top:95.31%">$t = 2$</span>
+    <span class="fl fl-sub" style="left:57.50%;top:95.31%">$t = 3$</span>
+    <span class="fl fl-sub" style="left:73.50%;top:95.31%">$t = 4$</span>
+  </div>
+  <div class="highlight">Hypothesis behind the next score: nonmembers more often carry a few high-loss tokens</div>
+  <div class="cite">Toy array (checks/check-w11-llm-membership.py); hypothesis: Shi et al., ICLR 2024, &sect;3 (p4)</div>
+</div>
+
+<!-- S24 — Min-K Selects the Least Likely Positions -->
+<div class="slide">
+  <h2>Min-K Selects the Least Likely Positions</h2>
+  <div class="divider"></div>
+  <table class="w11l-tab">
+    <tr><th>position $t$</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+    <tr><td class="w11l-rh">NLL $-\ln p_t$</td><td>$0.2$</td><td>$0.2$</td><td>$0.2$</td><td class="w11l-red">$3.4$</td></tr>
+    <tr><td class="w11l-rh">probability $p_t$</td><td>$0.819$</td><td>$0.819$</td><td>$0.819$</td><td class="w11l-red">$0.033$</td></tr>
+    <tr><td class="w11l-rh">kept at $\kappa = 0.25$</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td><td class="w11l-red">&#10003;</td></tr>
+  </table>
+  <div class="highlight">Smallest probability = largest NLL: Min-K keeps the hardest positions</div>
+  <div class="cite">Toy record A (checks/check-w11-llm-membership.py); Min-K% Prob: Shi et al., ICLR 2024, &sect;3, Eq. 1 (p4)</div>
+</div>
+
+<!-- S25 — Finite Sequences Need a Rounding Rule -->
+<div class="slide">
+  <h2>Finite Sequences Need a Rounding Rule</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$m = \max\bigl(1, \lceil \kappa T \rceil\bigr), \qquad \kappa \in (0, 1]$$</div>
+  <table class="w11l-tab">
+    <tr><td class="w11l-rh">length $T$</td><td>$4$</td><td>$10$</td><td>$3$</td><td>any $T$</td></tr>
+    <tr><td class="w11l-rh">fraction $\kappa$</td><td>$0.25$</td><td>$0.2$</td><td>$0.2$</td><td>$1$</td></tr>
+    <tr><td class="w11l-rh">kept $m$</td><td class="w11l-hi">$1$</td><td class="w11l-hi">$2$</td><td class="w11l-hi">$1$</td><td class="w11l-hi">$T$</td></tr>
+  </table>
+  <p><strong>Classroom convention:</strong> ties go to the earlier position</p>
+  <div class="cite">Rounding and tie rule: classroom convention, not from the paper (checks/check-w11-llm-membership.py)</div>
+</div>
+
+<!-- S26 — Average the Selected Log Probabilities -->
+<div class="slide">
+  <h2>Average the Selected Log Probabilities</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$S_K(x) = \frac{1}{m}\sum_{t \in K(x)} \ln p_\theta(x_t \mid x_{\lt t})$$</div>
+  <p>$K(x)$: the $m$ <strong>positions</strong> with smallest probability; a repeated token counts at each position</p>
+  <p>$\kappa = 1$ keeps every position, so $S_K = -L_{\mathrm{mean}} = S$</p>
+  <div class="highlight">Larger $S_K$ supports IN, the same orientation as $S$</div>
+  <div class="cite">Shi et al., ICLR 2024, &sect;3, Eq. 1 (p4), in our notation; diagram by the speaker</div>
+</div>
+
+<!-- S27 — Two Sequences Can Share Mean Loss 1 -->
+<div class="slide">
+  <h2>Two Sequences Can Share Mean Loss 1</h2>
+  <div class="divider"></div>
+  <p><strong>Token NLL bars</strong> (nats, not probabilities); dashed line: mean $= 1$</p>
+  <!-- Bars: Y = 280 - 70 v; from checks --plots ("S27 bars"). -->
+  <div class="w11l-fig" style="max-width:900px">
+    <svg viewBox="0 0 1000 320">
+      <line x1="60" y1="280" x2="480" y2="280" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="540" y1="280" x2="960" y2="280" stroke="#5a6673" stroke-width="2.5"/>
+      <rect x="80" y="266.0" width="80" height="14.0" fill="#5a6673"/>
+      <rect x="180" y="266.0" width="80" height="14.0" fill="#5a6673"/>
+      <rect x="280" y="266.0" width="80" height="14.0" fill="#5a6673"/>
+      <rect x="380" y="42.0" width="80" height="238.0" fill="#d94040"/>
+      <rect x="560" y="210.0" width="80" height="70.0" fill="#5a6673"/>
+      <rect x="660" y="210.0" width="80" height="70.0" fill="#5a6673"/>
+      <rect x="760" y="210.0" width="80" height="70.0" fill="#5a6673"/>
+      <rect x="860" y="210.0" width="80" height="70.0" fill="#5a6673"/>
+      <line x1="60" y1="210.0" x2="480" y2="210.0" stroke="#003876" stroke-width="4" stroke-dasharray="12 8"/>
+      <line x1="540" y1="210.0" x2="960" y2="210.0" stroke="#003876" stroke-width="4" stroke-dasharray="12 8"/>
+    </svg>
+    <span class="fl fl-sub" style="left:12.00%;top:78.13%">$0.2$</span>
+    <span class="fl fl-sub" style="left:22.00%;top:78.13%">$0.2$</span>
+    <span class="fl fl-sub" style="left:32.00%;top:78.13%">$0.2$</span>
+    <span class="fl fl-red" style="left:42.00%;top:7.81%">$3.4$</span>
+    <span class="fl fl-sub" style="left:60.00%;top:58.75%">$1$</span>
+    <span class="fl fl-sub" style="left:70.00%;top:58.75%">$1$</span>
+    <span class="fl fl-sub" style="left:80.00%;top:58.75%">$1$</span>
+    <span class="fl fl-sub" style="left:90.00%;top:58.75%">$1$</span>
+    <span class="fl fl-sub" style="left:27.00%;top:95.31%">A: sum $4$, mean $1$</span>
+    <span class="fl fl-sub" style="left:75.00%;top:95.31%">B: sum $4$, mean $1$</span>
+  </div>
+  <div class="highlight">Same mean loss, so $S_A = S_B = -1$</div>
+  <div class="cite">Toy arrays (checks/check-w11-llm-membership.py); diagram by the speaker</div>
+</div>
+
+<!-- S28 — At κ = 0.25 the Tail Scores Differ -->
+<div class="slide">
+  <h2>At $\kappa = 0.25$ the Tail Scores Differ</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} S_K(A) &amp;= \ln p_4(A) = -3.4\\ S_K(B) &amp;= \ln p_1(B) = -1 \end{aligned}$$</div>
+  <p>$T = 4$, $\kappa = 0.25$, so $m = 1$; B's four-way tie goes to position 1</p>
+  <!-- Number line X = 100 + 200 (s + 4); from checks --plots ("S28 marks"). -->
+  <div class="w11l-fig" style="max-width:860px">
+    <svg viewBox="0 0 1000 150">
+      <line x1="80" y1="70" x2="920" y2="70" stroke="#5a6673" stroke-width="3"/>
+      <line x1="100" y1="60" x2="100" y2="80" stroke="#5a6673" stroke-width="3"/>
+      <line x1="300" y1="60" x2="300" y2="80" stroke="#5a6673" stroke-width="3"/>
+      <line x1="500" y1="60" x2="500" y2="80" stroke="#5a6673" stroke-width="3"/>
+      <line x1="700" y1="60" x2="700" y2="80" stroke="#5a6673" stroke-width="3"/>
+      <line x1="900" y1="60" x2="900" y2="80" stroke="#5a6673" stroke-width="3"/>
+      <circle cx="220.0" cy="70" r="13" fill="#d94040"/>
+      <circle cx="700.0" cy="70" r="13" fill="#5a6673"/>
+    </svg>
+    <span class="fl fl-red" style="left:22.00%;top:16.67%">A</span>
+    <span class="fl fl-grey" style="left:70.00%;top:16.67%">B</span>
+    <span class="fl fl-sub" style="left:10.00%;top:86.67%">$-4$</span>
+    <span class="fl fl-sub" style="left:30.00%;top:86.67%">$-3$</span>
+    <span class="fl fl-sub" style="left:50.00%;top:86.67%">$-2$</span>
+    <span class="fl fl-sub" style="left:70.00%;top:86.67%">$-1$</span>
+    <span class="fl fl-sub" style="left:90.00%;top:86.67%">$0$</span>
+  </div>
+  <div class="highlight">B ranks above A: an ordering of scores, with no membership labels</div>
+  <div class="cite">Toy arrays (checks/check-w11-llm-membership.py); diagram by the speaker</div>
+</div>
+
+<!-- S29 — The Score Focuses on Difficult Positions -->
+<div class="slide">
+  <h2>The Score Focuses on Difficult Positions</h2>
+  <div class="divider"></div>
+  <table class="w11l-tab">
+    <tr><th>record A, position</th><th>1</th><th>2</th><th>3</th><th>4</th><th>weighted NLL</th></tr>
+    <tr><td class="w11l-rh">NLL</td><td>$0.2$</td><td>$0.2$</td><td>$0.2$</td><td>$3.4$</td><td></td></tr>
+    <tr><td class="w11l-rh">mean weights</td><td>$\tfrac14$</td><td>$\tfrac14$</td><td>$\tfrac14$</td><td>$\tfrac14$</td><td class="w11l-hi">$1$</td></tr>
+    <tr><td class="w11l-rh">Min-K weights</td><td>$0$</td><td>$0$</td><td>$0$</td><td class="w11l-red">$1$</td><td class="w11l-red">$3.4$</td></tr>
+  </table>
+  <div class="highlight">Both average token NLL; Min-K puts all weight on the hardest position</div>
+  <div class="cite">Toy record A, $\kappa = 0.25$; scores are minus the weighted NLL (checks/check-w11-llm-membership.py)</div>
+</div>
+
+<!-- S30 — Rare Language Can Produce the Same Signal -->
+<div class="slide">
+  <h2>Rare Language Can Produce the Same Signal</h2>
+  <div class="divider"></div>
+  <!-- Diagram by the speaker: illustrative token split of a synthetic sentence with an invented term (red). -->
+  <div class="w11l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1100 170">
+      <rect x="20" y="20" width="110" height="70" rx="8" fill="#f4f6f9" stroke="#5a6673" stroke-width="2"/>
+      <rect x="142" y="20" width="90" height="70" rx="8" fill="#fbe3e3" stroke="#d94040" stroke-width="2.5"/>
+      <rect x="244" y="20" width="100" height="70" rx="8" fill="#fbe3e3" stroke="#d94040" stroke-width="2.5"/>
+      <rect x="356" y="20" width="90" height="70" rx="8" fill="#fbe3e3" stroke="#d94040" stroke-width="2.5"/>
+      <rect x="458" y="20" width="170" height="70" rx="8" fill="#f4f6f9" stroke="#5a6673" stroke-width="2"/>
+      <rect x="640" y="20" width="170" height="70" rx="8" fill="#f4f6f9" stroke="#5a6673" stroke-width="2"/>
+      <rect x="822" y="20" width="120" height="70" rx="8" fill="#f4f6f9" stroke="#5a6673" stroke-width="2"/>
+      <line x1="142" y1="110" x2="446" y2="110" stroke="#d94040" stroke-width="3"/>
+    </svg>
+    <span class="fl" style="left:6.82%;top:32.35%">The</span>
+    <span class="fl fl-red" style="left:17.00%;top:32.35%">gl</span>
+    <span class="fl fl-red" style="left:26.73%;top:32.35%">orb</span>
+    <span class="fl fl-red" style="left:36.45%;top:32.35%">ex</span>
+    <span class="fl" style="left:49.36%;top:32.35%">enzyme</span>
+    <span class="fl" style="left:65.91%;top:32.35%">cleaves</span>
+    <span class="fl" style="left:80.18%;top:32.35%">DNA</span>
+    <span class="fl fl-sub fl-red" style="left:26.73%;top:82.35%">invented term: high NLL</span>
+  </div>
+  <p><strong>Names, jargon,</strong> a new domain or a later period can all create a high-loss tail</p>
+  <div class="highlight">Token probabilities are not independent trials; no theorem says members lack hard tokens</div>
+  <div class="cite">Synthetic sentence and illustrative token split, no measured values; diagram by the speaker</div>
+</div>
+
+<!-- S31 — A Token Score Still Needs Matched Controls -->
+<div class="slide">
+  <h2>A Token Score Still Needs Matched Controls</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w11l-flow">
+    <div class="diagram-box">candidate $x$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$S_K$<span class="w11l-bsub">$\kappa$ fixed</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">threshold $t$<span class="w11l-bsub">fixed</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">matched held-out test</div>
+  </div>
+  <p><strong>Choose</strong> $\kappa$ and $t$ on development data, never on the final test set</p>
+  <div class="highlight">A new statistic needs the same matched evaluation as $S$</div>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S32 — Matched Evaluation -->
+<div class="slide section-slide left w11l-sec">
+  <div class="section-num">04</div>
+  <h1>Matched Evaluation</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Is the score detecting membership or a difference between datasets?</p>
+  <div class="diagram-flow w11l-flow">
+    <div class="diagram-box">IN records</div>
+    <div class="diagram-arrow">&harr;</div>
+    <div class="diagram-box">OUT records from the same context</div>
+  </div>
+</div>
+
+<!-- S33 — A Source Mismatch Can Mimic Membership -->
+<div class="slide">
+  <h2>A Source Mismatch Can Mimic Membership</h2>
+  <div class="divider"></div>
+  <table class="w11l-tab">
+    <tr><th>illustrative split</th><th>forum archive, 2019</th><th>news site, 2024</th></tr>
+    <tr><td class="w11l-rh">IN records</td><td class="w11l-hi">$100$</td><td>$0$</td></tr>
+    <tr><td class="w11l-rh">OUT records</td><td>$0$</td><td class="w11l-red">$100$</td></tr>
+  </table>
+  <p><strong>A source or date detector</strong> separates these sets perfectly without any membership signal</p>
+  <div class="highlight">If IN and OUT differ in context, a high score may measure the context</div>
+  <div class="cite">Illustrative counts, not data from a study; diagram by the speaker</div>
+</div>
+
+<!-- S34 — Match the Data-Generating Context -->
+<div class="slide">
+  <h2>Match the Data-Generating Context</h2>
+  <div class="divider"></div>
+  <div class="w11l-chips">
+    <div class="diagram-box"><span class="w11l-kb">Source:</span> same domain and collection</div>
+    <div class="diagram-box"><span class="w11l-kb">Time:</span> same creation period</div>
+    <div class="diagram-box"><span class="w11l-kb">Length:</span> same truncation and span</div>
+    <div class="diagram-box"><span class="w11l-kb">Tokenization:</span> same tokenizer and scored positions</div>
+  </div>
+  <div class="highlight">Matching removes known differences; it does not prove that none remain</div>
+  <div class="cite">Checklist by the speaker; matched split design follows Duan et al., COLM 2024, &sect;3 (p3)</div>
+</div>
+
+<!-- S35 — Near Duplicates Complicate Exact Labels -->
+<div class="slide">
+  <h2>Near Duplicates Complicate Exact Labels</h2>
+  <div class="divider"></div>
+  <!-- Candidate of 13 words, 7-word windows; word 12 differs from the training record (S08). Windows from checks --plots ("S35 windows"). -->
+  <div class="w11l-fig" style="max-width:920px">
+    <svg viewBox="0 0 1000 250">
+      <rect x="110" y="20" width="660" height="44" fill="#f4f6f9" stroke="#5a6673" stroke-width="2"/>
+      <rect x="770" y="20" width="60" height="44" fill="#fbe3e3" stroke="#d94040" stroke-width="2.5"/>
+      <rect x="830" y="20" width="60" height="44" fill="#f4f6f9" stroke="#5a6673" stroke-width="2"/>
+      <line x1="170" y1="20" x2="170" y2="64" stroke="#5a6673" stroke-width="1.5"/>
+      <line x1="230" y1="20" x2="230" y2="64" stroke="#5a6673" stroke-width="1.5"/>
+      <line x1="290" y1="20" x2="290" y2="64" stroke="#5a6673" stroke-width="1.5"/>
+      <line x1="350" y1="20" x2="350" y2="64" stroke="#5a6673" stroke-width="1.5"/>
+      <line x1="410" y1="20" x2="410" y2="64" stroke="#5a6673" stroke-width="1.5"/>
+      <line x1="470" y1="20" x2="470" y2="64" stroke="#5a6673" stroke-width="1.5"/>
+      <line x1="530" y1="20" x2="530" y2="64" stroke="#5a6673" stroke-width="1.5"/>
+      <line x1="590" y1="20" x2="590" y2="64" stroke="#5a6673" stroke-width="1.5"/>
+      <line x1="650" y1="20" x2="650" y2="64" stroke="#5a6673" stroke-width="1.5"/>
+      <line x1="710" y1="20" x2="710" y2="64" stroke="#5a6673" stroke-width="1.5"/>
+      <rect x="110" y="84" width="420" height="16" rx="4" fill="#003876"/>
+      <rect x="170" y="108" width="420" height="16" rx="4" fill="#003876"/>
+      <rect x="230" y="132" width="420" height="16" rx="4" fill="#003876"/>
+      <rect x="290" y="156" width="420" height="16" rx="4" fill="#003876"/>
+      <rect x="350" y="180" width="420" height="16" rx="4" fill="#003876"/>
+      <rect x="410" y="204" width="420" height="16" rx="4" fill="#b8c0c8"/>
+      <rect x="470" y="228" width="420" height="16" rx="4" fill="#b8c0c8"/>
+      1 FAILED
+    </svg>
+    <span class="fl fl-sub" style="left:14.00%;top:16.80%">1</span>
+    <span class="fl fl-sub" style="left:20.00%;top:16.80%">2</span>
+    <span class="fl fl-sub" style="left:26.00%;top:16.80%">3</span>
+    <span class="fl fl-sub" style="left:32.00%;top:16.80%">4</span>
+    <span class="fl fl-sub" style="left:38.00%;top:16.80%">5</span>
+    <span class="fl fl-sub" style="left:44.00%;top:16.80%">6</span>
+    <span class="fl fl-sub" style="left:50.00%;top:16.80%">7</span>
+    <span class="fl fl-sub" style="left:56.00%;top:16.80%">8</span>
+    <span class="fl fl-sub" style="left:62.00%;top:16.80%">9</span>
+    <span class="fl fl-sub" style="left:68.00%;top:16.80%">10</span>
+    <span class="fl fl-sub" style="left:74.00%;top:16.80%">11</span>
+    <span class="fl fl-sub fl-red" style="left:80.00%;top:16.80%">12</span>
+    <span class="fl fl-sub" style="left:86.00%;top:16.80%">13</span>
+    <span class="fl fl-sub fl-blue fl-l" style="left:80.00%;top:48.00%">found in training data</span>
+    <span class="fl fl-sub fl-grey fl-r" style="left:40.00%;top:89.60%">not found: contain word 12</span>
+  </div>
+  <p><strong>The 13-word candidate, 7-word windows:</strong> 5 of 7 found, overlap $5/7 \approx 71\%$</p>
+  <div class="highlight">Document-level deduplication still leaves shared phrases across records</div>
+  <div class="cite w11l-cite-left">Overlap: fraction of a candidate's $n$-grams found in training data (Duan et al., COLM 2024, &sect;3, p6); sentence synthetic; diagram by the speaker</div>
+</div>
+
+<!-- S36 — Duan Evaluates Known-Data Pretrained Models -->
+<div class="slide">
+  <h2>Duan Evaluates Known-Data Pretrained Models</h2>
+  <div class="divider"></div>
+  <table class="w11l-tab">
+    <tr><td class="w11l-rh">model</td><td class="w11l-lt">Pythia-DEDUP 12B, trained on the deduplicated Pile</td></tr>
+    <tr><td class="w11l-rh">IN / OUT</td><td class="w11l-lt">Pile train split / Pile test split</td></tr>
+    <tr><td class="w11l-rh">records</td><td class="w11l-lt">documents over 100 words, truncated to 200 words</td></tr>
+    <tr><td class="w11l-rh">shown here</td><td class="w11l-lt">Wikipedia, GitHub; LOSS and Min-K% Prob</td></tr>
+    <tr><td class="w11l-rh">metric</td><td class="w11l-lt">AUC: area under the ROC curve</td></tr>
+  </table>
+  <div class="cite">Duan et al., COLM 2024, &sect;3 (p3); selection of 2 of 7 domains and 2 of 5 attacks by the speaker</div>
+</div>
+
+<!-- S37 — Domain Gaps Exceed Score Gaps in the Selected Cells -->
+<div class="slide">
+  <h2>Domain Gaps Exceed Score Gaps in the Selected Cells</h2>
+  <div class="divider"></div>
+  <p class="w11l-key"><span class="w11l-kg">grey: LOSS</span> &middot; <span class="w11l-kb">blue: Min-K% Prob</span> &middot; dashed: chance, AUC $0.5$</p>
+  <!-- Bars Y = 340 - 300 AUC; from checks --plots ("S37 bars"). Full 0-1 scale. -->
+  <div class="w11l-fig" style="max-width:800px">
+    <svg viewBox="0 0 1000 380">
+      <line x1="100" y1="40" x2="100" y2="340" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="100" y1="340" x2="860" y2="340" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="92" y1="40" x2="100" y2="40" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="92" y1="190" x2="100" y2="190" stroke="#5a6673" stroke-width="2.5"/>
+      <rect x="140" y="185.2" width="110" height="154.8" fill="#5a6673"/>
+      <rect x="270" y="184.9" width="110" height="155.1" fill="#003876"/>
+      <rect x="560" y="136.6" width="110" height="203.4" fill="#5a6673"/>
+      <rect x="690" y="135.1" width="110" height="204.9" fill="#003876"/>
+      <line x1="100" y1="190" x2="860" y2="190" stroke="#d94040" stroke-width="2.5" stroke-dasharray="10 7"/>
+    </svg>
+    <span class="fl fl-sub fl-r" style="left:8.50%;top:10.53%">$1$</span>
+    <span class="fl fl-sub fl-r" style="left:8.50%;top:50.00%">$0.5$</span>
+    <span class="fl fl-sub fl-r" style="left:8.50%;top:89.47%">$0$</span>
+    <span class="fl fl-sub" style="left:19.50%;top:43.68%">$0.516$</span>
+    <span class="fl fl-sub" style="left:32.50%;top:43.68%">$0.517$</span>
+    <span class="fl fl-sub" style="left:61.50%;top:30.79%">$0.678$</span>
+    <span class="fl fl-sub" style="left:74.50%;top:30.26%">$0.683$</span>
+    <span class="fl" style="left:26.00%;top:95.26%">Wikipedia</span>
+    <span class="fl" style="left:68.00%;top:95.26%">GitHub</span>
+  </div>
+  <div class="highlight">Domain gap $0.162$; score gaps at most $0.005$</div>
+  <div class="cite w11l-cite-left">Duan et al., COLM 2024, Table 1 (p3), Pythia-DEDUP-12B; selected cells, not the best method (GitHub zlib $0.690$); plot by the speaker</div>
+</div>
+
+<!-- S38 — AUC Does Not Set a Low-FPR Operating Point -->
+<div class="slide">
+  <h2>AUC Does Not Set a Low-FPR Operating Point</h2>
+  <div class="divider"></div>
+  <div class="w11l-side">
+    <!-- Theoretical binormal ROC, unit-variance Gaussians with mean gap 1; from checks --plots ("S38 ..."). -->
+    <div class="w11l-fig" style="max-width:500px">
+      <svg viewBox="0 0 560 420">
+      <polygon points="120.0,369.5 120.0,369.4 120.0,369.1 120.0,368.8 120.1,368.4 120.1,367.9 120.1,367.2 120.2,366.4 120.2,365.3 120.3,363.9 120.5,362.3 120.6,360.2 120.9,357.8 121.2,354.8 121.6,351.4 122.1,347.3 122.8,342.5 123.6,337.1 124.7,330.9 126.1,323.9 127.7,316.1 129.8,307.4 132.2,298.0 135.2,287.7 138.6,276.8 142.7,265.1 147.5,252.8 152.9,240.1 159.1,226.9 166.1,213.5 173.9,200.0 182.6,186.5 192.0,173.1 202.3,159.9 213.2,147.2 224.9,134.9 237.2,123.2 249.9,112.3 263.1,102.0 276.5,92.6 290.0,83.9 303.5,76.1 316.9,69.1 330.1,62.9 342.8,57.5 355.1,52.7 366.8,48.6 377.7,45.2 388.0,42.2 397.4,39.8 406.1,37.7 413.9,36.1 420.9,34.7 427.1,33.6 432.5,32.8 437.3,32.1 441.4,31.6 444.8,31.2 447.8,30.9 450.2,30.6 452.3,30.5 453.9,30.3 455.3,30.2 456.4,30.2 457.2,30.1 457.9,30.1 458.4,30.1 458.8,30.0 459.1,30.0 459.4,30.0 459.5,30.0 459.7,30.0 459.8,30.0 459.8,30.0 459.9,30.0 459.9,30.0 459.9,30.0 460.0,30.0 460.0,30.0 460.0,30.0 460.0,30.0 460.0,370.0" fill="#003876" fill-opacity="0.12"/>
+        <line x1="120" y1="370" x2="460" y2="370" stroke="#5a6673" stroke-width="2.5"/>
+        <line x1="120" y1="370" x2="120" y2="30" stroke="#5a6673" stroke-width="2.5"/>
+      <polyline points="120.0,369.5 120.0,369.4 120.0,369.1 120.0,368.8 120.1,368.4 120.1,367.9 120.1,367.2 120.2,366.4 120.2,365.3 120.3,363.9 120.5,362.3 120.6,360.2 120.9,357.8 121.2,354.8 121.6,351.4 122.1,347.3 122.8,342.5 123.6,337.1 124.7,330.9 126.1,323.9 127.7,316.1 129.8,307.4 132.2,298.0 135.2,287.7 138.6,276.8 142.7,265.1 147.5,252.8 152.9,240.1 159.1,226.9 166.1,213.5 173.9,200.0 182.6,186.5 192.0,173.1 202.3,159.9 213.2,147.2 224.9,134.9 237.2,123.2 249.9,112.3 263.1,102.0 276.5,92.6 290.0,83.9 303.5,76.1 316.9,69.1 330.1,62.9 342.8,57.5 355.1,52.7 366.8,48.6 377.7,45.2 388.0,42.2 397.4,39.8 406.1,37.7 413.9,36.1 420.9,34.7 427.1,33.6 432.5,32.8 437.3,32.1 441.4,31.6 444.8,31.2 447.8,30.9 450.2,30.6 452.3,30.5 453.9,30.3 455.3,30.2 456.4,30.2 457.2,30.1 457.9,30.1 458.4,30.1 458.8,30.0 459.1,30.0 459.4,30.0 459.5,30.0 459.7,30.0 459.8,30.0 459.8,30.0 459.9,30.0 459.9,30.0 459.9,30.0 460.0,30.0 460.0,30.0 460.0,30.0 460.0,30.0" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="123.4" cy="338.6" r="9" fill="#d94040"/>
+      </svg>
+      <span class="fl fl-sub" style="left:21.43%;top:94.05%">$0$</span>
+      <span class="fl fl-sub" style="left:82.14%;top:94.05%">$1$</span>
+      <span class="fl fl-sub fl-r" style="left:19.64%;top:7.14%">$1$</span>
+      <span class="fl fl-sub" style="left:51.79%;top:95.24%">FPR $x$</span>
+      <span class="fl fl-sub fl-r" style="left:19.64%;top:50.00%">TPR $y$</span>
+      <span class="fl fl-blue" style="left:64.29%;top:71.43%">AUC $\approx 0.760$</span>
+      <span class="fl fl-sub fl-red fl-l" style="left:25.00%;top:78.57%">$x = 0.01$</span>
+    </div>
+    <div class="w11l-pair">
+      <div class="diagram-box">Theoretical: two unit-variance normals, means $1$ apart</div>
+      <div class="diagram-box">AUC averages over all $x$: $\approx 0.760$</div>
+      <div class="diagram-box">At $x = 0.01$: $y \approx 0.092$</div>
+    </div>
+  </div>
+  <div class="highlight">Report TPR at a fixed low FPR, not only AUC</div>
+  <div class="cite">Theoretical binormal curve (checks/check-w11-llm-membership.py); plot by the speaker</div>
+</div>
+
+<!-- S39 — Temporal Controls Change the Comparison -->
+<div class="slide">
+  <h2>Temporal Controls Change the Comparison</h2>
+  <div class="divider"></div>
+  <!-- Timeline X = 100 + 160 (year - 2019); March 2020 = 286.7, August 2023 = 833.3. Grey bar undated (same collection). -->
+  <div class="w11l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1100 290">
+      <rect x="100" y="40" width="187" height="40" rx="6" fill="#003876"/>
+      <rect x="100" y="110" width="187" height="40" rx="6" fill="#ffffff" stroke="#5a6673" stroke-width="2.5" stroke-dasharray="8 6"/>
+      <rect x="833" y="180" width="227" height="40" rx="6" fill="#d94040"/>
+      <line x1="100" y1="240" x2="1060" y2="240" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="100" y1="232" x2="100" y2="248" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="260" y1="232" x2="260" y2="248" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="420" y1="232" x2="420" y2="248" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="580" y1="232" x2="580" y2="248" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="740" y1="232" x2="740" y2="248" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="900" y1="232" x2="900" y2="248" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="1060" y1="232" x2="1060" y2="248" stroke="#5a6673" stroke-width="2.5"/>
+    </svg>
+    <span class="fl fl-sub fl-blue fl-l" style="left:27.27%;top:20.69%">members: Wikipedia dump before March 2020</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:27.27%;top:44.83%">original nonmembers: Pile test split (undated here)</span>
+    <span class="fl fl-sub fl-red fl-r" style="left:74.55%;top:68.97%">temporal nonmembers: from August 2023</span>
+    <span class="fl fl-sub" style="left:9.09%;top:92.41%">2019</span>
+    <span class="fl fl-sub" style="left:23.64%;top:92.41%">2020</span>
+    <span class="fl fl-sub" style="left:38.18%;top:92.41%">2021</span>
+    <span class="fl fl-sub" style="left:52.73%;top:92.41%">2022</span>
+    <span class="fl fl-sub" style="left:67.27%;top:92.41%">2023</span>
+    <span class="fl fl-sub" style="left:81.82%;top:92.41%">2024</span>
+    <span class="fl fl-sub" style="left:96.36%;top:92.41%">2025</span>
+  </div>
+  <p><strong>Temporal OUT</strong> differs from IN in time as well as membership</p>
+  <div class="highlight">Changing the OUT set changes the question the test answers</div>
+  <div class="cite w11l-cite-left">Duan et al., COLM 2024, &sect;4 (p7); bar ends schematic, start of members' period not given; diagram by the speaker</div>
+</div>
+
+<!-- S40 — Temporal Shift Changes the Overlap Distribution -->
+<div class="slide">
+  <h2>Temporal Shift Changes the Overlap Distribution</h2>
+  <div class="divider"></div>
+  <div class="w11l-figkey">
+    <img src="figs/duan2024-fig4.png" alt="Duan et al. Figure 4: histograms of 7-gram overlap for original and temporally shifted Wikipedia nonmembers">
+    <div class="w11l-pair">
+      <div class="diagram-box"><span class="w11l-kb">x:</span> % of a record's 7-grams found in training data</div>
+      <div class="diagram-box"><span class="w11l-kb">y:</span> proportion of nonmember records</div>
+      <div class="diagram-box"><span class="w11l-kr">Result:</span> temporal nonmembers sit at lower overlap</div>
+    </div>
+  </div>
+  <div class="highlight">Both axes describe overlap, not attack success</div>
+  <div class="cite">Duan et al., COLM 2024 &mdash; Figure 4 (cropped), p8; key by the speaker</div>
+</div>
+
+<!-- S41 — The Figure Diagnoses a Difference, Not Its Only Cause -->
+<div class="slide">
+  <h2>The Figure Diagnoses a Difference, Not Its Only Cause</h2>
+  <div class="divider"></div>
+  <div class="w11l-two">
+    <div class="card">
+      <h3>Shows</h3>
+      <p>Temporal nonmembers share fewer 7-grams with training data</p>
+      <p>Their AUCs are higher than with original nonmembers</p>
+    </div>
+    <div class="card">
+      <h3>Does not show</h3>
+      <p>Why: the authors “speculate” about new terms</p>
+      <p>Earlier results: “inconclusive” if due solely to the shift</p>
+    </div>
+  </div>
+  <div class="highlight">Thresholds from shifted nonmembers “end up testing for temporal shift rather than membership”</div>
+  <div class="cite">Duan et al., COLM 2024, &sect;4 (p8), Table 3 (p8)</div>
+</div>
+
+<!-- S42 — Separate Choosing and Evaluating the Test -->
+<div class="slide">
+  <h2>Separate Choosing and Evaluating the Test</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w11l-flow">
+    <div class="diagram-box">fit<span class="w11l-bsub">development split 1</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">select $\kappa$, $t$<span class="w11l-bsub">development split 2</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">evaluate<span class="w11l-bsub">test split, once</span></div>
+  </div>
+  <p><strong>Choosing</strong> $\kappa$ or $t$ by test-set AUC makes the reported number optimistic</p>
+  <div class="highlight">Fit, select and evaluate on disjoint matched splits</div>
+  <div class="cite">Protocol by the speaker; diagram by the speaker</div>
+</div>
+
+<!-- S43 — Report Uncertainty at Low False-Positive Rates -->
+<div class="slide">
+  <h2>Report Uncertainty at Low False-Positive Rates</h2>
+  <div class="divider"></div>
+  <!-- 1000 OUT records drawn as a 100 x 10 pattern grid; none flagged (illustrative). -->
+  <div class="w11l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1000 110">
+      <defs><pattern id="w11l-grid" x="50" y="10" width="9" height="9" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="7" height="7" fill="#b8c0c8"/></pattern></defs>
+      <rect x="50" y="10" width="900" height="90" fill="url(#w11l-grid)"/>
+    </svg>
+  </div>
+  <p><strong>Illustrative:</strong> $n_0 = 1000$ OUT records, none flagged, so observed $x = 0$</p>
+  <div class="math-block">$$\text{if true } x = 0.001: \quad P(\text{no false positives}) = (1 - 0.001)^{1000} \approx 0.368$$</div>
+  <div class="highlight">Zero observed FPR is not zero population FPR: report an interval</div>
+  <div class="cite">Illustrative counts (checks/check-w11-llm-membership.py); diagram by the speaker</div>
+</div>
+
+<!-- S44 — A Failed Attack Is Not a DP Guarantee -->
+<div class="slide">
+  <h2>A Failed Attack Is Not a DP Guarantee</h2>
+  <div class="divider"></div>
+  <div class="w11l-two">
+    <div class="card">
+      <h3>Membership evaluation</h3>
+      <p>One attack, one score, one finite split</p>
+      <p>Estimates $(x, y)$ for that test only</p>
+    </div>
+    <div class="card">
+      <h3>$(\varepsilon, \delta)$-DP</h3>
+      <p>Every neighbouring pair, every event</p>
+      <p>Every test obeys $y \le e^{\varepsilon} x + \delta$</p>
+    </div>
+  </div>
+  <div class="highlight">A weak attack bounds nothing; a strong one gives a lower bound on leakage</div>
+  <div class="cite">Bound: the $(\varepsilon, \delta)$-DP event inequality applied to the event “test says IN”; diagram by the speaker</div>
+</div>
+
+<!-- S45 — A Credible Claim Names Its Experiment -->
+<div class="slide">
+  <h2>A Credible Claim Names Its Experiment</h2>
+  <div class="divider"></div>
+  <div class="w11l-chips">
+    <div class="diagram-box">model and version</div>
+    <div class="diagram-box">training data and stage</div>
+    <div class="diagram-box">record unit and scored span</div>
+    <div class="diagram-box">access: losses or text only</div>
+    <div class="diagram-box">score, with $\kappa$ if Min-K</div>
+    <div class="diagram-box">matched splits and controls</div>
+    <div class="diagram-box">error target: $y$ at fixed $x$</div>
+  </div>
+  <div class="highlight">Without these, a reported AUC cannot be interpreted</div>
+  <div class="cite">Checklist by the speaker</div>
+</div>
+
+<!-- S46 — Synthesis -->
+<div class="slide section-slide left w11l-sec">
+  <div class="section-num">05</div>
+  <h1>Synthesis</h1>
+  <div class="divider"></div>
+  <p class="subtitle">What a membership score can and cannot support</p>
+  <div class="diagram-flow w11l-flow">
+    <div class="diagram-box">score</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">matched test</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">scoped claim</div>
+  </div>
+</div>
+
+<!-- S47 — The Same Text Can Raise Different Privacy Questions -->
+<div class="slide">
+  <h2>The Same Text Can Raise Different Privacy Questions</h2>
+  <div class="divider"></div>
+  <!-- Diagram by the speaker: one candidate text, three distinct questions. -->
+  <div class="w11l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1100 300">
+      <rect x="450" y="20" width="200" height="70" rx="10" fill="#003876"/>
+      <line x1="520" y1="90" x2="190" y2="182" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="550" y1="90" x2="550" y2="182" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="580" y1="90" x2="910" y2="182" stroke="#5a6673" stroke-width="2.5"/>
+      <rect x="20" y="185" width="340" height="95" rx="10" fill="#f4f6f9" stroke="#003876" stroke-width="2.5"/>
+      <rect x="380" y="185" width="340" height="95" rx="10" fill="#f4f6f9" stroke="#003876" stroke-width="2.5"/>
+      <rect x="740" y="185" width="340" height="95" rx="10" fill="#f4f6f9" stroke="#003876" stroke-width="2.5"/>
+    </svg>
+    <span class="fl fl-white" style="left:50.00%;top:18.33%">text $x$</span>
+    <span class="fl fl-blue" style="left:17.27%;top:73.33%">membership</span>
+    <span class="fl fl-sub" style="left:17.27%;top:85.00%">was $x$ in the training set?</span>
+    <span class="fl fl-blue" style="left:50.00%;top:73.33%">memorization</span>
+    <span class="fl fl-sub" style="left:50.00%;top:85.00%">can the model reproduce $x$?</span>
+    <span class="fl fl-blue" style="left:82.73%;top:73.33%">origin</span>
+    <span class="fl fl-sub" style="left:82.73%;top:85.00%">from a watermarked model?</span>
+  </div>
+  <div class="highlight">None of the three establishes that the content of $x$ is true</div>
+  <div class="cite w11l-cite-left">Carlini et al., USENIX Security 2019; Hayes et al., NAACL 2025; Dathathri et al., Nature 2024 (SynthID); diagram by the speaker</div>
+</div>
+
+<!-- S48 — Does a High Score Prove Membership? No -->
+<div class="slide">
+  <h2>Does a High Score Prove Membership? No</h2>
+  <div class="divider"></div>
+  <div class="w11l-algo">
+    <ol>
+      <li>A score ranks records; only a threshold turns it into a decision</li>
+      <li>Error rates come from a matched held-out test, with uncertainty</li>
+      <li>Rare language or a shifted OUT set can raise the score too</li>
+    </ol>
+  </div>
+  <div class="highlight">A high score is evidence within a declared experiment, not proof for one record</div>
+  <div class="cite">Summary by the speaker</div>
+</div>
+
+<!-- S49 — Define the Record, Score It, Test the Controls -->
+<div class="slide">
+  <h2>Define the Record, Score It, Test the Controls</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w11l-flow">
+    <div class="diagram-box">record<span class="w11l-bsub">unit, stage, span</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">score<span class="w11l-bsub">$S$ or $S_K$</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">matched test<span class="w11l-bsub">held out, once</span></div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">scoped claim<span class="w11l-bsub">$y$ at fixed $x$</span></div>
+  </div>
+  <p><strong>Membership, memorization and origin</strong> are separate questions; a failed attack is not DP</p>
+  <div class="highlight">The claim holds for the declared model, records and controls</div>
+  <div class="cite">Recap by the speaker; diagram by the speaker</div>
+</div>
+
+<!-- S50 — Questions? -->
+<div class="slide end-slide no-footer">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Sequence loss &middot; Min-K% Prob &middot; matched evaluation</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 50</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

@@ -141,9 +141,11 @@ for k in range(1, 400):
 check("e^eps/(e^eps-1)^2 = 1/(4 sinh^2(eps/2)); sinh(u)>u; kappa<1/2 on eps in (0,8)", ok)
 check("kappa(1e-6) within 1e-12 of 1/2", abs(kappa("0.000001") - Decimal("0.5")) < Decimal("1e-12"))
 
-# correction to original (c): n eps^2 Var_local = 2 kappa < 1 < 1+eps, so (1+eps)/(n eps^2) overstates
-ok = all(2 * float(kappa(str(k / 50))) < 1 < 1 + k / 50 for k in range(1, 400))
-check("n eps^2 Var_local < 1 < 1+eps: the (1+eps)/(n eps^2) step overstates", ok)
+# leading-order approximation (c): n eps^2 Var_local = 2 kappa -> 1, and < 1 at finite eps,
+# so 1/(n eps^2) is the small-eps leading term, not an exact finite-eps formula
+ok = all(2 * float(kappa(str(k / 50))) < 1 for k in range(1, 400))
+ok &= abs(2 * kappa("0.000001") - 1) < Decimal("1e-11")
+check("n eps^2 Var_local = 2 kappa: -> 1 as eps -> 0, < 1 at finite eps (leading term not exact)", ok)
 
 # illustrative recap numbers n=1000, eps=1
 n = 1000

@@ -4,10 +4,10 @@ deck: courses/privacy/lectures/04-llm-privacy/ (six new main decks and six paire
 audience / mode / duration: master's students; rigorous selected theory with stepwise LLM background; W9–W11 each120-minute lecture+60-minute historical problem session (540min total)
 baseline: a7b70fc195c20f6cabcc264315b3e68dbe169271
 id commit: e9891bf00ae9367fa57561bfbcb05a2b6a4277e5 (pushed; all12HTML changes verified attribute-only)
-branch: 2026-12-24-privacy-w09-w11 (REST-verified pushed head 20290e22fcd1a9a264e37fc6eb9fc9f30927411c)
+branch: 2026-12-24-privacy-w09-w11 (REST-verified pushed head fcc2788f03c53f62e81c8c11458d166a94ae1384)
 pr: none; child of 2026-12-23-privacy-14week-refactor, no separate PR
-state: in-work
-round: 2 of 3
+state: approved
+round: 3 of 3
 albert decisions:
   - 2026-12-23 20:15KST C18 approves parentplan-v2 stages1–3; C19–C22 authorize sequential folders, per-folder commits, actual-limit five-hour recovery and brief Slack commit/limit updates. This full stage4 plan implements that approval without curriculum/time/depth changes.
   - 2026-12-24: parent integration checkpointa7b70fc195c20f6cabcc264315b3e68dbe169271 verified as direct child of approved folder3 closeout478926a2189686662bf3c65a2b8de7244a10a794. Only parent job/evidence/work-r0-folder3 logs changed; frozen earlier reports unchanged; all six reviewer parent records matched before living updates; GitHub REST parent head matches. Course incomplete3/6integrated,639main+639notes,1440min. Administrative verification does not consume a parent content-review round.
@@ -44,12 +44,17 @@ albert decisions:
   - 2026-12-24 round2 complete at20290e22fcd1a9a264e37fc6eb9fc9f30927411c: verdict revise. Substantive F01–F11 closed, F12 exhibits implemented; F13–F14 taken. One new blockerF15: W9S48/p51 header+4data rows+highlight=6 body elements; remove redundant header or equivalent compliant simplification. F16 has two optional wording precisions. No other blocking visual/content defect on68changed/adjacent main pages and69note articles reviewed.248main+248notes540min unchanged; checks/lint clean. E24 appended.
   - review-r2 work order issued; statein-work,round2/3 consumed, plan-v2 unchanged. FixF15/dispositionF16, preserveIDs/time/content, refresh own records/scoped pointers, return completework-r3 exactpushedSHA/commitpurposes/checks/changed+neighbourrenders. Round3 is the final normal round; remaining blockers then escalate. Parentstilla7b70fc3/6integrated; no parentrecords/integration/laterfolder/F09/PR/merge authorization. Noactualsessionlimit/timer. Slack new-commit update already sent (133); no duplicate review-round post.
 
+  - 2026-12-24 02:13KST: complete work-r3 received at fcc2788f03c53f62e81c8c11458d166a94ae1384; GitHub REST child head matches. All seven reviewer records byte-identical before this living update. Content97d69c55d2806a708a302e1e5f053e6811a0a332 changes only F15/F16 and one shifted leaf pointer; report commit touches child logs only. State in-review, round3/3 (final normal round). Independent changed-page/note/neighbour recheck underway; no approval yet. Parent/laterfolders/F09/PR/merge held; no actual session limit/timer.
+
+  - 2026-12-24 final round3 review complete: fcc2788f03c53f62e81c8c11458d166a94ae1384 approved, no open blockers. F15 header removed with all content/ID/three minutes preserved; F16 both taken. F01–F14 remain closed. Nine relevant main pages and paired notes independently rechecked, three narrow note screenshots inspected; six checks/twelve lints, element budgets and scoped pointers pass. Counts248main+248notes540min unchanged. E25 appended; plan-v2 unchanged. Work-r3 W11p43 ID typo corrected in review-r3 only: S43, not S42.
+  - Next authorized action is child-log-only closeout directly afterfcc2788: copy review-r3 unchanged, refresh childjob/requests/evidence, preserve frozen records, push and return exactSHA/changedpaths. No teaching/check/outline/parentrecord/F09 edits afterreviewedhead. Reviewer verifies all post-review commits before any separate parent-integration pointer. Parent RESTa7b70fc reverified,3/6integrated639main+639notes1440min; child approval is not integration. Folders5–6/PR/merge held, no actual limit/timer.
+
 ## Sizing and gate
 Large: three new lectures and three historical problem sessions in a structural refactor. Parent approved audience/objectives/exclusions/evidence/argument/time budgets supply stages1–3. This plan is the complete stage4 work order. Maximum three review rounds; only blockers trigger another. Reviewer writes planning/review records only, never teaching sources or commits.
 
 ## Records and next action
 - requests.md: unchangedC01–C22, append-only.
-- evidence.md: E01–E24, append-only; source facts, checked examples, round1 clarifications and independent QA. Corrections supersede only the wording/adoption choices they explicitly name.
+- evidence.md: E01–E25, append-only; source facts, checked examples, round1 clarifications and independent QA. Corrections supersede only the wording/adoption choices they explicitly name.
 - plan-v1.md: frozen historical specification. plan-v2.md: complete active round2 specification, same scope/time, with explicit corrections and accepted split mapping. Both frozen once announced.
-- review-r1.md: frozen historical round1 verdict revise. review-r2.md: frozen round2 verdict revise; F15 alone blocks, F16 optional.
-- job.md: living header. Next expected pointer: complete work-r3 with exact pushed SHA. Copy only this child's current records, not parent living updates.
+- review-r1.md: frozen historical round1 verdict revise. review-r2.md: frozen round2 verdict revise. review-r3.md: final round3 approved; F15/F16 closed.
+- job.md: living header. Next expected handoff: exact pushed child-log-only closeout SHA directly after fcc2788; parent integration remains held. Copy only this child's current records, not parent living updates.

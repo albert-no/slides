@@ -1,0 +1,19 @@
+job: 2026-12-23-infotheory-w05-w08-clarity
+size: medium
+deck: courses/infotheory/lectures/03-lossy-quantization/ (lectures05–08 and problems05–08 with paired notes)
+audience / mode / duration: AAI5016 master's / rigorous, friendlier stepwise exposition / four90-minute lectures and four40-minute problem sessions
+baseline: 494dec7ca9b08d104fd11100c8145c92f6570ecd
+id commit: inherited IDs; splits accompany main/note content, no new ID-only pass
+branch: 2026-12-23-infotheory-w05-w08-clarity (slides creates from exact494dec7 under complete plan-v1; parent stays494dec7 during child work/review)
+pr: 86 — https://github.com/albert-no/slides/pull/86 (existing cumulative parent PR; no child PR)
+state: in-work
+round: 0; as needed under Albert C27
+albert decisions:
+  - C24–C26 require more friendly steps, fuller application context and meaningful plain-text hierarchy. C27 authorizes as-needed reviews and sequential continuation without a fresh routine approval gate.
+  - Medium: preserve the existing four-week argument, source set, proofs, historical problems and90/40 targets; no new theorem or literature unit. Re-size only if a genuine scope expansion is proposed.
+  - W4 approved b4b4e80 and child-log closeout494dec7 verified; parent local/origin/PR86 independently verified494dec7 after the08:52KST pointer, open/unmerged, base/main0f511326363c1080354ebb4b16b13ce89b329de5. No new integration commit. Integration gate complete; complete plan-v1 now releases this folder only.
+  - Complete plan-v1: targets65/74/66/81 lecture pages and29/27/32/39 problem pages,413 total versus248; all248 baseline group budgets, section totals,90/40 targets and student work pauses preserved. E01–E18 inherited source register plus E19–E22 current context/locators/checks; all six existing numerical suites rerun and pass.
+  - Scope P1–P6: the eight folder3 main/note pairs and needed local checks/diagrams; shared exact outlines/counts and W4 status-only refresh. Full existing proofs and historical questions remain; new context unpacks weights/activations, payload, layer output and query/key/value/cache reuse. No new theorem/benchmark/survey unit.
+  - First record copies child job/requests/evidence/plan-v1, current parent job/requests/evidence and completed W4 clarity job.md unchanged. Reviewer scratch and frozen historical records are not copied/rewritten. Initial work-r1 must report full all-page source/content then visual audits, ID/pacing map and preserved files.
+  - P05 outdated W4 source locators must be repaired (E21). W9–W10/W11–W12 references to current L06/L07 ranges are deferred to their own clarity jobs, with exact replacement locators supplied in this report. Parent E45 W9 prerequisite repairs remain due.
+  - Next handoff: exact pushed work-r1; report each intervening commit local/pushed. As-needed review under C27, then child-log-only closeout and separate verified parent integration. W9–W14 teaching held. PR86 sole cumulative PR; no merge/main/force push or branch deletion. No actual usage-limit event or recovery timer.

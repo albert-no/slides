@@ -155,6 +155,7 @@ check("S36 note: order grid {2,5,10,20} gives 11.763, 3.503, 2.529, 3.106",
 check("S36 note: grid minimum is at order 10", min(grid, key=grid.get) == 10)
 cont = A + 2 * math.sqrt(A * math.log(10**5))
 astar = 1 + math.sqrt(math.log(10**5) / A)
+check("S36 note: certified pair 2.530 >= exact order-10 bound > 2.529 (E19)", 2.530 >= eps10 > 2.529 and math.ceil(eps10 * 1000) / 1000 == 2.530)
 check("S36 note: continuous optimum 2.524 at alpha* = 10.597 (E07)",
       round(cont, 3) == 2.524 and abs(cont - 2.524262956) < 1e-9 and round(astar, 3) == 10.597)
 check("S36 note: continuous optimum <= grid value (sufficient bounds only)", cont <= eps10)

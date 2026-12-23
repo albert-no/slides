@@ -152,6 +152,10 @@ check("S46 alpha* = 10.597 (3 dp)", round(astar, 3) == 10.597)
 check("S46 eps* = A + 2 sqrt(A lambda) = 2.524 (3 dp) and = 2.524262956 (9 dp, E16)", round(estar, 3) == 2.524 and round(estar, 9) == 2.524262956)
 check("E16 order-10 value 2.529213941 (9 dp)", round(eps_bound(10), 9) == 2.529213941)
 check("S46 eps_bound(alpha*) equals A + 2 sqrt(A lambda) (1e-12)", abs(eps_bound(astar) - estar) < 1e-12)
+# E19: certified decimal pairs on S46b are rounded up, never below the computed bound
+check("S46b certified grid pair 2.530 >= eps_bound(10); 2.529 would be below it", 2.530 >= eps_bound(10) > 2.529)
+check("S46b certified continuous pair 2.525 >= eps*; 2.524 would be below it", 2.525 >= estar > 2.524)
+check("S46b 2.530, 2.525 are the 3-dp upward roundings", math.ceil(eps_bound(10) * 1000) / 1000 == 2.530 and math.ceil(estar * 1000) / 1000 == 2.525)
 # AM-GM: A t + lambda/t >= 2 sqrt(A lambda) on a dense grid, equality at t*
 ok = all(float(A) * t + lam / t >= 2 * math.sqrt(float(A) * lam) - 1e-12 for t in [0.01 * k for k in range(1, 20000)])
 check("S45 AM-GM lower bound holds on t in (0,200) grid; equality at t*", ok and abs(float(A) * tstar + lam / tstar - 2 * math.sqrt(float(A) * lam)) < 1e-12)

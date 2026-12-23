@@ -109,4 +109,4 @@ Results with proofs on slides: the clipped length is min(‖g‖, C) (S16 `:409`
 | **Sanity checks** | S17–S20b: identical laws, equal variance, reversed KL, finite KL vs unbounded loss, Rényi match | 19–25 | 10 | `:302-406` |
 | Check and close | S21–S22 | 26–27 | 5 | `:417-443` |
 
-Corrections of the archived HW3 Q4 prompt and solution are labelled on S05, S10 and S12.
+Corrections of the archived HW3 Q4 prompt (variance indices, S05) and solution (density normalizer, S10) are labelled. S12 spells out the archive's valid cross-term expectation step as a pointwise expansion; it is an elaboration, not a correction.

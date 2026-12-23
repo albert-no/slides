@@ -26,6 +26,12 @@ What is verified:
   * Figure assets exist and are referenced (raster crops are checked visually, not here).
   * Structure: deck comment IDs == note comment IDs, titles match, slide counter,
     numbered articles, section budgets equal the plan, elapsed time ends at 120.
+  * Per-row timing: minutes of split pages (S04a/b, S20a/b, S32a/b, S33a/b) summed per parent
+    ID equal plan-v2's row minutes for every row S01-S53.
+  * Hygiene (review r1 F11): no leaked check stdout (PASS/FAIL/ALL PASS/N FAILED lines),
+    no "slide slide", no orphan entity fragments (ldquo; etc. without &) in deck or note.
+  * Review r1 wording guards: S32a shows a 3 x 3 set-by-metric table and the ROUGE-L
+    definition on main; NPO/TOFU expanded on main; S38 finding title.
 """
 import math
 import os
@@ -299,6 +305,21 @@ if os.path.exists(deck) and os.path.exists(note):
         elapsed_ok &= (F(el) == run)
     check(f"structure: section budgets equal the plan {dict((k, float(v)) for k, v in sums.items())}", sums == plan)
     check("structure: elapsed column is cumulative and ends at 120", elapsed_ok and run == 120)
+    plan_rows = {"S01": ".5", "S02": ".5", "S03": ".5", "S04": "3", "S05": "2.5", "S06": "3", "S07": "3",
+                 "S08": "3", "S09": "2.5", "S10": "1.5", "S11": ".5", "S12": "3", "S13": "3", "S14": "2",
+                 "S15": "2", "S16": "2", "S17": "3", "S18": "3", "S19": "2", "S20": "3", "S21": "3",
+                 "S22": "2.5", "S23": "2", "S24": "2", "S25": "3", "S26": "3", "S27": "1", "S28": ".5",
+                 "S29": "3", "S30": "2", "S31": "3", "S32": "3", "S33": "3", "S34": "3", "S35": "2",
+                 "S36": "2", "S37": "2.5", "S38": "2.5", "S39": "2", "S40": "1.5", "S41": ".5", "S42": "3",
+                 "S43": "3", "S44": "3", "S45": "3", "S46": "3", "S47": "2.5", "S48": "2", "S49": ".5",
+                 "S50": "3", "S51": "3", "S52": "3", "S53": ".5"}
+    row_sum = {}
+    for sid, (_, mins, _) in zip(nid, paces):
+        key = re.match(r"S\d+", sid).group(0)
+        row_sum[key] = row_sum.get(key, F(0)) + F(mins)
+    bad = [k for k in plan_rows if row_sum.get(k) != F(plan_rows[k])]
+    check(f"structure: per-row minutes (splits summed by parent ID) equal plan-v2 for all {len(plan_rows)} rows"
+          + (f" -- mismatches {bad}" if bad else ""), not bad and set(row_sum) == set(plan_rows))
     order = []
     for sec, _, _ in paces:
         if not order or order[-1] != sec:
@@ -306,8 +327,23 @@ if os.path.exists(deck) and os.path.exists(note):
     check("structure: sections appear once each, in plan order", order == list(plan))
     check("note: intro states 120 minutes and the five subtotals",
           all(s in ntxt for s in ["120 minutes", "Forgetting and retention", "20 min", "40 min", "30 min", "10 min"]))
-    check("note: no orphan entity fragments", not re.search(r"(?<!&)(ldquo;|rdquo;|mdash;|middot;)", ntxt)
-          and "&amp;mdash;" not in ntxt)
+    for lbl, txt in (("note", ntxt), ("deck", dtxt)):
+        check(f"{lbl}: no orphan entity fragments",
+              not re.search(r"(?<!&)\b(ldquo|rdquo|lsquo|rsquo|mdash|ndash|middot|sect|asymp|times|rarr|darr);", txt)
+              and "&amp;mdash;" not in txt)
+        check(f"{lbl}: no leaked check stdout or doubled words ('slide slide')",
+              not re.search(r"^\s*(PASS |FAIL |ALL PASS|\d+ FAILED|INFO )", txt, re.M)
+              and not re.search(r"\b([A-Za-z]{2,}) \1\b", re.sub(r"<[^>]+>|\$[^$]*\$", " ", txt).replace("&nbsp;", " ")))
+        check(f"{lbl}: no control characters (e.g. TeX \\t/\\f eaten as escapes)",
+              not re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", txt) and "\t" not in txt.split("<body")[-1])
+    s32a = dtxt[dtxt.index('data-slide-id="S32a"'):dtxt.index('data-slide-id="S32b"')]
+    check("S32a: 3 x 3 table (3 metric headers, 3 set rows, 9 marks) and ROUGE-L definition in body",
+          s32a.count("<th>") == 4 and s32a.count('class="lu-rh"') == 3 and s32a.count("&#10003;") == 9
+          and "longest-common-subsequence overlap with the reference answer" in s32a.split('class="cite"')[0])
+    check("main: NPO and TOFU expanded at first substantive use (S06, S29)",
+          "Negative Preference Optimization" in dtxt[dtxt.index('data-slide-id="S06"'):dtxt.index('data-slide-id="S07"')]
+          and "Task of Fictitious Unlearning" in dtxt[dtxt.index('data-slide-id="S29"'):dtxt.index('data-slide-id="S30"')])
+    check("S38: finding title", "<h2>NPO's Reported P-Value Rises Here</h2>" in dtxt)
 else:
     check("structure: deck and note files exist", False)
 

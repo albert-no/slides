@@ -12,8 +12,8 @@ The pre-refactor six-folder series (`01-dp/` … `06-watermark/`) is archived in
 | 4–6 | `02-private-learning/` | Approximate DP, Rényi accounting and DP-SGD | built, approved (job `2026-12-23-privacy-w04-w06`, review-r3) and integrated on the course branch |
 | 7–8 | `03-membership-inference/` | Membership inference as hypothesis testing | built, approved (job `2026-12-23-privacy-w07-w08`, review-r2) and integrated on the course branch |
 | 9–11 | `04-llm-privacy/` | LLM memorization, watermarking and LLM membership inference | built, approved (job `2026-12-24-privacy-w09-w11`, review-r3) and integrated on the course branch |
-| 12–13 | `05-data-removal/` | Machine unlearning | built, in review (job `2026-12-24-privacy-w12-w13`) |
-| 14 | `06-agent-privacy/` | Recent privacy risks in agentic AI | planned (stub only) |
+| 12–13 | `05-data-removal/` | Machine unlearning | built, approved (job `2026-12-24-privacy-w12-w13`, review-r3) and integrated on the course branch |
+| 14 | `06-agent-privacy/` | Recent privacy risks in agentic AI | built, in review (job `2026-12-24-privacy-w14`); not approved |
 
 ## Weekly map
 
@@ -32,9 +32,9 @@ The pre-refactor six-folder series (`01-dp/` … `06-watermark/`) is archived in
 | 11 | `04-llm-privacy/` | LLM membership inference and evaluation — `w11-llm-membership.html` (50 slides) | Generalization gap and threshold leakage — `w11-problems.html` (34 slides) |
 | 12 | `05-data-removal/` | Unlearning as comparison with retraining — `w12-convex-unlearning.html` (56 slides) | Influence deletion: historical problems — `w12-problems.html` (32 slides) |
 | 13 | `05-data-removal/` | LLM unlearning: forgetting and retention — `w13-llm-unlearning.html` (57 slides) | Gaussian unlearning comparisons: historical problems — `w13-problems.html` (28 slides) |
-| 14 | `06-agent-privacy/` | Recent privacy risks in agentic AI | planned |
+| 14 | `06-agent-privacy/` | Recent privacy risks in agentic AI — `w14-agent-privacy.html` (54 slides) | NPO gradient weights: historical problems — `w14-problems.html` (36 slides) |
 
-Built so far: weeks 1–11, 11 lecture decks and 11 problem decks with 22 paired notes. They have 887 main pages (586 lecture + 301 problem): weeks 1–3 have 220 (152 + 68), weeks 4–6 have 253 (170 + 83), weeks 7–8 have 166 (106 + 60) and weeks 9–11 have 248 (158 + 90). Authored time is 11 × (120 + 60) = 1980 minutes. Weeks 1–11 are approved and integrated; these are the integrated totals. Weeks 12–13 are built, in review, and are not yet integrated: 173 main pages (113 lecture + 60 problem) with 173 paired notes and 4 × 90 = 360 minutes. Counting them, the built tree has 1060 main pages, 1060 notes and 2340 minutes. Week 14 is not built; its row lists the title only and its files do not exist yet.
+Integrated so far: weeks 1–13, 13 lecture decks and 13 problem decks with 26 paired notes. They have 1060 main pages: weeks 1–3 have 220 (152 + 68), weeks 4–6 have 253 (170 + 83), weeks 7–8 have 166 (106 + 60), weeks 9–11 have 248 (158 + 90) and weeks 12–13 have 173 (113 + 60). Authored time is 13 × (120 + 60) = 2340 minutes (weeks 12–13: 2 × 120 + 2 × 60 = 360). Weeks 1–13 are approved and integrated; these are the integrated totals: 1060 main pages, 1060 notes, 2340 minutes. Week 14 is built, in review and not yet approved or integrated: 90 main pages (54 lecture + 36 problem) with 90 paired notes and 120 + 60 = 180 minutes. Counting it, the built tree has 1150 main pages, 1150 notes and 2520 minutes.
 
 Each folder's `OUTLINE.md` is the leaf index: decks, sections and line numbers, proofs, sources and problem provenance. Planned folders hold a stub with the approved weekly scope.
 

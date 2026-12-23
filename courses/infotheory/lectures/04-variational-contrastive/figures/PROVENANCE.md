@@ -9,14 +9,14 @@ Crop: PIL `Image.crop(box)` with box = (left, top, right, bottom) in that render
 
 | File | Panel | Crop box (600 dpi px) | Output px | Slide |
 |---|---|---|---|---|
-| `lecture10-radford-fig1-p1-text.png` | (1) top: text encoder, T_1..T_N | (457, 556, 2472, 1222) | 1200 x 397 | S24a |
+| `lecture10-radford-fig1-p1-text.png` | (1) top: text encoder, T_1..T_N | (457, 556, 2472, 1222) | 1200 x 397 | S24a2 |
 | `lecture10-radford-fig1-p1-matrix.png` | (1) bottom: image encoder, I_i . T_j grid | (457, 1222, 2472, 2006) | 1200 x 467 | S24b |
 | `lecture10-radford-fig1-p2-prompts.png` | (2) label text -> prompt -> text encoder | (2505, 556, 4530, 1300) | 1200 x 441 | S36a |
 | `lecture10-radford-fig1-p3-zeroshot.png` | (3) image encoder, I_1 . T_j scores | (2505, 1310, 4530, 2006) | 1200 x 412 | S36b |
 
-Slide citation: "Radford et al., ICML 2021 — Figure 1, panel (n) (crop)". The note articles for S24a/b and S36a/b repeat the page, boxes and command.
+Slide citation: "Radford et al., ICML 2021 — Figure 1, panel (n) (crop)". The note articles for S24a2, S24b, S36a and S36b repeat the page, boxes and command.
 
-Generated (not cropped) exhibits in lecture10 are inline SVG; their coordinates (S21, S22, S31) are asserted by `checks/check-infonce-clip.py`.
+Generated (not cropped) exhibits in lecture10 are inline SVG; their coordinates (S21b, S22b, S31b) are asserted by `checks/check-infonce-clip.py`.
 
 ## problems09 (Distortion Transformations)
 
@@ -30,4 +30,4 @@ Instructor illustrations, not exam material and not measurements. Written determ
 
 ## lecture09, problems10
 
-No files. Every exhibit is inline HTML/SVG in the deck. The computed plots in lecture09 (S17, S28) are regenerated and compared by `checks/check-bounds.py`; the problems10 numbers by `checks/check-problems10.py`.
+No files. Every exhibit is inline HTML/SVG in the deck. The computed plots in lecture09 (S17b, S28a) are regenerated and compared by `checks/check-bounds.py`; the problems10 numbers by `checks/check-problems10.py`.

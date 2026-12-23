@@ -4,7 +4,7 @@ deck: courses/infotheory/lectures/03-lossy-quantization/ (lectures05–08 and pr
 audience / mode / duration: AAI5016 master's / rigorous, friendlier stepwise exposition / four90-minute lectures and four40-minute problem sessions
 baseline: 494dec7ca9b08d104fd11100c8145c92f6570ecd
 id commit: inherited IDs; splits accompany main/note content, no new ID-only pass
-branch: 2026-12-23-infotheory-w05-w08-clarity (slides creates from exact494dec7 under complete plan-v1; parent stays494dec7 during child work/review)
+branch: 2026-12-23-infotheory-w05-w08-clarity (created from exact494dec7; record head ec58509e9a6860cb1ae914d2dc81094ae069f3a6 verified pushed; parent stays494dec7 during child work/review)
 pr: 86 — https://github.com/albert-no/slides/pull/86 (existing cumulative parent PR; no child PR)
 state: in-work
 round: 0; as needed under Albert C27
@@ -17,3 +17,5 @@ albert decisions:
   - First record copies child job/requests/evidence/plan-v1, current parent job/requests/evidence and completed W4 clarity job.md unchanged. Reviewer scratch and frozen historical records are not copied/rewritten. Initial work-r1 must report full all-page source/content then visual audits, ID/pacing map and preserved files.
   - P05 outdated W4 source locators must be repaired (E21). W9–W10/W11–W12 references to current L06/L07 ranges are deferred to their own clarity jobs, with exact replacement locators supplied in this report. Parent E45 W9 prerequisite repairs remain due.
   - Next handoff: exact pushed work-r1; report each intervening commit local/pushed. As-needed review under C27, then child-log-only closeout and separate verified parent integration. W9–W14 teaching held. PR86 sole cumulative PR; no merge/main/force push or branch deletion. No actual usage-limit event or recovery timer.
+
+  - Record checkpoint09:14KST: ec58509e9a6860cb1ae914d2dc81094ae069f3a6 verified local/origin/GitHub REST, direct child of exact494dec7. Only seven authorized record files changed; eight reviewer copies including unchanged parent requests matched byte-for-byte before this header update. No teaching edits in this commit. P1–P6 build continues under plan-v1; next review is exact pushed work-r1. Refresh this living header at the next normal record push.

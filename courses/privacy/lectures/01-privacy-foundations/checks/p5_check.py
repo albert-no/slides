@@ -20,7 +20,7 @@ def check(cond, msg):
     if not cond:
         fails.append(msg)
 
-# --- amplification numbers (slides 35, 38)
+# --- amplification numbers (slides 39, 42)
 def amp(eps, q):
     return math.log(1 + q * (math.exp(eps) - 1))
 
@@ -33,10 +33,10 @@ check(1.6 <= round(e1 / 0.1, 1) and round(e2 / 0.01, 1) <= 1.7, 'ratio range "1.
 check(round(3 * 0.158565, 6) == 0.475695, '3x rounded')
 check(round(3 * e1, 6) == 0.475695 and round(3 * e1, 3) == 0.476, '3x exact %r' % (3 * e1))
 check(round(0.1 * (math.e - 1), 6) == 0.171828 and round(0.01 * (math.e - 1), 6) == 0.017183, 'upper bounds')
-# bar lengths on slide 38: 3 -> 720 units
+# bar lengths on slide 42 (S38): 3 -> 720 units
 check(abs(720 * 3 * e1 / 3 - 3 * 38.05) < 0.2, 'bar scale %r' % (720 * e1))
 
-# --- ledger and group numbers (slides 21, 37)
+# --- ledger and group numbers (slides 22, 41-42)
 check(Fr('0.4') + Fr('0.3') + Fr('0.3') == 1, 'ledger sum')
 check(5 * Fr('0.2') == 1, 'group 5x0.2')
 
@@ -89,6 +89,7 @@ for n in range(2, 10):
         check(all(v == target for v in law.values()), 'uniform n=%d m=%d' % (n, m))
 law = coupling_law(4, 2)
 check(sorted(law) == [(2, 3), (2, 4), (3, 4)] and all(v == Fr(1, 3) for v in law.values()), 'n=4 m=2 table')
+check(2 * Fr(1, 3) * Fr(1, 2) == Fr(1, 3), 'n=4 m=2 row value 2*(1/3)*(1/2)')
 
 # --- end-to-end: subsampled base mechanism satisfies the amplified bound (exact laws)
 # Base: binary records; randomized response on b = [some sampled record is 1]:
@@ -137,6 +138,33 @@ for m in range(1, 5):
             A, B = base_law(list(s), 1.0), base_law(list(t), 1.0)
             check(all(x <= math.e * y + 1e-12 for x, y in zip(A, B)), 'base DP')
 
+# --- structure: IDs, count, timing (deck and note)
+import re, pathlib
+HERE = pathlib.Path(__file__).resolve().parent.parent
+deck = (HERE / 'w03-privacy-properties.html').read_text()
+note = (HERE / 'w03-privacy-properties-note.html').read_text()
+ids_c = re.findall(r'<!-- (S\d+[a-z0-9]*) — [^>]*-->\s*<div class="slide[ "]', deck)
+ids_d = re.findall(r'<div class="slide[^"]*" data-slide-id="([^"]+)"', deck)
+ids_nc = re.findall(r'<!-- (S\d+[a-z0-9]*) — [^>]*-->\s*<article', note)
+ids_n = re.findall(r'<article[^>]* data-slide-id="([^"]+)"', note)
+NS = 47
+check(len(ids_d) == NS and ids_c == ids_d == ids_n == ids_nc and len(set(ids_d)) == NS, 'IDs: %d, deck/note/comment sequences equal and unique' % len(ids_d))
+check('1 / %d' % NS in deck and '(%d slides' % NS in note, 'slide total %d in deck counter and note intro' % NS)
+check(re.findall(r'<!-- S\S+ — ([^>]*?) -->\s*<div class="slide', deck) == re.findall(r'<!-- S\S+ — ([^>]*?) -->\s*<article', note), 'titles: deck and note comments equal')
+check([int(x) for x in re.findall(r'<article[^>]*>\n<h2>(\d+)\. ', note)] == list(range(1, NS + 1)), 'note h2 numbering 1..%d' % NS)
+mins = [float(x) for x in re.findall(r'&asymp;([\d.]+) min &middot; elapsed', note)]
+els = [float(x) for x in re.findall(r'elapsed &asymp;([\d.]+) min', note)]
+acc, ok_t = 0.0, len(mins) == NS == len(els)
+for m_, e_ in zip(mins, els):
+    acc += m_
+    ok_t &= abs(acc - e_) < 0.051
+check(ok_t and abs(acc - 120) < 1e-9, 'timing: running sums match elapsed, total %.2f' % acc)
+sec = {}
+for name, m_ in zip(re.findall(r'<p class="pace">([^&]*?) &middot;', note), mins):
+    sec[name.strip()] = sec.get(name.strip(), 0) + m_
+check([round(v, 6) for v in sec.values()] == [10, 50, 35, 15, 10], 'sections %r' % sec)
+check('w3l-tag' not in deck, 'no small-type proof-stage tags')
+
 if fails:
     print('FAIL (%d)' % len(fails))
     for f in fails[:20]:
@@ -144,4 +172,5 @@ if fails:
     raise SystemExit(1)
 print('eps1=%.6f eps2=%.6f ratios=%.3f,%.3f 3x=%.6f a-in-[0,1] identities exact uniformity n<10 binom n<=30 end-to-end ok'
       % (e1, e2, e1 / .1, e2 / .01, 3 * e1))
+print('structure: %d slides, IDs deck=note, sections %s, total %.2f min' % (len(ids_d), [round(v, 2) for v in sec.values()], acc))
 print('PASS')

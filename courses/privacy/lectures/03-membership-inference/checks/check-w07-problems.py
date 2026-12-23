@@ -153,7 +153,8 @@ check(titles_deck == titles_note, "comment titles deck == note")
 nslides = len(re.findall(r'<div class="slide[ "]', deck))
 check(nslides == 29 and "1 / 29" in deck and len(re.findall(r"<article[ >]", note)) == 29,
       "29 slides, counter 1 / 29, 29 articles")
-check("data-slide-id" not in deck and "data-slide-id" not in note, "draft: no data-slide-id attributes yet")
+cids = re.findall(r"<!-- (S\d+[a-z0-9]*) — ", deck)
+check(cids == re.findall(r"<!-- (S\d+[a-z0-9]*) — ", note) and re.findall(r'<div class="slide[^>]*data-slide-id="([^"]+)"', deck) == cids and re.findall(r'<article[^>]*data-slide-id="([^"]+)"', note) == cids, "data-slide-id on every slide and article equals the comment IDs")
 heads = [int(n) for n in re.findall(r"<article[^>]*>\n<h2>(\d+)\. ", note)]
 check(heads == list(range(1, 30)), "article numbers 1..29 in order")
 pace = re.findall(r'<p class="pace">([^&]*?) &middot; &asymp;([\d.]+) min &middot; elapsed &asymp;([\d.]+) min</p>', note)

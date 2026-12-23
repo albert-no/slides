@@ -313,7 +313,7 @@ check(f"Structure: deck has {len(deck_ids)} comment IDs, note has {len(note_ids)
       len(deck_ids) > 0 and deck_ids == note_ids)
 check("Structure: deck slide count equals comment-ID count",
       len(re.findall(r'<div class="slide[ "]', deck)) == len(deck_ids))
-check("Structure: no data-slide-id in the draft", "data-slide-id" not in deck and "data-slide-id" not in note)
+check("Structure: data-slide-id on every slide and article equals the comment IDs", re.findall(r'<div class="slide[^>]*data-slide-id="([^"]+)"', deck) == deck_ids and re.findall(r'<article[^>]*data-slide-id="([^"]+)"', note) == note_ids)
 base = [re.match(r"S(\d+)", i).group(1) for i in deck_ids]
 check("Structure: base IDs cover S01-S51 in order (splits keep their parent ID)",
       sorted(set(int(b) for b in base)) == list(range(1, 52)) and [int(b) for b in base] == sorted(int(b) for b in base))

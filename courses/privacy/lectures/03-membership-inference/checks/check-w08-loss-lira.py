@@ -300,7 +300,7 @@ if os.path.exists(deck) and os.path.exists(note):
     nslides = len(re.findall(r'<div class="slide[ "]', dtxt))
     check(f"structure: deck comment IDs == note comment IDs ({len(did)} each)", did == nid)
     check(f"structure: one comment ID per slide ({nslides} slides)", len(did) == nslides)
-    check("structure: no data-slide-id in the draft", "data-slide-id" not in dtxt + ntxt)
+    check("structure: data-slide-id on every slide and article equals the comment IDs", re.findall(r'<div class="slide[^>]*data-slide-id="([^"]+)"', dtxt) == did and re.findall(r'<article[^>]*data-slide-id="([^"]+)"', ntxt) == nid)
     dt = re.findall(r"<!-- S\d+[a-z0-9]* — (.*?) -->", dtxt)
     nt = re.findall(r"<!-- S\d+[a-z0-9]* — (.*?) -->", ntxt)
     check("structure: deck and note comment titles match", dt == nt)

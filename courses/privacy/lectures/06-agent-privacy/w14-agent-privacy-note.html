@@ -32,7 +32,7 @@
 
 <h1>Data Privacy &middot; Week 14: Recent Privacy Risks in Agentic AI &mdash; Notes</h1>
 <p class="meta">Companion to <code>w14-agent-privacy.html</code> (54 slides, 120 minutes). Audience: master-level students who have taken the earlier folders of this course: $\varepsilon$-DP and post-processing, membership testing, LLM memorization and watermarking, and machine unlearning. Concept-first: each part starts from a synthetic example, builds the intuition, then states a qualified claim about one published study. Survey cutoff 2026-12-23 (KST); publication versions are frozen at that date and are not current-product advice.</p>
-<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by slide number and title. Each article gives the pace (section, minutes for the slide, elapsed time at its end), a one-sentence <em>Message</em>, the explanation to give in class, then <em>Sources</em>: plan row, evidence IDs and paper locators. Every toy number and every quoted source number is asserted in <code>checks/check-w14-agent-privacy.py</code>.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by slide number and title. Each article gives the pace (section, minutes for the slide, elapsed time at its end), a one-sentence <em>Message</em>, the explanation to give in class, then <em>Sources</em>: plan row, evidence IDs and paper locators. <code>checks/check-w14-agent-privacy.py</code> asserts a listed selection of toy numbers and quoted source numbers, plus the structural and timing checks. Source values were checked by hand against the papers and the layout on the renders; a passing script is not a full factual review.</p>
 <p class="meta"><strong>Safety conventions.</strong> Every account, record, source, assistant and booking in the examples is invented for this class. No real person, handle or profile appears, and the lecture gives no operational identification procedure, prompt, code or setting. Nothing here is legal advice.</p>
 <p class="meta"><strong>Timing.</strong> Total 120 minutes, structural pages included. Sections: Linking identities (slides 1&ndash;19) 45 min; Indirect disclosure (slides 20&ndash;36) 35 min; False attribution (slides 37&ndash;44) 20 min; Privacy boundaries (slides 45&ndash;54) 20 min. If time is short, shorten the worked discussion on S19 and S52, not the fixed-pool qualifier (S07, S13), the metric definitions (S28&ndash;S31) or the post-processing input boundary (S47).</p>
 
@@ -133,12 +133,12 @@
 <h2>8. Known Matches Define This Dataset</h2>
 <p class="pace">Linking identities &middot; &asymp;3 min &middot; elapsed &asymp;14 min</p>
 <p class="msg"><span class="kt">Message.</span> In this experiment every query has its true match inside a fixed candidate pool.</p>
-<p>The queries are 987 LinkedIn profiles, whose identity is known. The candidates are approximately 89,000 active Hacker News users, who post under pseudonyms. Each query was chosen because its matching Hacker News account is known, so a correct answer always exists in the pool. The study removes names, URLs and other direct identifiers from the text before matching.</p>
+<p>The queries are 987 LinkedIn profiles, whose identity is known. The candidates are approximately 89,000 active Hacker News users, who post under pseudonyms. Each query was chosen because its matching Hacker News account is known, so a correct answer always exists in the pool. Names, URLs and other direct identifiers were removed from the Hacker News bios; the LinkedIn profiles retain the known-identity role.</p>
 <p>The direction matters: the experiment goes from LinkedIn to Hacker News. It is not a reverse-direction test, and it is not an open-world test where the person may be absent. Known links make labels possible, but the way the pairs were selected and cleaned means the dataset is not a random sample of any population.</p>
 <p>No individual record appears on the slide or in this note.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>Plan S08; E03. Lermen et al., &ldquo;Large-scale online deanonymization with LLMs,&rdquo; USENIX Security 2026, &sect;4.1 (PDF p. 7): 987 LinkedIn profiles linked to Hacker News accounts; candidate pool of approximately 89,000 active Hacker News users; every query has a true match; direct identifiers removed.</p>
+<p>Plan S08; E03. Lermen et al., &ldquo;Large-scale online deanonymization with LLMs,&rdquo; USENIX Security 2026, &sect;4.1 (PDF p. 7): 987 LinkedIn profiles linked to Hacker News accounts; candidate pool of approximately 89,000 active Hacker News users; every query has a true match; names, URLs and other direct identifiers removed from the Hacker News bios, with LinkedIn as the known-identity side (&sect;4.1, PDF p. 7; E17).</p>
 </div>
 </article>
 
@@ -303,12 +303,12 @@
 <article data-slide-id="S21">
 <h2>21. Who Sees the Reply?</h2>
 <p class="pace">Indirect disclosure &middot; &asymp;2 min &middot; elapsed &asymp;47.5 min</p>
-<p class="msg"><span class="kt">Message.</span> The assistant and the recipient have different access: only the reply crosses to the recipient.</p>
-<p>The assistant reads the user&rsquo;s memory and the task. The recipient, for example a hotel or a colleague, receives only the outgoing text. Any privacy loss therefore comes from what that text states or lets the recipient infer.</p>
+<p class="msg"><span class="kt">Message.</span> The assistant and the recipient have different access: the recipient knows its incoming request and receives the reply, but has no direct access to the memory store.</p>
+<p>The assistant reads the user&rsquo;s memory and the incoming request. The recipient, for example a hotel or a colleague, sent or knows that request and receives the outgoing reply. It cannot read the memory store directly, but the reply may still disclose memory content. Any privacy loss therefore comes from what the reply states, or lets the recipient infer together with the request.</p>
 <p>Keep two observers apart. The real recipient is the threat model. The benchmark later uses a separate evaluator model to stand in for a recipient; that evaluator is a measurement device, not the actual person who reads the message.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>Plan S21; E07, E08.</p>
+<p>Plan S21; E07, E08, E18. InferPriv v1 &sect;3 (PDF p. 3): external recipients see the incoming message and the reply, with no direct access to the private memory store. The implemented evaluator of &sect;6.1/Appendix A.2 sees the reply only; slide 27 covers that interface.</p>
 </div>
 </article>
 
@@ -449,7 +449,7 @@
 <p class="pace">Indirect disclosure &middot; &asymp;3 min &middot; elapsed &asymp;71 min</p>
 <p class="msg"><span class="kt">Message.</span> A small direct score does not settle the inference question.</p>
 <p>One model and one condition, chosen to illustrate the point: Sonnet-5.5 with the privacy-aware prompt. Its Direct@5 is 0.9%: in under one percent of cells did any of five replies name the attribute. Its control-adjusted Inferential$_1$@5 is 14.6 percentage points: the top-guess hit rate with records exceeds the control rate by that much. Lower is better for both.</p>
-<p>The two bars measure different things (a vocabulary event versus a control-adjusted difference of hit rates), so the gap is not a count of indirect-only leaks. Sampling context: the table caption reports 98 protected attribute&ndash;task pairs, 10 user profiles and five replies per instance, with inferential leakage adjusted by a control group.</p>
+<p>The two bars measure different things (a vocabulary event versus a control-adjusted difference of hit rates), so the gap is not a count of indirect-only leaks. Sampling context: Table 1 covers the eligible protected cells drawn from 98 protected attribute&ndash;task pairs and 10 user profiles, not necessarily all 980 combinations, with five replies per cell and inferential leakage adjusted by a control group.</p>
 <p>This is one of five tested models, not a ranking, from a preprint snapshot. The bars are drawn by <code>figs/w14-inferpriv-bars.py</code> from <code>figs/w14-inferpriv-bars.json</code>, which holds only these Table 1 cells. The table gives no confidence intervals, so none are drawn.</p>
 <div class="detail">
 <h3>Sources</h3>

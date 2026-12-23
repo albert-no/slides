@@ -28,11 +28,11 @@ The two decks have 90 main pages (54 lecture, 36 problem) and 90 note articles. 
 Slides carry `data-slide-id` (plan row IDs). Each note `<article>` has the same ID, title and order. There are no split slides, so every page is one plan row. Every slide and article is preceded by a `<!-- Sxx — Title -->` comment.
 
 Checks: `checks/check-w14-agent-privacy.py` and `checks/check-w14-problems.py`. Run them with `python3 -I`; each prints PASS lines and `ALL PASS`. Each one verifies:
-- the numbers and identities shown on the slides (exact with `fractions.Fraction`);
+- a listed selection of the slide numbers and identities: toy arithmetic exactly with `fractions.Fraction`, derivative identities at sampled points by finite differences;
 - the section budgets, the per-row minutes and elapsed times;
 - that the deck's and note's comment IDs, `data-slide-id` attributes, titles and order agree, and the `1 / N` total.
 
-No script inspects the raster figure, label placement or the rendered layout; those were checked on the renders.
+Quoted source values were checked by hand against the papers, and the raster figure, label placement and layout on the renders; no script covers those, and passing checks are not a full factual or proof review.
 
 Figures:
 - `figs/w14-lermen-fig3-left.png` — Lermen et al., USENIX Security 2026, Fig. 3 left panel (PDF p. 8), cropped without repainting; on lecture S12 (p12).
@@ -46,12 +46,12 @@ All other diagrams are inline SVG/HTML by the speaker.
 
 | Section | Slides | Pages | Min | Line |
 |---|---|---|---|---|
-| **Linking identities** | S01–S19: title, contents, privacy beyond training data, linkage question, two studies, online vs fixed-pool, known matches, precision, recall, matching variants, Fig. 3, closed pool vs internet, swarm workflow, agents vs sources, aliases, reproducible records, hypotheses vs evidence, release audit | 1–19 | 45 | `:91-508` |
-| **Indirect disclosure** | S20–S36: who sees the reply, need vs biography, memory permission, InferPriv design, protected tasks, control, reply-only evaluator, direct and inferential tests, control adjustment, non-disjoint tests, selected bars, utility, benchmark limits, input/output controls, send boundary | 20–36 | 35 | `:509-860` |
-| **False attribution** | S37–S44: truth vs permission, wrong plausible links, shared origin, one claim at a time, citation entailment, uncertainty, correction | 37–44 | 20 | `:861-1006` |
-| **Privacy boundaries** | S45–S54: DP, post-processing input boundary, membership tests, unlearning reference, watermark origin, access and purpose, synthetic assistant audit, four-question recap, thank you | 45–54 | 20 | `:1007-1170` |
+| **Linking identities** | S01–S19: title, contents, privacy beyond training data, linkage question, two studies, online vs fixed-pool, known matches, precision, recall, matching variants, Fig. 3, closed pool vs internet, swarm workflow, agents vs sources, aliases, reproducible records, hypotheses vs evidence, release audit | 1–19 | 45 | `:92-509` |
+| **Indirect disclosure** | S20–S36: who sees the reply, need vs biography, memory permission, InferPriv design, protected tasks, control, reply-only evaluator, direct and inferential tests, control adjustment, non-disjoint tests, selected bars, utility, benchmark limits, input/output controls, send boundary | 20–36 | 35 | `:510-862` |
+| **False attribution** | S37–S44: truth vs permission, wrong plausible links, shared origin, one claim at a time, citation entailment, uncertainty, correction | 37–44 | 20 | `:863-1008` |
+| **Privacy boundaries** | S45–S54: DP, post-processing input boundary, membership tests, unlearning reference, watermark origin, access and purpose, synthetic assistant audit, four-question recap, thank you | 45–54 | 20 | `:1009-1173` |
 
-Linkage: precision S09 `:259`, recall S10 `:303`, Fig. 3 S12 `:362`, closed pool S13 `:380`. Indirect disclosure: need vs biography S22 `:541`, protected tasks S25 `:591`, reply-only evaluator S27 `:633`, control S30 `:689`, non-disjoint tests S31 `:714`, bars S32 `:737`, limits S34 `:801`. False attribution: S38 `:876`, citation entailment S42 `:960`. Boundaries: DP S46 `:1024`, post-processing S47 `:1042`, watermark S50 `:1104`, audit S52 `:1138`, recap S53 `:1153`.
+Linkage: precision S09 `:260`, recall S10 `:304`, Fig. 3 S12 `:363`, closed pool S13 `:381`. Indirect disclosure: need vs biography S22 `:542`, protected tasks S25 `:593`, reply-only evaluator S27 `:635`, control S30 `:691`, non-disjoint tests S31 `:716`, bars S32 `:739`, limits S34 `:803`. False attribution: S38 `:878`, citation entailment S42 `:962`. Boundaries: DP S46 `:1026`, post-processing S47 `:1044`, watermark S50 `:1106`, audit S52 `:1140`, recap S53 `:1155`.
 
 ## w14-problems.html — NPO gradient weights: historical problems (36 slides, 60 min)
 
@@ -59,7 +59,7 @@ Linkage: precision S09 `:259`, recall S10 `:303`, Fig. 3 S12 `:362`, closed pool
 |---|---|---|---|---|
 | **Setup and softplus** | S01–S13: title, contents, historical selection and repairs, positive likelihoods, NPO objective, part (a) with attempt, exponential ratio, softplus → sigmoid, zero reference gradient, two checks | 1–13 | 20 | `:60-262` |
 | **Weighted gradient** | S14–S22: part (b) with attempt, β cancellation, finite average, triangle inequality, scalar multiplier, pointwise vs uniform, cancellation | 14–22 | 20 | `:263-387` |
-| **Probability-gradient bound** | S23–S32: part (c) target, half contribution, attempt, four proof steps, finite-probability check, scope | 23–32 | 15 | `:388-506` |
-| Synthesis | S33–S36 | 33–36 | 5 | `:507-543` |
+| **Probability-gradient bound** | S23–S32: part (c) target, half contribution, attempt, four proof steps, finite-probability check, scope | 23–32 | 15 | `:388-503` |
+| Synthesis | S33–S36 | 33–36 | 5 | `:504-540` |
 
-Reference condition S12 `:233`, ratio check S13 `:252`. Pointwise envelope S21 `:337`, cancellation S22 `:360`. Part (c): half contribution S25 `:415`, proof S27–S30 `:439-482`, finite check S31 `:483`, scope S32 `:494`. Recap S34 `:515`.
+Reference condition S12 `:233`, ratio check S13 `:252`. Pointwise envelope S21 `:337`, cancellation S22 `:360`. Part (c): half contribution S25 `:415`, proof S27–S30 `:439-482`, finite check S31 `:483`, scope S32 `:494`. Recap S34 `:512`.

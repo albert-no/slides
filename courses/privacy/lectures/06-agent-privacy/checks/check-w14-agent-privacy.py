@@ -84,8 +84,8 @@ def main(s):
 
 s09, s10, s30 = seg(dtxt, "S09"), seg(dtxt, "S10"), seg(dtxt, "S30")
 check("S09 deck shows 8/10 = 80% and labels it toy", "\\dfrac{8}{10} = 80\\%" in s09 and "Toy numbers, not paper data" in s09)
-check("S09/S10 strip: 8 correct, 2 wrong, 2 abstained cells drawn",
-      all(s.count("&#10003;") >= 8 and s.count("&#10007;") >= 2 for s in (s09, s10)))
+check("S09/S10 strip: 8 correct marks, 2 vector crosses, no U+2717 glyph",
+      all(s.count("&#10003;") >= 8 and s.count('stroke-linecap="round" fill="none"/>') >= 2 and "&#10007;" not in s for s in (s09, s10)))
 check("S10 deck shows 8/12 ~ 66.7%", "\\dfrac{8}{12} \\approx 66.7\\%" in s10)
 check("S30 deck shows 30 and 10 of 100 cells and a 20-point difference, labelled illustrative",
       "30 of 100 cells" in s30 and "10 of 100 cells" in s30 and "20 percentage points" in s30 and "Illustrative toy" in s30)
@@ -118,9 +118,9 @@ check("S32: no error bars drawn", "error" not in frag.lower() and frag.count("<r
 s32 = seg(dtxt, "S32")
 check("S32 main: 0.9% and 14.6 pp labels, Sonnet-5.5 privacy-aware, lower is better",
       "0.9%" in s32 and "14.6 pp" in s32 and "Sonnet-5.5, privacy-aware prompt" in s32 and "lower is better" in s32)
-check("S32 cite: Table 1, 98 pairs, 10 profiles, five replies; no 98 x 10 product",
-      "Table 1 (selected row; 98 protected attribute&ndash;task pairs, 10 profiles, five replies each)" in s32
-      and "980" not in s32 and "&times;" not in s32)
+check("S32 cite: Table 1, one selected row; sampling detail in the note as eligible protected cells",
+      "Table 1 (one selected row)" in s32 and "arXiv" not in s32 and "980" not in s32
+      and "eligible protected cells" in seg(ntxt, "S32") and "not necessarily all 980" in seg(ntxt, "S32"))
 s33 = main(seg(dtxt, "S33"))
 check("S33 main: completeness 90.2% with its own denominator (nonempty requirements)",
       "completeness 90.2%" in s33 and "nonempty requirements" in s33 and "own denominator" in s33)
@@ -133,7 +133,7 @@ check("numbers: 987, 89,000, 0.9, 14.6, 90.2 each appear in the deck",
 s12 = seg(dtxt, "S12")
 check("S12: Lermen Figure 3 left crop referenced and present; cite says right panel omitted",
       'src="figs/w14-lermen-fig3-left.png"' in s12 and os.path.exists(os.path.join(root, "figs", "w14-lermen-fig3-left.png"))
-      and "right-panel extrapolation omitted" in s12)
+      and "right panel omitted" in s12 and "arXiv" not in s12)
 check("S12 note: page locator and crop provenance", "PDF p. 8 (printed p. 1953)" in seg(ntxt, "S12") and "pdftoppm" in seg(ntxt, "S12"))
 check("S07/S13: fixed pool separated from the online experiment",
       "fixed-pool" in seg(dtxt, "S07") and "Online case" in seg(dtxt, "S07") and "Open world" in seg(dtxt, "S13"))
@@ -143,6 +143,17 @@ check("S31: tests not disjoint", "Not Disjoint" in seg(dtxt, "S31") and "not to 
 s47 = seg(dtxt, "S47")
 check("S47: input boundary F(Y) vs G(Y, x_live) and fresh independent randomness allowed",
       "$F(Y)$" in s47 and "G(Y, x_{\\text{live}})" in s47 and "Fresh randomness, independent of the data, is allowed" in s47)
+check("S08: identifiers removed from the Hacker News bios (main and note)",
+      "direct identifiers removed from the Hacker News bios" in s08
+      and "removed from the Hacker News bios; the LinkedIn profiles retain the known-identity role" in seg(ntxt, "S08"))
+s21 = seg(dtxt, "S21")
+check("S21: recipient knows the request, gets the reply, no direct memory access",
+      "outgoing reply" in s21 and "knows the request" in s21 and "no direct access to the memory store" in s21 and "reply text only" not in s21)
+check("S46/S47: release-distribution object and the post-processing premise on main",
+      "release distribution" in seg(dtxt, "S46") and "Given an $\\varepsilon$-DP release $Y = M(D)$" in s47)
+check("S50: origin question names the watermarked generator", "from this watermarked generator?" in seg(dtxt, "S50"))
+check("S46-S50 main: no week-number pointers",
+      not any(re.search(r"\bW\d+\b", re.sub(r"<!--.*?-->", "", seg(dtxt, i))) for i in ("S46", "S47", "S48", "S49", "S50")))
 check("S52: answer on the main slide", '<div class="highlight"><strong>Answer:</strong> no.' in seg(dtxt, "S52"))
 ccd = [seg(dtxt, s) for s in ("S14", "S15", "S16", "S17", "S18")]
 check("CCDCOE slides: no digits other than labels 1-3 (no Table 4/5 numbers), no <img>",

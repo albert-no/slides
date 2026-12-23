@@ -3,11 +3,11 @@ size: large
 deck: courses/privacy/lectures/05-data-removal/ (four new main decks and four paired notes)
 audience / mode / duration: master's students; W12 rigorous selected convex theory, W13 application-focused with on-slide objective/gradient derivation; two120-minute lectures and two60-minute historical problem sessions (360min)
 baseline: 4de94830001d4374458fc999c4bdd4bfa26a865d
-id commit: pending; builder adds paired IDs in an ID-only commit after initial drafts
+id commit: bf9f1be5d0869634fb65e86a2d3ceffce6080b40 (IDs plus four check adaptations; all eight HTML files verified attribute-only, nonblocking process exception F15)
 branch: 2026-12-24-privacy-w12-w13 (created from exact baseline; initial pushed checkpoint 1d73c8965e768762873cea1a713ec80331fa882f)
 pr: none; child of2026-12-23-privacy-14week-refactor, no separate PR
 state: in-work
-round: 0 of 3
+round: 1 of 3
 albert decisions:
   - C18 approves parentplan-v2 stages1–3; C19–C22 authorize sequential folders, per-folder commits, actual-limit five-hour recovery and brief Slack commit/limit updates. This full stage4 plan implements those decisions without a curriculum/depth/time change.
   - Parent4de9483 independently verified: direct child of approved folder4 closeout6f121a8, only three parentlog paths changed, all six parent reviewer copies matched before living updates, frozen prior checkpoints unchanged and REST head matches. Four of six folders integrated,887main+887notes1980min. Administrative verification consumes no parent content-review round.
@@ -27,10 +27,19 @@ albert decisions:
 
   - 2026-12-24 03:06 KST: status only. Builder reports package integration and a full 171-page render audit with two layout fixes; final layout checks, content commit, paired ID-only commit, outlines and work-r1 remain pending. The 171-page count and audit are not yet independently verified. Counts are targets, so splits need no new plan if required content and 360-minute budget remain unchanged; report final per-deck counts, note pairing, slide mapping and timing in work-r1. No new exact commit or push was supplied. Remain in-work, round 0/3, with no content-review verdict. Refresh this living header at the next push. Parent integration, folder 6, F09 and PR/merge remain held; no actual session limit or new Slack commit update.
 
+  - Round 1 work pointer received: exact review commit 55ae905a499515a26b1fa664fed09b6a9350f08c. Content head ea065bc; reported 171 main pages and 171 notes, 360 minutes. Review in progress; no verdict. All existing scope/integration/PR gates unchanged.
+
+  - Round1 completed at exact55ae905a499515a26b1fa664fed09b6a9350f08c: verdict revise; review-r1 F01–F14 blocking, F15 nonblocking process/check-scope exception. Complete plan-v2 corrects planner-origin held-out TOFU wording, S45 implication direction (builder already correct), ambiguous goal wording and figure title; required scope/depth/time unchanged. Work order returns to in-work, round1/3, two rounds remain.
+  - Independently verified171 main+171 notes,120/60/120/60minutes; all section and original row times match. All171 main renders and note text read, narrow representatives inspected; four checks/eight lints/print counts pass; no main/narrow-note overflow. Review findings remain despite those passes. Fresh pinned crops verified. Authorized range pointers pass; global outline-lint has an inherited builder-local absolute scratch-path error outside scope.
+  - Accept six splits, corrected W12 problemS25 interpretation and Dwork–Roth AppendixA.1 citation. E17–E20 append source-locator/protocol/qualification/audit corrections. Frozen plan-v1/work-r1 stay unchanged. Continue on existing branch from55ae905; pair main/notes, split if needed without more minutes, refresh authorized outlines and child records, return complete work-r2 exact pushed SHA and F01–F15 dispositions. No initial checkpoint recreation or history rewrite.
+  - Pushed-commit Slack update issued for55ae905 and its content/IDs-checks/outline commits. No actual session limit/timer. Parent remains4de9483, folders1–4 integrated887/887/1980; folder5 built1058/1058/2340 cumulative is not approved or integrated. Folder6/F09/PR/merge/main and accepted teaching remain held.
+
 ## Sizing and approval gate
 Large: two new weekly lecture/problem pairs in a structural refactor. Parent approved audience/objectives/exclusions/evidence/argument/time budgets supply stages1–3. Complete childplan-v1 is the stage4 build contract, released by its pointer. No new curriculum/depth/time approval is needed for these corrected source-faithful implementations. Maximum three review rounds, only blocking findings trigger another. Reviewer writes records only; slides owns every teaching/source edit and commit.
 
 ## Records
 - requests.md: unchanged C01–C22 copied from parent, append-only.
-- evidence.md: E01–E16, source versions, corrected solutions, illustrative calculations and checks.
-- plan-v1.md: complete active stage4 build order, frozen once announced; four main/notes targets55/29/53/28=165 each,360min.
+- evidence.md: E01–E20, append-only source versions, corrected solutions/protocol/qualifiers and independent audit.
+- plan-v1.md: frozen original stage4 build order, now superseded for corrections; original targets55/29/53/28=165 each,360min.
+- plan-v2.md: active complete correction order; preserve original row/section/total minutes and existing six splits, allow further splits.
+- review-r1.md: exact55ae905, revise, F01–F14 blocking/F15 nonblocking.

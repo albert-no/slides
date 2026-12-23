@@ -14,10 +14,13 @@ Every number shown in the deck or its note is recomputed here (natural logs, nat
     argument) over the family T = A xor Bern(eta);
   * a mutation test: flipping the sign of the rate term, or swapping the classifier's labels,
     must make the core checks FAIL;
-  * SVG bar widths (S16, S19, S24, S25) against the scales stated in the deck comments;
+  * SVG bar widths (S09b, S16, S19b, S24, S25) against the scales stated in the deck comments;
+  * the S11a/S11b density paths regenerated from the stated law (S11a: two conditionals;
+    S11b: two conditionals, mixture, reference);
   * displayed number strings present in deck/note;
   * structure: paired slide/note IDs, note page numbers, slide counter, per-slide minutes
-    from the plan, cumulative elapsed time 90 min and the section blocks 2/14/24/25/25.
+    from the plan (per final slide and per baseline group), cumulative elapsed time 90 min and
+    the section blocks 2/14/24/25/25.
 Run from the topic folder:  python3 checks/check-vib.py
 Plain Python 3 (fractions, math, itertools, random); no third-party packages."""
 from fractions import Fraction as F
@@ -258,7 +261,10 @@ for k in ("1", "2", "3"):
 for k in ("1", "2"):
     wbar("vib12-s25-g" + k, 270 + 750 * JH, 750 * V["G"])
 wbar("vib12-s25-d1", 270 + 750 * (JH + V["G"]), 750 * LAM * V["Dmr"])
-ok("SVG bars S16 (1600/nat), S19 (850/nat), S24 (850/nat), S25 (750/nat) match the values")
+wbar("c11b-s09-rateA", 300, 800 * VA["rate"]); wbar("c11b-s09-rateB", 300, 800 * V["rate"])
+wbar("c11b-s09-relA", 300, 800 * VA["rel"])
+wbar("c11b-s09-relB", 300, 800 * V["rel"])
+ok("SVG bars S09b (800/nat), S16 (1600/nat), S19b (850/nat), S24 (850/nat), S25 (750/nat) match the values")
 
 # ---------- S11 density plot: regenerate the four paths ----------
 # Our illustrative law (not a figure from Alemi et al.): p(x1) = p(x2) = 1/2,
@@ -289,7 +295,10 @@ s11_want = [s11_path(f) for f in S11_CURVES]
 if "--print-s11" in sys.argv:
     for d_ in s11_want:
         print(d_)
-s11_block = deck[deck.index("<!-- S11 "):deck.index("<!-- S12 ")]
+s11a_block = deck[deck.index("<!-- S11a "):deck.index("<!-- S11b ")]
+s11a_have = re.findall(r'<path d="([^"]+)"', s11a_block)
+assert s11a_have == s11_want[:2], "S11a conditional paths differ from regenerated paths"
+s11_block = deck[deck.index("<!-- S11b "):deck.index("<!-- S12a ")]
 s11_have = re.findall(r'<path d="([^"]+)"', s11_block)
 assert len(s11_have) == 4, len(s11_have)
 for d_want, d_have in zip(s11_want, s11_have):
@@ -300,7 +309,7 @@ for d_want, d_have in zip(s11_want, s11_have):
     assert d_have == d_want, "S11 path differs from regenerated path; rerun with --print-s11"
 # mutation: swapping the two conditionals must fail the comparison
 assert s11_path(S11_CURVES[1]) != s11_have[0]
-ok("S11 density plot: 4 x 81 path vertices regenerated exactly from the stated law and transform")
+ok("S11a/S11b density plots: 2 + 4 x 81 path vertices regenerated exactly from the stated law and transform")
 
 # ---------- displayed strings ----------
 for sx in ("0.192745", "0.336586", "0.143841", "0.616247", "0.043190", "0.573057", "0.784539",
@@ -313,14 +322,14 @@ for sx in ("0.192745", "0.143841", "0.043190", "0.115110", "0.071921", "0.510826
 ok("displayed values present in deck and note")
 
 # ---------- structure: IDs, page numbers, timing ----------
-ids_deck = re.findall(r"<!-- (S\d\d[a-z]?) — ", deck)
-ids_note = re.findall(r"<!-- (S\d\d[a-z]?) — ", note)
+ids_deck = re.findall(r"<!-- (S\d\d(?:[a-z]\d*)?) — ", deck)
+ids_note = re.findall(r"<!-- (S\d\d(?:[a-z]\d*)?) — ", note)
 assert ids_deck == ids_note, (ids_deck, ids_note)
 base = sorted({re.match(r"S\d\d", s_).group(0) for s_ in ids_deck})
 assert base == ["S%02d" % i for i in range(1, 39)], base
 # Stable IDs: one data-slide-id per slide div and note article, in comment order.
-assert re.findall(r'<div class="slide[^"]*" data-slide-id="(S\d\d[a-z]?)"', deck) == ids_deck
-assert re.findall(r'<article data-slide-id="(S\d\d[a-z]?)"', note) == ids_note
+assert re.findall(r'<div class="slide[^"]*" data-slide-id="(S\d\d(?:[a-z]\d*)?)"', deck) == ids_deck
+assert re.findall(r'<article data-slide-id="(S\d\d(?:[a-z]\d*)?)"', note) == ids_note
 nslides = len(re.findall(r'<div class="slide[ "]', deck))
 assert nslides == len(ids_deck)
 assert re.search(r'id="slideNum">1 / %d<' % nslides, deck)
@@ -331,9 +340,22 @@ assert len(paces) == nslides
 PLAN = {1: 1, 2: 1, 3: .5, 4: 2, 5: 2, 6: 2, 7: 3, 8: 2, 9: 2.5, 10: .5, 11: 2, 12: 3, 13: 3, 14: 3,
         15: 2, 16: 3, 17: 2, 18: 3, 19: 2.5, 20: .5, 21: 3, 22: 4, 23: 2, 24: 3, 25: 2, 26: 2, 27: 3,
         28: 3, 29: 2.5, 30: .5, 31: 4, 32: 4, 33: 4, 34: 4, 35: 2.5, 36: 2, 37: 3, 38: 1}
+# Final-slide minutes from plan-v1 P2 table (children of a baseline row sum to its group minutes).
+PLAN_CHILD = {"S01": 1, "S02": 1, "S03": .5, "S04a": 1, "S04b": 1, "S05a": 1, "S05b": 1, "S06a": 1,
+              "S06b": 1, "S07a": 1.5, "S07b": 1.5, "S08": 2, "S09a": 1.25, "S09b": 1.25, "S10": .5,
+              "S11a": 1, "S11b": 1, "S12a": 1.5, "S12b": 1.5, "S13a": 1.5, "S13b": 1.5, "S14a": 1.5,
+              "S14b": 1.5, "S15a": 1, "S15b": 1, "S16": 3, "S17a": 1, "S17b": 1, "S18a": 1.5,
+              "S18b": 1.5, "S19a": 1.25, "S19b": 1.25, "S20": .5, "S21a": 1.5, "S21b": 1.5, "S22a": 2,
+              "S22b": 2, "S23": 2, "S24": 3, "S25": 2, "S26a": 1, "S26b": 1, "S27a": 1.5, "S27b": 1.5,
+              "S28a": 1.5, "S28b": 1.5, "S29a": 1.25, "S29b": 1.25, "S30": .5, "S31a": 1.5,
+              "S31b": 1.5, "S31c": 1, "S32a": 2, "S32b": 2, "S33a": 1.5, "S33b": 1.5, "S33c": 1,
+              "S34a": 1.5, "S34b": 1.5, "S34c": 1, "S35a": 1.25, "S35b": 1.25, "S36": 2, "S37": 3,
+              "S38": 1}
+assert list(PLAN_CHILD) == ids_deck, ids_deck
 per_row = {}
 el, secs = 0.0, {}
 for sid, (sec, mn, e) in zip(ids_deck, paces):
+    assert isclose(float(mn), PLAN_CHILD[sid]), (sid, mn)
     el += float(mn)
     assert isclose(el, float(e), abs_tol=1e-9), (sid, el, e)
     secs[sec] = secs.get(sec, 0) + float(mn)

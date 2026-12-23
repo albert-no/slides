@@ -89,3 +89,22 @@ Append-only; cutoff2026-12-23. B=`deb8210e5fbee14a0f21f731b3609949d9bde0e1`. Rep
 - Setup: lecture120min/problem60min each; count targets are flexible. All original synthetic diagrams/numbers labelled illustrative; no empirical charts/numbers needed for this first folder.
 - Limits: lint is not visual proof; verify renders/notes and every source/claim layer. No copying implementation rules into the plan or editing shared reference/scripts.
 - Label: normative design authority, not research evidence.
+
+## E13 — One-hot calibration is sufficient, not unique (round1 clarification of E09)
+- Source: baseline `courses/privacy/exam/hw2.tex`, Q1(b), lines41–46; the task asks for an epsilon-DP algorithm, not the unique or least-noisy one.
+- Checked classroom calculation: with per-bit parameter epsilon/k, only two changed coordinates contribute, so the record-level bound is 2epsilon/k ≤ epsilon for k≥2. At k=2 this equals epsilon/2 per bit; for k>2 it randomizes more than the epsilon/2 construction. Thus epsilon/k is a valid answer, although conservative when k>2. No optimality theorem is asserted.
+- Acceptance: teach epsilon/2 as the selected sufficient calibration; do not call epsilon/k wrong or “not the question's answer.”
+- Label: historical prompt plus our calculation.
+
+## E14 — Fresh post-processing coins (round1 clarification of E07)
+- Source: Dwork and Roth (2014), §2.3, Proposition2.1, https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf ; E07's data-independent kernel formulation.
+- Required implementation of the random-map proof: the post-processor uses only the released output and a fresh seed independent of the data and the mechanism's coins. Independence from the data alone is not the full premise. Independence from the mechanism's coins also ensures that conditioning on the post-processing seed leaves the original mechanism's output law unchanged.
+- Acceptance: the main theorem, its motivating diagram and the note must state the same premise as the proof. No new theorem or extra counterexample unit is required.
+- Label: published result, explicit classroom assumption.
+
+## E15 — Midterm approximation versus correction (round1 clarification of E11)
+- Source: baseline `courses/privacy/overleaf/hw_exam/midterm26.tex`, Q1(c), lines130–143, and `courses/privacy/exam/midterm26.pdf`, printedp2. The original solution explicitly approximates for small epsilon and retains the central factor2 when equating variances.
+- The intermediate (1+epsilon)/(n epsilon²) is a leading-order approximation, not a claimed exact formula or a valid higher-order expansion. Being above the exact variance for finite epsilon does not make it an incorrect leading-order approximation. Big-O notation legitimately suppresses constants; the original sample-size equation restores2.
+- The actual clarification needed is the distinction between the small-epsilon answer n_l≈n_c²/2 and the exact finite-epsilon factor specified in E11. The new calculation completes the approximate historical answer. It does not repair a missing factor2 in that answer.
+- Acceptance: label the active explanation “Leading-order approximation” / “Exact finite-epsilon clarification”; remove the unsupported claim that the original solution lost2. Do not alter archived sources.
+- Label: historical-source verification and classroom clarification.

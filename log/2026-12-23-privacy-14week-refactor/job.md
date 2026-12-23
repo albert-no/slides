@@ -22,6 +22,8 @@ albert decisions:
 
   - 2026-12-23 20:57 KST: first-folder local archive/link/content/ID commits recorded in child header through67ef52f5221af21fa527ade24bf074f900e93169; ID-only check passed,212main slides with matching notes. No content review or new push verification yet; P7/render audit pending. Later folders held.
 
+  - 2026-12-23 21:20 KST: first child 2026-12-23-privacy-w01-w03 round1 exact-commit review cf63f22744e15f2399494b6aa57060820657e1a2: revise. Seven blocking findings F01–F07, one optional F08; review-r1.md released to slides. Archive and first-folder structure verified, but child approval/integration and folder2 release remain held. No actual session limit or recovery timer.
+
 ## Sizing and gate
 
 Large: restructuring six topic folders into fourteen weekly lectures and paired problem sessions. Stage 1 (scope), stage 2 (evidence map), and stage 3 (argument, weekly titles and time budget) are proposed in plan-v1.md for Albert's approval. Stage 4 slide-level specifications and packages are not released. No deck, note, exam, archive, script or reference source changed.

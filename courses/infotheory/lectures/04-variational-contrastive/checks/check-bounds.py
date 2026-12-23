@@ -358,7 +358,8 @@ assert ids_deck == ids_note, (ids_deck, ids_note)
 base = sorted({re.match(r"S\d\d", s).group(0) for s in ids_deck})
 assert base == ["S%02d" % i for i in range(1, 37)], base
 nslides = len(re.findall(r'<div class="slide[ "]', deck))
-assert nslides == len(ids_deck)
+assert nslides == len(ids_deck) == 65, nslides
+assert re.findall(r"<!-- (S\d\d[a-z]?) — (.*?) -->", deck) == re.findall(r"<!-- (S\d\d[a-z]?) — (.*?) -->", note)
 assert re.search(r'id="slideNum">1 / %d<' % nslides, deck)
 heads = re.findall(r"<h2>(\d+)\. ", note)
 assert [int(h) for h in heads] == list(range(1, nslides + 1))
@@ -370,10 +371,18 @@ for sid, (sec, m, e) in zip(ids_deck, paces):
     el += float(m)
     assert isclose(el, float(e), abs_tol=1e-9), (sid, el, e)
     secs[sec] = secs.get(sec, 0) + float(m)
+    row_minutes[sid[:3]] = row_minutes.get(sid[:3], 0) + float(m)
 assert isclose(el, 90.0)
+# baseline group minutes (plan-v1 §5 P1): children of each baseline slide sum to its minutes
+group_min = {"S01": .5, "S02": 1, "S03": 1.5, "S04": .5, "S05": 2, "S06": 3, "S07": 2.5, "S08": 4,
+             "S09": 2, "S10": .5, "S11": 2, "S12": 3, "S13": 5, "S14": 3.5, "S15": 2.5, "S16": 2,
+             "S17": 3, "S18": 2.5, "S19": 3, "S20": .5, "S21": 3, "S22": 3, "S23": 3.5, "S24": 5,
+             "S25": 3, "S26": 2, "S27": 3.5, "S28": 3.5, "S29": 3, "S30": 3, "S31": 3.5, "S32": 2.5,
+             "S33": 2.5, "S34": 2, "S35": 2, "S36": .5}
+assert all(isclose(row_minutes[g], v, abs_tol=1e-9) for g, v in group_min.items()) and set(row_minutes) == set(group_min), row_minutes
 assert secs == {"Opening": 3, "Joint and Product": 14, "Conditional Prediction": 27,
                 "Variational Critics": 43.5, "Closing": 2.5}, secs
 ok("%d slides, IDs paired with %d note articles, page numbers 1..%d, slide counter, elapsed time 90 min; "
-   "blocks 3/14/27/43.5/2.5" % (nslides, len(ids_note), nslides))
+   "blocks 3/14/27/43.5/2.5; 36 baseline group minutes preserved; titles paired" % (nslides, len(ids_note), nslides))
 
 print("ALL CHECKS PASSED")

@@ -7,7 +7,7 @@ id commit: 7dfcf89eb2c4f0976aa4221dc53b813362757cbe (pushed; attribute-only veri
 branch: 2026-12-23-privacy-w04-w06 (created/pushed; initial log checkpoint 33ba875924f6c917bf366911ea28fa37d39acdb5)
 pr: none; part of one final parent course PR
 state: in-work
-round: 1 of 3
+round: 2 of 3
 albert decisions:
   - 2026-12-23 20:15 KST: parent plan-v2 stages1–3 approved (C18); sequential folder builds/commits and actual-limit five-hour recovery approved (C19–C22). Parent plan-v3 controls execution. No separate curriculum change is proposed here.
   - First folder approved atc27f24f713b1f4b6fee0dde6052c5174a64cc21b; child log closeout406cd1e93cc6029e56be599f8880cadfc97592ef and parent integration5fa47e3e8c402327f2b0d04dc401c18a4d73242d independently verified. This child begins only after those gates passed.
@@ -32,6 +32,11 @@ albert decisions:
   - 2026-12-23 23:00 KST: builder reports F10 spacing restored across six main decks, with seven W5 lecture splits (54→61 pages) and no added teaching time. Matching note articles, page numbering, checks and renders remain pending. This is an uncommitted progress report, not a review target or verified finding closure. Preserve every existing slide ID; renumber displayed pages only, assign suffix IDs to splits, and match note IDs/order. Return the exact committed/pushed work-r2 with changed-page/neighbor render coverage, counts and section-time checks. Child remains in-work round1/3; later folders/integration held; no new commit to report or actual limit/timer.
 
   - 2026-12-23 23:08 KST: local checkpoint75bd624d809da23ac708470213e53ef9c2c72f98 independently verified as direct child of3ce5382; ten changed paths confined to the new folder and authorized root/lecture outlines. Six main/note ID sequences agree and retain every existing ID in order; counts52/27/61/29/57/27=253main+253notes. W5 addsS04a2,S08b,S11b,S24b,S28b,S30b,S43b. Builder reports all F01–F11 implemented, final budget/note-width checks and work-r2/push pending. This is metadata verification only, not finding closure or round2 review. Explicitly local; no push verified. Remainin-work round1/3, laterfolders/integration held; no actual limit/timer.
+
+  - 2026-12-23 23:10 KST: exact work-r2 target6ca8692734a10386e68a2a9824b3bbd01d25c707 received and REST head verified. Direct parent75bd624; handoff changes only child logs; all six reviewer records byte-identical before this header update. In-review round2/3. Review changed slides/notes and neighbors, including F10 style-wide effects, at this exact commit.253main+253notes reported. Later folders/integration held; no actual limit/timer.
+
+  - 2026-12-23 23:19 KST: round2 review completed at6ca8692734a10386e68a2a9824b3bbd01d25c707: revise. F02–F11 closed; only residual F01 blocks (W6 note S33 still excludes valid higher-order bounds). New F12 narrow outline check claims and F13 singular-Q-moment wording are nonblocking.253main+253notes and all540minutes accepted structurally. All6 numerical checks/12HTML lint pass;253main pages rendered,183changed/style-affected/neighbour pages visually rechecked; allnotes narrow-width checked and19focused note screenshots inspected. No new visual blocker.
+  - review-r2.md releases a small note/outline correction, not a deck redesign; plan-v2 remains active. Return exact pushedwork-r3, final allowed content-review round. Work-r3 must acknowledge W5S48a's existing correct monotonicity remark (work-r2 said none added). Statein-work round2/3; parent1/6accepted, laterfolders/integration/PR/F09held. No actual limit/timer.
 
 ## Size and scope
 Large: six new main decks and six instructor-note companions in the second active course folder. Parent approval already covers audience, evidence selection, three-week argument and120/60 budgets. This job supplies stage4, not a new broad literature survey. Cutoff2026-12-23. Keep approximate DP/Gaussian, Gaussian Rényi divergence/composition/conversion, and the DP-SGD mechanism; no diffusion, ERM utility branch, advanced-composition proof, PATE or FL survey.

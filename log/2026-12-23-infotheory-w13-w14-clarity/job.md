@@ -4,10 +4,10 @@ deck: courses/infotheory/lectures/06-vae-diffusion/ (lectures 13–14 and proble
 audience / mode / duration: AAI5016 master's / rigorous theory with friendlier application exposition / two 90-minute lectures and two 40-minute problem sessions; L14 diffusion section 20 minutes
 baseline: ce7bf424fe89c3b5d9e6db78419f43b7d994fc8e
 id commit: inherited IDs; main/note splits preserve ancestry, no new ID-only pass
-branch: 2026-12-23-infotheory-w13-w14-clarity (created from exact baseline; record 260ff3c9a3e5abc5e5826c154aa4b482e62d76fc pushed/verified; review head 9f4839e311203f3513e239e0e33772c80f154d1e pushed/verified)
+branch: 2026-12-23-infotheory-w13-w14-clarity (created from exact baseline; record 260ff3c9a3e5abc5e5826c154aa4b482e62d76fc pushed/verified; review head f2ec56fda5912fef6b2d5b56fcfd42427ea6defa pushed/verified)
 pr: 86 — https://github.com/albert-no/slides/pull/86 (sole cumulative parent PR; no child PR)
 state: in-work
-round: 2 in-work after review-r1 revise; as-needed rounds under Albert C27
+round: 3 in-work after review-r2 revise at f2ec56fda5912fef6b2d5b56fcfd42427ea6defa; as-needed rounds under Albert C27
 albert decisions:
   - C24–C26: more stepwise slides, fuller deep-learning context and meaningful readability hierarchy. C27 authorizes as-needed reviews and sequential continuation; C23 requires commit/actual-limit reports; C22 actual limits pause work five hours.
   - Medium clarity scope: preserve existing argument, sources, main proofs, examples, historical questions and depth. No new literature/theorem unit. Keep 90/40 targets and the 20-minute diffusion connection.
@@ -25,3 +25,6 @@ albert decisions:
   - Work-r1 exact9f4839e311203f3513e239e0e33772c80f154d1e reviewed/pushed verified, full215main+pairednotes read and215main-page visual audit. Review-r1 revise: F01–F07 blocking, F08optional. Completeplan-v2 releases bounded round2; keep215pages/all132groupbudgets/90/90/40/40/workpauses/diffusion20. E27–E29 recordsource decisions/checks/C28verification. No newliterature orscope.
   - Fourchecks/eightlints/scopedoutlines pass;66leafpointers/19sectionranges and4printscales verified, live/415pxnotes clean. Copyfrozenreview-r1/plan-v2+childliving+parentjob/evidence unchangedwithnormalrevision/reportpush. Noearlierteaching/W11status/otherchildrecord edits, noauditdirectories. Awaitexactwork-r2; nextreviewchangedpages/notesandneighbours only.
   - C28 completed11remote/41localrefs independentlyabsent; bundle and31cleanworktreeremovals implementation-reported, physicalmountnotvisiblehere. Keeprecoverybundle andactivechild/c13-p1..p4 untilapprovedparentintegration. PR86bodyupdatedaccordingly, samece7bf42head/open/unmerged; no parentadvance/mainpush/merge oractualquotaevent.
+
+  - Work-r2 exactf2ec56fda5912fef6b2d5b56fcfd42427ea6defa/content28bfdc6 reviewed/pushedverified. Tenreviewercopiesexact. Review-r2revise: F01–F03/F06–F08closed; onlyF04recapnotation/presentation andF05duplicatednoteprefixremain. Completeplan-v3releasesboundedround3underC27; no newmath/source/scope. All215pages/132groups/minutes/pausesunchanged. E30recordstargeted18-pagevisual/note/commonchecks; no full215reread.
+  - Copyreview-r2/plan-v3+childliving+parentjob/evidenceunchangedwithnormalcorrection/reportpush; no otherrecord/statusrefresh. Parent/PR86stillce7bf42open/unmerged,metadataupdatedtotworesidualcorrections. Active5held; recoverybundlekept; no parentadvance/mainpush/merge/actualquotaevent. Awaitexactwork-r3.

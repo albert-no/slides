@@ -474,3 +474,10 @@ The source cutoff is the existing course. Original papers below verify retained 
 - Expected-tipremote deletionleases guardauthorizeddeletions; nohistoryrewrite/mainpush/parentadvance observed. Fiveactivecurrentjobrefsremainuntilapprovedparentintegration, thenremoveunderexistingC28authorizationwithfreshpreservationchecks. Noall-branches-cleanedclaim.
 - PR86RESTtitle/bodyupdatedandverified: W1–W12approved/integrated1310atce7bf42; W13–W14draft9f fullyreviewedwith7corrections, unapprovedcandidate1393; completed11/41absence anddeferredactive5cleanup. Sameheadce7bf424fe89c3b5d9e6db78419f43b7d994fc8e,open/unmerged; main0f511326363c1080354ebb4b16b13ce89b329de5unchanged. Currentauditpayloadsinreviewerscratchonly. No mergeauthorization.
 - Label: verifiedrefabsence/PRstate andattributedpreservationreport,notfinalcleanuporapproval.
+
+
+## E73 — Final-folder clarity r2 reviewed; two residual corrections
+- Exactpushedchildf2ec56fda5912fef6b2d5b56fcfd42427ea6defa/content28bfdc6 reviewedagainst9f4839e;10reviewercopiesexactbeforelivingupdates. Completechange-setread plus18changed/neighbourmainpages andnarrowL13noteread;4suites/8lints/pairedIDs/timing/pointers/415pxnotes/4baselineprintscales pass. Styles/protectedfilesunchanged. ChildE30/review-r2holddetails; no all215rereadclaim.
+- F01–F03/F06–F08closed. Review-r2reviseonlyF04recaprelationlabels/coordinatelead-inandF05duplicatedoldMessageprefix. Correctmathematics/evidencekept; childplan-v3boundedround3underC27,no newsource/scope/time. Candidate215/course1393stillunapprovedchild,parent1310atce7bf42. Awaitwork-r3,thenexistingapproval/closeout/integrationgates.
+- PR86RESTbodyrefreshed/verifiedlatestf2ec56f/tworesidualcorrections,samece7bf42headopen/unmerged;main0f511326unchanged. CompletedC28refabsenceunchanged,active5cleanupdeferred. Copyparentjob/evidencewithnormalchildrevision,no parentcommit/advance/merge. Noactualquotaevent.
+- Label: targetedreviewandrevisedworkgate,notapprovalorcompletedintegration.

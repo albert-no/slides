@@ -4,10 +4,10 @@ deck: courses/infotheory/lectures/ (14-week replacement series; existing 01–08
 audience / mode / duration: AAI5016 master's students / rigorous / 14 teaching weeks × scheduled (120+60) minutes; authored targets (90+40) minutes weekly, 42 scheduled hours
 baseline: 0f511326363c1080354ebb4b16b13ce89b329de5
 id commit: recorded per topic subjob; first folder bb28ef3dac0cb2ce062c9db3bd8f91397eaeecfa
-branch: 2026-12-22-infotheory-14week-refactor (PR head ce7bf424fe89c3b5d9e6db78419f43b7d994fc8e verified local/origin/GitHub REST; clarity W1–W12 approved/integrated; final W13–W14 clarity draft9f4839e reviewed; plan-v2 round2 released)
+branch: 2026-12-22-infotheory-14week-refactor (PR head ce7bf424fe89c3b5d9e6db78419f43b7d994fc8e verified local/origin/GitHub REST; clarity W1–W12 approved/integrated; final W13–W14 clarity revisionf2ec56f reviewed; plan-v3 round3 released)
 pr: 86 — https://github.com/albert-no/slides/pull/86
 state: in-work
-round: original cumulative audit1 completed; clarity W1–W12 approved/integrated; W13–W14 clarity round2 in-work after review-r1 revise under C27; final cumulative clarity audit pending
+round: original cumulative audit1 completed; clarity W1–W12 approved/integrated; W13–W14 clarity round3 in-work after review-r2 revise under C27; final cumulative clarity audit pending
 albert decisions:
   - 2026-12-22 20:10 KST (C23): Albert requests an update after each commit or any limit hit. slides sends slides-review a one-line commit/status pointer with each new SHA; slides-review reports it to Albert, distinguishing committed, in-review and approved states. This replaces the previous milestone-only reporting cadence, not the review/merge gates.
   - 2026-12-22: Requested 14-week proposal, 2 lecture hours plus 1 problem-solving hour weekly; narrow/deep selection at existing depth; important deep-learning applications; archive existing 01–08 under lectures/backup/.
@@ -209,3 +209,5 @@ The child closeout gate is complete. **Authorize slides to fast-forward the exis
 
   - Final-folderwork-r1 exact9f4839e reviewed: full215main+pairednotes and215mainvisualread;4checks/8lints/outlines/415pxnotes/printscale pass. Sevenblocking clarity/evidence/designcorrections releasedinchildplan-v2, F08optional; scope/map/minutesunchanged. E71/childE27–E28holdaudit. Candidate1393remainsunapprovedchild; parent1310atce7bf42.
   - C28 completed11remote/41localrefsindependentlyabsent. Bundle/all41originaltips/31cleanworktreeremovals reportedby slides, separatephysicalmountnotreviewer-visible. Retainbundleand5activecurrentjobrefsuntilapprovedintegration; cleanupthenunderexistingplan-v8. PR86metadataupdated/verifiedsameheadce7bf42/open/unmerged(E72). No newparentplan/commit/advance/mainpush/merge. Copycurrentparentjob/evidencewithnormalchildrevision; finalcumulativeauditandremainingcleanupstillpending.
+
+  - Finalfolderr2 exactf2ec56f/content28bfdc6reviewed; allbutF04recapnotationandF05duplicatednoteprefixclosed. Childplan-v3releasesonlytworesidualcorrectionsunderC27; nonewsource/scope/time. E73/childE30holdtargeted18main-page/note/commoncheckresults. PR86metadataupdatedaccordingly,samece7headopen/unmerged; parent1310,candidate1393notintegrated. Refreshparentjob/evidencewithnextnormalchildpush. Noactivecleanup/parentadvance/mainpush/mergeoractualquotaevent.

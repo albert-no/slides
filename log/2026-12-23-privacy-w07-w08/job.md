@@ -6,8 +6,8 @@ baseline: 5417ca56742d8a942b6279d742cfb02a2c472c72
 id commit: 18f7991da135a53dec279358572414af765090bf (pushed, attribute-only verified)
 branch: 2026-12-23-privacy-w07-w08 (created and pushed; initial log-only checkpoint 6927bef83250e7b9289b2ede26506646cfba85b0)
 pr: none; child of 2026-12-23-privacy-14week-refactor, no separate PR
-state: in-work
-round: 1 of 3
+state: approved
+round: 2 of 3
 albert decisions:
   - 2026-12-23 20:15KST C18 approves parentplan-v2 stages1–3; C19–C22 authorize sequential folders, per-folder commits, actual-limit five-hour recovery and brief Slack commit/limit updates. This stage4 plan implements that approval, without new curriculum/time/depth decisions.
   - Parent integration checkpoint5417ca56742d8a942b6279d742cfb02a2c472c72 independently verified as direct child of approved folder2 closeoutcb0b50567ffa6f01f03f3ecc365953e894feeaa7. Only parent job/evidence/work-r0-folder2 logs changed; frozenwork-r0 unchanged; remoteREST parenthead matches. Folders1–2 are integrated, courseincomplete2/6. All reviewed teaching content/history preserved.
@@ -31,10 +31,15 @@ albert decisions:
   - Independentlyverified52/29/54/31=166main+166notes,360min; fourchecks/eightHTMLlintpass. All166mainpages rendered/visuallyread, allnotesread and widthtested430/1280; scopedoutlinelint0stale/2existingambiguitywarnings. Paperfiguresbyte-identical; M26PDFpp3–4reopened. No source edits byreviewer. No approval/integration yet.
   - Current work order: copy plan-v2/review-r1 and refreshed child living records unchanged, implement blockers and report all findings in work-r2 at exactpushedSHA. PreserveexistingIDs/time, allowcompliantsplits, re-renderchanged/neighbor/styleaffectedpages. P5explicitlyauthorizes stale cumulativeancestorstatusrepair; acceptedfolder1/2teaching/leafs remainuntouched. Do notcopyparentlivingrecords. Parentstill5417ca5,2/6integrated; folders4–6/F09/PR/mergeheld. No actualsessionlimit/timer.
 
+  - 2026-12-24 00:34KST: work-r2 received at385f0ccfe9fe0f598256c404cc8ded80bd7deb43. REST childhead matches; allsix reviewer-record copies byte-identical before this update. New content8949a74, scoped outline/check-documentation7a95930, report385f0cc. In-review round2/3; recheck changed/neighbor/styleaffected pages and all finding dispositions. Parentintegration and laterfolders remainheld.
+
+  - 2026-12-24 round2 completed: reviewed385f0ccfe9fe0f598256c404cc8ded80bd7deb43, content8949a74423f50e0b6eb70e78bdef0b68222e4522, outlinedocs7a9593073756fe4d01304d18e94b0e2d49024807. review-r2 verdictapproved; F01–F09 closed andF10–F12 taken, no newactionfindings. F05 repositoryregression addition waived after independent exactrational verification; no claim that existingcheck covers it. plan-v2 stays active.166main+166notes,360min, allIDs/pace lines unchanged; fourchecks/eightlintpass,73changed/neighbor/styleaffectedpages visually inspected, allpagesrendered/metricsclean, notes415/1280clean. E22 appended.
+  - Current work order (review-r2): ONLY child-log closeout. Copyreview-r2unchanged andrefreshchildjob/requests/evidence; preservefrozenfiles. Commitdirectlyafter385f0cc andpush, changingonlylog/2026-12-23-privacy-w07-w08/. ReturnexactpushedSHA andchangedpaths. No teaching/check/outline/parentlog edits, includingapprovalstatusoutlines; firstfolderF09deferred. Do not integrateparentuntilseparatepointerafterpostreviewlog-onlyverification. Parent5417ca5 still2/6integrated; folders4–6held. NoPR/merge/limit/timer.
+
 ## Sizing and records
 Large because this is a new structural folder with two rigorous lectures and two historical-problem sessions. The approved parent audience/objectives/exclusions/evidence/argument/timebudgets supply stages1–3; plan-v1 is the complete stage4 work order. Maximumthree childreviewrounds; onlyblockingfindings cause another round. Reviewer never changes teaching sources or commits.
 
 - requests.md: unchangedC01–C22 from parent, append-only.
-- evidence.md: E01–E21, append-only; inspected local sources atbaseline and primarypapers with exactversions/locators, complete correctedsolution contracts and numerical inputs.
-- plan-v1.md: frozen and superseded. plan-v2.md is the complete current plan; review-r1.md supplies the exact-commit findings.
-- job.md: livingheader; next expected pointer is completework-r2.md at an exactpushedSHA. Final childapproval must be followed by verified child-log-only closeout before parentintegration.
+- evidence.md: E01–E22, append-only; inspected local sources atbaseline and primarypapers with exactversions/locators, complete correctedsolution contracts and numerical inputs.
+- plan-v1.md: frozen and superseded. plan-v2.md is the complete current plan; frozen review-r1.md records findings and review-r2.md approves the exact revised commit.
+- job.md: livingheader; next expected pointer is the exact pushed child-log-only closeout SHA. Approval is pinned to385f0cc; verify every subsequent commit touches only this child log before separately releasing parent integration.

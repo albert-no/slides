@@ -10,14 +10,14 @@ Covers  (Midterm 2026, Problem 3(a)-(c); E13)
   A  Random finite P, Q on {1..K}, K = 1..6, some with zero entries:
      exact mixture p_X = R (total probability over the fair label Z);
      I(X;Z) from the joint equals JS(P||Q) = .5 D(P||R) + .5 D(Q||R);
-     I(X;Z) = sum_z p_Z(z) D(p_{X|Z=z} || R)  (the expectation over z, slide S10);
-     entropy form I = H(R) - [H(P)+H(Q)]/2  (slide S12);
+     I(X;Z) = sum_z p_Z(z) D(p_{X|Z=z} || R)  (the expectation over z, slide S10b);
+     entropy form I = H(R) - [H(P)+H(Q)]/2  (slide S12b);
      symmetry, 0 <= JS <= 1, JS > 0 whenever P != Q, JS < 1 unless supports disjoint;
      posterior P(Z=1|X=x) = P(x)/(P(x)+Q(x)).
   B  Identical laws: JS = 0.  Disjoint supports (point masses on 1 and 2, K = 2..6, and
      random disjoint pairs): H(Z|X) = 0, D(P||R) = D(Q||R) = 1, JS = 1 bit.
   C  K = 1: P = Q = point mass, JS = 0 is the only value.
-  D  Instructor illustration (slide S19): P = (3/4,1/4), Q = (1/4,3/4); R = (1/2,1/2);
+  D  Instructor illustration (slides S19a/S19b): P = (3/4,1/4), Q = (1/4,3/4); R = (1/2,1/2);
      posterior 3/4 and 1/4; H(Z|X) = h2(1/4); JS = 1 - h2(1/4) = 0.1887218755 bits;
      Bayes accuracy 3/4 (note only).
   E  Mutation tests: a flipped sign on the Q term (archive line 326 type error) and a

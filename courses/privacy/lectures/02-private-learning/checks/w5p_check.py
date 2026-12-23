@@ -216,11 +216,11 @@ check(ok, "S07/S19 SVG: (1,0), (0,1), -u placed on circles centred (250,170) and
 ids_deck = re.findall(r"<!-- (S\d+[a-z]?) — ", deck)
 ids_note = re.findall(r"<!-- (S\d+[a-z]?) — ", note)
 check(ids_deck == ids_note and len(ids_deck) == 29, f"IDs: deck and note share {len(ids_deck)} comment IDs in order")
-check(len(re.findall(r'<div class="slide[ "]', deck)) == 29 and "1 / 29" in deck and note.count("<article>") == 29,
+check(len(re.findall(r'<div class="slide[ "]', deck)) == 29 and "1 / 29" in deck and len(re.findall(r"<article[ >]", note)) == 29,
       "Counts: 29 slides, counter 1 / 29, 29 note articles")
-heads = re.findall(r"<article>\n<h2>(\d+)\. ", note)
+heads = re.findall(r"<article[^>]*>\n<h2>(\d+)\. ", note)
 check(heads == [str(i) for i in range(1, 30)], "Note: article headings numbered 1..29")
-check("data-slide-id" not in deck and "data-slide-id" not in note, "No data-slide-id attributes")
+check(re.findall(r'data-slide-id="([^"]+)"', deck) == re.findall(r'data-slide-id="([^"]+)"', note) == re.findall(r"<!-- (S\w+) \u2014", deck), "data-slide-id sequences: deck == note == comment IDs")
 
 pace = re.findall(r'<p class="pace">([^&]*?) &middot; &asymp;([\d.]+) min &middot; elapsed &asymp;([\d.]+) min</p>', note)
 acc, ok_t, sec = 0.0, len(pace) == 29, {}

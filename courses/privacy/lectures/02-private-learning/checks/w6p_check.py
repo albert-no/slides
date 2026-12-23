@@ -219,7 +219,7 @@ check(len(re.findall(r'<div class="slide[ "]', deck)) == 27 and "1 / 27" in deck
 check(all(nids[k][1] == dids[k][1] for k in range(len(dids))), "note comment titles equal deck comment titles")
 check(note.count("<article") == 27, "note has one article per slide")
 check("\\epsilon" not in deck and "\\epsilon" not in note, "no \\epsilon (only \\varepsilon)")
-check("data-slide-id" not in deck and "data-slide-id" not in note, "no data-slide-id attributes")
+check(re.findall(r'data-slide-id="([^"]+)"', deck) == re.findall(r'data-slide-id="([^"]+)"', note) == re.findall(r"<!-- (S\w+) \u2014", deck), "data-slide-id sequences: deck == note == comment IDs")
 check(not re.search(r"next week|previous lecture|last week|previous slide|next slide", deck + note, re.I), "no cross-session or slide-relative references")
 check(not re.search(r"diffusion|DDPM", deck + note, re.I), "no diffusion material")
 

@@ -19,9 +19,9 @@ The pre-refactor six-folder series (`01-dp/` … `06-watermark/`) is archived in
 
 | Week | Folder | Lecture | Problem session |
 |---|---|---|---|
-| 1 | `01-privacy-foundations/` | Privacy by randomized release — `w01-dp-randomized-response.html` (49 slides) | Randomized response beyond bits — `w01-problems.html` (20 slides) |
-| 2 | `01-privacy-foundations/` | Private numerical and discrete releases — `w02-private-mechanisms.html` (49 slides) | Support, sensitivity and clipping — `w02-problems.html` (21 slides) |
-| 3 | `01-privacy-foundations/` | Privacy across a pipeline — `w03-privacy-properties.html` (46 slides) | The statistical price of local privacy — `w03-problems.html` (27 slides) |
+| 1 | `01-privacy-foundations/` | Privacy by randomized release — `w01-dp-randomized-response.html` (55 slides) | Randomized response beyond bits — `w01-problems.html` (20 slides) |
+| 2 | `01-privacy-foundations/` | Private numerical and discrete releases — `w02-private-mechanisms.html` (50 slides) | Support, sensitivity and clipping — `w02-problems.html` (21 slides) |
+| 3 | `01-privacy-foundations/` | Privacy across a pipeline — `w03-privacy-properties.html` (47 slides) | The statistical price of local privacy — `w03-problems.html` (27 slides) |
 | 4 | `02-private-learning/` | Approximate DP and Gaussian noise | planned |
 | 5 | `02-private-learning/` | Rényi DP and privacy accounting | planned |
 | 6 | `02-private-learning/` | How DP-SGD works | planned |

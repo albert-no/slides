@@ -161,9 +161,9 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | Unigram-Watermark robustness + adaptive $\delta_t$ | `courses/privacy/lectures/backup/06-watermark/watermark.html:1487-1620` |
 | SynthID-Text production watermark | `courses/privacy/lectures/backup/06-watermark/watermark.html:1705` |
 | dgMARK diffusion-LM watermark (scheme + detection) | `courses/privacy/lectures/backup/06-watermark/watermark.html:1745-1774` |
-| Pure ε-DP, randomized response (bit + report vector), debiased estimate (active course) | `courses/privacy/lectures/01-privacy-foundations/w01-dp-randomized-response.html` (definition `:298`, RR theorem `:502`, vector theorem `:596`) |
-| Laplace mechanism, exponential mechanism privacy + utility (active course) | `courses/privacy/lectures/01-privacy-foundations/w02-private-mechanisms.html` (Laplace `:359`, EM `:567`, utility `:684`) |
-| Post-processing, adaptive composition, group privacy, subsampling amplification (active course) | `courses/privacy/lectures/01-privacy-foundations/w03-privacy-properties.html` (`:220`, `:326`, `:472`, `:573`) |
+| Pure ε-DP, randomized response (bit + report vector), debiased estimate (active course) | `courses/privacy/lectures/01-privacy-foundations/w01-dp-randomized-response.html` (definition `:306`, RR theorem `:526`, vector theorem `:627`) |
+| Laplace mechanism, exponential mechanism privacy + utility (active course) | `courses/privacy/lectures/01-privacy-foundations/w02-private-mechanisms.html` (Laplace `:359`, EM `:576`, utility `:693`) |
+| Post-processing, adaptive composition, group privacy, subsampling amplification (active course) | `courses/privacy/lectures/01-privacy-foundations/w03-privacy-properties.html` (`:220`, `:326`, `:469`, `:571`) |
 | **DP foundations series (dp1–dp7)** | `courses/privacy/lectures/backup/01-dp/dp1`…`dp7-ml-paradigms.html` |
 | DP definition / LDP vs central / PrivUnit | `courses/privacy/lectures/backup/01-dp/dp8-fl.html:364-569` |
 | RRSC + k-closest exact-optimality (NeurIPS 2023) | `courses/privacy/lectures/backup/01-dp/dp8-fl.html:571-822` |

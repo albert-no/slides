@@ -6,8 +6,8 @@ baseline: 5fa47e3e8c402327f2b0d04dc401c18a4d73242d
 id commit: 7dfcf89eb2c4f0976aa4221dc53b813362757cbe (pushed; attribute-only verified)
 branch: 2026-12-23-privacy-w04-w06 (created/pushed; initial log checkpoint 33ba875924f6c917bf366911ea28fa37d39acdb5)
 pr: none; part of one final parent course PR
-state: in-work
-round: 2 of 3
+state: approved
+round: 3 of 3
 albert decisions:
   - 2026-12-23 20:15 KST: parent plan-v2 stages1–3 approved (C18); sequential folder builds/commits and actual-limit five-hour recovery approved (C19–C22). Parent plan-v3 controls execution. No separate curriculum change is proposed here.
   - First folder approved atc27f24f713b1f4b6fee0dde6052c5174a64cc21b; child log closeout406cd1e93cc6029e56be599f8880cadfc97592ef and parent integration5fa47e3e8c402327f2b0d04dc401c18a4d73242d independently verified. This child begins only after those gates passed.
@@ -37,6 +37,11 @@ albert decisions:
 
   - 2026-12-23 23:19 KST: round2 review completed at6ca8692734a10386e68a2a9824b3bbd01d25c707: revise. F02–F11 closed; only residual F01 blocks (W6 note S33 still excludes valid higher-order bounds). New F12 narrow outline check claims and F13 singular-Q-moment wording are nonblocking.253main+253notes and all540minutes accepted structurally. All6 numerical checks/12HTML lint pass;253main pages rendered,183changed/style-affected/neighbour pages visually rechecked; allnotes narrow-width checked and19focused note screenshots inspected. No new visual blocker.
   - review-r2.md releases a small note/outline correction, not a deck redesign; plan-v2 remains active. Return exact pushedwork-r3, final allowed content-review round. Work-r3 must acknowledge W5S48a's existing correct monotonicity remark (work-r2 said none added). Statein-work round2/3; parent1/6accepted, laterfolders/integration/PR/F09held. No actual limit/timer.
+
+  - 2026-12-23 23:20 KST: exact work-r3 target3a1bb406cf1a743b5443532cdc857972f4da52e6 received and REST head verified; content23b40a8. All seven reviewer records byte-identical before this header update. In-review round3/3; changed notes/outline and neighbours only, main decks unchanged. Later folders/integration held; no actual limit/timer.
+
+  - 2026-12-23 23:22 KST: round3 completed at3a1bb406cf1a743b5443532cdc857972f4da52e6 (content23b40a89bdc097137c746bf164bfa3a7c99c7da4): approved. Residual F01 and nonblocking F12/F13 closed; F02–F11 unchanged/closed. Only two note paragraphs and leaf outline changed. Six numerical scripts, two-note lint, leaf outline lint and changed-note/neighbour430px render checks pass. All main decks byte-identical;253main+253notes,540minutes, IDs and pacing unchanged.
+  - review-r3.md authorizes child-log-only closeout: copy review and current child living records unchanged, commit/push, return exactSHA. Every descendant after reviewed3a1bb40 must touch only log/2026-12-23-privacy-w04-w06/. Do not copy parentheader, touch outlines/teaching/F09, integrate parent or release laterfolders yet. Parent remains incomplete,1/6integrated; folder2 child approved awaitingcloseout/integration. No PR/merge/deletion/limit/timer.
 
 ## Size and scope
 Large: six new main decks and six instructor-note companions in the second active course folder. Parent approval already covers audience, evidence selection, three-week argument and120/60 budgets. This job supplies stage4, not a new broad literature survey. Cutoff2026-12-23. Keep approximate DP/Gaussian, Gaussian Rényi divergence/composition/conversion, and the DP-SGD mechanism; no diffusion, ERM utility branch, advanced-composition proof, PATE or FL survey.

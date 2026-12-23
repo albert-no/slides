@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Information Theory Lecture 9 &mdash; Variational Mutual Information &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<h1>Information Theory &middot; Lecture 9: Variational Mutual Information &mdash; Notes</h1>
+<p class="meta">Companion to <code>lecture09-variational-mi.html</code> (65 slides). Authored teaching time 90 minutes. Rigorous mode: both main proofs are on the slides; these notes write out every step and the technical points the slides only name.</p>
+<p class="meta"><strong>Timing.</strong> Opening 3 min &middot; Joint and Product 14 min &middot; Conditional Prediction 27 min &middot; Variational Critics 43.5 min &middot; Closing 2.5 min &middot; total 90 min. The noisy binary example (pp. 26&ndash;29 and 48&ndash;51) is split between the two bound sections. Each article gives its minutes and the elapsed time at its end.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order; the article number is the page number in the deck. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then sources. Evidence IDs (E01&ndash;E06, E09) refer to the job's evidence file. Every number is recomputed by <code>checks/check-bounds.py</code> (run from this folder; it prints ALL CHECKS PASSED).</p>
+<p class="meta"><strong>Assumed and recalled.</strong> Entropy and conditional entropy; mutual information as $H(Y)-H(Y\mid X)$ and as a KL divergence; Gibbs' inequality; Jensen's inequality; cross-entropy and its KL decomposition. They appear on slides as Recall lines and are not re-proved.</p>
+<p class="meta"><strong>Conventions.</strong> $\ln$ is the natural logarithm and every information value is in nats; bits $=$ nats$/\ln2$. Alphabets are finite with all masses positive. $p_{XY}$ is the joint law, $p_Xp_Y$ the product of its marginals, $r=p_{XY}/(p_Xp_Y)$ the density ratio. $q(\cdot\mid x)$ is a normalized predictor; $T$ is an unrestricted real critic with tilt $G_T=Qe^T/Z_T$. $J$ is a population DV objective and $\hat J$ its sample version. $h_b$ is the binary entropy in nats.</p>
+
+<!-- S01 — Variational Mutual Information -->
+<article data-slide-id="S01">
+<h2>1. Variational Mutual Information</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> We have paired samples and no formula for their law; today we build trainable objectives that sit below $I(X;Y)$.</p>
+<p>The subtitle is the whole lecture: from pairs $(X_i,Y_i)$ to an objective we can optimize, together with a proof that its population value is at most $I(X;Y)$, and an honest account of the gap.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S01 (E01, E02).</p></div>
+</article>
+<!-- S02 — Contents -->
+<article data-slide-id="S02">
+<h2>2. Contents</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Three parts: what a product pair is, the predictor bound, and the critic bound.</p>
+<p><strong>Joint and Product</strong> separates the observed pair law $p_{XY}$ from the product law $p_Xp_Y$ and shows what an ideal classifier between them learns. <strong>Conditional Prediction</strong> proves the Barber&ndash;Agakov bound with its exact gap. <strong>Variational Critics</strong> proves the Donsker&ndash;Varadhan bound through a normalized tilt and then separates the population objective from a sample estimate.</p>
+<p>Say the units once, here: every logarithm is natural and every information value is in nats. To convert, bits $=$ nats$/\ln 2$; for instance $0.130812$ nats is $0.188722$ bits.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S02 (E01). Units rule: plan L09 header.</p></div>
+</article>
+<!-- S03a — Paired Observations Define a Learning Task -->
+<article data-slide-id="S03a">
+<h2>3. Paired Observations Define a Learning Task</h2>
+<p class="pace">Opening &middot; &asymp;0.75 min &middot; elapsed &asymp;2.25 min</p>
+<p class="msg"><span class="kt">Message.</span> Data come as pairs $(x_i,y_i)$ drawn from a law $p_{XY}$ that we never see written down; we only have the samples.</p>
+<p>Each observed input $X$ arrives with its associated target $Y$. The law $p_{XY}$ that generated the pairs is unknown; what is available is a finite list of draws from it. Everything today starts from that list.</p>
+<p>The left panel of the next page is exactly this list of observed pairs.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S03a (E01, E03, E05, E19).</p></div>
+</article>
+<!-- S03b — Prediction and Pair Detection Ask Different Questions -->
+<article data-slide-id="S03b">
+<h2>4. Prediction and Pair Detection Ask Different Questions</h2>
+<p class="pace">Opening &middot; &asymp;0.75 min &middot; elapsed &asymp;3 min</p>
+<p class="msg"><span class="kt">Message.</span> From the same pairs we can either predict one coordinate from the other or tell real pairs from recombined ones.</p>
+<p>Left panel: the pairs as observed. Right panel: the same $x$'s and $y$'s recombined across examples, which destroys any dependence between the two coordinates. The two routes of the lecture correspond to the two panels.</p>
+<ul><li><strong>Route 1</strong> uses only the left panel: train a predictor of $y_i$ from $x_i$.</li>
+<li><strong>Route 2</strong> uses both: train a score that is high on observed pairs and low on recombined ones.</li></ul>
+<p>Neither route measures MI directly. Each gives a <em>lower bound</em> on a population quantity whose looseness we will compute exactly, and the page promises nothing more than that.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S03b (E01, E02). Archive motivation: <code>courses/infotheory/lectures/backup/05-mi/mi1-bounds.html</code> lines 83&ndash;152 (density-ratio framing).</p></div>
+</article>
+<!-- S04 — Joint and Product -->
+<article data-slide-id="S04">
+<h2>5. Joint and Product</h2>
+<p class="pace">Joint and Product &middot; &asymp;0.5 min &middot; elapsed &asymp;3.5 min</p>
+<p class="msg"><span class="kt">Message.</span> First we pin down the two laws every later objective compares.</p>
+<p>Section 1 is about laws, not estimators: the joint law, the product law, and the ratio between them.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S04.</p></div>
+</article>
+<!-- S05a — MI Compares the Joint and Product Laws -->
+<article data-slide-id="S05a">
+<h2>6. MI Compares the Joint and Product Laws</h2>
+<p class="pace">Joint and Product &middot; &asymp;1 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Mutual information is the KL divergence from the joint law to the product of its marginals.</p>
+<p>Both facts on the card were proved earlier in the course and are recalled, not re-proved: $I(X;Y)=D(p_{XY}\,\|\,p_Xp_Y)$, with $p_{XY}$ the joint law and $p_Xp_Y$ the product of its marginals.</p>
+<p>Stress what the second law is: $p_Xp_Y$ is the law of a pair whose coordinates are drawn independently from the two marginals. It is not a second sample from the joint, and it exists even if we only ever see joint samples.</p>
+<p><strong>Setting.</strong> Every proof today uses finite alphabets with all masses positive, so every logarithm and every expectation is finite. Densities need extra conditions (finite entropies, $P\ll Q$, integrability); we do not treat them. Values are in nats.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S05a (E01, E04, E20). Archive: <code>courses/infotheory/lectures/backup/05-mi/mi1-bounds.html</code> lines 83&ndash;124.</p></div>
+</article>
+<!-- S05b — The Log-Ratio Must Be Averaged Under the Joint -->
+<article data-slide-id="S05b">
+<h2>7. The Log-Ratio Must Be Averaged Under the Joint</h2>
+<p class="pace">Joint and Product &middot; &asymp;1 min &middot; elapsed &asymp;5.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Written out, the KL is an average of a log-ratio under the joint law, and it is nonnegative.</p>
+<p>Write the definition once:</p>
+$$I(X;Y)=\sum_{x,y}p_{XY}(x,y)\ln\frac{p_{XY}(x,y)}{p_X(x)\,p_Y(y)}.$$
+<p>The weights are joint masses, so this is an expectation under $p_{XY}$, not under the product law. Gibbs' inequality $D(p\,\|\,q)\ge 0$, with equality iff $p=q$, holds for two pmfs on the same finite set; so $I\ge0$ with equality iff the two laws agree. We will use Gibbs twice, once per bound.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S05b (E01, E04, E20).</p></div>
+</article>
+<!-- S06a — Different Examples Supply a Product Pair -->
+<article data-slide-id="S06a">
+<h2>8. Different Examples Supply a Product Pair</h2>
+<p class="pace">Joint and Product &middot; &asymp;1.5 min &middot; elapsed &asymp;7 min</p>
+<p class="msg"><span class="kt">Message.</span> A pair built from two different examples has the product law.</p>
+<p>Let $(X_1,Y_1),\dots,(X_n,Y_n)$ be iid from $p_{XY}$. Fix $i\ne j$, chosen without looking at the observed values. Then $X_i$ is a function of example $i$ and $Y_j$ of example $j$; the examples are independent, so</p>
+$$P(X_i=x,\,Y_j=y)=p_X(x)\,p_Y(y).$$
+<p>The diagonal pairs $(X_i,Y_i)$ are the observed pairs, each from $p_{XY}$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S06a (E05, E16).</p></div>
+</article>
+<!-- S06b — Reused Examples Need Not Give Independent Pairs -->
+<article data-slide-id="S06b">
+<h2>9. Reused Examples Need Not Give Independent Pairs</h2>
+<p class="pace">Joint and Product &middot; &asymp;1.5 min &middot; elapsed &asymp;8.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Each off-diagonal cell has the product law, but cells that reuse the same examples need not be independent of each other.</p>
+<p>So each grey cell of the grid, taken alone, is a draw from $p_Xp_Y$. The caveat matters for later: two grey cells in the same row share $X_i$, and cells such as $(X_1,Y_2)$ and $(X_2,Y_1)$ reuse both examples, so the cells need not be independent (in the checked toy example below they are not).</p>
+<p>The cells are identically distributed, but nothing makes them an iid sample from $p_Xp_Y$. Nothing today needs independence across cells; we only need the law of each pair.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S06b (E05). Checked: <code>checks/check-bounds.py</code> enumerates $n=3$ binary pairs, confirms each fixed $(X_i,Y_j)$, $i\ne j$, has law $p_Xp_Y$, and that $(X_1,Y_2)$ and $(X_2,Y_1)$ are dependent ($9/64$ against $1/16$ for the event both equal $(0,0)$).</p></div>
+</article>
+<!-- S07a — A Ratio Compares One Pair Under Two Laws -->
+<article data-slide-id="S07a">
+<h2>10. A Ratio Compares One Pair Under Two Laws</h2>
+<p class="pace">Joint and Product &middot; &asymp;1.25 min &middot; elapsed &asymp;9.75 min</p>
+<p class="msg"><span class="kt">Message.</span> The density ratio compares how probable one pair is under the joint law and under the product law.</p>
+<p>Define $r(x,y)=p_{XY}(x,y)/(p_X(x)p_Y(y))$. Read $r(x,y)\gt1$, equivalently $\ln r(x,y)\gt 0$, as: this pair is more probable under the joint law than if the coordinates were independent.</p>
+<p>Individual values of $\ln r$ can be negative: in the noisy binary example of pp. 26&ndash;27, $\ln r=\ln(1/2)$ on disagreeing pairs.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S07a (E05).</p></div>
+</article>
+<!-- S07b — MI Is the Joint Average of Log-Ratios -->
+<article data-slide-id="S07b">
+<h2>11. MI Is the Joint Average of Log-Ratios</h2>
+<p class="pace">Joint and Product &middot; &asymp;1.25 min &middot; elapsed &asymp;11 min</p>
+<p class="msg"><span class="kt">Message.</span> The log density ratio scores one pair; its average over observed pairs is MI.</p>
+<p>$I(X;Y)=\mathbb E_{p_{XY}}\ln r(X,Y)$ is the definition of KL rewritten.</p>
+<p>Keep the two objects apart: $r$ is a function of a pair; MI is one number, the average of $\ln r$ under the joint law. Individual log-ratios can be negative while the average is nonnegative.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S07b (E01, E05). Archive: <code>courses/infotheory/lectures/backup/05-mi/mi1-bounds.html</code> lines 83&ndash;124.</p></div>
+</article>
+<!-- S08a — A Balanced Classifier Sees Joint or Product Draws -->
+<article data-slide-id="S08a">
+<h2>12. A Balanced Classifier Sees Joint or Product Draws</h2>
+<p class="pace">Joint and Product &middot; &asymp;2 min &middot; elapsed &asymp;13 min</p>
+<p class="msg"><span class="kt">Message.</span> The classification experiment: a fair coin decides whether a pair comes from the joint or the product law, and the classifier sees only the pair.</p>
+<p>Toss a fair coin $C$. If $C=1$, draw $Z=(X,Y)$ from $p_{XY}$; if $C=0$, draw it from $p_Xp_Y$. The classifier sees $Z$, not $C$, and must guess where $Z$ came from.</p>
+<p>The fairness of the coin is a choice we make; the next page shows where it matters.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S08a (E05).</p></div>
+</article>
+<!-- S08b — Bayes Turns Class Odds Into the Density Ratio -->
+<article data-slide-id="S08b">
+<h2>13. Bayes Turns Class Odds Into the Density Ratio</h2>
+<p class="pace">Joint and Product &middot; &asymp;2 min &middot; elapsed &asymp;15 min</p>
+<p class="msg"><span class="kt">Message.</span> With balanced classes, the ideal joint-versus-product classifier has log-odds exactly $\ln r$.</p>
+<p>Bayes' rule gives</p>
+$$P(C{=}1\mid z)=\frac{p_{XY}(z)}{p_{XY}(z)+p_Xp_Y(z)}.$$
+<p>Dividing numerator and denominator by $p_Xp_Y(z)\gt 0$,</p>
+$$P(C{=}1\mid z)=\frac{r(z)}{1+r(z)}.$$
+<p>Hence $P(C{=}0\mid z)=1/(1+r(z))$ and the log-odds are $\ln r(z)$.</p>
+<p><strong>The prior matters</strong> (note only). With $P(C=1)=\pi$, the log-odds become $\ln r(z)+\ln\frac{\pi}{1-\pi}$. With $\pi=1/4$ in the noisy binary example, the log-odds on an agreeing pair are $\ln(3/2)+\ln(1/3)=\ln(1/2)$, not $\ln(3/2)$.</p>
+<p>A classifier trained by binary cross-entropy reaches this posterior at the population optimum: the expected loss is minimized exactly at the true posterior (the recalled cross-entropy&ndash;KL identity). The check script confirms this numerically for the example.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S08b (E05). Archive: <code>courses/infotheory/lectures/backup/05-mi/mi1-bounds.html</code> lines 125&ndash;152. Checked: posteriors $3/5$ and $1/3$ in the noisy binary example, log-odds $\ln r$, the unequal-prior offset, and the cross-entropy minimizer.</p></div>
+</article>
+<!-- S09 — Class Odds Still Need a Joint Average -->
+<article data-slide-id="S09">
+<h2>14. Class Odds Still Need a Joint Average</h2>
+<p class="pace">Joint and Product &middot; &asymp;2 min &middot; elapsed &asymp;17 min</p>
+<p class="msg"><span class="kt">Message.</span> The ideal classifier hands us $\ln r$ pair by pair; MI is its average under the joint, and accuracy is something else again.</p>
+<p>The chain: ideal classifier, then log-odds $\ln r(z)$, then average over observed pairs, then $I(X;Y)$. Only the last step produces MI. A restricted classifier only approximates the ratio.</p>
+<p><strong>Accuracy is a different number.</strong> In the noisy binary example, the Bayes classifier says &ldquo;joint&rdquo; when $x=y$ (posterior $3/5$) and &ldquo;product&rdquo; otherwise (posterior of joint $1/3$). Its accuracy is $\tfrac12\cdot\tfrac34+\tfrac12\cdot\tfrac12=5/8$, while $I\approx0.1308$ nats; neither determines the other in general.</p>
+<p><strong>Keep the objectives apart.</strong> Binary cross-entropy and the DV objective of section 3 are different functions of a score. Their unrestricted optima identify the same ratio (up to a constant for DV), but their values differ and so does their behavior for a restricted model.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S09 (E05). Checked: Bayes accuracy $5/8$.</p></div>
+</article>
+<!-- S10 — Conditional Prediction -->
+<article data-slide-id="S10">
+<h2>15. Conditional Prediction</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;0.5 min &middot; elapsed &asymp;17.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Route 1: predict $Y$ from $X$ with a normalized model.</p>
+<p>This section needs only observed pairs and gives an exact formula for the gap.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S10.</p></div>
+</article>
+<!-- S11a — A Predictor Outputs Probabilities for Target Values -->
+<article data-slide-id="S11a">
+<h2>16. A Predictor Outputs Probabilities for Target Values</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1 min &middot; elapsed &asymp;18.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A predictor takes an input $x$ and returns probabilities for the candidate target values; the observed $y$ is what it is scored on.</p>
+<p>The predictor maps $x$ to a list of probabilities on the finite set $\mathcal Y$ of candidate targets, for instance a softmax output. In training, the observed $y_i$ paired with $x_i$ supplies the target: the model is scored by the probability $q(y_i\mid x_i)$ it gave to that value.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S11a (E03, E19).</p></div>
+</article>
+<!-- S11b — A Conditional Predictor Must Sum to One -->
+<article data-slide-id="S11b">
+<h2>17. A Conditional Predictor Must Sum to One</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1 min &middot; elapsed &asymp;19.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The model is a conditional pmf: for each $x$, nonnegative masses on $\mathcal Y$ summing to one.</p>
+<p>Normalization is not decoration: the proof on pp. 22&ndash;23 applies Gibbs' inequality to $p(\cdot\mid x)$ and $q(\cdot\mid x)$, which requires both to be pmfs. The check script shows the bound fails without it: the unnormalized choice $q\equiv 1$ gives $H(Y)+\mathbb E\ln 1=\ln 2\gt I$ in the noisy binary example.</p>
+<p>Contrast with section 3, where the critic is any real function and no normalization is imposed.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S11b (E03, E19).</p></div>
+</article>
+<!-- S12 — A Normalized Predictor Gives the BA Lower Bound -->
+<article data-slide-id="S12">
+<h2>18. A Normalized Predictor Gives the BA Lower Bound</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;3 min &middot; elapsed &asymp;22.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Any conditional pmf $q$ that is positive on the support gives $\mathrm{BA}(q)\le I(X;Y)$.</p>
+<p>Read the hypotheses aloud: finite alphabets (so $H(Y)$ is finite), $q(\cdot\mid x)$ a pmf for each $x$, and $q(y\mid x)\gt 0$ wherever $p_{XY}(x,y)\gt 0$ (so $\ln q(Y\mid X)$ is finite with probability one). Our orientation predicts $Y$ from $X$; Poole et al. use the opposite variable names.</p>
+<p>The proof on pp. 19&ndash;23 gives more than the inequality: an exact formula for $I-\mathrm{BA}(q)$, from which the equality condition follows.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S12 (E03, E17). Primary: Poole, Ozair, van den Oord, Alemi, Tucker, <em>On Variational Bounds of Mutual Information</em>, ICML 2019, &sect;2.1 Eq. (2), pp. 2&ndash;3. Poole et al. attribute this bound to Barber and Agakov (2003) and list that NIPS paper in their bibliography (p. 9); the archive gives the same attribution (<code>courses/infotheory/lectures/backup/05-mi/mi1-bounds.html</code> lines 164&ndash;204). The 2003 paper itself was not directly inspected.</p></div>
+</article>
+<!-- S13a — Proof: Write MI Using the True Conditional -->
+<article data-slide-id="S13a">
+<h2>19. Proof: Write MI Using the True Conditional</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1.5 min &middot; elapsed &asymp;24 min</p>
+<p class="msg"><span class="kt">Message.</span> Start from a recalled identity: MI is $H(Y)$ plus the joint average of the log true conditional.</p>
+<p>Step 0, recalled: $I(X;Y)=H(Y)-H(Y\mid X)$ and $H(Y\mid X)=-\mathbb E_{p_{XY}}\ln p(Y\mid X)$, so</p>
+$$I(X;Y)=H(Y)+\mathbb E_{p_{XY}}\ln p(Y\mid X).$$
+<p>No predictor appears yet; this is just MI rewritten.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S13a (E03).</p></div>
+</article>
+<!-- S13b — Proof: Insert the Predictor Without Changing the Value -->
+<article data-slide-id="S13b">
+<h2>20. Proof: Insert the Predictor Without Changing the Value</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;2 min &middot; elapsed &asymp;26 min</p>
+<p class="msg"><span class="kt">Message.</span> Multiply and divide by $q$ inside the logarithm; the value of MI does not change.</p>
+<p>Step 1: on the support, $p(y\mid x)=q(y\mid x)\cdot\frac{p(y\mid x)}{q(y\mid x)}$ because $q(y\mid x)\gt 0$ there. Step 2: take logarithms and average under the joint law, using the identity of p. 19.</p>
+<p>Every term is finite because $q\gt0$ wherever $p_{XY}\gt0$ and the alphabets are finite.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S13b (E03).</p></div>
+</article>
+<!-- S13c — Proof: Separate the Bound From Its Remainder -->
+<article data-slide-id="S13c">
+<h2>21. Proof: Separate the Bound From Its Remainder</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1.5 min &middot; elapsed &asymp;27.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The logarithm splits $I$ into $\mathrm{BA}(q)$ plus a remainder; its sign comes next.</p>
+<p>The log of a product is the sum of logs, and expectation is linear:</p>
+$$\begin{aligned}\mathbb E\ln p(Y\mid X)&=\mathbb E\ln q(Y\mid X)\\&\quad+\mathbb E\ln\frac{p(Y\mid X)}{q(Y\mid X)}.\end{aligned}$$
+<p>Every term is a finite sum of finite numbers, so splitting the expectation is legitimate; there is no $\infty-\infty$. Adding $H(Y)$, the first two terms of the result are $\mathrm{BA}(q)$ by definition; the remainder is $\mathbb E\ln(p/q)$. We do not yet claim it is nonnegative.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S13c (E03). Checked: the three-term identity on a random $3\times4$ law with a random positive $q$.</p></div>
+</article>
+<!-- S14a — Proof: Condition the Remainder on X -->
+<article data-slide-id="S14a">
+<h2>22. Proof: Condition the Remainder on X</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;2 min &middot; elapsed &asymp;29.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Conditioning on $X$ turns the remainder into an average of conditional KL divergences.</p>
+<p>Write the expectation as a double sum using $p_{XY}(x,y)=p_X(x)\,p(y\mid x)$:</p>
+$$\begin{aligned}&\mathbb E_{p_{XY}}\ln\frac{p(Y\mid X)}{q(Y\mid X)}\\&=\sum_x p_X(x)\sum_y p(y\mid x)\ln\frac{p(y\mid x)}{q(y\mid x)}.\end{aligned}$$
+<p>The inner sum is $D(p(\cdot\mid x)\,\|\,q(\cdot\mid x))$, a KL between two pmfs on $\mathcal Y$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S14a (E03).</p></div>
+</article>
+<!-- S14b — Proof: Gibbs Gives the Bound and Equality -->
+<article data-slide-id="S14b">
+<h2>23. Proof: Gibbs Gives the Bound and Equality</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1.5 min &middot; elapsed &asymp;31 min</p>
+<p class="msg"><span class="kt">Message.</span> The remainder is nonnegative, and zero exactly when $q$ is the true conditional.</p>
+<p>Gibbs makes each inner KL $\ge 0$; the outer average keeps it $\ge 0$. Therefore</p>
+$$\begin{aligned}&I(X;Y)-\mathrm{BA}(q)\\&=\mathbb E_X D\bigl(p(\cdot\mid X)\,\|\,q(\cdot\mid X)\bigr)\ge 0.\end{aligned}$$
+<p>Equality iff every inner KL with $p_X(x)\gt 0$ vanishes, i.e. $q(\cdot\mid x)=p(\cdot\mid x)$ for those $x$. Values of $q$ at $x$ with $p_X(x)=0$ are irrelevant (none occur in our positive-mass setting). Say explicitly that the two pmfs in &ldquo;Gibbs on two pmfs&rdquo; are $p(\cdot\mid x)$ and $q(\cdot\mid x)$, both on $\mathcal Y$.</p>
+<p>Recap of the proof: insert $q$ (p. 20), split off the remainder (p. 21), condition it into a KL (p. 22), apply Gibbs (here).</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S14b (E03). Checked: gap formula on random laws and the noisy binary family.</p></div>
+</article>
+<!-- S15a — Population Log-Loss Is the Trainable Term -->
+<article data-slide-id="S15a">
+<h2>24. Population Log-Loss Is the Trainable Term</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1.25 min &middot; elapsed &asymp;32.25 min</p>
+<p class="msg"><span class="kt">Message.</span> $\mathrm{BA}(q)$ is $H(Y)$ minus the population log-loss, and $H(Y)$ is fixed by the data law.</p>
+<p>$\mathrm{BA}(q)=H(Y)-\mathbb E[-\ln q(Y\mid X)]$, and $H(Y)$ depends only on $p_{XY}$. The only term that $q$ controls is the population conditional log-loss.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S15a (E03, E16).</p></div>
+</article>
+<!-- S15b — Fitting the Predictor Moves the Bound, Not the Data MI -->
+<article data-slide-id="S15b">
+<h2>25. Fitting the Predictor Moves the Bound, Not the Data MI</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1.25 min &middot; elapsed &asymp;33.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For a fixed data law, maximizing $\mathrm{BA}$ is the same as minimizing population log-loss; MI itself never moves.</p>
+<p>Any change of $q$ that lowers the population log-loss raises the bound by the same amount, and by pp. 22&ndash;23 it shrinks the gap by that amount; $I(X;Y)$ never moves.</p>
+<p>In practice one minimizes $\frac1m\sum_i -\ln q(y_i\mid x_i)$ on a sample. That is an estimate of the population log-loss, not the population log-loss; the theorem is about the latter.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S15b (E03, E16).</p></div>
+</article>
+<!-- S16a — A Noisy Bit Generates the Joint Table -->
+<article data-slide-id="S16a">
+<h2>26. A Noisy Bit Generates the Joint Table</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1 min &middot; elapsed &asymp;34.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A fair bit flipped by independent noise of rate $1/4$ gives a joint table with $3/8$ on the diagonal and $1/8$ off it.</p>
+<p>$X$ is a fair bit, $N\sim\mathrm{Bern}(1/4)$ independent of $X$, and $Y=X\oplus N$. So $Y=X$ with probability $3/4$, the joint masses are $\tfrac12\cdot\tfrac34=3/8$ on the diagonal and $\tfrac12\cdot\tfrac14=1/8$ off it, and both marginals are uniform.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S16a (E09). Checked: all masses.</p></div>
+</article>
+<!-- S16b — The Binary Pair Has Known MI -->
+<article data-slide-id="S16b">
+<h2>27. The Binary Pair Has Known MI</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1 min &middot; elapsed &asymp;35.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Every quantity is exact: $I=\ln 2-h_b(1/4)\approx 0.130812$ nats.</p>
+<p>$H(Y)=\ln 2\approx0.693147$. Given $X=x$, $Y$ is Bernoulli with parameter $1/4$ or $3/4$, so $H(Y\mid X)=h_b(1/4)$ where $h_b(a)=-a\ln a-(1-a)\ln(1-a)\approx 0.562335$. Hence $I=0.693147-0.562335=0.130812$ nats ($0.188722$ bits).</p>
+<p>The ratio is $r=(3/8)/(1/4)=3/2$ on agreeing pairs and $(1/8)/(1/4)=1/2$ on disagreeing ones. Check: $\tfrac34\ln\tfrac32+\tfrac14\ln\tfrac12=0.130812$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S16b (E09). Checked: ratios, $h_b(1/4)$, $I$ in nats and bits.</p></div>
+</article>
+<!-- S17a — One Agreement Probability Defines the Predictor -->
+<article data-slide-id="S17a">
+<h2>28. One Agreement Probability Defines the Predictor</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1 min &middot; elapsed &asymp;36.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One number $a$, the predicted probability of agreement, defines a family of predictors with $\mathrm{BA}(q_a)=\ln 2+\tfrac34\ln a+\tfrac14\ln(1-a)$.</p>
+<p>$q_a(y\mid x)=a$ if $y=x$ and $1-a$ otherwise. Under $p_{XY}$, $Y=X$ with probability $3/4$, so the joint average of $\ln q_a$ is $\tfrac34\ln a+\tfrac14\ln(1-a)$, and with $H(Y)=\ln2$</p>
+$$\mathrm{BA}(q_a)=\ln 2+\tfrac34\ln a+\tfrac14\ln(1-a).$$
+<div class="detail"><h3>Sources</h3><p>Plan row S17a (E09).</p></div>
+</article>
+<!-- S17b — Matching the Conditional Closes the Prediction Gap -->
+<article data-slide-id="S17b">
+<h2>29. Matching the Conditional Closes the Prediction Gap</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;2 min &middot; elapsed &asymp;38.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Along the family $q_a$, the bound rises to $I$ exactly at the true conditional $a=3/4$ and falls on either side.</p>
+<p>Marked points: $a=0.5$ gives $\ln2+\ln\tfrac12=0$ (an uninformative predictor certifies nothing); $a=0.6$ gives $0.080955$ (gap $0.049857$); $a=0.75$ gives $0.130812=I$, the true conditional.</p>
+<p>Past $3/4$ the predictor is overconfident and the bound drops again, so improvement is not monotone in $a$; the gap at every $a$ is $D(\mathrm{Bern}(3/4)\,\|\,\mathrm{Bern}(a))$, the same for both $x$.</p>
+<p>The dashed line is $I$; it does not move as $a$ changes. The curve is plotted exactly from the formula (57 points), not sketched.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S17b (E09). Checked: $B(0.5)=0$, $B(0.6)=0.0809552798$, $B(0.75)=0.1308120359$, gap at $0.6$; plot polyline, markers and the dashed line regenerated from the formula and compared with the deck.</p></div>
+</article>
+<!-- S18a — Training Can Ignore the Fixed Target Entropy -->
+<article data-slide-id="S18a">
+<h2>30. Training Can Ignore the Fixed Target Entropy</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1.25 min &middot; elapsed &asymp;39.75 min</p>
+<p class="msg"><span class="kt">Message.</span> Dropping $H(Y)$ is fine for training.</p>
+<p>To train $q$: $H(Y)$ is a constant, so minimizing conditional log-loss alone gives the same optimizer.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S18a (E03).</p></div>
+</article>
+<!-- S18b — Reporting a Bound Still Requires the Target Entropy -->
+<article data-slide-id="S18b">
+<h2>31. Reporting a Bound Still Requires the Target Entropy</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1.25 min &middot; elapsed &asymp;41 min</p>
+<p class="msg"><span class="kt">Message.</span> Dropping $H(Y)$ is wrong for reporting a value, and even the full bound sits below $I$ by the conditional KL gap.</p>
+<p>To report $\mathrm{BA}(q)$ as a number, one needs $H(Y)$, which is known for a simple label marginal but not for most data; and even then the reported number is below $I$ by the conditional KL gap.</p>
+<p>If $q$ ranges over a restricted family (a fixed network size), the true conditional may lie outside it and the gap need not close. So the BA route is not a generic exact MI estimator.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S18b (E03).</p></div>
+</article>
+<!-- S19a — An Encoder Produces Features for a Prediction Head -->
+<article data-slide-id="S19a">
+<h2>32. An Encoder Produces Features for a Prediction Head</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1 min &middot; elapsed &asymp;42 min</p>
+<p class="msg"><span class="kt">Message.</span> In supervised representation learning an encoder turns $X$ into features $R_\varphi=\varphi(X)$, and a prediction head $q_\theta$ turns features into target probabilities.</p>
+<p>The encoder parameters $\varphi$ decide what the features are; the head parameters $\theta$ decide how features are turned into a pmf on $\mathcal Y$. The diagram is a synthetic task context, not a specific architecture or dataset.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S19a (E03, E16, E19).</p></div>
+</article>
+<!-- S19b — The Same Prediction Bound Applies to the Features -->
+<article data-slide-id="S19b">
+<h2>33. The Same Prediction Bound Applies to the Features</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1 min &middot; elapsed &asymp;43 min</p>
+<p class="msg"><span class="kt">Message.</span> The BA bound applies with the features in place of $X$, so it lower-bounds $I(R_\varphi;Y)$.</p>
+<p>Apply p. 18 with $R_\varphi=\varphi(X)$ in place of $X$: for any normalized head $q_\theta(\cdot\mid r)$,</p>
+$$H(Y)+\mathbb E\ln q_\theta(Y\mid\varphi(X))\le I(R_\varphi;Y).$$
+<p>$H(Y)$ is fixed by the target law and does not depend on $(\varphi,\theta)$, so lowering the population log-loss $-\mathbb E\ln q_\theta(Y\mid\varphi(X))$ raises this lower bound. The head $\theta$ affects only the bound; the encoder $\varphi$ affects both the bound and the quantity it bounds.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S19b (E03, E16, E19).</p></div>
+</article>
+<!-- S19c — A Higher Bound Need Not Mean More Representation MI -->
+<article data-slide-id="S19c">
+<h2>34. A Higher Bound Need Not Mean More Representation MI</h2>
+<p class="pace">Conditional Prediction &middot; &asymp;1 min &middot; elapsed &asymp;44 min</p>
+<p class="msg"><span class="kt">Message.</span> Reducing the population log-loss raises a lower bound on $I(R_\varphi;Y)$, a quantity that itself moves with $\varphi$.</p>
+<p>The expectation is over $p_{XY}$; lowering the empirical loss on a training sample gives no such guarantee, because the empirical loss is only an estimate of the population one.</p>
+<p>What this does not say: a step that increases the bound need not increase $I(R_\varphi;Y)$, since both the bound and its target change when $\varphi$ changes; and nothing here promises accuracy or generalization. (By data processing, $I(R_\varphi;Y)\le I(X;Y)$ for any encoder; this is not needed on the slide.)</p>
+<p>The two-panel sketch is a schematic (the same one used on pp. 60&ndash;61): left, a fixed encoder where only $\theta$ is fitted; right, the encoder trains too and $I$ itself moves.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S19c (E03, E16, E19).</p></div>
+</article>
+<!-- S20 — Variational Critics -->
+<article data-slide-id="S20">
+<h2>35. Variational Critics</h2>
+<p class="pace">Variational Critics &middot; &asymp;0.5 min &middot; elapsed &asymp;44.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Route 2: a real-valued score compared across observed and product pairs.</p>
+<p>This section proves the population DV bound and then shows why its sample version is not itself a bound.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S20.</p></div>
+</article>
+<!-- S21a — A Critic Reweights a Reference Distribution -->
+<article data-slide-id="S21a">
+<h2>36. A Critic Reweights a Reference Distribution</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.5 min &middot; elapsed &asymp;46 min</p>
+<p class="msg"><span class="kt">Message.</span> Multiplying $Q$ by $e^T$ upweights the outcomes where $T$ is large, but the result is not yet a probability law.</p>
+<p>The figure uses the four outcomes of a pair of bits, ordered $(0,0),(0,1),(1,0),(1,1)$, with $Q=p_Xp_Y$ uniform ($1/4$ each) and $T=\ln 3$ on agreeing pairs, $0$ otherwise. Then $e^T=(3,1,1,3)$ and $Q e^T=(3/4,1/4,1/4,3/4)$, which totals $2$, not $1$.</p>
+<p>Say aloud: $T$ is any real function, not a pmf.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S21a (E04, E09). Checked: the tilt numbers.</p></div>
+</article>
+<!-- S21b — The Normalizer Turns Weights Into a Distribution -->
+<article data-slide-id="S21b">
+<h2>37. The Normalizer Turns Weights Into a Distribution</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.5 min &middot; elapsed &asymp;47.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Dividing by the normalizer $Z_T=\mathbb E_Qe^T$ turns the weights into a pmf $G_T$.</p>
+<p>Here $Z_T=2$, so $G_T=(3/8,1/8,1/8,3/8)$, which sums to $1$. The normalizer $Z_T$ is what makes $G_T$ a law.</p>
+<p>This $G_T$ is the joint law of the noisy binary pair: we will meet this critic again on pp. 50&ndash;51.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S21b (E04, E09). Checked: $Z_T=2$ and $G_T$.</p></div>
+</article>
+<!-- S22a — A Real Critic Gives the DV Bound -->
+<article data-slide-id="S22a">
+<h2>38. A Real Critic Gives the DV Bound</h2>
+<p class="pace">Variational Critics &middot; &asymp;2 min &middot; elapsed &asymp;49.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For any real score $T$, $\mathbb E_PT-\ln\mathbb E_Qe^T\le D(P\,\|\,Q)$, with equality at the best score.</p>
+<p>Hypotheses: $P,Q$ pmfs on a finite set with all masses positive, $T$ any real function. Then all quantities are finite. Both lines are population statements: exact expectations under $P$ and $Q$, no samples.</p>
+<p>For general densities one needs $P\ll Q$, finite KL, $\mathbb E_P|T|\lt\infty$ and $0\lt\mathbb E_Qe^T\lt\infty$, and the supremum need not be attained by a finite critic at a zero-density boundary. We do not treat this.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S22a (E04, E17). Primary: Poole et al., ICML 2019, &sect;2.2 Eq. (5), p. 3. Poole et al. attribute it to Donsker &amp; Varadhan (1983) and list that CPAM article in their bibliography (p. 9), as does the archive (<code>courses/infotheory/lectures/backup/05-mi/mi1-bounds.html</code> lines 217&ndash;272). The 1983 article itself was not directly inspected.</p></div>
+</article>
+<!-- S22b — Proof Route: Normalize, Expand, Rearrange, Attain -->
+<article data-slide-id="S22b">
+<h2>39. Proof Route: Normalize, Expand, Rearrange, Attain</h2>
+<p class="pace">Variational Critics &middot; &asymp;1 min &middot; elapsed &asymp;50.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The proof has four steps: normalize the tilt, expand a KL, rearrange, attain.</p>
+<ul><li><strong>Normalize</strong> (pp. 40&ndash;41): build a valid pmf $G_T$ from any $T$.</li>
+<li><strong>Expand</strong> (pp. 42&ndash;43): write $D(P\,\|\,G_T)$ in terms of $D(P\,\|\,Q)$.</li>
+<li><strong>Rearrange</strong> (p. 44): Gibbs gives the inequality.</li>
+<li><strong>Attain</strong> (p. 45): choose one critic whose tilt is $P$.</li></ul>
+<p>The first three steps hold for every $T$; only the last chooses a particular critic.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S22b (E04).</p></div>
+</article>
+<!-- S23a — Proof: The Normalizer Is Finite and Positive -->
+<article data-slide-id="S23a">
+<h2>40. Proof: The Normalizer Is Finite and Positive</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.5 min &middot; elapsed &asymp;52 min</p>
+<p class="msg"><span class="kt">Message.</span> The normalizer $Z_T$ is a finite sum of positive terms, hence finite and positive.</p>
+<p>$Z_T=\sum_zQ(z)e^{T(z)}$. Each term is positive because $Q(z)\gt0$ and $e^{T(z)}\gt0$, and there are finitely many, so $Z_T\in(0,\infty)$ and we may divide by it.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S23a (E04).</p></div>
+</article>
+<!-- S23b — Proof: The Tilt Is a Positive PMF -->
+<article data-slide-id="S23b">
+<h2>41. Proof: The Tilt Is a Positive PMF</h2>
+<p class="pace">Variational Critics &middot; &asymp;2 min &middot; elapsed &asymp;54 min</p>
+<p class="msg"><span class="kt">Message.</span> $G_T=Qe^T/Z_T$ is a strictly positive pmf, so Gibbs' inequality can be applied to $D(P\,\|\,G_T)$.</p>
+<p>Each $G_T(z)=Q(z)e^{T(z)}/Z_T$ is positive, and</p>
+$$\sum_zG_T(z)=\frac{1}{Z_T}\sum_zQ(z)e^{T(z)}=\frac{Z_T}{Z_T}=1.$$
+<p>Emphasize that we divide by the exact constant $Z_T$; it reappears as $\ln Z_T$ in the bound. Using an estimate of $Z_T$ instead is exactly what goes wrong on pp. 54&ndash;57.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S23b (E04). Checked: $Z_T$ and $\sum G_T=1$ on random finite tests.</p></div>
+</article>
+<!-- S24a — Proof: Expand the Pointwise Tilted Log-Ratio -->
+<article data-slide-id="S24a">
+<h2>42. Proof: Expand the Pointwise Tilted Log-Ratio</h2>
+<p class="pace">Variational Critics &middot; &asymp;2 min &middot; elapsed &asymp;56 min</p>
+<p class="msg"><span class="kt">Message.</span> Pointwise, $\ln(P/G_T)=\ln(P/Q)-T+\ln Z_T$.</p>
+<p>From the definition, $\ln G_T(z)=\ln Q(z)+T(z)-\ln Z_T$, so</p>
+$$\ln\frac{P(z)}{G_T(z)}=\ln\frac{P(z)}{Q(z)}-T(z)+\ln Z_T.$$
+<div class="detail"><h3>Sources</h3><p>Plan row S24a (E04).</p></div>
+</article>
+<!-- S24b — Proof: Average the Identity Under P -->
+<article data-slide-id="S24b">
+<h2>43. Proof: Average the Identity Under P</h2>
+<p class="pace">Variational Critics &middot; &asymp;3 min &middot; elapsed &asymp;59 min</p>
+<p class="msg"><span class="kt">Message.</span> Averaging under $P$ gives $D(P\,\|\,G_T)=D(P\,\|\,Q)-\mathbb E_PT+\ln Z_T$, an exact identity.</p>
+<p>Multiply by $P(z)$ and sum over $z$. The three terms give $D(P\,\|\,Q)$, then $-\mathbb E_PT$, then $\sum_zP(z)\ln Z_T=\ln Z_T$ because $\ln Z_T$ does not depend on $z$ and $P$ sums to one. Finally write $\ln Z_T=\ln\mathbb E_Qe^T$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S24b (E04). Archive: <code>courses/infotheory/lectures/backup/05-mi/mi1-bounds.html</code> lines 217&ndash;272 (proof restructured around $G_T$). Checked: identity on random finite tests.</p></div>
+</article>
+<!-- S25a — Proof: Nonnegative Tilted KL Gives the Inequality -->
+<article data-slide-id="S25a">
+<h2>44. Proof: Nonnegative Tilted KL Gives the Inequality</h2>
+<p class="pace">Variational Critics &middot; &asymp;1 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> Since the tilted KL is nonnegative, rearranging the identity gives the DV inequality.</p>
+<p>Since $D(P\,\|\,G_T)\ge0$, rearranging the identity of p. 43 gives $D(P\,\|\,Q)\ge\mathbb E_PT-\ln\mathbb E_Qe^T$, with equality iff $G_T=P$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S25a (E04).</p></div>
+</article>
+<!-- S25b — Proof: The Log-Ratio Critic Attains the Bound -->
+<article data-slide-id="S25b">
+<h2>45. Proof: The Log-Ratio Critic Attains the Bound</h2>
+<p class="pace">Variational Critics &middot; &asymp;1 min &middot; elapsed &asymp;61 min</p>
+<p class="msg"><span class="kt">Message.</span> Equality holds iff $T=\ln(P/Q)+c$, so the supremum is $D(P\,\|\,Q)$.</p>
+<p>Attainment: take $T^*=\ln(P/Q)+c$, a finite real function because all masses are positive. Then $Q e^{T^*}=e^cP$, so $Z_{T^*}=e^c$ and $G_{T^*}=P$. Conversely $G_T=P$ means $e^{T}=Z_T\,P/Q$, i.e. $T=\ln(P/Q)+\ln Z_T$, of that form.</p>
+<p>Shift invariance: replacing $T$ by $T+c$ adds $c$ to $\mathbb E_PT$ and adds $c$ to $\ln\mathbb E_Qe^T$, so the objective is unchanged. Rescaling is different: $2T^*$ gives a strictly smaller value unless $P=Q$ (p. 51 shows this at $\ln 9$).</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S25b (E04). Checked: equality at $\ln(P/Q)+c$, shift invariance, strict drop at $2T^*$ on random tests.</p></div>
+</article>
+<!-- S25c — Proof Recap: Normalize, Expand, Rearrange, Attain -->
+<article data-slide-id="S25c">
+<h2>46. Proof Recap: Normalize, Expand, Rearrange, Attain</h2>
+<p class="pace">Variational Critics &middot; &asymp;1 min &middot; elapsed &asymp;62 min</p>
+<p class="msg"><span class="kt">Message.</span> The whole proof in four moves: normalize first, then one three-row chain that expands, rearranges and attains.</p>
+<p>Normalize: $G_T=Qe^T/Z_T$ is a pmf. Expand: $D(P\,\|\,G_T)=D(P\,\|\,Q)-J(T)$ with $J(T)=\mathbb E_PT-\ln\mathbb E_Qe^T$. Rearrange: $J(T)\le D(P\,\|\,Q)$. Attain: $T^*$ makes the gap $D(P\,\|\,G_{T^*})$ zero.</p>
+<p>Point out the gap: for every critic it is exactly $D(P\,\|\,G_T)$, the analogue of the conditional KL gap of the BA bound.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S25c (E04).</p></div>
+</article>
+<!-- S26 — Choosing Joint and Product Laws Gives an MI Bound -->
+<article data-slide-id="S26">
+<h2>47. Choosing Joint and Product Laws Gives an MI Bound</h2>
+<p class="pace">Variational Critics &middot; &asymp;2 min &middot; elapsed &asymp;64 min</p>
+<p class="msg"><span class="kt">Message.</span> Put $P=p_{XY}$ and $Q=p_Xp_Y$: the DV bound becomes a lower bound on MI.</p>
+<p>No new proof: substitute into p. 38. The first expectation is over observed pairs; the second is over product pairs, which pp. 8&ndash;9 showed how to construct. The best critic is $T^*=\ln r+c$, the log density ratio from section 1, now reached by optimizing a score rather than by classification.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S26 (E04).</p></div>
+</article>
+<!-- S27a — Joint and Product Pairs Agree at Different Rates -->
+<article data-slide-id="S27a">
+<h2>48. Joint and Product Pairs Agree at Different Rates</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.5 min &middot; elapsed &asymp;65.5 min</p>
+<p class="msg"><span class="kt">Message.</span> On the noisy binary pair, agreement has probability $3/4$ under the joint and $1/2$ under the product law.</p>
+<p>Recall the law of pp. 26&ndash;27. Use the one-parameter critic $T_t=t\,\mathbb 1\{x=y\}$. Under $p_{XY}$, $X=Y$ with probability $3/4$. Under $p_Xp_Y$ the bits are independent and fair, so they agree with probability $1/2$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S27a (E09).</p></div>
+</article>
+<!-- S27b — Those Agreement Rates Determine the DV Objective -->
+<article data-slide-id="S27b">
+<h2>49. Those Agreement Rates Determine the DV Objective</h2>
+<p class="pace">Variational Critics &middot; &asymp;2 min &middot; elapsed &asymp;67.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Those two rates give the DV objective $J(t)=\tfrac34t-\ln\frac{e^t+1}{2}$.</p>
+<p>Joint term: $T_t=t$ when $X=Y$, and $0$ otherwise, so $\mathbb E_{p_{XY}}T_t=\tfrac34t$.</p>
+<p>Product term: $e^{T_t}=e^t$ with probability $1/2$ and $e^0=1$ otherwise, giving $\mathbb E_{p_Xp_Y}e^{T_t}=\tfrac12(e^t+1)$.</p>
+<p>Hence $J(t)=\tfrac34t-\ln\tfrac{e^t+1}{2}$. Setting $J'(t)=\tfrac34-\tfrac{e^t}{e^t+1}=0$ gives $e^t=3$, i.e. $t=\ln3$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S27b (E09). Checked: $J$ formula against direct expectation.</p></div>
+</article>
+<!-- S28a — The Optimal Critic Scale Reaches the Known MI -->
+<article data-slide-id="S28a">
+<h2>50. The Optimal Critic Scale Reaches the Known MI</h2>
+<p class="pace">Variational Critics &middot; &asymp;2 min &middot; elapsed &asymp;69.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The critic is exact at $t=\ln3$, where the tilt equals the joint law.</p>
+<p>Marked points: $J(0)=0$; $J(\ln3)=\tfrac34\ln3-\ln2=0.823959-0.693147=0.130812=I$.</p>
+<p>At $t=\ln3$ the critic is $\ln r$ up to a constant: $\ln r=\ln\tfrac32$ on agreement and $\ln\tfrac12$ off it, a difference of $\ln3$. Its tilt is the $G_T=(3/8,1/8,1/8,3/8)=p_{XY}$ of pp. 36&ndash;37, so the gap $D(p_{XY}\,\|\,G_T)$ is zero.</p>
+<p>This is a two-outcome calculation chosen so the optimum is visible; it is not a neural benchmark.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S28a (E09). Checked: $J(0)$, $J(\ln 3)$, argmax, $Z=2$, $G=p_{XY}$; plot regenerated from the formula and compared with the deck.</p></div>
+</article>
+<!-- S28b — A Larger Score Scale Can Worsen the Bound -->
+<article data-slide-id="S28b">
+<h2>51. A Larger Score Scale Can Worsen the Bound</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.5 min &middot; elapsed &asymp;71 min</p>
+<p class="msg"><span class="kt">Message.</span> Doubling the scale to $\ln9$ leaves a gap: $J(\ln9)\approx0.038481$ rather than $0.130812$.</p>
+<p>$J(\ln9)=\tfrac32\ln3-\ln5=0.038481$. Doubling overshoots, illustrating that rescaling is not harmless, unlike shifting (p. 45). This is one example in the same law, not a claim that every rescaling hurts.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S28b (E09). Checked: $J(\ln 9)$.</p></div>
+</article>
+<!-- S29a — A Neural Critic Scores Pairs, Not Target Probabilities -->
+<article data-slide-id="S29a">
+<h2>52. A Neural Critic Scores Pairs, Not Target Probabilities</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.5 min &middot; elapsed &asymp;72.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A neural critic $T_\theta$ outputs one real number for a pair $(x,y)$; it is not a probability over targets.</p>
+<p>The network takes a whole pair and returns a scalar score; there is no normalization over $y$, unlike the predictor of section 2. The same parameters $\theta$ score observed pairs and product pairs. For every parameter value, p. 47 gives $J(\theta)\le I(X;Y)$, because the theorem holds for any real function.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S29a (E04, E05, E06, E19).</p></div>
+</article>
+<!-- S29b — Two Sample Streams Approximate Different Expectations -->
+<article data-slide-id="S29b">
+<h2>53. Two Sample Streams Approximate Different Expectations</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.5 min &middot; elapsed &asymp;74 min</p>
+<p class="msg"><span class="kt">Message.</span> Observed pairs feed the average of $T$; product pairs feed the average of $e^T$, then a logarithm.</p>
+<p>Observed pairs feed the first expectation; product pairs (pp. 8&ndash;9) feed the second. The objective being approximated is the population DV objective.</p>
+<p>The classifier view of section 1 motivates the architecture: the ideal score is $\ln r$. But the objective here is DV, not binary cross-entropy, and for a restricted network their optima can differ.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S29b (E04, E05, E06, E19).</p></div>
+</article>
+<!-- S30a — An Empirical DV Objective Replaces Two Expectations -->
+<article data-slide-id="S30a">
+<h2>54. An Empirical DV Objective Replaces Two Expectations</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.5 min &middot; elapsed &asymp;75.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Replacing both expectations by sample averages gives the empirical objective $\hat J$.</p>
+<p>Fix the critic $T$ and draw joint pairs and, independently, product pairs. The first sample term is an average of $T$ over joint draws; its expectation is $\mathbb E_{p_{XY}}T$. The second is $\ln\hat Z$ with $\hat Z=\frac1{m'}\sum_ke^{T(X'_k,Y'_k)}$, an unbiased estimate of $Z_T$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S30a (E06).</p></div>
+</article>
+<!-- S30b — A Log of a Sample Mean Is Not the Exact Log-Normalizer -->
+<article data-slide-id="S30b">
+<h2>55. A Log of a Sample Mean Is Not the Exact Log-Normalizer</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.5 min &middot; elapsed &asymp;77 min</p>
+<p class="msg"><span class="kt">Message.</span> Because of the logarithm, $\ln\hat Z$ is not an unbiased estimate of $\ln Z_T$, and a realized $\hat J$ is not a lower bound on $I$.</p>
+<p>Because $\ln$ is concave, Jensen gives $\mathbb E\ln\hat Z\le\ln Z_T$, so for a fixed $T$, $\mathbb E\hat J(T)\ge J(T)$: the sample objective is biased upward relative to the population one.</p>
+<p>This does not mean $\hat J$ exceeds $I$ on every draw, and when $T$ is fitted on the same data the fixed-$T$ calculation no longer applies directly. The safe statement is the highlight: a realized $\hat J(T)$ need not lower-bound $I(X;Y)$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S30b (E06). Primary: Poole et al., ICML 2019, &sect;2.2, discussion after Eq. (5), p. 3.</p></div>
+</article>
+<!-- S31a — Independent Bits Have MI Zero -->
+<article data-slide-id="S31a">
+<h2>56. Independent Bits Have MI Zero</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.5 min &middot; elapsed &asymp;78.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Take independent fair bits, so $I=0$, and a fixed critic: its population DV value is $\tfrac12\ln3-\ln2\lt0$.</p>
+<p>$X,Y$ independent fair bits, so $p_{XY}=p_Xp_Y$ and $I=0$. Fix $T(x,y)=\ln3$ if $y=1$ and $0$ otherwise, chosen before seeing data.</p>
+<p>The population bound holds: $J(T)=\tfrac12\ln3-\ln\tfrac{3+1}{2}=0.549306-0.693147=-0.143841\le0$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S31a (E06, instructor counterexample). Checked: population value.</p></div>
+</article>
+<!-- S31b — One Valid Sample Gives a Positive Empirical Score -->
+<article data-slide-id="S31b">
+<h2>57. One Valid Sample Gives a Positive Empirical Score</h2>
+<p class="pace">Variational Critics &middot; &asymp;2 min &middot; elapsed &asymp;80.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With $I=0$ and a fixed critic, one likely draw gives $\hat J=\ln3\approx1.0986$ nats.</p>
+<p>Take $m=m'=1$. If the joint draw has $y=1$ and the product draw has $y=0$ (probability $\tfrac12\cdot\tfrac12=1/4$), then $\hat J=\ln3-\ln e^0=\ln3\approx1.098612\gt0$. No training is involved.</p>
+<p>For this one-draw estimator, $\mathbb E\ln\hat Z=\tfrac12\ln3\le\ln2=\ln Z_T$, so $\mathbb E\hat J=\tfrac12\ln3-\tfrac12\ln3=0\gt J(T)$, matching pp. 54&ndash;55.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S31b (E06, instructor counterexample). Checked: sample value, probability $1/4$, $\mathbb E\ln\hat Z$ and $\mathbb E\hat J=0$.</p></div>
+</article>
+<!-- S32a — A Random Shuffle Can Leave the Partner in Place -->
+<article data-slide-id="S32a">
+<h2>58. A Random Shuffle Can Leave the Partner in Place</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.25 min &middot; elapsed &asymp;81.75 min</p>
+<p class="msg"><span class="kt">Message.</span> A uniform random permutation can map $i$ to itself, with probability $1/n$.</p>
+<p>Let the pairs be iid from $p_{XY}$ and let $\sigma$ be a uniform random permutation of $\{1,\dots,n\}$, drawn independently of the data. Then $P(\sigma(i)=i)=(n-1)!/n!=1/n$.</p>
+<p>Two cases: on that event the shuffled pair $(X_i,Y_{\sigma(i)})$ is an observed pair; otherwise $\sigma(i)=j\ne i$ and the pair has law $p_Xp_Y$ by pp. 8&ndash;9.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S32a (E05, E16). Checked: $P(\sigma(i)=i)=1/n$ for $n=2,\dots,6$.</p></div>
+</article>
+<!-- S32b — The Shuffled Pair Law Is a Mixture -->
+<article data-slide-id="S32b">
+<h2>59. The Shuffled Pair Law Is a Mixture</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.25 min &middot; elapsed &asymp;83 min</p>
+<p class="msg"><span class="kt">Message.</span> A shuffled pair has law $\tfrac1np_{XY}+(1-\tfrac1n)p_Xp_Y$, generally not $p_Xp_Y$.</p>
+<p>Mixing the two cases gives the displayed law. For $n=3$ in the noisy binary example, the mass at $(0,0)$ is $\tfrac13\cdot\tfrac38+\tfrac23\cdot\tfrac14=7/24$, not $1/4$. The mixture equals $p_Xp_Y$ exactly when $p_{XY}=p_Xp_Y$, as in the independent example: then there is no dependence to retain.</p>
+<p><strong>Fixes:</strong> draw $j\ne i$ explicitly (a derangement or a direct index draw), with the indices chosen independently of the observed values, or take $Y$ from an independent batch. These fix the law of each pair. Reusing examples does not guarantee that the product pairs are independent of one another (pp. 8&ndash;9), and no variance claim is made here.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S32b (E05, E16). Checked: $n=3$ enumeration, $7/24$.</p></div>
+</article>
+<!-- S33a — With Fixed Features, Fitting Can Close a Gap -->
+<article data-slide-id="S33a">
+<h2>60. With Fixed Features, Fitting Can Close a Gap</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.25 min &middot; elapsed &asymp;84.25 min</p>
+<p class="msg"><span class="kt">Message.</span> With a fixed representation, a rising objective closes a gap to a fixed target.</p>
+<p>$R$ is fixed and only $q$ or $T$ is fitted. Then $I(R;Y)$ is fixed and a higher population objective means a smaller gap, by pp. 22&ndash;23 and 44&ndash;45. The panel is a schematic, not data.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S33a (E03, E06, E16).</p></div>
+</article>
+<!-- S33b — Training the Encoder Also Moves the MI Target -->
+<article data-slide-id="S33b">
+<h2>61. Training the Encoder Also Moves the MI Target</h2>
+<p class="pace">Variational Critics &middot; &asymp;1.25 min &middot; elapsed &asymp;85.5 min</p>
+<p class="msg"><span class="kt">Message.</span> When the encoder trains too, the target itself moves, so a rising objective says nothing definite about MI.</p>
+<p>The encoder $\varphi$ trains too. Then $I(R_\varphi;Y)$ changes along with the bound, and a higher objective says nothing about whether $I(R_\varphi;Y)$ went up or down. The panel is a schematic, not data.</p>
+<p>Held-out evaluation reduces training leakage, but a held-out objective is still a sample quantity (pp. 54&ndash;55), not a certified lower confidence bound on MI, and not a promise of downstream gain.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S33b (E03, E06, E16).</p></div>
+</article>
+<!-- S34a — Prediction Uses a Normalized Conditional Model -->
+<article data-slide-id="S34a">
+<h2>62. Prediction Uses a Normalized Conditional Model</h2>
+<p class="pace">Variational Critics &middot; &asymp;1 min &middot; elapsed &asymp;86.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The predictor: a normalized model trained on observed pairs, with a conditional-KL gap.</p>
+<p>Predictor: a normalized $q(y\mid x)$, trained on observed pairs only; reporting a bound needs $H(Y)$; the gap is the average conditional KL. Choose the BA route when there is a natural target to predict.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S34a (E03, E04).</p></div>
+</article>
+<!-- S34b — Dependence Detection Uses a Real Pair Score -->
+<article data-slide-id="S34b">
+<h2>63. Dependence Detection Uses a Real Pair Score</h2>
+<p class="pace">Variational Critics &middot; &asymp;1 min &middot; elapsed &asymp;87.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The critic: an unrestricted pair score that needs observed and product pairs, with a tilted-KL gap.</p>
+<p>Critic: an unrestricted score $T(x,y)$, needs observed and product pairs; the gap is $D(p_{XY}\,\|\,G_T)$. Choose the critic route when the goal is to detect dependence between two views.</p>
+<p>Together the two pages contrast the roles of the two models: what they output, what data they need, and what their exact gap is.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S34b (E03, E04).</p></div>
+</article>
+<!-- S35 — Tractable Objectives Have Approximation and Sampling Gaps -->
+<article data-slide-id="S35">
+<h2>64. Tractable Objectives Have Approximation and Sampling Gaps</h2>
+<p class="pace">Closing &middot; &asymp;2 min &middot; elapsed &asymp;89.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Two separate gaps: approximation (exact, computed today) and sampling (not a bound at all).</p>
+<p>The chain reads: true MI, at least the population objective, approximately a sample estimate. The first step is a theorem with an exact gap formula for each route. The second is only an approximation, and pp. 54&ndash;57 showed that replacing expectations by sample averages can break the inequality.</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S35 (E03&ndash;E06).</p></div>
+</article>
+<!-- S36 — Questions -->
+<article data-slide-id="S36">
+<h2>65. Questions</h2>
+<p class="pace">Closing &middot; &asymp;0.5 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> Questions.</p>
+<p>Good prompts: why must $q$ be normalized while $T$ need not be? Where exactly does the logarithm break the sample DV bound?</p>
+<div class="detail"><h3>Sources</h3><p>Plan row S36.</p></div>
+</article>
+
+</body>
+</html>

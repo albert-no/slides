@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Problem Session 14 &mdash; A Star-Factorized Variational Bound</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- sv14- scoped CSS (deck-wide) --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes sv14-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: sv14-citeIn; }
+.sv14-q .math-block { margin:8px 0 4px; background:var(--white); }
+.sv14-loc { color:var(--yonsei-blue); font-weight:700; }
+.sv14-pause { align-self:flex-start; font-size:1.55rem; margin:14px 0 4px; padding:8px 22px; border:2px dashed var(--yonsei-blue); border-radius:8px; color:var(--yonsei-blue); font-weight:600; }
+.sv14-recall .math-block { margin:8px 0; background:var(--white); }
+.sv14-tight .math-block { margin:8px 0; }
+/* star diagram: boxes in HTML, arrows in SVG */
+.sv14-node { border:2px solid var(--blue); border-radius:10px; padding:8px 20px; font-size:1.65rem; text-align:center; background:var(--white); white-space:nowrap; }
+.sv14-node.sv14-src { border-width:3px; background:var(--light); }
+.sv14-dots { font-size:1.65rem; text-align:center; color:var(--gray-text); }
+.sv14-star { display:grid; grid-template-columns:auto 170px auto 40px auto; grid-template-rows:64px 64px 64px 64px; align-items:center; justify-content:center; margin:12px 0 6px; }
+.sv14-star > .sv14-src { grid-row:1 / span 4; grid-column:1; }
+.sv14-star > svg { grid-row:1 / span 4; grid-column:2; display:block; }
+.sv14-star > .sv14-side { grid-row:1 / span 4; grid-column:5; font-size:1.55rem; color:var(--yonsei-blue); line-height:1.5; }
+/* N = 2 diagram: nodes absolutely placed over one SVG */
+.sv14-two { position:relative; width:900px; height:200px; margin:6px auto 0; }
+.sv14-two > svg { position:absolute; left:0; top:0; }
+.sv14-two > .sv14-node { position:absolute; top:72px; width:110px; height:56px; padding:0; display:flex; align-items:center; justify-content:center; box-sizing:border-box; }
+.sv14-key { display:flex; justify-content:center; gap:44px; font-size:1.55rem; margin:2px 0 4px; }
+.sv14-sw { display:inline-block; width:46px; height:0; vertical-align:middle; margin-right:10px; }
+.sv14-sw.sv14-fwd { border-top:3px solid #0a4fa0; }
+.sv14-sw.sv14-mod { border-top:3px dashed #555; }
+/* --- end sv14- --- */
+/* --- BEGIN c13d (P4) --- */
+.c13d-roles { margin:10px 0 4px; }
+.c13d-roles h3 { margin:0 0 2px; }
+.c13d-rows { display:grid; grid-template-columns:auto auto auto; justify-content:space-between; margin:6px 0 4px; font-size:1.55rem; line-height:1.5; color:var(--yonsei-blue); }
+.c13d-rows b { margin-right:8px; }
+.c13d-flow { display:flex; align-items:center; justify-content:center; margin:40px 0 8px; }
+.c13d-arr { position:relative; width:190px; height:0; border-top:3px solid #0a4fa0; margin:0 16px; }
+.c13d-arr::after { content:""; position:absolute; right:-4px; top:-9.5px; border-left:14px solid #0a4fa0; border-top:8px solid transparent; border-bottom:8px solid transparent; }
+.c13d-arr.c13d-left::after { right:auto; left:-4px; border-left:none; border-right:14px solid #0a4fa0; }
+.c13d-arr.c13d-mod { border-top:3px dashed #555; }
+.c13d-arr.c13d-mod::after { border-left-color:#555; }
+.c13d-arr > span { position:absolute; bottom:10px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:1.55rem; color:var(--yonsei-blue); }
+.c13d-arr.c13d-mod > span { color:#444; }
+/* --- END c13d --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — A Star-Factorized Variational Bound -->
+<div class="slide title-slide active" data-slide-id="S01">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Information Theory &middot; Problem Session 14</div>
+  <h1>A Star-Factorized Variational Bound</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Turning one log ratio into conditional KL terms</p>
+  <p>Final 2024, Problem 4 &nbsp;&middot;&nbsp; bits, $\log=\log_2$</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide" data-slide-id="S02">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="margin-top:24px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Read the Factorizations</div>
+        <div class="toc-sub">A star forward law, a whole-tail model, the target</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Expand and Condition</div>
+        <div class="toc-sub">Pair the factors; conditioning makes each KL</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Check the Identity</div>
+        <div class="toc-sub">Two latents, a binary star, a Markov contrast</div>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:22px;">Units: $\log=\log_2$, every value in bits, as in the exam</p>
+</div>
+
+<!-- S03 — 01 Read the Factorizations -->
+<div class="slide section-slide left" data-slide-id="S03">
+  <div class="section-num">01</div>
+  <h1>Read the Factorizations</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Which variables become independent once we condition?</p>
+</div>
+
+<!-- S04a — The Exam Draws Each Noisy Variable from the Clean One -->
+<div class="slide" data-slide-id="S04a">
+  <h2>The Exam Draws Each Noisy Variable from the Clean One</h2>
+  <div class="divider"></div>
+  <div class="card sv14-q">
+    <p><span class="sv14-loc">Final 2024, Problem 4.</span> Let $q$ be the forward process of star-diffusion model, which is given by</p>
+    <div class="math-block">$$q(X^{(1)}, \dots, X^{(N-1)}, X^{(N)}|X^{(0)}) = \prod_{n=1}^N q(X^{(n)}|X^{(0)})$$</div>
+  </div>
+  <div class="grid-2 c13d-roles">
+    <div><h3>Observed: $X^{(0)}$</h3><p>the clean data</p></div>
+    <div><h3>Latent: $X^{(1)},\dots,X^{(N)}$</h3><p>noisy copies, all made from $X^{(0)}$</p></div>
+  </div>
+  <p><strong>Point.</strong> Each factor conditions on $X^{(0)}$, never on $X^{(n-1)}$: no chain in time</p>
+  <div class="cite">Verbatim: Final 2024 (June 14, 2024), P4, first display row 1; log base 2</div>
+</div>
+
+<!-- S04b — Each Forward Factor Is a Gaussian Law -->
+<div class="slide" data-slide-id="S04b">
+  <h2>Each Forward Factor Is a Gaussian Law</h2>
+  <div class="divider"></div>
+  <div class="card sv14-q">
+    <div class="math-block">$$q(X^{(n)}|X^{(0)}) \sim \mathcal{N}(\sqrt{\bar{\alpha}_n} X^{(0)}, (1-\bar{\alpha}_n)I).$$</div>
+  </div>
+  <p><strong>Working assumptions (ours, not exam text):</strong></p>
+  <ul>
+    <li>$N\ge2$ &nbsp;and&nbsp; $0\lt\bar\alpha_n\lt1$</li>
+    <li>positive densities; finite expected log ratios</li>
+  </ul>
+  <p><strong>The proof uses the product, not the Gaussian form</strong></p>
+  <div class="cite">Verbatim: Final 2024, P4, first display row 2; assumptions ours</div>
+</div>
+
+<!-- S05 — Conditional Independence Is Not Marginal Independence -->
+<div class="slide" data-slide-id="S05">
+  <h2>Conditional Independence Is Not Marginal Independence</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> Separate draws given $X^{(0)}$; all of them still share $X^{(0)}$</p>
+  <div class="sv14-star">
+    <div class="sv14-node sv14-src">$X^{(0)}$</div>
+    <svg width="170" height="256" viewBox="0 0 170 256" aria-hidden="true"><path d="M4,128 C60,128 70,32 150,32" fill="none" stroke="#0a4fa0" stroke-width="3"/><polygon points="150,25 164,32 150,39" fill="#0a4fa0"/><path d="M4,128 C60,128 80,96 150,96" fill="none" stroke="#0a4fa0" stroke-width="3"/><polygon points="150,89 164,96 150,103" fill="#0a4fa0"/><path d="M4,128 C60,128 70,224 150,224" fill="none" stroke="#0a4fa0" stroke-width="3"/><polygon points="150,217 164,224 150,231" fill="#0a4fa0"/></svg>
+    <div class="sv14-node" style="grid-row:1;grid-column:3;">$X^{(1)}$</div>
+    <div class="sv14-node" style="grid-row:2;grid-column:3;">$X^{(2)}$</div>
+    <div class="sv14-dots" style="grid-row:3;grid-column:3;">$\vdots$</div>
+    <div class="sv14-node" style="grid-row:4;grid-column:3;">$X^{(N)}$</div>
+    <div class="sv14-side">each arrow: $q(x^{(n)}\mid x^{(0)})$<br>no arrow between noisy variables</div>
+  </div>
+  <p><strong>Given $X^{(0)}$:</strong> $X^{(1)},\dots,X^{(N)}$ are independent</p>
+  <p class="muted">Without conditioning: they can be dependent through the shared $X^{(0)}$</p>
+  <div class="cite">Original diagram of the exam's star factorization</div>
+</div>
+
+<!-- S06a — The Reverse Chain Rule May Use the Whole Tail -->
+<div class="slide" data-slide-id="S06a">
+  <h2>The Reverse Chain Rule May Use the Whole Tail</h2>
+  <div class="divider"></div>
+  <div class="card sv14-q sv14-tight">
+    <p>Since it is non-Markovian process, the reverse process is given by</p>
+    <div class="math-block">$$q(X^{(0)}, \dots, X^{(N)}) = q(X^{(N)}) \prod_{n=1}^N q(X^{(n-1)}|X^{(n)}, \dots, X^{(N)}),$$</div>
+  </div>
+  <p><strong>Tail (our alias):</strong> $\;X^{(n:N)}=(X^{(n)},\dots,X^{(N)})$</p>
+  <p><strong>Point.</strong> This is the chain rule: true for any joint law</p>
+  <p class="muted">Not a property special to non-Markov laws</p>
+  <div class="cite">Verbatim: Final 2024, P4; alias $X^{(n:N)}$ is ours</div>
+</div>
+
+<!-- S06b — The Model Has the Same Whole-Tail Factor Shapes -->
+<div class="slide" data-slide-id="S06b">
+  <h2>The Model Has the Same Whole-Tail Factor Shapes</h2>
+  <div class="divider"></div>
+  <div class="card sv14-q sv14-tight">
+    <p>which we approximate by</p>
+    <div class="math-block">$$p_\theta(X^{(0)}, \dots, X^{(N)}) = p_\theta(X^{(N)}) \prod_{n=1}^N p_{\theta}(X^{(n-1)}|X^{(n)}, \dots, X^{(N)}).$$</div>
+  </div>
+  <p><strong>Point.</strong> Each model factor may see the whole tail $X^{(n:N)}$</p>
+  <p>It may also ignore some arguments</p>
+  <p class="muted">Not given: a shortening to $p_\theta(x^{(n-1)}\mid x^{(n)})$</p>
+  <div class="cite">Verbatim: Final 2024, P4</div>
+</div>
+
+<!-- S07a — The Exam Averages the Variational Log Ratio -->
+<div class="slide" data-slide-id="S07a">
+  <h2>The Exam Averages the Variational Log Ratio</h2>
+  <div class="divider"></div>
+  <div class="card sv14-q sv14-tight">
+    <p>Consider the variational lower bound</p>
+    <div class="math-block">$$\mathcal{L}(\theta) \stackrel{def}{=} \mathbb{E}_{q} \left[\log\frac{p_{\theta}(X^{(0)}, \dots, X^{(N)})}{q(X^{(1)}, \dots, X^{(N)}|X^{(0)})}\right].$$</div>
+  </div>
+  <p><strong>Point.</strong> $\mathbb E_q$ averages over the joint law $\;q(x^{(0)})\,q(x^{(1:N)}\mid x^{(0)})$</p>
+  <p>Data law $q(x^{(0)})$ times the star forward law</p>
+  <p class="muted">Not a fixed-input value; not a single-sample average</p>
+  <div class="cite">Verbatim definition: Final 2024, P4</div>
+</div>
+
+<!-- S07b — Recall: Average the Fixed-Input ELBO Bound -->
+<div class="slide" data-slide-id="S07b">
+  <h2>Recall: Average the Fixed-Input ELBO Bound</h2>
+  <div class="divider"></div>
+  <div class="card sv14-recall">
+    <p><strong>Recall (ELBO gap, fixed $x^{(0)}$).</strong> If $0\lt p_\theta(x^{(0)})\lt\infty$, common positive support, finite log expectations:</p>
+    <div class="math-block">$$\log p_\theta(x^{(0)})-\mathbb E_{q(\cdot\mid x^{(0)})}\!\Big[\log\tfrac{p_\theta(x^{(0:N)})}{q(x^{(1:N)}\mid x^{(0)})}\Big]=D\big(q(\cdot\mid x^{(0)})\,\big\|\,p_\theta(\cdot\mid x^{(0)})\big)\ge0$$</div>
+  </div>
+  <p><strong>Average over $q(x^{(0)})$:</strong> $\;\mathcal L(\theta)\le\mathbb E_q\log p_\theta(X^{(0)})$</p>
+  <p class="muted">All in bits; one sampled log ratio is an estimate, not a bound</p>
+  <div class="cite">Recall card ours (the ELBO gap identity, in bits)</div>
+</div>
+
+<!-- S08a — The Target Has Three Groups -->
+<div class="slide" data-slide-id="S08a">
+  <h2>The Target Has Three Groups</h2>
+  <div class="divider"></div>
+  <div class="card sv14-q sv14-tight">
+    <p>Show that</p>
+    <div class="math-block">$$\begin{aligned} \mathcal{L}(\theta) =&amp; \mathbb{E}_{q} \left[\log p_{\theta}(X^{(0)}|X^{(1)}, \dots, X^{(N)})\right]\\ &amp;-\mathbb{E}_q[\textstyle\sum_{n=2}^N D(q(X^{(n-1)}|X^{(0)})\| p_\theta(X^{(n-1)}|X^{(n)},\dots, X^{(N)}))]\\ &amp;-\mathbb{E}_q[D(q(X^{(N)}|X^{(0)})\|p_\theta(X^{(N)}))]. \end{aligned}$$</div>
+  </div>
+  <div class="c13d-rows">
+    <div><b>Row 1</b> reconstruction</div>
+    <div><b>Row 2</b> interior, $n=2,\dots,N$</div>
+    <div><b>Row 3</b> prior</div>
+  </div>
+  <p><strong>Each $D$ depends on conditioning values;</strong> the outer $\mathbb E_q$ averages it</p>
+  <div class="cite">Verbatim: Final 2024, P4 (target identity); row labels ours</div>
+</div>
+
+<!-- S08b1 — Name the Reconstruction and Interior Terms -->
+<div class="slide" data-slide-id="S08b1">
+  <h2>Name the Reconstruction and Interior Terms</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> Row 1 is $R$; each interior row is a KL $K_n$</p>
+  <div class="math-block">$$\begin{aligned} R&amp;=\mathbb E_q\log p_\theta\big(X^{(0)}\mid X^{(1:N)}\big)\\ K_n&amp;=\mathbb E_{q(x^{(0)},x^{(n:N)})}\,D\big(q(\cdot\mid x^{(0)})\,\big\|\,p_\theta(\cdot\mid x^{(n:N)})\big),\quad n=2,\dots,N \end{aligned}$$</div>
+  <div class="grid-2">
+    <div><h3>Inside $K_n$</h3><p>the variable $\cdot$ is $x^{(n-1)}$</p></div>
+    <div><h3>Outer law of $K_n$</h3><p>the joint $q(x^{(0)},x^{(n:N)})$</p></div>
+  </div>
+  <p class="muted">$R$ averages over the whole joint $q$</p>
+</div>
+
+<!-- S08b2 — The Prior KL Has a Different Outer Law -->
+<div class="slide" data-slide-id="S08b2">
+  <h2>The Prior KL Has a Different Outer Law</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$K_{\text{prior}}=\mathbb E_{q(x^{(0)})}\,D\big(q(x^{(N)}\!=\cdot\mid x^{(0)})\,\big\|\,p_\theta(x^{(N)}\!=\cdot)\big)$$</div>
+  <div class="grid-2">
+    <div><h3>Inside $K_{\text{prior}}$</h3><p>the variable $x^{(N)}$</p></div>
+    <div><h3>Outer law</h3><p>$q(x^{(0)})$ only</p></div>
+  </div>
+  <div class="math-block" style="margin: 8px 0;">$$\text{Target:}\quad \mathcal L(\theta)=R-\textstyle\sum_{n=2}^N K_n-K_{\text{prior}}$$</div>
+  <p class="muted">$K_{\text{prior}}$ and $K_N$: distinct definitions; values may coincide</p>
+</div>
+
+<!-- S09 — 02 Expand and Condition -->
+<div class="slide section-slide left" data-slide-id="S09">
+  <div class="section-num">02</div>
+  <h1>Expand and Condition</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Turn paired log ratios into conditional KLs</p>
+</div>
+
+<!-- S10 — Work: Pair the Factors -->
+<div class="slide" data-slide-id="S10">
+  <h2>Work: Pair the Factors</h2>
+  <div class="divider"></div>
+  <p><strong>Start.</strong> Insert both factorizations into $\mathcal L(\theta)$:</p>
+  <div class="math-block">$$\mathcal L(\theta)=\mathbb E_q\left[\log\frac{p_\theta(X^{(N)})\prod_{n=1}^N p_\theta(X^{(n-1)}\mid X^{(n:N)})}{\prod_{n=1}^N q(X^{(n)}\mid X^{(0)})}\right]$$</div>
+  <p><strong>Task 1.</strong> Expand the log of numerator and denominator</p>
+  <p><strong>Task 2.</strong> Pair factors; which model factor has no partner?</p>
+  <div class="sv14-pause">Work pause &middot; about 3 minutes</div>
+</div>
+
+<!-- S11 — Proof Route: Expand, Pair, Condition, Collect -->
+<div class="slide" data-slide-id="S11">
+  <h2>Proof Route: Expand, Pair, Condition, Collect</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\text{Target:}\quad \mathcal L(\theta)=R-\sum_{n=2}^N K_n-K_{\text{prior}}$$</div>
+  <ol>
+    <li><strong>Expand</strong> the model log into its $N+1$ factors</li>
+    <li><strong>Pair</strong> each forward factor with one model factor</li>
+    <li><strong>Condition</strong> on the clean variable and the tail</li>
+    <li><strong>Collect</strong> the conditional averages as KLs</li>
+  </ol>
+  <p class="muted">Hypotheses: $N\ge2$; positive densities; finite expected log ratios</p>
+  <p class="muted">Star structure enters at step 3; no Gaussian density is derived</p>
+</div>
+
+<!-- S12a — Proof Step 1: Expand the Model Log -->
+<div class="slide" data-slide-id="S12a">
+  <h2>Proof Step 1: Expand the Model Log</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> The model log is a sum of $N+1$ factor logs</p>
+  <div class="math-block">$$\log p_\theta(X^{(0:N)})=\underbrace{\log p_\theta(X^{(N)})}_{\text{prior}}+\sum_{n=1}^N\underbrace{\log p_\theta(X^{(n-1)}\mid X^{(n:N)})}_{\text{factor }n}$$</div>
+  <p>One prior factor and $N$ conditional factors, $n=1,\dots,N$</p>
+  <p class="muted">Every factor keeps its full tail $X^{(n:N)}$</p>
+</div>
+
+<!-- S12b — Reconstruction Has No Forward Partner -->
+<div class="slide" data-slide-id="S12b">
+  <h2>Reconstruction Has No Forward Partner</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> Take factor $n=1$ out of the sum</p>
+  <div class="math-block">$$\begin{aligned} \log p_\theta(X^{(0:N)})={}&amp;\underbrace{\log p_\theta(X^{(0)}\mid X^{(1:N)})}_{n=1:\ \text{reconstruction}}+\sum_{n=2}^N\underbrace{\log p_\theta(X^{(n-1)}\mid X^{(n:N)})}_{\text{interior}}\\ &amp;+\underbrace{\log p_\theta(X^{(N)})}_{\text{prior}} \end{aligned}$$</div>
+  <p>The $N$ forward factors are $q(X^{(1)}\mid X^{(0)}),\dots,q(X^{(N)}\mid X^{(0)})$</p>
+  <p><strong>No forward factor has $X^{(0)}$ as its variable:</strong> reconstruction stays unpaired</p>
+</div>
+
+<!-- S13a — Proof Step 2: Reindex the Forward Factors -->
+<div class="slide" data-slide-id="S13a">
+  <h2>Proof Step 2: Reindex the Forward Factors</h2>
+  <div class="divider"></div>
+  <p><strong>Step 1:</strong> reconstruction, $N-1$ interior factors, prior</p>
+  <div class="math-block">$$\begin{aligned} \log q(X^{(1:N)}\mid X^{(0)})&amp;=\textstyle\sum_{n=1}^{N}\log q(X^{(n)}\mid X^{(0)})\\ &amp;=\textstyle\sum_{n=2}^{N}\log q(X^{(n-1)}\mid X^{(0)})+\log q(X^{(N)}\mid X^{(0)}) \end{aligned}$$</div>
+  <p><strong>Point.</strong> Reindex $m=n-1$; each forward factor is used exactly once</p>
+  <p class="muted">$q(X^{(1)}\mid X^{(0)})$ sits at $n=2$; $q(X^{(N)}\mid X^{(0)})$ stays outside the sum</p>
+</div>
+
+<!-- S13b — Pair by Variable, Then Average -->
+<div class="slide" data-slide-id="S13b">
+  <h2>Pair by Variable, Then Average</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> Subtract from Step 1; pair factors with the same variable</p>
+  <div class="math-block">$$\log\tfrac{p_\theta(X^{(0:N)})}{q(X^{(1:N)}\mid X^{(0)})}=\log p_\theta(X^{(0)}\mid X^{(1:N)})+\textstyle\sum_{n=2}^N\log\tfrac{p_\theta(X^{(n-1)}\mid X^{(n:N)})}{q(X^{(n-1)}\mid X^{(0)})}+\log\tfrac{p_\theta(X^{(N)})}{q(X^{(N)}\mid X^{(0)})}$$</div>
+  <p>Take $\mathbb E_q$; finite expected log ratios let it split:</p>
+  <div class="math-block" style="margin: 8px 0;">$$\mathcal L(\theta)=R+\textstyle\sum_{n=2}^N\mathbb E_q\log\tfrac{p_\theta(X^{(n-1)}\mid X^{(n:N)})}{q(X^{(n-1)}\mid X^{(0)})}+\mathbb E_q\log\tfrac{p_\theta(X^{(N)})}{q(X^{(N)}\mid X^{(0)})}$$</div>
+</div>
+
+<!-- S14a — Proof Step 3: Marginalize the Star Product -->
+<div class="slide" data-slide-id="S14a">
+  <h2>Proof Step 3: Marginalize the Star Product</h2>
+  <div class="divider"></div>
+  <p><strong>Need:</strong> the law of $X^{(n-1)}$ given $x^{(0)}$ and the tail $x^{(n:N)}$</p>
+  <div class="math-block">$$\begin{aligned} q(x^{(n-1)},x^{(n:N)}\mid x^{(0)})&amp;=\textstyle\prod_{k=n-1}^{N}q(x^{(k)}\mid x^{(0)})&amp;&amp;\text{sum out }x^{(1:n-2)}\\ q(x^{(n:N)}\mid x^{(0)})&amp;=\textstyle\prod_{k=n}^{N}q(x^{(k)}\mid x^{(0)})&amp;&amp;\text{sum out }x^{(n-1)} \end{aligned}$$</div>
+  <p><strong>Each removed factor integrates to 1</strong></p>
+  <p class="muted">For $n=2$ nothing is summed out in the first line</p>
+</div>
+
+<!-- S14b — Divide to Find the Inner Conditional Law -->
+<div class="slide" data-slide-id="S14b">
+  <h2>Divide to Find the Inner Conditional Law</h2>
+  <div class="divider"></div>
+  <p><strong>Recap.</strong> Both marginals are products of forward factors</p>
+  <div class="math-block">$$q(x^{(n-1)}\mid x^{(0)},x^{(n:N)})=\frac{\prod_{k=n-1}^{N}q(x^{(k)}\mid x^{(0)})}{\prod_{k=n}^{N}q(x^{(k)}\mid x^{(0)})}=q(x^{(n-1)}\mid x^{(0)})$$</div>
+  <p>Positive densities permit the division</p>
+  <p class="muted">Conditioning includes $X^{(0)}$; $X^{(n-1)}$ and the tail alone may be dependent</p>
+</div>
+
+<!-- S15a — Proof Step 4a: Average the Interior Variable First -->
+<div class="slide" data-slide-id="S15a">
+  <h2>Proof Step 4a: Average the Interior Variable First</h2>
+  <div class="divider"></div>
+  <p><strong>Step 3:</strong> given $(x^{(0)},x^{(n:N)})$, the law of $u=x^{(n-1)}$ is $q(u\mid x^{(0)})$</p>
+  <div class="math-block">$$\mathbb E_q\log\tfrac{p_\theta(X^{(n-1)}\mid X^{(n:N)})}{q(X^{(n-1)}\mid X^{(0)})}=\mathbb E_{q(x^{(0)},x^{(n:N)})}\!\int q(u\mid x^{(0)})\log\tfrac{p_\theta(u\mid x^{(n:N)})}{q(u\mid x^{(0)})}\,du$$</div>
+  <p><strong>Tower rule:</strong> inner over $u$, outer over the joint $q(x^{(0)},x^{(n:N)})$</p>
+  <p class="muted">Finite laws: replace $\int\cdots du$ by a sum over $u$</p>
+</div>
+
+<!-- S15b — The Interior Log Ratio Is Minus KL -->
+<div class="slide" data-slide-id="S15b">
+  <h2>The Interior Log Ratio Is Minus KL</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> The inner integral is a KL with reversed ratio</p>
+  <div class="math-block">$$\begin{aligned} \int q(u\mid x^{(0)})\log\tfrac{p_\theta(u\mid x^{(n:N)})}{q(u\mid x^{(0)})}\,du&amp;=-D\big(q(\cdot\mid x^{(0)})\,\big\|\,p_\theta(\cdot\mid x^{(n:N)})\big)\\ \text{outer average over }q(x^{(0)},x^{(n:N)})&amp;=-K_n \end{aligned}$$</div>
+  <p>Order: $D(q\|p_\theta)$ averages $\log(q/p_\theta)$, hence the minus</p>
+  <p class="muted">Outer law: the joint $q(x^{(0)},x^{(n:N)})$, not a product</p>
+</div>
+
+<!-- S16a — Proof Step 4b: Average the Last Latent Given the Clean Input -->
+<div class="slide" data-slide-id="S16a">
+  <h2>Proof Step 4b: Average the Last Latent Given the Clean Input</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> The prior ratio depends only on $x^{(0)}$ and $v=x^{(N)}$</p>
+  <div class="math-block">$$\mathbb E_q\log\tfrac{p_\theta(X^{(N)})}{q(X^{(N)}\mid X^{(0)})}=\mathbb E_{q(x^{(0)})}\!\int q(v\mid x^{(0)})\log\tfrac{p_\theta(v)}{q(v\mid x^{(0)})}\,dv$$</div>
+  <p>Inner law: the forward factor $q(x^{(N)}\mid x^{(0)})$ itself</p>
+  <p class="muted">No star-independence step is needed here</p>
+</div>
+
+<!-- S16b — The Prior Average Is Minus Its Own KL -->
+<div class="slide" data-slide-id="S16b">
+  <h2>The Prior Average Is Minus Its Own KL</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> Inner integral, then the outer average over $q(x^{(0)})$</p>
+  <div class="math-block">$$\begin{aligned} \int q(v\mid x^{(0)})\log\tfrac{p_\theta(v)}{q(v\mid x^{(0)})}\,dv&amp;=-D\big(q(x^{(N)}\!=\cdot\mid x^{(0)})\,\big\|\,p_\theta(x^{(N)}\!=\cdot)\big)\\ \text{outer average over }q(x^{(0)})&amp;=-K_{\text{prior}} \end{aligned}$$</div>
+  <p>$p_\theta(x^{(N)})$ may depend on $\theta$: the exam does not fix it</p>
+  <p class="muted">So the prior term is not generally a constant in training</p>
+</div>
+
+<!-- S17 — Work: Assemble and Check Signs -->
+<div class="slide" data-slide-id="S17">
+  <h2>Work: Assemble and Check Signs</h2>
+  <div class="divider"></div>
+  <p><strong>Task 1.</strong> Insert Steps 4a and 4b into Step 2; check every sign</p>
+  <p><strong>Task 2.</strong> Set $N=2$ and start from</p>
+  <div class="math-block">$$\mathcal L(\theta)=\mathbb E_q\log\frac{p_\theta(X^{(2)})\,p_\theta(X^{(1)}\mid X^{(2)})\,p_\theta(X^{(0)}\mid X^{(1)},X^{(2)})}{q(X^{(1)}\mid X^{(0)})\,q(X^{(2)}\mid X^{(0)})}$$</div>
+  <p>For each term: variable averaged inside, conditioning set, outer law</p>
+  <div class="sv14-pause">Work pause &middot; about 5 minutes</div>
+</div>
+
+<!-- S18 — Proof Recap: Conditioning Makes the KLs -->
+<div class="slide" data-slide-id="S18">
+  <h2>Proof Recap: Conditioning Makes the KLs</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> Conditioning turns the paired ratios into KLs</p>
+  <div class="math-block">$$\begin{aligned} \mathcal L(\theta)&amp;=\mathbb E_q\log\tfrac{p_\theta(X^{(0:N)})}{q(X^{(1:N)}\mid X^{(0)})}\\ &amp;\stackrel{\text{expand, pair}}{=}R+\textstyle\sum_{n=2}^N\mathbb E_q\log\tfrac{p_\theta(X^{(n-1)}\mid X^{(n:N)})}{q(X^{(n-1)}\mid X^{(0)})}+\mathbb E_q\log\tfrac{p_\theta(X^{(N)})}{q(X^{(N)}\mid X^{(0)})}\\ &amp;\stackrel{\text{condition, collect}}{=}R-\textstyle\sum_{n=2}^N K_n-K_{\text{prior}} \end{aligned}$$</div>
+  <div class="highlight">Exactly the exam's identity, every expectation kept</div>
+</div>
+
+<!-- S19 — 03 Check the Identity -->
+<div class="slide section-slide left" data-slide-id="S19">
+  <div class="section-num">03</div>
+  <h1>Check the Identity</h1>
+  <div class="divider"></div>
+  <p class="subtitle">The smallest hierarchy, then numbers (instructor illustrations)</p>
+</div>
+
+<!-- S20a — Two Latents Already Show the Whole-Tail Model -->
+<div class="slide" data-slide-id="S20a">
+  <h2>Two Latents Already Show the Whole-Tail Model</h2>
+  <div class="divider"></div>
+  <div class="sv14-key"><span><span class="sv14-sw sv14-fwd"></span>forward star $q$</span><span><span class="sv14-sw sv14-mod"></span>model $p_\theta$</span></div>
+  <div class="sv14-two">
+    <svg width="900" height="200" viewBox="0 0 900 200" aria-hidden="true"><path d="M178,72 Q300,12 428,66" fill="none" stroke="#0a4fa0" stroke-width="3"/><polygon points="424,58 438,70 420,72" fill="#0a4fa0"/><path d="M135,72 Q450,-36 728,66" fill="none" stroke="#0a4fa0" stroke-width="3"/><polygon points="724,58 738,70 720,72" fill="#0a4fa0"/><path d="M730,128 Q600,188 482,134" fill="none" stroke="#555" stroke-width="3" stroke-dasharray="9 6"/><polygon points="486,126 472,130 482,143" fill="#555"/><path d="M430,128 Q310,182 196,134" fill="none" stroke="#555" stroke-width="3" stroke-dasharray="9 6"/><polygon points="200,126 186,130 196,143" fill="#555"/><path d="M750,128 Q440,250 132,136" fill="none" stroke="#555" stroke-width="3" stroke-dasharray="9 6"/><polygon points="140,129 124,131 132,143" fill="#555"/></svg>
+    <div class="sv14-node sv14-src" style="left:95px;">$X^{(0)}$</div>
+    <div class="sv14-node" style="left:395px;">$X^{(1)}$</div>
+    <div class="sv14-node" style="left:695px;">$X^{(2)}$</div>
+  </div>
+  <p><strong>Solid (above):</strong> both forward factors start at $X^{(0)}$</p>
+  <p><strong>Dashed (below):</strong> $X^{(1)}$ sees $X^{(2)}$; $X^{(0)}$ sees both</p>
+  <div class="cite">Original diagram of the exam's laws at $N=2$</div>
+</div>
+
+<!-- S20b — The Two KLs Average Different Variables -->
+<div class="slide" data-slide-id="S20b">
+  <h2>The Two KLs Average Different Variables</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> At $N=2$: one interior KL $K_2$ and the prior KL</p>
+  <div class="math-block">$$\begin{aligned} R&amp;=\mathbb E_q\log p_\theta(X^{(0)}\mid X^{(1)},X^{(2)})&amp;&amp;\text{full joint }q\\ K_2&amp;=\mathbb E_{q(x^{(0)},x^{(2)})}D\big(q(\cdot\mid x^{(0)})\,\|\,p_\theta(\cdot\mid x^{(2)})\big)&amp;&amp;\text{inside }x^{(1)}\text{, outer }q(x^{(0)},x^{(2)})\\ K_{\text{prior}}&amp;=\mathbb E_{q(x^{(0)})}D\big(q(x^{(2)}\!=\cdot\mid x^{(0)})\,\|\,p_\theta(x^{(2)}\!=\cdot)\big)&amp;&amp;\text{inside }x^{(2)}\text{, outer }q(x^{(0)}) \end{aligned}$$</div>
+  <p><strong>Together:</strong> $\mathcal L(\theta)=R-K_2-K_{\text{prior}}$</p>
+  <p class="muted">At $N=2$, $K_N=K_2$ is the interior term, not the prior term</p>
+</div>
+
+<!-- S21a1 — The Binary Forward Star Uses Independent Noise -->
+<div class="slide" data-slide-id="S21a1">
+  <h2>The Binary Forward Star Uses Independent Noise</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> Small exact laws, so both sides can be enumerated</p>
+  <div class="c13d-flow">
+    <div class="sv14-node">$X^{(1)}$</div>
+    <div class="c13d-arr c13d-left"><span>flip w.p. 0.1</span></div>
+    <div class="sv14-node sv14-src">$X^{(0)}$ fair</div>
+    <div class="c13d-arr"><span>flip w.p. 0.2</span></div>
+    <div class="sv14-node">$X^{(2)}$</div>
+  </div>
+  <div class="math-block">$$X^{(1)}=X^{(0)}\oplus\text{Bern}(0.1),\qquad X^{(2)}=X^{(0)}\oplus\text{Bern}(0.2)$$</div>
+  <p class="muted">Noise bits independent of each other and of $X^{(0)}$</p>
+  <div class="cite">Instructor illustration: binary, not the exam's Gaussian law or data</div>
+</div>
+
+<!-- S21a2 — The Binary Model May Ignore Part of the Tail -->
+<div class="slide" data-slide-id="S21a2">
+  <h2>The Binary Model May Ignore Part of the Tail</h2>
+  <div class="divider"></div>
+  <div class="c13d-flow">
+    <div class="sv14-node">$X^{(2)}$ fair</div>
+    <div class="c13d-arr c13d-mod"><span>flip w.p. 0.3</span></div>
+    <div class="sv14-node">$X^{(1)}$</div>
+    <div class="c13d-arr c13d-mod"><span>flip w.p. 0.15</span></div>
+    <div class="sv14-node sv14-src">$X^{(0)}$</div>
+  </div>
+  <div class="math-block">$$X^{(1)}=X^{(2)}\oplus\text{Bern}(0.3),\qquad X^{(0)}=X^{(1)}\oplus\text{Bern}(0.15)$$</div>
+  <p><strong>Last factor ignores $X^{(2)}$:</strong> allowed</p>
+  <p>Model marginal of $X^{(0)}$ is fair: $-\mathbb E_q\log p_\theta(X^{(0)})=1$ bit</p>
+  <div class="cite">Instructor illustration, not exam text or data; $p_\theta(x^{(2)})=\tfrac12$</div>
+</div>
+
+<!-- S21b — Enumeration Matches All Three Terms -->
+<div class="slide" data-slide-id="S21b">
+  <h2>Enumeration Matches All Three Terms</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> All 8 outcomes of $(X^{(0)},X^{(1)},X^{(2)})$, in bits</p>
+  <div class="math-block">$$\begin{aligned} -\mathcal L(\theta)&amp;\approx1.126187&amp;&amp;\text{direct average}\\ -R+K_2+K_{\text{prior}}&amp;\approx0.484715+0.363400+0.278072&amp;&amp;\text{three groups} \end{aligned}$$</div>
+  <p>Gap $\;-\mathcal L(\theta)-1\approx0.126187$ bits $=\mathbb E_{q(x^{(0)})}D\big(q(\cdot\mid x^{(0)})\,\|\,p_\theta(\cdot\mid x^{(0)})\big)$</p>
+  <p class="muted">Each value rounded to 6 decimals, so the parts sum only approximately</p>
+  <div class="cite">Instructor illustration (own enumeration, not an experiment); laws on the two previous pages</div>
+</div>
+
+<!-- S22a — The Star Product Determines Its KL Target -->
+<div class="slide" data-slide-id="S22a">
+  <h2>The Star Product Determines Its KL Target</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> The law inside each KL comes from $q$</p>
+  <div class="math-block">$$\text{star (this exam):}\quad q(x^{(n-1)}\mid x^{(0)},x^{(n:N)})=q(x^{(n-1)}\mid x^{(0)})$$</div>
+  <p>Conditional on $x^{(0)}$: not unconditional independence</p>
+  <p class="muted">Same ELBO bound; the product structure licenses this target</p>
+</div>
+
+<!-- S22b — A Markov Chain Has a Different Conditional Target -->
+<div class="slide" data-slide-id="S22b">
+  <h2>A Markov Chain Has a Different Conditional Target</h2>
+  <div class="divider"></div>
+  <p><strong>Point.</strong> Same bound; a different law inside each KL</p>
+  <div class="math-block">$$\text{Markov chain } q(x^{(n)}\mid x^{(n-1)}):\quad q(x^{(n-1)}\mid x^{(0)},x^{(n:N)})=q(x^{(n-1)}\mid x^{(0)},x^{(n)})$$</div>
+  <p>Both: $\;\mathcal L(\theta)\le\mathbb E_q\log p_\theta(X^{(0)})$</p>
+  <p class="muted">Markov chain: the star targets $q(\cdot\mid x^{(0)})$ fail in general</p>
+</div>
+
+<!-- S23 — Questions -->
+<div class="slide end-slide no-footer" data-slide-id="S23">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Which independence licensed each KL? What may the model see?</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 37</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

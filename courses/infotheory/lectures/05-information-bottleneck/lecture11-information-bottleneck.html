@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 11 &mdash; Information Bottleneck</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- ib11- scoped CSS (deck-wide) --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes ib11-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: ib11-citeIn; }
+.ib11-flow { flex-wrap:nowrap; justify-content:center; margin:18px 0; }
+.ib11-flow .diagram-box { font-size:1.55rem; padding:14px 20px; text-align:center; }
+.ib11-flow .diagram-arrow { color:var(--charcoal); }
+/* KaTeX cannot typeset inside SVG <text>; labels are spans over the SVG: left = x/W, top = y/H. */
+.ib11-fig { position:relative; width:100%; margin:8px auto; align-self:start; }
+.ib11-fig > svg { display:block; width:100%; height:auto; }
+.ib11-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.ib11-fig .fl-r { transform:translate(-100%,-50%); }
+.ib11-fig .fl-l { transform:translate(0,-50%); }
+.ib11-fig .fl-blue { color:var(--yonsei-blue); }
+.ib11-fig .fl-grey { color:#5a6673; }
+.ib11-fig .fl-white { color:#ffffff; }
+.ib11-card { padding:16px 24px; margin:8px 0; }
+.ib11-card p { margin:0; }
+.ib11-card .math-block { margin:10px 0 4px; }
+.ib11-tab { width:auto; margin:10px auto 16px; }
+.ib11-tab th, .ib11-tab td { padding:10px 22px; }
+.ib11-tab th { text-transform:none; letter-spacing:0; }
+.ib11-tab .num { text-align:right; }
+/* --- end ib11- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Information Bottleneck -->
+<div class="slide title-slide active" data-slide-id="S01">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Information Theory &middot; Lecture 11</div>
+  <h1>Information<br>Bottleneck</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Task-aware representation compression</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+  <p style="margin-top:6px;">AAI5016 Information Theory</p>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide" data-slide-id="S02">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="margin-top:24px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Task-Aware Compression</div>
+        <div class="toc-sub">Labels decide what is relevant</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Relevance Loss</div>
+        <div class="toc-sub">Predictive KL and a rate&ndash;distortion form</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Encoder Self-Consistency</div>
+        <div class="toc-sub">Interior stationarity gives soft assignment</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">04</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">What Compression Keeps</div>
+        <div class="toc-sub">The label posterior, not the input</div>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:22px;">Units: natural log $\ln$; every information value in nats</p>
+</div>
+
+<!-- S03 — 01 Task-Aware Compression -->
+<div class="slide section-slide left" data-slide-id="S03">
+  <div class="section-num">01</div>
+  <h1>Task-Aware Compression</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Labels decide what is relevant</p>
+</div>
+
+<!-- S04a — A Label Defines Relevance -->
+<div class="slide" data-slide-id="S04a">
+  <h2>A Label Defines Relevance</h2>
+  <div class="divider"></div>
+  <p>Point: &ldquo;keep less of $X$&rdquo; means nothing until we say what $T$ must still do</p>
+  <div class="diagram-flow ib11-flow">
+    <div class="diagram-box">observed input $X$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">representation $T$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">predictor</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">chosen label $Y$</div>
+  </div>
+  <p>$T$ supplies features computed from $x$; a predictor reads them to guess $Y$</p>
+  <p class="muted">A representation is features of the input, not a list of model weights</p>
+</div>
+
+<!-- S04b — Predicting Labels Is Not Reconstructing Inputs -->
+<div class="slide" data-slide-id="S04b">
+  <h2>Predicting Labels Is Not Reconstructing Inputs</h2>
+  <div class="divider"></div>
+  <!-- geometry: viewBox 1000x260. boxes X (40,100,140x60), encoder (270,95,240x70), T (600,100,110x60),
+       predict Y (800,20,180x70) blue, rebuild X (800,170,180x70) grey dashed. -->
+  <div class="ib11-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 260">
+      <defs><marker id="ib11-ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+      <g stroke="#333" stroke-width="3" fill="none">
+        <line x1="180" y1="130" x2="266" y2="130" marker-end="url(#ib11-ah4)"/>
+        <line x1="510" y1="130" x2="596" y2="130" marker-end="url(#ib11-ah4)"/>
+      </g>
+      <line x1="710" y1="115" x2="795" y2="62" stroke="#003876" stroke-width="4" marker-end="url(#ib11-ah4)"/>
+      <line x1="710" y1="145" x2="795" y2="198" stroke="#5a6673" stroke-width="3" stroke-dasharray="10 7" marker-end="url(#ib11-ah4)"/>
+      <rect x="40" y="100" width="140" height="60" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="270" y="95" width="240" height="70" rx="10" fill="#003876"/>
+      <rect x="600" y="100" width="110" height="60" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="800" y="20" width="180" height="70" rx="10" fill="#fff" stroke="#003876" stroke-width="4"/>
+      <rect x="800" y="170" width="180" height="70" rx="10" fill="#fff" stroke="#5a6673" stroke-width="3" stroke-dasharray="10 7"/>
+    </svg>
+    <span class="fl" style="left:11%;top:50%">input $X$</span>
+    <span class="fl fl-white" style="left:39%;top:50%">encoder $q(t\mid x)$</span>
+    <span class="fl" style="left:65.5%;top:50%">$T$</span>
+    <span class="fl fl-blue" style="left:89%;top:21.15%">predict $Y$</span>
+    <span class="fl fl-grey" style="left:89%;top:78.85%">rebuild $X$</span>
+  </div>
+  <p>Today: $T$ must keep what predicts the chosen label $Y$, not rebuild $X$</p>
+  <p class="muted">Compression here is input information $I(X;T)$, not a stored file size</p>
+</div>
+
+<!-- S05a — The Fixed Encoder Reads Only X -->
+<div class="slide" data-slide-id="S05a">
+  <h2>The Fixed Encoder Reads Only $X$</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow ib11-flow">
+    <div class="diagram-box">label $Y$</div>
+    <div class="diagram-arrow">&mdash;</div>
+    <div class="diagram-box">input $X$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">encoder $q(t\mid x)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">representation $T$</div>
+  </div>
+  <p>Given $x$, the encoder ignores $y$: the Markov chain $Y - X - T$</p>
+  <p>$q(\cdot\mid x)$ is a probability law on codes: the same $x$ may yield different $t$</p>
+  <p class="muted">A deterministic feature $t = f(x)$ is the special case of 0/1 rows</p>
+</div>
+
+<!-- S05b — Labels May Train the Encoder -->
+<div class="slide" data-slide-id="S05b">
+  <h2>Labels May Train the Encoder</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$P(x,y,t) \;=\; \underbrace{p(x,y)}_{\text{data law, fixed}}\;\underbrace{q(t\mid x)}_{\text{encoder}}$$</div>
+  <div class="grid-2">
+    <div class="card ib11-card"><p><strong>Fitting.</strong> Labelled data may be used to choose $q$</p></div>
+    <div class="card ib11-card"><p><strong>Fixed model.</strong> Once chosen, $q$ draws $t$ from $x$ alone</p></div>
+  </div>
+  <p class="muted">Every identity today: one fixed $q$ under the population law $p(x,y)$</p>
+</div>
+
+<!-- S06a — One Useful Bit, One Nuisance -->
+<div class="slide" data-slide-id="S06a">
+  <h2>One Useful Bit, One Nuisance</h2>
+  <div class="divider"></div>
+  <p>Setup: $A$, $N$, $E$ independent; we observe the input $X$ and the label $Y$</p>
+  <!-- geometry: viewBox 1000x280. sources N (200,60), A (500,60), E (800,60), r=34.
+       boxes X=(A,N) centre (330,215) and Y centre (670,215), each 240x64. -->
+  <div class="ib11-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 280">
+      <defs><marker id="ib11-ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+      <g stroke="#333" stroke-width="3" marker-end="url(#ib11-ah6)">
+        <line x1="210" y1="93" x2="296" y2="180"/>
+        <line x1="488" y1="93" x2="364" y2="180"/>
+        <line x1="512" y1="93" x2="636" y2="180"/>
+        <line x1="790" y1="93" x2="704" y2="180"/>
+      </g>
+      <circle cx="200" cy="60" r="34" fill="#fff" stroke="#5a6673" stroke-width="3"/>
+      <circle cx="500" cy="60" r="34" fill="#fff" stroke="#003876" stroke-width="4"/>
+      <circle cx="800" cy="60" r="34" fill="#fff" stroke="#5a6673" stroke-width="3"/>
+      <rect x="210" y="183" width="240" height="64" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="550" y="183" width="240" height="64" rx="10" fill="#003876"/>
+    </svg>
+    <span class="fl" style="left:20%;top:21.43%">$N$</span>
+    <span class="fl fl-blue" style="left:50%;top:21.43%">$A$</span>
+    <span class="fl" style="left:80%;top:21.43%">$E$</span>
+    <span class="fl fl-l fl-grey" style="left:24.8%;top:21.43%">fair</span>
+    <span class="fl fl-l fl-grey" style="left:54.8%;top:21.43%">fair</span>
+    <span class="fl fl-l fl-grey" style="left:84.8%;top:21.43%">$\mathrm{Bern}(0.1)$</span>
+    <span class="fl" style="left:33%;top:76.79%">$X=(A,N)$</span>
+    <span class="fl fl-white" style="left:67%;top:76.79%">$Y=A\oplus E$</span>
+  </div>
+  <p>$a \oplus e$ (xor) is $1$ when exactly one of $a$, $e$ is $1$: $E=1$ flips the label</p>
+</div>
+
+<!-- S06b — The Toy Gives Every Joint Probability -->
+<div class="slide" data-slide-id="S06b">
+  <h2>The Toy Gives Every Joint Probability</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$p(x,y) = \tfrac14\cdot\begin{cases} 0.9 & y = a\\ 0.1 & y \ne a\end{cases}\qquad x=(a,n)$$</div>
+  <p>Read one pair: $x=(1,0)$, $y=1$ has $y=a$, so $p(x,y) = \tfrac14\cdot 0.9 = \tfrac{9}{40}$</p>
+  <p>Normalize: each $x$ has mass $\tfrac14(0.9+0.1) = \tfrac14$; four inputs sum to $1$</p>
+  <p class="muted">A speaker-made toy law: every number follows from the setup, none is measured</p>
+</div>
+
+<!-- S07a — Changing N Does Not Change the Label Posterior -->
+<div class="slide" data-slide-id="S07a">
+  <h2>Changing $N$ Does Not Change the Label Posterior</h2>
+  <div class="divider"></div>
+  <p>Bars: $p(Y=1\mid x)$ for the four inputs $x=(a,n)$</p>
+  <!-- geometry: viewBox 1000x270. baseline y=220, 180 px per unit probability; bars 90 wide,
+       centres 200, 330 (a=0) and 590, 720 (a=1). Checked by checks/check-ib.py. -->
+  <div class="ib11-fig" style="max-width:820px;">
+    <svg viewBox="0 0 1000 270">
+      <rect id="ib11-pb0" x="155" y="202" width="90" height="18" fill="#8a96a3"/>
+      <rect id="ib11-pb1" x="285" y="202" width="90" height="18" fill="#8a96a3"/>
+      <rect id="ib11-pb2" x="545" y="58" width="90" height="162" fill="#003876"/>
+      <rect id="ib11-pb3" x="675" y="58" width="90" height="162" fill="#003876"/>
+      <line x1="110" y1="220" x2="820" y2="220" stroke="#333" stroke-width="3"/>
+    </svg>
+    <span class="fl" style="left:20%;top:68.15%">$0.1$</span>
+    <span class="fl" style="left:33%;top:68.15%">$0.1$</span>
+    <span class="fl fl-blue" style="left:59%;top:14.81%">$0.9$</span>
+    <span class="fl fl-blue" style="left:72%;top:14.81%">$0.9$</span>
+    <span class="fl" style="left:20%;top:91.85%">$(0,0)$</span>
+    <span class="fl" style="left:33%;top:91.85%">$(0,1)$</span>
+    <span class="fl" style="left:59%;top:91.85%">$(1,0)$</span>
+    <span class="fl" style="left:72%;top:91.85%">$(1,1)$</span>
+  </div>
+  <p>Read each pair: same $a$, different $n$, equal bars. The posterior depends on $a$ only</p>
+</div>
+
+<!-- S07b — Even the Full Input Leaves Label Noise -->
+<div class="slide" data-slide-id="S07b">
+  <h2>Even the Full Input Leaves Label Noise</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$p(Y = a \mid A=a,\, N=n) = 0.9 \quad\text{for both values of } n$$</div>
+  <p>Best guess from $X$: $\hat y = a$, wrong one time in ten</p>
+  <div class="highlight">Bayes label error from the full input: $0.1$</div>
+  <p class="muted">$E$ is independent of $X$: no encoder using $X$ removes this label noise</p>
+</div>
+
+<!-- S08a — Keeping A Halves the Input Information -->
+<div class="slide" data-slide-id="S08a">
+  <h2>Keeping $A$ Halves the Input Information</h2>
+  <div class="divider"></div>
+  <p>Rate $I(X;T)$ of two deterministic codes, in nats</p>
+  <!-- geometry: viewBox 1000x300. baseline y=250, 140 px per nat; bars 120 wide,
+       T=X centre 350, T=A centre 590. Checked by checks/check-ib.py. -->
+  <div class="ib11-fig" style="max-width:820px;">
+    <svg viewBox="0 0 1000 300">
+      <rect id="ib11-rX" x="290" y="55.919" width="120" height="194.081" fill="#8a96a3"/>
+      <rect id="ib11-rA" x="530" y="152.959" width="120" height="97.041" fill="#003876"/>
+      <line x1="200" y1="250" x2="760" y2="250" stroke="#333" stroke-width="3"/>
+    </svg>
+    <span class="fl" style="left:35%;top:11.67%">$\ln 4 \approx 1.386$</span>
+    <span class="fl fl-blue" style="left:59%;top:44%">$\ln 2 \approx 0.693$</span>
+    <span class="fl fl-grey" style="left:35%;top:91.67%">$T=X$</span>
+    <span class="fl fl-blue" style="left:59%;top:91.67%">$T=A$</span>
+  </div>
+  <p>Deterministic $T$: $H(T\mid X)=0$, so $I(X;T)=H(T)$</p>
+  <p class="muted">Information units, not a promised storage size</p>
+</div>
+
+<!-- S08b — Both Representations Keep the Same Label Information -->
+<div class="slide" data-slide-id="S08b">
+  <h2>Both Representations Keep the Same Label Information</h2>
+  <div class="divider"></div>
+  <p>Relevance $I(T;Y)$ of the same two codes, same scale</p>
+  <!-- geometry: viewBox crop 0 130 1000 160 (y from 130 to 290). baseline y=250, 140 px per nat;
+       bars 120 wide, T=X centre 350, T=A centre 590. Checked by checks/check-ib.py. -->
+  <div class="ib11-fig" style="max-width:820px;">
+    <svg viewBox="0 130 1000 160">
+      <rect id="ib11-vX" x="290" y="198.471" width="120" height="51.529" fill="#8a96a3"/>
+      <rect id="ib11-vA" x="530" y="198.471" width="120" height="51.529" fill="#003876"/>
+      <line x1="200" y1="250" x2="760" y2="250" stroke="#333" stroke-width="3"/>
+    </svg>
+    <span class="fl" style="left:35%;top:30%">$v \approx 0.368$</span>
+    <span class="fl fl-blue" style="left:59%;top:30%">$v \approx 0.368$</span>
+    <span class="fl fl-grey" style="left:35%;top:88.75%">$T=X$</span>
+    <span class="fl fl-blue" style="left:59%;top:88.75%">$T=A$</span>
+  </div>
+  <div class="math-block">$$v = \ln 2 - h(0.1) \approx 0.693 - 0.325$$</div>
+  <p>Same label posterior given $X$ or $A$: $H(Y\mid X) = H(Y\mid A) = h(0.1)$</p>
+</div>
+
+<!-- S09a — The Bottleneck Pays for Rate and Rewards Relevance -->
+<div class="slide" data-slide-id="S09a">
+  <h2>The Bottleneck Pays for Rate and Rewards Relevance</h2>
+  <div class="divider"></div>
+  <div class="card ib11-card">
+    <p><strong>Definition (IB objective).</strong> Fix the law $p(x,y)$ and $\beta \ge 0$. Over encoders $q(t\mid x)$, minimize</p>
+    <div class="math-block">$$\mathcal B_\beta(q) \;=\; I(X;T) \;-\; \beta\, I(T;Y)$$</div>
+  </div>
+  <p>Cost $+I(X;T)$: pay one unit for each nat kept about $X$</p>
+  <p>Reward $-\beta I(T;Y)$: earn $\beta$ for each nat kept about $Y$</p>
+  <div class="cite">Tishby, Pereira &amp; Bialek 1999, &sect;3.1, Eq. (15)</div>
+</div>
+
+<!-- S09b — Zero Relevance Weight Permits Any Independent Code -->
+<div class="slide" data-slide-id="S09b">
+  <h2>Zero Relevance Weight Permits Any Independent Code</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\mathcal B_0(q) \;=\; I(X;T) \;\ge\; 0$$</div>
+  <p>Any $T$ independent of $X$ has $I(X;T)=0$, so it attains the minimum</p>
+  <p class="muted">A constant is one such code, not the unique minimizer</p>
+  <div class="cite">Tishby, Pereira &amp; Bialek 1999, &sect;3.1, Eq. (15)</div>
+</div>
+
+<!-- S10a — A Uses Less Rate Than X at Every Weight -->
+<div class="slide" data-slide-id="S10a">
+  <h2>$A$ Uses Less Rate Than $X$ at Every Weight</h2>
+  <div class="divider"></div>
+  <!-- geometry: viewBox 1000x320. X = 100 + 240*beta (beta in [0,3]); Y = 30 + 120*(1.4 - cost).
+       cost lines: X ln4 - beta v, A ln2 - beta v, N ln2, constant 0. Crossing at beta = ln2/v. Checked. -->
+  <div class="ib11-fig" style="max-width:920px;">
+    <svg viewBox="0 0 1000 320">
+      <line x1="100" y1="20" x2="100" y2="270" stroke="#333" stroke-width="2"/>
+      <line x1="100" y1="270" x2="840" y2="270" stroke="#333" stroke-width="2"/>
+      <line x1="552" y1="40" x2="552" y2="270" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 6"/>
+      <line id="ib11-cX" x1="100" y1="31.645" x2="820" y2="164.148" stroke="#8a96a3" stroke-width="5"/>
+      <line id="ib11-cA" x1="100" y1="114.822" x2="820" y2="247.325" stroke="#003876" stroke-width="5"/>
+      <line id="ib11-cN" x1="100" y1="114.822" x2="820" y2="114.822" stroke="#5a6673" stroke-width="4" stroke-dasharray="14 8"/>
+      <line id="ib11-cconst" x1="100" y1="198" x2="820" y2="198" stroke="#333" stroke-width="4" stroke-dasharray="3 7"/>
+      <circle id="ib11-cstar" cx="551.974" cy="198" r="9" fill="#003876"/>
+    </svg>
+    <span class="fl fl-r" style="left:8.5%;top:9.4%">$\mathcal B_\beta$</span>
+    <span class="fl fl-r" style="left:8.5%;top:61.88%">$0$</span>
+    <span class="fl" style="left:10%;top:92.2%">$0$</span>
+    <span class="fl" style="left:34%;top:92.2%">$1$</span>
+    <span class="fl" style="left:58%;top:92.2%">$2$</span>
+    <span class="fl" style="left:82%;top:92.2%">$3$</span>
+    <span class="fl" style="left:89%;top:92.2%">$\beta$</span>
+    <span class="fl fl-l fl-grey" style="left:83.5%;top:51.3%">$T=X$</span>
+    <span class="fl fl-l fl-blue" style="left:83.5%;top:77.29%">$T=A$</span>
+    <span class="fl fl-l fl-grey" style="left:83.5%;top:35.88%">$T=N$</span>
+    <span class="fl fl-l" style="left:83.5%;top:61.88%">constant</span>
+    <span class="fl fl-l fl-blue" style="left:56.4%;top:19.4%">$\beta^* = \ln 2/v \approx 1.883$</span>
+  </div>
+  <p>$X$ and $A$ share slope $-v$; $A$ sits $\ln 2$ lower at every $\beta$</p>
+  <p class="muted">Four candidate costs, not the global optimum or the IB frontier</p>
+</div>
+
+<!-- S10b — A Beats the Constant Above the Crossing -->
+<div class="slide" data-slide-id="S10b">
+  <h2>$A$ Beats the Constant Above the Crossing</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \mathcal B_\beta(A) - \mathcal B_\beta(\text{const}) &= \ln 2 - \beta v\\
+    &= 0 \iff \beta = \beta^* = \ln 2 / v \approx 1.883\\
+    &\lt 0 \iff \beta \gt \beta^*
+  \end{aligned}$$</div>
+  <p>Example: $\mathcal B_3(A) = \ln 2 - 3v \approx -0.411 \lt 0 = \mathcal B_3(\text{const})$</p>
+  <p class="muted">A crossing between two candidates, not the global IB frontier</p>
+</div>
+
+<!-- S11 — Processing Sets the Relevance Ceiling -->
+<div class="slide" data-slide-id="S11">
+  <h2>Processing Sets the Relevance Ceiling</h2>
+  <div class="divider"></div>
+  <div class="card ib11-card">
+    <p><strong>Recall (data processing).</strong> If $Y - X - T$ is a Markov chain, then</p>
+    <div class="math-block">$$I(T;Y) \;\le\; I(X;Y)$$</div>
+  </div>
+  <p>No encoder creates label information: on the toy law, relevance $\le v$</p>
+  <p>The ceiling is reachable without all of $X$: $T=A$ attains $v$</p>
+  <p class="muted">A ceiling on information, not on accuracy or generalization</p>
+</div>
+
+<!-- S12 — 02 Relevance Loss -->
+<div class="slide section-slide left" data-slide-id="S12">
+  <div class="section-num">02</div>
+  <h1>Relevance Loss</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Predictive KL and a rate&ndash;distortion form</p>
+</div>
+
+<!-- S13a — Recall: Best Prediction Loss Is Conditional Entropy -->
+<div class="slide" data-slide-id="S13a">
+  <h2>Recall: Best Prediction Loss Is Conditional Entropy</h2>
+  <div class="divider"></div>
+  <div class="card ib11-card">
+    <p><strong>Recall (optimal log-loss).</strong> Over normalized label predictors $s(y\mid t)$,</p>
+    <div class="math-block">$$\min_{s}\; \mathbb E\bigl[-\ln s(Y\mid T)\bigr] \;=\; H(Y\mid T), \quad\text{attained at } s(y\mid t) = P(y\mid t)$$</div>
+  </div>
+  <p>The expectation is under the population law $P$, not a sample average</p>
+</div>
+
+<!-- S13b — Compression Can Increase the Best Prediction Loss -->
+<div class="slide" data-slide-id="S13b">
+  <h2>Compression Can Increase the Best Prediction Loss</h2>
+  <div class="divider"></div>
+  <div class="grid-2">
+    <div class="card ib11-card"><p><strong>Predict from $X$.</strong> Best log-loss $H(Y\mid X)$</p></div>
+    <div class="card ib11-card"><p><strong>Predict from $T$.</strong> Best log-loss $H(Y\mid T)$</p></div>
+  </div>
+  <p>Excess optimal log-loss, in nats:</p>
+  <div class="highlight">$H(Y\mid T) - H(Y\mid X) \;\ge\; 0$</div>
+  <p class="muted">Best possible predictors on both sides, not the loss of an arbitrary trained head</p>
+</div>
+
+<!-- S14a — The Encoder Induces a Label Posterior -->
+<div class="slide" data-slide-id="S14a">
+  <h2>The Encoder Induces a Label Posterior</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    m(t) &= \textstyle\sum_x p(x)\,q(t\mid x) &&\text{law of } T\\
+    b(y\mid t) &= \dfrac{1}{m(t)}\textstyle\sum_x p(x,y)\,q(t\mid x) &&\text{label law given } t
+  \end{aligned}$$</div>
+  <p>$b(\cdot\mid t)$ averages the label laws of the inputs the encoder sends to $t$</p>
+  <p class="muted">Defined only where $m(t) \gt 0$; zero-weight pairs are ignored</p>
+</div>
+
+<!-- S14b — Predictive KL Prices Each Input–Code Pair -->
+<div class="slide" data-slide-id="S14b">
+  <h2>Predictive KL Prices Each Input&ndash;Code Pair</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    d_q(x,t) &= D\bigl(p(Y\mid x)\,\big\|\,b(Y\mid t)\bigr) &&\text{predictive KL}\\
+    D_q &= \textstyle\sum_{x,t} p(x)\,q(t\mid x)\, d_q(x,t) &&\text{relevance loss}
+  \end{aligned}$$</div>
+  <p>$d_q$ compares two distributions over $Y$, not coordinates of $x$ and $t$</p>
+  <p class="muted">Pairs with $p(x)q(t\mid x) = 0$ get weight 0; convention $0\ln 0 = 0$</p>
+</div>
+
+<!-- S15 — Relevance Loss Equals Discarded Label Information -->
+<div class="slide" data-slide-id="S15">
+  <h2>Relevance Loss Equals Discarded Label Information</h2>
+  <div class="divider"></div>
+  <div class="card ib11-card">
+    <p><strong>Theorem (relevance decomposition).</strong> Finite $\mathcal X, \mathcal Y, \mathcal T$; joint law $P(x,y,t) = p(x,y)\,q(t\mid x)$, so $Y - X - T$. Then</p>
+    <div class="math-block">$$D_q \;=\; I(X;Y) - I(T;Y) \;=\; H(Y\mid T) - H(Y\mid X)$$</div>
+  </div>
+  <p>Expected predictive KL $=$ discarded label information $=$ excess optimal log-loss</p>
+  <div class="cite">Derivation as in Tishby, Pereira &amp; Bialek 1999, &sect;3</div>
+</div>
+
+<!-- S16a — Proof: Expand the Predictive KL -->
+<div class="slide" data-slide-id="S16a">
+  <h2>Proof: Expand the Predictive KL</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$D_q = \sum_{x,t} \underbrace{p(x)\,q(t\mid x)}_{\text{outer weight}}\; \underbrace{\sum_y p(y\mid x)\ln\frac{p(y\mid x)}{b(y\mid t)}}_{\text{inner KL } d_q(x,t)}$$</div>
+  <p>Markov step: $p(x)\,q(t\mid x)\,p(y\mid x) = p(x,y)\,q(t\mid x) = P(x,y,t)$</p>
+  <p class="muted">Every term finite: $b(y\mid t) \gt 0$ whenever $P(x,y,t) \gt 0$</p>
+</div>
+
+<!-- S16b — Proof: Split One Joint Expectation -->
+<div class="slide" data-slide-id="S16b">
+  <h2>Proof: Split One Joint Expectation</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    D_q &= \sum_{x,y,t} P(x,y,t)\,\ln\frac{p(y\mid x)}{b(y\mid t)} = \mathbb E_P \ln\frac{p(Y\mid X)}{b(Y\mid T)}\\
+    &= \mathbb E_P \ln p(Y\mid X) \;-\; \mathbb E_P \ln b(Y\mid T)
+  \end{aligned}$$</div>
+  <p>Both expectations average under the same joint law $P$</p>
+  <p class="muted">The split is legal: both terms are finite on the support of $P$</p>
+</div>
+
+<!-- S17a — Proof: Summing Out T Recovers the Input Loss -->
+<div class="slide" data-slide-id="S17a">
+  <h2>Proof: Summing Out $T$ Recovers the Input Loss</h2>
+  <div class="divider"></div>
+  <p>The integrand ignores $t$, and $\sum_t q(t\mid x) = 1$ removes it</p>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb E_P \ln p(Y\mid X) &= \textstyle\sum_{x,y} p(x,y)\ln p(y\mid x)\,\sum_t q(t\mid x)\\
+    &= \textstyle\sum_{x,y} p(x,y)\ln p(y\mid x) = -H(Y\mid X)
+  \end{aligned}$$</div>
+</div>
+
+<!-- S17b — Proof: Summing Out X Recovers the Code Loss -->
+<div class="slide" data-slide-id="S17b">
+  <h2>Proof: Summing Out $X$ Recovers the Code Loss</h2>
+  <div class="divider"></div>
+  <p>The integrand ignores $x$, and $\sum_x p(x,y)\,q(t\mid x) = P(y,t) = m(t)\,b(y\mid t)$</p>
+  <div class="math-block">$$\mathbb E_P \ln b(Y\mid T) = \textstyle\sum_{y,t} m(t)\,b(y\mid t)\ln b(y\mid t) = -H(Y\mid T)$$</div>
+  <p class="muted">Conditional entropies of the same $P$: no unconditional law substituted</p>
+</div>
+
+<!-- S18 — Proof: The Label Entropy Cancels -->
+<div class="slide" data-slide-id="S18">
+  <h2>Proof: The Label Entropy Cancels</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    D_q &= H(Y\mid T) - H(Y\mid X)\\
+    &= \bigl[H(Y) - I(T;Y)\bigr] - \bigl[H(Y) - I(X;Y)\bigr]
+  \end{aligned}$$</div>
+  <p>$H(Y)$ is fixed by the data law and cancels</p>
+  <div class="highlight">$D_q = I(X;Y) - I(T;Y)$ &ensp;$\square$</div>
+</div>
+
+<!-- S19a — Zero Average KL Preserves Each Used Posterior -->
+<div class="slide" data-slide-id="S19a">
+  <h2>Zero Average KL Preserves Each Used Posterior</h2>
+  <div class="divider"></div>
+  <p>Each KL is $\ge 0$, zero only between equal laws; all weights $p(x)q(t\mid x) \ge 0$</p>
+  <div class="math-block">$$D_q = 0 \iff b(\cdot\mid t) = p(\cdot\mid x) \;\text{ whenever } p(x)\,q(t\mid x) \gt 0$$</div>
+  <p class="muted">Pairs of weight zero impose no condition</p>
+</div>
+
+<!-- S19b — Sufficiency Is Relative to This Label -->
+<div class="slide" data-slide-id="S19b">
+  <h2>Sufficiency Is Relative to This Label</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow ib11-flow">
+    <div class="diagram-box">label $Y$</div>
+    <div class="diagram-arrow">&mdash;</div>
+    <div class="diagram-box filled">representation $T$</div>
+    <div class="diagram-arrow">&mdash;</div>
+    <div class="diagram-box">input $X$</div>
+  </div>
+  <p>If $D_q = 0$, then with $Y - X - T$: $P(y\mid x,t) = p(y\mid x) = b(y\mid t)$ on the support, so $Y - T - X$</p>
+  <p>$T$ is sufficient for this label $Y$</p>
+  <p class="muted">No guarantee of recovering $X$ or preserving other tasks</p>
+</div>
+
+<!-- S20a — Recall: Ordinary RD Fixes Its Distortion First -->
+<div class="slide" data-slide-id="S20a">
+  <h2>Recall: Ordinary RD Fixes Its Distortion First</h2>
+  <div class="divider"></div>
+  <div class="card ib11-card">
+    <p><strong>Recall (information rate&ndash;distortion).</strong> With $d(x,\hat x)$ fixed in advance,</p>
+    <div class="math-block">$$R(D) \;=\; \min_{p(\hat x\mid x):\ \mathbb E\, d(X,\hat X) \le D} I(X;\hat X)$$</div>
+  </div>
+  <p>The distortion is chosen before any test channel is considered</p>
+  <p class="muted">The information RD function only: no coding theorem or achievability here</p>
+</div>
+
+<!-- S20b — IB Has a Rate–Distortion Form -->
+<div class="slide" data-slide-id="S20b">
+  <h2>IB Has a Rate&ndash;Distortion Form</h2>
+  <div class="divider"></div>
+  <p>Substitute $I(T;Y) = I(X;Y) - D_q$:</p>
+  <div class="math-block">$$\mathcal B_\beta(q) = I(X;T) - \beta\, I(T;Y) = \underbrace{I(X;T) + \beta\, D_q}_{\text{rate} \,+\, \beta\,\times\,\text{distortion}} - \underbrace{\beta\, I(X;Y)}_{\text{no } q}$$</div>
+  <p>$\beta I(X;Y)$ is fixed by the data law, so it does not change the minimizer</p>
+  <p class="muted">The same form, not a new coding theorem</p>
+</div>
+
+<!-- S21 — Changing the Encoder Changes Its Distortion -->
+<div class="slide" data-slide-id="S21">
+  <h2>Changing the Encoder Changes Its Distortion</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow ib11-flow">
+    <div class="diagram-box filled">encoder $q(t\mid x)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$m(t)$, $b(y\mid t)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">cost $d_q(x,t)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$D_q$</div>
+  </div>
+  <p>Ordinary RD: $d(x,\hat x)$ is chosen before the encoder</p>
+  <p>IB: $Y$ is fixed, but change $q$ and the representatives $b(\cdot\mid t)$ and cost $d_q$ change too</p>
+  <p class="muted">So fixed-distortion RD results do not carry over wholesale</p>
+</div>
+
+<!-- S22a — Keeping A Preserves Every Label Posterior -->
+<div class="slide" data-slide-id="S22a">
+  <h2>Keeping $A$ Preserves Every Label Posterior</h2>
+  <div class="divider"></div>
+  <table class="ib11-tab">
+    <tr><th>$T=A$ code</th><th>inputs sent there</th><th class="num">$p(Y=1\mid x)$</th><th class="num">$b(Y=1\mid t)$</th><th class="num">$d_q(x,t)$</th></tr>
+    <tr><td>$t=0$</td><td>$(0,0)$, $(0,1)$</td><td class="num">$0.1$</td><td class="num">$0.1$</td><td class="num">$0$</td></tr>
+    <tr><td>$t=1$</td><td>$(1,0)$, $(1,1)$</td><td class="num">$0.9$</td><td class="num">$0.9$</td><td class="num">$0$</td></tr>
+  </table>
+  <p>Every used pair matches: $d_q = 0$, so $D_q = 0$</p>
+  <p>$H(Y\mid A) = h(0.1) = H(Y\mid X)$: no label information lost</p>
+</div>
+
+<!-- S22b — Nuisance and Constant Codes Lose the Same Relevance -->
+<div class="slide" data-slide-id="S22b">
+  <h2>Nuisance and Constant Codes Lose the Same Relevance</h2>
+  <div class="divider"></div>
+  <table class="ib11-tab">
+    <tr><th>Toy encoder</th><th class="num">$b(Y=1\mid t)$</th><th class="num">$d_q(x,t)$</th><th class="num">$D_q$</th><th class="num">$H(Y\mid T)$</th></tr>
+    <tr><td>$T=N$</td><td class="num">$0.5$</td><td class="num">$v$</td><td class="num">$v \approx 0.368$</td><td class="num">$\ln 2$</td></tr>
+    <tr><td>constant</td><td class="num">$0.5$</td><td class="num">$v$</td><td class="num">$v \approx 0.368$</td><td class="num">$\ln 2$</td></tr>
+  </table>
+  <p>Both lose all $v$ nats: every input meets the uniform label law $0.5$</p>
+  <p class="muted">$A$ is one sufficient code here, not claimed to be the only one</p>
+</div>
+
+<!-- S23 — 03 Encoder Self-Consistency -->
+<div class="slide section-slide left" data-slide-id="S23">
+  <div class="section-num">03</div>
+  <h1>Encoder Self-Consistency</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Interior stationarity gives soft assignment</p>
+</div>
+
+<!-- S24a — Only the Positive Encoder Entries Vary -->
+<div class="slide" data-slide-id="S24a">
+  <h2>Only the Positive Encoder Entries Vary</h2>
+  <div class="divider"></div>
+  <table class="ib11-tab">
+    <tr><th>Fixed</th><td>finite $\mathcal X, \mathcal Y, \mathcal T$ &middot; $p(x,y) \gt 0$ &middot; $\beta \ge 0$</td></tr>
+    <tr><th>Variable</th><td>every $q(t\mid x) \gt 0$, rows summing to 1</td></tr>
+    <tr><th>Derived</th><td>$m(t)$, $a(y,t)$, $b(y\mid t)$: recomputed from $q$</td></tr>
+  </table>
+  <p class="muted">$m$, $a$, $b$ are functions of $q$, not separate optimization variables</p>
+</div>
+
+<!-- S24b — One Multiplier Enforces Each Encoder Row -->
+<div class="slide" data-slide-id="S24b">
+  <h2>One Multiplier Enforces Each Encoder Row</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\mathcal L(q) = \mathcal B_\beta(q) + \sum_x \lambda(x)\Bigl(\sum_t q(t\mid x) - 1\Bigr)$$</div>
+  <p>One constraint per input $x$: its row must sum to 1, so one multiplier $\lambda(x)$</p>
+  <p class="muted">Interior only: boundary points $q(t\mid x) = 0$ and their KKT conditions are excluded</p>
+</div>
+
+<!-- S25a — Marginal and Joint Laws Follow q -->
+<div class="slide" data-slide-id="S25a">
+  <h2>Marginal and Joint Laws Follow $q$</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    m(t) &= \textstyle\sum_x p(x)\,q(t\mid x) &&\Rightarrow\quad \partial_{t\mid x}\, m(t) = p(x)\\
+    a(y,t) &= \textstyle\sum_x p(x,y)\,q(t\mid x) &&\Rightarrow\quad \partial_{t\mid x}\, a(y,t) = p(x,y)
+  \end{aligned}$$</div>
+  <p>$\partial_{t\mid x}$: derivative in the single entry $q(t\mid x)$</p>
+  <p class="muted">Both laws are linear in $q$; codes $t' \ne t$ do not move</p>
+</div>
+
+<!-- S25b — The Posterior Moves With Its Numerator and Denominator -->
+<div class="slide" data-slide-id="S25b">
+  <h2>The Posterior Moves With Its Numerator and Denominator</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow ib11-flow">
+    <div class="diagram-box filled">encoder $q$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$a(y,t)$ and $m(t)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$b(y\mid t) = a(y,t)/m(t)$</div>
+  </div>
+  <p>$m(t) \gt 0$ because $p$ and $q$ are positive, so $b$ is defined</p>
+  <p>Differentiate $b$ through both induced laws at once</p>
+  <p class="muted">Never differentiate the objective with $m$, $a$ or $b$ held fixed</p>
+</div>
+
+<!-- S26 — Interior Stationarity Gives Soft Assignment -->
+<div class="slide" data-slide-id="S26">
+  <h2>Interior Stationarity Gives Soft Assignment</h2>
+  <div class="divider"></div>
+  <div class="card ib11-card">
+    <p><strong>Theorem (stationary encoder).</strong> Finite alphabets, $p(x,y) \gt 0$, $\beta \ge 0$. If $q \gt 0$ with unit row sums is stationary for $\mathcal B_\beta$ along every row-preserving direction, then</p>
+    <div class="math-block">$$q(t\mid x) = \frac{m(t)\, e^{-\beta d_q(x,t)}}{Z(x)}, \qquad Z(x) = \sum_t m(t)\, e^{-\beta d_q(x,t)}$$</div>
+  </div>
+  <p>Implicit: $m$ and $d_q$ are computed from this same $q$</p>
+  <p class="muted">A necessary condition, not a certificate of a minimum</p>
+  <div class="cite">Tishby, Pereira &amp; Bialek 1999, &sect;3.2, Theorem 4</div>
+</div>
+
+<!-- S27 — Proof Route: Differentiate, Constrain, Normalize -->
+<div class="slide" data-slide-id="S27">
+  <h2>Proof Route: Differentiate, Constrain, Normalize</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\text{target:}\quad q(t\mid x) = m(t)\, e^{-\beta d_q(x,t)} / Z(x)$$</div>
+  <div class="diagram-flow ib11-flow">
+    <div class="diagram-box">1. rate<br>derivative</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">2. relevance<br>derivative</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">3. row<br>multiplier</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">4. predictive KL,<br>normalize</div>
+  </div>
+  <p>Steps 1&ndash;2: chain rule, with $m$, $a$, $b$ moving along with $q$</p>
+  <p class="muted">Step 3: one constant per row &middot; step 4 is algebra, no new derivatives</p>
+</div>
+
+<!-- S28a1 — Proof 1: Expand the Rate Ratio -->
+<div class="slide" data-slide-id="S28a1">
+  <h2>Proof 1: Expand the Rate Ratio</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    I(X;T) &= \sum_{x,t} p(x)\,q(t\mid x)\ln\frac{q(t\mid x)}{m(t)}\\
+    &= \underbrace{\sum_{x,t} p(x)\,q(t\mid x)\ln q(t\mid x)}_{\text{direct } q} \;-\; \underbrace{\sum_{x,t} p(x)\,q(t\mid x)\ln m(t)}_{\text{marginal}}
+  \end{aligned}$$</div>
+  <p>Split the logarithm: $\ln(q/m) = \ln q - \ln m$</p>
+</div>
+
+<!-- S28a2 — Proof 1: Collect the Marginal Term -->
+<div class="slide" data-slide-id="S28a2">
+  <h2>Proof 1: Collect the Marginal Term</h2>
+  <div class="divider"></div>
+  <p>Sum over $x$ first: $\sum_x p(x)\,q(t\mid x) = m(t)$</p>
+  <div class="math-block">$$I(X;T) = \sum_{x,t} p(x)\,q(t\mid x)\ln q(t\mid x) \;-\; \sum_t m(t)\ln m(t)$$</div>
+  <p>$q(t\mid x)$ enters twice: directly, and inside $m(t)$</p>
+  <p class="muted">This exact expanded form is the function we differentiate</p>
+</div>
+
+<!-- S28b1 — Proof 1: Differentiate Both Dependencies -->
+<div class="slide" data-slide-id="S28b1">
+  <h2>Proof 1: Differentiate Both Dependencies</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \partial_{t\mid x} \textstyle\sum_{x',s} p(x')\,q(s\mid x')\ln q(s\mid x') &= p(x)\bigl[\ln q(t\mid x) + 1\bigr]\\
+    \partial_{t\mid x} \textstyle\sum_s m(s)\ln m(s) &= \bigl[\ln m(t) + 1\bigr]\cdot p(x)
+  \end{aligned}$$</div>
+  <p>First line: only the summand $(x,t)$ contains $q(t\mid x)$</p>
+  <p>Second line: chain rule, $\tfrac{d}{dm}(m\ln m) = \ln m + 1$ times $\partial_{t\mid x}\, m(t) = p(x)$</p>
+</div>
+
+<!-- S28b2 — Proof 1: The Extra Ones Cancel -->
+<div class="slide" data-slide-id="S28b2">
+  <h2>Proof 1: The Extra Ones Cancel</h2>
+  <div class="divider"></div>
+  <p>Subtract the second line from the first: the two $p(x)\cdot 1$ terms cancel</p>
+  <div class="highlight">$\partial_{t\mid x} I(X;T) = p(x)\ln\dfrac{q(t\mid x)}{m(t)}$</div>
+  <p class="muted">Freezing $m$ inside $\sum_s m(s)\ln m(s)$ would leave $p(x)\bigl[\ln q(t\mid x) + 1\bigr]$: wrong</p>
+</div>
+
+<!-- S29a1 — Proof 2: Express Relevance Through the Induced Joint -->
+<div class="slide" data-slide-id="S29a1">
+  <h2>Proof 2: Express Relevance Through the Induced Joint</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$I(T;Y) = \sum_{y,t} a(y,t)\ln\frac{a(y,t)}{m(t)\,p(y)}$$</div>
+  <div class="grid-2">
+    <div class="card ib11-card"><p><strong>Move with $q$.</strong> $a(y,t)$ and $m(t)$</p></div>
+    <div class="card ib11-card"><p><strong>Fixed by the data law.</strong> $p(y)$</p></div>
+  </div>
+</div>
+
+<!-- S29a2 — Proof 2: Separate the Three Terms -->
+<div class="slide" data-slide-id="S29a2">
+  <h2>Proof 2: Separate the Three Terms</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$I(T;Y) = \sum_{y,t} a\ln a \;-\; \sum_t m\ln m \;-\; \sum_{y,t} a(y,t)\ln p(y)$$</div>
+  <p>Middle term: $\sum_y a(y,t) = m(t)$</p>
+  <p>Recall: $\partial_{t\mid x}\, a(y,t) = p(x,y)$ &middot; $\partial_{t\mid x}\, m(t) = p(x)$</p>
+  <p class="muted">Keep the $p(y)$ term: off the row-sum simplex it still varies with $q$</p>
+</div>
+
+<!-- S29b1 — Proof 2: Apply the Chain Rule to Every Term -->
+<div class="slide" data-slide-id="S29b1">
+  <h2>Proof 2: Apply the Chain Rule to Every Term</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \partial_{t\mid x} I(T;Y) &= \textstyle\sum_y p(x,y)\bigl[\ln a(y,t) + 1\bigr] &&\text{from } \textstyle\sum a\ln a\\
+    &\quad - p(x)\bigl[\ln m(t) + 1\bigr] &&\text{from } \textstyle\sum m\ln m\\
+    &\quad - \textstyle\sum_y p(x,y)\ln p(y) &&\text{from the } p(y) \text{ term}
+  \end{aligned}$$</div>
+  <p>One line per term of the expansion; nothing dropped</p>
+</div>
+
+<!-- S29b2 — Proof 2: Cancel and Form the Posterior Ratio -->
+<div class="slide" data-slide-id="S29b2">
+  <h2>Proof 2: Cancel and Form the Posterior Ratio</h2>
+  <div class="divider"></div>
+  <p>$\sum_y p(x,y) = p(x)$: the two $+1$ terms cancel</p>
+  <div class="math-block">$$\begin{aligned}
+    \partial_{t\mid x} I(T;Y) &= \textstyle\sum_y p(x,y)\ln\dfrac{a(y,t)}{m(t)\,p(y)}\\
+    &= p(x)\textstyle\sum_y p(y\mid x)\ln\dfrac{b(y\mid t)}{p(y)}
+  \end{aligned}$$</div>
+  <p class="muted">Last line: $p(x,y) = p(x)\,p(y\mid x)$ and $a(y,t)/m(t) = b(y\mid t)$</p>
+</div>
+
+<!-- S30a — Proof 3: Add the Row Multiplier -->
+<div class="slide" data-slide-id="S30a">
+  <h2>Proof 3: Add the Row Multiplier</h2>
+  <div class="divider"></div>
+  <p>Stationary: $\partial_{t\mid x}\mathcal L = 0$ for every $(x,t)$, using Proofs 1&ndash;2</p>
+  <div class="math-block">$$\underbrace{p(x)\ln\frac{q(t\mid x)}{m(t)}}_{\text{rate}} \;-\; \beta\,\underbrace{p(x)\sum_y p(y\mid x)\ln\frac{b(y\mid t)}{p(y)}}_{\text{relevance}} \;+\; \underbrace{\lambda(x)}_{\text{row}} \;=\; 0$$</div>
+  <p class="muted">$\lambda(x)$ is constant across the codes $t$ of row $x$, not across inputs</p>
+</div>
+
+<!-- S30b — Proof 3: Divide by the Positive Input Mass -->
+<div class="slide" data-slide-id="S30b">
+  <h2>Proof 3: Divide by the Positive Input Mass</h2>
+  <div class="divider"></div>
+  <p>Divide by $p(x) \gt 0$ and set $c(x) = \lambda(x)/p(x)$:</p>
+  <div class="math-block">$$\ln\frac{q(t\mid x)}{m(t)} \;-\; \beta\sum_y p(y\mid x)\ln\frac{b(y\mid t)}{p(y)} \;+\; c(x) \;=\; 0$$</div>
+  <p class="muted">Sign of $\lambda$ is a convention &middot; $q$, $m$, $b$ come from one encoder</p>
+</div>
+
+<!-- S31a — Proof 4: Insert the Input Label Posterior -->
+<div class="slide" data-slide-id="S31a">
+  <h2>Proof 4: Insert the Input Label Posterior</h2>
+  <div class="divider"></div>
+  <p>Add and subtract $\ln p(y\mid x)$ inside the relevance ratio</p>
+  <div class="math-block">$$\begin{aligned}
+    \sum_y p(y\mid x)\ln\frac{b(y\mid t)}{p(y)} &= \sum_y p(y\mid x)\ln\frac{p(y\mid x)}{p(y)} - \sum_y p(y\mid x)\ln\frac{p(y\mid x)}{b(y\mid t)}\\
+    &= D\bigl(p(Y\mid x)\,\|\,p(Y)\bigr) - d_q(x,t)
+  \end{aligned}$$</div>
+  <p class="muted">First KL: input $x$ only &middot; second: the predictive KL of the pair $(x,t)$</p>
+</div>
+
+<!-- S31b — Proof 4: Absorb Only the Input-Only Term -->
+<div class="slide" data-slide-id="S31b">
+  <h2>Proof 4: Absorb Only the Input-Only Term</h2>
+  <div class="divider"></div>
+  <p>Substitute into the Proof 3 equation and solve for $\ln(q/m)$:</p>
+  <div class="highlight">$\ln\dfrac{q(t\mid x)}{m(t)} = -\beta\, d_q(x,t) + \bigl[\beta D\bigl(p(Y\mid x)\,\|\,p(Y)\bigr) - c(x)\bigr]$</div>
+  <p class="muted">The bracket depends on $x$ only: it joins the row constant, never $d_q$</p>
+</div>
+
+<!-- S32a — Proof 4: Exponentiate the Stationary Relation -->
+<div class="slide" data-slide-id="S32a">
+  <h2>Proof 4: Exponentiate the Stationary Relation</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$q(t\mid x) \;=\; \underbrace{m(t)}_{\text{mass}}\;\underbrace{e^{-\beta d_q(x,t)}}_{\text{mismatch factor}}\;\underbrace{e^{\beta D(p(Y\mid x)\,\|\,p(Y)) - c(x)}}_{\text{same for every } t}$$</div>
+  <p>For $\beta \gt 0$, larger $d_q(x,t)$ lowers the exponential factor</p>
+  <p class="muted">Total weight also carries $m(t)$: unequal masses can reverse the order</p>
+</div>
+
+<!-- S32b — Proof 4: Normalize Each Encoder Row -->
+<div class="slide" data-slide-id="S32b">
+  <h2>Proof 4: Normalize Each Encoder Row</h2>
+  <div class="divider"></div>
+  <p>Sum over $t$ and use $\sum_t q(t\mid x) = 1$:</p>
+  <div class="math-block">$$e^{c(x) - \beta D(p(Y\mid x)\,\|\,p(Y))} = \textstyle\sum_t m(t)\, e^{-\beta d_q(x,t)} = Z(x)$$</div>
+  <div class="highlight">$q(t\mid x) = m(t)\, e^{-\beta d_q(x,t)} / Z(x)$ &ensp;$\square$</div>
+  <p class="muted">$Z(x)$ is recomputed for each $x$ &middot; no single update is claimed stationary</p>
+</div>
+
+<!-- S33a — The Encoder Determines Its Representatives -->
+<div class="slide" data-slide-id="S33a">
+  <h2>The Encoder Determines Its Representatives</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow ib11-flow">
+    <div class="diagram-box filled">encoder $q(t\mid x)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$m(t)$ and $a(y,t)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">representative $b(\cdot\mid t)$</div>
+  </div>
+  <div class="math-block">$$\begin{aligned}
+    m(t) &= \textstyle\sum_x p(x)\,q(t\mid x), \qquad a(y,t) = \textstyle\sum_x p(x,y)\,q(t\mid x)\\
+    b(y\mid t) &= a(y,t)/m(t)
+  \end{aligned}$$</div>
+  <p class="muted">Each code&rsquo;s representative is a label law, built from the encoder</p>
+</div>
+
+<!-- S33b — The Assignment Must Agree With Its Own Representatives -->
+<div class="slide" data-slide-id="S33b">
+  <h2>The Assignment Must Agree With Its Own Representatives</h2>
+  <div class="divider"></div>
+  <!-- geometry: viewBox 1000x330. boxes q centre (500,60) 440x96; m centre (220,265) 380x80;
+       b centre (780,262) 420x96. arrows q->m, m->b, b->q (label d_q). -->
+  <div class="ib11-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 330">
+      <defs><marker id="ib11-ah33" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker></defs>
+      <g stroke="#003876" stroke-width="4" fill="none" marker-end="url(#ib11-ah33)">
+        <line x1="300" y1="110" x2="236" y2="219"/>
+        <line x1="412" y1="265" x2="562" y2="265"/>
+        <line x1="770" y1="212" x2="706" y2="112"/>
+      </g>
+      <rect x="280" y="12" width="440" height="96" rx="12" fill="#003876"/>
+      <rect x="30" y="225" width="380" height="80" rx="12" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="570" y="214" width="420" height="96" rx="12" fill="#fff" stroke="#003876" stroke-width="3"/>
+    </svg>
+    <span class="fl fl-white" style="left:50%;top:18.18%">$q(t\mid x) = \dfrac{m(t)\,e^{-\beta d_q(x,t)}}{Z(x)}$</span>
+    <span class="fl" style="left:22%;top:80.3%">$m(t) = \sum_x p(x)\,q(t\mid x)$</span>
+    <span class="fl" style="left:78%;top:79.39%">$b(y\mid t) = a(y,t)/m(t)$</span>
+    <span class="fl fl-l fl-blue" style="left:76%;top:47%">$d_q$</span>
+  </div>
+  <p>All three equations hold at once, each with the others&rsquo; values</p>
+  <p class="muted">Simultaneous self-consistency: not three separate solutions, no convergence theorem</p>
+</div>
+
+<!-- S34 — Proof Recap: Keep the Dependencies -->
+<div class="slide" data-slide-id="S34">
+  <h2>Proof Recap: Keep the Dependencies</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \text{1&ndash;2. derivatives{:}}\quad & \partial_{t\mid x}\mathcal B_\beta = p(x)\Bigl[\ln\tfrac{q(t\mid x)}{m(t)} - \beta\textstyle\sum_y p(y\mid x)\ln\tfrac{b(y\mid t)}{p(y)}\Bigr]\\
+    \text{3. row stationarity{:}}\quad & \ln\tfrac{q(t\mid x)}{m(t)} = -\beta\, d_q(x,t) + (\text{constant in row } x)\\
+    \text{4. normalize{:}}\quad & q(t\mid x) = m(t)\,e^{-\beta d_q(x,t)}/Z(x)
+  \end{aligned}$$</div>
+  <p>Every derivative let $m$, $a$, $b$ move with $q$; the $+1$ terms cancelled</p>
+  <p class="muted">Scope: finite alphabets, positive $p$ and $q$, interior stationary points</p>
+</div>
+
+<!-- S35a — Assignment Odds Compare Mass and Predictive Mismatch -->
+<div class="slide" data-slide-id="S35a">
+  <h2>Assignment Odds Compare Mass and Predictive Mismatch</h2>
+  <div class="divider"></div>
+  <p>Divide two Gibbs weights of the same row: $Z(x)$ cancels</p>
+  <div class="math-block">$$\frac{q(t_1\mid x)}{q(t_0\mid x)} = \underbrace{\frac{m(t_1)}{m(t_0)}}_{\text{mass ratio}}\;\underbrace{\exp\bigl[-\beta\bigl(d_q(x,t_1) - d_q(x,t_0)\bigr)\bigr]}_{\text{mismatch factor}}$$</div>
+  <p>A code wins with more mass or a better-matching label law</p>
+  <p class="muted">Odds are set by both factors, not by the cost alone</p>
+</div>
+
+<!-- S35b — The Toy Odds Favor the Matching Label Posterior -->
+<div class="slide" data-slide-id="S35b">
+  <h2>The Toy Odds Favor the Matching Label Posterior</h2>
+  <div class="divider"></div>
+  <p>Stipulate $m = (\tfrac12, \tfrac12)$ and $b$ from $T=A$; take an input with $a=1$</p>
+  <div class="math-block">$$\begin{aligned}
+    d_q(x,1) &= D\bigl(\mathrm{Bern}(0.9)\,\|\,\mathrm{Bern}(0.9)\bigr) = 0\\
+    d_q(x,0) &= D\bigl(\mathrm{Bern}(0.9)\,\|\,\mathrm{Bern}(0.1)\bigr) = 0.8\ln 9 \approx 1.758\\
+    q(1\mid x)/q(0\mid x) &= e^{\beta\cdot 0.8\ln 9} \approx e^{1.758\beta}
+  \end{aligned}$$</div>
+  <p class="muted">One update from stipulated $m$, $b$; not claimed to be a stationary solution</p>
+</div>
+
+<!-- S36a — An Update, a Stationary Point, and a Minimum Differ -->
+<div class="slide" data-slide-id="S36a">
+  <h2>An Update, a Stationary Point, and a Minimum Differ</h2>
+  <div class="divider"></div>
+  <table class="ib11-tab">
+    <tr><th>Normalized update</th><td>rows sum to 1; generally not a fixed point</td></tr>
+    <tr><th>Stationary encoder</th><td>the equation holds with its own $m$, $b$</td></tr>
+    <tr><th>Global minimizer</th><td>lowest $\mathcal B_\beta$; if interior, it is stationary</td></tr>
+  </table>
+  <p class="muted">No convergence or local-minimum certificate &middot; initialization matters &middot; boundary excluded</p>
+  <div class="cite">Tishby, Pereira &amp; Bialek 1999, &sect;3.3</div>
+</div>
+
+<!-- S36b — An Independent Fixed Point Can Be Worse -->
+<div class="slide" data-slide-id="S36b">
+  <h2>An Independent Fixed Point Can Be Worse</h2>
+  <div class="divider"></div>
+  <div class="grid-2">
+    <div class="card ib11-card"><p><strong>Independent, $q = m$.</strong> A fixed point at every $\beta;$ at $\beta = 4$ it gives $\mathcal B_4 = 0$</p></div>
+    <div class="card ib11-card"><p><strong>Soft $A$.</strong> $q(T{=}A\mid X) = 0.99$ gives $\mathcal B_4 \approx -0.7662$</p></div>
+  </div>
+  <p>Both encoders are positive, so a fixed point need not be a global minimizer</p>
+  <p class="muted">Refutes &ldquo;fixed point implies optimum&rdquo;, not every fixed point &middot; nonconvex in $q$</p>
+</div>
+
+<!-- S37 — 04 What Compression Keeps -->
+<div class="slide section-slide left" data-slide-id="S37">
+  <div class="section-num">04</div>
+  <h1>What Compression Keeps</h1>
+  <div class="divider"></div>
+  <p class="subtitle">The label posterior, not the input</p>
+</div>
+
+<!-- S38a — A Preserves the Best Label Prediction -->
+<div class="slide" data-slide-id="S38a">
+  <h2>$A$ Preserves the Best Label Prediction</h2>
+  <div class="divider"></div>
+  <!-- geometry: viewBox 1000x280. inputs x=(a,n) at (150, 45/110/170/235), boxes 160x48;
+       T=A nodes at (520,77) and (520,203), r=52; posterior labels from x=590. -->
+  <div class="ib11-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 280">
+      <g stroke="#003876" stroke-width="4">
+        <line x1="230" y1="45" x2="470" y2="77"/>
+        <line x1="230" y1="110" x2="470" y2="77"/>
+        <line x1="230" y1="170" x2="470" y2="203"/>
+        <line x1="230" y1="235" x2="470" y2="203"/>
+      </g>
+      <g fill="#fff" stroke="#5a6673" stroke-width="3">
+        <rect x="70" y="21" width="160" height="48" rx="8"/>
+        <rect x="70" y="86" width="160" height="48" rx="8"/>
+        <rect x="70" y="146" width="160" height="48" rx="8"/>
+        <rect x="70" y="211" width="160" height="48" rx="8"/>
+      </g>
+      <circle cx="520" cy="77" r="52" fill="#003876"/>
+      <circle cx="520" cy="203" r="52" fill="#003876"/>
+    </svg>
+    <span class="fl" style="left:15%;top:16.07%">$(0,0)$</span>
+    <span class="fl" style="left:15%;top:39.29%">$(0,1)$</span>
+    <span class="fl" style="left:15%;top:60.71%">$(1,0)$</span>
+    <span class="fl" style="left:15%;top:83.93%">$(1,1)$</span>
+    <span class="fl fl-white" style="left:52%;top:27.5%">$t=0$</span>
+    <span class="fl fl-white" style="left:52%;top:72.5%">$t=1$</span>
+    <span class="fl fl-l" style="left:59%;top:27.5%">$b(Y=1\mid t) = 0.1$</span>
+    <span class="fl fl-l" style="left:59%;top:72.5%">$b(Y=1\mid t) = 0.9$</span>
+  </div>
+  <p>From $T=A$: best label error $0.1$, the same Bayes error as from $X$</p>
+  <p class="muted">Sufficiency for the chosen label $Y$</p>
+</div>
+
+<!-- S38b — The Same Code Cannot Recover the Nuisance -->
+<div class="slide" data-slide-id="S38b">
+  <h2>The Same Code Cannot Recover the Nuisance</h2>
+  <div class="divider"></div>
+  <!-- geometry: same grouping as S38a (viewBox 1000x280); right labels now give P(N=1 | t). -->
+  <div class="ib11-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 280">
+      <g stroke="#003876" stroke-width="4">
+        <line x1="230" y1="45" x2="470" y2="77"/>
+        <line x1="230" y1="110" x2="470" y2="77"/>
+        <line x1="230" y1="170" x2="470" y2="203"/>
+        <line x1="230" y1="235" x2="470" y2="203"/>
+      </g>
+      <g fill="#fff" stroke="#5a6673" stroke-width="3">
+        <rect x="70" y="21" width="160" height="48" rx="8"/>
+        <rect x="70" y="86" width="160" height="48" rx="8"/>
+        <rect x="70" y="146" width="160" height="48" rx="8"/>
+        <rect x="70" y="211" width="160" height="48" rx="8"/>
+      </g>
+      <circle cx="520" cy="77" r="52" fill="#003876"/>
+      <circle cx="520" cy="203" r="52" fill="#003876"/>
+    </svg>
+    <span class="fl" style="left:15%;top:16.07%">$(0,0)$</span>
+    <span class="fl" style="left:15%;top:39.29%">$(0,1)$</span>
+    <span class="fl" style="left:15%;top:60.71%">$(1,0)$</span>
+    <span class="fl" style="left:15%;top:83.93%">$(1,1)$</span>
+    <span class="fl fl-white" style="left:52%;top:27.5%">$t=0$</span>
+    <span class="fl fl-white" style="left:52%;top:72.5%">$t=1$</span>
+    <span class="fl fl-l" style="left:59%;top:27.5%">$P(N=1\mid t) = 0.5$</span>
+    <span class="fl fl-l" style="left:59%;top:72.5%">$P(N=1\mid t) = 0.5$</span>
+  </div>
+  <p>Given $A$, $N$ stays fair: $H(X\mid A) = \ln 2$, any guess of $N$ wrong half the time</p>
+  <p class="muted">Task-specific information compression, not stored-weight quantization</p>
+</div>
+
+<!-- S39 — Task, Distortion, Encoder -->
+<div class="slide" data-slide-id="S39">
+  <h2>Task, Distortion, Encoder</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow ib11-flow">
+    <div class="diagram-box">chosen label $Y$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">predictive KL $d_q$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">self-consistent $q \propto m\,e^{-\beta d_q}$</div>
+  </div>
+  <p>Relevance loss is exact: $D_q = I(X;Y) - I(T;Y)$</p>
+  <p>Stationarity is necessary, finite and interior: not a learning guarantee</p>
+  <p class="muted">Next: variational substitutes for $m$ and $b$ make the neural objective trainable</p>
+</div>
+
+
+<!-- S40 — Questions? -->
+<div class="slide end-slide no-footer" data-slide-id="S40">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Information bottleneck</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 69</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

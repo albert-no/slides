@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Problem Session 3 &mdash; Run-Length Coding</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- q3- scoped CSS --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes q3-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: q3-citeIn; }
+.q3-q { padding:20px 30px; }
+.q3-q p { margin:6px 0; }
+.q3-loc { color:var(--yonsei-blue); font-weight:700; }
+.q3-tab { margin:10px 0 12px; }
+.q3-tab th, .q3-tab td { text-align:center; font-variant-numeric:tabular-nums; padding:10px 14px; }
+.q3-tab th { text-transform:none; letter-spacing:0; font-size:1.55rem; }
+.q3-tab .q3-rowh { text-align:left; color:var(--yonsei-blue); font-weight:600; white-space:nowrap; }
+.q3-tab td.q3-blank { color:var(--gray-text); }
+.q3-strip { display:flex; gap:8px; align-items:flex-end; margin:10px 0 6px; flex-wrap:nowrap; }
+.q3-run { display:flex; flex-direction:column; align-items:center; gap:6px; }
+.q3-run .q3-bits { display:flex; gap:4px; }
+.q3-bit { min-width:44px; height:50px; padding:0 6px; border:2px solid var(--blue); border-radius:6px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.55rem; background:var(--white); color:var(--yonsei-blue); }
+.q3-bit.q3-one { background:var(--blue); color:var(--white); }
+.q3-bit.q3-ghost { border-style:dashed; border-color:var(--gray-text); color:var(--gray-text); background:transparent; }
+.q3-bit.q3-cw { font-family:var(--font-mono, monospace); letter-spacing:2px; }
+.q3-run .q3-lab { font-weight:600; font-size:1.55rem; color:var(--yonsei-blue); border-top:3px solid var(--yonsei-blue); padding-top:4px; align-self:stretch; text-align:center; white-space:nowrap; }
+.q3-run .q3-lab.q3-none { border-top-color:transparent; color:var(--gray-text); }
+.q3-fig { position:relative; width:100%; }
+.q3-fig > svg { display:block; width:100%; height:auto; }
+.q3-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.q3-fig .fl-sub { font-weight:600; color:var(--gray-text); }
+.q3-fig .fl-blue { color:var(--yonsei-blue); }
+.q3-fig .fl-white { color:var(--white); }
+.q3-recall { padding:10px 16px; margin-top:8px; }
+.q3-recall p { margin:4px 0; }
+.q3-prompts { margin:0; padding-left:0; list-style:none; counter-reset:step; }
+.q3-prompts li { counter-increment:step; padding:8px 0 8px 52px; position:relative; line-height:1.45; }
+.q3-prompts li::before { content:counter(step) "."; position:absolute; left:6px; top:8px; font-weight:700; color:var(--yonsei-blue); width:34px; text-align:right; }
+.q3-prompts li + li { border-top:1px solid var(--slate); }
+.q3-tuple { display:flex; gap:6px; justify-content:center; margin:12px 0 6px; }
+.q3-tuple > span { border:2px solid var(--blue); border-radius:8px; padding:8px 12px; font-size:1.55rem; font-weight:600; color:var(--yonsei-blue); background:var(--white); }
+.q3-tuple > span.q3-first { background:var(--blue); color:var(--white); }
+.q3-tuple > span.q3-dots { border-style:dashed; border-color:var(--gray-text); color:var(--gray-text); }
+.q3-flow { flex-wrap:nowrap; justify-content:center; gap:10px; }
+.q3-flow .diagram-box { font-size:1.55rem; padding:12px 14px; min-width:0; }
+.q3-flow .diagram-arrow { font-size:1.85rem; color:var(--yonsei-blue); }
+.q3-acct h3 { margin-bottom:6px; }
+.q3-acct .math-block { margin:10px 0; }
+.q3-acct p { margin:6px 0; }
+.q3-big { font-size:1.85rem; font-weight:700; color:var(--yonsei-blue); }
+/* --- c1d- (clarity splits) --- */
+/* --- end q3- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Run-Length Coding and an Entropy Claim -->
+<div class="slide title-slide active" data-slide-id="S01">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Information Theory &middot; Problem Session 3</div>
+  <h1>Run-Length Coding and an Entropy Claim</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Can coding run lengths beat entropy?</p>
+  <p>Midterm 2025, Problem 1 &ldquo;Albert&rsquo;s Idea&rdquo;, parts (b)&ndash;(f); part (a) is recalled</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02a — Recall the Run Distribution -->
+<div class="slide" data-slide-id="S02a">
+  <h2>Recall the Run Distribution</h2>
+  <div class="divider"></div>
+  <p>A fair-coin sequence splits into runs; $L_i$ = length of run $i$</p>
+  <div class="q3-strip">
+    <div class="q3-run"><div class="q3-bits"><div class="q3-bit">0</div><div class="q3-bit">0</div><div class="q3-bit">0</div></div><div class="q3-lab">$L_1=3$</div></div>
+    <div class="q3-run"><div class="q3-bits"><div class="q3-bit q3-one">1</div><div class="q3-bit q3-one">1</div></div><div class="q3-lab">$L_2=2$</div></div>
+    <div class="q3-run"><div class="q3-bits"><div class="q3-bit">0</div><div class="q3-bit">0</div><div class="q3-bit">0</div><div class="q3-bit">0</div></div><div class="q3-lab">$L_3=4$</div></div>
+    <div class="q3-run"><div class="q3-bits"><div class="q3-bit q3-one">1</div><div class="q3-bit q3-ghost">&hellip;</div></div><div class="q3-lab q3-none">&rarr; $(0,3,2,4,\ldots)$</div></div>
+  </div>
+  <div class="card q3-recall">
+    <p><strong>Recall (part (a)).</strong> $X_i$ i.i.d. Bernoulli-$1/2$; $P(L_1=j)=2^{-j}$, $j\ge1$; $\ H(L_1)=2$ bits</p>
+  </div>
+  <div class="cite">Setup: Midterm 2025 (Apr 24, 2025), Problem 1. Run strip: diagram by the speaker</div>
+</div>
+
+<!-- S02b — The Full Object Includes the First Bit -->
+<div class="slide" data-slide-id="S02b">
+  <h2>The Full Object Includes the First Bit</h2>
+  <div class="divider"></div>
+  <div class="card q3-q">
+    <p><span class="q3-loc">Albert&rsquo;s claim.</span> &ldquo;&hellip; I suggest we describe the sequence $X_1, X_2, \ldots, X_{\sum_{i=1}^{10} L_i}$ by describing $(X_1, L_1, L_2,\ldots,L_{10})$, which I&rsquo;m sure would be a heavily compressed representation!!&rdquo;</p>
+  </div>
+  <div class="q3-tuple"><span class="q3-first">$X_1$</span><span>$L_1$</span><span>$L_2$</span><span>$L_3$</span><span class="q3-dots">&hellip;</span><span>$L_{10}$</span></div>
+  <p>$X_1$: whether the first run is 0s or 1s</p>
+  <p class="muted">The number of runs, ten, is fixed and known: it tells the decoder where to stop</p>
+  <div class="cite">Quote verbatim, ellipsis marks omitted text: Midterm 2025 (Apr 24, 2025), Problem 1, setup</div>
+</div>
+
+<!-- S03a — Question: Give a Prefix Code -->
+<div class="slide" data-slide-id="S03a">
+  <h2>Question: Give a Prefix Code</h2>
+  <div class="divider"></div>
+  <div class="card q3-q">
+    <p><span class="q3-loc">Midterm 2025, Problem 1(b).</span> &ldquo;Describe an optimal prefix code for $L_1$.</p>
+  </div>
+  <table class="q3-tab">
+    <tr><th class="q3-rowh">$j$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$5$</th><th>$\cdots$</th></tr>
+    <tr><td class="q3-rowh">$P(L_1=j)$</td><td>$1/2$</td><td>$1/4$</td><td>$1/8$</td><td>$1/16$</td><td>$1/32$</td><td>$\cdots$</td></tr>
+  </table>
+  <p class="muted">The question continues on the next slide</p>
+  <div class="cite">Question text verbatim: Midterm 2025 (Apr 24, 2025), Problem 1 &ldquo;Albert&rsquo;s Idea&rdquo;, part (b), first sentence</div>
+</div>
+
+<!-- S03b — Question: Show Its Optimal Mean Length -->
+<div class="slide" data-slide-id="S03b">
+  <h2>Question: Show Its Optimal Mean Length</h2>
+  <div class="divider"></div>
+  <div class="card q3-q">
+    <p><span class="q3-loc">Problem 1(b), continued.</span> &ldquo;What is its expected code-length?&rdquo;</p>
+  </div>
+  <p>Infinitely many values: the code needs a codeword for every $j\ge1$</p>
+  <p class="muted">Two tasks: give the code, and argue no prefix code does better</p>
+  <div class="cite">Question text verbatim: Midterm 2025 (Apr 24, 2025), Problem 1 &ldquo;Albert&rsquo;s Idea&rdquo;, part (b), second sentence</div>
+</div>
+
+<!-- S04 — Try a Code -->
+<div class="slide" data-slide-id="S04">
+  <h2>Try a Code</h2>
+  <div class="divider"></div>
+  <p><strong>Solution step.</strong> Fill in codewords, then compare $L$ with $H(L_1)$</p>
+  <table class="q3-tab">
+    <tr><th class="q3-rowh">$j$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th><th>$\cdots$</th></tr>
+    <tr><td class="q3-rowh">$-\log P(L_1=j)$</td><td>$1$</td><td>$2$</td><td>$3$</td><td>$4$</td><td>$\cdots$</td></tr>
+    <tr><td class="q3-rowh">codeword $C(j)$</td><td class="q3-blank">?</td><td class="q3-blank">?</td><td class="q3-blank">?</td><td class="q3-blank">?</td><td>$\cdots$</td></tr>
+  </table>
+  <div class="card q3-recall">
+    <p><strong>Recall (Kraft).</strong> A prefix code with lengths $\ell(x)$ exists iff $\sum_x 2^{-\ell(x)}\le1$</p>
+    <p><strong>Recall (entropy bound).</strong> Every prefix code has $L=\mathbb{E}[\ell(X)]\ge H(X)$; countable $X$ with finite $H$ included</p>
+  </div>
+</div>
+
+<!-- S05a — Unary Codewords Terminate at Leaves -->
+<div class="slide" data-slide-id="S05a">
+  <h2>Unary Codewords Terminate at Leaves</h2>
+  <div class="divider"></div>
+  <div class="q3-fig" style="max-width:960px;margin:0 auto;">
+    <!-- comb code tree: internal nodes x = 120, 360, 600, 840 (y=60); leaves y=170..250. viewBox 1080 x 260 -->
+    <svg viewBox="0 0 1080 260" aria-label="Unary code tree: bit 1 ends the codeword at a leaf, bit 0 moves to the next internal node">
+      <g stroke="#003876" stroke-width="3" fill="none">
+        <line x1="145" y1="60" x2="335" y2="60"/><line x1="385" y1="60" x2="575" y2="60"/><line x1="625" y1="60" x2="815" y2="60"/>
+        <line x1="865" y1="60" x2="1000" y2="60" stroke-dasharray="8 8"/>
+        <line x1="120" y1="85" x2="120" y2="165"/><line x1="360" y1="85" x2="360" y2="165"/><line x1="600" y1="85" x2="600" y2="165"/><line x1="840" y1="85" x2="840" y2="165"/>
+      </g>
+      <g fill="#003876"><circle cx="120" cy="60" r="25"/><circle cx="360" cy="60" r="25"/><circle cx="600" cy="60" r="25"/><circle cx="840" cy="60" r="25"/></g>
+      <g fill="#f4f6f9" stroke="#003876" stroke-width="2.5">
+        <rect x="35" y="165" width="170" height="85" rx="10"/><rect x="275" y="165" width="170" height="85" rx="10"/><rect x="515" y="165" width="170" height="85" rx="10"/><rect x="755" y="165" width="170" height="85" rx="10"/>
+      </g>
+    </svg>
+    <span class="fl fl-sub" style="left:22.2%;top:13%">0</span>
+    <span class="fl fl-sub" style="left:44.4%;top:13%">0</span>
+    <span class="fl fl-sub" style="left:66.7%;top:13%">0</span>
+    <span class="fl fl-sub" style="left:13%;top:48%">1</span>
+    <span class="fl fl-sub" style="left:35.2%;top:48%">1</span>
+    <span class="fl fl-sub" style="left:57.4%;top:48%">1</span>
+    <span class="fl fl-sub" style="left:79.6%;top:48%">1</span>
+    <span class="fl fl-blue" style="left:11.1%;top:80%">$j=1$: 1</span>
+    <span class="fl fl-blue" style="left:33.3%;top:80%">$j=2$: 01</span>
+    <span class="fl fl-blue" style="left:55.6%;top:80%">$j=3$: 001</span>
+    <span class="fl fl-blue" style="left:77.8%;top:80%">$j=4$: 0001</span>
+  </div>
+  <div class="math-block">$$C(j)=0^{\,j-1}1,\qquad \ell(j)=j=-\log P(L_1=j)$$</div>
+  <p class="muted">Every codeword ends at a leaf: no codeword is a prefix of another</p>
+  <div class="cite">Code tree: diagram by the speaker. Code: Midterm 2025, Problem 1(b), our verification</div>
+</div>
+
+<!-- S05b — Its Average Length Reaches Entropy -->
+<div class="slide" data-slide-id="S05b">
+  <h2>Its Average Length Reaches Entropy</h2>
+  <div class="divider"></div>
+  <p>Average the codeword length $\ell(j)=j$ under $P(L_1=j)=2^{-j}$</p>
+  <div class="math-block">$$L=\sum_{j\ge1} j\,2^{-j}=2=H(L_1)$$</div>
+  <div class="highlight">Every prefix code has $L\ge H(L_1)$; unary meets the bound, so it is optimal</div>
+  <div class="cite">Code and mean 2: Midterm 2025, Problem 1(b), our verification</div>
+</div>
+
+<!-- S06a — Question: Entropy of Ten Runs and the First Bit -->
+<div class="slide" data-slide-id="S06a">
+  <h2>Question: Entropy of Ten Runs and the First Bit</h2>
+  <div class="divider"></div>
+  <div class="card q3-q">
+    <p><span class="q3-loc">Midterm 2025, Problem 1(c).</span> &ldquo;What is $H(X_1,L_1,\ldots,L_{10})$?&rdquo;</p>
+  </div>
+  <div class="q3-tuple"><span class="q3-first">$X_1$</span><span>$L_1$</span><span>$L_2$</span><span>$L_3$</span><span class="q3-dots">&hellip;</span><span>$L_{10}$</span></div>
+  <p class="muted">One random object: a first bit and ten run lengths</p>
+  <div class="cite">Question text verbatim: Midterm 2025 (Apr 24, 2025), Problem 1 &ldquo;Albert&rsquo;s Idea&rdquo;, part (c)</div>
+</div>
+
+<!-- S06b — Question: An Optimal Uniquely Decodable Code -->
+<div class="slide" data-slide-id="S06b">
+  <h2>Question: An Optimal Uniquely Decodable Code</h2>
+  <div class="divider"></div>
+  <div class="card q3-q">
+    <p><span class="q3-loc">Midterm 2025, Problem 1(d).</span> &ldquo;Describe an optimal uniquely decodable code for $(X_1,L_1,\ldots,L_{10})$. What is its expected code-length? Call it &lsquo;Albert&rsquo;s code&rsquo;.&rdquo;</p>
+  </div>
+  <div class="q3-tuple"><span class="q3-first">$X_1$</span><span>$L_1$</span><span>$L_2$</span><span>$L_3$</span><span class="q3-dots">&hellip;</span><span>$L_{10}$</span></div>
+  <p class="muted">Same tuple; now a code for it and its mean length</p>
+  <div class="cite">Question text verbatim: Midterm 2025 (Apr 24, 2025), Problem 1 &ldquo;Albert&rsquo;s Idea&rdquo;, part (d)</div>
+</div>
+
+<!-- S07 — Try the Tuple -->
+<div class="slide" data-slide-id="S07">
+  <h2>Try the Tuple</h2>
+  <div class="divider"></div>
+  <div class="card q3-q">
+    <ol class="q3-prompts">
+      <li>Write $P(X_1=x,L_1=l_1,\ldots,L_{10}=l_{10})$: which bits are fixed?</li>
+      <li>Does the law factor? Then compute $H$ of the tuple</li>
+      <li>Build a code from the one-run code; is it optimal?</li>
+    </ol>
+  </div>
+  <div class="card q3-recall">
+    <p><strong>Recall (independence).</strong> $X\perp Y$ $\Rightarrow$ $H(X,Y)=H(X)+H(Y)$</p>
+    <p><strong>Recall (UD bound).</strong> Every uniquely decodable code has $L\ge H$</p>
+  </div>
+  <p class="muted">Solution steps for you to attempt: compare after the work time</p>
+</div>
+
+<!-- S08a — The Run Event Fixes One Extra Change -->
+<div class="slide" data-slide-id="S08a">
+  <h2>The Run Event Fixes One Extra Change</h2>
+  <div class="divider"></div>
+  <p>$X_1=x$ and $L_i=l_i$ fix the first $1+\sum_i l_i$ fair bits</p>
+  <div class="q3-strip" style="justify-content:center;gap:16px;">
+    <div class="q3-run"><div class="q3-bits"><div class="q3-bit">0</div><div class="q3-bit">0</div><div class="q3-bit">0</div></div><div class="q3-lab">$l_1=3$</div></div>
+    <div class="q3-run"><div class="q3-bits"><div class="q3-bit q3-one">1</div><div class="q3-bit q3-one">1</div></div><div class="q3-lab">$l_2=2$</div></div>
+    <div class="q3-run"><div class="q3-bits"><div class="q3-bit q3-ghost">&hellip;</div></div><div class="q3-lab q3-none">runs 3&ndash;10</div></div>
+    <div class="q3-run"><div class="q3-bits"><div class="q3-bit q3-one">$\ne$</div></div><div class="q3-lab">change</div></div>
+  </div>
+  <div class="math-block">$$P(X_1=x,L_1=l_1,\ldots,L_{10}=l_{10})=2^{-(1+\sum_i l_i)}$$</div>
+  <p class="muted">The tenth run ends only when bit $1+\sum_i l_i$ differs: one extra bit</p>
+  <div class="cite">Strip: diagram by the speaker</div>
+</div>
+
+<!-- S08b — Independence Gives 21 Bits -->
+<div class="slide" data-slide-id="S08b">
+  <h2>Independence Gives 21 Bits</h2>
+  <div class="divider"></div>
+  <p>Split the exponent: one factor per component</p>
+  <div class="math-block">$$\begin{gathered}2^{-(1+\sum_i l_i)}=\tfrac12\prod_{i=1}^{10}2^{-l_i}\\ H(X_1,L_1,\ldots,L_{10})=H(X_1)+\sum_{i=1}^{10}H(L_i)=1+10\cdot2=21\text{ bits}\end{gathered}$$</div>
+  <p class="muted">Product form: $X_1,L_1,\ldots,L_{10}$ independent, each $L_i$ has law $2^{-j}$</p>
+</div>
+
+<!-- S09a — Read the Matching Bitstream -->
+<div class="slide" data-slide-id="S09a">
+  <h2>Read the Matching Bitstream</h2>
+  <div class="divider"></div>
+  <p>Send $X_1$ raw, then ten unary run codewords</p>
+  <div class="q3-strip" style="justify-content:center;gap:22px;">
+    <div class="q3-run"><div class="q3-bits"><div class="q3-bit q3-one">0</div></div><div class="q3-lab">$X_1=0$</div></div>
+    <div class="q3-run"><div class="q3-bits"><div class="q3-bit q3-cw">001</div></div><div class="q3-lab">$L_1=3$</div></div>
+    <div class="q3-run"><div class="q3-bits"><div class="q3-bit q3-cw">01</div></div><div class="q3-lab">$L_2=2$</div></div>
+    <div class="q3-run"><div class="q3-bits"><div class="q3-bit q3-cw">0001</div></div><div class="q3-lab">$L_3=4$</div></div>
+    <div class="q3-run"><div class="q3-bits"><div class="q3-bit q3-ghost">&hellip;</div></div><div class="q3-lab q3-none">7 more</div></div>
+  </div>
+  <p>Decoder: read one bit for $X_1$, then count up to each 1</p>
+  <p class="muted">After the tenth terminator the decoder stops: decoding is exact</p>
+  <div class="cite">Code stream: diagram by the speaker</div>
+</div>
+
+<!-- S09b — The Matching Mean Proves Optimality -->
+<div class="slide" data-slide-id="S09b">
+  <h2>The Matching Mean Proves Optimality</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$L_{\text{Albert}} = 1 + 10\cdot \mathbb{E}[\ell(L_1)] = 1+10\cdot2 = 21 = H(X_1,L_1,\ldots,L_{10})$$</div>
+  <div class="highlight">Every uniquely decodable code has $L\ge H$; $L=H$ meets the bound, so optimal</div>
+  <div class="cite">Code and length 21: Midterm 2025, Problem 1(d), our verification</div>
+</div>
+
+<!-- S10a — Question: Expected Represented Length -->
+<div class="slide" data-slide-id="S10a">
+  <h2>Question: Expected Represented Length</h2>
+  <div class="divider"></div>
+  <div class="card q3-q">
+    <p><span class="q3-loc">Midterm 2025, Problem 1(e).</span> &ldquo;What is the expected number of source symbols $E[\sum_{i=1}^{10} L_i]$ that Albert&rsquo;s code encodes?&rdquo;</p>
+  </div>
+  <table class="q3-tab">
+    <tr><th class="q3-rowh"></th><th>source symbols in</th><th>code bits out</th></tr>
+    <tr><td class="q3-rowh">expected total</td><td class="q3-blank">?</td><td>$21$</td></tr>
+  </table>
+  <p class="muted">Unit: source symbols (input bits), not code bits</p>
+  <div class="cite">Question text verbatim: Midterm 2025 (Apr 24, 2025), Problem 1 &ldquo;Albert&rsquo;s Idea&rdquo;, part (e)</div>
+</div>
+
+<!-- S10b — Question: Does the Code Beat Entropy? -->
+<div class="slide" data-slide-id="S10b">
+  <h2>Question: Does the Code Beat Entropy?</h2>
+  <div class="divider"></div>
+  <div class="card q3-q">
+    <p><span class="q3-loc">Midterm 2025, Problem 1(f).</span> &ldquo;Comment, based on your answers to the previous two parts, on whether Albert&rsquo;s code is &lsquo;beating entropy&rsquo; on average.&rdquo;</p>
+  </div>
+  <p>Task: compare the two expected totals, then decide</p>
+  <p class="muted">Two totals: expected code bits and expected source symbols</p>
+  <div class="cite">Question text verbatim: Midterm 2025 (Apr 24, 2025), Problem 1 &ldquo;Albert&rsquo;s Idea&rdquo;, part (f)</div>
+</div>
+
+<!-- S11a — Solve: Expected Represented Length -->
+<div class="slide" data-slide-id="S11a">
+  <h2>Solve: Expected Represented Length</h2>
+  <div class="divider"></div>
+  <p><strong>Solution step.</strong> Compute the left box, then compare the expected totals</p>
+  <div class="q3-tuple"><span>$L_1$</span><span>$+$</span><span>$L_2$</span><span>$+$</span><span class="q3-dots">&hellip;</span><span>$+$</span><span>$L_{10}$</span><span class="q3-first">$=\ ?$ symbols</span></div>
+  <div class="card q3-recall">
+    <p><strong>Recall (linearity).</strong> $\mathbb{E}[Y_1+\cdots+Y_m]=\mathbb{E}[Y_1]+\cdots+\mathbb{E}[Y_m]$, independent or not</p>
+  </div>
+  <p class="muted">This counts source symbols; it is not an entropy</p>
+</div>
+
+<!-- S11b — Linearity Gives 20 Source Symbols -->
+<div class="slide" data-slide-id="S11b">
+  <h2>Linearity Gives 20 Source Symbols</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\mathbb{E}\Big[\sum_{i=1}^{10}L_i\Big]=\sum_{i=1}^{10}\mathbb{E}[L_i]=10\cdot2=20\ \text{source symbols}$$</div>
+  <table class="q3-tab">
+    <tr><th class="q3-rowh"></th><th>source symbols in</th><th>code bits out</th></tr>
+    <tr><td class="q3-rowh">expected total</td><td>$20$</td><td>$21$</td></tr>
+  </table>
+  <p>Ratio of expected totals: $21/20=1.05$ code bits per source symbol</p>
+  <p class="muted">Not $\mathbb{E}\big[\text{bits}/\sum L_i\big]$: compare the two expected totals</p>
+</div>
+
+<!-- S12a — The Code Meets the Entropy Bound -->
+<div class="slide" data-slide-id="S12a">
+  <h2>The Code Meets the Entropy Bound</h2>
+  <div class="divider"></div>
+  <div class="card q3-acct">
+    <h3>Albert&rsquo;s code</h3>
+    <div class="math-block">$$\mathbb{E}[\text{code bits}]=21=H(\text{tuple})$$</div>
+    <p>Optimal among UD codes: no UD code for the tuple averages fewer bits</p>
+  </div>
+</div>
+
+<!-- S12b — Twenty Counts Symbols, Not Uncertainty -->
+<div class="slide" data-slide-id="S12b">
+  <h2>Twenty Counts Symbols, Not Uncertainty</h2>
+  <div class="divider"></div>
+  <div class="card q3-acct">
+    <h3>Symbols it describes</h3>
+    <div class="math-block">$$\mathbb{E}\big[\textstyle\sum_i L_i\big]=20$$</div>
+    <p>A length in symbols, not an entropy</p>
+  </div>
+  <p>Ratio of expected totals: $21/20=1.05$ code bits per source symbol</p>
+  <div class="highlight">21 expected code bits for 20 expected source symbols: no compression gain</div>
+</div>
+
+<!-- S12c — The Stopped String Has the Same Entropy -->
+<div class="slide" data-slide-id="S12c">
+  <h2>The Stopped String Has the Same Entropy</h2>
+  <div class="divider"></div>
+  <p>$W$ = the string $X_1\cdots X_S$ of ten complete runs, $S=\sum_i L_i$</p>
+  <div class="q3-tuple"><span>$W$</span><span>$\leftrightarrow$</span><span class="q3-first">$X_1$</span><span>$L_1$</span><span class="q3-dots">&hellip;</span><span>$L_{10}$</span></div>
+  <div class="math-block">$$P(W=w)=2^{-(|w|+1)}\;\Rightarrow\; H(W)=\mathbb{E}[S+1]=21\text{ bits}$$</div>
+  <p class="muted">Not $20\times1$: the stopping point is random and costs the extra change bit</p>
+</div>
+
+<!-- S13 — Questions -->
+<div class="slide end-slide no-footer" data-slide-id="S13">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Compare code bits with the entropy of what they describe</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 23</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

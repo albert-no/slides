@@ -9,15 +9,14 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 ### `courses/` — semester-long lecture series
 
 - **`courses/infotheory/`** — Information-theory course. Four artifact types: `lectures/` (slides), `notes/` (LaTeX notes), `exam/`, and `overleaf/` (frozen archive). See `courses/infotheory/OUTLINE.md`.
-  - `lectures/` — slide series, 8 numbered topic folders (paired decks + `-note.html`):
-    - `01-entropy/` — Foundations: entropy, KL, joint/conditional MI, DPI, Fano (2 lectures)
-    - `02-lossless/` — Codes/Kraft/Huffman, AEP/arithmetic, Markov/LZ (3 lectures)
-    - `03-diffentropy/` — Differential entropy, MaxEnt/Gaussian/EPI, AWGN/water-filling/I-MMSE (3 lectures)
-    - `04-lossy/` — Rate–distortion + LLM compression (4 lectures)
-    - `05-mi/` — Variational MI bounds, InfoNCE/CLIP (2 lectures); closes with $f$-divergence unification
-    - `06-divergence/` — $f$-divergence + GAN ($\equiv$ JS), Fisher divergence + score matching ($\equiv$ diffusion) (2 lectures)
-    - `07-diffusion/` — Diffusion as hierarchical VAE; closes with score-matching equivalence (3 lectures)
-    - `08-ib/` — Information Bottleneck: IB Lagrangian, VIB, information plane (2 lectures)
+  - `lectures/` — active 14-week slide series in 6 topic folders; each week a 90-minute lecture and a 40-minute problem session, every deck with a paired `-note.html`. See `courses/infotheory/lectures/OUTLINE.md`:
+    - `01-entropy-lossless/` — W1–3: entropy and prediction loss, lossless limits, arithmetic and LLM compression
+    - `02-mutual-information/` — W4: mutual information, data processing and representations
+    - `03-lossy-quantization/` — W5–8: continuous information, rate–distortion, scalar quantization, TurboQuant/KV-cache compression
+    - `04-variational-contrastive/` — W9–10: variational MI bounds, InfoNCE and CLIP
+    - `05-information-bottleneck/` — W11–12: information bottleneck and supervised VIB
+    - `06-vae-diffusion/` — W13–14: ELBO, Gaussian VAE and a brief diffusion connection
+    - `backup/` — the original eight topic folders (21 lecture decks with notes and assets); archived, not the active syllabus
   - `notes/` — canonical LaTeX notes (2026); `exam/` — finals 2024–26; `overleaf/` — frozen legacy source
 - **`courses/privacy/`** — Privacy series. Three artifact types: `lectures/` (slides, 6 numbered topic folders), `exam/` (homework/midterm/final set), and `overleaf/` (frozen legacy source). See `courses/privacy/OUTLINE.md`.
   - `lectures/01-dp/` — Differential privacy: 8 decks, `dp1`–`dp7` foundations + `dp8-fl.html` capstone (NeurIPS 2023: RRSC result). LaTeX source in `tex/dp.tex`
@@ -48,17 +47,21 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 
 | Topic | Location |
 |---|---|
-| Entropy definition / Gibbs / log-sum | `courses/infotheory/lectures/01-entropy/entropy1-entropy-kl.html:131, :507, :582` |
-| Chain rule / DPI / Fano | `courses/infotheory/lectures/01-entropy/entropy2-joint-mi-fano.html:111, :426, :518` |
-| Mutual information (discrete) | `courses/infotheory/lectures/01-entropy/entropy2-joint-mi-fano.html:240` |
-| Kraft / Kraft–McMillan / Shannon / Huffman | `courses/infotheory/lectures/02-lossless/lossless1-codes.html:213, :252, :293, :493` |
-| AEP / source coding theorem / arithmetic coding | `courses/infotheory/lectures/02-lossless/lossless2-aep-arithmetic.html:98, :205, :413` |
-| Markov entropy rate / LZ78 | `courses/infotheory/lectures/02-lossless/lossless3-markov-universal.html:156, :283` |
-| Differential entropy + bin discretization | `courses/infotheory/lectures/03-diffentropy/diffentropy1-foundations.html:106, :117` |
-| Gaussian MaxEnt / Hadamard / EPI | `courses/infotheory/lectures/03-diffentropy/diffentropy2-maxent-gaussian.html:143, :221, :332` |
-| Shannon–Hartley / water-filling / I-MMSE | `courses/infotheory/lectures/03-diffentropy/diffentropy3-mi-awgn.html:161, :291, :389` |
-| Score function / Tweedie's formula | `courses/privacy/lectures/02-generative/diffusion1-foundations.html:679, :695` (theorem + 3-slide proof); theorem at `courses/infotheory/lectures/07-diffusion/diff3-parameterizations.html:121` |
-| DDPM forward + VLB derivation | `courses/privacy/lectures/02-generative/diffusion2-ddpm.html:187-708`; `courses/infotheory/lectures/07-diffusion/diff2-diffusion.html:153-212` |
+| Entropy definition / Gibbs / log-sum | `courses/infotheory/lectures/backup/01-entropy/entropy1-entropy-kl.html:131, :507, :582` |
+| Chain rule / DPI / Fano | `courses/infotheory/lectures/backup/01-entropy/entropy2-joint-mi-fano.html:111, :426, :518` |
+| Mutual information (discrete) | `courses/infotheory/lectures/backup/01-entropy/entropy2-joint-mi-fano.html:240` |
+| Entropy / CE = H + D / Gibbs (active W1) | `courses/infotheory/lectures/01-entropy-lossless/lecture01-entropy-loss.html:269, :679, :831` |
+| Kraft / entropy bounds / AEP / source coding theorem (active W2) | `courses/infotheory/lectures/01-entropy-lossless/lecture02-lossless-limits.html:260, :434, :641, :752` |
+| Arithmetic coding / dyadic-cell termination / LLM compression (active W3) | `courses/infotheory/lectures/01-entropy-lossless/lecture03-arithmetic-llm.html:210, :571, :780` |
+| Conditional entropy / mutual information / DPI (active W4) | `courses/infotheory/lectures/02-mutual-information/lecture04-mutual-information.html:366, :578, :1033` |
+| Kraft / Kraft–McMillan / Shannon / Huffman | `courses/infotheory/lectures/backup/02-lossless/lossless1-codes.html:213, :252, :293, :493` |
+| AEP / source coding theorem / arithmetic coding | `courses/infotheory/lectures/backup/02-lossless/lossless2-aep-arithmetic.html:98, :205, :413` |
+| Markov entropy rate / LZ78 | `courses/infotheory/lectures/backup/02-lossless/lossless3-markov-universal.html:156, :283` |
+| Differential entropy + bin discretization | `courses/infotheory/lectures/backup/03-diffentropy/diffentropy1-foundations.html:106, :117` |
+| Gaussian MaxEnt / Hadamard / EPI | `courses/infotheory/lectures/backup/03-diffentropy/diffentropy2-maxent-gaussian.html:143, :221, :332` |
+| Shannon–Hartley / water-filling / I-MMSE | `courses/infotheory/lectures/backup/03-diffentropy/diffentropy3-mi-awgn.html:161, :291, :389` |
+| Score function / Tweedie's formula | `courses/privacy/lectures/02-generative/diffusion1-foundations.html:679, :695` (theorem + 3-slide proof); theorem at `courses/infotheory/lectures/backup/07-diffusion/diff3-parameterizations.html:121` |
+| DDPM forward + VLB derivation | `courses/privacy/lectures/02-generative/diffusion2-ddpm.html:187-708`; `courses/infotheory/lectures/backup/07-diffusion/diff2-diffusion.html:153-212` |
 | SDE / Fokker–Planck / Anderson reverse | `courses/privacy/lectures/02-generative/diffusion3-sde-score.html` (FP `:379`, Anderson `:618`, score matching `:868`, VP kernel `:1021`) |
 | DDIM (non-Markovian, deterministic, ODE) | `courses/privacy/lectures/02-generative/diffusion4-ddim.html` (loss invariance `:223`, σ-family `:463`, marginal invariance `:475`, predicted clean `:715`, exact Euler `:900`, PF-ODE `:975`) |
 | Classifier guidance + inpainting + CFG | `courses/privacy/lectures/02-generative/diffusion5-guidance-discrete.html` (conditional score `:241`, tilted target `:445`, coordinatewise forward `:555`, exact paste `:633`, CFG identity `:811`) |
@@ -68,25 +71,39 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | KL-regularized RLHF optimum → DPO (+ NPO preview) | `courses/privacy/lectures/02-generative/llm.html:810` (theorem), `:917` (DPO), `:939` (NPO) |
 | Temperature / top-$k$ / nucleus sampling | `courses/privacy/lectures/02-generative/llm.html:975, :987, :1043` |
 | LLM privacy-hook map (loss / verbatim / sampling / conditional) | `courses/privacy/lectures/02-generative/llm.html:1089` |
-| Rate–distortion theorem (Shannon) | `courses/infotheory/lectures/04-lossy/lossy1-foundations.html:258-311` |
-| Lloyd–Max / scalar quantization | `courses/infotheory/lectures/04-lossy/lossy1-foundations.html:143-199` |
-| Gaussian R(D), Shannon lower bound, pruning | `courses/infotheory/lectures/04-lossy/lossy2-gaussian-laplacian.html:63-232` |
-| Lattice / E8 / QUIP# | `courses/infotheory/lectures/04-lossy/lossy3-lattice-quip.html` |
-| TURBOQUANT (online VQ for KV cache) | `courses/infotheory/lectures/04-lossy/lossy4-turboquant.html` |
-| Variational MI lower bounds (BA, DV, NWJ, MINE) | `courses/infotheory/lectures/05-mi/mi1-bounds.html` |
-| $f$-divergence unification of MI bounds | `courses/infotheory/lectures/05-mi/mi1-bounds.html:261-280` |
-| InfoNCE / CLIP | `courses/infotheory/lectures/05-mi/mi2-infonce-clip.html` |
-| $f$-divergence definition + properties (DPI, info inequality) | `courses/infotheory/lectures/06-divergence/div1-fdivergence-gan.html:121, :229` |
-| GAN $\equiv$ Jensen–Shannon minimization (theorem + proof) | `courses/infotheory/lectures/06-divergence/div1-fdivergence-gan.html:330, :341-350` |
-| Hockey-stick divergence (DP connection) | `courses/infotheory/lectures/06-divergence/div1-fdivergence-gan.html:166` |
-| Fisher divergence + score function | `courses/infotheory/lectures/06-divergence/div2-fisher-score.html:91, :141` |
-| Denoising score matching theorem (Vincent 2011) | `courses/infotheory/lectures/06-divergence/div2-fisher-score.html:193, :220-253` |
-| Diffusion ELBO $\equiv$ DSM theorem | `courses/infotheory/lectures/07-diffusion/diff3-parameterizations.html:198` (capstone); cites Vincent from `courses/infotheory/lectures/06-divergence/div2-fisher-score.html:193` |
+| Differential entropy, quantization bridge, Gaussian MaxEnt (active W5) | `courses/infotheory/lectures/03-lossy-quantization/lecture05-continuous-quantization.html:237, :299, :924` |
+| Rate–distortion theorem: converse + random-codebook achievability (active W6) | `courses/infotheory/lectures/03-lossy-quantization/lecture06-rate-distortion.html:463, :486-611, :871-1148` |
+| Gaussian R(D) proof, Lloyd–Max, output-weighted error (active W7) | `courses/infotheory/lectures/03-lossy-quantization/lecture07-gaussian-scalar.html:205, :635, :1208` |
+| TurboQuant rotation + QJL residual correction, KV-cache attention (active W8) | `courses/infotheory/lectures/03-lossy-quantization/lecture08-turboquant.html:349, :999-1127, :1263` |
+| Joint vs product classification, Barber–Agakov and Donsker–Varadhan MI bounds, population vs sample (active W9) | `courses/infotheory/lectures/04-variational-contrastive/lecture09-variational-mi.html:317, :426, :805-921, :969, :1081` |
+| InfoNCE two-gap lower-bound proof, ln K ceiling, CLIP symmetric loss, zero-shot scoring (active W10) | `courses/infotheory/lectures/04-variational-contrastive/lecture10-infonce-clip.html:393, :419-606, :669, :1056, :1298` |
+| IB Lagrangian, relevance decomposition (predictive KL), IB as RD, interior stationarity / soft assignment (active W11) | `courses/infotheory/lectures/05-information-bottleneck/lecture11-information-bottleneck.html:456, :468-518, :558, :669, :700-842, :939` |
+| Supervised VIB: rate bound with gap, sign-correct objective, two-gap identity (active W12) | `courses/infotheory/lectures/05-information-bottleneck/lecture12-supervised-vib.html:467, :482-520, :694, :718, :870` |
+| JS divergence = I(X;Z) for a fair mixture label; ≤ 1 bit (active P11) | `courses/infotheory/lectures/05-information-bottleneck/problems11-js-information.html:346-371, :462, :472` |
+| ELBO by reweighting + Jensen, gap = posterior KL, reconstruction / prior-KL split (active W13) | `courses/infotheory/lectures/06-vae-diffusion/lecture13-variational-inference.html:399, :426-475, :502, :516-539, :623, :649-671` |
+| Gaussian prior KL proof, pathwise gradient proof, scalar VAE (active W14) | `courses/infotheory/lectures/06-vae-diffusion/lecture14-gaussian-vae-diffusion.html:156, :184-254, :377, :432-472, :475, :707` |
+| Diffusion as a latent bound: terms, conditional-Gaussian target, mean-KL → noise regression, weights (active W14) | `courses/infotheory/lectures/06-vae-diffusion/lecture14-gaussian-vae-diffusion.html:909, :945, :966, :986, :1013-1051` |
+| Shannon lower bound for ternary Hamming RD, φ(D) plateau, attaining law (active P13) | `courses/infotheory/lectures/06-vae-diffusion/problems13-ternary-rate-distortion.html:180-255, :297-365, :432-496` |
+| Star-factorized variational bound, whole-tail model (active P14) | `courses/infotheory/lectures/06-vae-diffusion/problems14-star-variational-bound.html:303-400, :414` |
+| Rate–distortion theorem (Shannon) | `courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html:258-311` |
+| Lloyd–Max / scalar quantization | `courses/infotheory/lectures/backup/04-lossy/lossy1-foundations.html:143-199` |
+| Gaussian R(D), Shannon lower bound, pruning | `courses/infotheory/lectures/backup/04-lossy/lossy2-gaussian-laplacian.html:63-232` |
+| Lattice / E8 / QUIP# | `courses/infotheory/lectures/backup/04-lossy/lossy3-lattice-quip.html` |
+| TURBOQUANT (online VQ for KV cache) | `courses/infotheory/lectures/backup/04-lossy/lossy4-turboquant.html` |
+| Variational MI lower bounds (BA, DV, NWJ, MINE) | `courses/infotheory/lectures/backup/05-mi/mi1-bounds.html` |
+| $f$-divergence unification of MI bounds | `courses/infotheory/lectures/backup/05-mi/mi1-bounds.html:261-280` |
+| InfoNCE / CLIP | `courses/infotheory/lectures/backup/05-mi/mi2-infonce-clip.html` |
+| $f$-divergence definition + properties (DPI, info inequality) | `courses/infotheory/lectures/backup/06-divergence/div1-fdivergence-gan.html:121, :229` |
+| GAN $\equiv$ Jensen–Shannon minimization (theorem + proof) | `courses/infotheory/lectures/backup/06-divergence/div1-fdivergence-gan.html:330, :341-350` |
+| Hockey-stick divergence (DP connection) | `courses/infotheory/lectures/backup/06-divergence/div1-fdivergence-gan.html:166` |
+| Fisher divergence + score function | `courses/infotheory/lectures/backup/06-divergence/div2-fisher-score.html:91, :141` |
+| Denoising score matching theorem (Vincent 2011) | `courses/infotheory/lectures/backup/06-divergence/div2-fisher-score.html:193, :220-253` |
+| Diffusion ELBO $\equiv$ DSM theorem | `courses/infotheory/lectures/backup/07-diffusion/diff3-parameterizations.html:198` (capstone); cites Vincent from `courses/infotheory/lectures/backup/06-divergence/div2-fisher-score.html:193` |
 | MIA foundations (Homer power analysis, MI game, Neyman–Pearson, DP ROC cap, metrics) | `courses/privacy/lectures/04-mia/mia1-foundations.html` |
 | Homer 2008 genome MIA, undergrad pass (no proofs; $D_j$ number line, one-SNP vs 500k, power table) | `courses/trustworthy-ai/lec03-mia.html:296` |
 | Shadow models as Monte-Carlo estimation of $P_1,P_0$ (Shokri / per-class / LOGAN / seq2seq) | `courses/privacy/lectures/04-mia/mia2-shadow.html` |
 | Shadow-model correctness + mis-specification (Prop 1, Thm 1, Cor 1 — with proofs) | `courses/privacy/lectures/04-mia/mia2-shadow.html:280, :321, :437` |
-| Optimal GAN discriminator $D^\star = p_{\text{data}}/(p_{\text{data}}+p_g)$ + JSD identity (proofs) | `courses/privacy/lectures/04-mia/mia2-shadow.html:1152, :1186` — privacy framing (attack signal is a density ratio); information-theoretic framing at `courses/infotheory/lectures/06-divergence/div1-fdivergence-gan.html:330` |
+| Optimal GAN discriminator $D^\star = p_{\text{data}}/(p_{\text{data}}+p_g)$ + JSD identity (proofs) | `courses/privacy/lectures/04-mia/mia2-shadow.html:1152, :1186` — privacy framing (attack signal is a density ratio); information-theoretic framing at `courses/infotheory/lectures/backup/06-divergence/div1-fdivergence-gan.html:330` |
 | Uncalibrated perplexity threshold — degenerate LRT, pooling costs half the population | `courses/privacy/lectures/04-mia/mia2-shadow.html:1423, :1500` |
 | MIA theory (Yeom / Sablayrolles / ML-Leaks / Nasr) | `courses/privacy/lectures/04-mia/mia3-theory.html` |
 | LiRA, RMIA, label-only, attack hierarchy | `courses/privacy/lectures/04-mia/mia4-modern.html` |
@@ -164,12 +181,12 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 ## Cross-references
 
 Same topic, different decks (use the more recent / more detailed):
-- **VAE / ELBO**: rigorous derivation `courses/infotheory/lectures/07-diffusion/diff1-vae-elbo.html`
-- **Hierarchical-VAE view of diffusion**: `courses/infotheory/lectures/07-diffusion/diff2-diffusion.html` (information-theoretic, Markov rewrite)
+- **VAE / ELBO**: rigorous derivation `courses/infotheory/lectures/backup/07-diffusion/diff1-vae-elbo.html`
+- **Hierarchical-VAE view of diffusion**: `courses/infotheory/lectures/backup/07-diffusion/diff2-diffusion.html` (information-theoretic, Markov rewrite)
 - **Diffusion from-scratch (Bayes route)**: `courses/privacy/lectures/02-generative/diffusion1-foundations.html` (Taylor + complete-square proof, less abstract)
-- **Tweedie**: convolution-derivative proof `courses/privacy/lectures/02-generative/diffusion1-foundations.html:692-753`; alternate proof `courses/infotheory/lectures/07-diffusion/diff3-parameterizations.html:135`
-- **$f$-divergence variational dual**: brief in `courses/infotheory/lectures/05-mi/mi1-bounds.html:261` (KL instances); full development in `courses/infotheory/lectures/06-divergence/div1-fdivergence-gan.html:121-300`
-- **Score matching $\equiv$ diffusion training**: Vincent DSM theorem + proof `courses/infotheory/lectures/06-divergence/div2-fisher-score.html:193-253`; ELBO $\equiv$ DSM capstone `courses/infotheory/lectures/07-diffusion/diff3-parameterizations.html:156-209`
+- **Tweedie**: convolution-derivative proof `courses/privacy/lectures/02-generative/diffusion1-foundations.html:692-753`; alternate proof `courses/infotheory/lectures/backup/07-diffusion/diff3-parameterizations.html:135`
+- **$f$-divergence variational dual**: brief in `courses/infotheory/lectures/backup/05-mi/mi1-bounds.html:261` (KL instances); full development in `courses/infotheory/lectures/backup/06-divergence/div1-fdivergence-gan.html:121-300`
+- **Score matching $\equiv$ diffusion training**: Vincent DSM theorem + proof `courses/infotheory/lectures/backup/06-divergence/div2-fisher-score.html:193-253`; ELBO $\equiv$ DSM capstone `courses/infotheory/lectures/backup/07-diffusion/diff3-parameterizations.html:156-209`
 
 ## Companion notes pattern
 

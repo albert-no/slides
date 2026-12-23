@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Information Theory 3 — Arithmetic Coding with Language Models · Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  .deriv { background: var(--light); border-left: 3px solid var(--yonsei-blue); padding: 12px 18px; margin: 14px 0; border-radius: 0 6px 6px 0; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  p.pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 4px; }
+</style>
+</head>
+<body>
+<h1>Information Theory 3 &middot; Arithmetic Coding with Language Models &mdash; Notes</h1>
+<p class="meta">Companion to <code>lecture03-arithmetic-llm.html</code> (61 slides, 90 minutes). Audience: students who know entropy, cross-entropy and KL divergence and the Kraft inequality.</p>
+<p class="meta"><strong>Timing.</strong> 90 minutes in total: Opening 3.5; Part 1, Conditional Intervals 33.5; Part 2, Finite Bits 26.5; Part 3, Language-Model Compression 24; Closing 2.5. Each article gives its slide's minutes and the elapsed time at the end of that slide.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by the slide number and title. Each opens with a one-sentence <em>Message</em>, then explains the slide, then gives details, assumptions and sources.</p>
+<p class="meta"><strong>Conventions.</strong> $\log=\log_2$ and all lengths are in bits; $0\log0=0$. Source law $p$ (or $p_n$ on blocks), coding model $q$; $\mathrm{CE}(p,q)=H(p)+D(p\,\|\,q)$. Conditionals $q(x_t\mid x_{\lt t})$ are arbitrary, not necessarily IID; the coder needs $q(x^n)\gt0$ wherever $p(x^n)\gt0$. $F(x\mid x_{\lt t})$ is the cumulative mass of the symbols ordered before $x$; $\ell(x^n)$ is the codeword length. <strong>Termination and framing:</strong> exact arithmetic; the block length $n$ is known to the decoder (or framed separately); the codeword is the dyadic cell given by the lemma, not an arbitrary real number.</p>
+<!-- S01 — Arithmetic Coding with Language Models -->
+<article data-slide-id="S01">
+<h2>1. Arithmetic Coding with Language Models</h2>
+<p class="pace">Opening &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A predictor that outputs conditional probabilities can drive a lossless code whose length is the predictor's log-loss plus less than two bits.</p>
+<p>Open with the one-line promise on the slide: the same conditional probabilities $q(x_t\mid x_{\lt t})$ that a language model is trained to output can be turned into a bitstring from which the text is recovered exactly. The motif under the title is the whole lecture in three boxes: conditionals, nested intervals, bits.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S02 — Contents -->
+<article data-slide-id="S02">
+<h2>2. Contents</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Three parts: build the interval coder, turn the final interval into finitely many bits with a proof, then plug in a language model and count all costs.</p>
+<p>Part 1 (Conditional Intervals) turns the probability chain rule into nested intervals and runs a three-symbol example by hand, encoder and decoder. Part 2 (Finite Bits) proves that a short binary cell fits inside the final interval, which gives the bound $\mathbb{E}[\ell]\lt\mathrm{CE}+2$. Part 3 (Language-Model Compression) replaces the toy table by an LLM and asks what must be shared, what precision costs, and whether the model itself is counted.</p>
+</article>
+
+<!-- S03a — Encoding Turns Probabilities Into Bits -->
+<article data-slide-id="S03a">
+<h2>3. Encoding Turns Probabilities Into Bits</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;2.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The model only predicts; the arithmetic encoder turns those predictions and the actual symbols into bits.</p>
+<p>State the problem first: store a text in as few bits as possible and get it back exactly. Then walk the encoder row left to right: the text enters the model, which outputs a distribution $q(\cdot\mid x_{\lt t})$ over the next symbol; the arithmetic encoder uses that distribution and the actual symbol $x_t$ to narrow an interval, and the interval becomes bits.</p><p>State the conventions once here: $\log$ means $\log_2$ throughout, and every length is in bits. Source law $p$, coding model $q$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>“About $-\log q(x^n)$ bits” is made precise on the theorem slides (38–39): $-\log q(x^n)\le\ell(x^n)\lt-\log q(x^n)+2$ for the ideal coder with known $n$.</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker; structure as in Delétang et al., §2 (p. 3).</p>
+</div>
+</article>
+
+<!-- S03b — Decoding Rebuilds the Same Context -->
+<article data-slide-id="S03b">
+<h2>4. Decoding Rebuilds the Same Context</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;3.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The decoder must re-run the same model on what it has decoded so far, so both ends share model, context and symbol order.</p>
+<p>Decoder row: it receives bits, but to interpret them it needs the same distribution the encoder used, which it can only compute from the symbols it has already decoded. List what it knows: the received bits, the same model $q$ with the same symbol order, and its own decoded prefix $x_{\lt t}$. That feedback arrow is the key structural fact of the lecture.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker; structure as in Delétang et al., §2 (p. 3).</p>
+</div>
+</article>
+
+<!-- S04 — Conditional Intervals -->
+<article data-slide-id="S04">
+<h2>5. Conditional Intervals</h2>
+<p class="pace">Conditional intervals &middot; &asymp;0.5 min &middot; elapsed &asymp;4 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 1: the chain rule of probability becomes a sequence of nested intervals.</p>
+<p>Divider. Say what Part 1 delivers: an exact encoder and decoder for any normalized conditional predictor, run on a three-symbol example.</p>
+</article>
+
+<!-- S05 — Recall Conditional Probability -->
+<article data-slide-id="S05">
+<h2>6. Recall: the Product Rule Factors a Joint Event</h2>
+<p class="pace">Conditional intervals &middot; &asymp;2 min &middot; elapsed &asymp;6 min</p>
+<p class="msg"><span class="kt">Message.</span> Recall the product rule; a sequence probability is a product of conditional probabilities along a path in the prefix tree.</p>
+<p>Recall card: for a distribution $q$ with $q(x)\gt0$, $q(x,y)=q(x)\,q(y\mid x)$. The tree on the right is the toy predictor used all lecture. Each edge carries a conditional probability; the probability of a prefix is the product along its path. For $AB$: $q(AB)=q(A)\,q(B\mid A)=\tfrac34\cdot\tfrac14=\tfrac3{16}$.</p><p>The positivity condition matters: conditionals are only defined, and only used, for contexts with positive probability. The coder never needs $q(\cdot\mid x_{\lt t})$ for a prefix it cannot reach.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Tree values: $q(A)=\tfrac34$, $q(B)=\tfrac14$; from $A$: $q(A\mid A)=\tfrac34$, $q(B\mid A)=\tfrac14$. Hence $q(AA)=\tfrac9{16}$, $q(AB)=\tfrac3{16}$.</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker. Toy predictor and all its numbers: illustrative example, our calculation (exact fractions checked by script).</p>
+</div>
+</article>
+
+<!-- S06a — Multiply Conditional Probabilities Along the Sequence -->
+<article data-slide-id="S06a">
+<h2>7. Multiply Conditional Probabilities Along the Sequence</h2>
+<p class="pace">Conditional intervals &middot; &asymp;1.5 min &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Any normalized next-symbol predictor defines a probability for the whole sequence, with no independence assumption.</p>
+<p>Read the boxes as factors: the first symbol unconditionally, then each next symbol given the whole past. Start with two symbols, $q(x^2)=q(x_1)\,q(x_2\mid x_1)$, then add one factor per symbol: $q(x^n)=\prod_{t=1}^{n}q(x_t\mid x_{\lt t})$ with $x_{\lt1}=\varnothing$.</p><p>No IID assumption: every factor may depend on the entire prefix, which is exactly what an autoregressive language model does.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker. G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, §2, p. 3.</p>
+</div>
+</article>
+
+<!-- S06b — Proof: The Product Rule Justifies the Chain -->
+<article data-slide-id="S06b">
+<h2>8. Proof: The Product Rule Justifies the Chain</h2>
+<p class="pace">Conditional intervals &middot; &asymp;1.5 min &middot; elapsed &asymp;9 min</p>
+<p class="msg"><span class="kt">Message.</span> The product formula follows by induction from the product rule, and a normalized predictor makes it a distribution on sequences.</p>
+<p>Proof by induction on $t$: $q(x^1)=q(x_1)$; if $q(x^{t-1})=\prod_{s\lt t}q(x_s\mid x_{\lt s})$, the product rule gives $q(x^t)=q(x^{t-1})\,q(x_t\mid x^{t-1})$, which appends the $t$-th factor.</p><p>Stress that this is the chain rule for probabilities, not the chain rule for entropy or mutual information.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Conversely, a family of conditionals $q(\cdot\mid x_{\lt t})$, each summing to one, defines through this product a consistent distribution on $\mathcal{X}^n$ for every $n$: summing $q(x^n)$ over $x_n$ returns $q(x^{n-1})$. Delétang et al. use the same construction (“coding distribution”, §2, p. 3).</p>
+<h3>Sources</h3>
+<p>G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, §2, p. 3.</p>
+</div>
+</article>
+
+<!-- S07 — Log-Loss Adds Along a Sequence -->
+<article data-slide-id="S07">
+<h2>9. Log-Loss Adds Along a Sequence</h2>
+<p class="pace">Conditional intervals &middot; &asymp;2 min &middot; elapsed &asymp;11 min</p>
+<p class="msg"><span class="kt">Message.</span> Log-loss is additive: the codelength target for a block is the sum of the per-token surprisals.</p>
+<p>Take $-\log$ of the chain rule: $-\log q(x^n)=\sum_{t=1}^{n}-\log q(x_t\mid x_{\lt t})$. Each bar segment is one token's surprisal; the total bar is the block's ideal codelength.</p><p>Two units appear in practice: bits per block, $-\log q(x^n)$, and bits per token, $\tfrac1n(-\log q(x^n))$. The per-token number is the average log-loss that language models report; it is in bits only when the log is base 2.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The bar widths are schematic. On the toy example the three surprisals of $ABA$ are $\log\tfrac43\approx0.415$, $\log4=2$ and $\log2=1$, total $\log\tfrac{32}3\approx3.415$ bits.</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker; numbers our calculation.</p>
+</div>
+</article>
+
+<!-- S08 — Allocate Probability Intervals -->
+<article data-slide-id="S08">
+<h2>10. Each Symbol Gets Its Conditional Share</h2>
+<p class="pace">Conditional intervals &middot; &asymp;3 min &middot; elapsed &asymp;14 min</p>
+<p class="msg"><span class="kt">Message.</span> At each step the current interval is cut into pieces whose widths are the conditional probabilities times the current width.</p>
+<p>Both ends agree on a fixed order of the alphabet, $a_1\prec a_2\prec\cdots$. Given the current interval $[L,U)$ of width $w=U-L$ and the conditional distribution $q_j=q(a_j\mid x_{\lt t})$, symbol $a_j$ gets the piece of width $w\,q_j$, placed in alphabet order.</p><p>Half-open pieces $[\cdot,\cdot)$ tile $[L,U)$ exactly: consecutive pieces share an endpoint that belongs only to the right-hand piece, so there are no gaps and no overlaps. The widths add to $w\sum_j q_j=w$.</p>
+<div class="detail">
+<h3>Assumptions</h3>
+<p>$\sum_j q(a_j\mid x_{\lt t})=1$; symbols that actually occur have positive conditional probability. Symbols with $q_j=0$ get an empty piece and can never be encoded.</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S09a — Earlier Symbols Determine the Offset -->
+<article data-slide-id="S09a">
+<h2>11. Earlier Symbols Determine the Offset</h2>
+<p class="pace">Conditional intervals &middot; &asymp;1 min &middot; elapsed &asymp;15 min</p>
+<p class="msg"><span class="kt">Message.</span> The offset of a symbol's piece is the conditional mass of the symbols ordered before it.</p>
+<p>Define the cumulative mass of the symbols before $x$: $F(x\mid x_{\lt t})=\sum_{y\prec x}q(y\mid x_{\lt t})$. It uses the current conditional and the order $\prec$ that both ends agreed. For three symbols: $F(a_1)=0$, $F(a_2)=q_1$, $F(a_3)=q_1+q_2$. In the figure, $a_2$ is chosen; its piece starts after $a_1$'s mass $q_1$.</p><p>Notation: $F$ is used for the cumulative distribution so that $C$ stays free for the code.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker. G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, §2, Eq. (1), p. 3.</p>
+</div>
+</article>
+
+<!-- S09b — The Offset Sets the New Left Endpoint -->
+<article data-slide-id="S09b">
+<h2>12. The Offset Sets the New Left Endpoint</h2>
+<p class="pace">Conditional intervals &middot; &asymp;1 min &middot; elapsed &asymp;16 min</p>
+<p class="msg"><span class="kt">Message.</span> The new lower end is the old lower end plus the old width times the offset.</p>
+<p>The update for the lower end is $L_t=L_{t-1}+w_{t-1}F(x_t\mid x_{\lt t})$: scale the offset by the current width. In the figure, $a_2$ is chosen, so the new lower end is $L'=L+wF(a_2)=L+wq_1$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker. G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, §2, Eq. (1), p. 3.</p>
+</div>
+</article>
+
+<!-- S09c — The Chosen Symbol's Width Sets the Right Endpoint -->
+<article data-slide-id="S09c">
+<h2>13. The Chosen Symbol's Width Sets the Right Endpoint</h2>
+<p class="pace">Conditional intervals &middot; &asymp;1 min &middot; elapsed &asymp;17 min</p>
+<p class="msg"><span class="kt">Message.</span> The chosen symbol's piece becomes the new interval: its width is the old width times the symbol's conditional probability.</p>
+<p>The full update is</p><p>$$L_t=L_{t-1}+w_{t-1}F(x_t\mid x_{\lt t}),$$
+$$U_t=L_t+w_{t-1}\,q(x_t\mid x_{\lt t}),$$
+starting from $[L_0,U_0)=[0,1)$, with width $w_t=U_t-L_t$. In the figure, the new upper end adds $wq_2$ to the new lower end. Each new interval is again half-open.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>This is Eq. (1) of Delétang et al. (p. 3), written with endpoints: their sub-interval for $x$ is $[l+(u-l)\sum_{y\lt x}\rho(y\mid x_{\lt k}),\ l+(u-l)\sum_{y\le x}\rho(y\mid x_{\lt k}))$.</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker. G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, §2, Eq. (1), p. 3.</p>
+</div>
+</article>
+
+<!-- S10a — After $t$ Symbols, Width Equals Prefix Probability -->
+<article data-slide-id="S10a">
+<h2>14. After $t$ Symbols, Width Equals Prefix Probability</h2>
+<p class="pace">Conditional intervals &middot; &asymp;2 min &middot; elapsed &asymp;19 min</p>
+<p class="msg"><span class="kt">Message.</span> After $t$ symbols the interval width equals the probability of the prefix.</p>
+<p>Claim: if each conditional sums to one and every encoded symbol has positive conditional probability, then $w_t=q(x^t)\gt0$. The bars show the widths shrinking: $w_0=1$, $w_1=q(x_1)$, $w_2=w_1\,q(x_2\mid x_1)$.</p><p>Consequence to say aloud: the final interval has width $q(x^n)$, so about $-\log q(x^n)$ binary digits are needed to point into it.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S10b — Proof: The Update Preserves the Invariant -->
+<article data-slide-id="S10b">
+<h2>15. Proof: The Update Preserves the Invariant</h2>
+<p class="pace">Conditional intervals &middot; &asymp;2 min &middot; elapsed &asymp;21 min</p>
+<p class="msg"><span class="kt">Message.</span> Induction with the update and the chain rule proves the width claim; the intervals are nested.</p>
+<p>Proof by induction. $w_0=1=q(\varnothing)$. Step: $w_t=U_t-L_t=w_{t-1}\,q(x_t\mid x_{\lt t})=q(x^{t-1})\,q(x_t\mid x_{\lt t})=q(x^t)$, using the update, the induction hypothesis and then the chain rule.</p><p>Nesting: $L_t\ge L_{t-1}$ because $F\ge0$, and $U_t=L_{t-1}+w_{t-1}(F+q)\le L_{t-1}+w_{t-1}=U_{t-1}$ because $F(x_t)+q(x_t)=\sum_{y\preceq x_t}q(y)\le1$. So $[L_t,U_t)\subseteq[L_{t-1},U_{t-1})$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Proof our calculation (standard; E21/E30).</p>
+</div>
+</article>
+
+<!-- S11 — A Conditional Toy Predictor -->
+<article data-slide-id="S11">
+<h2>16. A Toy Conditional Predictor, Shared by Both Ends</h2>
+<p class="pace">Conditional intervals &middot; &asymp;2 min &middot; elapsed &asymp;23 min</p>
+<p class="msg"><span class="kt">Message.</span> A hand-made conditional predictor, known to both ends, is the running example; it is not IID and not an LLM.</p>
+<p>The table gives $q(A\mid\text{context})$ and $q(B\mid\text{context})$. The first symbol and the symbol after $A$ use $(\tfrac34,\tfrac14)$; after $AB$ it is $(\tfrac12,\tfrac12)$; every other context also uses $(\tfrac12,\tfrac12)$. Because the conditional depends on the context, this predictor is not IID.</p><p>Conventions shared by encoder and decoder: order $A\prec B$, block length $n=3$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Toy predictor and all its numbers: illustrative example, our calculation (exact fractions checked by script). Same table as E31.</p>
+</div>
+</article>
+
+<!-- S12 — Encode the First Symbol -->
+<article data-slide-id="S12">
+<h2>17. Encode $A$: Keep $[0,3/4)$</h2>
+<p class="pace">Conditional intervals &middot; &asymp;2 min &middot; elapsed &asymp;25 min</p>
+<p class="msg"><span class="kt">Message.</span> Encoding the first symbol $A$ keeps the left three quarters of $[0,1)$.</p>
+<p>Start at $[0,1)$, $w_0=1$. The first conditional is $(\tfrac34,\tfrac14)$. $A$ is first in the order, so $F(A)=0$:</p><p>$$L_1=0+1\cdot0=0,$$
+$$U_1=0+1\cdot\tfrac34=\tfrac34.$$
+New interval $[0,\tfrac34)$, width $\tfrac34=q(A)$. Widths in the figure are to scale.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker. Toy predictor and all its numbers: illustrative example, our calculation (exact fractions checked by script).</p>
+</div>
+</article>
+
+<!-- S13 — Encode the Second Symbol -->
+<article data-slide-id="S13">
+<h2>18. Then $B$ After $A$: Keep $[9/16,3/4)$</h2>
+<p class="pace">Conditional intervals &middot; &asymp;3 min &middot; elapsed &asymp;28 min</p>
+<p class="msg"><span class="kt">Message.</span> The second symbol uses the conditional $q(\cdot\mid A)$, not the first-step distribution.</p>
+<p>Current $[0,\tfrac34)$, $w_1=\tfrac34$. The context is $A$, so the split is $(\tfrac34,\tfrac14)$ of $w_1$. $B$ comes after $A$ in the order, so $F(B\mid A)=q(A\mid A)=\tfrac34$:</p><p>$$L_2=0+\tfrac34\cdot\tfrac34=\tfrac9{16},$$
+$$U_2=\tfrac9{16}+\tfrac34\cdot\tfrac14=\tfrac9{16}+\tfrac3{16}=\tfrac34.$$
+Width $\tfrac3{16}=q(AB)$, matching the tree.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker. Toy predictor and all its numbers: illustrative example, our calculation (exact fractions checked by script).</p>
+</div>
+</article>
+
+<!-- S14 — Encode the Third Symbol -->
+<article data-slide-id="S14">
+<h2>19. Then $A$ After $AB$: Width $3/32$</h2>
+<p class="pace">Conditional intervals &middot; &asymp;3 min &middot; elapsed &asymp;31 min</p>
+<p class="msg"><span class="kt">Message.</span> The third symbol uses $q(\cdot\mid AB)=(\tfrac12,\tfrac12)$; the final width equals $q(ABA)=\tfrac3{32}$.</p>
+<p>Current $[\tfrac9{16},\tfrac34)$, $w_2=\tfrac3{16}$. Context $AB$ gives $(\tfrac12,\tfrac12)$; $A$ is first, so $F=0$:</p><p>$$L_3=\tfrac9{16},$$
+$$U_3=\tfrac9{16}+\tfrac3{16}\cdot\tfrac12=\tfrac{18}{32}+\tfrac3{32}=\tfrac{21}{32}.$$
+Width $\tfrac3{32}=\tfrac34\cdot\tfrac14\cdot\tfrac12=q(ABA)$, the width invariant in action.</p><p>Ideal codelength: $-\log\tfrac3{32}=\log\tfrac{32}3\approx3.415$ bits, which is $0.415+2+1$ from the three surprisals.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker. Toy predictor and all its numbers: illustrative example, our calculation (exact fractions checked by script). Intervals as in E31.</p>
+</div>
+</article>
+
+<!-- S15a — Decode the First Symbol: $z$ Lies in $A$'s Piece -->
+<article data-slide-id="S15a">
+<h2>20. Decode the First Symbol: $z$ Lies in $A$'s Piece</h2>
+<p class="pace">Conditional intervals &middot; &asymp;2 min &middot; elapsed &asymp;33 min</p>
+<p class="msg"><span class="kt">Message.</span> The decoder starts from the empty prefix, builds the first partition and reads off the piece that contains the received point.</p>
+<p>Suppose the decoder knows a point $z=\tfrac{19}{32}=0.59375$ inside the final interval, and $n=3$. It never sees the symbols; it repeats the encoder's partitions using the prefix decoded so far.</p><p>Prefix $\varnothing$: partition $A{:}[0,\tfrac34)$, $B{:}[\tfrac34,1)$. $z\lt\tfrac34$, so the first symbol is $A$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Toy predictor and all its numbers: illustrative example, our calculation (exact fractions checked by script).</p>
+</div>
+</article>
+
+<!-- S15b — Decode the Second Symbol: Rebuild From Prefix $A$ -->
+<article data-slide-id="S15b">
+<h2>21. Decode the Second Symbol: Rebuild From Prefix $A$</h2>
+<p class="pace">Conditional intervals &middot; &asymp;2 min &middot; elapsed &asymp;35 min</p>
+<p class="msg"><span class="kt">Message.</span> With prefix $A$ decoded, the same model gives the next partition, and $z$ selects $B$.</p>
+<p>Prefix $A$: the model gives $q(\cdot\mid A)=(\tfrac34,\tfrac14)$ on $[0,\tfrac34)$, so the partition is $A{:}[0,\tfrac9{16})$, $B{:}[\tfrac9{16},\tfrac34)$. $\tfrac9{16}=0.5625\le z\lt0.75$, so the second symbol is $B$.</p><p>Spend time here: this is where students see that decoding needs the model at every step, and only the decoded prefix as context.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Toy predictor and all its numbers: illustrative example, our calculation (exact fractions checked by script).</p>
+</div>
+</article>
+
+<!-- S15c — Decode the Third Symbol and Stop at $n=3$ -->
+<article data-slide-id="S15c">
+<h2>22. Decode the Third Symbol and Stop at $n=3$</h2>
+<p class="pace">Conditional intervals &middot; &asymp;2 min &middot; elapsed &asymp;37 min</p>
+<p class="msg"><span class="kt">Message.</span> The third partition gives $A$, and the decoder stops because $n=3$ is known: output $ABA$.</p>
+<p>Prefix $AB$: partition $A{:}[\tfrac9{16},\tfrac{21}{32})$, $B{:}[\tfrac{21}{32},\tfrac34)$. $z\lt\tfrac{21}{32}=0.65625$, so $A$.</p><p>After three symbols it stops and outputs $ABA$. It stops because $n$ is known; without $n$ it could keep splitting forever. Not sampling: every symbol is read from $z$, none is drawn at random.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Any $z\in[\tfrac9{16},\tfrac{21}{32})$ decodes to $ABA$ with $n=3$. The point $\tfrac{19}{32}$ is the left end of the cell $10011$ used on slides 26–27.</p>
+<h3>Sources</h3>
+<p>Toy predictor and all its numbers: illustrative example, our calculation (exact fractions checked by script).</p>
+</div>
+</article>
+
+<!-- S16 — Finite Bits -->
+<article data-slide-id="S16">
+<h2>23. Finite Bits</h2>
+<p class="pace">Finite bits &middot; &asymp;0.5 min &middot; elapsed &asymp;37.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 2: a real number cannot be sent, so send a short binary cell that lies inside the final interval.</p>
+<p>Divider. The question for Part 2: how many bits are needed to name a point inside an interval of width $w$, so that the decoder can find it? Answer: fewer than $\log\tfrac1w+2$.</p>
+</article>
+
+<!-- S17a — An $m$-Bit Prefix Names a Cell of Width $2^{-m}$ -->
+<article data-slide-id="S17a">
+<h2>24. An $m$-Bit Prefix Names a Cell of Width $2^{-m}$</h2>
+<p class="pace">Finite bits &middot; &asymp;1 min &middot; elapsed &asymp;38.5 min</p>
+<p class="msg"><span class="kt">Message.</span> An $m$-bit string names the dyadic cell of width $2^{-m}$ whose numbers start with those bits.</p>
+<p>The bit string $b_1\cdots b_m$ denotes the half-open interval $[0.b_1\cdots b_m,\ 0.b_1\cdots b_m+2^{-m})$ of all reals whose binary expansion begins with those bits. Example: $10\mapsto[\tfrac12,\tfrac34)$. The figure shows the cells of lengths 1, 2 and 3 as a binary tree: extending a string by one bit halves its cell.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Two cells are either nested (one string is a prefix of the other) or disjoint. This is what turns disjoint intervals into a prefix-free code later (slide 36).</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S17b — Recovery Needs a Whole Cell Inside the Interval -->
+<article data-slide-id="S17b">
+<h2>25. Recovery Needs a Whole Cell Inside the Interval</h2>
+<p class="pace">Finite bits &middot; &asymp;1 min &middot; elapsed &asymp;39.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Sending $m$ bits only says the point lies somewhere in a cell, so the whole cell must lie inside the final interval.</p>
+<p>The decoder cannot tell which point of the cell was meant. If the cell lies inside $[L,U)$, every point decodes to the same $x^n$; if it sticks out past an endpoint, some of its points decode to another string. So the encoder sends a cell contained in $[L,U)$, not just one real number in it. The figure is schematic.</p><p>A cell is a set of numbers, not a self-delimiting file. Sending the cell tells the decoder that the point lies somewhere in it; the decoder still needs to know when to stop, which is why $n$ is part of the convention.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker, schematic.</p>
+</div>
+</article>
+
+<!-- S18a — The Five-Bit Cell $10011$ Lies Inside ABA's Interval -->
+<article data-slide-id="S18a">
+<h2>26. The Five-Bit Cell $10011$ Lies Inside ABA's Interval</h2>
+<p class="pace">Finite bits &middot; &asymp;1.5 min &middot; elapsed &asymp;41 min</p>
+<p class="msg"><span class="kt">Message.</span> Five bits suffice for $ABA$: the cell of $10011$ lies inside $[\tfrac{18}{32},\tfrac{21}{32})$.</p>
+<p>$0.10011_2=\tfrac12+\tfrac1{16}+\tfrac1{32}=\tfrac{19}{32}$, so $10011\mapsto[\tfrac{19}{32},\tfrac{20}{32})$. Since $\tfrac{18}{32}\le\tfrac{19}{32}$ and $\tfrac{20}{32}\le\tfrac{21}{32}$, the cell sits inside the final interval. Every point of the cell decodes to $ABA$ (slides 20–22).</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Exact check (script): the 5-bit cells inside $[\tfrac{18}{32},\tfrac{21}{32})$ are exactly $10010$, $10011$, $10100$; the only shorter one is $1001$; no 3-bit cell fits.</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker. Toy predictor and all its numbers: illustrative example, our calculation (exact fractions checked by script). E31 lists $10011$.</p>
+</div>
+</article>
+
+<!-- S18b — Five Bits Cost Under 2 Bits More Than the Ideal -->
+<article data-slide-id="S18b">
+<h2>27. Five Bits Cost Under 2 Bits More Than the Ideal</h2>
+<p class="pace">Finite bits &middot; &asymp;1.5 min &middot; elapsed &asymp;42.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The 5-bit codeword costs $\log 3\approx1.585$ bits more than the ideal $\log\tfrac{32}{3}$.</p>
+<p>Cost: 5 bits against the ideal $\log\tfrac{32}3\approx3.415$; overhead $5-3.415=1.585\lt2$. The bar is to scale.</p><p>Other cells work too: $10010\mapsto[\tfrac{18}{32},\tfrac{19}{32})$, $10100\mapsto[\tfrac{20}{32},\tfrac{21}{32})$, and even the 4-bit $1001\mapsto[\tfrac{9}{16},\tfrac{10}{16})=[\tfrac{18}{32},\tfrac{20}{32})$. The lemma's rule (slides 29–34) picks $10010$ (slide 35); this slide uses $10011$ because it is the cell of the point $z$ used in decoding.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Overhead $5-\log_2\tfrac{32}3=\log_2 3\approx1.585$ (exact).</p>
+<h3>Sources</h3>
+<p>Toy predictor and all its numbers: illustrative example, our calculation (exact fractions checked by script).</p>
+</div>
+</article>
+
+<!-- S19 — Why a Short Cell Always Fits -->
+<article data-slide-id="S19">
+<h2>28. A Grid Finer Than $w/2$ Always Fits a Cell</h2>
+<p class="pace">Finite bits &middot; &asymp;2 min &middot; elapsed &asymp;44.5 min</p>
+<p class="msg"><span class="kt">Message.</span> If the grid step is at most half the interval width, some whole grid cell lies inside the interval.</p>
+<p>Picture first, proof after. Interval $[0.3,0.5)$, width $w=0.2$. Grid step $\delta=\tfrac1{16}=0.0625\le\tfrac w2=0.1$. The first grid point at or after $L$ is $\tfrac5{16}=0.3125$; one more step reaches $\tfrac6{16}=0.375\lt0.5$. So the cell $[\tfrac5{16},\tfrac6{16})$ lies inside.</p><p>The general reason is in the blue box: the first grid point after $L$ is less than $\delta$ away, and one more step adds $\delta$, so the cell ends before $L+2\delta\le L+w=U$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>With $w=0.2$: $\log\tfrac1w\approx2.32$, so the lemma's rule gives $m=\lceil2.32\rceil+1=4$, $\delta=\tfrac1{16}$, $k=\lceil0.3\cdot16\rceil=\lceil4.8\rceil=5$. Codeword $0101$.</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker, drawn to scale; our calculation.</p>
+</div>
+</article>
+
+<!-- S20a — A Fine Grid Guarantees a Contained Cell -->
+<article data-slide-id="S20a">
+<h2>29. A Fine Grid Guarantees a Contained Cell</h2>
+<p class="pace">Finite bits &middot; &asymp;1.5 min &middot; elapsed &asymp;46 min</p>
+<p class="msg"><span class="kt">Message.</span> Lemma: every interval of width $w$ contains a dyadic cell named by fewer than $\log\tfrac1w+2$ bits, found by an explicit rule.</p>
+<p>Statement. Let $[L,U)\subseteq[0,1)$ with $w=U-L\gt0$. Then an explicit rule finds an $m$-bit string whose cell lies in $[L,U)$, with $m\lt\log\tfrac1w+2$. The flow on the slide is the algorithm: width, length, grid, index, codeword.</p><p>Assumptions to state aloud: exact real arithmetic, and a block length $n$ that the decoder knows (or another agreed end-of-stream rule).</p>
+<div class="detail">
+<h3>Details</h3>
+<p>This replaces an older truncation argument whose midpoint inequality was asserted, not shown (E30). The rule $m=\lceil\log\tfrac1w\rceil+1$ is <strong>our contained-cell construction</strong>, with its own guarantee $m\lt\log\tfrac1w+2$, proved on slides 31–34. It is not the expression in Delétang et al.: their §2 (p. 3) prints the ideal arithmetic-code length as $-\lceil\log\rho(x_{1:n})\rceil+1$ bits, a different expression that we neither use nor prove. Other termination conventions use other rounding rules.</p>
+<h3>Sources</h3>
+<p>Our calculation (E30). G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, §2, p. 3.</p>
+</div>
+</article>
+
+<!-- S20b — Choose the Length, Then the Grid, Then the Index -->
+<article data-slide-id="S20b">
+<h2>30. Choose the Length, Then the Grid, Then the Index</h2>
+<p class="pace">Finite bits &middot; &asymp;1.5 min &middot; elapsed &asymp;47.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The rule picks the length, then the grid of $m$-bit cells, then the first grid point at or after $L$.</p>
+<p>Set $m=\lceil\log\tfrac1w\rceil+1$, $\delta=2^{-m}$, $k=\lceil L/\delta\rceil$. The codeword is the $m$-bit binary representation of $k$; its cell is exactly $[k\delta,(k+1)\delta)$.</p><p>Say aloud, since it is no longer on the slide: still to prove (slides 31–34), $[k\delta,(k+1)\delta)\subseteq[L,U)$, the integer $k$ fits in $m$ bits, and $m\lt\log\tfrac1w+2$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Our calculation (E30).</p>
+</div>
+</article>
+
+<!-- S21a — Proof: The Grid Step Is at Most Half the Width -->
+<article data-slide-id="S21a">
+<h2>31. Proof: The Grid Step Is at Most Half the Width</h2>
+<p class="pace">Finite bits &middot; &asymp;2 min &middot; elapsed &asymp;49.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Proof, step 1: the grid is fine enough that two grid steps fit inside the width.</p>
+<p>Step 1. Since $\lceil y\rceil\ge y$, $m\ge\log\tfrac1w+1$, so $2^{m}\ge\tfrac2w$ and $\delta=2^{-m}\le\tfrac w2$. The bars are schematic: two steps of length $\delta$ fit in $w$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Our calculation (E30); bars schematic.</p>
+</div>
+</article>
+
+<!-- S21b — Proof: The First Grid Point Is Within $\delta$ of $L$ -->
+<article data-slide-id="S21b">
+<h2>32. Proof: The First Grid Point Is Within $\delta$ of $L$</h2>
+<p class="pace">Finite bits &middot; &asymp;2 min &middot; elapsed &asymp;51.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Proof, step 2: the first grid point at or after $L$ is within $\delta$ of $L$.</p>
+<p>Step 2. By definition of the ceiling, $\tfrac L\delta\le k\lt\tfrac L\delta+1$. Multiply by $\delta\gt0$: $L\le k\delta\lt L+\delta$.</p><p>In the figure, the pale bar is $[L,U)$, the dashed lines are grid points $j\delta$, and the dark cell is $[k\delta,(k+1)\delta)$: its left end is the first grid line at or after $L$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Our calculation (E30); diagram by the speaker, generic (not to scale).</p>
+</div>
+</article>
+
+<!-- S22a — Proof: The Whole Cell Ends Before $U$ -->
+<article data-slide-id="S22a">
+<h2>33. Proof: The Whole Cell Ends Before $U$</h2>
+<p class="pace">Finite bits &middot; &asymp;1.5 min &middot; elapsed &asymp;53 min</p>
+<p class="msg"><span class="kt">Message.</span> Proof, step 3: Steps 1 and 2 together put the whole cell inside $[L,U)$.</p>
+<p>Step 3 (containment). $(k+1)\delta=k\delta+\delta\lt L+2\delta\le L+w=U$, using Step 2 and then Step 1. With $k\delta\ge L$ this gives $[k\delta,(k+1)\delta)\subseteq[L,U)$. The recap line at the top restates Steps 1 and 2.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Our calculation (E30); diagram by the speaker, generic (not to scale).</p>
+</div>
+</article>
+
+<!-- S22b — Proof: The Index Fits in $m$ Bits -->
+<article data-slide-id="S22b">
+<h2>34. Proof: The Index Fits in $m$ Bits</h2>
+<p class="pace">Finite bits &middot; &asymp;1.25 min &middot; elapsed &asymp;54.25 min</p>
+<p class="msg"><span class="kt">Message.</span> Proof, steps 4–5: $k$ needs only $m$ bits, and $m$ exceeds $\log\tfrac1w$ by less than 2.</p>
+<p>Step 4 (bit count). $L\ge0$ gives $k\ge0$. Containment gives $(k+1)\delta\le U\le1$, so $k+1\le2^m$, i.e. $0\le k\le2^m-1$: $k$ is an $m$-bit integer.</p><p>Step 5 (length). $\lceil y\rceil\lt y+1$, so $m=\lceil\log\tfrac1w\rceil+1\lt\log\tfrac1w+2$. $\blacksquare$</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Our calculation (E30); bar schematic.</p>
+</div>
+</article>
+
+<!-- S22c — Apply the Lemma: The Rule Picks $10010$ for ABA -->
+<article data-slide-id="S22c">
+<h2>35. Apply the Lemma: The Rule Picks $10010$ for ABA</h2>
+<p class="pace">Finite bits &middot; &asymp;1.25 min &middot; elapsed &asymp;55.5 min</p>
+<p class="msg"><span class="kt">Message.</span> On $ABA$ the rule gives the 5-bit codeword $10010$, a different valid cell from the hand-picked $10011$.</p>
+<p>Check on $ABA$: $w=\tfrac3{32}$, $\log\tfrac{32}3\approx3.415$, so $m=4+1=5$, $\delta=\tfrac1{32}$, $k=\lceil\tfrac{9/16}{1/32}\rceil=\lceil18\rceil=18=10010_2$. Codeword $10010$, cell $[\tfrac{18}{32},\tfrac{19}{32})\subseteq[\tfrac{18}{32},\tfrac{21}{32})$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The rule's output $10010$ differs from the $10011$ on slide 26; both cells are inside the interval and both have 5 bits. The rule is a canonical choice, not the only valid one, and not always the shortest (here $1001$ also fits).</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker. Our calculation (E30, E31).</p>
+</div>
+</article>
+
+<!-- S23a — Disjoint Cells Give a Prefix-Free Code -->
+<article data-slide-id="S23a">
+<h2>36. Disjoint Cells Give a Prefix-Free Code</h2>
+<p class="pace">Finite bits &middot; &asymp;1 min &middot; elapsed &asymp;56.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For a fixed, known $n$, the final intervals of different sequences are disjoint, so the codewords form a prefix-free code.</p>
+<p>The bar shows the eight final intervals for $n=3$, in order $AAA,\dots,BBB$, with widths $q(x^3)$. The table lists the lemma's codeword for each. Because the intervals are disjoint and each cell lies inside its interval, the cells are disjoint; disjoint dyadic cells are never nested, so no codeword is a prefix of another.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Codewords (script): $AAA\to000$, $AAB\to011$, $ABA\to10010$, $ABB\to10101$, $BAA\to11000$, $BAB\to11010$, $BBA\to11100$, $BBB\to11110$. Two 3-bit and six 5-bit codewords: Kraft sum $2\cdot2^{-3}+6\cdot2^{-5}=\tfrac{14}{32}=\tfrac7{16}\le1$. Lengths obey $\ell\lt-\log q(x^3)+2$ in every row.</p>
+<h3>Sources</h3>
+<p>Our calculation; toy predictor with $n=3$ (E31).</p>
+</div>
+</article>
+
+<!-- S23b — Different Block Lengths Need Framing -->
+<article data-slide-id="S23b">
+<h2>37. Different Block Lengths Need Framing</h2>
+<p class="pace">Finite bits &middot; &asymp;1 min &middot; elapsed &asymp;57.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Intervals for different block lengths nest, so both ends must agree on $n$ or on an end symbol.</p>
+<p>The bracket above the bar shows why $n$ matters: the interval of $A$ alone ($n=1$) is $[0,\tfrac34)$, which contains the interval of $ABA$. So the cell sent for $ABA$ also lies in $A$'s interval. Intervals for different lengths nest, so without an agreed $n$ (or an end-of-sequence symbol) the code is not uniquely decodable.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Toy predictor: our calculation. Diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S24a1 — Pointwise, Length Tracks Model Surprise -->
+<article data-slide-id="S24a1">
+<h2>38. Pointwise, Length Tracks Model Surprise</h2>
+<p class="pace">Finite bits &middot; &asymp;1 min &middot; elapsed &asymp;58.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For each sequence, the ideal coder's length lies between $-\log q_n(x^n)$ and that plus 2 bits.</p>
+<p>Ideal coder: exact arithmetic, known $n$, and the lemma's cell for each $x^n$. The final interval of $x^n$ has width $w=q_n(x^n)$ (width invariant). Upper: the lemma gives $\ell(x^n)=m\lt-\log q_n(x^n)+2$. Lower: a cell of width $2^{-\ell}$ inside an interval of width $w$ needs $2^{-\ell}\le w$, so $\ell\ge-\log q_n(x^n)$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Our calculation from the dyadic-cell lemma (E30). The lower bound is the observation added in this deck; E30 states the upper bound.</p>
+</div>
+</article>
+
+<!-- S24a2 — Averaging Gives Cross-Entropy Plus Under 2 Bits -->
+<article data-slide-id="S24a2">
+<h2>39. Averaging Gives Cross-Entropy Plus Under 2 Bits</h2>
+<p class="pace">Finite bits &middot; &asymp;1 min &middot; elapsed &asymp;59.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Theorem: averaged over any source law, the ideal block coder's expected length is the cross-entropy plus less than two bits.</p>
+<p>Setting: $X^n\sim p_n$, any joint law, not necessarily IID. The coder uses $q_n$ with $q_n(x^n)\gt0$ whenever $p_n(x^n)\gt0$ (support condition). Then $\mathrm{CE}(p_n,q_n)\le\mathbb{E}[\ell(X^n)]\lt\mathrm{CE}(p_n,q_n)+2$.</p><p>Proof: take expectations of the pointwise bounds under $p_n$, not $q_n$; $\mathbb{E}_{p_n}[-\log q_n(X^n)]=\mathrm{CE}(p_n,q_n)$ by definition.</p>
+<div class="detail">
+<h3>Assumptions</h3>
+<p>Exact arithmetic, known $n$, same $q_n$ at both ends. If the support condition fails, some sequence with $p_n(x^n)\gt0$ has an empty interval and cannot be encoded; the cross-entropy is then $+\infty$.</p>
+<h3>Sources</h3>
+<p>Our calculation from the dyadic-cell lemma (E30).</p>
+</div>
+</article>
+
+<!-- S24b — Mismatch Costs D -->
+<article data-slide-id="S24b">
+<h2>40. Per Block: Entropy, Plus Mismatch, Plus Under 2</h2>
+<p class="pace">Finite bits &middot; &asymp;2 min &middot; elapsed &asymp;61.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Splitting cross-entropy shows the three parts of the expected length: entropy, model mismatch, and a termination cost under 2 bits.</p>
+<p>Recall $\mathrm{CE}(p,q)=H(p)+D(p\,\|\,q)$. Substituting into the theorem: $\mathbb{E}[\ell(X^n)]\lt H(p_n)+D(p_n\,\|\,q_n)+2$. The bar shows the three parts; the overhead part is not to scale.</p><p>One-symbol example: $p=(\tfrac34,\tfrac14)$, $q=(\tfrac12,\tfrac12)$. $\mathrm{CE}(p,q)=\tfrac34\cdot1+\tfrac14\cdot1=1$ bit. $H(p)=-\tfrac34\log\tfrac34-\tfrac14\log\tfrac14\approx0.811$ bits. $D=1-0.811\approx0.189$ bits. A model that differs from the source is allowed; it pays $D$.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Exact: $H(p)=2-\tfrac34\log3\approx0.811278$; $D(p\,\|\,q)=\tfrac34\log\tfrac32+\tfrac14\log\tfrac12=\tfrac34\log3-1\approx0.188722$ (E31).</p>
+<h3>Sources</h3>
+<p>Toy $p,q$: illustrative example, our calculation (E31).</p>
+</div>
+</article>
+
+<!-- S25 — Long Blocks Amortize Termination -->
+<article data-slide-id="S25">
+<h2>41. Long Blocks Amortize the Termination Cost</h2>
+<p class="pace">Finite bits &middot; &asymp;2 min &middot; elapsed &asymp;63.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Per token, the termination overhead is under $2/n$ bits and vanishes for long blocks; the bound makes no claim about how $H(p_n)/n$ or $D(p_n\,\|\,q_n)/n$ behave as $n$ grows.</p>
+<p>Divide the bound by $n$: $\tfrac1n\mathbb{E}[\ell(X^n)]\lt\tfrac{H(p_n)}n+\tfrac{D(p_n\,\|\,q_n)}n+\tfrac2n$. The table shows $2/n$: 2 bits per token at $n=1$, $0.02$ at $n=100$, $0.0002$ at $n=10^4$.</p><p>What the proof controls is the overhead: it is under $2/n$ bits per token. It says nothing about the other two terms. The block laws $p_n$ and $q_n$ are arbitrary, so $H(p_n)/n$ and $D(p_n\,\|\,q_n)/n$ need not be constant and need not stay away from zero. Do not claim that the mismatch per token persists, or that a longer file cannot reduce it. No IID assumption was used anywhere.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Example where the mismatch per token vanishes. By the chain rule for KL divergence, $D(p_n\,\|\,q_n)=D(p_1\,\|\,q_1)+\sum_{t=2}^{n}\mathbb{E}\bigl[D\bigl(p(\cdot\mid X^{t-1})\,\|\,q(\cdot\mid X^{t-1})\bigr)\bigr]$. If $q$ differs from $p$ only in the law of the first symbol and uses $p$'s conditionals afterwards, every later term is $0$, so $D(p_n\,\|\,q_n)=D(p_1\,\|\,q_1)$ for all $n$ and $D(p_n\,\|\,q_n)/n\to0$. Exact check for a Bernoulli example: <code>checks/l3-check.py</code>.</p>
+<h3>Sources</h3>
+<p>Our calculation; ideal exact-arithmetic coder.</p>
+</div>
+</article>
+
+<!-- S26 — Language-Model Compression -->
+<article data-slide-id="S26">
+<h2>42. Language-Model Compression</h2>
+<p class="pace">Language-model compression &middot; &asymp;0.5 min &middot; elapsed &asymp;64 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 3: replace the toy table by a shared next-token predictor and count every cost.</p>
+<p>Divider. The coder does not change; only the source of $q(x_t\mid x_{\lt t})$ does. Then ask what both ends must share and what the bound leaves out.</p>
+</article>
+
+<!-- S28a — Recall: An LLM Is the Predictor -->
+<article data-slide-id="S28a">
+<h2>43. Recall: An LLM Is the Predictor</h2>
+<p class="pace">Language-model compression &middot; &asymp;1 min &middot; elapsed &asymp;65 min</p>
+<p class="msg"><span class="kt">Message.</span> Recall from Lecture 1: an LLM with fixed weights maps each prefix of tokens to a next-token distribution.</p>
+<p>Keep this short; it recalls Lecture 1. The model's weights are fixed during coding; only the context changes from step to step. At each position it outputs $q(\cdot\mid x_{\lt t})$ over the next token. That is the same role the toy table played: one conditional distribution per prefix. The next two slides show the published example; then the encoder and decoder rows with an LLM in place of the table.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S27a — Published Example, Steps 1–2 -->
+<article data-slide-id="S27a">
+<h2>44. AIXI Steps 1–2: The Kept Piece Becomes the Next Column</h2>
+<p class="pace">Language-model compression &middot; &asymp;2 min &middot; elapsed &asymp;67 min</p>
+<p class="msg"><span class="kt">Message.</span> Delétang et al. illustrate exactly this mechanism: each symbol keeps one conditional piece, and that piece is redrawn as the whole next column.</p>
+<p>Their Figure 1 encodes the string AIXI with a probabilistic model; this slide shows its first two steps. In each column the right half is the model's split of the current interval (blue labels $P(\cdot)$), the left half the binary cells (green labels b0, b1, b00, b01). Step 1, $A$: the red piece $[0,0.45)$ is kept. The red arrows stretch it to the full height of the next column, whose endpoints now read $0$ and $0.45$. Step 2, $I$ after $A$: the blue piece $[0.09,0.36)$ is kept. Students should recognize the $[L,U)$ update from Part 1.</p><p>Cue for the next slide: the blue piece is what the next slide starts from. The output row of the original (b0 after $A$; still undecided, b0?, after $AI$) is omitted from the crop; say it aloud: after $A$ the interval $[0,0.45)$ lies inside the cell b0 $=[0,0.5)$, so the first bit is fixed, while $[0.09,0.36)$ straddles $0.25$, so the second bit is not.</p>
+<div class="detail">
+<h3>Overview (full figure)</h3>
+<p><img src="figures/deletang2024-fig1.png" alt="Delétang et al. 2024 Figure 1, full: arithmetic encoding of AIXI with input letters above and output bits below each column" style="max-width:100%;height:auto;border:1px solid var(--slate)"></p>
+<p>Caption (paraphrased): arithmetic encoding of “AIXI” with a probabilistic model $P$, resulting in the binary code b0101010; the interval $[0,1)$ is divided according to the model's conditional probabilities, e.g. $[0,0.45)$ for $P(A)$. Their text chooses “$\lambda\in I_n$ with the shortest binary representation” (§2, p. 3), which is a different termination convention from our lemma's rule.</p>
+<h3>Sources</h3>
+<p>G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, Fig. 1, p. 2. Slide image: unedited crop of columns 1–2 (steps 1–2); steps 3–4, the input-letter and output rows and the caption are omitted (crop box in <code>figures/PROVENANCE-l3.md</code>).</p>
+</div>
+</article>
+
+<!-- S27b — Published Example, Steps 3–4 -->
+<article data-slide-id="S27b">
+<h2>45. AIXI Steps 3–4: The Final Piece Contains b0101010</h2>
+<p class="pace">Language-model compression &middot; &asymp;2 min &middot; elapsed &asymp;69 min</p>
+<p class="msg"><span class="kt">Message.</span> Two more splits shrink the interval to $[0.322,0.341)$, and the 7-bit cell b0101010 lies inside it: the published example, like our construction, ends in a binary cell inside the final interval.</p>
+<p>The blue arrows on the left are the cue: they bring the blue piece $[0.09,0.36)$ from the previous slide and stretch it to the full column. Step 3, $X$ after $AI$: the green piece $[0.266,0.36)$ is kept; the green arrows carry it on. Step 4, $I$ after $AIX$: the purple piece $[0.322,0.341)$ is kept. The binary column shows the cell b0101010 drawn inside it; that is the output.</p><p>The endpoints are the figure's printed, rounded values. Exact values from the figure's probabilities: $[0.2655,0.36)$ after step 3 and $[0.3222,0.3411)$ after step 4; the cell b0101010 is $[42/128,43/128)=[0.328125,0.3359375)$, inside it.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The original's output row (b010 after $AIX$, b0101010 at the end) is omitted from the crop; the final codeword is the green label in the binary column of the last panel. The full figure is in the previous article. Their text chooses the point of the final interval with the shortest binary representation (§2, p. 3), a different termination rule from our lemma's; we do not compare the two lengths here.</p>
+<h3>Sources</h3>
+<p>G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, Fig. 1, p. 2. Slide image: unedited crop of columns 3–4 (steps 3–4) with the incoming arrows; steps 1–2, the input-letter and output rows and the caption are omitted (crop box in <code>figures/PROVENANCE-l3.md</code>). Exact endpoints: our calculation (<code>checks/l3-check.py</code>).</p>
+</div>
+</article>
+
+<!-- S28b — The Encoder Feeds the Actual Token -->
+<article data-slide-id="S28b">
+<h2>46. The Encoder Feeds the Actual Token</h2>
+<p class="pace">Language-model compression &middot; &asymp;1 min &middot; elapsed &asymp;70 min</p>
+<p class="msg"><span class="kt">Message.</span> With an LLM, the conditionals come from the network, and the encoder narrows the interval with the actual token.</p>
+<p>Encoder row: bytes are tokenized, the LLM gives $q(x_t\mid x_{\lt t})$ for each position, and the arithmetic encoder narrows the interval with the actual token. The tokenizer must be exactly reversible on these bytes.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker; setup as in G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, §2 (p. 3) and §3.1 (p. 5).</p>
+</div>
+</article>
+
+<!-- S28c — The Decoder Reconstructs That Token -->
+<article data-slide-id="S28c">
+<h2>47. The Decoder Reconstructs That Token</h2>
+<p class="pace">Language-model compression &middot; &asymp;1 min &middot; elapsed &asymp;71 min</p>
+<p class="msg"><span class="kt">Message.</span> The decoder runs the same network on the tokens it has already decoded and reads each token from the bits.</p>
+<p>Decoder row: the arithmetic decoder needs the distribution for position $t$, which the same LLM computes from the decoded prefix $x_{\lt t}$; the decoded tokens are detokenized back to bytes.</p><p>The model version must be identical. Context is limited to what has been decoded, so the encoder must not use future tokens.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Delétang et al. chunk data into 2048-byte sequences and code each chunk in context without history, because their Transformers have a context of 2048 tokens (§3.1, p. 5). Chunking means each chunk restarts the context, which is one example of a “context reset” convention both ends must share.</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker; setup as in G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, §2 (p. 3) and §3.1 (p. 5).</p>
+</div>
+</article>
+
+<!-- S29a — Lossless Means the Same Bytes Come Back -->
+<article data-slide-id="S29a">
+<h2>48. Lossless Means the Same Bytes Come Back</h2>
+<p class="pace">Language-model compression &middot; &asymp;2 min &middot; elapsed &asymp;73 min</p>
+<p class="msg"><span class="kt">Message.</span> Lossless means the decoder returns the original bytes exactly.</p>
+<p>The pipeline is bytes $s$ → tokens → file (header plus payload) → tokens → bytes $\hat s$. Success is $\hat s=s$ byte for byte, not similar or equally plausible text. The table is illustrative: dropping one space gives readable text but is a failure.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker; strings illustrative.</p>
+</div>
+</article>
+
+<!-- S29b — Tokenization and Framing Are Part of the Contract -->
+<article data-slide-id="S29b">
+<h2>49. Tokenization and Framing Are Part of the Contract</h2>
+<p class="pace">Language-model compression &middot; &asymp;2 min &middot; elapsed &asymp;75 min</p>
+<p class="msg"><span class="kt">Message.</span> Reversible tokenization, no lossy preprocessing, a counted header and per-byte rates are part of the lossless contract.</p>
+<p>Practical consequences: the tokenizer must be exactly reversible; no normalization of whitespace or case before coding; count the header (block length, model and tokenizer identifiers) as part of the file; and measure rates per byte of the original file, since tokens are a model-dependent unit.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Delétang et al. compare compressed size with raw size in bytes and note that classical compressors' headers can be larger than the data in small chunks, so they count such headers once (§3.1, p. 5).</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker; G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, §3.1, p. 5.</p>
+</div>
+</article>
+
+<!-- S30a — Wrong Probabilities Turn ABA Into AAB -->
+<article data-slide-id="S30a">
+<h2>50. Wrong Probabilities Turn ABA Into AAB</h2>
+<p class="pace">Language-model compression &middot; &asymp;1.25 min &middot; elapsed &asymp;76.25 min</p>
+<p class="msg"><span class="kt">Message.</span> If the decoder's probabilities differ even slightly, the same bits decode to a different string.</p>
+<p>Toy mismatch: suppose the decoder uses $q'(A\mid A)=\tfrac45$ instead of $\tfrac34$. Step 1 is unchanged: $A{:}[0,\tfrac34)$. At step 2 its partition of $[0,\tfrac34)$ is $A{:}[0,\tfrac35)$, $B{:}[\tfrac35,\tfrac34)$. Since $z=\tfrac{19}{32}=0.59375\lt0.6$, it decodes $A$. At step 3 the context $AA$ uses $(\tfrac12,\tfrac12)$ of $[0,\tfrac35)$: $B{:}[\tfrac3{10},\tfrac35)$ contains $z$. Output $AAB$ instead of $ABA$. The title states this outcome; the table is the trace that shows it.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The flip happens for any $q'(A\mid A)\gt\tfrac{19}{24}\approx0.792$, because then $\tfrac34q'(A\mid A)\gt\tfrac{19}{32}$ (script check).</p>
+<h3>Sources</h3>
+<p>Toy mismatch: our calculation.</p>
+</div>
+</article>
+
+<!-- S30b — Both Ends Must Agree on Every Reproducibility Choice -->
+<article data-slide-id="S30b">
+<h2>51. Both Ends Must Agree on Every Reproducibility Choice</h2>
+<p class="pace">Language-model compression &middot; &asymp;1.25 min &middot; elapsed &asymp;77.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Decoding works only if both ends compute bit-identical conditional distributions at every step; decoding is deterministic, not sampling.</p>
+<p>The dark hub is the single requirement; the dashed boxes are what it depends on: identical weights and version, symbol order, tokenizer, arithmetic and rounding, and when the context resets.</p><p>Not sampling: generation draws a random token from $q$; the decoder reads the token from the bits, and its choice is forced.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S31a — The Theorem Uses Ideal Arithmetic -->
+<article data-slide-id="S31a">
+<h2>52. The Theorem Uses Ideal Arithmetic</h2>
+<p class="pace">Language-model compression &middot; &asymp;1 min &middot; elapsed &asymp;78.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The proof assumes exact real endpoints and a known $n$; under those assumptions the overhead is under 2 bits.</p>
+<p>The card restates the assumptions of our proof: exact real endpoints and $n$ known. The bound $\ell\lt-\log q(x^n)+2$ holds only under them; the proved overhead covers termination, nothing else.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker, bar not to scale; G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, §2, p. 3.</p>
+</div>
+</article>
+
+<!-- S31b — A Real File Has Additional Costs -->
+<article data-slide-id="S31b">
+<h2>53. A Real File Has Additional Costs</h2>
+<p class="pace">Language-model compression &middot; &asymp;1 min &middot; elapsed &asymp;79.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Practical coders use finite registers and pay extra for precision and framing.</p>
+<p>Real implementations keep the interval in finite-precision integers and round the splits, which costs a little more, and a file needs a header and framing. The size of the extra terms depends on the implementation, so the slide gives no number.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Delétang et al.: a practical implementation with $B$-bit precision adds a further $O(n2^{-B})$ bits (Howard &amp; Vitter, 1991), which they call negligible for 32- or 64-bit arithmetic; they analyse infinite-precision coders and refer to Witten et al. (1987) for finite precision (§2, p. 3). We report this as their statement; we did not check Howard &amp; Vitter.</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker, bar not to scale; G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, §2, p. 3.</p>
+</div>
+</article>
+
+<!-- S32a — Shared Models Need Not Be Resent -->
+<article data-slide-id="S32a">
+<h2>54. Shared Models Need Not Be Resent</h2>
+<p class="pace">Language-model compression &middot; &asymp;1.5 min &middot; elapsed &asymp;81 min</p>
+<p class="msg"><span class="kt">Message.</span> If the receiver already holds the model, only data and metadata are sent.</p>
+<p>$\text{total bits}=\text{model}+\text{data}+\text{metadata}$. If the receiver already has the model, the model term is zero for this transfer: only data and metadata are sent.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker, not to scale.</p>
+</div>
+</article>
+
+<!-- S32b — Self-Contained Archives Include the Model -->
+<article data-slide-id="S32b">
+<h2>55. Self-Contained Archives Include the Model</h2>
+<p class="pace">Language-model compression &middot; &asymp;1.5 min &middot; elapsed &asymp;82.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The total size of a self-contained archive includes the model; the data bits alone are not the whole cost.</p>
+<p>If the archive must be self-contained, the model parameters are part of it, and for a large model on a modest file they dominate.</p><p>Delétang et al. report both: the raw compression rate, which excludes model size, and the adjusted rate, which includes it.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>From §3.2 (p. 5): the adjusted rate counts each parameter as 2 bytes (float16) and uses a two-part code, adding model size to the data's log-loss. They write that language models “suffer a huge loss in compression rate due to their large size, which cannot be offset when compressing only 1GB of data.” No rate percentages are quoted in this lecture.</p>
+<h3>Sources</h3>
+<p>Diagram by the speaker, not to scale; G. Delétang et al., “Language Modeling Is Compression,” ICLR 2024, <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/3cbf627fa24fb6cb576e04e689b9428b-Paper-Conference.pdf">proceedings PDF</a>, §3.2, p. 5.</p>
+</div>
+</article>
+
+<!-- S33a — Reading the Perplexity Plot -->
+<article data-slide-id="S33a">
+<h2>56. Lower Is Better: Held-Out Log-Perplexity Fell Overall</h2>
+<p class="pace">Language-model compression &middot; &asymp;1.5 min &middot; elapsed &asymp;84 min</p>
+<p class="msg"><span class="kt">Message.</span> OpenAI's published chart shows held-out log-perplexity on its internal codebase falling overall across model releases; lower is better.</p>
+<p>Read the axes: horizontal, release or evaluation date; vertical, “Log-perplexity”, the log of perplexity, which the post calls cross-entropy loss. The curve falls overall from GPT-3.5 to the latest internal model, though not monotonically.</p><p>The log base is not stated, so do not convert these values into bits. The data are a fixed snapshot of a held-out internal codebase, so the values are not comparable with other labs' numbers.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>Post, footnote 2: “we generally track the log of perplexity, also called cross-entropy loss.” Footnote 3: the held-out datasets used since GPT-3.5 come from the internal codebase, a fixed snapshot. The post's text quotes approximate values (e.g. GPT-3.5 at ~0.99, GPT-4 at ~0.91); the slide shows the chart only. The slide uses the overview render: model-name labels are omitted there (lecture 1 shows them in two zoomed panels); chart type is 26 px for axis titles and 21 px for ticks and milestone text at the displayed width.</p>
+<h3>Sources</h3>
+<p>Chart: J. Pachocki, “Perplexity and Intelligence,” OpenAI, 22 Nov 2026, <a href="https://openai.com/index/perplexity-and-intelligence/">https://openai.com/index/perplexity-and-intelligence/</a> (accessed 2026-12-22); re-rendered from the page's chart spec: data, dates, axis title and milestone labels unchanged, model-name labels omitted in this overview, colours approximated, type enlarged (re-render <code>figures/l1-openai-perplexity.svg</code>; see <code>figures/PROVENANCE-P1.md</code>).</p>
+</div>
+</article>
+
+<!-- S33b1 — Summed Log-Loss Is the Ideal Code Length -->
+<article data-slide-id="S33b1">
+<h2>57. Summed Log-Loss Is the Ideal Code Length</h2>
+<p class="pace">Language-model compression &middot; &asymp;0.75 min &middot; elapsed &asymp;84.75 min</p>
+<p class="msg"><span class="kt">Message.</span> Average log-loss times $n$ is the ideal code length, so lower loss on the same data means a shorter ideal code for that data.</p>
+<p>By the additivity of log-loss, $\sum_t-\log q(x_t\mid x_{\lt t})=n\times$ average log-loss. On the same tokenized data, a model with lower average log-loss gives a shorter ideal code. The two bars are schematic, not values read from the chart.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker, schematic.</p>
+</div>
+</article>
+
+<!-- S33b2 — Read the Chart Within Its Scope -->
+<article data-slide-id="S33b2">
+<h2>58. Read the Chart Within Its Scope</h2>
+<p class="pace">Language-model compression &middot; &asymp;0.75 min &middot; elapsed &asymp;85.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The chart shows a direction only: its units and its evaluation data limit what can be read from it.</p>
+<p>Two qualifiers. The log base is not stated, so the units are not known to be bits. The evaluation is one internal codebase, so the comparison holds for that data and tokenizer, not across tokenizers or datasets. So no bit savings are read off the chart.</p>
+<div class="detail">
+<h3>Details</h3>
+<p>The post lists its own limitations: difficulty of comparison across labs, detachment from actionable evaluations, advances outside pretraining (chain-of-thought reasoning does not reduce perplexity), and an unknown floor (the inherent entropy of the data). The ideal code length also ignores the model size (slides 54–55).</p>
+<h3>Sources</h3>
+<p>Qualifiers: J. Pachocki, “Perplexity and Intelligence,” OpenAI, 22 Nov 2026, <a href="https://openai.com/index/perplexity-and-intelligence/">https://openai.com/index/perplexity-and-intelligence/</a> (accessed 2026-12-22), footnotes 2 and 3 and the “challenges” list.</p>
+</div>
+</article>
+
+<!-- S34 — What This Does Not Compress -->
+<article data-slide-id="S34">
+<h2>59. This Compresses the Data, Not the Model</h2>
+<p class="pace">Language-model compression &middot; &asymp;2 min &middot; elapsed &asymp;87.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Arithmetic coding with an LLM compresses data losslessly with a fixed model; it does not compress the model.</p>
+<p>Left card: data coding, this lecture. Text goes through a fixed model to bits, and comes back exactly. Right card: weight compression, such as quantization, approximates the weights; the model's predictions may change, so it is a different, lossy problem.</p><p>A large model can produce short data files and still be large itself, which is the point of slides 54–55.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S35 — Prediction Becomes a Bitstream -->
+<article data-slide-id="S35">
+<h2>60. Prediction Becomes a Bitstream</h2>
+<p class="pace">Closing &middot; &asymp;2 min &middot; elapsed &asymp;89.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Summary: conditionals multiply to the interval width, a dyadic cell names it in under two extra bits, and the expected length is cross-entropy plus under two bits.</p>
+<p>Chain of the lecture: $\prod_tq(x_t\mid x_{\lt t})$ is the final width $q(x^n)$; the lemma gives a codeword of length $\ell\lt-\log q(x^n)+2$; the decoder recovers $x^n$. In expectation, $\mathrm{CE}(p_n,q_n)\le\mathbb{E}[\ell(X^n)]\lt H(p_n)+D(p_n\,\|\,q_n)+2$.</p><p>Conditions: identical $q$ at both ends, known $n$, exact arithmetic. The real total adds precision loss, framing and, for a self-contained archive, the model.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Diagram by the speaker.</p>
+</div>
+</article>
+
+<!-- S36 — Questions -->
+<article data-slide-id="S36">
+<h2>61. Questions</h2>
+<p class="pace">Closing &middot; &asymp;0.5 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> Questions.</p>
+<p>Likely questions: why not send the shortest cell rather than the rule's cell (either works; the rule gives a proof); what if $n$ is unknown (send $n$ or an end symbol, with its own cost); whether an LLM's training data size matters here (only through $q$; the model is counted separately).</p>
+</article>
+
+</body>
+</html>

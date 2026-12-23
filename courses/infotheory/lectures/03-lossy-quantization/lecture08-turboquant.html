@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 8 &mdash; TurboQuant and Attention-Cache Quantization</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- BEGIN t8- (P4, lecture08) --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes t8-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: t8-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; labels are spans over the SVG: left = x/W, top = y/H. */
+.t8-fig { position:relative; width:100%; margin:8px auto; }
+.t8-fig > svg { display:block; width:100%; height:auto; }
+.t8-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.t8-fig .fl-s { font-size:1.25rem; font-weight:500; }
+.t8-fig .fl-l { transform:translate(0,-50%); }
+.t8-fig .fl-r { transform:translate(-100%,-50%); }
+.t8-fig .fl-blue { color:var(--yonsei-blue); }
+.t8-fig .fl-lblue { color:#3d6aa6; }
+.t8-fig .fl-grey { color:#5a6673; }
+.t8-fig .fl-err { color:#b3471b; }
+.t8-fig .fl-white { color:#ffffff; }
+.t8-fig .fl-bg { background:#ffffff; padding:0 8px; }
+.t8-flow { flex-wrap:nowrap; justify-content:center; margin:14px 0; }
+.t8-flow .diagram-box { font-size:1.55rem; padding:12px 18px; text-align:center; }
+.t8-flow .diagram-arrow { font-size:1.55rem; color:var(--charcoal); }
+.t8-algo { background:var(--light); border-left:3px solid var(--yonsei-blue); padding:14px 24px;
+  border-radius:0 10px 10px 0; margin:10px 0; }
+.t8-algo .t8-algo-h { font-weight:700; color:var(--yonsei-blue); margin-bottom:6px; }
+.t8-algo ol { margin:0; padding-left:0; list-style:none; counter-reset:t8-step; }
+.t8-algo ol li { counter-increment:t8-step; position:relative; padding-left:2.1em; margin-bottom:6px; }
+.t8-algo ol li::before { content:counter(t8-step) "."; position:absolute; left:0.3em; font-weight:700; color:var(--yonsei-blue); }
+.t8-tab { width:auto; margin:10px auto; }
+.t8-tab th, .t8-tab td { padding:8px 20px; text-align:center; font-variant-numeric:tabular-nums; }
+.t8-tab th { text-transform:none; letter-spacing:0; font-size:1.55rem; }
+.t8-tab td.t8-rowh, .t8-tab th.t8-rowh { text-align:left; color:var(--yonsei-blue); font-weight:600; }
+.t8-tight .math-block { margin:10px 0; padding:16px 24px; }
+.t8-card { padding:16px 24px; margin:8px 0; }
+.t8-card p { margin:0; }
+.t8-card .math-block { margin:8px 0 2px; padding:10px 20px; background:#fff; }
+.t8-cols { display:flex; gap:28px; align-items:center; }
+.t8-cols > .t8-fig { flex:0 0 auto; margin:0; }
+.t8-cols > div:not(.t8-fig) { flex:1; min-width:0; }
+.t8-steps { counter-reset:t8-s; list-style:none; padding:0; margin:8px 0; }
+.t8-steps li { counter-increment:t8-s; position:relative; padding-left:2.2em; margin-bottom:12px; }
+.t8-steps li::before { content:counter(t8-s); position:absolute; left:0; top:0.2em; width:1.45em; height:1.45em;
+  border-radius:50%; background:var(--yonsei-blue); color:#fff; font-size:0.8em; font-weight:700;
+  display:flex; align-items:center; justify-content:center; }
+.t8-pair { display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:start; }
+.t8-pair figure { margin:0; text-align:center; }
+.t8-pair figcaption { font-weight:700; color:var(--yonsei-blue); font-size:1.55rem; margin-bottom:6px; }
+.t8-pair img { display:block; width:100%; max-width:430px; margin:0 auto; border:1px solid var(--slate); }
+.t8-key { font-size:1.25rem; color:var(--charcoal); margin-top:8px; }
+/* --- END t8- --- */
+/* --- BEGIN k4- (P4) --- */
+/* Single Figure 1 panel beside its key (S33a/b): the crop gets the height, text takes the rest. */
+.t8-cols > .k4-fig1 { flex:0 0 auto; margin:0; }
+.k4-fig1 img { display:block; height:400px; width:auto; border:1px solid var(--slate); }
+/* --- END k4- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+<div class="deck" id="deck">
+
+<!-- S01 — TurboQuant and Attention-Cache Quantization -->
+<div class="slide title-slide active" data-slide-id="S01">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Information Theory &middot; Lecture 8</div>
+  <h1>TurboQuant and<br>Attention-Cache Quantization</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Rotate, quantize each coordinate, correct the residual</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+  <p style="margin-top:6px;">AAI5016 Information Theory</p>
+  <div class="cite">Main source: Zandieh, Daliri, Hadian, Mirrokni &mdash; TurboQuant, ICLR 2026</div>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide" data-slide-id="S02">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="margin-top:24px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Rotation and Reconstruction</div>
+        <div class="toc-sub">Pages 5&ndash;34 &middot; One random rotation, one scalar codebook, an MSE bound</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Residual Inner-Product Correction</div>
+        <div class="toc-sub">Pages 35&ndash;66 &middot; One sign per coordinate makes inner products unbiased</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Attention and Evidence</div>
+        <div class="toc-sub">Pages 67&ndash;80 &middot; What the theorems cover in attention, and what was measured</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03a — Attention Uses Queries, Keys and Values -->
+<div class="slide" data-slide-id="S03a">
+  <h2>Attention Uses Queries, Keys and Values</h2>
+  <div class="divider"></div>
+  <p>Text is generated <strong>one token at a time</strong>. At one attention layer, every token $s$ produces vectors in $\mathbb R^d$:</p>
+<div class="t8-fig" style="max-width:1000px;">
+<svg viewBox="0 0 1000 230" aria-hidden="true">
+  <rect x="168" y="60" width="714" height="106" rx="10" fill="none" stroke="#003876" stroke-width="2.5" stroke-dasharray="9 6"/>
+  <rect x="188" y="66" width="84" height="42" rx="6" fill="#4f7cb8"/>
+  <rect x="298" y="66" width="84" height="42" rx="6" fill="#4f7cb8"/>
+  <rect x="408" y="66" width="84" height="42" rx="6" fill="#4f7cb8"/>
+  <rect x="588" y="66" width="84" height="42" rx="6" fill="#4f7cb8"/>
+  <rect x="788" y="66" width="84" height="42" rx="6" fill="#4f7cb8"/>
+  <rect x="188" y="118" width="84" height="42" rx="6" fill="#8a94a0"/>
+  <rect x="298" y="118" width="84" height="42" rx="6" fill="#8a94a0"/>
+  <rect x="408" y="118" width="84" height="42" rx="6" fill="#8a94a0"/>
+  <rect x="588" y="118" width="84" height="42" rx="6" fill="#8a94a0"/>
+  <rect x="788" y="118" width="84" height="42" rx="6" fill="#8a94a0"/>
+  <rect x="788" y="12" width="84" height="42" rx="6" fill="#003876"/>
+  <rect x="188" y="178" width="84" height="42" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="2"/>
+  <rect x="298" y="178" width="84" height="42" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="2"/>
+  <rect x="408" y="178" width="84" height="42" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="2"/>
+  <rect x="588" y="178" width="84" height="42" rx="6" fill="#ffffff" stroke="#8a94a0" stroke-width="2"/>
+  <rect x="788" y="178" width="84" height="42" rx="6" fill="#eef2f8" stroke="#003876" stroke-width="2.5"/>
+</svg>
+  <span class="fl fl-s fl-r" style="left:15.5%;top:14.3%">query</span>
+  <span class="fl fl-s fl-r" style="left:15.5%;top:37.8%">keys</span>
+  <span class="fl fl-s fl-r" style="left:15.5%;top:60.4%">values</span>
+  <span class="fl fl-s fl-r" style="left:15.5%;top:86.5%">token</span>
+  <span class="fl fl-white" style="left:83.0%;top:14.3%">$q_t$</span>
+  <span class="fl fl-white" style="left:23.0%;top:37.8%">$k_1$</span>
+  <span class="fl fl-white" style="left:34.0%;top:37.8%">$k_2$</span>
+  <span class="fl fl-white" style="left:45.0%;top:37.8%">$k_3$</span>
+  <span class="fl" style="left:54.0%;top:37.8%">$\cdots$</span>
+  <span class="fl fl-white" style="left:63.0%;top:37.8%">$k_{t-1}$</span>
+  <span class="fl fl-white" style="left:83.0%;top:37.8%">$k_t$</span>
+  <span class="fl fl-white" style="left:23.0%;top:60.4%">$v_1$</span>
+  <span class="fl fl-white" style="left:34.0%;top:60.4%">$v_2$</span>
+  <span class="fl fl-white" style="left:45.0%;top:60.4%">$v_3$</span>
+  <span class="fl" style="left:54.0%;top:60.4%">$\cdots$</span>
+  <span class="fl fl-white" style="left:63.0%;top:60.4%">$v_{t-1}$</span>
+  <span class="fl fl-white" style="left:83.0%;top:60.4%">$v_t$</span>
+  <span class="fl fl-s" style="left:23.0%;top:86.5%">$1$</span>
+  <span class="fl fl-s" style="left:34.0%;top:86.5%">$2$</span>
+  <span class="fl fl-s" style="left:45.0%;top:86.5%">$3$</span>
+  <span class="fl fl-s" style="left:54.0%;top:86.5%">$\cdots$</span>
+  <span class="fl fl-s" style="left:63.0%;top:86.5%">$t-1$</span>
+  <span class="fl fl-s fl-blue" style="left:83.0%;top:86.5%">$t$</span>
+  <span class="fl fl-s fl-blue fl-l" style="left:88.4%;top:86.5%">current</span>
+  <span class="fl fl-s fl-blue" style="left:43.0%;top:14.3%">key&ndash;value (KV) cache: kept for later steps</span>
+</div>
+  <div class="grid-2">
+    <div class="card t8-card"><p><strong>Query</strong> $q_t$: what the current token looks for</p></div>
+    <div class="card t8-card"><p><strong>Key</strong> $k_s$: compared with the query &middot; <strong>value</strong> $v_s$: the content passed on</p></div>
+  </div>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; App. E, KV Cache (p. 22)</div>
+</div>
+
+<!-- S03b — A Later Query Reuses Cached Keys and Values -->
+<div class="slide" data-slide-id="S03b">
+  <h2>A Later Query Reuses Cached Keys and Values</h2>
+  <div class="divider"></div>
+  <p>At step $t$ the past $k_s,v_s$ are <strong>read from the cache</strong>, not recomputed</p>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">query $q_t$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">scores $q_t^{\top}k_s/\sqrt d$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">weights $a_{t,s}$ (softmax)</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">output $\sum_s a_{t,s}v_s$</div>
+  </div>
+  <div class="grid-2">
+    <div class="card t8-card"><p><strong>Keys</strong> enter through inner products with a later query</p></div>
+    <div class="card t8-card"><p><strong>Values</strong> enter through a weighted average</p></div>
+  </div>
+  <div class="highlight">We compress the stored vectors, so both computations must survive</div>
+</div>
+
+<!-- S04 — Rotation and Reconstruction -->
+<div class="slide section-slide left" data-slide-id="S04">
+  <div class="section-num">01</div>
+  <h1>Rotation and Reconstruction</h1>
+  <div class="divider"></div>
+  <p class="subtitle">One random rotation, one scalar codebook, an MSE bound</p>
+</div>
+
+<!-- S05a — Model Weights Are Shared; Caches Belong to Requests -->
+<div class="slide" data-slide-id="S05a">
+  <h2>Model Weights Are Shared; Caches Belong to Requests</h2>
+  <div class="divider"></div>
+<div class="t8-fig" style="max-width:1000px;">
+<svg viewBox="0 0 1000 230" aria-hidden="true">
+  <rect x="40" y="40" width="250" height="150" rx="10" fill="#003876" opacity="0.9"/>
+  <rect x="420" y="40" width="40" height="68" rx="5" fill="#4f7cb8" opacity="0.35"/>
+  <rect x="420" y="122" width="40" height="68" rx="5" fill="#8a94a0" opacity="0.35"/>
+  <rect x="470" y="40" width="40" height="68" rx="5" fill="#4f7cb8" opacity="0.41"/>
+  <rect x="470" y="122" width="40" height="68" rx="5" fill="#8a94a0" opacity="0.41"/>
+  <rect x="520" y="40" width="40" height="68" rx="5" fill="#4f7cb8" opacity="0.48"/>
+  <rect x="520" y="122" width="40" height="68" rx="5" fill="#8a94a0" opacity="0.48"/>
+  <rect x="570" y="40" width="40" height="68" rx="5" fill="#4f7cb8" opacity="0.54"/>
+  <rect x="570" y="122" width="40" height="68" rx="5" fill="#8a94a0" opacity="0.54"/>
+  <rect x="620" y="40" width="40" height="68" rx="5" fill="#4f7cb8" opacity="0.61"/>
+  <rect x="620" y="122" width="40" height="68" rx="5" fill="#8a94a0" opacity="0.61"/>
+  <rect x="670" y="40" width="40" height="68" rx="5" fill="#4f7cb8" opacity="0.68"/>
+  <rect x="670" y="122" width="40" height="68" rx="5" fill="#8a94a0" opacity="0.68"/>
+  <rect x="720" y="40" width="40" height="68" rx="5" fill="#4f7cb8" opacity="0.74"/>
+  <rect x="720" y="122" width="40" height="68" rx="5" fill="#8a94a0" opacity="0.74"/>
+  <rect x="770" y="40" width="40" height="68" rx="5" fill="#4f7cb8" opacity="0.80"/>
+  <rect x="770" y="122" width="40" height="68" rx="5" fill="#8a94a0" opacity="0.80"/>
+  <rect x="820" y="40" width="40" height="68" rx="5" fill="#4f7cb8" opacity="0.87"/>
+  <rect x="820" y="122" width="40" height="68" rx="5" fill="#8a94a0" opacity="0.87"/>
+  <rect x="870" y="40" width="40" height="68" rx="5" fill="#4f7cb8" opacity="0.93"/>
+  <rect x="870" y="122" width="40" height="68" rx="5" fill="#8a94a0" opacity="0.93"/>
+  <defs><marker id="t8-ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+  <line x1="420" y1="214" x2="960" y2="214" stroke="#333" stroke-width="2.5" marker-end="url(#t8-ah5)"/>
+</svg>
+  <span class="fl fl-white" style="left:16.5%;top:50.0%">weights</span>
+  <span class="fl fl-r fl-lblue" style="left:39.5%;top:32.2%">keys</span>
+  <span class="fl fl-r fl-grey" style="left:39.5%;top:67.8%">values</span>
+  <span class="fl fl-s fl-bg" style="left:69.0%;top:94.8%">one column per token &rarr; grows with context</span>
+</div>
+  <div class="grid-2">
+    <div class="card t8-card"><p><strong>Weights:</strong> fixed after training, shared by every request; can be compressed offline</p></div>
+    <div class="card t8-card"><p><strong>KV cache:</strong> one per sequence, filled as its tokens arrive</p></div>
+  </div>
+  <p class="muted">Cache quantization is not the same task as compressing model parameters</p>
+</div>
+
+<!-- S05b — Online Cache Writes Motivate a Data-Oblivious Quantizer -->
+<div class="slide" data-slide-id="S05b">
+  <h2>Online Cache Writes Motivate a Data-Oblivious Quantizer</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">step $t$: new $k_t$, $v_t$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">quantizer, chosen in advance</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">code appended to the cache</div>
+  </div>
+  <div class="grid-2">
+    <div class="card t8-card"><p><strong>Offline design:</strong> fitted once to a fixed object, such as the weights</p></div>
+    <div class="card t8-card"><p><strong>Online writes:</strong> new vectors at every step of every request</p></div>
+  </div>
+  <div class="highlight">Data-oblivious: rotation, codebook and sketch do not depend on the stored vectors</div>
+  <p class="muted">Today: an online, data-oblivious quantizer for the stored vectors</p>
+</div>
+
+<!-- S06 — Small Reconstruction Error and Unbiased Products Are Different Goals -->
+<div class="slide t8-tight" data-slide-id="S06">
+  <h2>Small Reconstruction Error and Unbiased Products Are Different Goals</h2>
+  <div class="divider"></div>
+<div class="t8-fig" style="max-width:640px;">
+<svg viewBox="0 0 900 300" aria-hidden="true">
+  <defs><marker id="t8-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker><marker id="t8-ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a94a0"/></marker></defs>
+  <line x1="90" y1="250" x2="860" y2="250" stroke="#8a94a0" stroke-width="3" marker-end="url(#t8-ahg)"/>
+  <line x1="90" y1="250" x2="560" y2="50" stroke="#003876" stroke-width="4" marker-end="url(#t8-ah)"/>
+  <line x1="90" y1="250" x2="470" y2="120" stroke="#4f7cb8" stroke-width="4" marker-end="url(#t8-ah)"/>
+  <line x1="470" y1="120" x2="560" y2="50" stroke="#c4572a" stroke-width="4" stroke-dasharray="9 6"/>
+  <line x1="470" y1="120" x2="470" y2="250" stroke="#8a94a0" stroke-width="2" stroke-dasharray="4 5"/>
+  <line x1="560" y1="50" x2="560" y2="250" stroke="#8a94a0" stroke-width="2" stroke-dasharray="4 5"/>
+  <line x1="470" y1="250" x2="560" y2="250" stroke="#c4572a" stroke-width="9"/>
+</svg>
+  <span class="fl fl-blue" style="left:65.0%;top:13.3%">$x$</span>
+  <span class="fl fl-blue" style="left:49.4%;top:36.7%">$\hat x$</span>
+  <span class="fl fl-err" style="left:75.6%;top:28.3%">error $x-\hat x$</span>
+  <span class="fl " style="left:84.4%;top:74.0%">query direction $v$</span>
+  <span class="fl fl-err" style="left:57.2%;top:95.0%">$\langle v, x-\hat x\rangle/\lVert v\rVert$</span>
+</div>
+  <div class="grid-2">
+    <div class="math-block" style="margin: 8px 0;">$$D_{\mathrm{mse}}=\mathbb E\,\lVert x-\hat x\rVert^2$$</div>
+    <div class="math-block" style="margin: 8px 0;">$$D_{\mathrm{prod}}=\mathbb E\,\langle v,\,x-\hat x\rangle^2$$</div>
+  </div>
+  <p>Small $D_{\mathrm{mse}}$ alone does not give $\mathbb E\,\langle v,\hat x\rangle=\langle v,x\rangle$</p>
+  <p class="muted">Unit $x$ and query $v$ fixed; $\mathbb E$ is over the quantizer's own randomness</p>
+</div>
+
+<!-- S07a — Orthogonal Rotation Preserves Euclidean Geometry -->
+<div class="slide" data-slide-id="S07a">
+  <h2>Orthogonal Rotation Preserves Euclidean Geometry</h2>
+  <div class="divider"></div>
+<div class="t8-fig" style="max-width:860px;">
+<svg viewBox="0 0 900 260" aria-hidden="true">
+  <defs><marker id="k4-ahA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker><marker id="k4-ahB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6673"/></marker></defs>
+  <line x1="120" y1="215" x2="308" y2="147" stroke="#003876" stroke-width="4" marker-end="url(#k4-ahA)"/>
+  <line x1="120" y1="215" x2="183" y2="79" stroke="#4f7cb8" stroke-width="4" marker-end="url(#k4-ahA)"/>
+  <line x1="620" y1="215" x2="735" y2="51" stroke="#003876" stroke-width="4" marker-end="url(#k4-ahA)"/>
+  <line x1="620" y1="215" x2="594" y2="67" stroke="#4f7cb8" stroke-width="4" marker-end="url(#k4-ahA)"/>
+  <circle cx="120" cy="215" r="5" fill="#333"/>
+  <circle cx="620" cy="215" r="5" fill="#333"/>
+  <path d="M 360 110 Q 455 60 545 110" fill="none" stroke="#5a6673" stroke-width="3" marker-end="url(#k4-ahB)"/>
+  <path d="M 545 190 Q 455 240 360 190" fill="none" stroke="#5a6673" stroke-width="3" marker-end="url(#k4-ahB)"/>
+</svg>
+  <span class="fl fl-blue" style="left:37.0%;top:55.8%">$a$</span>
+  <span class="fl fl-lblue" style="left:18.6%;top:24.2%">$b$</span>
+  <span class="fl fl-blue" style="left:85.6%;top:17.3%">$\Pi a$</span>
+  <span class="fl fl-lblue" style="left:62.2%;top:20.0%">$\Pi b$</span>
+  <span class="fl fl-grey" style="left:50.6%;top:22.0%">$\Pi$</span>
+  <span class="fl fl-grey" style="left:50.6%;top:93.0%">$\Pi^{\top}$</span>
+</div>
+  <div class="math-block">$$\Pi^{\top}\Pi=I \;\Rightarrow\; \lVert \Pi w\rVert=\lVert w\rVert,\qquad \langle \Pi a,\Pi b\rangle=\langle a,b\rangle,\qquad \Pi^{\top}(\Pi w)=w$$</div>
+  <p>Same lengths, same angles, undone by $\Pi^{\top}$: true for <strong>every</strong> orthogonal $\Pi$</p>
+</div>
+
+<!-- S07b — Reconstruction Error Can Be Measured in Rotated Coordinates -->
+<div class="slide" data-slide-id="S07b">
+  <h2>Reconstruction Error Can Be Measured in Rotated Coordinates</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">$x$</div>
+    <div class="diagram-arrow">$\xrightarrow{\ \Pi\ }$</div>
+    <div class="diagram-box">$Y=\Pi x$</div>
+    <div class="diagram-arrow">$\xrightarrow{\ \text{quantize each } Y_j\ }$</div>
+    <div class="diagram-box">$\hat Y=Q(Y)$</div>
+    <div class="diagram-arrow">$\xrightarrow{\ \Pi^{\top}\ }$</div>
+    <div class="diagram-box filled">$\hat x=\Pi^{\top}\hat Y$</div>
+  </div>
+  <div class="math-block">$$\begin{aligned}
+    x-\Pi^{\top}Q(\Pi x)=\Pi^{\top}\big(\Pi x-Q(\Pi x)\big)\;&\Rightarrow\;\lVert x-\hat x\rVert^2=\lVert Y-Q(Y)\rVert^2\\
+    \langle v,x-\hat x\rangle&=\langle \Pi v,\,Y-\hat Y\rangle
+  \end{aligned}$$</div>
+  <div class="highlight">Rotation alone reduces no error: it turns the task into quantizing the coordinates $Y_j$</div>
+</div>
+
+<!-- S08a1 — Haar Rotation Makes the Direction Uniform -->
+<div class="slide" data-slide-id="S08a1">
+  <h2>Haar Rotation Makes the Direction Uniform</h2>
+  <div class="divider"></div>
+  <div class="t8-cols">
+<div class="t8-fig" style="max-width:400px;">
+<svg viewBox="0 0 400 360" aria-hidden="true">
+  <circle cx="200" cy="180" r="140" fill="none" stroke="#8a94a0" stroke-width="2"/>
+  <circle cx="220.4" cy="41.5" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="336.1" cy="212.9" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="298.2" cy="80.2" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="160.8" cy="314.4" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="320.4" cy="108.6" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="202.3" cy="40.0" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="340.0" cy="180.8" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="235.3" cy="44.5" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="112.0" cy="288.9" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="64.6" cy="144.4" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="66.0" cy="139.4" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="60.1" cy="175.6" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="249.7" cy="49.1" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="267.8" cy="302.5" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="318.4" cy="105.3" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="213.9" cy="40.7" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="338.9" cy="162.5" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="185.3" cy="40.8" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="82.9" cy="103.3" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="314.3" cy="260.8" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="98.5" cy="83.6" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="305.8" cy="88.3" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="192.7" cy="40.2" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="339.8" cy="187.4" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="329.1" cy="125.9" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="98.0" cy="275.9" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="99.6" cy="82.4" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="125.6" cy="298.6" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="126.1" cy="61.1" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="149.5" cy="310.6" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="60.0" cy="177.9" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="117.5" cy="293.1" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="314.0" cy="261.3" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="78.0" cy="248.6" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="287.8" cy="70.9" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <circle cx="328.7" cy="124.9" r="6" fill="#4f7cb8" opacity="0.75"/>
+  <defs><marker id="t8-ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker></defs>
+  <line x1="200" y1="180" x2="315.5" y2="101.0" stroke="#003876" stroke-width="4" marker-end="url(#t8-ah2)"/>
+</svg>
+  <span class="fl fl-blue" style="left:64.9%;top:31.8%">$x$</span>
+  <span class="fl fl-grey" style="left:50.0%;top:95.8%">draws of $\Pi x$</span>
+</div>
+    <div>
+      <p><strong>Haar</strong> $\Pi$: $U\Pi$ has the law of $\Pi$, for every fixed orthogonal $U$</p>
+      <div class="math-block">$$\begin{aligned}
+        U(\Pi x)&=(U\Pi)\,x \;\overset{d}{=}\; \Pi x\\
+        \Rightarrow\; Y&=\Pi x\ \text{ is uniform on } S^{d-1}
+      \end{aligned}$$</div>
+      <p>Same law for every unit $x$; permutations are orthogonal, so all $Y_j$ share one law</p>
+    </div>
+  </div>
+</div>
+
+<!-- S08a2 — The Coordinates Share a Law, Not Independence -->
+<div class="slide" data-slide-id="S08a2">
+  <h2>The Coordinates Share a Law, Not Independence</h2>
+  <div class="divider"></div>
+  <div class="t8-cols">
+<div class="t8-fig" style="max-width:360px;">
+<svg viewBox="0 0 360 300" aria-hidden="true">
+  <line x1="40" y1="160" x2="320" y2="160" stroke="#b9c1ca" stroke-width="2"/>
+  <line x1="170" y1="30" x2="170" y2="290" stroke="#b9c1ca" stroke-width="2"/>
+  <circle cx="170" cy="160" r="110" fill="none" stroke="#5a6673" stroke-width="2.5"/>
+  <line x1="170" y1="160" x2="269.7" y2="113.5" stroke="#003876" stroke-width="3"/>
+  <line x1="269.7" y1="113.5" x2="269.7" y2="160" stroke="#8a94a0" stroke-width="2" stroke-dasharray="4 5"/>
+  <line x1="269.7" y1="113.5" x2="170" y2="113.5" stroke="#8a94a0" stroke-width="2" stroke-dasharray="4 5"/>
+  <line x1="170" y1="160" x2="269.7" y2="160" stroke="#c4572a" stroke-width="7"/>
+  <line x1="170" y1="160" x2="170" y2="113.5" stroke="#4f7cb8" stroke-width="7"/>
+  <circle cx="269.7" cy="113.5" r="7" fill="#003876"/>
+</svg>
+  <span class="fl fl-err" style="left:61.1%;top:60.0%">$Y_1$</span>
+  <span class="fl fl-lblue" style="left:41.0%;top:45.5%">$Y_2$</span>
+  <span class="fl fl-blue" style="left:81.0%;top:33.0%">$Y$</span>
+  <span class="fl fl-s" style="left:47.2%;top:6.5%">$Y_1^2+Y_2^2=1$</span>
+</div>
+    <div>
+      <div class="math-block">$$\begin{aligned}
+        &Y=\Pi x\ \text{ uniform on } S^{d-1},\ \text{every unit } x\\
+        &P \text{ a permutation} \;\Rightarrow\; PY\overset{d}{=}Y \;\Rightarrow\; Y_j\overset{d}{=}Y_1
+      \end{aligned}$$</div>
+      <p>Uniform is the only law on $S^{d-1}$ that every rotation leaves unchanged</p>
+      <div class="highlight">Same law, not independent: $\;\sum_j Y_j^2=1$</div>
+    </div>
+  </div>
+</div>
+
+<!-- S08b1 — A Sphere Coordinate Has an Exact Beta-Type Density -->
+<div class="slide" data-slide-id="S08b1">
+  <h2>A Sphere Coordinate Has an Exact Beta-Type Density</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$d\ge 2:\quad Y_j\sim f_d(t)=\frac{\Gamma(d/2)}{\sqrt\pi\,\Gamma\!\big(\frac{d-1}{2}\big)}\,(1-t^2)^{\frac{d-3}{2}},\quad -1\lt t\lt 1$$</div>
+  <ol class="t8-steps">
+    <li><strong>Domain:</strong> $|Y_j|\le 1$ because $\sum_j Y_j^2=1$</li>
+    <li><strong>Shape:</strong> the factor $(1-t^2)^{(d-3)/2}$; at $d=3$ it is $1$, so $f_3$ is uniform</li>
+    <li><strong>Constant:</strong> the Gamma ratio makes $\int_{-1}^{1}f_d=1$</li>
+  </ol>
+  <p class="muted">Same $f_d$ for every coordinate $j$ and every unit $x$</p>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; Lemma 1 (App. B, p. 16)</div>
+</div>
+
+<!-- S08b2 — Finite-Dimensional Marginals Differ from a Gaussian -->
+<div class="slide t8-tight" data-slide-id="S08b2">
+  <h2>Finite-Dimensional Marginals Differ from a Gaussian</h2>
+  <div class="divider"></div>
+<div class="t8-fig" style="max-width:760px;">
+<svg viewBox="0 0 900 270" aria-hidden="true">
+  <line x1="60" y1="236" x2="860" y2="236" stroke="#333" stroke-width="2"/>
+  <line x1="80" y1="236" x2="80" y2="244" stroke="#333" stroke-width="2"/>
+  <line x1="270.0" y1="236" x2="270.0" y2="244" stroke="#333" stroke-width="2"/>
+  <line x1="460" y1="236" x2="460" y2="244" stroke="#333" stroke-width="2"/>
+  <line x1="650.0" y1="236" x2="650.0" y2="244" stroke="#333" stroke-width="2"/>
+  <line x1="840" y1="236" x2="840" y2="244" stroke="#333" stroke-width="2"/>
+  <polyline points="80.0,236.0 80.0,213.0 840.0,213.0 840.0,236.0" fill="none" stroke="#8a94a0" stroke-width="4"/>
+  <polyline points="80.0,236.0 81.9,236.0 83.8,236.0 85.7,236.0 87.6,236.0 89.5,236.0 91.4,236.0 93.3,236.0 95.2,236.0 97.1,236.0 99.0,236.0 100.9,236.0 102.8,236.0 104.7,236.0 106.6,236.0 108.5,236.0 110.4,236.0 112.3,236.0 114.2,236.0 116.1,236.0 118.0,236.0 119.9,236.0 121.8,236.0 123.7,236.0 125.6,236.0 127.5,236.0 129.4,236.0 131.3,236.0 133.2,236.0 135.1,236.0 137.0,236.0 138.9,236.0 140.8,236.0 142.7,236.0 144.6,236.0 146.5,236.0 148.4,236.0 150.3,235.9 152.2,235.9 154.1,235.9 156.0,235.9 157.9,235.9 159.8,235.9 161.7,235.9 163.6,235.8 165.5,235.8 167.4,235.8 169.3,235.8 171.2,235.7 173.1,235.7 175.0,235.7 176.9,235.6 178.8,235.6 180.7,235.6 182.6,235.5 184.5,235.5 186.4,235.4 188.3,235.3 190.2,235.3 192.1,235.2 194.0,235.1 195.9,235.0 197.8,235.0 199.7,234.9 201.6,234.8 203.5,234.7 205.4,234.5 207.3,234.4 209.2,234.3 211.1,234.2 213.0,234.0 214.9,233.9 216.8,233.7 218.7,233.6 220.6,233.4 222.5,233.2 224.4,233.0 226.3,232.8 228.2,232.6 230.1,232.4 232.0,232.2 233.9,231.9 235.8,231.7 237.7,231.4 239.6,231.1 241.5,230.9 243.4,230.6 245.3,230.3 247.2,229.9 249.1,229.6 251.0,229.3 252.9,228.9 254.8,228.6 256.7,228.2 258.6,227.8 260.5,227.4 262.4,227.0 264.3,226.6 266.2,226.1 268.1,225.7 270.0,225.2 271.9,224.8 273.8,224.3 275.7,223.8 277.6,223.3 279.5,222.7 281.4,222.2 283.3,221.7 285.2,221.1 287.1,220.5 289.0,219.9 290.9,219.3 292.8,218.7 294.7,218.1 296.6,217.5 298.5,216.9 300.4,216.2 302.3,215.5 304.2,214.9 306.1,214.2 308.0,213.5 309.9,212.8 311.8,212.1 313.7,211.4 315.6,210.6 317.5,209.9 319.4,209.2 321.3,208.4 323.2,207.6 325.1,206.9 327.0,206.1 328.9,205.3 330.8,204.5 332.7,203.8 334.6,203.0 336.5,202.2 338.4,201.4 340.3,200.6 342.2,199.8 344.1,198.9 346.0,198.1 347.9,197.3 349.8,196.5 351.7,195.7 353.6,194.9 355.5,194.1 357.4,193.3 359.3,192.5 361.2,191.6 363.1,190.8 365.0,190.0 366.9,189.3 368.8,188.5 370.7,187.7 372.6,186.9 374.5,186.1 376.4,185.4 378.3,184.6 380.2,183.9 382.1,183.1 384.0,182.4 385.9,181.7 387.8,181.0 389.7,180.3 391.6,179.6 393.5,178.9 395.4,178.2 397.3,177.6 399.2,176.9 401.1,176.3 403.0,175.7 404.9,175.1 406.8,174.5 408.7,174.0 410.6,173.4 412.5,172.9 414.4,172.4 416.3,171.9 418.2,171.4 420.1,171.0 422.0,170.5 423.9,170.1 425.8,169.7 427.7,169.3 429.6,169.0 431.5,168.6 433.4,168.3 435.3,168.0 437.2,167.7 439.1,167.5 441.0,167.2 442.9,167.0 444.8,166.8 446.7,166.7 448.6,166.5 450.5,166.4 452.4,166.3 454.3,166.2 456.2,166.1 458.1,166.1 460.0,166.1 461.9,166.1 463.8,166.1 465.7,166.2 467.6,166.3 469.5,166.4 471.4,166.5 473.3,166.7 475.2,166.8 477.1,167.0 479.0,167.2 480.9,167.5 482.8,167.7 484.7,168.0 486.6,168.3 488.5,168.6 490.4,169.0 492.3,169.3 494.2,169.7 496.1,170.1 498.0,170.5 499.9,171.0 501.8,171.4 503.7,171.9 505.6,172.4 507.5,172.9 509.4,173.4 511.3,174.0 513.2,174.5 515.1,175.1 517.0,175.7 518.9,176.3 520.8,176.9 522.7,177.6 524.6,178.2 526.5,178.9 528.4,179.6 530.3,180.3 532.2,181.0 534.1,181.7 536.0,182.4 537.9,183.1 539.8,183.9 541.7,184.6 543.6,185.4 545.5,186.1 547.4,186.9 549.3,187.7 551.2,188.5 553.1,189.3 555.0,190.0 556.9,190.8 558.8,191.6 560.7,192.5 562.6,193.3 564.5,194.1 566.4,194.9 568.3,195.7 570.2,196.5 572.1,197.3 574.0,198.1 575.9,198.9 577.8,199.8 579.7,200.6 581.6,201.4 583.5,202.2 585.4,203.0 587.3,203.8 589.2,204.5 591.1,205.3 593.0,206.1 594.9,206.9 596.8,207.6 598.7,208.4 600.6,209.2 602.5,209.9 604.4,210.6 606.3,211.4 608.2,212.1 610.1,212.8 612.0,213.5 613.9,214.2 615.8,214.9 617.7,215.5 619.6,216.2 621.5,216.9 623.4,217.5 625.3,218.1 627.2,218.7 629.1,219.3 631.0,219.9 632.9,220.5 634.8,221.1 636.7,221.7 638.6,222.2 640.5,222.7 642.4,223.3 644.3,223.8 646.2,224.3 648.1,224.8 650.0,225.2 651.9,225.7 653.8,226.1 655.7,226.6 657.6,227.0 659.5,227.4 661.4,227.8 663.3,228.2 665.2,228.6 667.1,228.9 669.0,229.3 670.9,229.6 672.8,229.9 674.7,230.3 676.6,230.6 678.5,230.9 680.4,231.1 682.3,231.4 684.2,231.7 686.1,231.9 688.0,232.2 689.9,232.4 691.8,232.6 693.7,232.8 695.6,233.0 697.5,233.2 699.4,233.4 701.3,233.6 703.2,233.7 705.1,233.9 707.0,234.0 708.9,234.2 710.8,234.3 712.7,234.4 714.6,234.5 716.5,234.7 718.4,234.8 720.3,234.9 722.2,235.0 724.1,235.0 726.0,235.1 727.9,235.2 729.8,235.3 731.7,235.3 733.6,235.4 735.5,235.5 737.4,235.5 739.3,235.6 741.2,235.6 743.1,235.6 745.0,235.7 746.9,235.7 748.8,235.7 750.7,235.8 752.6,235.8 754.5,235.8 756.4,235.8 758.3,235.9 760.2,235.9 762.1,235.9 764.0,235.9 765.9,235.9 767.8,235.9 769.7,235.9 771.6,236.0 773.5,236.0 775.4,236.0 777.3,236.0 779.2,236.0 781.1,236.0 783.0,236.0 784.9,236.0 786.8,236.0 788.7,236.0 790.6,236.0 792.5,236.0 794.4,236.0 796.3,236.0 798.2,236.0 800.1,236.0 802.0,236.0 803.9,236.0 805.8,236.0 807.7,236.0 809.6,236.0 811.5,236.0 813.4,236.0 815.3,236.0 817.2,236.0 819.1,236.0 821.0,236.0 822.9,236.0 824.8,236.0 826.7,236.0 828.6,236.0 830.5,236.0 832.4,236.0 834.3,236.0 836.2,236.0 838.1,236.0 840.0,236.0" fill="none" stroke="#4f7cb8" stroke-width="4"/>
+  <polyline points="80.0,236.0 81.9,236.0 83.8,236.0 85.7,236.0 87.6,236.0 89.5,236.0 91.4,236.0 93.3,236.0 95.2,236.0 97.1,236.0 99.0,236.0 100.9,236.0 102.8,236.0 104.7,236.0 106.6,236.0 108.5,236.0 110.4,236.0 112.3,236.0 114.2,236.0 116.1,236.0 118.0,236.0 119.9,236.0 121.8,236.0 123.7,236.0 125.6,236.0 127.5,236.0 129.4,236.0 131.3,236.0 133.2,236.0 135.1,236.0 137.0,236.0 138.9,236.0 140.8,236.0 142.7,236.0 144.6,236.0 146.5,236.0 148.4,236.0 150.3,236.0 152.2,236.0 154.1,236.0 156.0,236.0 157.9,236.0 159.8,236.0 161.7,236.0 163.6,236.0 165.5,236.0 167.4,236.0 169.3,236.0 171.2,236.0 173.1,236.0 175.0,236.0 176.9,236.0 178.8,236.0 180.7,236.0 182.6,236.0 184.5,236.0 186.4,236.0 188.3,236.0 190.2,236.0 192.1,236.0 194.0,236.0 195.9,236.0 197.8,236.0 199.7,236.0 201.6,236.0 203.5,236.0 205.4,236.0 207.3,236.0 209.2,236.0 211.1,236.0 213.0,236.0 214.9,236.0 216.8,236.0 218.7,236.0 220.6,236.0 222.5,236.0 224.4,236.0 226.3,236.0 228.2,236.0 230.1,236.0 232.0,236.0 233.9,236.0 235.8,236.0 237.7,236.0 239.6,236.0 241.5,236.0 243.4,236.0 245.3,236.0 247.2,236.0 249.1,236.0 251.0,236.0 252.9,236.0 254.8,236.0 256.7,236.0 258.6,236.0 260.5,236.0 262.4,236.0 264.3,236.0 266.2,236.0 268.1,236.0 270.0,236.0 271.9,236.0 273.8,236.0 275.7,236.0 277.6,236.0 279.5,236.0 281.4,236.0 283.3,236.0 285.2,236.0 287.1,236.0 289.0,236.0 290.9,236.0 292.8,236.0 294.7,236.0 296.6,236.0 298.5,236.0 300.4,236.0 302.3,236.0 304.2,236.0 306.1,236.0 308.0,236.0 309.9,236.0 311.8,236.0 313.7,236.0 315.6,236.0 317.5,236.0 319.4,236.0 321.3,236.0 323.2,236.0 325.1,236.0 327.0,235.9 328.9,235.9 330.8,235.9 332.7,235.9 334.6,235.8 336.5,235.8 338.4,235.8 340.3,235.7 342.2,235.6 344.1,235.5 346.0,235.4 347.9,235.3 349.8,235.1 351.7,235.0 353.6,234.7 355.5,234.5 357.4,234.2 359.3,233.8 361.2,233.4 363.1,232.9 365.0,232.3 366.9,231.7 368.8,230.9 370.7,230.1 372.6,229.1 374.5,228.0 376.4,226.7 378.3,225.3 380.2,223.7 382.1,221.9 384.0,219.9 385.9,217.7 387.8,215.3 389.7,212.6 391.6,209.7 393.5,206.5 395.4,203.0 397.3,199.2 399.2,195.2 401.1,190.9 403.0,186.2 404.9,181.3 406.8,176.1 408.7,170.6 410.6,164.9 412.5,158.9 414.4,152.6 416.3,146.2 418.2,139.6 420.1,132.8 422.0,125.9 423.9,118.9 425.8,111.8 427.7,104.8 429.6,97.8 431.5,90.9 433.4,84.2 435.3,77.6 437.2,71.3 439.1,65.2 441.0,59.5 442.9,54.2 444.8,49.3 446.7,44.8 448.6,40.9 450.5,37.5 452.4,34.7 454.3,32.5 456.2,30.9 458.1,29.9 460.0,29.6 461.9,29.9 463.8,30.9 465.7,32.5 467.6,34.7 469.5,37.5 471.4,40.9 473.3,44.8 475.2,49.3 477.1,54.2 479.0,59.5 480.9,65.2 482.8,71.3 484.7,77.6 486.6,84.2 488.5,90.9 490.4,97.8 492.3,104.8 494.2,111.8 496.1,118.9 498.0,125.9 499.9,132.8 501.8,139.6 503.7,146.2 505.6,152.6 507.5,158.9 509.4,164.9 511.3,170.6 513.2,176.1 515.1,181.3 517.0,186.2 518.9,190.9 520.8,195.2 522.7,199.2 524.6,203.0 526.5,206.5 528.4,209.7 530.3,212.6 532.2,215.3 534.1,217.7 536.0,219.9 537.9,221.9 539.8,223.7 541.7,225.3 543.6,226.7 545.5,228.0 547.4,229.1 549.3,230.1 551.2,230.9 553.1,231.7 555.0,232.3 556.9,232.9 558.8,233.4 560.7,233.8 562.6,234.2 564.5,234.5 566.4,234.7 568.3,235.0 570.2,235.1 572.1,235.3 574.0,235.4 575.9,235.5 577.8,235.6 579.7,235.7 581.6,235.8 583.5,235.8 585.4,235.8 587.3,235.9 589.2,235.9 591.1,235.9 593.0,235.9 594.9,236.0 596.8,236.0 598.7,236.0 600.6,236.0 602.5,236.0 604.4,236.0 606.3,236.0 608.2,236.0 610.1,236.0 612.0,236.0 613.9,236.0 615.8,236.0 617.7,236.0 619.6,236.0 621.5,236.0 623.4,236.0 625.3,236.0 627.2,236.0 629.1,236.0 631.0,236.0 632.9,236.0 634.8,236.0 636.7,236.0 638.6,236.0 640.5,236.0 642.4,236.0 644.3,236.0 646.2,236.0 648.1,236.0 650.0,236.0 651.9,236.0 653.8,236.0 655.7,236.0 657.6,236.0 659.5,236.0 661.4,236.0 663.3,236.0 665.2,236.0 667.1,236.0 669.0,236.0 670.9,236.0 672.8,236.0 674.7,236.0 676.6,236.0 678.5,236.0 680.4,236.0 682.3,236.0 684.2,236.0 686.1,236.0 688.0,236.0 689.9,236.0 691.8,236.0 693.7,236.0 695.6,236.0 697.5,236.0 699.4,236.0 701.3,236.0 703.2,236.0 705.1,236.0 707.0,236.0 708.9,236.0 710.8,236.0 712.7,236.0 714.6,236.0 716.5,236.0 718.4,236.0 720.3,236.0 722.2,236.0 724.1,236.0 726.0,236.0 727.9,236.0 729.8,236.0 731.7,236.0 733.6,236.0 735.5,236.0 737.4,236.0 739.3,236.0 741.2,236.0 743.1,236.0 745.0,236.0 746.9,236.0 748.8,236.0 750.7,236.0 752.6,236.0 754.5,236.0 756.4,236.0 758.3,236.0 760.2,236.0 762.1,236.0 764.0,236.0 765.9,236.0 767.8,236.0 769.7,236.0 771.6,236.0 773.5,236.0 775.4,236.0 777.3,236.0 779.2,236.0 781.1,236.0 783.0,236.0 784.9,236.0 786.8,236.0 788.7,236.0 790.6,236.0 792.5,236.0 794.4,236.0 796.3,236.0 798.2,236.0 800.1,236.0 802.0,236.0 803.9,236.0 805.8,236.0 807.7,236.0 809.6,236.0 811.5,236.0 813.4,236.0 815.3,236.0 817.2,236.0 819.1,236.0 821.0,236.0 822.9,236.0 824.8,236.0 826.7,236.0 828.6,236.0 830.5,236.0 832.4,236.0 834.3,236.0 836.2,236.0 838.1,236.0 840.0,236.0" fill="none" stroke="#003876" stroke-width="4"/>
+</svg>
+  <span class="fl fl-s" style="left:8.9%;top:95.6%">$-1$</span>
+  <span class="fl fl-s" style="left:30.0%;top:95.6%">$-0.5$</span>
+  <span class="fl fl-s" style="left:51.1%;top:95.6%">$0$</span>
+  <span class="fl fl-s" style="left:72.2%;top:95.6%">$0.5$</span>
+  <span class="fl fl-s" style="left:93.3%;top:95.6%">$1$</span>
+  <span class="fl fl-grey" style="left:84.0%;top:71.5%">$d=3$</span>
+  <span class="fl fl-lblue" style="left:68.8%;top:66.7%">$d=16$</span>
+  <span class="fl fl-blue" style="left:62.5%;top:23.5%">$d=128$</span>
+  <span class="fl fl-l" style="left:4.4%;top:11.1%">$f_d(t)$</span>
+  <span class="fl " style="left:97.8%;top:87.4%">$t$</span>
+</div>
+  <p class="t8-key">Density $f_d(t)$ of one coordinate, unscaled $t$; $d=3$ is flat, larger $d$ concentrates with spread about $1/\sqrt d$</p>
+  <p>A <strong>marginal</strong> plot: one coordinate's law, not independent Gaussian coordinates</p>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; Lemma 1 (App. B, p. 16); our plot of $f_d$</div>
+</div>
+
+<!-- S09a — A Scaled Coordinate Approaches a Standard Gaussian -->
+<div class="slide t8-tight" data-slide-id="S09a">
+  <h2>A Scaled Coordinate Approaches a Standard Gaussian</h2>
+  <div class="divider"></div>
+<div class="t8-fig" style="max-width:900px;">
+<svg viewBox="0 0 900 270" aria-hidden="true">
+  <line x1="50" y1="236" x2="850" y2="236" stroke="#333" stroke-width="2"/>
+  <line x1="120" y1="236" x2="120" y2="244" stroke="#333" stroke-width="2"/>
+  <line x1="230" y1="236" x2="230" y2="244" stroke="#333" stroke-width="2"/>
+  <line x1="340" y1="236" x2="340" y2="244" stroke="#333" stroke-width="2"/>
+  <line x1="450" y1="236" x2="450" y2="244" stroke="#333" stroke-width="2"/>
+  <line x1="560" y1="236" x2="560" y2="244" stroke="#333" stroke-width="2"/>
+  <line x1="670" y1="236" x2="670" y2="244" stroke="#333" stroke-width="2"/>
+  <line x1="780" y1="236" x2="780" y2="244" stroke="#333" stroke-width="2"/>
+  <polyline points="259.5,236.0 259.5,91.7 640.5,91.7 640.5,236.0" fill="none" stroke="#8a94a0" stroke-width="4"/>
+  <polyline points="65.0,236.0 66.4,236.0 67.8,236.0 69.1,236.0 70.5,236.0 71.9,236.0 73.2,236.0 74.6,236.0 76.0,236.0 77.4,235.9 78.8,235.9 80.1,235.9 81.5,235.9 82.9,235.9 84.2,235.9 85.6,235.9 87.0,235.9 88.4,235.9 89.8,235.9 91.1,235.8 92.5,235.8 93.9,235.8 95.2,235.8 96.6,235.8 98.0,235.8 99.4,235.7 100.8,235.7 102.1,235.7 103.5,235.6 104.9,235.6 106.2,235.6 107.6,235.6 109.0,235.5 110.4,235.5 111.8,235.4 113.1,235.4 114.5,235.3 115.9,235.3 117.2,235.2 118.6,235.2 120.0,235.1 121.4,235.1 122.8,235.0 124.1,234.9 125.5,234.8 126.9,234.8 128.2,234.7 129.6,234.6 131.0,234.5 132.4,234.4 133.8,234.3 135.1,234.2 136.5,234.1 137.9,234.0 139.2,233.9 140.6,233.7 142.0,233.6 143.4,233.5 144.8,233.3 146.1,233.2 147.5,233.0 148.9,232.9 150.2,232.7 151.6,232.5 153.0,232.4 154.4,232.2 155.8,232.0 157.1,231.8 158.5,231.6 159.9,231.3 161.2,231.1 162.6,230.9 164.0,230.6 165.4,230.4 166.8,230.1 168.1,229.9 169.5,229.6 170.9,229.3 172.2,229.0 173.6,228.7 175.0,228.4 176.4,228.1 177.8,227.8 179.1,227.4 180.5,227.1 181.9,226.7 183.2,226.3 184.6,225.9 186.0,225.6 187.4,225.2 188.8,224.7 190.1,224.3 191.5,223.9 192.9,223.4 194.2,223.0 195.6,222.5 197.0,222.0 198.4,221.5 199.8,221.0 201.1,220.5 202.5,220.0 203.9,219.4 205.2,218.9 206.6,218.3 208.0,217.7 209.4,217.1 210.8,216.5 212.1,215.9 213.5,215.3 214.9,214.6 216.2,214.0 217.6,213.3 219.0,212.6 220.4,211.9 221.7,211.2 223.1,210.5 224.5,209.8 225.9,209.0 227.2,208.3 228.6,207.5 230.0,206.7 231.4,205.9 232.8,205.1 234.1,204.3 235.5,203.4 236.9,202.6 238.2,201.7 239.6,200.8 241.0,200.0 242.4,199.1 243.8,198.1 245.1,197.2 246.5,196.3 247.9,195.3 249.2,194.3 250.6,193.4 252.0,192.4 253.4,191.4 254.8,190.3 256.1,189.3 257.5,188.3 258.9,187.2 260.2,186.1 261.6,185.1 263.0,184.0 264.4,182.9 265.8,181.8 267.1,180.6 268.5,179.5 269.9,178.3 271.2,177.2 272.6,176.0 274.0,174.8 275.4,173.7 276.8,172.5 278.1,171.2 279.5,170.0 280.9,168.8 282.2,167.6 283.6,166.3 285.0,165.1 286.4,163.8 287.8,162.5 289.1,161.3 290.5,160.0 291.9,158.7 293.2,157.4 294.6,156.1 296.0,154.8 297.4,153.4 298.8,152.1 300.1,150.8 301.5,149.5 302.9,148.1 304.2,146.8 305.6,145.4 307.0,144.1 308.4,142.7 309.8,141.3 311.1,140.0 312.5,138.6 313.9,137.2 315.2,135.9 316.6,134.5 318.0,133.1 319.4,131.7 320.8,130.3 322.1,129.0 323.5,127.6 324.9,126.2 326.2,124.8 327.6,123.4 329.0,122.1 330.4,120.7 331.8,119.3 333.1,117.9 334.5,116.6 335.9,115.2 337.2,113.8 338.6,112.5 340.0,111.1 341.4,109.8 342.8,108.4 344.1,107.1 345.5,105.8 346.9,104.4 348.2,103.1 349.6,101.8 351.0,100.5 352.4,99.2 353.8,97.9 355.1,96.6 356.5,95.3 357.9,94.1 359.2,92.8 360.6,91.6 362.0,90.3 363.4,89.1 364.8,87.9 366.1,86.7 367.5,85.5 368.9,84.3 370.2,83.1 371.6,82.0 373.0,80.8 374.4,79.7 375.8,78.6 377.1,77.5 378.5,76.4 379.9,75.3 381.2,74.2 382.6,73.2 384.0,72.2 385.4,71.2 386.8,70.2 388.1,69.2 389.5,68.2 390.9,67.3 392.2,66.3 393.6,65.4 395.0,64.5 396.4,63.7 397.8,62.8 399.1,62.0 400.5,61.1 401.9,60.3 403.2,59.6 404.6,58.8 406.0,58.1 407.4,57.3 408.8,56.6 410.1,56.0 411.5,55.3 412.9,54.7 414.2,54.1 415.6,53.5 417.0,52.9 418.4,52.3 419.8,51.8 421.1,51.3 422.5,50.8 423.9,50.4 425.2,49.9 426.6,49.5 428.0,49.1 429.4,48.7 430.8,48.4 432.1,48.1 433.5,47.8 434.9,47.5 436.2,47.3 437.6,47.0 439.0,46.8 440.4,46.6 441.8,46.5 443.1,46.4 444.5,46.2 445.9,46.2 447.2,46.1 448.6,46.1 450.0,46.1 451.4,46.1 452.8,46.1 454.1,46.2 455.5,46.2 456.9,46.4 458.2,46.5 459.6,46.6 461.0,46.8 462.4,47.0 463.8,47.3 465.1,47.5 466.5,47.8 467.9,48.1 469.2,48.4 470.6,48.7 472.0,49.1 473.4,49.5 474.8,49.9 476.1,50.4 477.5,50.8 478.9,51.3 480.2,51.8 481.6,52.3 483.0,52.9 484.4,53.5 485.8,54.1 487.1,54.7 488.5,55.3 489.9,56.0 491.2,56.6 492.6,57.3 494.0,58.1 495.4,58.8 496.8,59.6 498.1,60.3 499.5,61.1 500.9,62.0 502.2,62.8 503.6,63.7 505.0,64.5 506.4,65.4 507.8,66.3 509.1,67.3 510.5,68.2 511.9,69.2 513.2,70.2 514.6,71.2 516.0,72.2 517.4,73.2 518.8,74.2 520.1,75.3 521.5,76.4 522.9,77.5 524.2,78.6 525.6,79.7 527.0,80.8 528.4,82.0 529.8,83.1 531.1,84.3 532.5,85.5 533.9,86.7 535.2,87.9 536.6,89.1 538.0,90.3 539.4,91.6 540.8,92.8 542.1,94.1 543.5,95.3 544.9,96.6 546.2,97.9 547.6,99.2 549.0,100.5 550.4,101.8 551.8,103.1 553.1,104.4 554.5,105.8 555.9,107.1 557.2,108.4 558.6,109.8 560.0,111.1 561.4,112.5 562.8,113.8 564.1,115.2 565.5,116.6 566.9,117.9 568.2,119.3 569.6,120.7 571.0,122.1 572.4,123.4 573.8,124.8 575.1,126.2 576.5,127.6 577.9,129.0 579.2,130.3 580.6,131.7 582.0,133.1 583.4,134.5 584.8,135.9 586.1,137.2 587.5,138.6 588.9,140.0 590.2,141.3 591.6,142.7 593.0,144.1 594.4,145.4 595.8,146.8 597.1,148.1 598.5,149.5 599.9,150.8 601.2,152.1 602.6,153.4 604.0,154.8 605.4,156.1 606.8,157.4 608.1,158.7 609.5,160.0 610.9,161.3 612.2,162.5 613.6,163.8 615.0,165.1 616.4,166.3 617.8,167.6 619.1,168.8 620.5,170.0 621.9,171.2 623.2,172.5 624.6,173.7 626.0,174.8 627.4,176.0 628.8,177.2 630.1,178.3 631.5,179.5 632.9,180.6 634.2,181.8 635.6,182.9 637.0,184.0 638.4,185.1 639.8,186.1 641.1,187.2 642.5,188.3 643.9,189.3 645.2,190.3 646.6,191.4 648.0,192.4 649.4,193.4 650.8,194.3 652.1,195.3 653.5,196.3 654.9,197.2 656.2,198.1 657.6,199.1 659.0,200.0 660.4,200.8 661.8,201.7 663.1,202.6 664.5,203.4 665.9,204.3 667.2,205.1 668.6,205.9 670.0,206.7 671.4,207.5 672.8,208.3 674.1,209.0 675.5,209.8 676.9,210.5 678.2,211.2 679.6,211.9 681.0,212.6 682.4,213.3 683.8,214.0 685.1,214.6 686.5,215.3 687.9,215.9 689.2,216.5 690.6,217.1 692.0,217.7 693.4,218.3 694.8,218.9 696.1,219.4 697.5,220.0 698.9,220.5 700.2,221.0 701.6,221.5 703.0,222.0 704.4,222.5 705.8,223.0 707.1,223.4 708.5,223.9 709.9,224.3 711.2,224.7 712.6,225.2 714.0,225.6 715.4,225.9 716.8,226.3 718.1,226.7 719.5,227.1 720.9,227.4 722.2,227.8 723.6,228.1 725.0,228.4 726.4,228.7 727.8,229.0 729.1,229.3 730.5,229.6 731.9,229.9 733.2,230.1 734.6,230.4 736.0,230.6 737.4,230.9 738.8,231.1 740.1,231.3 741.5,231.6 742.9,231.8 744.2,232.0 745.6,232.2 747.0,232.4 748.4,232.5 749.8,232.7 751.1,232.9 752.5,233.0 753.9,233.2 755.2,233.3 756.6,233.5 758.0,233.6 759.4,233.7 760.8,233.9 762.1,234.0 763.5,234.1 764.9,234.2 766.2,234.3 767.6,234.4 769.0,234.5 770.4,234.6 771.8,234.7 773.1,234.8 774.5,234.8 775.9,234.9 777.2,235.0 778.6,235.1 780.0,235.1 781.4,235.2 782.8,235.2 784.1,235.3 785.5,235.3 786.9,235.4 788.2,235.4 789.6,235.5 791.0,235.5 792.4,235.6 793.8,235.6 795.1,235.6 796.5,235.6 797.9,235.7 799.2,235.7 800.6,235.7 802.0,235.8 803.4,235.8 804.8,235.8 806.1,235.8 807.5,235.8 808.9,235.8 810.2,235.9 811.6,235.9 813.0,235.9 814.4,235.9 815.8,235.9 817.1,235.9 818.5,235.9 819.9,235.9 821.2,235.9 822.6,235.9 824.0,236.0 825.4,236.0 826.8,236.0 828.1,236.0 829.5,236.0 830.9,236.0 832.2,236.0 833.6,236.0 835.0,236.0" fill="none" stroke="#4f7cb8" stroke-width="4"/>
+  <polyline points="65.0,235.6 66.4,235.5 67.8,235.5 69.1,235.5 70.5,235.5 71.9,235.5 73.2,235.4 74.6,235.4 76.0,235.4 77.4,235.4 78.8,235.3 80.1,235.3 81.5,235.3 82.9,235.2 84.2,235.2 85.6,235.2 87.0,235.1 88.4,235.1 89.8,235.1 91.1,235.0 92.5,235.0 93.9,234.9 95.2,234.9 96.6,234.9 98.0,234.8 99.4,234.8 100.8,234.7 102.1,234.7 103.5,234.6 104.9,234.5 106.2,234.5 107.6,234.4 109.0,234.4 110.4,234.3 111.8,234.2 113.1,234.2 114.5,234.1 115.9,234.0 117.2,233.9 118.6,233.9 120.0,233.8 121.4,233.7 122.8,233.6 124.1,233.5 125.5,233.4 126.9,233.3 128.2,233.2 129.6,233.1 131.0,233.0 132.4,232.9 133.8,232.8 135.1,232.7 136.5,232.6 137.9,232.4 139.2,232.3 140.6,232.2 142.0,232.0 143.4,231.9 144.8,231.8 146.1,231.6 147.5,231.5 148.9,231.3 150.2,231.1 151.6,231.0 153.0,230.8 154.4,230.6 155.8,230.4 157.1,230.2 158.5,230.0 159.9,229.8 161.2,229.6 162.6,229.4 164.0,229.2 165.4,229.0 166.8,228.8 168.1,228.5 169.5,228.3 170.9,228.0 172.2,227.8 173.6,227.5 175.0,227.2 176.4,227.0 177.8,226.7 179.1,226.4 180.5,226.1 181.9,225.8 183.2,225.5 184.6,225.1 186.0,224.8 187.4,224.5 188.8,224.1 190.1,223.8 191.5,223.4 192.9,223.0 194.2,222.6 195.6,222.2 197.0,221.8 198.4,221.4 199.8,221.0 201.1,220.6 202.5,220.1 203.9,219.7 205.2,219.2 206.6,218.7 208.0,218.3 209.4,217.8 210.8,217.3 212.1,216.8 213.5,216.2 214.9,215.7 216.2,215.1 217.6,214.6 219.0,214.0 220.4,213.4 221.7,212.8 223.1,212.2 224.5,211.6 225.9,211.0 227.2,210.3 228.6,209.7 230.0,209.0 231.4,208.3 232.8,207.6 234.1,206.9 235.5,206.2 236.9,205.5 238.2,204.7 239.6,204.0 241.0,203.2 242.4,202.4 243.8,201.6 245.1,200.8 246.5,200.0 247.9,199.1 249.2,198.3 250.6,197.4 252.0,196.5 253.4,195.6 254.8,194.7 256.1,193.8 257.5,192.9 258.9,191.9 260.2,190.9 261.6,190.0 263.0,189.0 264.4,188.0 265.8,186.9 267.1,185.9 268.5,184.9 269.9,183.8 271.2,182.7 272.6,181.6 274.0,180.5 275.4,179.4 276.8,178.3 278.1,177.2 279.5,176.0 280.9,174.8 282.2,173.6 283.6,172.4 285.0,171.2 286.4,170.0 287.8,168.8 289.1,167.5 290.5,166.3 291.9,165.0 293.2,163.7 294.6,162.4 296.0,161.1 297.4,159.8 298.8,158.5 300.1,157.2 301.5,155.8 302.9,154.4 304.2,153.1 305.6,151.7 307.0,150.3 308.4,148.9 309.8,147.5 311.1,146.1 312.5,144.7 313.9,143.2 315.2,141.8 316.6,140.4 318.0,138.9 319.4,137.4 320.8,136.0 322.1,134.5 323.5,133.0 324.9,131.5 326.2,130.1 327.6,128.6 329.0,127.1 330.4,125.6 331.8,124.1 333.1,122.6 334.5,121.1 335.9,119.5 337.2,118.0 338.6,116.5 340.0,115.0 341.4,113.5 342.8,112.0 344.1,110.5 345.5,109.0 346.9,107.5 348.2,106.0 349.6,104.5 351.0,103.0 352.4,101.5 353.8,100.0 355.1,98.5 356.5,97.0 357.9,95.5 359.2,94.1 360.6,92.6 362.0,91.2 363.4,89.7 364.8,88.3 366.1,86.8 367.5,85.4 368.9,84.0 370.2,82.6 371.6,81.2 373.0,79.9 374.4,78.5 375.8,77.2 377.1,75.8 378.5,74.5 379.9,73.2 381.2,71.9 382.6,70.6 384.0,69.4 385.4,68.1 386.8,66.9 388.1,65.7 389.5,64.5 390.9,63.4 392.2,62.2 393.6,61.1 395.0,60.0 396.4,58.9 397.8,57.8 399.1,56.8 400.5,55.7 401.9,54.7 403.2,53.8 404.6,52.8 406.0,51.9 407.4,51.0 408.8,50.1 410.1,49.2 411.5,48.4 412.9,47.6 414.2,46.8 415.6,46.0 417.0,45.3 418.4,44.6 419.8,43.9 421.1,43.3 422.5,42.7 423.9,42.1 425.2,41.5 426.6,41.0 428.0,40.5 429.4,40.0 430.8,39.6 432.1,39.1 433.5,38.8 434.9,38.4 436.2,38.1 437.6,37.8 439.0,37.5 440.4,37.3 441.8,37.1 443.1,36.9 444.5,36.8 445.9,36.7 447.2,36.6 448.6,36.5 450.0,36.5 451.4,36.5 452.8,36.6 454.1,36.7 455.5,36.8 456.9,36.9 458.2,37.1 459.6,37.3 461.0,37.5 462.4,37.8 463.8,38.1 465.1,38.4 466.5,38.8 467.9,39.1 469.2,39.6 470.6,40.0 472.0,40.5 473.4,41.0 474.8,41.5 476.1,42.1 477.5,42.7 478.9,43.3 480.2,43.9 481.6,44.6 483.0,45.3 484.4,46.0 485.8,46.8 487.1,47.6 488.5,48.4 489.9,49.2 491.2,50.1 492.6,51.0 494.0,51.9 495.4,52.8 496.8,53.8 498.1,54.7 499.5,55.7 500.9,56.8 502.2,57.8 503.6,58.9 505.0,60.0 506.4,61.1 507.8,62.2 509.1,63.4 510.5,64.5 511.9,65.7 513.2,66.9 514.6,68.1 516.0,69.4 517.4,70.6 518.8,71.9 520.1,73.2 521.5,74.5 522.9,75.8 524.2,77.2 525.6,78.5 527.0,79.9 528.4,81.2 529.8,82.6 531.1,84.0 532.5,85.4 533.9,86.8 535.2,88.3 536.6,89.7 538.0,91.2 539.4,92.6 540.8,94.1 542.1,95.5 543.5,97.0 544.9,98.5 546.2,100.0 547.6,101.5 549.0,103.0 550.4,104.5 551.8,106.0 553.1,107.5 554.5,109.0 555.9,110.5 557.2,112.0 558.6,113.5 560.0,115.0 561.4,116.5 562.8,118.0 564.1,119.5 565.5,121.1 566.9,122.6 568.2,124.1 569.6,125.6 571.0,127.1 572.4,128.6 573.8,130.1 575.1,131.5 576.5,133.0 577.9,134.5 579.2,136.0 580.6,137.4 582.0,138.9 583.4,140.4 584.8,141.8 586.1,143.2 587.5,144.7 588.9,146.1 590.2,147.5 591.6,148.9 593.0,150.3 594.4,151.7 595.8,153.1 597.1,154.4 598.5,155.8 599.9,157.2 601.2,158.5 602.6,159.8 604.0,161.1 605.4,162.4 606.8,163.7 608.1,165.0 609.5,166.3 610.9,167.5 612.2,168.8 613.6,170.0 615.0,171.2 616.4,172.4 617.8,173.6 619.1,174.8 620.5,176.0 621.9,177.2 623.2,178.3 624.6,179.4 626.0,180.5 627.4,181.6 628.8,182.7 630.1,183.8 631.5,184.9 632.9,185.9 634.2,186.9 635.6,188.0 637.0,189.0 638.4,190.0 639.8,190.9 641.1,191.9 642.5,192.9 643.9,193.8 645.2,194.7 646.6,195.6 648.0,196.5 649.4,197.4 650.8,198.3 652.1,199.1 653.5,200.0 654.9,200.8 656.2,201.6 657.6,202.4 659.0,203.2 660.4,204.0 661.8,204.7 663.1,205.5 664.5,206.2 665.9,206.9 667.2,207.6 668.6,208.3 670.0,209.0 671.4,209.7 672.8,210.3 674.1,211.0 675.5,211.6 676.9,212.2 678.2,212.8 679.6,213.4 681.0,214.0 682.4,214.6 683.8,215.1 685.1,215.7 686.5,216.2 687.9,216.8 689.2,217.3 690.6,217.8 692.0,218.3 693.4,218.7 694.8,219.2 696.1,219.7 697.5,220.1 698.9,220.6 700.2,221.0 701.6,221.4 703.0,221.8 704.4,222.2 705.8,222.6 707.1,223.0 708.5,223.4 709.9,223.8 711.2,224.1 712.6,224.5 714.0,224.8 715.4,225.1 716.8,225.5 718.1,225.8 719.5,226.1 720.9,226.4 722.2,226.7 723.6,227.0 725.0,227.2 726.4,227.5 727.8,227.8 729.1,228.0 730.5,228.3 731.9,228.5 733.2,228.8 734.6,229.0 736.0,229.2 737.4,229.4 738.8,229.6 740.1,229.8 741.5,230.0 742.9,230.2 744.2,230.4 745.6,230.6 747.0,230.8 748.4,231.0 749.8,231.1 751.1,231.3 752.5,231.5 753.9,231.6 755.2,231.8 756.6,231.9 758.0,232.0 759.4,232.2 760.8,232.3 762.1,232.4 763.5,232.6 764.9,232.7 766.2,232.8 767.6,232.9 769.0,233.0 770.4,233.1 771.8,233.2 773.1,233.3 774.5,233.4 775.9,233.5 777.2,233.6 778.6,233.7 780.0,233.8 781.4,233.9 782.8,233.9 784.1,234.0 785.5,234.1 786.9,234.2 788.2,234.2 789.6,234.3 791.0,234.4 792.4,234.4 793.8,234.5 795.1,234.5 796.5,234.6 797.9,234.7 799.2,234.7 800.6,234.8 802.0,234.8 803.4,234.9 804.8,234.9 806.1,234.9 807.5,235.0 808.9,235.0 810.2,235.1 811.6,235.1 813.0,235.1 814.4,235.2 815.8,235.2 817.1,235.2 818.5,235.3 819.9,235.3 821.2,235.3 822.6,235.4 824.0,235.4 825.4,235.4 826.8,235.4 828.1,235.5 829.5,235.5 830.9,235.5 832.2,235.5 833.6,235.5 835.0,235.6" fill="none" stroke="#003876" stroke-width="3.5" stroke-dasharray="10 7"/>
+</svg>
+  <span class="fl fl-s" style="left:13.3%;top:95.6%">$-3$</span>
+  <span class="fl fl-s" style="left:25.6%;top:95.6%">$-2$</span>
+  <span class="fl fl-s" style="left:37.8%;top:95.6%">$-1$</span>
+  <span class="fl fl-s" style="left:50.0%;top:95.6%">$0$</span>
+  <span class="fl fl-s" style="left:62.2%;top:95.6%">$1$</span>
+  <span class="fl fl-s" style="left:74.4%;top:95.6%">$2$</span>
+  <span class="fl fl-s" style="left:86.7%;top:95.6%">$3$</span>
+  <span class="fl fl-grey" style="left:21.3%;top:32.5%">$d=3$</span>
+  <span class="fl fl-lblue" style="left:16.4%;top:70.7%">$d=16$</span>
+  <span class="fl fl-blue" style="left:73.8%;top:55.8%">$\mathcal N(0,1)$</span>
+  <span class="fl " style="left:97.8%;top:79.3%">$\sqrt d\,Y_1$</span>
+</div>
+  <div class="math-block">$$\sqrt d\,Y_1\ \Rightarrow\ \mathcal N(0,1)\qquad (d\to\infty)$$</div>
+  <p>Asymptotic: a large-$d$ approximation for <strong>one</strong> coordinate, not the exact finite-$d$ law</p>
+</div>
+
+<!-- S09b — A Moment Check Does Not Prove a Tail Bound -->
+<div class="slide" data-slide-id="S09b">
+  <h2>A Moment Check Does Not Prove a Tail Bound</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\mathbb E\big[(\sqrt d\,Y_1)^4\big]=\frac{3d}{d+2}\lt 3\qquad\text{(Gaussian value: }3)$$</div>
+  <div class="grid-2">
+    <div class="card t8-card"><p><strong>At every finite $d$:</strong> $|Y_j|\le 1$ and $\sum_j Y_j^2=1$, so never iid Gaussian</p></div>
+    <div class="card t8-card"><p><strong>Does not follow:</strong> smaller tails at every threshold, independence, or outlier removal</p></div>
+  </div>
+  <div class="highlight">The proof needs only the shared law of each $Y_j$</div>
+</div>
+
+<!-- S10a — One Coordinate Law Supports a Shared Scalar Codebook -->
+<div class="slide t8-tight" data-slide-id="S10a">
+  <h2>One Coordinate Law Supports a Shared Scalar Codebook</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">$f_d$, same for every $j$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">one $b$-bit codebook, offline per $(d,b)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">every $Y_j$ of every vector</div>
+  </div>
+<div class="t8-fig" style="max-width:900px;">
+<svg viewBox="0 0 900 160" aria-hidden="true">
+  <polyline points="60.0,107.1 63.0,107.0 66.0,106.8 69.0,106.7 72.0,106.5 75.0,106.3 78.0,106.1 81.0,105.9 84.0,105.7 87.0,105.5 90.0,105.3 93.0,105.1 96.0,104.8 99.0,104.6 102.0,104.3 105.0,104.1 108.0,103.8 111.0,103.5 114.0,103.2 117.0,102.9 120.0,102.6 123.0,102.2 126.0,101.9 129.0,101.5 132.0,101.1 135.0,100.8 138.0,100.4 141.0,100.0 144.0,99.5 147.0,99.1 150.0,98.7 153.0,98.2 156.0,97.7 159.0,97.2 162.0,96.7 165.0,96.2 168.0,95.7 171.0,95.1 174.0,94.6 177.0,94.0 180.0,93.4 183.0,92.8 186.0,92.2 189.0,91.6 192.0,90.9 195.0,90.2 198.0,89.6 201.0,88.9 204.0,88.2 207.0,87.4 210.0,86.7 213.0,86.0 216.0,85.2 219.0,84.4 222.0,83.6 225.0,82.8 228.0,82.0 231.0,81.1 234.0,80.3 237.0,79.4 240.0,78.6 243.0,77.7 246.0,76.8 249.0,75.9 252.0,74.9 255.0,74.0 258.0,73.1 261.0,72.1 264.0,71.2 267.0,70.2 270.0,69.2 273.0,68.2 276.0,67.3 279.0,66.3 282.0,65.3 285.0,64.3 288.0,63.2 291.0,62.2 294.0,61.2 297.0,60.2 300.0,59.2 303.0,58.2 306.0,57.2 309.0,56.1 312.0,55.1 315.0,54.1 318.0,53.1 321.0,52.1 324.0,51.1 327.0,50.1 330.0,49.2 333.0,48.2 336.0,47.2 339.0,46.3 342.0,45.4 345.0,44.4 348.0,43.5 351.0,42.6 354.0,41.7 357.0,40.9 360.0,40.0 363.0,39.2 366.0,38.4 369.0,37.6 372.0,36.8 375.0,36.1 378.0,35.3 381.0,34.6 384.0,34.0 387.0,33.3 390.0,32.7 393.0,32.1 396.0,31.5 399.0,30.9 402.0,30.4 405.0,29.9 408.0,29.4 411.0,29.0 414.0,28.6 417.0,28.2 420.0,27.9 423.0,27.6 426.0,27.3 429.0,27.0 432.0,26.8 435.0,26.6 438.0,26.5 441.0,26.4 444.0,26.3 447.0,26.2 450.0,26.2 453.0,26.2 456.0,26.3 459.0,26.4 462.0,26.5 465.0,26.6 468.0,26.8 471.0,27.0 474.0,27.3 477.0,27.6 480.0,27.9 483.0,28.2 486.0,28.6 489.0,29.0 492.0,29.4 495.0,29.9 498.0,30.4 501.0,30.9 504.0,31.5 507.0,32.1 510.0,32.7 513.0,33.3 516.0,34.0 519.0,34.6 522.0,35.3 525.0,36.1 528.0,36.8 531.0,37.6 534.0,38.4 537.0,39.2 540.0,40.0 543.0,40.9 546.0,41.7 549.0,42.6 552.0,43.5 555.0,44.4 558.0,45.4 561.0,46.3 564.0,47.2 567.0,48.2 570.0,49.2 573.0,50.1 576.0,51.1 579.0,52.1 582.0,53.1 585.0,54.1 588.0,55.1 591.0,56.1 594.0,57.2 597.0,58.2 600.0,59.2 603.0,60.2 606.0,61.2 609.0,62.2 612.0,63.2 615.0,64.3 618.0,65.3 621.0,66.3 624.0,67.3 627.0,68.2 630.0,69.2 633.0,70.2 636.0,71.2 639.0,72.1 642.0,73.1 645.0,74.0 648.0,74.9 651.0,75.9 654.0,76.8 657.0,77.7 660.0,78.6 663.0,79.4 666.0,80.3 669.0,81.1 672.0,82.0 675.0,82.8 678.0,83.6 681.0,84.4 684.0,85.2 687.0,86.0 690.0,86.7 693.0,87.4 696.0,88.2 699.0,88.9 702.0,89.6 705.0,90.2 708.0,90.9 711.0,91.6 714.0,92.2 717.0,92.8 720.0,93.4 723.0,94.0 726.0,94.6 729.0,95.1 732.0,95.7 735.0,96.2 738.0,96.7 741.0,97.2 744.0,97.7 747.0,98.2 750.0,98.7 753.0,99.1 756.0,99.5 759.0,100.0 762.0,100.4 765.0,100.8 768.0,101.1 771.0,101.5 774.0,101.9 777.0,102.2 780.0,102.6 783.0,102.9 786.0,103.2 789.0,103.5 792.0,103.8 795.0,104.1 798.0,104.3 801.0,104.6 804.0,104.8 807.0,105.1 810.0,105.3 813.0,105.5 816.0,105.7 819.0,105.9 822.0,106.1 825.0,106.3 828.0,106.5 831.0,106.7 834.0,106.8 837.0,107.0 840.0,107.1" fill="none" stroke="#c9d3df" stroke-width="3"/>
+  <line x1="40" y1="110" x2="860" y2="110" stroke="#333" stroke-width="2"/>
+  <line x1="302.8" y1="20" x2="302.8" y2="125" stroke="#8a94a0" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <line x1="450.0" y1="20" x2="450.0" y2="125" stroke="#8a94a0" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <line x1="597.2" y1="20" x2="597.2" y2="125" stroke="#8a94a0" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <circle cx="223.4" cy="110" r="9" fill="#003876"/>
+  <circle cx="382.1" cy="110" r="9" fill="#003876"/>
+  <circle cx="517.9" cy="110" r="9" fill="#003876"/>
+  <circle cx="676.6" cy="110" r="9" fill="#003876"/>
+</svg>
+  <span class="fl fl-blue" style="left:24.8%;top:88.8%">$c_1$</span>
+  <span class="fl fl-blue" style="left:42.5%;top:88.8%">$c_2$</span>
+  <span class="fl fl-blue" style="left:57.5%;top:88.8%">$c_3$</span>
+  <span class="fl fl-blue" style="left:75.2%;top:88.8%">$c_4$</span>
+  <span class="fl " style="left:97.8%;top:50.0%">$t\sqrt d$</span>
+</div>
+  <p class="t8-key">$b=2$: four levels over the coordinate density, on the $t\sqrt d$ scale</p>
+  <p>The law of $Y_j$ does not depend on $x$: no fitting to each incoming vector</p>
+</div>
+
+<!-- S10b — Optimal Cost Requires an Optimal Codebook -->
+<div class="slide" data-slide-id="S10b">
+  <h2>Optimal Cost Requires an Optimal Codebook</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$C(f_d,b)=\min_{c_1\le\dots\le c_K}\ \mathbb E\,\min_k\,(Y_1-c_k)^2,\qquad K=2^b$$</div>
+  <div class="card t8-card">
+    <p><strong>Recall.</strong> Optimal levels: cell conditional means; thresholds: midpoints. A Lloyd fixed point need not be optimal</p>
+  </div>
+  <div class="grid-2">
+    <div class="card t8-card"><p><strong>Construction:</strong> a codebook for $f_d$, computed once per $(d,b)$, no data</p></div>
+    <div class="card t8-card"><p><strong>Theorem's assumption:</strong> levels that attain $C(f_d,b)$</p></div>
+  </div>
+</div>
+
+<!-- S11a — Encode by Rotating and Storing Coordinate Indices -->
+<div class="slide" data-slide-id="S11a">
+  <h2>Encode by Rotating and Storing Coordinate Indices</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">unit $x$</div>
+    <div class="diagram-arrow">$\xrightarrow{\ \Pi\ }$</div>
+    <div class="diagram-box">$Y=\Pi x$</div>
+    <div class="diagram-arrow">$\xrightarrow{\ \text{nearest level}\ }$</div>
+    <div class="diagram-box filled">$\mathrm{idx}_1,\dots,\mathrm{idx}_d$: $b$ bits each</div>
+  </div>
+  <div class="t8-algo">
+    <p class="t8-algo-h">Algorithm 1 (TurboQuant<sub>mse</sub>) &middot; public: $\Pi$ and $c_1,\dots,c_{2^b}$</p>
+    <ol>
+      <li>Rotate: $\;Y=\Pi x$</li>
+      <li>Index: $\;\mathrm{idx}_j=\arg\min_k |Y_j-c_k|$, $\;j=1,\dots,d\;$ &rarr; store $bd$ bits</li>
+    </ol>
+  </div>
+  <p>The code is the index vector, not the rotated floats. $\Pi$ and the levels are shared</p>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; Algorithm 1 (p. 5)</div>
+</div>
+
+<!-- S11b — Decode the Levels and Rotate Back -->
+<div class="slide" data-slide-id="S11b">
+  <h2>Decode the Levels and Rotate Back</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">$\mathrm{idx}_1,\dots,\mathrm{idx}_d$</div>
+    <div class="diagram-arrow">$\xrightarrow{\ \text{look up}\ }$</div>
+    <div class="diagram-box">$\hat Y_j=c_{\mathrm{idx}_j}$</div>
+    <div class="diagram-arrow">$\xrightarrow{\ \Pi^{\top}\ }$</div>
+    <div class="diagram-box filled">$\hat x=\Pi^{\top}\hat Y$</div>
+  </div>
+  <div class="t8-algo">
+    <p class="t8-algo-h">Algorithm 1, decoder</p>
+    <ol style="counter-reset:t8-step 2">
+      <li>Reconstruct, derotate: $\;\hat Y_j=c_{\mathrm{idx}_j}$, $\;\hat x=\Pi^{\top}\hat Y$</li>
+    </ol>
+  </div>
+  <p>Non-unit vector: quantize $x/\lVert x\rVert$ and store $\lVert x\rVert$ separately</p>
+  <p class="muted">$bd$ bits is the index payload only, not the total storage</p>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; Algorithm 1 (p. 5); norms (p. 3)</div>
+</div>
+
+<!-- S12a — Rotation Turns Vector Error into a Sum of Scalar Errors -->
+<div class="slide" data-slide-id="S12a">
+  <h2>Rotation Turns Vector Error into a Sum of Scalar Errors</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \lVert x-\hat x\rVert^2 &= \lVert Y-\hat Y\rVert^2 &&\text{(orthogonal } \Pi\text{, page 10)}\\
+    &= \textstyle\sum_{j=1}^{d}\big(Y_j-Q(Y_j)\big)^2 &&\text{(squared norm)}
+  \end{aligned}$$</div>
+<div class="t8-fig" style="max-width:1000px;">
+<svg viewBox="0 0 1000 150" aria-hidden="true">
+  <line x1="60" y1="40" x2="740" y2="40" stroke="#333" stroke-width="2"/>
+  <line x1="60" y1="30" x2="60" y2="50" stroke="#333" stroke-width="2"/>
+  <line x1="740" y1="30" x2="740" y2="50" stroke="#333" stroke-width="2"/>
+  <rect x="60" y="60" width="170" height="50" fill="#003876"/>
+  <rect x="230" y="60" width="100" height="50" fill="#4f7cb8"/>
+  <rect x="330" y="60" width="190" height="50" fill="#003876"/>
+  <rect x="520" y="60" width="80" height="50" fill="#ffffff" stroke="#8a94a0" stroke-width="2" stroke-dasharray="5 5"/>
+  <rect x="600" y="60" width="140" height="50" fill="#4f7cb8"/>
+</svg>
+  <span class="fl fl-white" style="left:14.5%;top:56.7%">$e_1^2$</span>
+  <span class="fl fl-white" style="left:28.0%;top:56.7%">$e_2^2$</span>
+  <span class="fl fl-white" style="left:42.5%;top:56.7%">$e_3^2$</span>
+  <span class="fl" style="left:56.0%;top:56.7%">$\cdots$</span>
+  <span class="fl fl-white" style="left:67.0%;top:56.7%">$e_d^2$</span>
+  <span class="fl fl-s fl-bg" style="left:40.0%;top:26.7%">$\lVert x-\hat x\rVert^2$</span>
+  <span class="fl fl-s" style="left:87.0%;top:56.7%">$e_j=Y_j-Q(Y_j)$</span>
+  <span class="fl fl-s fl-grey" style="left:40.0%;top:90.0%">segment lengths illustrative</span>
+</div>
+  <p class="muted">Exact for every fixed unit $x$ and every draw of $\Pi$. $Q$ = nearest-level map</p>
+</div>
+
+<!-- S12b — Linearity Uses the Marginals Without Independence -->
+<div class="slide" data-slide-id="S12b">
+  <h2>Linearity Uses the Marginals Without Independence</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb E_\Pi\,\lVert x-\hat x\rVert^2 &= \textstyle\sum_{j=1}^{d}\mathbb E\,\big(Y_j-Q(Y_j)\big)^2 &&\text{(linearity)}\\
+    &= d\,\mathbb E\,\big(Y_1-Q(Y_1)\big)^2 &&\text{(every } Y_j\sim f_d)
+  \end{aligned}$$</div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">$\mathbb E$ of a sum</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">sum of $\mathbb E$'s</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">each term needs only the law of $Y_j$</div>
+  </div>
+  <div class="highlight">Linearity needs <strong>no independence</strong>: no cross terms appear</div>
+</div>
+
+<!-- S12c — Optimal Scalar Levels Give d Times the Optimal Cost -->
+<div class="slide" data-slide-id="S12c">
+  <h2>Optimal Scalar Levels Give $d$ Times the Optimal Cost</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$d\,\mathbb E\,\big(Y_1-Q(Y_1)\big)^2 = d\,{\textstyle\int_{-1}^{1}}\big(t-Q(t)\big)^2 f_d(t)\,dt$$</div>
+  <div class="grid-2">
+    <div class="card t8-card"><p><strong>Any scalar $Q$:</strong> the integral above, exactly</p></div>
+    <div class="card t8-card"><p><strong>Optimal $Q$ only:</strong> $\;D_{\mathrm{mse}}=d\,C(f_d,b)$</p></div>
+  </div>
+  <p>Exact for every $d\ge 2$ and every unit $x$</p>
+  <p class="muted">The reported $4^{-b}$ bound (page 31) is a separate step</p>
+</div>
+
+<!-- S13a — One-Bit Scalar Error Is a Quadratic in the Amplitude -->
+<div class="slide" data-slide-id="S13a">
+  <h2>One-Bit Scalar Error Is a Quadratic in the Amplitude</h2>
+  <div class="divider"></div>
+  <p>One bit, levels $\{-c,+c\}$: $\;Q(t)=c\,\mathrm{sign}(t)$</p>
+  <div class="math-block">$$\mathbb E\,(Y_1-c\,\mathrm{sign}\,Y_1)^2=\mathbb E\,Y_1^2-2c\,\mathbb E|Y_1|+c^2=\tfrac1d-2c\,c_d+c^2,\qquad c_d:=\mathbb E|Y_1|$$</div>
+  <div class="grid-2">
+    <div class="card t8-card"><p>$\mathbb E\,Y_1^2=1/d$: the $d$ squares sum to $1$ and share one law</p></div>
+    <div class="card t8-card"><p>$Y_1\,\mathrm{sign}(Y_1)=|Y_1|$: cross term $-2c\,c_d$</p></div>
+  </div>
+</div>
+
+<!-- S13b — The Best Amplitude Gives Total Error 1−d c_d² -->
+<div class="slide" data-slide-id="S13b">
+  <h2>The Best Amplitude Gives Total Error $1-d\,c_d^2$</h2>
+  <div class="divider"></div>
+  <div class="t8-cols">
+<div class="t8-fig" style="max-width:420px;">
+<svg viewBox="0 0 420 280" aria-hidden="true">
+  <line x1="40" y1="240" x2="400" y2="240" stroke="#333" stroke-width="2"/>
+  <line x1="40" y1="240" x2="40" y2="20" stroke="#333" stroke-width="2"/>
+  <polyline points="60,40.0 80,70.5 100,96.9 120,119.2 140,137.5 160,151.7 180,161.9 200,168.0 220,170.0 240,168.0 260,161.9 280,151.7 300,137.5 320,119.2 340,96.9 360,70.5 380,40.0" fill="none" stroke="#003876" stroke-width="3.5"/>
+  <line x1="220" y1="170" x2="220" y2="240" stroke="#8a94a0" stroke-width="2" stroke-dasharray="4 5"/>
+  <circle cx="220" cy="170" r="7" fill="#c4572a"/>
+</svg>
+  <span class="fl fl-s" style="left:96.4%;top:85.7%">$c$</span>
+  <span class="fl fl-err" style="left:52.4%;top:94.0%">$c_d$</span>
+  <span class="fl fl-s fl-err" style="left:72.0%;top:68.0%">$\tfrac1d-c_d^2$</span>
+  <span class="fl fl-s fl-l" style="left:11.5%;top:6.0%">error, illustrative</span>
+</div>
+    <div>
+      <div class="math-block">$$\begin{aligned}
+        \text{minimised at } c&=c_d=\tfrac{\Gamma(d/2)}{\sqrt\pi\,\Gamma((d+1)/2)}\\
+        D_{\mathrm{mse}}(1)&=d\big(\tfrac1d-c_d^2\big)=1-d\,c_d^2
+      \end{aligned}$$</div>
+      <p>Multiply the per-coordinate minimum by the $d$ coordinates</p>
+    </div>
+  </div>
+</div>
+
+<!-- S13c — The Finite-Dimensional Values Are Not the Gaussian Limit -->
+<div class="slide" data-slide-id="S13c">
+  <h2>The Finite-Dimensional Values Are Not the Gaussian Limit</h2>
+  <div class="divider"></div>
+  <table class="t8-tab">
+    <tr><th class="t8-rowh">dimension $d$</th><th>$3$</th><th>$16$</th><th>$128$</th><th>$1536$</th></tr>
+    <tr><td class="t8-rowh">one-bit MSE $\;1-d\,c_d^2$</td><td>$0.2500$</td><td>$0.3432$</td><td>$0.3609$</td><td>$0.3632$</td></tr>
+  </table>
+  <p>Exact at each $d$, increasing in $d$ toward the Gaussian-limit value $1-2/\pi\approx0.3634$ (page 30)</p>
+  <p class="muted">Best symmetric sign quantizer $\pm c_d$ at each $d$</p>
+</div>
+
+<!-- S14a — Rotational Symmetry Forces the Mean Along x -->
+<div class="slide" data-slide-id="S14a">
+  <h2>Rotational Symmetry Forces the Mean Along $x$</h2>
+  <div class="divider"></div>
+<div class="t8-fig" style="max-width:660px;">
+<svg viewBox="0 0 800 280" aria-hidden="true">
+  <defs><marker id="k4-ahC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker></defs>
+  <line x1="80" y1="150" x2="420" y2="70" stroke="#b9c1ca" stroke-width="2"/>
+  <line x1="80" y1="150" x2="420" y2="230" stroke="#b9c1ca" stroke-width="2"/>
+  <line x1="80" y1="150" x2="560" y2="105" stroke="#b9c1ca" stroke-width="2"/>
+  <line x1="80" y1="150" x2="560" y2="195" stroke="#b9c1ca" stroke-width="2"/>
+  <line x1="80" y1="150" x2="320" y2="110" stroke="#b9c1ca" stroke-width="2"/>
+  <line x1="80" y1="150" x2="320" y2="190" stroke="#b9c1ca" stroke-width="2"/>
+  <line x1="80" y1="150" x2="720" y2="150" stroke="#003876" stroke-width="4" marker-end="url(#k4-ahC)"/>
+  <circle cx="420" cy="70" r="8" fill="#8a94a0"/>
+  <circle cx="420" cy="230" r="8" fill="#8a94a0"/>
+  <circle cx="560" cy="105" r="8" fill="#8a94a0"/>
+  <circle cx="560" cy="195" r="8" fill="#8a94a0"/>
+  <circle cx="320" cy="110" r="8" fill="#8a94a0"/>
+  <circle cx="320" cy="190" r="8" fill="#8a94a0"/>
+  <circle cx="433" cy="150" r="10" fill="#c4572a"/>
+</svg>
+  <span class="fl fl-blue" style="left:93.5%;top:53.6%">$x$</span>
+  <span class="fl fl-err fl-bg" style="left:54.1%;top:40.0%">$\mathbb E\,\hat x=\alpha_d\,x$</span>
+  <span class="fl fl-s fl-grey" style="left:52.5%;top:13.0%">draws of $\hat x$ (illustrative)</span>
+</div>
+  <div class="math-block">$$Ux=x,\ \ \Pi U\overset{d}{=}\Pi \;\Rightarrow\; \mathbb E\,\hat x=U^{\top}\,\mathbb E\,\hat x\ \text{ for all such } U \;\Rightarrow\; \mathbb E\,\hat x=\alpha\,x$$</div>
+  <p class="muted">A statement about the mean, not about each reconstruction's direction</p>
+</div>
+
+<!-- S14b — Projection Determines the Shrink Factor -->
+<div class="slide" data-slide-id="S14b">
+  <h2>Projection Determines the Shrink Factor</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">$\langle x,\hat x\rangle$</div>
+    <div class="diagram-arrow">$\xrightarrow{\ \text{rotate}\ }$</div>
+    <div class="diagram-box">$\langle Y,\hat Y\rangle$</div>
+    <div class="diagram-arrow">$=$</div>
+    <div class="diagram-box">$\sum_j c_d\,|Y_j|$</div>
+    <div class="diagram-arrow">$\xrightarrow{\ \mathbb E_\Pi\ }$</div>
+    <div class="diagram-box filled">$d\,c_d^2$</div>
+  </div>
+  <div class="math-block">$$\alpha=\langle x,\mathbb E\,\hat x\rangle=\mathbb E\,\langle Y,Q(Y)\rangle=d\,c_d\,\mathbb E|Y_1|=d\,c_d^2=:\alpha_d\lt 1$$</div>
+  <p>Fixed unit $x$; the expectation is over $\Pi$. Also $\alpha_d=1-D_{\mathrm{mse}}(1)$</p>
+</div>
+
+<!-- S14c — MSE-Optimal Reconstruction Can Bias an Inner Product -->
+<div class="slide" data-slide-id="S14c">
+  <h2>MSE-Optimal Reconstruction Can Bias an Inner Product</h2>
+  <div class="divider"></div>
+  <div class="highlight">Biased inner products: $\;\mathbb E\,\langle v,\hat x\rangle=\alpha_d\,\langle v,x\rangle$, $\;\alpha_d=1-D_{\mathrm{mse}}(1)$</div>
+  <div class="grid-2">
+    <div class="card t8-card"><p><strong>Reconstruction:</strong> one-bit MSE $1-\alpha_d$, the smallest for sign levels</p></div>
+    <div class="card t8-card"><p><strong>Inner product:</strong> shrunk by $\alpha_d\lt1$ on average, for every fixed $v$</p></div>
+  </div>
+  <p>Small MSE and unbiased inner products are different goals (page 8)</p>
+</div>
+
+<!-- S15 — The One-Bit Mean Shrinkage Approaches 2/π -->
+<div class="slide t8-tight" data-slide-id="S15">
+  <h2>The One-Bit Mean Shrinkage Approaches $2/\pi$</h2>
+  <div class="divider"></div>
+<div class="t8-fig" style="max-width:800px;">
+<svg viewBox="0 0 900 300" aria-hidden="true">
+  <line x1="90" y1="262.0" x2="830" y2="262.0" stroke="#333" stroke-width="2"/>
+  <line x1="90" y1="262.0" x2="90" y2="20" stroke="#333" stroke-width="2"/>
+  <line x1="82" y1="217.0" x2="90" y2="217.0" stroke="#333" stroke-width="2"/>
+  <line x1="82" y1="167.0" x2="90" y2="167.0" stroke="#333" stroke-width="2"/>
+  <line x1="82" y1="117.0" x2="90" y2="117.0" stroke="#333" stroke-width="2"/>
+  <line x1="82" y1="67.0" x2="90" y2="67.0" stroke="#333" stroke-width="2"/>
+  <line x1="110.0" y1="262.0" x2="110.0" y2="270.0" stroke="#333" stroke-width="2"/>
+  <line x1="250.0" y1="262.0" x2="250.0" y2="270.0" stroke="#333" stroke-width="2"/>
+  <line x1="390.0" y1="262.0" x2="390.0" y2="270.0" stroke="#333" stroke-width="2"/>
+  <line x1="530.0" y1="262.0" x2="530.0" y2="270.0" stroke="#333" stroke-width="2"/>
+  <line x1="670.0" y1="262.0" x2="670.0" y2="270.0" stroke="#333" stroke-width="2"/>
+  <line x1="810.0" y1="262.0" x2="810.0" y2="270.0" stroke="#333" stroke-width="2"/>
+  <line x1="90" y1="230.4" x2="830" y2="230.4" stroke="#c4572a" stroke-width="3" stroke-dasharray="10 7"/>
+  <polyline points="110.0,56.4 113.5,62.7 117.0,68.7 120.5,74.6 124.0,80.2 127.5,85.6 131.0,90.8 134.5,95.8 138.0,100.6 141.5,105.3 145.0,109.8 148.5,114.1 152.0,118.2 155.5,122.2 159.0,126.1 162.5,129.8 166.0,133.4 169.5,136.9 173.0,140.2 176.5,143.4 180.0,146.5 183.5,149.5 187.0,152.3 190.5,155.1 194.0,157.8 197.5,160.3 201.0,162.8 204.5,165.2 208.0,167.5 211.5,169.7 215.0,171.9 218.5,173.9 222.0,175.9 225.5,177.8 229.0,179.7 232.5,181.4 236.0,183.2 239.5,184.8 243.0,186.4 246.5,187.9 250.0,189.4 253.5,190.9 257.0,192.2 260.5,193.6 264.0,194.9 267.5,196.1 271.0,197.3 274.5,198.4 278.0,199.5 281.5,200.6 285.0,201.7 288.5,202.6 292.0,203.6 295.5,204.5 299.0,205.4 302.5,206.3 306.0,207.1 309.5,207.9 313.0,208.7 316.5,209.5 320.0,210.2 323.5,210.9 327.0,211.6 330.5,212.2 334.0,212.8 337.5,213.4 341.0,214.0 344.5,214.6 348.0,215.1 351.5,215.7 355.0,216.2 358.5,216.7 362.0,217.1 365.5,217.6 369.0,218.0 372.5,218.4 376.0,218.9 379.5,219.2 383.0,219.6 386.5,220.0 390.0,220.4 393.5,220.7 397.0,221.0 400.5,221.4 404.0,221.7 407.5,222.0 411.0,222.2 414.5,222.5 418.0,222.8 421.5,223.1 425.0,223.3 428.5,223.6 432.0,223.8 435.5,224.0 439.0,224.2 442.5,224.4 446.0,224.6 449.5,224.8 453.0,225.0 456.5,225.2 460.0,225.4 463.5,225.6 467.0,225.7 470.5,225.9 474.0,226.0 477.5,226.2 481.0,226.3 484.5,226.5 488.0,226.6 491.5,226.7 495.0,226.9 498.5,227.0 502.0,227.1 505.5,227.2 509.0,227.3 512.5,227.4 516.0,227.5 519.5,227.6 523.0,227.7 526.5,227.8 530.0,227.9 533.5,228.0 537.0,228.1 540.5,228.1 544.0,228.2 547.5,228.3 551.0,228.4 554.5,228.4 558.0,228.5 561.5,228.6 565.0,228.6 568.5,228.7 572.0,228.7 575.5,228.8 579.0,228.8 582.5,228.9 586.0,229.0 589.5,229.0 593.0,229.0 596.5,229.1 600.0,229.1 603.5,229.2 607.0,229.2 610.5,229.3 614.0,229.3 617.5,229.3 621.0,229.4 624.5,229.4 628.0,229.4 631.5,229.5 635.0,229.5 638.5,229.5 642.0,229.6 645.5,229.6 649.0,229.6 652.5,229.6 656.0,229.7 659.5,229.7 663.0,229.7 666.5,229.7 670.0,229.8 673.5,229.8 677.0,229.8 680.5,229.8 684.0,229.8 687.5,229.9 691.0,229.9 694.5,229.9 698.0,229.9 701.5,229.9 705.0,229.9 708.5,230.0 712.0,230.0 715.5,230.0 719.0,230.0 722.5,230.0 726.0,230.0 729.5,230.0 733.0,230.0 736.5,230.1 740.0,230.1 743.5,230.1 747.0,230.1 750.5,230.1 754.0,230.1 757.5,230.1 761.0,230.1 764.5,230.1 768.0,230.1 771.5,230.2 775.0,230.2 778.5,230.2 782.0,230.2 785.5,230.2 789.0,230.2 792.5,230.2 796.0,230.2 799.5,230.2 803.0,230.2 806.5,230.2 810.0,230.2" fill="none" stroke="#003876" stroke-width="4"/>
+  <circle cx="150.9" cy="117.0" r="7" fill="#003876"/>
+  <circle cx="530.0" cy="227.9" r="7" fill="#003876"/>
+</svg>
+  <span class="fl fl-s" style="left:5.8%;top:72.3%">$0.65$</span>
+  <span class="fl fl-s" style="left:5.8%;top:55.7%">$0.70$</span>
+  <span class="fl fl-s" style="left:5.8%;top:39.0%">$0.75$</span>
+  <span class="fl fl-s" style="left:5.8%;top:22.3%">$0.80$</span>
+  <span class="fl fl-s" style="left:12.2%;top:96.0%">$2$</span>
+  <span class="fl fl-s" style="left:27.8%;top:96.0%">$8$</span>
+  <span class="fl fl-s" style="left:43.3%;top:96.0%">$32$</span>
+  <span class="fl fl-s" style="left:58.9%;top:96.0%">$128$</span>
+  <span class="fl fl-s" style="left:74.4%;top:96.0%">$512$</span>
+  <span class="fl fl-s" style="left:90.0%;top:96.0%">$2048$</span>
+  <span class="fl fl-blue" style="left:26.8%;top:37.7%">$\alpha_3=0.75$</span>
+  <span class="fl fl-blue" style="left:60.0%;top:64.6%">$\alpha_{128}\approx0.6391$</span>
+  <span class="fl fl-err" style="left:33.3%;top:83.5%">$2/\pi\approx0.6366$</span>
+  <span class="fl fl-s fl-r" style="left:97.8%;top:13.3%">$d$ (log scale)</span>
+  <span class="fl " style="left:13.9%;top:7.3%">$\alpha_d$</span>
+</div>
+  <div class="math-block">$$\sqrt d\,c_d\to\sqrt{2/\pi}\ \Rightarrow\ \alpha_d\downarrow \tfrac{2}{\pi},\quad D_{\mathrm{mse}}(1)\uparrow 1-\tfrac{2}{\pi}\approx 0.3634$$</div>
+  <p>One-bit Gaussian, $\sigma^2=1/d$: $a^*=\sigma\sqrt{2/\pi}$, $D=(1-2/\pi)\sigma^2$. A limit only</p>
+</div>
+
+<!-- S16a — The Paper Reports a 4^(−b) MSE Bound -->
+<div class="slide" data-slide-id="S16a">
+  <h2>The Paper Reports a $4^{-b}$ MSE Bound</h2>
+  <div class="divider"></div>
+  <div class="card t8-card">
+    <p><strong>Theorem 1.</strong> $b\ge1$, any unit $x\in S^{d-1}$, Algorithm 1 with optimal levels for $f_d$; $\mathbb E$ over $\Pi$:</p>
+    <div class="math-block" style="margin: 8px 0;">$$D_{\mathrm{mse}}=\mathbb E\,\lVert x-\hat x\rVert^2\ \le\ \tfrac{\sqrt3\,\pi}{2}\cdot 4^{-b}$$</div>
+  </div>
+  <p>Each extra bit divides the bound by $4$</p>
+  <p class="muted">A cited theorem of the paper, not derived here from Gaussian rate&ndash;distortion</p>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; Theorem 1 (pp. 5&ndash;6)</div>
+</div>
+
+<!-- S16b — Read the Reported Costs Against That Bound -->
+<div class="slide" data-slide-id="S16b">
+  <h2>Read the Reported Costs Against That Bound</h2>
+  <div class="divider"></div>
+  <table class="t8-tab">
+    <tr><th class="t8-rowh">bits $b$</th><th>$1$</th><th>$2$</th><th>$3$</th><th>$4$</th></tr>
+    <tr><td class="t8-rowh">Theorem 1 bound $\tfrac{\sqrt3\pi}{2}4^{-b}$</td><td>$0.680$</td><td>$0.170$</td><td>$0.0425$</td><td>$0.0106$</td></tr>
+    <tr><td class="t8-rowh">reported by the paper</td><td>$\approx0.36$</td><td>$\approx0.117$</td><td>$\approx0.03$</td><td>$\approx0.009$</td></tr>
+  </table>
+  <p>Reported values sit below the bound. At $b=1$, $0.36$ is the Gaussian-limit one-bit value (page 30)</p>
+  <p class="muted">Bound: the theorem. Reported: the paper's approximate scalar costs (next page)</p>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; Theorem 1 (pp. 5&ndash;6)</div>
+</div>
+
+<!-- S17a — The Exact Reduction and the Approximation Are Different Steps -->
+<div class="slide" data-slide-id="S17a">
+  <h2>The Exact Reduction and the Approximation Are Different Steps</h2>
+  <div class="divider"></div>
+  <ol class="t8-steps">
+    <li><strong>Exact reduction:</strong> $D_{\mathrm{mse}}=d\,C(f_d,b)$ for every $d$ (our proof, pages 21&ndash;23)</li>
+    <li><strong>$b\le4$:</strong> replace $f_d$ by $\mathcal N(0,1/d)$, solve for levels numerically &rarr; $0.36,\,0.117,\,0.03,\,0.009$</li>
+  </ol>
+  <div class="grid-2">
+    <div class="card t8-card"><p><strong>Step 1:</strong> exact, proved here</p></div>
+    <div class="card t8-card"><p><strong>Step 2:</strong> a Gaussian approximation, &ldquo;for moderate values of $d$&rdquo;</p></div>
+  </div>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; App. C.1 (p. 18)</div>
+</div>
+
+<!-- S17b — The Reported Bound Also Uses a High-Resolution Argument -->
+<div class="slide" data-slide-id="S17b">
+  <h2>The Reported Bound Also Uses a High-Resolution Argument</h2>
+  <div class="divider"></div>
+  <ol class="t8-steps" style="counter-reset:t8-s 2">
+    <li><strong>$b\gt4$:</strong> Panter&ndash;Dite high-resolution formula for $\mathcal N(0,1/d)$, times $d$ coordinates</li>
+  </ol>
+  <div class="math-block">$$\tfrac1{12}\Big(\int f^{1/3}\Big)^3 4^{-b}=\tfrac{\sqrt3\,\pi}{2d}\,4^{-b}\quad\Rightarrow\quad d\cdot\tfrac{\sqrt3\,\pi}{2d}\,4^{-b}=\tfrac{\sqrt3\,\pi}{2}\,4^{-b}$$</div>
+  <div class="highlight">Step 1 is exact. Steps 2&ndash;3 are approximations, as the source proof states them</div>
+  <p class="muted">A cited outline, not an exact proof for all $d$</p>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; App. C.1 (p. 18)</div>
+</div>
+
+<!-- S18 — Residual Inner-Product Correction -->
+<div class="slide section-slide left" data-slide-id="S18">
+  <div class="section-num">02</div>
+  <h1>Residual Inner-Product Correction</h1>
+  <div class="divider"></div>
+  <p class="subtitle">New objective: unbiased $\langle v,x\rangle$ with small variance</p>
+</div>
+
+<!-- S19a — The Missing Vector Is the First-Stage Residual -->
+<div class="slide" data-slide-id="S19a">
+  <h2>The Missing Vector Is the First-Stage Residual</h2>
+  <div class="divider"></div>
+<div class="t8-fig" style="max-width:600px;">
+<svg viewBox="0 0 760 260" aria-hidden="true">
+  <defs><marker id="k4-ahD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker><marker id="k4-ahE" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f7cb8"/></marker><marker id="k4-ahF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c4572a"/></marker></defs>
+  <line x1="80" y1="220" x2="620" y2="50" stroke="#003876" stroke-width="4" marker-end="url(#k4-ahD)"/>
+  <line x1="80" y1="220" x2="560" y2="150" stroke="#4f7cb8" stroke-width="4" marker-end="url(#k4-ahE)"/>
+  <line x1="560" y1="150" x2="616" y2="58" stroke="#c4572a" stroke-width="4" stroke-dasharray="8 5" marker-end="url(#k4-ahF)"/>
+  <circle cx="80" cy="220" r="5" fill="#333"/>
+</svg>
+  <span class="fl fl-blue" style="left:42.0%;top:36.0%">$x$</span>
+  <span class="fl fl-lblue" style="left:46.0%;top:83.0%">$\hat x_{\mathrm{mse}}$ (stage 1)</span>
+  <span class="fl fl-err" style="left:85.0%;top:40.0%">$r$</span>
+</div>
+  <div class="math-block">$$r=x-\hat x_{\mathrm{mse}}\qquad\Longleftrightarrow\qquad x=\hat x_{\mathrm{mse}}+r$$</div>
+  <p>Stage 2 encodes only the residual $r$, already small: $\mathbb E\lVert r\rVert^2=D_{\mathrm{mse}}$ of stage 1</p>
+  <p class="muted">Sketch geometry illustrative</p>
+</div>
+
+<!-- S19b — An Unbiased Residual Correction Can Remove the Bias -->
+<div class="slide" data-slide-id="S19b">
+  <h2>An Unbiased Residual Correction Can Remove the Bias</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\langle v,\hat x\rangle=\langle v,\hat x_{\mathrm{mse}}\rangle+\langle v,\hat r\rangle,\qquad \mathbb E\big[\hat r\,\big|\,\Pi\big]=r\ \Rightarrow\ \mathbb E\big[\langle v,\hat x\rangle\,\big|\,\Pi\big]=\langle v,x\rangle$$</div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">reconstruct $\hat x_{\mathrm{mse}}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">sketch $r$ with signs</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">condition on $\Pi$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">average over $\Pi$</div>
+  </div>
+  <p>Given $\Pi$, the residual $r$ is a fixed vector for the sketch; the sketch's randomness must be independent of $\Pi$</p>
+  <p class="muted">The bias of $\hat x_{\mathrm{mse}}$ cancels; the cost scales with $\lVert r\rVert^2$, already small</p>
+</div>
+
+<!-- S20a — QJL Stores One Sign per Gaussian Row -->
+<div class="slide" data-slide-id="S20a">
+  <h2>QJL Stores One Sign per Gaussian Row</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">unit $u$</div>
+    <div class="diagram-arrow">$\xrightarrow{\ S\ }$</div>
+    <div class="diagram-box">$Su\in\mathbb R^d$</div>
+    <div class="diagram-arrow">$\xrightarrow{\ \mathrm{sign}\ }$</div>
+    <div class="diagram-box filled">$\mathrm{sign}(Su)$: $d$ bits</div>
+  </div>
+  <div class="t8-algo">
+    <p class="t8-algo-h">QJL (Quantized Johnson&ndash;Lindenstrauss) for a unit vector $u$</p>
+    <ol>
+      <li>Public: $S\in\mathbb R^{d\times d}$, entries iid $\mathcal N(0,1)$, rows $s_1,\dots,s_d$</li>
+      <li>Store $d$ bits: $\;\mathrm{sign}(Su)\in\{-1,+1\}^d$</li>
+    </ol>
+  </div>
+  <p class="muted">Random projection (Johnson&ndash;Lindenstrauss), then keep one bit per projection</p>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; Def. 1 (App. B.2, p. 17)</div>
+</div>
+
+<!-- S20b — The Decoder Recombines Those Signs -->
+<div class="slide" data-slide-id="S20b">
+  <h2>The Decoder Recombines Those Signs</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\hat u=\underbrace{\frac{\sqrt{\pi/2}}{d}}_{\text{rescale}}\ \underbrace{\textstyle\sum_{i=1}^{d}\mathrm{sign}(s_i^{\top}u)\,s_i}_{=\,S^{\top}\mathrm{sign}(Su)}$$</div>
+<div class="t8-fig" style="max-width:780px;">
+<svg viewBox="0 0 900 170" aria-hidden="true">
+  <defs><marker id="k4-ahG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4f7cb8"/></marker><marker id="k4-ahH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker></defs>
+  <line x1="60" y1="120" x2="160" y2="60" stroke="#4f7cb8" stroke-width="3.5" marker-end="url(#k4-ahG)"/>
+  <line x1="200" y1="120" x2="330" y2="100" stroke="#4f7cb8" stroke-width="3.5" marker-end="url(#k4-ahG)"/>
+  <line x1="370" y1="120" x2="420" y2="40" stroke="#4f7cb8" stroke-width="3.5" marker-end="url(#k4-ahG)"/>
+  <line x1="620" y1="130" x2="840" y2="60" stroke="#003876" stroke-width="5" marker-end="url(#k4-ahH)"/>
+</svg>
+  <span class="fl fl-s" style="left:12.0%;top:88.0%">$\pm s_1$</span>
+  <span class="fl fl-s" style="left:29.0%;top:88.0%">$\pm s_2$</span>
+  <span class="fl fl-s" style="left:44.0%;top:88.0%">$\pm s_3$</span>
+  <span class="fl" style="left:55.0%;top:52.0%">$+\cdots=$</span>
+  <span class="fl fl-blue" style="left:83.0%;top:88.0%">sum, then rescale: $\hat u$</span>
+</div>
+  <p>Each row flipped by its stored sign; the sum leans toward $u$ on average</p>
+  <p class="muted">Rows drawn illustratively in two dimensions</p>
+</div>
+
+<!-- S20c — The Lemma Controls Mean and Query Variance -->
+<div class="slide" data-slide-id="S20c">
+  <h2>The Lemma Controls Mean and Query Variance</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\text{fixed } v \text{ independent of } S:\quad \mathbb E\,\langle v,\hat u\rangle=\langle v,u\rangle,\qquad \mathrm{Var}\,\langle v,\hat u\rangle\le\frac{\pi\,\lVert v\rVert^2}{2d}$$</div>
+  <div class="card t8-card"><p><strong>Assumption:</strong> $v$ is fixed before $S$ is drawn; $\mathbb E$ and $\mathrm{Var}$ are over $S$</p></div>
+  <p>Proof on pages 41&ndash;51. A mean and a variance, not a bound on every draw</p>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; Lemma 4 (App. B.2, p. 17)</div>
+</div>
+
+<!-- S21 — The QJL Proof Separates Mean from Variance -->
+<div class="slide" data-slide-id="S21">
+  <h2>The QJL Proof Separates Mean from Variance</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\langle v,\hat u\rangle=\frac{\sqrt{\pi/2}}{d}\sum_{i=1}^{d}T_i,\qquad T_i:=(s_i^{\top}v)\,\mathrm{sign}(s_i^{\top}u)$$</div>
+  <ol class="t8-steps">
+    <li><strong>Gaussian identity:</strong> split a row along $u$ (pages 42&ndash;44)</li>
+    <li><strong>Mean:</strong> $\mathbb E\,T_i=\sqrt{2/\pi}\,\langle u,v\rangle$, rescale (pages 45&ndash;46)</li>
+    <li><strong>Second moment:</strong> $\mathbb E\,T_i^2=\lVert v\rVert^2$ (pages 47&ndash;48)</li>
+    <li><strong>Variance:</strong> average $d$ independent rows (pages 49&ndash;50)</li>
+  </ol>
+</div>
+
+<!-- S22a — Split a Gaussian Row Along $u$ and Orthogonal to $u$ -->
+<div class="slide" data-slide-id="S22a">
+  <h2>Split a Gaussian Row Along $u$ and Orthogonal to $u$</h2>
+  <div class="divider"></div>
+  <div class="t8-cols">
+<div class="t8-fig" style="max-width:420px;">
+<svg viewBox="0 0 470 330" aria-hidden="true">
+  <defs><marker id="t8-ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker><marker id="t8-ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c4572a"/></marker></defs>
+  <line x1="20" y1="280" x2="450" y2="280" stroke="#8a94a0" stroke-width="2"/>
+  <line x1="60" y1="280" x2="370" y2="280" stroke="#4f7cb8" stroke-width="7" marker-end="url(#t8-ah3)"/>
+  <line x1="60" y1="280" x2="180" y2="280" stroke="#003876" stroke-width="4" marker-end="url(#t8-ah3)"/>
+  <line x1="370" y1="280" x2="370" y2="60" stroke="#c4572a" stroke-width="4" stroke-dasharray="9 6" marker-end="url(#t8-ah4)"/>
+  <line x1="60" y1="280" x2="370" y2="60" stroke="#003876" stroke-width="4" marker-end="url(#t8-ah3)"/>
+  <polyline points="350,280 350,260 370,260" fill="none" stroke="#333" stroke-width="2"/>
+</svg>
+  <span class="fl fl-blue" style="left:41.5%;top:42.4%">$s$</span>
+  <span class="fl fl-blue" style="left:31.9%;top:92.7%">$u$</span>
+  <span class="fl fl-lblue" style="left:63.8%;top:92.7%">$g\,u$</span>
+  <span class="fl fl-err" style="left:90.4%;top:48.5%">$z\perp u$</span>
+</div>
+    <div>
+      <div class="math-block">$$\begin{aligned}s&=g\,u+z,\qquad g=u^{\top}s\sim\mathcal N(0,1)\\ z&=(I-uu^{\top})s\end{aligned}$$</div>
+      <p>$g$ and $z$: jointly Gaussian, uncorrelated, so <strong>independent</strong>; $\mathbb E z=0$</p>
+      <p class="muted">Uses Gaussian rows of $S$, not the sphere law of $\Pi x$</p>
+    </div>
+  </div>
+</div>
+
+<!-- S22b — The Orthogonal Component Has Zero Signed Mean -->
+<div class="slide" data-slide-id="S22b">
+  <h2>The Orthogonal Component Has Zero Signed Mean</h2>
+  <div class="divider"></div>
+  <ol class="t8-steps">
+    <li>$\mathrm{sign}(s^{\top}u)=\mathrm{sign}(g)$, because $s^{\top}u=g$</li>
+    <li>$\mathbb E\big[z\,\mathrm{sign}(g)\big]=\mathbb E[z]\;\mathbb E[\mathrm{sign}\,g]=0$, by independence</li>
+  </ol>
+  <div class="math-block">$$\mathbb E\big[s\,\mathrm{sign}(g)\big]=\mathbb E\big[g\,\mathrm{sign}(g)\big]\,u+\mathbb E\big[z\,\mathrm{sign}(g)\big]=\mathbb E|g|\,u$$</div>
+  <div class="highlight">Only the component along $u$ survives the average</div>
+</div>
+
+<!-- S22c — The Parallel Component Contributes $\mathbb{E}|g|$ -->
+<div class="slide" data-slide-id="S22c">
+  <h2>The Parallel Component Contributes $\mathbb{E}|g|$</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\mathbb E|g|=2\int_0^\infty t\,\varphi(t)\,dt=\sqrt{2/\pi}\qquad\Rightarrow\qquad \mathbb E\big[s\,\mathrm{sign}(s^{\top}u)\big]=\sqrt{2/\pi}\;u$$</div>
+  <p>$\varphi$ is the standard normal density; $t\varphi(t)$ has antiderivative $-\varphi(t)$</p>
+  <div class="highlight">One Gaussian row, one sign: on average a scaled copy of $u$</div>
+</div>
+
+<!-- S23a — Each Query-Row Contribution Has the Right Mean -->
+<div class="slide" data-slide-id="S23a">
+  <h2>Each Query-Row Contribution Has the Right Mean</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$T_i:=(s_i^{\top}v)\,\mathrm{sign}(s_i^{\top}u),\qquad \mathbb E\,T_i=v^{\top}\,\mathbb E\big[s_i\,\mathrm{sign}(s_i^{\top}u)\big]=\sqrt{2/\pi}\,\langle u,v\rangle$$</div>
+  <div class="card t8-card"><p><strong>Fixed $v$:</strong> $v^{\top}$ moves outside the expectation because $v$ does not depend on $S$</p></div>
+  <p>The last step is page 44. Each row estimates $\langle u,v\rangle$, scaled by $\sqrt{2/\pi}$</p>
+</div>
+
+<!-- S23b — Decoder Normalization Makes the Estimate Unbiased -->
+<div class="slide" data-slide-id="S23b">
+  <h2>Decoder Normalization Makes the Estimate Unbiased</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb E\,\langle v,\hat u\rangle&=\tfrac{\sqrt{\pi/2}}{d}\textstyle\sum_{i=1}^{d}\mathbb E\,T_i=\tfrac{\sqrt{\pi/2}}{d}\cdot d\cdot\sqrt{2/\pi}\,\langle u,v\rangle\\
+    &=\langle u,v\rangle
+  \end{aligned}$$</div>
+  <p>$1/d$ averages the rows; $\sqrt{\pi/2}$ undoes $\mathbb E|g|=\sqrt{2/\pi}$</p>
+  <p class="muted">Linearity again: the mean needs no independence between rows</p>
+</div>
+
+<!-- S24a — Squaring Removes the Sign from the Second Moment -->
+<div class="slide" data-slide-id="S24a">
+  <h2>Squaring Removes the Sign from the Second Moment</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    T_i^2&=(s_i^{\top}v)^2\,\mathrm{sign}^2(s_i^{\top}u)=(s_i^{\top}v)^2 &&\text{(a.s.: } P(s_i^{\top}u=0)=0)\\
+    \mathbb E\,T_i^2&=v^{\top}\,\mathbb E[s_is_i^{\top}]\,v=\lVert v\rVert^2
+  \end{aligned}$$</div>
+  <p>No independence between $s_i^{\top}v$ and $\mathrm{sign}(s_i^{\top}u)$ is used</p>
+</div>
+
+<!-- S24b — Subtracting the Mean Gives the Row Variance -->
+<div class="slide" data-slide-id="S24b">
+  <h2>Subtracting the Mean Gives the Row Variance</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\mathrm{Var}\,T_i=\mathbb E\,T_i^2-(\mathbb E\,T_i)^2=\lVert v\rVert^2-\tfrac{2}{\pi}\langle u,v\rangle^2\ \le\ \lVert v\rVert^2$$</div>
+  <p>Second moment (page 47) minus the squared mean (page 45)</p>
+  <div class="highlight">One row alone: variance up to $\lVert v\rVert^2$; averaging $d$ rows reduces it (next page)</div>
+</div>
+
+<!-- S25a — Independent Rows Reduce the Query Variance by $d$ -->
+<div class="slide" data-slide-id="S25a">
+  <h2>Independent Rows Reduce the Query Variance by $d$</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \mathrm{Var}\,\langle v,\hat u\rangle&=\tfrac{\pi/2}{d^2}\cdot d\cdot\mathrm{Var}\,T_1 &&(T_1,\dots,T_d \text{ iid: rows of } S)\\
+    &=\tfrac1d\big[\tfrac{\pi}{2}\lVert v\rVert^2-\langle u,v\rangle^2\big]\ \le\ \tfrac{\pi\,\lVert v\rVert^2}{2d}
+  \end{aligned}$$</div>
+  <div class="highlight">Row independence is used here: variances of independent terms add</div>
+  <p class="muted">The $1/d$ comes from $d$ independent rows of $S$</p>
+</div>
+
+<!-- S25b — A Seeded Simulation Checks the Exact Formula -->
+<div class="slide" data-slide-id="S25b">
+  <h2>A Seeded Simulation Checks the Exact Formula</h2>
+  <div class="divider"></div>
+  <table class="t8-tab">
+    <tr><th class="t8-rowh">$d=16$, $4\times10^4$ draws</th><th>simulated</th><th>exact</th></tr>
+    <tr><td class="t8-rowh">mean</td><td>$-1.0802$</td><td>$-1.0860$</td></tr>
+    <tr><td class="t8-rowh">variance</td><td>$1.9254$</td><td>$1.9264$</td></tr>
+  </table>
+  <p>Exact values: the mean and variance formulas of pages 46 and 49</p>
+  <p class="muted">Our simulation (seed 20261222), not a benchmark from the paper</p>
+</div>
+
+<!-- S26 — QJL Is Unbiased for a Fixed Independent Query -->
+<div class="slide" data-slide-id="S26">
+  <h2>QJL Is Unbiased for a Fixed Independent Query</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb E\,T_i&=\sqrt{2/\pi}\,\langle u,v\rangle &&\text{[split } s=gu+z\text{; } \mathbb E|g|]\\
+    \mathbb E\,T_i^2&=\lVert v\rVert^2 &&[\mathrm{sign}^2=1]\\
+    \mathbb E\,\langle v,\hat u\rangle=\langle u,v\rangle,\ \ \mathrm{Var}\,\langle v,\hat u\rangle&\le \tfrac{\pi\lVert v\rVert^2}{2d} &&[\text{rescale; iid rows}]
+  \end{aligned}$$</div>
+  <div class="highlight">Unbiased for every fixed $v$; the variance falls as $1/d$, using only $d$ bits</div>
+  <p class="muted">Assumes Gaussian $S$ with iid rows, and $v$ independent of $S$</p>
+</div>
+
+<!-- S27a — Use $b-1$ Bits for the First-Stage Reconstruction -->
+<div class="slide" data-slide-id="S27a">
+  <h2>Use $b-1$ Bits for the First-Stage Reconstruction</h2>
+  <div class="divider"></div>
+  <div class="t8-algo">
+    <p class="t8-algo-h">Algorithm 2 (TurboQuant<sub>prod</sub>), $b$ bits per coordinate</p>
+    <ol>
+      <li>Algorithm 1 at $b-1$ bits: $\;\hat x_{\mathrm{mse}}$; $\;r=x-\hat x_{\mathrm{mse}}$, $\;\gamma=\lVert r\rVert$</li>
+    </ol>
+  </div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">unit $x$</div>
+    <div class="diagram-arrow">$\xrightarrow{\ (b-1)\text{ bits}\ }$</div>
+    <div class="diagram-box">$\hat x_{\mathrm{mse}}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$r=x-\hat x_{\mathrm{mse}}$, $\;\gamma=\lVert r\rVert$</div>
+  </div>
+  <p>Total $b\ge2$ here, so stage 1 has at least one bit</p>
+  <p class="muted">$r$ and $\gamma$ are fixed once $\Pi$ is fixed, before the sketch is drawn</p>
+</div>
+
+<!-- S27b — Use One More Bit per Coordinate for the Residual Direction -->
+<div class="slide" data-slide-id="S27b">
+  <h2>Use One More Bit per Coordinate for the Residual Direction</h2>
+  <div class="divider"></div>
+  <div class="t8-algo">
+    <p class="t8-algo-h">Algorithm 2, continued &middot; $S$ independent of $\Pi$</p>
+    <ol style="counter-reset:t8-step 1">
+      <li>Store indices, $\;\mathrm{sign}(Sr)$, and $\gamma$</li>
+      <li>Decode: $\;\hat x=\hat x_{\mathrm{mse}}+\gamma\,\frac{\sqrt{\pi/2}}{d}\,S^{\top}\mathrm{sign}(Sr)$</li>
+    </ol>
+  </div>
+  <div class="math-block">$$\gamma\gt0:\quad \mathrm{sign}(Sr)=\mathrm{sign}(Su),\ \ u=r/\gamma\qquad\Rightarrow\qquad \hat x=\hat x_{\mathrm{mse}}+\gamma\,\hat u$$</div>
+  <p>The QJL estimate of the unit direction $u$, scaled back by $\gamma$</p>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; Algorithm 2 (p. 6)</div>
+</div>
+
+<!-- S27c — The Residual Scale Is Side Information -->
+<div class="slide" data-slide-id="S27c">
+  <h2>The Residual Scale Is Side Information</h2>
+  <div class="divider"></div>
+  <div class="grid-2">
+    <div class="card t8-card"><p><strong>Stored per vector:</strong> $\gamma=\lVert r\rVert$, and $\lVert x\rVert$ for a non-unit vector</p></div>
+    <div class="card t8-card"><p><strong>$\gamma=0$:</strong> correction is $0$ and $\hat x=\hat x_{\mathrm{mse}}=x$</p></div>
+  </div>
+  <p>The guarantees assume $\gamma$ and $\lVert x\rVert$ are stored exactly</p>
+  <p class="muted">Rounded or compressed scalars fall outside these guarantees</p>
+</div>
+
+<!-- S28a — Condition on the First Stage Before Using QJL -->
+<div class="slide" data-slide-id="S28a">
+  <h2>Condition on the First Stage Before Using QJL</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">fix $\Pi$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\hat x_{\mathrm{mse}},\ r,\ \gamma,\ u$ fixed</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">only $S$ is random</div>
+  </div>
+  <div class="math-block">$$\langle v,\hat x\rangle-\langle v,x\rangle=\gamma\,\big(\langle v,\hat u\rangle-\langle v,u\rangle\big)\qquad(x=\hat x_{\mathrm{mse}}+\gamma u)$$</div>
+  <p class="muted">Query $v$ fixed in advance: independent of $\Pi$ and $S$</p>
+</div>
+
+<!-- S28b — Conditional Unbiasedness Survives Averaging -->
+<div class="slide" data-slide-id="S28b">
+  <h2>Conditional Unbiasedness Survives Averaging</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb E\big[\langle v,\hat x\rangle\,\big|\,\Pi\big]&=\langle v,x\rangle &&\text{(QJL mean, page 46)}\\
+    \mathbb E\,\langle v,\hat x\rangle&=\langle v,x\rangle &&\text{(tower rule)}
+  \end{aligned}$$</div>
+  <p>$\gamma=0$: the error is $0$, so the identity holds trivially</p>
+  <div class="highlight">Unbiased for every fixed query, whatever the bias of stage 1</div>
+</div>
+
+<!-- S29a — Residual Scale Multiplies the Conditional Variance -->
+<div class="slide" data-slide-id="S29a">
+  <h2>Residual Scale Multiplies the Conditional Variance</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb E\big[(\langle v,\hat x\rangle-\langle v,x\rangle)^2\,\big|\,\Pi\big]&=\gamma^2\,\mathrm{Var}\big(\langle v,\hat u\rangle\,\big|\,\Pi\big)\\
+    &=\tfrac{\gamma^2}{d}\big[\tfrac{\pi}{2}\lVert v\rVert^2-\langle u,v\rangle^2\big]
+  \end{aligned}$$</div>
+  <p>Error is $\gamma$ times the QJL error (page 55), so its square carries $\gamma^2$</p>
+</div>
+
+<!-- S29b — Conditional MSE Is Bounded by Residual Energy -->
+<div class="slide" data-slide-id="S29b">
+  <h2>Conditional MSE Is Bounded by Residual Energy</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\mathbb E\big[(\langle v,\hat x\rangle-\langle v,x\rangle)^2\,\big|\,\Pi\big]\ \le\ \tfrac{\pi\,\lVert v\rVert^2}{2d}\,\lVert r\rVert^2$$</div>
+  <div class="grid-2">
+    <div class="card t8-card"><p><strong>Bounds:</strong> the conditional mean square over $S$</p></div>
+    <div class="card t8-card"><p><strong>Not:</strong> each draw's error; and $\lVert r\rVert$ still depends on $\Pi$</p></div>
+  </div>
+</div>
+
+<!-- S30a — Average the Conditional Bound over the Rotation -->
+<div class="slide" data-slide-id="S30a">
+  <h2>Average the Conditional Bound over the Rotation</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    D_{\mathrm{prod}}&=\mathbb E_{\Pi}\Big[\mathbb E\big[(\langle v,\hat x\rangle-\langle v,x\rangle)^2\,\big|\,\Pi\big]\Big] &&\text{(iterated expectation)}\\
+    &\le \tfrac{\pi\,\lVert v\rVert^2}{2d}\;\mathbb E_{\Pi}\lVert r\rVert^2 \;=\; \tfrac{\pi\,\lVert v\rVert^2}{2d}\;D_{\mathrm{mse}}(b-1)
+  \end{aligned}$$</div>
+  <p>Unbiased, so the conditional mean square is the conditional variance</p>
+  <p class="muted">The expectation over $\Pi$ remains: no bound on any single residual is needed</p>
+</div>
+
+<!-- S30b — The Seeded Residual Experiment Checks the Tower Step -->
+<div class="slide" data-slide-id="S30b">
+  <h2>The Seeded Residual Experiment Checks the Tower Step</h2>
+  <div class="divider"></div>
+  <table class="t8-tab">
+    <tr><th class="t8-rowh">$d=8$, $b=2$</th><th>value</th></tr>
+    <tr><td class="t8-rowh">$D_{\mathrm{prod}}$, simulated</td><td>$\approx0.165$</td></tr>
+    <tr><td class="t8-rowh">$\mathbb E_\Pi[\text{cond.\ var.}]$</td><td>$\approx0.167$</td></tr>
+    <tr><td class="t8-rowh">bound $\tfrac{\pi\lVert v\rVert^2}{2d}\,\mathbb E_\Pi\lVert r\rVert^2$</td><td>$\approx0.181$</td></tr>
+  </table>
+  <p class="muted">Our seeded simulation, $3\times10^4$ draws; not a benchmark from the paper</p>
+</div>
+
+<!-- S31a — The Exact Reduction Uses the First Stage's MSE -->
+<div class="slide" data-slide-id="S31a">
+  <h2>The Exact Reduction Uses the First Stage's MSE</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    \mathbb E[\mathrm{err}^2\mid\Pi]&\le \tfrac{\pi\lVert v\rVert^2}{2d}\lVert r\rVert^2 &&[\text{QJL, given }\Pi]\\
+    D_{\mathrm{prod}}&\le \tfrac{\pi\lVert v\rVert^2}{2d}\,D_{\mathrm{mse}}(b-1) &&[\text{average over }\Pi]
+  \end{aligned}$$</div>
+  <div class="highlight">Proved here, without the paper's scalar bound</div>
+  <p class="muted">Same $1/d$ as QJL alone; the gain is the factor $D_{\mathrm{mse}}(b-1)$</p>
+</div>
+
+<!-- S31b — Importing the Reported Bound Gives the Final Constant -->
+<div class="slide" data-slide-id="S31b">
+  <h2>Importing the Reported Bound Gives the Final Constant</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$D_{\mathrm{prod}}\le \tfrac{\pi\lVert v\rVert^2}{2d}\cdot\tfrac{\sqrt3\pi}{2}4^{-(b-1)}=\tfrac{\sqrt3\,\pi^2\lVert v\rVert^2}{d}\,4^{-b}\qquad[\text{Theorem 1, imported}]$$</div>
+  <div class="highlight">Theorem 2 (Zandieh et al.): unbiased, and this bound; here total $b\ge2$</div>
+  <p>The premise $D_{\mathrm{mse}}(b-1)\le\tfrac{\sqrt3\pi}{2}4^{-(b-1)}$ is the cited Theorem 1 (page 31). $\sqrt3\,\pi^2\approx17.09$</p>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; Theorem 2 (pp. 6&ndash;7), App. C.2</div>
+</div>
+
+<!-- S32a — Indices and Signs Total $bd$ Payload Bits -->
+<div class="slide" data-slide-id="S32a">
+  <h2>Indices and Signs Total $bd$ Payload Bits</h2>
+  <div class="divider"></div>
+<div class="t8-fig" style="max-width:900px;">
+<svg viewBox="0 0 900 140" aria-hidden="true">
+  <rect x="40" y="50" width="560" height="60" fill="#003876"/>
+  <rect x="600" y="50" width="200" height="60" fill="#4f7cb8"/>
+  <line x1="40" y1="30" x2="800" y2="30" stroke="#333" stroke-width="2"/>
+  <line x1="40" y1="20" x2="40" y2="40" stroke="#333" stroke-width="2"/>
+  <line x1="800" y1="20" x2="800" y2="40" stroke="#333" stroke-width="2"/>
+</svg>
+  <span class="fl fl-white" style="left:35.6%;top:57.1%">stage 1 indices: $d(b-1)$ bits</span>
+  <span class="fl fl-white" style="left:77.8%;top:57.1%">signs: $d$ bits</span>
+  <span class="fl fl-s fl-bg" style="left:46.7%;top:21.4%">$bd$ bits</span>
+</div>
+  <div class="math-block">$$d(b-1)+d=bd\qquad\Longleftrightarrow\qquad b\text{ bits per coordinate}$$</div>
+  <p>&ldquo;$b$ bits per coordinate&rdquo; counts indices and signs, nothing else</p>
+</div>
+
+<!-- S32b — Scales and Shared Parameters Are Additional -->
+<div class="slide" data-slide-id="S32b">
+  <h2>Scales and Shared Parameters Are Additional</h2>
+  <div class="divider"></div>
+<div class="t8-fig" style="max-width:1000px;">
+<svg viewBox="0 0 1000 200" aria-hidden="true">
+  <rect x="40" y="70" width="420" height="70" fill="#003876"/>
+  <rect x="460" y="70" width="160" height="70" fill="#4f7cb8"/>
+  <rect x="620" y="70" width="60" height="70" fill="#8a94a0"/>
+  <rect x="680" y="70" width="60" height="70" fill="#b9c1ca"/>
+  <rect x="790" y="70" width="180" height="70" rx="8" fill="none" stroke="#8a94a0" stroke-width="3" stroke-dasharray="8 6"/>
+</svg>
+  <span class="fl fl-white" style="left:25.0%;top:52.5%">indices: $d(b-1)$ bits</span>
+  <span class="fl fl-white" style="left:54.0%;top:52.5%">signs: $d$</span>
+  <span class="fl fl-white" style="left:65.0%;top:52.5%">$\gamma$</span>
+  <span class="fl " style="left:71.0%;top:52.5%">$\lVert x\rVert$</span>
+  <span class="fl fl-blue" style="left:33.0%;top:20.0%">counted in $b$: $\;bd$ bits</span>
+  <span class="fl fl-s" style="left:68.0%;top:84.0%">per-vector scalars</span>
+  <span class="fl fl-s" style="left:88.0%;top:20.0%">shared, once:</span>
+  <span class="fl fl-s" style="left:88.0%;top:52.5%">$\Pi,\ S$, codebook</span>
+</div>
+  <p>$\gamma$ and the original norm $\lVert x\rVert$ are stored on top, per vector</p>
+  <p class="muted">$\Pi$, $S$, levels: shared (e.g. from a seed), not per vector. Nominal payload is not device memory</p>
+</div>
+
+<!-- S33a — The Published Product-Quantizer Errors Are Centered Near Zero -->
+<div class="slide" data-slide-id="S33a">
+  <h2>The Published Product-Quantizer Errors Are Centered Near Zero</h2>
+  <div class="divider"></div>
+  <div class="t8-cols">
+    <figure class="k4-fig1"><img src="figures/lecture08-fig1-b2-prod.png" alt="Histogram of inner-product error for TurboQuant-prod at bit-width 2, centred at zero"></figure>
+    <div>
+      <p><strong>TurboQuant<sub>prod</sub>, $b=2$:</strong> centred at $0$</p>
+      <p class="t8-key">x: signed inner-product error (estimate &minus; truth) &middot; y: count &times;10<sup>7</sup></p>
+      <p class="muted">DBpedia embeddings, $d=1536$: vector evidence, not KV-cache quality</p>
+    </div>
+  </div>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; Fig. 1, $b=2$ panel (p. 7; crop)</div>
+</div>
+
+<!-- S33b — The MSE-Quantizer Histogram Shows a Bias -->
+<div class="slide" data-slide-id="S33b">
+  <h2>The MSE-Quantizer Histogram Shows a Bias</h2>
+  <div class="divider"></div>
+  <div class="t8-cols">
+    <figure class="k4-fig1"><img src="figures/lecture08-fig1-b2-mse.png" alt="Histogram of inner-product error for TurboQuant-mse at bit-width 2, shifted away from zero"></figure>
+    <div>
+      <p><strong>TurboQuant<sub>mse</sub>, $b=2$:</strong> shifted away from $0$, the bias of page 29</p>
+      <p class="t8-key">Same axes; x-ranges differ between the two panels</p>
+      <p class="muted">Same DBpedia setting, $d=1536$; not KV-cache quality</p>
+    </div>
+  </div>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; Fig. 1, $b=2$ panel (p. 7; crop)</div>
+</div>
+
+<!-- S34 — Attention and Evidence -->
+<div class="slide section-slide left" data-slide-id="S34">
+  <div class="section-num">03</div>
+  <h1>Attention and Evidence</h1>
+  <div class="divider"></div>
+  <p class="subtitle">What the theorems cover in attention, and what was measured</p>
+</div>
+
+<!-- S35a — A Stored Key Supplies a Later Attention Score -->
+<div class="slide" data-slide-id="S35a">
+  <h2>A Stored Key Supplies a Later Attention Score</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">$q_t$, cached $\hat k_1,\dots,\hat k_t$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$q_t^{\top}\hat k_s/\sqrt d$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">softmax weights $a_{t,s}$</div>
+  </div>
+  <div class="math-block">$$x\mapsto k_s/\lVert k_s\rVert,\ \ v\mapsto q_t:\qquad \mathbb E\,q_t^{\top}\hat k_s=q_t^{\top}k_s$$</div>
+  <p>Theorem 2 gives this per score when $q_t$ does not depend on $(\Pi,S)$</p>
+</div>
+
+<!-- S35b — Adaptive Queries Are Outside This Fixed-Query Guarantee -->
+<div class="slide" data-slide-id="S35b">
+  <h2>Adaptive Queries Are Outside This Fixed-Query Guarantee</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">quantized cache, layer $\ell$ (uses $\Pi,S$)</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">attention output</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">later query $q$ depends on $\Pi,S$</div>
+  </div>
+  <div class="grid-2">
+    <div class="card t8-card"><p><strong>Covered:</strong> one score with a query fixed independently of $(\Pi,S)$</p></div>
+    <div class="card t8-card"><p><strong>Not covered:</strong> queries computed from quantized caches in a deep model</p></div>
+  </div>
+  <p class="muted">Whole-model effects are measured, not proved (pages 76&ndash;77)</p>
+</div>
+
+<!-- S36a — Fixed Attention Weights Preserve an Unbiased Value Average -->
+<div class="slide" data-slide-id="S36a">
+  <h2>Fixed Attention Weights Preserve an Unbiased Value Average</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">fixed $a_{t,s}\ge 0$, $\sum_s a_{t,s}=1$</div>
+    <div class="diagram-arrow">&times;</div>
+    <div class="diagram-box">cached $\hat v_s$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$\hat o_t=\sum_s a_{t,s}\hat v_s$</div>
+  </div>
+  <div class="math-block">$$\mathbb E\,\hat o_t=\textstyle\sum_s a_{t,s}\,v_s=o_t\qquad(\text{unbiased }\hat v_s\text{, each coordinate})$$</div>
+  <p>Coordinate $j$: take $v=e_j$ in Theorem 2, so $\mathbb E\,(\hat v_s)_j=(v_s)_j$; linearity does the rest</p>
+</div>
+
+<!-- S36b — The Same Fixed Weights Give a Jensen Error Bound -->
+<div class="slide" data-slide-id="S36b">
+  <h2>The Same Fixed Weights Give a Jensen Error Bound</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\lVert \hat o_t-o_t\rVert^2\le\textstyle\sum_s a_{t,s}\lVert \hat v_s-v_s\rVert^2\qquad(\text{Jensen, } a_{t,s}\ge 0,\ \textstyle\sum_s a_{t,s}=1)$$</div>
+  <div class="grid-2">
+    <div class="card t8-card"><p><strong>Needs:</strong> simplex weights, the same weights in $\hat o_t$ and $o_t$</p></div>
+    <div class="card t8-card"><p><strong>Does not cover:</strong> weights changed by quantized keys</p></div>
+  </div>
+  <p>Shared quantization-dependent weights: <strong>no automatic</strong> unbiased-output guarantee</p>
+</div>
+
+<!-- S37a — Unbiased Scores Can Enter a Nonlinear Softmax -->
+<div class="slide" data-slide-id="S37a">
+  <h2>Unbiased Scores Can Enter a Nonlinear Softmax</h2>
+  <div class="divider"></div>
+  <p>Two keys, true scores $(1,0)$: true score gap $1$</p>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">estimated gap</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$0$ with prob. $\tfrac12$</div>
+    <div class="diagram-arrow">or</div>
+    <div class="diagram-box">$2$ with prob. $\tfrac12$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">mean gap $1$: unbiased</div>
+  </div>
+  <div class="math-block">$$\text{weight of key 1}=\sigma(\text{gap}),\qquad \sigma(z)=\frac{1}{1+e^{-z}}$$</div>
+  <p class="muted">Illustrative noise, chosen for the arithmetic</p>
+</div>
+
+<!-- S37b — The Average Softmax Weight Is Still Biased -->
+<div class="slide t8-tight" data-slide-id="S37b">
+  <h2>The Average Softmax Weight Is Still Biased</h2>
+  <div class="divider"></div>
+<div class="t8-fig" style="max-width:760px;margin-bottom:24px;">
+<svg viewBox="0 0 900 300" aria-hidden="true">
+  <line x1="90" y1="282" x2="860" y2="282" stroke="#333" stroke-width="2"/>
+  <line x1="90" y1="282" x2="90" y2="20" stroke="#333" stroke-width="2"/>
+  <line x1="225.0" y1="282" x2="225.0" y2="290" stroke="#333" stroke-width="2"/>
+  <line x1="455.0" y1="282" x2="455.0" y2="290" stroke="#333" stroke-width="2"/>
+  <line x1="685.0" y1="282" x2="685.0" y2="290" stroke="#333" stroke-width="2"/>
+  <polyline points="110.0,273.9 112.3,272.8 114.6,271.8 116.9,270.7 119.2,269.6 121.5,268.5 123.8,267.4 126.1,266.3 128.4,265.2 130.7,264.1 133.0,263.0 135.3,261.9 137.6,260.8 139.9,259.7 142.2,258.6 144.5,257.4 146.8,256.3 149.1,255.2 151.4,254.1 153.7,253.0 156.0,251.8 158.3,250.7 160.6,249.6 162.9,248.5 165.2,247.3 167.5,246.2 169.8,245.1 172.1,243.9 174.4,242.8 176.7,241.7 179.0,240.5 181.3,239.4 183.6,238.2 185.9,237.1 188.2,236.0 190.5,234.8 192.8,233.7 195.1,232.5 197.4,231.4 199.7,230.2 202.0,229.1 204.3,227.9 206.6,226.8 208.9,225.6 211.2,224.5 213.5,223.3 215.8,222.2 218.1,221.0 220.4,219.9 222.7,218.7 225.0,217.6 227.3,216.5 229.6,215.3 231.9,214.2 234.2,213.0 236.5,211.9 238.8,210.7 241.1,209.6 243.4,208.4 245.7,207.3 248.0,206.1 250.3,205.0 252.6,203.8 254.9,202.7 257.2,201.5 259.5,200.4 261.8,199.2 264.1,198.1 266.4,197.0 268.7,195.8 271.0,194.7 273.3,193.5 275.6,192.4 277.9,191.3 280.2,190.1 282.5,189.0 284.8,187.9 287.1,186.7 289.4,185.6 291.7,184.5 294.0,183.4 296.3,182.2 298.6,181.1 300.9,180.0 303.2,178.9 305.5,177.8 307.8,176.6 310.1,175.5 312.4,174.4 314.7,173.3 317.0,172.2 319.3,171.1 321.6,170.0 323.9,168.9 326.2,167.8 328.5,166.7 330.8,165.6 333.1,164.5 335.4,163.4 337.7,162.4 340.0,161.3 342.3,160.2 344.6,159.1 346.9,158.0 349.2,157.0 351.5,155.9 353.8,154.8 356.1,153.8 358.4,152.7 360.7,151.7 363.0,150.6 365.3,149.5 367.6,148.5 369.9,147.5 372.2,146.4 374.5,145.4 376.8,144.3 379.1,143.3 381.4,142.3 383.7,141.3 386.0,140.2 388.3,139.2 390.6,138.2 392.9,137.2 395.2,136.2 397.5,135.2 399.8,134.2 402.1,133.2 404.4,132.2 406.7,131.2 409.0,130.2 411.3,129.2 413.6,128.3 415.9,127.3 418.2,126.3 420.5,125.3 422.8,124.4 425.1,123.4 427.4,122.5 429.7,121.5 432.0,120.6 434.3,119.6 436.6,118.7 438.9,117.7 441.2,116.8 443.5,115.9 445.8,115.0 448.1,114.0 450.4,113.1 452.7,112.2 455.0,111.3 457.3,110.4 459.6,109.5 461.9,108.6 464.2,107.7 466.5,106.8 468.8,106.0 471.1,105.1 473.4,104.2 475.7,103.3 478.0,102.5 480.3,101.6 482.6,100.8 484.9,99.9 487.2,99.1 489.5,98.2 491.8,97.4 494.1,96.6 496.4,95.7 498.7,94.9 501.0,94.1 503.3,93.3 505.6,92.5 507.9,91.6 510.2,90.8 512.5,90.0 514.8,89.2 517.1,88.5 519.4,87.7 521.7,86.9 524.0,86.1 526.3,85.3 528.6,84.6 530.9,83.8 533.2,83.1 535.5,82.3 537.8,81.6 540.1,80.8 542.4,80.1 544.7,79.3 547.0,78.6 549.3,77.9 551.6,77.1 553.9,76.4 556.2,75.7 558.5,75.0 560.8,74.3 563.1,73.6 565.4,72.9 567.7,72.2 570.0,71.5 572.3,70.8 574.6,70.2 576.9,69.5 579.2,68.8 581.5,68.1 583.8,67.5 586.1,66.8 588.4,66.2 590.7,65.5 593.0,64.9 595.3,64.2 597.6,63.6 599.9,63.0 602.2,62.3 604.5,61.7 606.8,61.1 609.1,60.5 611.4,59.9 613.7,59.3 616.0,58.7 618.3,58.1 620.6,57.5 622.9,56.9 625.2,56.3 627.5,55.7 629.8,55.1 632.1,54.5 634.4,54.0 636.7,53.4 639.0,52.9 641.3,52.3 643.6,51.7 645.9,51.2 648.2,50.6 650.5,50.1 652.8,49.6 655.1,49.0 657.4,48.5 659.7,48.0 662.0,47.4 664.3,46.9 666.6,46.4 668.9,45.9 671.2,45.4 673.5,44.9 675.8,44.4 678.1,43.9 680.4,43.4 682.7,42.9 685.0,42.4 687.3,42.0 689.6,41.5 691.9,41.0 694.2,40.5 696.5,40.1 698.8,39.6 701.1,39.1 703.4,38.7 705.7,38.2 708.0,37.8 710.3,37.3 712.6,36.9 714.9,36.5 717.2,36.0 719.5,35.6 721.8,35.2 724.1,34.7 726.4,34.3 728.7,33.9 731.0,33.5 733.3,33.1 735.6,32.7 737.9,32.3 740.2,31.9 742.5,31.5 744.8,31.1 747.1,30.7 749.4,30.3 751.7,29.9 754.0,29.5 756.3,29.1 758.6,28.8 760.9,28.4 763.2,28.0 765.5,27.7 767.8,27.3 770.1,26.9 772.4,26.6 774.7,26.2 777.0,25.9 779.3,25.5 781.6,25.2 783.9,24.8 786.2,24.5 788.5,24.1 790.8,23.8 793.1,23.5 795.4,23.1 797.7,22.8 800.0,22.5" fill="none" stroke="#003876" stroke-width="4"/>
+  <line x1="225.0" y1="217.6" x2="685.0" y2="42.4" stroke="#c4572a" stroke-width="3" stroke-dasharray="9 6"/>
+  <line x1="455.0" y1="282" x2="455.0" y2="111.3" stroke="#8a94a0" stroke-width="2" stroke-dasharray="4 5"/>
+  <circle cx="225.0" cy="217.6" r="7" fill="#c4572a"/>
+  <circle cx="685.0" cy="42.4" r="7" fill="#c4572a"/>
+  <circle cx="455.0" cy="111.3" r="8" fill="#003876"/>
+  <circle cx="455.0" cy="130.0" r="8" fill="none" stroke="#c4572a" stroke-width="3"/>
+</svg>
+  <span class="fl fl-blue" style="left:38.3%;top:28.4%">$\sigma(1)\approx0.731$</span>
+  <span class="fl fl-err" style="left:71.7%;top:52.0%">$\tfrac12[\sigma(0)+\sigma(2)]\approx0.690$</span>
+  <span class="fl fl-s" style="left:25.0%;top:102.0%">$0$</span>
+  <span class="fl fl-s" style="left:50.6%;top:102.0%">$1$</span>
+  <span class="fl fl-s" style="left:76.1%;top:102.0%">$2$</span>
+  <span class="fl fl-s" style="left:88.9%;top:86.0%">score gap</span>
+  <span class="fl fl-l fl-s" style="left:11.1%;top:4.7%">weight of key 1</span>
+</div>
+  <div class="math-block">$$\tfrac12\big[\sigma(2)+\sigma(0)\big]\approx0.690\ \ne\ \sigma(1)\approx0.731$$</div>
+  <p>Answer: no. Theorem 2 controls score error; output quality must be measured</p>
+</div>
+
+<!-- S38a — Count the Cached Scalars by Their Roles -->
+<div class="slide" data-slide-id="S38a">
+  <h2>Count the Cached Scalars by Their Roles</h2>
+  <div class="divider"></div>
+<div class="t8-fig" style="max-width:1000px;">
+<svg viewBox="0 0 1000 250" aria-hidden="true">
+  <rect x="120" y="40" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.45"/>
+  <rect x="160" y="40" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.51"/>
+  <rect x="200" y="40" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.57"/>
+  <rect x="240" y="40" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.63"/>
+  <rect x="280" y="40" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.69"/>
+  <rect x="320" y="40" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.75"/>
+  <rect x="360" y="40" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.81"/>
+  <rect x="400" y="40" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.87"/>
+  <rect x="120" y="78" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.45"/>
+  <rect x="160" y="78" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.51"/>
+  <rect x="200" y="78" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.57"/>
+  <rect x="240" y="78" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.63"/>
+  <rect x="280" y="78" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.69"/>
+  <rect x="320" y="78" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.75"/>
+  <rect x="360" y="78" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.81"/>
+  <rect x="400" y="78" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.87"/>
+  <rect x="120" y="116" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.45"/>
+  <rect x="160" y="116" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.51"/>
+  <rect x="200" y="116" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.57"/>
+  <rect x="240" y="116" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.63"/>
+  <rect x="280" y="116" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.69"/>
+  <rect x="320" y="116" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.75"/>
+  <rect x="360" y="116" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.81"/>
+  <rect x="400" y="116" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.87"/>
+  <rect x="120" y="154" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.45"/>
+  <rect x="160" y="154" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.51"/>
+  <rect x="200" y="154" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.57"/>
+  <rect x="240" y="154" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.63"/>
+  <rect x="280" y="154" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.69"/>
+  <rect x="320" y="154" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.75"/>
+  <rect x="360" y="154" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.81"/>
+  <rect x="400" y="154" width="34" height="32" rx="4" fill="#4f7cb8" opacity="0.87"/>
+  <rect x="570" y="40" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.45"/>
+  <rect x="610" y="40" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.51"/>
+  <rect x="650" y="40" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.57"/>
+  <rect x="690" y="40" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.63"/>
+  <rect x="730" y="40" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.69"/>
+  <rect x="770" y="40" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.75"/>
+  <rect x="810" y="40" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.81"/>
+  <rect x="850" y="40" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.87"/>
+  <rect x="570" y="78" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.45"/>
+  <rect x="610" y="78" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.51"/>
+  <rect x="650" y="78" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.57"/>
+  <rect x="690" y="78" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.63"/>
+  <rect x="730" y="78" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.69"/>
+  <rect x="770" y="78" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.75"/>
+  <rect x="810" y="78" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.81"/>
+  <rect x="850" y="78" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.87"/>
+  <rect x="570" y="116" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.45"/>
+  <rect x="610" y="116" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.51"/>
+  <rect x="650" y="116" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.57"/>
+  <rect x="690" y="116" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.63"/>
+  <rect x="730" y="116" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.69"/>
+  <rect x="770" y="116" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.75"/>
+  <rect x="810" y="116" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.81"/>
+  <rect x="850" y="116" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.87"/>
+  <rect x="570" y="154" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.45"/>
+  <rect x="610" y="154" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.51"/>
+  <rect x="650" y="154" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.57"/>
+  <rect x="690" y="154" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.63"/>
+  <rect x="730" y="154" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.69"/>
+  <rect x="770" y="154" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.75"/>
+  <rect x="810" y="154" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.81"/>
+  <rect x="850" y="154" width="34" height="32" rx="4" fill="#8a94a0" opacity="0.87"/>
+  <defs><marker id="t8-ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>
+  <line x1="120" y1="215" x2="450" y2="215" stroke="#333" stroke-width="2.5" marker-end="url(#t8-ah6)"/>
+  <line x1="570" y1="215" x2="900" y2="215" stroke="#333" stroke-width="2.5" marker-end="url(#t8-ah6)"/>
+</svg>
+  <span class="fl fl-lblue" style="left:27.5%;top:8.0%">keys</span>
+  <span class="fl fl-grey" style="left:72.5%;top:8.0%">values</span>
+  <span class="fl fl-s" style="left:6.0%;top:44.0%">$L H_{\mathrm{kv}}$ rows</span>
+  <span class="fl fl-s" style="left:28.5%;top:95.2%">$T$ tokens</span>
+  <span class="fl fl-s" style="left:73.5%;top:95.2%">$T$ tokens</span>
+  <span class="fl fl-s" style="left:50.0%;top:8.0%">each cell: $d$ scalars</span>
+</div>
+  <div class="math-block">$$\text{scalars stored (batch 1)}=2\cdot L\cdot H_{\mathrm{kv}}\cdot d\cdot T$$</div>
+  <p>$2$: keys and values &middot; $L$ layers &middot; $H_{\mathrm{kv}}$ KV heads ($\le$ query heads) &middot; dimension $d$ &middot; $T$ tokens</p>
+</div>
+
+<!-- S38b — Payload Scales with Context, but Metadata Remains -->
+<div class="slide" data-slide-id="S38b">
+  <h2>Payload Scales with Context, but Metadata Remains</h2>
+  <div class="divider"></div>
+  <table class="t8-tab">
+    <tr><th class="t8-rowh">per cached vector</th><th>payload</th><th>also stored</th></tr>
+    <tr><td class="t8-rowh">16-bit cache</td><td>$16d$ bits</td><td>&mdash;</td></tr>
+    <tr><td class="t8-rowh">TurboQuant, $b$ bits</td><td>$bd$ bits</td><td>$\gamma$, $\lVert x\rVert$; shared $\Pi$, $S$, codebook</td></tr>
+  </table>
+  <p>Both grow linearly in $T$; a batch multiplies the total</p>
+  <p class="muted">Nominal payload only: no device-memory or throughput figure is derived here</p>
+</div>
+
+<!-- S39a — The Paper Tests Cache Quantization on an LLM -->
+<div class="slide" data-slide-id="S39a">
+  <h2>The Paper Tests Cache Quantization on an LLM</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">Llama-3.1-8B-Instruct</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">full cache or TurboQuant cache</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">LongBench tasks: QA, summarization, &hellip;</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">reported &ldquo;Average&rdquo;</div>
+  </div>
+  <p>Higher reported score is the comparison direction</p>
+  <div class="highlight">A full-model task score, not a vector MSE</div>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; &sect;2.3, Table 1 (p. 9)</div>
+</div>
+
+<!-- S39b — At 3.5 Bits, the Reported Rounded Average Matches -->
+<div class="slide" data-slide-id="S39b">
+  <h2>At 3.5 Bits, the Reported Rounded Average Matches</h2>
+  <div class="divider"></div>
+<div class="t8-fig" style="max-width:900px;">
+<svg viewBox="0 0 900 330" aria-hidden="true">
+  <line x1="120" y1="260" x2="860" y2="260" stroke="#333" stroke-width="2"/>
+  <line x1="120" y1="260" x2="120" y2="14" stroke="#333" stroke-width="2"/>
+  <line x1="112" y1="260" x2="120" y2="260" stroke="#333" stroke-width="2"/>
+  <line x1="120" y1="260" x2="860" y2="260" stroke="#e3e7ec" stroke-width="1.5"/>
+  <line x1="112" y1="180" x2="120" y2="180" stroke="#333" stroke-width="2"/>
+  <line x1="120" y1="180" x2="860" y2="180" stroke="#e3e7ec" stroke-width="1.5"/>
+  <line x1="112" y1="100" x2="120" y2="100" stroke="#333" stroke-width="2"/>
+  <line x1="120" y1="100" x2="860" y2="100" stroke="#e3e7ec" stroke-width="1.5"/>
+  <line x1="112" y1="20" x2="120" y2="20" stroke="#333" stroke-width="2"/>
+  <line x1="120" y1="20" x2="860" y2="20" stroke="#e3e7ec" stroke-width="1.5"/>
+  <rect x="185" y="59.8" width="150" height="200.2" fill="#8a94a0"/>
+  <rect x="415" y="61.0" width="150" height="199.0" fill="#4f7cb8"/>
+  <rect x="645" y="59.8" width="150" height="200.2" fill="#003876"/>
+</svg>
+  <span class="fl fl-s" style="left:10.0%;top:78.8%">$0$</span>
+  <span class="fl fl-s" style="left:10.0%;top:54.5%">$20$</span>
+  <span class="fl fl-s" style="left:10.0%;top:30.3%">$40$</span>
+  <span class="fl fl-s" style="left:10.0%;top:6.1%">$60$</span>
+  <span class="fl " style="left:28.9%;top:12.0%">$50.06$</span>
+  <span class="fl fl-s" style="left:28.9%;top:86.1%">Full cache</span>
+  <span class="fl fl-s" style="left:28.9%;top:95.2%">16 bits</span>
+  <span class="fl " style="left:54.4%;top:12.4%">$49.74$</span>
+  <span class="fl fl-s" style="left:54.4%;top:86.1%">TurboQuant</span>
+  <span class="fl fl-s" style="left:54.4%;top:95.2%">2.5 bits</span>
+  <span class="fl " style="left:80.0%;top:12.0%">$50.06$</span>
+  <span class="fl fl-s" style="left:80.0%;top:86.1%">TurboQuant</span>
+  <span class="fl fl-s" style="left:80.0%;top:95.2%">3.5 bits</span>
+</div>
+  <p class="t8-key">Llama-3.1-8B-Instruct &middot; LongBench &middot; &ldquo;Average&rdquo; column of Table 1, as reported; bars start at 0</p>
+  <p class="muted">One model, one aggregate: per-category scores differ; no statistical test is reported; not a proof of equivalence</p>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; Table 1 (p. 9)</div>
+</div>
+
+<!-- S40a — The Proof Assumes Haar Rotation and Gaussian Sketch Rows -->
+<div class="slide" data-slide-id="S40a">
+  <h2>The Proof Assumes Haar Rotation and Gaussian Sketch Rows</h2>
+  <div class="divider"></div>
+  <table class="t8-tab">
+    <tr><th class="t8-rowh">assumed</th><th>used for</th></tr>
+    <tr><td class="t8-rowh">Haar-random orthogonal $\Pi$</td><td>uniform $Y=\Pi x$, shared coordinate law</td></tr>
+    <tr><td class="t8-rowh">iid Gaussian $S$</td><td>the QJL mean and variance</td></tr>
+    <tr><td class="t8-rowh">both independent of $x$ and $v$</td><td>fixed vectors in every expectation</td></tr>
+  </table>
+  <p class="muted">Each assumption enters a specific step of the proofs</p>
+</div>
+
+<!-- S40b — Structured Fast Transforms Are an Implementation Choice -->
+<div class="slide" data-slide-id="S40b">
+  <h2>Structured Fast Transforms Are an Implementation Choice</h2>
+  <div class="divider"></div>
+  <div class="grid-2">
+    <div class="card t8-card">
+      <h3>The proofs assume</h3>
+      <p>Haar-random orthogonal $\Pi$; iid Gaussian $S$; both independent of $x$ and $v$</p>
+    </div>
+    <div class="card t8-card">
+      <h3>The implementation uses</h3>
+      <p>Randomized Hadamard: random sign flips, then a fast transform, $O(d\log d)$ not $O(d^2)$</p>
+    </div>
+  </div>
+  <div class="highlight">The exact proofs do not transfer unchanged; structured transforms need their own analysis or measurement</div>
+  <p class="muted">No measured speedup is claimed here</p>
+  <div class="cite">Zandieh et al., ICLR 2026 &mdash; App. E, Implementation (p. 21)</div>
+</div>
+
+<!-- S41 — A Vector Guarantee Still Needs a Model-Level Test -->
+<div class="slide" data-slide-id="S41">
+  <h2>A Vector Guarantee Still Needs a Model-Level Test</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow t8-flow">
+    <div class="diagram-box">MSE<br>$\tfrac{\sqrt3\pi}{2}4^{-b}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">residual<br>$\mathbb E\lVert r\rVert^2$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">inner product<br>unbiased, $O(4^{-b}/d)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">task quality<br>measured</div>
+  </div>
+  <div class="highlight">Reconstruction &rarr; TurboQuant<sub>mse</sub>. Unbiased inner products &rarr; TurboQuant<sub>prod</sub>. Attention output &rarr; evaluate</div>
+  <p class="muted">No automatic guarantee for softmax weights or task scores</p>
+</div>
+
+<!-- S42 — Questions? -->
+<div class="slide end-slide no-footer" data-slide-id="S42">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">TurboQuant and attention-cache quantization</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 81</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

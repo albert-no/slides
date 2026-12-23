@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lecture 13 &mdash; Variational Inference and Latent Learning</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- vi13- scoped CSS (deck-wide) --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes vi13-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: vi13-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; labels are spans over the SVG: left = x/W, top = y/H. */
+.vi13-fig { position:relative; width:100%; margin:8px auto; align-self:start; }
+.vi13-fig > svg { display:block; width:100%; height:auto; }
+.vi13-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.vi13-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.vi13-fig .fl-r { transform:translate(-100%,-50%); }
+.vi13-fig .fl-l { transform:translate(0,-50%); }
+.vi13-fig .fl-blue { color:var(--yonsei-blue); }
+.vi13-fig .fl-grey { color:#5a6673; }
+.vi13-fig .fl-white { color:#ffffff; }
+.vi13-fig .fl-amber { color:#9a5a0c; }
+.vi13-recall { margin:8px 0; }
+.vi13-recall .math-block { margin:8px 0 4px; }
+.vi13-tab { width:auto; margin:10px auto 16px; }
+.vi13-tab th, .vi13-tab td { padding:10px 22px; }
+.vi13-tab th { text-transform:none; letter-spacing:0; }
+.vi13-tab td.num { text-align:right; font-variant-numeric:tabular-nums; }
+.vi13-tab th.num { text-align:right; }
+.vi13-tab tr + tr th { font-size:inherit; }
+.vi13-tight .math-block { margin:6px 0; padding:10px 28px; }
+.vi13-pair { gap:40px; margin:12px 0; }
+.vi13-src { display:grid; grid-template-columns:auto 1fr; gap:44px; align-items:center; margin:6px 0; }
+.vi13-src img { display:block; height:380px; width:auto; }
+/* --- end vi13- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Variational Inference and Latent Learning -->
+<div class="slide title-slide active" data-slide-id="S01">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Information Theory &middot; Lecture 13</div>
+  <h1>Variational Inference<br>and Latent Learning</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Why a tractable bound can train a latent model</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+  <p style="margin-top:6px;">AAI5016 Information Theory</p>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide" data-slide-id="S02">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="margin-top:20px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Latent Models</div>
+        <div class="toc-sub">Easy sampling, hard likelihood, a tractable encoder</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">A Bound and Its Gap</div>
+        <div class="toc-sub">Reweighting, Jensen, the posterior KL</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Reconstruction and Rate</div>
+        <div class="toc-sub">Prior factorization, prior KL, average rate</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">04</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">From Bound to Learning</div>
+        <div class="toc-sub">Shared encoder, decoder, one objective</div>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:18px;">Units: $\ln$, nats &middot; $p(\cdot)$: pmf if discrete, density if continuous</p>
+</div>
+
+<!-- S03 — 01 Latent Models -->
+<div class="slide section-slide left" data-slide-id="S03">
+  <div class="section-num">01</div>
+  <h1>Latent Models</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Sampling can be easy while scoring is hard</p>
+</div>
+
+<!-- S04a — A Latent Model Draws a Hidden Code, Then Data -->
+<div class="slide" data-slide-id="S04a">
+  <h2>A Latent Model Draws a Hidden Code, Then Data</h2>
+  <div class="divider"></div>
+  <p><strong>Observed $x$:</strong> the data we see &middot; <strong>latent $z$:</strong> a hidden code</p>
+  <!-- geometry: viewBox 1000x200. boxes y 40..130: prior 20..250 (filled), z node 330..440, decoder 520..790 (filled),
+       x node 860..980 (shaded). Text lines at y 72 and 108; under-labels at y 170. Our diagram. -->
+  <div class="vi13-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 200">
+      <defs><marker id="c13a-ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+      <rect x="20" y="40" width="230" height="90" rx="10" fill="#003876"/>
+      <rect x="330" y="40" width="110" height="90" rx="45" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="520" y="40" width="270" height="90" rx="10" fill="#003876"/>
+      <rect x="860" y="40" width="120" height="90" rx="45" fill="#dfe6ee" stroke="#003876" stroke-width="3"/>
+      <g stroke="#1a1a1a" stroke-width="3">
+        <line x1="250" y1="85" x2="326" y2="85" marker-end="url(#c13a-ah1)"/>
+        <line x1="440" y1="85" x2="516" y2="85" marker-end="url(#c13a-ah1)"/>
+        <line x1="790" y1="85" x2="856" y2="85" marker-end="url(#c13a-ah1)"/>
+      </g>
+    </svg>
+    <span class="fl fl-white" style="left:13.5%;top:36%">prior $p(z)$</span>
+    <span class="fl fl-white fl-sub" style="left:13.5%;top:54%">fixed law</span>
+    <span class="fl" style="left:38.5%;top:36%">$z$</span>
+    <span class="fl fl-sub" style="left:38.5%;top:54%">hidden</span>
+    <span class="fl fl-white" style="left:65.5%;top:36%">decoder $p_\theta(\cdot\mid z)$</span>
+    <span class="fl fl-white fl-sub" style="left:65.5%;top:54%">learned law</span>
+    <span class="fl" style="left:92%;top:36%">$x$</span>
+    <span class="fl fl-sub" style="left:92%;top:54%">observed</span>
+    <span class="fl fl-grey fl-sub" style="left:13.5%;top:85%">law</span>
+    <span class="fl fl-grey fl-sub" style="left:38.5%;top:85%">sample</span>
+    <span class="fl fl-grey fl-sub" style="left:65.5%;top:85%">law</span>
+    <span class="fl fl-grey fl-sub" style="left:92%;top:85%">sample</span>
+  </div>
+  <p><strong>Law:</strong> a whole distribution &middot; <strong>sample:</strong> one random draw from it</p>
+  <p class="muted">Both laws normalized: $\int p(z)\,dz = 1$, and $p_\theta(\cdot\mid z)$ for each $z$</p>
+  <div class="cite">Our illustrative diagram</div>
+</div>
+
+<!-- S04b — Scoring Data Requires Summing Over Latents -->
+<div class="slide" data-slide-id="S04b">
+  <h2>Scoring Data Requires Summing Over Latents</h2>
+  <div class="divider"></div>
+  <p>Sampling runs forward: one $z$, then one $x$</p>
+  <!-- geometry: viewBox 1000x280. row 1 (sample) y 30..110: z-box 170..430 (filled), x-box 490..790;
+       row 2 (score) y 160..240: integral box 170..790. Row tags at x 80, right notes at x 900. -->
+  <div class="vi13-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 280">
+      <defs><marker id="vi13-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+      <rect x="170" y="30" width="260" height="80" rx="10" fill="#003876"/>
+      <rect x="490" y="30" width="300" height="80" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <line x1="430" y1="70" x2="486" y2="70" stroke="#1a1a1a" stroke-width="3" marker-end="url(#vi13-ah)"/>
+      <rect x="170" y="160" width="620" height="80" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+    </svg>
+    <span class="fl fl-grey" style="left:8%;top:25%">sample</span>
+    <span class="fl fl-white" style="left:30%;top:25%">draw $z\sim p(z)$</span>
+    <span class="fl" style="left:64%;top:25%">draw $x\sim p_\theta(\cdot\mid z)$</span>
+    <span class="fl fl-grey" style="left:90%;top:25%">easy</span>
+    <span class="fl fl-grey" style="left:8%;top:71.4%">score</span>
+    <span class="fl" style="left:48%;top:71.4%">$p_\theta(x)=\int p(z)\,p_\theta(x\mid z)\,dz$</span>
+    <span class="fl fl-grey" style="left:90%;top:71.4%">every $z$</span>
+  </div>
+  <p>Point: learning needs the marginal $p_\theta(x)$ of the fixed observed $x$, not only samples</p>
+  <p class="muted">Discrete $z$: the integral is a sum over all codes</p>
+</div>
+
+<!-- S05a — Read the Generative Direction First -->
+<div class="slide" data-slide-id="S05a">
+  <h2>Read the Generative Direction First</h2>
+  <div class="divider"></div>
+  <p>Point: the solid arrows are the model, $z \to x$</p>
+  <div class="vi13-src">
+    <img src="figures/lecture13-kingma2014-fig1.png" alt="Kingma and Welling Figure 1: a plate labelled N contains a latent node z above a shaded observed node x; solid arrows z to x and theta to z and x; dashed arrows from phi to z and from x back to z">
+    <div>
+      <p><strong>Solid:</strong> generative model, parameters $\theta$</p>
+      <p><strong>Dashed:</strong> recognition model $q_\phi(z\mid x)$, next page</p>
+      <p><strong>Shaded $x$:</strong> observed &middot; <strong>open $z$:</strong> latent</p>
+      <p><strong>Plate $N$:</strong> one copy per data point</p>
+      <p class="muted">Paper: prior $p_\theta(z)$ may depend on $\theta$</p>
+      <p>Ours: a fixed prior $p(z)$</p>
+    </div>
+  </div>
+  <div class="cite">Kingma &amp; Welling, ICLR 2014 — Figure 1 (cropped; external key)</div>
+</div>
+
+<!-- S05b — Recognition Runs from Data to a Latent Law -->
+<div class="slide" data-slide-id="S05b">
+  <h2>Recognition Runs from Data to a Latent Law</h2>
+  <div class="divider"></div>
+  <p>Point: $\theta$ generates, $\phi$ infers; both are learned</p>
+  <!-- geometry: viewBox 1000x240. z circle (150,120) r 60, x circle (850,120) r 60 (shaded).
+       solid z->x at y 95, dashed x->z at y 145. Labels at y 50 and 192; node captions at y 210. Our diagram. -->
+  <div class="vi13-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 240">
+      <defs><marker id="c13a-ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+      <circle cx="150" cy="120" r="60" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <circle cx="850" cy="120" r="60" fill="#dfe6ee" stroke="#003876" stroke-width="3"/>
+      <line x1="206" y1="95" x2="791" y2="95" stroke="#1a1a1a" stroke-width="3" marker-end="url(#c13a-ah2)"/>
+      <line x1="794" y1="145" x2="209" y2="145" stroke="#1a1a1a" stroke-width="3" stroke-dasharray="10 7" marker-end="url(#c13a-ah2)"/>
+    </svg>
+    <span class="fl" style="left:15%;top:50%">$z$</span>
+    <span class="fl" style="left:85%;top:50%">$x$</span>
+    <span class="fl" style="left:50%;top:20.8%">decoder $p_\theta(x\mid z)$, parameters $\theta$</span>
+    <span class="fl fl-blue" style="left:50%;top:80%">encoder $q_\phi(z\mid x)$, parameters $\phi$</span>
+    <span class="fl fl-grey fl-sub" style="left:15%;top:93%">latent</span>
+    <span class="fl fl-grey fl-sub" style="left:85%;top:93%">observed</span>
+  </div>
+  <p>Encoder output: a law over $z$, not one code</p>
+  <p class="muted">Not the exact posterior, and not a likelihood $p_\theta(x)$</p>
+  <div class="cite">Our illustrative diagram (solid: generation; dashed: recognition)</div>
+</div>
+
+<!-- S06a — The Decoder Network Specifies a Probability Law -->
+<div class="slide" data-slide-id="S06a">
+  <h2>The Decoder Network Specifies a Probability Law</h2>
+  <div class="divider"></div>
+  <p>Mechanism: a nonlinear network maps $z$ to law parameters</p>
+  <!-- geometry: viewBox 1000x200. z node 10..110 (y 50..130), network 170..400 (filled, y 40..140),
+       law box 460..760 (y 40..140), x node 860..990 (shaded, y 50..130). Text at y 75/112; under-labels y 175. Our diagram. -->
+  <div class="vi13-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 200">
+      <defs><marker id="c13a-ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+      <rect x="10" y="50" width="100" height="80" rx="40" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="170" y="40" width="230" height="100" rx="10" fill="#003876"/>
+      <rect x="460" y="40" width="300" height="100" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="860" y="50" width="130" height="80" rx="40" fill="#dfe6ee" stroke="#003876" stroke-width="3"/>
+      <line x1="110" y1="90" x2="166" y2="90" stroke="#1a1a1a" stroke-width="3" marker-end="url(#c13a-ah3)"/>
+      <line x1="400" y1="90" x2="456" y2="90" stroke="#1a1a1a" stroke-width="3" marker-end="url(#c13a-ah3)"/>
+      <line x1="760" y1="90" x2="856" y2="90" stroke="#1a1a1a" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#c13a-ah3)"/>
+    </svg>
+    <span class="fl" style="left:6%;top:45%">$z$</span>
+    <span class="fl fl-white" style="left:28.5%;top:37.5%">network $f_\theta$</span>
+    <span class="fl fl-white fl-sub" style="left:28.5%;top:56%">nonlinear</span>
+    <span class="fl" style="left:61%;top:37.5%">law $p_\theta(\cdot\mid z)$</span>
+    <span class="fl fl-sub" style="left:61%;top:56%">parameters, e.g. mean $f_\theta(z)$</span>
+    <span class="fl" style="left:92.5%;top:45%">$x$</span>
+    <span class="fl fl-grey fl-sub" style="left:6%;top:87.5%">input</span>
+    <span class="fl fl-grey fl-sub" style="left:28.5%;top:87.5%">deterministic</span>
+    <span class="fl fl-grey fl-sub" style="left:61%;top:87.5%">normalized law</span>
+    <span class="fl fl-grey fl-sub" style="left:92.5%;top:87.5%">random draw</span>
+  </div>
+  <p>Output: parameters such as a mean, not a data point</p>
+  <p>A random $x$ needs one more draw from that law</p>
+  <p class="muted">No claim here about architecture or sample quality</p>
+  <div class="cite">Our illustrative diagram</div>
+</div>
+
+<!-- S06b — The Marginal Integral Is Generally Not Closed Form -->
+<div class="slide" data-slide-id="S06b">
+  <h2>The Marginal Integral Is Generally Not Closed Form</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned}
+    p_\theta(x) &= \int p(z)\,p_\theta(x\mid z)\,dz\\
+    p_\theta(z\mid x) &= p_\theta(x,z)\,/\,p_\theta(x)
+  \end{aligned}$$</div>
+  <p>Likelihood and posterior share one normalizer, $p_\theta(x)$</p>
+  <p>Point: a nonlinear network decoder generally gives no closed form</p>
+  <p class="muted">Not "never computable": finite $z$ gives a sum; linear-Gaussian cases can be tractable</p>
+  <div class="cite">Kingma &amp; Welling, &ldquo;Auto-Encoding Variational Bayes&rdquo;, ICLR 2014, &sect;2.1</div>
+</div>
+
+<!-- S07a — Start with Two Latent States -->
+<div class="slide" data-slide-id="S07a">
+  <h2>Start with Two Latent States</h2>
+  <div class="divider"></div>
+  <p>Hidden $Z$, observed $X$, both binary; the prior is a fair coin</p>
+  <table class="vi13-tab">
+    <tr><th>$z$</th><th class="num">prior $p(z)$</th><th class="num">decoder $p_\theta(X{=}1\mid z)$</th></tr>
+    <tr><th>$0$</th><td class="num">$0.5$</td><td class="num">$0.2$</td></tr>
+    <tr><th>$1$</th><td class="num">$0.5$</td><td class="num">$0.8$</td></tr>
+  </table>
+  <p>Each $p_\theta(\cdot\mid z)$ is a law: $p_\theta(X{=}0\mid z) = 1 - p_\theta(X{=}1\mid z)$</p>
+</div>
+
+<!-- S07b — Multiply for the Joint, Add for the Marginal -->
+<div class="slide" data-slide-id="S07b">
+  <h2>Multiply for the Joint, Add for the Marginal</h2>
+  <div class="divider"></div>
+  <table class="vi13-tab">
+    <tr><th>$z$</th><th class="num">$p_\theta(z, X{=}1)$</th><th class="num">$p_\theta(z, X{=}0)$</th></tr>
+    <tr><th>$0$</th><td class="num">$0.5\cdot0.2 = 0.1$</td><td class="num">$0.5\cdot0.8 = 0.4$</td></tr>
+    <tr><th>$1$</th><td class="num">$0.5\cdot0.8 = 0.4$</td><td class="num">$0.5\cdot0.2 = 0.1$</td></tr>
+    <tr><th>sum</th><td class="num">$p_\theta(X{=}1) = 0.5$</td><td class="num">$p_\theta(X{=}0) = 0.5$</td></tr>
+  </table>
+  <p>The joint sums to $1$ &middot; observe $x = 1$: $\ln p_\theta(x) = \ln 0.5 = -0.693147$</p>
+</div>
+
+<!-- S08a — Bayes Normalizes One Joint Column -->
+<div class="slide" data-slide-id="S08a">
+  <h2>Bayes Normalizes One Joint Column</h2>
+  <div class="divider"></div>
+  <p>Observe $x = 1$: keep the column $(0.1,\ 0.4)$ for $z = 0, 1$</p>
+  <div class="math-block">$$\begin{aligned}
+    p_\theta(z\mid x{=}1) &= p_\theta(z, x{=}1)\,/\,p_\theta(x{=}1)\\
+    &= (0.1,\ 0.4)\,/\,0.5 = (0.2,\ 0.8)
+  \end{aligned}$$</div>
+  <p>Divide by the evidence $0.5 \gt 0$: the result sums to $1$</p>
+  <p class="muted">Entries in order $z = 0$, then $z = 1$</p>
+</div>
+
+<!-- S08b — The Posterior Is Not the Prior -->
+<div class="slide" data-slide-id="S08b">
+  <h2>The Posterior Is Not the Prior</h2>
+  <div class="divider"></div>
+  <div class="grid-2 vi13-pair">
+    <div>
+      <h3>Before $x$: prior</h3>
+      <p>$p(z) = (0.5,\ 0.5)$</p>
+    </div>
+    <div>
+      <h3>Given $x = 1$: posterior</h3>
+      <p>$p_\theta(z\mid x{=}1) = (0.2,\ 0.8)$</p>
+    </div>
+  </div>
+  <p>Point: the prior asks "before $x$", the posterior "given $x$"</p>
+  <p class="muted">By symmetry $p_\theta(z\mid x{=}0) = (0.8,\ 0.2)$; it returns in section 03</p>
+</div>
+
+<!-- S09a — An Encoder Chooses a Distribution over Codes -->
+<div class="slide" data-slide-id="S09a">
+  <h2>An Encoder Chooses a Distribution over Codes</h2>
+  <div class="divider"></div>
+  <p>Encoder family at $x = 1$, one parameter $u$</p>
+  <div class="math-block">$$q_u(Z{=}1\mid x{=}1) = u,\qquad q_u(Z{=}0\mid x{=}1) = 1 - u,\qquad 0 \lt u \lt 1$$</div>
+  <p>Point: we choose $q_u$; the posterior is fixed by $\theta$ and $x$</p>
+  <p>Both codes positive: same support as the posterior</p>
+  <p class="muted">Here $u = 0.8$ is exact; a restricted family need not contain the posterior</p>
+</div>
+
+<!-- S09b — A Chosen Encoder Can Miss the Posterior -->
+<div class="slide" data-slide-id="S09b">
+  <h2>A Chosen Encoder Can Miss the Posterior</h2>
+  <div class="divider"></div>
+  <p>Same $x = 1$: the posterior against the encoder at $u = 0.5$</p>
+  <!-- exact geometry: bar height = 200 * probability, baseline y = 250, bar width 90.
+       left panel posterior (0.2, 0.8) at x 150, 290; right panel q_u at u = 0.5 (0.5, 0.5) at x 630, 770.
+       Regenerate: python3 checks/check-elbo.py --print-s09 -->
+  <div class="vi13-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 300">
+      <rect id="vi13-s09-p0" x="150" y="210" width="90" height="40" fill="#003876"/>
+      <rect id="vi13-s09-p1" x="290" y="90" width="90" height="160" fill="#003876"/>
+      <rect id="vi13-s09-q0" x="630" y="150" width="90" height="100" fill="#5b8cc8"/>
+      <rect id="vi13-s09-q1" x="770" y="150" width="90" height="100" fill="#5b8cc8"/>
+      <line x1="110" y1="250" x2="420" y2="250" stroke="#8a95a3" stroke-width="2"/>
+      <line x1="590" y1="250" x2="900" y2="250" stroke="#8a95a3" stroke-width="2"/>
+      <line x1="505" y1="10" x2="505" y2="295" stroke="#c9d1db" stroke-width="2"/>
+    </svg>
+    <span class="fl fl-blue" style="left:26.5%;top:10%">posterior $p_\theta(z\mid x{=}1)$</span>
+    <span class="fl fl-blue" style="left:74.5%;top:10%">encoder $q_u$ at $u = 0.5$</span>
+    <span class="fl fl-sub" style="left:19.5%;top:63.3%">$0.2$</span>
+    <span class="fl fl-sub" style="left:33.5%;top:23.3%">$0.8$</span>
+    <span class="fl fl-sub" style="left:67.5%;top:43.3%">$0.5$</span>
+    <span class="fl fl-sub" style="left:81.5%;top:43.3%">$0.5$</span>
+    <span class="fl fl-sub" style="left:19.5%;top:92.7%">$z = 0$</span>
+    <span class="fl fl-sub" style="left:33.5%;top:92.7%">$z = 1$</span>
+    <span class="fl fl-sub" style="left:67.5%;top:92.7%">$z = 0$</span>
+    <span class="fl fl-sub" style="left:81.5%;top:92.7%">$z = 1$</span>
+  </div>
+  <p>Bar height: probability of each code</p>
+  <p class="muted">Illustrative laws, not a training result</p>
+</div>
+
+<!-- S10 — Only Generative Parameters Change the Likelihood -->
+<div class="slide" data-slide-id="S10">
+  <h2>Only Generative Parameters Change the Likelihood</h2>
+  <div class="divider"></div>
+  <p>Each parameter set enters different laws</p>
+  <div class="math-block">$$\begin{aligned}
+    \theta:&\quad p(z)\,p_\theta(x\mid z)\ \text{ fixes }\ p_\theta(x)\ \text{ and }\ p_\theta(z\mid x)\\
+    \phi:&\quad q_\phi(z\mid x)\ \text{ only}
+  \end{aligned}$$</div>
+  <p>Point: with $\theta$ held fixed, changing $\phi$ leaves $p_\theta(x)$ unchanged</p>
+  <p class="muted">Joint training moves both: a better encoder alone raises no likelihood</p>
+</div>
+
+<!-- S11 — 02 A Bound and Its Gap -->
+<div class="slide section-slide left" data-slide-id="S11">
+  <div class="section-num">02</div>
+  <h1>A Bound and Its Gap</h1>
+  <div class="divider"></div>
+  <p class="subtitle">A lower bound on $\ln p_\theta(x)$ and its exact slack</p>
+</div>
+
+<!-- S12a — Fix the Observation and a Common Support -->
+<div class="slide" data-slide-id="S12a">
+  <h2>Fix the Observation and a Common Support</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Standing assumptions (one fixed $x$).</h3>
+    <p>$0 \lt p_\theta(x) \lt \infty$</p>
+    <p>$q_\phi(z\mid x) \gt 0$ exactly where $p_\theta(x,z) \gt 0$: one common support</p>
+  </div>
+  <p>Why: every ratio $p_\theta(x,z)/q_\phi(z\mid x)$ below is positive and finite</p>
+  <p class="muted">Sufficient, not the sharpest scope; the toy satisfies both</p>
+</div>
+
+<!-- S12b — Finite Log Expectations Make the Algebra Legal -->
+<div class="slide" data-slide-id="S12b">
+  <h2>Finite Log Expectations Make the Algebra Legal</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Third assumption (same $x$).</h3>
+    <p>$\mathbb E_{q_\phi}\lvert\ln p_\theta(x,Z)\rvert \lt \infty$ and $\mathbb E_{q_\phi}\lvert\ln q_\phi(Z\mid x)\rvert \lt \infty$</p>
+  </div>
+  <p>Why: $\mathbb E[\ln a - \ln b]$ splits without $\infty - \infty$</p>
+  <p>Point: every ratio and rearrangement below lives on this support</p>
+  <p class="muted">If $q_\phi = 0$ where $p_\theta(x,z) \gt 0$: the reweighting below misses that mass</p>
+  <p class="muted">That breaks this identity; it does not rule out every bound</p>
+</div>
+
+<!-- S13a — Proof: Reweight the Same Marginal -->
+<div class="slide" data-slide-id="S13a">
+  <h2>Proof: Reweight the Same Marginal</h2>
+  <div class="divider"></div>
+  <p>Step 1: multiply and divide by $q_\phi(z\mid x) \gt 0$ on the common support</p>
+  <div class="math-block">$$\begin{aligned}
+    p_\theta(x) &= \textstyle\sum_z p_\theta(x,z) = \sum_z q_\phi(z\mid x)\,\dfrac{p_\theta(x,z)}{q_\phi(z\mid x)}\\
+    &= \mathbb E_{Z\sim q_\phi(\cdot\mid x)}\bigl[W\bigr],\qquad W := \dfrac{p_\theta(x,Z)}{q_\phi(Z\mid x)}
+  \end{aligned}$$</div>
+  <p>Point: the averaging measure changes, not the model</p>
+  <p class="muted">Densities: $\sum_z$ becomes $\int dz$; off the support both terms are $0$</p>
+</div>
+
+<!-- S13b — Toy Reweighting Still Gives One Half -->
+<div class="slide" data-slide-id="S13b">
+  <h2>Toy Reweighting Still Gives One Half</h2>
+  <div class="divider"></div>
+  <p>Toy, $x = 1$, uniform encoder $u = 0.5$</p>
+  <div class="math-block">$$\begin{aligned}
+    \text{weights } q_u &= (0.5,\ 0.5)\\
+    \text{ratios } W &= \bigl(\tfrac{0.1}{0.5},\ \tfrac{0.4}{0.5}\bigr) = (0.2,\ 0.8)\\
+    \mathbb E_{q_u}[W] &= 0.5\cdot0.2 + 0.5\cdot0.8 = 0.5 = p_\theta(x{=}1)
+  \end{aligned}$$</div>
+  <p>Weights come from $q_u$; ratios compare the joint with $q_u$</p>
+  <p class="muted">Any $u \in (0,1)$ returns the same $0.5$</p>
+</div>
+
+<!-- S14a — Recall: Concavity Moves the Log Inside -->
+<div class="slide" data-slide-id="S14a">
+  <h2>Recall: Concavity Moves the Log Inside</h2>
+  <div class="divider"></div>
+  <div class="card vi13-recall">
+    <p><strong>Recall (Jensen).</strong> $W \gt 0$, $\mathbb E W \lt \infty$: $\;\mathbb E \ln W \le \ln \mathbb E W$, since $\ln$ is concave</p>
+  </div>
+  <p>Equality iff $W$ is almost surely constant, since $\ln$ is strictly concave</p>
+  <p>Averaging law here: $Z \sim q_\phi(\cdot\mid x)$ at the fixed $x$</p>
+  <p class="muted">The reason is concavity, not linearity of $\ln$</p>
+</div>
+
+<!-- S14b — Jensen Defines the Evidence Lower Bound -->
+<div class="slide" data-slide-id="S14b">
+  <h2>Jensen Defines the Evidence Lower Bound</h2>
+  <div class="divider"></div>
+  <p>Proof, step 2: from $p_\theta(x) = \mathbb E_{q_\phi}[W]$, apply Jensen to $W$</p>
+  <div class="math-block">$$\begin{aligned}
+    \ln p_\theta(x) &= \ln \mathbb E_{q_\phi}[W] \;\ge\; \mathbb E_{q_\phi}[\ln W]\\
+    &= \mathbb E_{q_\phi}\bigl[\ln p_\theta(x,Z) - \ln q_\phi(Z\mid x)\bigr] =: \mathcal E_{\theta,\phi}(x)
+  \end{aligned}$$</div>
+  <p>Point: the evidence lower bound (ELBO) is an expectation of logs under $q_\phi$</p>
+  <p class="muted">Maximize $\mathcal E$: it never exceeds $\ln p_\theta(x)$ &middot; fixed $x$, common support, finite logs &ensp;$\square$</p>
+</div>
+
+<!-- S15a — Constant Ratios Force the Posterior -->
+<div class="slide" data-slide-id="S15a">
+  <h2>Constant Ratios Force the Posterior</h2>
+  <div class="divider"></div>
+  <p>Strict concavity: equality iff $W \equiv c$ for $q_\phi$-almost every $z$</p>
+  <div class="math-block">$$\begin{aligned}
+    W \equiv c \;&\Rightarrow\; p_\theta(x,z) = c\,q_\phi(z\mid x) \text{ on the common support}\\
+    \text{sum over } z \;&\Rightarrow\; p_\theta(x) = c\\
+    &\Rightarrow\; q_\phi(z\mid x) = p_\theta(x,z)/p_\theta(x) = p_\theta(z\mid x)
+  \end{aligned}$$</div>
+  <p class="muted">Off the support both sides vanish, so the sum covers all of $p_\theta(x)$</p>
+</div>
+
+<!-- S15b — The Posterior Makes Every Ratio Constant -->
+<div class="slide" data-slide-id="S15b">
+  <h2>The Posterior Makes Every Ratio Constant</h2>
+  <div class="divider"></div>
+  <p>Converse: take $q_\phi(\cdot\mid x) = p_\theta(\cdot\mid x)$</p>
+  <div class="math-block">$$W = \frac{p_\theta(x,z)}{p_\theta(z\mid x)} = p_\theta(x)\quad\text{for every } z \text{ on the support}$$</div>
+  <p>Constant $W$: Jensen holds with equality &ensp;$\square$</p>
+  <div class="highlight">$\mathcal E_{\theta,\phi}(x) = \ln p_\theta(x)$ iff $q_\phi(\cdot\mid x) = p_\theta(\cdot\mid x)$ as laws</div>
+  <p class="muted">As laws: densities may differ on a null set</p>
+</div>
+
+<!-- S16 — The Exact Gap Is Posterior KL -->
+<div class="slide" data-slide-id="S16">
+  <h2>The Exact Gap Is Posterior KL</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Theorem (ELBO identity).</h3>
+    <p>Fixed $x$, $\;0 \lt p_\theta(x) \lt \infty$; $q_\phi(\cdot\mid x)$, $p_\theta(x,\cdot)$ positive on one common support; finite log expectations</p>
+    <div class="math-block">$$\ln p_\theta(x) = \mathcal E_{\theta,\phi}(x) + G(x),\qquad G(x) := D\bigl(q_\phi(\cdot\mid x)\,\|\,p_\theta(\cdot\mid x)\bigr) \ge 0$$</div>
+    <p>$G(x) = 0$ iff $q_\phi(\cdot\mid x) = p_\theta(\cdot\mid x)$ as laws</p>
+  </div>
+  <p>Point: an exact identity; the gap targets the posterior, not the prior</p>
+  <div class="cite">Kingma &amp; Welling, &ldquo;Auto-Encoding Variational Bayes&rdquo;, ICLR 2014, &sect;2.2 Eq. (1)</div>
+</div>
+
+<!-- S17a — Proof: Replace the Posterior by Bayes' Rule -->
+<div class="slide" data-slide-id="S17a">
+  <h2>Proof: Replace the Posterior by Bayes' Rule</h2>
+  <div class="divider"></div>
+  <p>On the common support: $p_\theta(z\mid x) = p_\theta(x,z)/p_\theta(x)$</p>
+  <div class="math-block">$$\begin{aligned}
+    G(x) &= \mathbb E_{q_\phi}\bigl[\ln q_\phi(Z\mid x) - \ln p_\theta(Z\mid x)\bigr]\\
+    &= \mathbb E_{q_\phi}\bigl[\ln q_\phi(Z\mid x) - \ln p_\theta(x,Z) + \ln p_\theta(x)\bigr]
+  \end{aligned}$$</div>
+  <p>Order kept: $q_\phi$ first, posterior second</p>
+  <p class="muted">Every expectation is under $q_\phi(\cdot\mid x)$ at the fixed $x$</p>
+</div>
+
+<!-- S17b — Proof: The Remaining Expectation Is Minus ELBO -->
+<div class="slide" data-slide-id="S17b">
+  <h2>Proof: The Remaining Expectation Is Minus ELBO</h2>
+  <div class="divider"></div>
+  <p>Recap: $G = \mathbb E_{q_\phi}\bigl[\ln q_\phi(Z\mid x) - \ln p_\theta(x,Z) + \ln p_\theta(x)\bigr]$</p>
+  <div class="math-block">$$\begin{aligned}
+    G(x) &= \mathbb E_{q_\phi}\bigl[\ln q_\phi(Z\mid x) - \ln p_\theta(x,Z)\bigr] + \ln p_\theta(x)\\
+    &= \ln p_\theta(x) - \mathcal E_{\theta,\phi}(x)
+  \end{aligned}$$</div>
+  <p>$\ln p_\theta(x)$ is a constant; all terms finite, so the split is legal &ensp;$\square$</p>
+  <p class="muted">Point: one factorization names the slack; $G \ge 0$ (Gibbs) re-proves the bound</p>
+</div>
+
+<!-- S18 — Matching the Posterior Raises This Bound -->
+<div class="slide" data-slide-id="S18">
+  <h2>Matching the Posterior Raises This Bound</h2>
+  <div class="divider"></div>
+  <p>Toy, $x = 1$, $\theta$ fixed: two encoders $q_u$, not a training run</p>
+  <!-- exact geometry: value v (nats, v <= 0) at X = 880 + 600 v. Rows y 50..100 (u = 0.5) and 190..240 (u = 0.8).
+       blue: from ln 0.5 to 0; amber: from E to ln 0.5 (width 600 G). Dashed line at ln 0.5. Ticks at -1, -0.5, 0.
+       Regenerate: python3 checks/check-elbo.py --print-s18 -->
+  <div class="vi13-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 320">
+      <rect id="vi13-s18-b1" x="464.11" y="50" width="415.89" height="50" fill="#003876"/>
+      <rect id="vi13-s18-g1" x="330.23" y="50" width="133.89" height="50" fill="#e0a040"/>
+      <rect id="vi13-s18-b2" x="464.11" y="190" width="415.89" height="50" fill="#003876"/>
+      <line id="vi13-s18-lnp" x1="464.11" y1="35" x2="464.11" y2="262" stroke="#1a1a1a" stroke-width="2" stroke-dasharray="7 5"/>
+      <line x1="250" y1="262" x2="900" y2="262" stroke="#8a95a3" stroke-width="2"/>
+      <line id="vi13-s18-t1" x1="280" y1="262" x2="280" y2="272" stroke="#8a95a3" stroke-width="2"/>
+      <line id="vi13-s18-t2" x1="580" y1="262" x2="580" y2="272" stroke="#8a95a3" stroke-width="2"/>
+      <line id="vi13-s18-t3" x1="880" y1="262" x2="880" y2="272" stroke="#8a95a3" stroke-width="2"/>
+    </svg>
+    <span class="fl fl-blue" style="left:10%;top:23.4%">$u = 0.5$</span>
+    <span class="fl fl-blue" style="left:10%;top:67.2%">$u = 0.8$</span>
+    <span class="fl" style="left:33%;top:8.8%">$\mathcal E = -0.916291$</span>
+    <span class="fl fl-amber fl-r" style="left:45.4%;top:38.1%">$G = 0.223144$</span>
+    <span class="fl fl-l" style="left:47.2%;top:53.1%">$\mathcal E = -0.693147$</span>
+    <span class="fl fl-amber fl-r" style="left:44%;top:67.2%">$G = 0$</span>
+    <span class="fl fl-sub" style="left:28%;top:92.2%">$-1$</span>
+    <span class="fl fl-sub" style="left:58%;top:92.2%">$-0.5$</span>
+    <span class="fl fl-sub" style="left:88%;top:92.2%">$0$</span>
+  </div>
+  <p>Axis: nats &middot; dashed: $\ln p_\theta(x) = \ln 0.5 = -0.693147$ &middot; bar's left end: $\mathcal E$ &middot; amber: $G$</p>
+  <div class="cite">Our illustrative law and plot; not a figure from a paper</div>
+</div>
+
+<!-- S19 — A Better Encoder Need Not Improve the Model -->
+<div class="slide" data-slide-id="S19">
+  <h2>A Better Encoder Need Not Improve the Model</h2>
+  <div class="divider"></div>
+  <p>Same toy, $\theta$ held fixed, any $u \in (0,1)$</p>
+  <div class="math-block">$$\begin{aligned}
+    \ln p_\theta(x{=}1) &= \mathcal E(u) + G(u) = \ln 0.5 \quad\text{for every } u\\
+    u = 0.5:&\quad -0.916291 + 0.223144\\
+    u = 0.8:&\quad -0.693147 + 0
+  \end{aligned}$$</div>
+  <p>Point: raising $\mathcal E$ over $u$ only shrinks $G$; the likelihood stays put</p>
+  <p class="muted">A family without the posterior: every member keeps $G \gt 0$</p>
+</div>
+
+<!-- S20a — One Sample Can Exceed Log Likelihood -->
+<div class="slide" data-slide-id="S20a">
+  <h2>One Sample Can Exceed Log Likelihood</h2>
+  <div class="divider"></div>
+  <p>$u = 0.5$: estimate $\mathcal E$ by one draw $\hat z \sim q_u$, value $\ln W(\hat z)$</p>
+  <div class="math-block">$$\begin{aligned}
+    \hat z = 1 \ (\text{prob. } 0.5):&\quad \ln\tfrac{0.4}{0.5} = \ln 0.8 = -0.223144\\
+    \text{log likelihood}:&\quad \ln p_\theta(x) = \ln 0.5 = -0.693147
+  \end{aligned}$$</div>
+  <p>This draw lands above the log likelihood</p>
+  <p class="muted">An estimate of $\mathcal E$, not a bound: no draw-by-draw guarantee</p>
+</div>
+
+<!-- S20b — Averaging Samples Recovers the Bound -->
+<div class="slide" data-slide-id="S20b">
+  <h2>Averaging Samples Recovers the Bound</h2>
+  <div class="divider"></div>
+  <p>The other draw, then the average over both</p>
+  <div class="math-block">$$\begin{aligned}
+    \hat z = 0 \ (\text{prob. } 0.5):&\quad \ln\tfrac{0.1}{0.5} = \ln 0.2 = -1.609438\\
+    \text{average}:&\quad \tfrac12(-0.223144 - 1.609438) = -0.916291 = \mathcal E
+  \end{aligned}$$</div>
+  <p>Point: unbiased for $\mathcal E$, yet one draw can exceed $\ln p_\theta(x)$</p>
+  <p class="muted">The bound holds for the expectation, not sample by sample</p>
+</div>
+
+<!-- S21 — 03 Reconstruction and Rate -->
+<div class="slide section-slide left" data-slide-id="S21">
+  <div class="section-num">03</div>
+  <h1>Reconstruction and Rate</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Split the joint along prior and likelihood</p>
+</div>
+
+<!-- S22 — One Joint Has Two Useful Factorizations -->
+<div class="slide" data-slide-id="S22">
+  <h2>One Joint Has Two Useful Factorizations</h2>
+  <div class="divider"></div>
+  <p>One normalized joint, factored two ways</p>
+  <!-- geometry: viewBox 1000x300. joint box 370..630 y 10..80 (filled); left box 30..450, right 550..970, y 150..220.
+       Under-labels at y 262. -->
+  <div class="vi13-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 300">
+      <defs><marker id="vi13-ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+      <rect x="370" y="10" width="260" height="70" rx="10" fill="#003876"/>
+      <rect x="30" y="150" width="420" height="70" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="550" y="150" width="420" height="70" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <line x1="440" y1="80" x2="302" y2="146" stroke="#1a1a1a" stroke-width="3" marker-end="url(#vi13-ah2)"/>
+      <line x1="560" y1="80" x2="698" y2="146" stroke="#1a1a1a" stroke-width="3" marker-end="url(#vi13-ah2)"/>
+    </svg>
+    <span class="fl fl-white" style="left:50%;top:15%">$p_\theta(x,z)$</span>
+    <span class="fl" style="left:24%;top:61.7%">$p_\theta(z\mid x)\;p_\theta(x)$</span>
+    <span class="fl" style="left:76%;top:61.7%">$p(z)\;p_\theta(x\mid z)$</span>
+    <span class="fl fl-grey" style="left:24%;top:87.3%">gap $G$: needs the posterior</span>
+    <span class="fl fl-grey" style="left:76%;top:87.3%">trainable terms $C$ and $K$</span>
+  </div>
+  <p>Point: the left split explains the slack; the right one computes the bound</p>
+  <p class="muted">Same joint, same $\theta$: not two models and not two bounds</p>
+</div>
+
+<!-- S23a — Proof: Split the Joint into Prior and Decoder -->
+<div class="slide" data-slide-id="S23a">
+  <h2>Proof: Split the Joint into Prior and Decoder</h2>
+  <div class="divider"></div>
+  <p>Insert $p_\theta(x,z) = p(z)\,p_\theta(x\mid z)$; assume $C$ and $K$ finite</p>
+  <div class="math-block">$$\begin{aligned}
+    \mathcal E_{\theta,\phi}(x) &= \mathbb E_{q_\phi}\bigl[\ln p_\theta(x\mid Z) + \ln p(Z) - \ln q_\phi(Z\mid x)\bigr]\\
+    &= \mathbb E_{q_\phi}\bigl[\ln p_\theta(x\mid Z)\bigr] - \mathbb E_{q_\phi}\Bigl[\ln \tfrac{q_\phi(Z\mid x)}{p(Z)}\Bigr]\\
+    &= -C(x) - K(x)
+  \end{aligned}$$</div>
+  <p class="muted">$C = \mathbb E_{q_\phi}[-\ln p_\theta(x\mid Z)]$, $\;K = D(q_\phi(\cdot\mid x)\,\|\,p)$</p>
+  <div class="cite">Kingma &amp; Welling, &ldquo;Auto-Encoding Variational Bayes&rdquo;, ICLR 2014, &sect;2.2 Eq. (3)</div>
+</div>
+
+<!-- S23b — The Minimized Loss Is NLL Plus Gap -->
+<div class="slide" data-slide-id="S23b">
+  <h2>The Minimized Loss Is NLL Plus Gap</h2>
+  <div class="divider"></div>
+  <p>Recap: $\mathcal E = -C - K$ and $\mathcal E = \ln p_\theta(x) - G$; negate both</p>
+  <div class="math-block">$$J(x) := C(x) + K(x) = -\ln p_\theta(x) + G(x)$$</div>
+  <p><strong>Computable:</strong> $C$ and $K$ &middot; <strong>needs the posterior:</strong> $G$</p>
+  <p>Negative log-likelihood (NLL): $-\ln p_\theta(x)$; so $J \ge$ NLL</p>
+  <p class="muted">Continuous $x$: density logs, so $C$, $J$ and NLL may be negative &ensp;$\square$</p>
+</div>
+
+<!-- S24a — Matching the Prior Does Not Close the Gap -->
+<div class="slide" data-slide-id="S24a">
+  <h2>Matching the Prior Does Not Close the Gap</h2>
+  <div class="divider"></div>
+  <p>Point: $K$ compares $q_\phi$ with the prior; $G$ with the posterior</p>
+  <div class="grid-2 vi13-pair">
+    <div>
+      <h3>Against the prior $(0.5,\ 0.5)$</h3>
+      <p>Uniform $q = (0.5,\ 0.5)$ equals it: $K = 0$</p>
+    </div>
+    <div>
+      <h3>Against the posterior $(0.2,\ 0.8)$</h3>
+      <p>Uniform $q$ misses it: $G = 0.223144$</p>
+    </div>
+  </div>
+  <p>$K = 0$ iff $q_\phi = p$; $\;G = 0$ iff $q_\phi = p_\theta(\cdot\mid x)$</p>
+  <p class="muted">Toy at $x = 1$, nats</p>
+</div>
+
+<!-- S24b — Matching the Posterior Can Still Cost Prior KL -->
+<div class="slide" data-slide-id="S24b">
+  <h2>Matching the Posterior Can Still Cost Prior KL</h2>
+  <div class="divider"></div>
+  <p>Now take the exact posterior $q = (0.2,\ 0.8)$</p>
+  <div class="grid-2 vi13-pair">
+    <div>
+      <h3>Against the posterior</h3>
+      <p>Matches it: $G = 0$</p>
+    </div>
+    <div>
+      <h3>Against the prior</h3>
+      <p>Differs from it: $K = 0.192745$</p>
+    </div>
+  </div>
+  <p>Point: the two KLs differ only in their second argument</p>
+  <p class="muted">In both cases $C + K = -\ln 0.5 + G$</p>
+</div>
+
+<!-- S25a — Reconstruction Scores Data under a Law -->
+<div class="slide" data-slide-id="S25a">
+  <h2>Reconstruction Scores Data under a Law</h2>
+  <div class="divider"></div>
+  <p>$C$ scores the observed $x$ under the normalized law $p_\theta(\cdot\mid z)$</p>
+  <div class="math-block">$$C(x) = \mathbb E_{Z\sim q_\phi(\cdot\mid x)}\bigl[-\ln p_\theta(x\mid Z)\bigr]$$</div>
+  <p>$x$: the fixed target &middot; $Z$: the variable averaged over</p>
+  <p>Point: a negative log-likelihood, not an arbitrary distance</p>
+  <p class="muted">Continuous $x$: $p_\theta(x\mid z)$ is a density, so $C$ may be negative</p>
+</div>
+
+<!-- S25b — Toy Reconstruction Averages Two Log Losses -->
+<div class="slide" data-slide-id="S25b">
+  <h2>Toy Reconstruction Averages Two Log Losses</h2>
+  <div class="divider"></div>
+  <p>Toy: $x = 1$, encoder at the posterior $q = (0.2,\ 0.8)$</p>
+  <div class="math-block">$$C = 0.2\,(-\ln 0.2) + 0.8\,(-\ln 0.8) = 0.500402$$</div>
+  <p>Weights from the encoder; log losses from the decoder</p>
+  <p>Binary $x$: $p_\theta(x\mid z)$ is a probability, so $C \ge 0$</p>
+  <p class="muted">Fixed-variance Gaussian decoder: negative log-likelihood is scaled squared error plus a constant</p>
+</div>
+
+<!-- S26a — Data and Encoder Define a Different Joint -->
+<div class="slide" data-slide-id="S26a">
+  <h2>Data and Encoder Define a Different Joint</h2>
+  <div class="divider"></div>
+  <!-- geometry: viewBox 1000x260. Row tags at x 80. row 1 (encoding joint Q) y 20..100: data 170..400, encoder 460..720 (fill #5b8cc8), code 780..990.
+       row 2 (model joint) y 150..230: prior 170..400, decoder 460..720 (filled #003876), data 780..990. Our diagram. -->
+  <div class="vi13-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 260">
+      <defs><marker id="c13a-ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+      <rect x="170" y="20" width="230" height="80" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="460" y="20" width="260" height="80" rx="10" fill="#5b8cc8"/>
+      <rect x="780" y="20" width="210" height="80" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="170" y="150" width="230" height="80" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="460" y="150" width="260" height="80" rx="10" fill="#003876"/>
+      <rect x="780" y="150" width="210" height="80" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <g stroke="#1a1a1a" stroke-width="3">
+        <line x1="400" y1="60" x2="456" y2="60" marker-end="url(#c13a-ah4)"/>
+        <line x1="720" y1="60" x2="776" y2="60" marker-end="url(#c13a-ah4)"/>
+        <line x1="400" y1="190" x2="456" y2="190" marker-end="url(#c13a-ah4)"/>
+        <line x1="720" y1="190" x2="776" y2="190" marker-end="url(#c13a-ah4)"/>
+      </g>
+    </svg>
+    <span class="fl fl-grey" style="left:8%;top:17%">encoding</span>
+    <span class="fl fl-grey" style="left:8%;top:29%">joint $Q$</span>
+    <span class="fl fl-grey" style="left:8%;top:67%">model</span>
+    <span class="fl fl-grey" style="left:8%;top:79%">joint</span>
+    <span class="fl" style="left:28.5%;top:23.1%">data $x\sim p_{\text{data}}$</span>
+    <span class="fl fl-white" style="left:59%;top:23.1%">$q_\phi(z\mid x)$</span>
+    <span class="fl" style="left:88.5%;top:23.1%">code $z$</span>
+    <span class="fl" style="left:28.5%;top:73.1%">prior $z\sim p$</span>
+    <span class="fl fl-white" style="left:59%;top:73.1%">$p_\theta(x\mid z)$</span>
+    <span class="fl" style="left:88.5%;top:73.1%">data $x$</span>
+  </div>
+  <p>$Q = p_{\text{data}}(x)\,q_\phi(z\mid x)$ &middot; aggregate $m_\phi(z) = \mathbb E_{X\sim p_{\text{data}}}\,q_\phi(z\mid X)$</p>
+  <p>Average rate: $R := \mathbb E_{X\sim p_{\text{data}}}\,K(X)$, per-$x$ prior KL averaged</p>
+  <p class="muted">$Q$ is not the model joint $p(z)\,p_\theta(x\mid z)$</p>
+  <div class="cite">Our illustrative diagram</div>
+</div>
+
+<!-- S26b — Recall: Average Prior KL Contains an Aggregate Gap -->
+<div class="slide" data-slide-id="S26b">
+  <h2>Recall: Average Prior KL Contains an Aggregate Gap</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Recall (rate identity).</h3>
+    <p>If $q_\phi(\cdot\mid x) \ll p$ for $p_{\text{data}}$-a.e. $x$ and $R \lt \infty$, then</p>
+    <div class="math-block">$$R := \mathbb E_{X\sim p_{\text{data}}}\,K(X) = I_Q(X;Z) + D(m_\phi\,\|\,p) \;\ge\; I_Q(X;Z)$$</div>
+    <p>Equality iff $m_\phi = p$ as laws</p>
+  </div>
+  <p>Point: $D(m_\phi\,\|\,p)$ is the aggregate gap between rate and information</p>
+  <p class="muted">Equality needs only $m_\phi = p$, not every $q_\phi(\cdot\mid x) = p$</p>
+</div>
+
+<!-- S27a — Opposite Posteriors Average to the Prior -->
+<div class="slide" data-slide-id="S27a">
+  <h2>Opposite Posteriors Average to the Prior</h2>
+  <div class="divider"></div>
+  <p>Toy: $p_{\text{data}}$ uniform on $\{0,1\}$; encoder = exact posterior at each $x$</p>
+  <div class="math-block">$$\begin{aligned}
+    q_\phi(\cdot\mid 0) = (0.8,\ 0.2),&\quad q_\phi(\cdot\mid 1) = (0.2,\ 0.8)\\
+    m_\phi = \tfrac12(0.8,\ 0.2) + \tfrac12(0.2,\ 0.8) &= (0.5,\ 0.5) = p
+  \end{aligned}$$</div>
+  <p>Point: the aggregate matches the prior; each conditional does not</p>
+  <p class="muted">An exact toy law, not an empirical aggregate</p>
+</div>
+
+<!-- S27b — Aggregate Matching Still Leaves Information -->
+<div class="slide" data-slide-id="S27b">
+  <h2>Aggregate Matching Still Leaves Information</h2>
+  <div class="divider"></div>
+  <p>Same toy: $m_\phi = p$, so $D(m_\phi\,\|\,p) = 0$ and $R = I_Q$</p>
+  <div class="math-block">$$R = I_Q(X;Z) = \ln 2 - h(0.2) = 0.192745 \gt 0$$</div>
+  <p>Point: $m_\phi = p$ does not force each $q_\phi(\cdot\mid x) = p$</p>
+  <p>Contrast $q_\phi(\cdot\mid x) = p$ for both $x$: $R = I_Q = 0$</p>
+  <p class="muted">$h(t) = -t\ln t - (1-t)\ln(1-t)$ &middot; aggregate matching does not force independence</p>
+</div>
+
+<!-- S28 — A Rate Term Is Not a Bitstream -->
+<div class="slide" data-slide-id="S28">
+  <h2>A Rate Term Is Not a Bitstream</h2>
+  <div class="divider"></div>
+  <p>Three different objects</p>
+  <!-- geometry: viewBox 1000x220. boxes y 40..140: objective 0..290, law Q 355..645 (filled), bitstream 710..1000 (dashed).
+       Two text lines per box at y 75 and 110; under-labels at y 180. -->
+  <div class="vi13-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 220">
+      <defs><marker id="vi13-ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+      <rect x="1.5" y="40" width="288.5" height="100" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="355" y="40" width="290" height="100" rx="10" fill="#003876"/>
+      <rect x="710" y="40" width="288.5" height="100" rx="10" fill="#fff" stroke="#8a95a3" stroke-width="3" stroke-dasharray="10 7"/>
+      <line x1="355" y1="90" x2="294" y2="90" stroke="#1a1a1a" stroke-width="3" marker-end="url(#vi13-ah3)"/>
+      <line x1="645" y1="90" x2="706" y2="90" stroke="#8a95a3" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#vi13-ah3)"/>
+    </svg>
+    <span class="fl" style="left:14.5%;top:34.1%">objective $R$</span>
+    <span class="fl fl-sub" style="left:14.5%;top:50%">a number in nats</span>
+    <span class="fl fl-white" style="left:50%;top:34.1%">law $Q$</span>
+    <span class="fl fl-white fl-sub" style="left:50%;top:50%">of the pair $(X,Z)$</span>
+    <span class="fl fl-grey" style="left:85.5%;top:34.1%">bitstream</span>
+    <span class="fl fl-grey fl-sub" style="left:85.5%;top:50%">needs an actual code</span>
+    <span class="fl fl-grey fl-sub" style="left:14.5%;top:81.8%">computed from laws</span>
+    <span class="fl fl-grey fl-sub" style="left:50%;top:81.8%">representation</span>
+    <span class="fl fl-grey fl-sub" style="left:85.5%;top:81.8%">not built here</span>
+  </div>
+  <p>Point: the formula does not itself encode a continuous latent</p>
+  <p class="muted">No file-size claim: any real code still obeys the source-coding limits</p>
+</div>
+
+<!-- S29 — 04 From Bound to Learning -->
+<div class="slide section-slide left" data-slide-id="S29">
+  <div class="section-num">04</div>
+  <h1>From Bound to Learning</h1>
+  <div class="divider"></div>
+  <p class="subtitle">One objective for inference and generation</p>
+</div>
+
+<!-- S30a — Each Observation Needs a Variational Law -->
+<div class="slide" data-slide-id="S30a">
+  <h2>Each Observation Needs a Variational Law</h2>
+  <div class="divider"></div>
+  <p>Without sharing: a separate fit for every data point</p>
+  <!-- geometry: viewBox 1000x300. inputs 20..140 at y 20/120/220 (h 60); fit boxes 330..590 at the same rows (filled);
+       outputs 760..990 at the same rows. Our diagram (contrast with the shared encoder on the next page). -->
+  <div class="vi13-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 300">
+      <defs><marker id="c13a-ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+      <g fill="#fff" stroke="#003876" stroke-width="3">
+        <rect x="20" y="20" width="120" height="60" rx="10"/><rect x="20" y="120" width="120" height="60" rx="10"/><rect x="20" y="220" width="120" height="60" rx="10"/>
+        <rect x="760" y="20" width="230" height="60" rx="10"/><rect x="760" y="120" width="230" height="60" rx="10"/><rect x="760" y="220" width="230" height="60" rx="10"/>
+      </g>
+      <g fill="#003876">
+        <rect x="330" y="20" width="260" height="60" rx="10"/><rect x="330" y="120" width="260" height="60" rx="10"/><rect x="330" y="220" width="260" height="60" rx="10"/>
+      </g>
+      <g stroke="#1a1a1a" stroke-width="3">
+        <line x1="140" y1="50" x2="326" y2="50" marker-end="url(#c13a-ah5)"/>
+        <line x1="140" y1="150" x2="326" y2="150" marker-end="url(#c13a-ah5)"/>
+        <line x1="140" y1="250" x2="326" y2="250" marker-end="url(#c13a-ah5)"/>
+        <line x1="590" y1="50" x2="756" y2="50" marker-end="url(#c13a-ah5)"/>
+        <line x1="590" y1="150" x2="756" y2="150" marker-end="url(#c13a-ah5)"/>
+        <line x1="590" y1="250" x2="756" y2="250" marker-end="url(#c13a-ah5)"/>
+      </g>
+    </svg>
+    <span class="fl" style="left:8%;top:16.7%">$x_1$</span>
+    <span class="fl" style="left:8%;top:50%">$x_2$</span>
+    <span class="fl" style="left:8%;top:83.3%">$x_3$</span>
+    <span class="fl fl-white" style="left:46%;top:16.7%">fit $\lambda_1$</span>
+    <span class="fl fl-white" style="left:46%;top:50%">fit $\lambda_2$</span>
+    <span class="fl fl-white" style="left:46%;top:83.3%">fit $\lambda_3$</span>
+    <span class="fl" style="left:87.5%;top:16.7%">$q(\cdot\,;\lambda_1)$</span>
+    <span class="fl" style="left:87.5%;top:50%">$q(\cdot\,;\lambda_2)$</span>
+    <span class="fl" style="left:87.5%;top:83.3%">$q(\cdot\,;\lambda_3)$</span>
+  </div>
+  <p>Each $q(\cdot\,;\lambda_i)$ approximates the posterior $p_\theta(\cdot\mid x_i)$</p>
+  <p class="muted">Output: a law over codes, not a likelihood or a reconstruction</p>
+  <div class="cite">Our illustrative diagram</div>
+</div>
+
+<!-- S30b — A Shared Encoder Amortizes Inference -->
+<div class="slide" data-slide-id="S30b">
+  <h2>A Shared Encoder Amortizes Inference</h2>
+  <div class="divider"></div>
+  <p>One network maps each input to the parameters of its law</p>
+  <!-- geometry: viewBox 1000x300. inputs 20..140 at y 20/120/220 (h 60); network 330..590 y 60..240 (filled);
+       outputs 760..990 at y 20/120/220 (h 60). -->
+  <div class="vi13-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 300">
+      <defs><marker id="vi13-ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+      <g fill="#fff" stroke="#003876" stroke-width="3">
+        <rect x="20" y="20" width="120" height="60" rx="10"/><rect x="20" y="120" width="120" height="60" rx="10"/><rect x="20" y="220" width="120" height="60" rx="10"/>
+        <rect x="760" y="20" width="230" height="60" rx="10"/><rect x="760" y="120" width="230" height="60" rx="10"/><rect x="760" y="220" width="230" height="60" rx="10"/>
+      </g>
+      <rect x="330" y="60" width="260" height="180" rx="12" fill="#003876"/>
+      <g stroke="#1a1a1a" stroke-width="3">
+        <line x1="140" y1="50" x2="326" y2="108" marker-end="url(#vi13-ah4)"/>
+        <line x1="140" y1="150" x2="326" y2="150" marker-end="url(#vi13-ah4)"/>
+        <line x1="140" y1="250" x2="326" y2="192" marker-end="url(#vi13-ah4)"/>
+        <line x1="590" y1="108" x2="756" y2="50" marker-end="url(#vi13-ah4)"/>
+        <line x1="590" y1="150" x2="756" y2="150" marker-end="url(#vi13-ah4)"/>
+        <line x1="590" y1="192" x2="756" y2="250" marker-end="url(#vi13-ah4)"/>
+      </g>
+    </svg>
+    <span class="fl" style="left:8%;top:16.7%">$x_1$</span>
+    <span class="fl" style="left:8%;top:50%">$x_2$</span>
+    <span class="fl" style="left:8%;top:83.3%">$x_3$</span>
+    <span class="fl fl-white" style="left:46%;top:43.3%">encoder</span>
+    <span class="fl fl-white" style="left:46%;top:56.7%">shared $\phi$</span>
+    <span class="fl" style="left:87.5%;top:16.7%">$q_\phi(\cdot\mid x_1)$</span>
+    <span class="fl" style="left:87.5%;top:50%">$q_\phi(\cdot\mid x_2)$</span>
+    <span class="fl" style="left:87.5%;top:83.3%">$q_\phi(\cdot\mid x_3)$</span>
+  </div>
+  <p>Point: one $\phi$ replaces a separate fit; a new input needs one forward pass</p>
+  <p class="muted">Output: a law over $z$, not $p_\theta(x)$; a shared family need not match every posterior</p>
+</div>
+
+<!-- S31a — Choose the Expected Negative Bound -->
+<div class="slide" data-slide-id="S31a">
+  <h2>Choose the Expected Negative Bound</h2>
+  <div class="divider"></div>
+  <p>Minimize $J = C + K$; first, one fixed $x$</p>
+  <div class="math-block">$$\begin{aligned}
+    \text{per } x:&\quad J(x) = C(x) + K(x) = -\ln p_\theta(x) + G(x) \ge -\ln p_\theta(x)\\
+    \text{population}:&\quad \mathbb E_{X\sim p_{\text{data}}}\,J(X)
+  \end{aligned}$$</div>
+  <p>Point: lower average $J$ means a lower surrogate for $-\ln p_\theta$</p>
+  <p class="muted">Continuous $x$: $-\ln p_\theta(x)$ is a density log, possibly negative</p>
+</div>
+
+<!-- S31b — Dataset and Population Averages Differ -->
+<div class="slide" data-slide-id="S31b">
+  <h2>Dataset and Population Averages Differ</h2>
+  <div class="divider"></div>
+  <p>Training sees $n$ observations $x_1, \dots, x_n$, not $p_{\text{data}}$</p>
+  <div class="math-block">$$\mathbb E_{X\sim p_{\text{data}}}\,J(X) \quad\text{vs}\quad \tfrac1n\textstyle\sum_{i=1}^n J(x_i)$$</div>
+  <p>Left: population average &middot; right: dataset average</p>
+  <p class="muted">Neither is one sampled training loss: each $J(x_i)$ is still an expectation</p>
+</div>
+
+<!-- S31c — A Latent Draw Estimates Reconstruction -->
+<div class="slide" data-slide-id="S31c">
+  <h2>A Latent Draw Estimates Reconstruction</h2>
+  <div class="divider"></div>
+  <p>Draw one code from the encoder, then score the observed $x$</p>
+  <div class="math-block">$$\hat z\sim q_\phi(\cdot\mid x)\ \Rightarrow\ -\ln p_\theta(x\mid \hat z) \text{ estimates } C(x)$$</div>
+  <p>When integrable, its expectation is exactly $C(x)$</p>
+  <p class="muted">An estimate, not a bound draw by draw &middot; no closed-form $K$ assumed yet</p>
+</div>
+
+<!-- S32a — Compare Fixed Models with the Same Encoder -->
+<div class="slide" data-slide-id="S32a">
+  <h2>Compare Fixed Models with the Same Encoder</h2>
+  <div class="divider"></div>
+  <p>Same fair prior, $x = 1$, same uniform $q = (0.5,\ 0.5)$</p>
+  <table class="vi13-tab">
+    <tr><th>Model</th><th class="num">$p_\theta(X{=}1\mid z{=}0)$</th><th class="num">$p_\theta(X{=}1\mid z{=}1)$</th></tr>
+    <tr><th>A</th><td class="num">$0.2$</td><td class="num">$0.8$</td></tr>
+    <tr><th>B</th><td class="num">$0.45$</td><td class="num">$0.45$</td></tr>
+  </table>
+  <p class="muted">Two normalized fixed decoders, not a gradient trajectory</p>
+</div>
+
+<!-- S32b — A Higher Bound Can Hide Worse Likelihood -->
+<div class="slide" data-slide-id="S32b">
+  <h2>A Higher Bound Can Hide Worse Likelihood</h2>
+  <div class="divider"></div>
+  <div class="grid-2 vi13-pair">
+    <div>
+      <h3>Model A</h3>
+      <p>$p_\theta(x{=}1) = 0.5$</p>
+      <p>$\mathcal E = -0.916291$, $\;G = 0.223144$</p>
+    </div>
+    <div>
+      <h3>Model B</h3>
+      <p>$p_\theta(x{=}1) = 0.45$</p>
+      <p>$\mathcal E = -0.798508$, $\;G = 0$</p>
+    </div>
+  </div>
+  <p>Point: B has the higher bound but the lower likelihood</p>
+  <p class="muted">Bound ranks B first, likelihood ranks A first &middot; $\mathcal E$ and $G$ in nats</p>
+</div>
+
+<!-- S33a — Reconstruction Starts from Observed Input -->
+<div class="slide" data-slide-id="S33a">
+  <h2>Reconstruction Starts from Observed Input</h2>
+  <div class="divider"></div>
+  <p>Training: encode the observed $x$, draw a code, score the same $x$</p>
+  <!-- geometry: viewBox 1000x220. row y 30..110 as baseline S33 row 1: x 150..250, encoder 300..520 (fill #5b8cc8), z 570..670,
+       decoder 730..1000 (filled). Dashed return path decoder -> x at y 170. Row tag at x 70. -->
+  <div class="vi13-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 220">
+      <defs><marker id="c13a-ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+      <rect x="150" y="30" width="100" height="80" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="300" y="30" width="220" height="80" rx="10" fill="#5b8cc8"/>
+      <rect x="570" y="30" width="100" height="80" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="730" y="30" width="268.5" height="80" rx="10" fill="#003876"/>
+      <g stroke="#1a1a1a" stroke-width="3">
+        <line x1="250" y1="70" x2="296" y2="70" marker-end="url(#c13a-ah6)"/>
+        <line x1="520" y1="70" x2="566" y2="70" marker-end="url(#c13a-ah6)"/>
+        <line x1="670" y1="70" x2="726" y2="70" marker-end="url(#c13a-ah6)"/>
+      </g>
+      <polyline points="864,110 864,170 200,170 200,116" fill="none" stroke="#1a1a1a" stroke-width="3" stroke-dasharray="8 6" marker-end="url(#c13a-ah6)"/>
+    </svg>
+    <span class="fl fl-grey" style="left:7%;top:31.8%">train</span>
+    <span class="fl" style="left:20%;top:31.8%">$x$</span>
+    <span class="fl fl-white" style="left:41%;top:31.8%">$q_\phi(\cdot\mid x)$</span>
+    <span class="fl" style="left:62%;top:31.8%">$z$</span>
+    <span class="fl fl-white" style="left:86.4%;top:31.8%">$p_\theta(\cdot\mid z)$</span>
+    <span class="fl fl-sub" style="left:53.2%;top:88%">decoder scores the same observed $x$</span>
+  </div>
+  <p>Target: the observed $x$ &middot; stochastic code: $z\sim q_\phi(\cdot\mid x)$</p>
+  <p class="muted">Average of this score over $z$: the reconstruction term $C(x)$</p>
+  <div class="cite">Our diagram, after the training row of the original two-row figure</div>
+</div>
+
+<!-- S33b — Generation Starts from the Prior -->
+<div class="slide" data-slide-id="S33b">
+  <h2>Generation Starts from the Prior</h2>
+  <div class="divider"></div>
+  <p>Generation: draw a code from the prior, then data from the decoder law</p>
+  <!-- geometry: viewBox 1000x160. boxes y 20..100: prior 150..520, decoder 580..830 (filled), x draw 890..990 (shaded).
+       Under-labels at y 135. Our diagram. -->
+  <div class="vi13-fig" style="max-width:1000px;">
+    <svg viewBox="0 0 1000 160">
+      <defs><marker id="c13a-ah7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+      <rect x="150" y="20" width="370" height="80" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="580" y="20" width="250" height="80" rx="10" fill="#003876"/>
+      <rect x="890" y="20" width="100" height="80" rx="40" fill="#dfe6ee" stroke="#003876" stroke-width="3"/>
+      <g stroke="#1a1a1a" stroke-width="3">
+        <line x1="520" y1="60" x2="576" y2="60" marker-end="url(#c13a-ah7)"/>
+        <line x1="830" y1="60" x2="886" y2="60" stroke-dasharray="8 6" marker-end="url(#c13a-ah7)"/>
+      </g>
+    </svg>
+    <span class="fl fl-grey" style="left:7%;top:37.5%">generate</span>
+    <span class="fl" style="left:33.5%;top:37.5%">$z\sim p(z)$, the prior</span>
+    <span class="fl fl-white" style="left:70.5%;top:37.5%">$p_\theta(\cdot\mid z)$</span>
+    <span class="fl" style="left:94%;top:37.5%">$x$</span>
+    <span class="fl fl-grey fl-sub" style="left:33.5%;top:84%">no observed input</span>
+    <span class="fl fl-grey fl-sub" style="left:70.5%;top:84%">a law over $x$</span>
+    <span class="fl fl-grey fl-sub" style="left:94%;top:84%">one draw</span>
+  </div>
+  <p>Point: generation needs no observed input and no encoder</p>
+  <p class="muted">The decoder outputs a law over $x$; its mean is not a random sample &middot; no quality claim</p>
+  <div class="cite">Our illustrative diagram</div>
+</div>
+
+<!-- S34a — Reconstruction Connects Encoder and Decoder -->
+<div class="slide" data-slide-id="S34a">
+  <h2>Reconstruction Connects Encoder and Decoder</h2>
+  <div class="divider"></div>
+  <p>First loss path: the encoder sets the code law, the decoder scores $x$</p>
+  <!-- geometry: viewBox 1080x120. boxes y 25..95: x 1.5..80, encoder 130..350 (fill #5b8cc8), sample z 430..610,
+       decoder 660..860 (filled), C 910..1078. Same box positions as the lower row of the next page. -->
+  <div class="vi13-fig" style="max-width:1080px;">
+    <svg viewBox="0 0 1080 120">
+      <defs><marker id="c13a-ah8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+      <rect x="1.5" y="25" width="78.5" height="70" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="130" y="25" width="220" height="70" rx="10" fill="#5b8cc8"/>
+      <rect x="430" y="25" width="180" height="70" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="660" y="25" width="200" height="70" rx="10" fill="#003876"/>
+      <rect x="910" y="25" width="168" height="70" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <g stroke="#1a1a1a" stroke-width="3">
+        <line x1="80" y1="60" x2="126" y2="60" marker-end="url(#c13a-ah8)"/>
+        <line x1="350" y1="60" x2="426" y2="60" marker-end="url(#c13a-ah8)"/>
+        <line x1="610" y1="60" x2="656" y2="60" marker-end="url(#c13a-ah8)"/>
+        <line x1="860" y1="60" x2="906" y2="60" marker-end="url(#c13a-ah8)"/>
+      </g>
+    </svg>
+    <span class="fl" style="left:3.7%;top:50%">$x$</span>
+    <span class="fl fl-white" style="left:22.2%;top:50%">encoder $\phi$</span>
+    <span class="fl" style="left:48.1%;top:50%">sample $z$</span>
+    <span class="fl fl-white" style="left:70.4%;top:50%">decoder $\theta$</span>
+    <span class="fl" style="left:92%;top:50%">$C$</span>
+  </div>
+  <p>$C$: $-\ln p_\theta(x\mid z)$ for the observed $x$, averaged over $z\sim q_\phi$</p>
+  <p>$\theta$ enters the scored law directly; $\phi$ enters through the sampling law of $z$</p>
+  <p class="muted">So the $\phi$-derivative cannot simply pass inside a fixed average: it needs care</p>
+</div>
+
+<!-- S34b — Prior KL Adds a Second Encoder Loss Path -->
+<div class="slide" data-slide-id="S34b">
+  <h2>Prior KL Adds a Second Encoder Loss Path</h2>
+  <div class="divider"></div>
+  <!-- geometry: viewBox 1080x320. x 0..80 / encoder 130..350 (filled), y 125..195; K box 430..780 y 20..90;
+       sample z 430..610, decoder 660..860 (filled), C 910..1078, y 230..300; J box 860..1078 y 20..90 (filled). -->
+  <div class="vi13-fig" style="max-width:1080px;">
+    <svg viewBox="0 0 1080 320">
+      <defs><marker id="vi13-ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1a1a1a"/></marker></defs>
+      <rect x="1.5" y="125" width="78.5" height="70" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="130" y="125" width="220" height="70" rx="10" fill="#5b8cc8"/>
+      <rect x="430" y="20" width="350" height="70" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="430" y="230" width="180" height="70" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="660" y="230" width="200" height="70" rx="10" fill="#003876"/>
+      <rect x="910" y="230" width="168" height="70" rx="10" fill="#fff" stroke="#003876" stroke-width="3"/>
+      <rect x="860" y="20" width="218" height="70" rx="10" fill="#9a5a0c"/>
+      <g stroke="#1a1a1a" stroke-width="3">
+        <line x1="80" y1="160" x2="126" y2="160" marker-end="url(#vi13-ah6)"/>
+        <line x1="350" y1="145" x2="426" y2="64" marker-end="url(#vi13-ah6)"/>
+        <line x1="350" y1="175" x2="426" y2="256" marker-end="url(#vi13-ah6)"/>
+        <line x1="610" y1="265" x2="656" y2="265" marker-end="url(#vi13-ah6)"/>
+        <line x1="860" y1="265" x2="906" y2="265" marker-end="url(#vi13-ah6)"/>
+        <line x1="780" y1="55" x2="856" y2="55" marker-end="url(#vi13-ah6)"/>
+        <line x1="994" y1="230" x2="994" y2="94" marker-end="url(#vi13-ah6)"/>
+      </g>
+    </svg>
+    <span class="fl" style="left:3.7%;top:50%">$x$</span>
+    <span class="fl fl-white" style="left:22.2%;top:50%">encoder $\phi$</span>
+    <span class="fl" style="left:56%;top:17.2%">$K = D(q_\phi(\cdot\mid x)\,\|\,p)$</span>
+    <span class="fl" style="left:48.1%;top:82.8%">sample $z$</span>
+    <span class="fl fl-white" style="left:70.4%;top:82.8%">decoder $\theta$</span>
+    <span class="fl" style="left:92%;top:82.8%">$C$</span>
+    <span class="fl fl-white" style="left:89.7%;top:17.2%">$J = C + K$</span>
+  </div>
+  <p>Point: $\theta$ reaches $J$ only through $C$; $\phi$ through both $C$ and $K$</p>
+  <p class="muted">$\phi$ also sets the sampling law of $z$: for Gaussian $q_\phi$ a pathwise gradient exists; not derived here</p>
+</div>
+
+<!-- S35a — Zero Average Prior KL Removes Input Information -->
+<div class="slide" data-slide-id="S35a">
+  <h2>Zero Average Prior KL Removes Input Information</h2>
+  <div class="divider"></div>
+  <p>Average over data, $R \lt \infty$; rate identity from the Recall</p>
+  <div class="math-block">$$\begin{aligned}
+    R = \mathbb E_X K(X) = 0 \;&\Longleftrightarrow\; K(x) = 0 \ \text{ for } p_{\text{data}}\text{-a.e. } x\\
+    &\Longleftrightarrow\; q_\phi(\cdot\mid x) = p \ \text{ for } p_{\text{data}}\text{-a.e. } x\\
+    R = 0 \;&\Rightarrow\; 0 \le I_Q(X;Z) = R - D(m_\phi\,\|\,p) \le 0
+  \end{aligned}$$</div>
+  <p>Steps: $K \ge 0$ with zero mean; Gibbs at each such $x$; both terms nonnegative &ensp;$\square$</p>
+</div>
+
+<!-- S35b — Zero Input Information Need Not Mean Zero Prior KL -->
+<div class="slide" data-slide-id="S35b">
+  <h2>Zero Input Information Need Not Mean Zero Prior KL</h2>
+  <div class="divider"></div>
+  <p>Converse fails: one fixed law for every input, $p = (0.5,\ 0.5)$</p>
+  <div class="math-block">$$\begin{aligned}
+    q_\phi(\cdot\mid x) = (0.2,\ 0.8) \text{ for all } x \;&\Rightarrow\; m_\phi = (0.2,\ 0.8),\ I_Q = 0\\
+    R = D(m_\phi\,\|\,p) &= 0.192745
+  \end{aligned}$$</div>
+  <p>Point: an unused latent is one exact configuration, not a training prediction</p>
+  <p class="muted">$I_Q = 0$ alone allows $R \gt 0$: the encoder may ignore $x$ yet miss $p$ &middot; no diagnostic threshold</p>
+</div>
+
+<!-- S36a — Gaussian Encoders Output Mean and Positive Scale -->
+<div class="slide" data-slide-id="S36a">
+  <h2>Gaussian Encoders Output Mean and Positive Scale</h2>
+  <div class="divider"></div>
+  <p>Choices used here, latent dimension $d$</p>
+  <div class="math-block">$$\begin{aligned}
+    \text{prior}:&\quad p(z) = \mathcal N(0, I_d)\\
+    \text{encoder}:&\quad q_\phi(z\mid x) = \mathcal N\bigl(\mu_\phi(x), \operatorname{diag}\sigma_\phi(x)^2\bigr),\quad \sigma = e^{\rho} \gt 0
+  \end{aligned}$$</div>
+  <p>Per coordinate $j$: mean $\mu_j$, scale $\sigma_j = e^{\rho_j}$</p>
+  <p class="muted">$\rho$ is the log standard deviation, not the log variance</p>
+  <div class="cite">Kingma &amp; Welling, &ldquo;Auto-Encoding Variational Bayes&rdquo;, ICLR 2014, &sect;3 Eq. (9)</div>
+</div>
+
+<!-- S36b — Gaussian Decoders Make the Loss Concrete -->
+<div class="slide" data-slide-id="S36b">
+  <h2>Gaussian Decoders Make the Loss Concrete</h2>
+  <div class="divider"></div>
+  <p>Decoder choice, input dimension $m$</p>
+  <div class="math-block">$$\text{decoder}:\quad p_\theta(x\mid z) = \mathcal N\bigl(f_\theta(z), \tau^2 I_m\bigr),\quad \tau \gt 0 \text{ fixed}$$</div>
+  <p>$\tau$: decoder noise scale, distinct from the encoder scale $\sigma$</p>
+  <p>Point: these choices make $C$ and $K$ explicit in $\mu$, $\sigma$ and $f_\theta$</p>
+  <p class="muted">A Gaussian prior alone is not enough: closed-form $K$ also needs Gaussian $q_\phi$</p>
+  <div class="cite">Kingma &amp; Welling, ICLR 2014, &sect;3 (fixed decoder variance: our simplification)</div>
+</div>
+
+<!-- S37 — One Bound, Two KL Roles -->
+<div class="slide" data-slide-id="S37">
+  <h2>One Bound, Two KL Roles</h2>
+  <div class="divider"></div>
+  <p>One objective, three readings</p>
+  <div class="math-block">$$\begin{aligned}
+    \mathcal E_{\theta,\phi}(x) &= \ln p_\theta(x) - G(x) &&\text{posterior gap}\\
+    &= -C(x) - K(x) &&\text{reconstruction, prior KL}\\
+    \mathbb E_{X\sim p_{\text{data}}}K(X) &= I_Q(X;Z) + D(m_\phi\,\|\,p) &&\text{information, aggregate mismatch}
+  \end{aligned}$$</div>
+  <p>Point: $G$ targets the posterior; $K$ targets the prior; $I_Q$ lives in the encoding joint $Q$</p>
+  <p class="muted">A sampled loss estimates $-\mathcal E$; it bounds nothing draw by draw</p>
+</div>
+
+<!-- S38 — Questions -->
+<div class="slide end-slide no-footer" data-slide-id="S38">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Bound or estimate? Prior or posterior target?</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 63</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

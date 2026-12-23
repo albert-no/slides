@@ -6,8 +6,8 @@ baseline: deb8210e5fbee14a0f21f731b3609949d9bde0e1
 id commit: 67ef52f5221af21fa527ade24bf074f900e93169
 branch: 2026-12-23-privacy-w01-w03
 pr: none; folder review package for one parent course PR
-state: in-work
-round: 1 of 3
+state: approved
+round: 2 of 3
 albert decisions:
   - Parent 2026-12-23-privacy-14week-refactor: stages1–3 approved2026-12-23 20:15KST through C18; sequential build/commit/recovery/reporting C19–C22.
   - Parent plan-v3.md controls sequencing/integration/recovery; plan-v2.md remains curriculum authority.
@@ -27,6 +27,10 @@ albert decisions:
   - 2026-12-23 21:20 KST: full round1 review of cf63f22744e15f2399494b6aa57060820657e1a2 completed; verdict revise, review-r1.md released for implementation. Seven blocking findings F01–F07 (three factual/source corrections and four readability/design groups); F08 optional. All212 main slides and212 note articles reviewed; archive124-file preservation, matching IDs, mathematical checks and120/60-minute sums verified. E13–E15 appended. State passes through revise to in-work on the review pointer; round remains1 of3. Folder2 and parent integration held; no session limit, timer, PR or merge authorization.
 
   - 2026-12-23 21:21 KST: slides acknowledged review-r1 and copied it in d4d887242450017e8239cd51af3c9f491d6fe9fb. Verified direct child of reviewed cf63f22744e15f2399494b6aa57060820657e1a2; four changed files are parent/child log records only, all byte-identical to working records at verification, including frozen review-r1. No push claimed or checked. F01–F07 fixes reported underway within the first folder; await exact work-r2. State remains in-work, round1 of3; later folders held, no session limit or timer.
+
+  - 2026-12-23 21:35 KST: work-r2 received at c27f24f713b1f4b6fee0dde6052c5174a64cc21b, content head ebdb89d8c87492b529c78f5c1558f6df9cb55843. State in-review, round2 of3. Builder reports F01–F07 fixed and F08 accepted, eight added pages with matched notes and unchanged120/60 budgets. Review changed slides/neighbours and independent source checks before verdict; later folders and parent integration remain held. No session limit or timer.
+
+  - 2026-12-23 21:43 KST: round2 review completed at c27f24f713b1f4b6fee0dde6052c5174a64cc21b, verdict approved. F01–F07 closed; F08 taken; F09 minor note-navigation erratum is nonblocking and deferred. Eight added pages,220 main/note pairs total, unchanged120/60 and section budgets; independent checks and changed-page/neighbour render review passed. Midterm printedpp1–2 locators reverified. Await child-only log closeout push and exactSHA; then verify before parent integration. Later folders remain held. No PR, merge authorization, session limit or timer.
 
 ## Scope and completion gate
 Large restructure: three new weekly lecture decks, three historical problem decks, six paired instructor-note files. Approved depth and proof selection retained; excluded topics are not repackaged into compulsory notes. All six main decks/notes must be complete, historical solution corrections labelled, archival sources preserved, outlines/links synchronized, full first-pass visual/content review passed and blocking findings closed before integration and next-folder release. Three review rounds maximum.

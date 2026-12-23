@@ -146,4 +146,40 @@ assert round(E_iota, 6) == 0.188722
 assert isclose(0.75 * 0.584963, 0.43872225, abs_tol=1e-12)
 print(f"C: iota = {log2(1.5):.6f} (p=3/4), -1 (p=1/4); E iota = {E_iota:.10f} bits = 1 - h_b(1/4)")
 
+# ---------------- Part D: deck/note structure (IDs, minutes, sections) ----------------
+import os, re
+_here = os.path.dirname(os.path.abspath(__file__))
+_deck = open(os.path.join(_here, "..", "problems10-mi-information-density.html"), encoding="utf-8").read()
+_note = open(os.path.join(_here, "..", "problems10-mi-information-density-note.html"), encoding="utf-8").read()
+deck_ids = re.findall(r'<div class="slide[^"]*" data-slide-id="([^"]+)"', _deck)
+note_ids = re.findall(r'<article data-slide-id="([^"]+)"', _note)
+EXPECTED = ["S01", "S02a", "S02b", "S03", "S04a", "S04b", "S05", "S06a1", "S06a2", "S06b",
+            "S07a", "S07b", "S08a", "S08b", "S09", "S10", "S11a", "S11b", "S12", "S13a", "S13b",
+            "S14a", "S14b", "S15a", "S15b", "S16a", "S16b", "S17a", "S17b", "S18a", "S18b", "S19"]
+assert deck_ids == EXPECTED, deck_ids
+assert note_ids == EXPECTED, note_ids
+assert f"1 / {len(deck_ids)}" in _deck
+arts = re.findall(r'<article data-slide-id="([^"]+)">\s*<h2>(\d+)\. .*?</h2>\s*<p class="pace">([^&]+?) &middot; &asymp;([\d.]+) min.*?elapsed &asymp;([\d.]+) min</p>', _note, re.S)
+assert [a[0] for a in arts] == EXPECTED, "pace/h2 format"
+mins = {a[0]: F(a[3]) for a in arts}
+el = F(0)
+for k, (sid, num, sec, m, e) in enumerate(arts, 1):
+    assert int(num) == k, (sid, num)
+    el += F(m)
+    assert F(e) == el, (sid, e, el)
+assert el == 40
+sec_tot = {}
+for sid, num, sec, m, e in arts:
+    sec_tot[sec] = sec_tot.get(sec, 0) + F(m)
+assert sec_tot == {"Opening": F(5, 2), "Cumulative coins": F(33, 2),
+                   "Information-density limit": 19, "Closing": 2}, sec_tot
+GROUPS = {("S02a", "S02b"): 2, ("S04a", "S04b"): 2, ("S05",): 5, ("S06a1", "S06a2"): F(3, 2),
+          ("S06b",): F(3, 2), ("S07a", "S07b"): 2, ("S08a", "S08b"): F(5, 2), ("S11a", "S11b"): 2,
+          ("S12",): 5, ("S13a", "S13b"): F(5, 2), ("S14a", "S14b"): F(5, 2), ("S15a", "S15b"): F(5, 2),
+          ("S16a", "S16b"): 2, ("S17a", "S17b"): 2, ("S18a", "S18b"): F(3, 2)}
+for g, tot in GROUPS.items():
+    got = sum(mins[sid] for sid in g)
+    assert got == tot, (g, got, tot)
+print(f"D: {len(deck_ids)} deck IDs == note IDs; page numbers, elapsed (ends 40), section and group minutes consistent")
+
 print("ALL CHECKS PASSED")

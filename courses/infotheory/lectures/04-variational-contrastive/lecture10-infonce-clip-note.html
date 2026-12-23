@@ -31,11 +31,11 @@
 </head>
 <body>
 <h1>Information Theory &middot; Lecture 10: InfoNCE and CLIP &mdash; Notes</h1>
-<p class="meta">Companion to <code>lecture10-infonce-clip.html</code> (43 slides). Authored teaching time 90 minutes. Rigorous mode: the InfoNCE proof is on the slides (route S13, steps S14&ndash;S19, recap S20); these notes write out each step.</p>
-<p class="meta"><strong>Timing.</strong> Opening 3.5 min &middot; Candidate Classification 49 min &middot; Paired Representation Learning 28 min &middot; Zero-Shot Scoring 7 min &middot; Closing 2.5 min &middot; total 90 min. Each article gives its minutes and the elapsed time at the end of the slide. Split slides (S24a/b, S29a/b, S36a/b) share their row's minutes.</p>
-<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order; the heading number is the page number. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then <em>Sources</em>. Evidence IDs (E01, E07&ndash;E11, E14, E15) refer to the job evidence file; archive paths are relative to <code>courses/infotheory/</code>. Every number on the slides and in these notes, and the coordinates of the three generated plots (S21, S22, S31), are recomputed by <code>checks/check-infonce-clip.py</code> (run from the lecture folder). The four Figure 1 crops are recorded in <code>figures/PROVENANCE.md</code>.</p>
-<p class="meta"><strong>Assumed and recalled.</strong> Mutual information as a KL divergence; the Gibbs identity $\mathbb E_\pi[-\ln q]=H(\pi)+D(\pi\|q)$ with $D\ge0$; Bayes' rule; the data-processing inequality for deterministic maps. They appear on slides as Recall cards.</p>
-<p class="meta"><strong>Conventions.</strong> $\ln$ is the natural log and information is in nats (bits $=$ nats$/\ln2$). $p_{XY}$ is the joint law, $p_Xp_Y$ the product, $r=p_{XY}/(p_Xp_Y)$ the ratio. $K$ is the total number of candidates, including the positive; $J$ is the positive's position; $Z=(X,Y_1,\dots,Y_K)$. $Q_0$ is the reference law with all slots from $p_Y$, $P$ the actual law of $(J,Z)$, $M$ the law of $Z$ under $P$, $\bar r=\frac1K\sum_jr_j$, $\pi_j=P(J=j\mid Z)$. In CLIP, $N$ is the batch size ($K=N$) and $\tau&gt;0$ the temperature.</p>
+<p class="meta">Companion to <code>lecture10-infonce-clip.html</code> (74 slides). Authored teaching time 90 minutes. Rigorous mode: the InfoNCE proof is on the slides (route S13, steps S14a&ndash;S19b, recap S20a&ndash;S20b); these notes write out each step.</p>
+<p class="meta"><strong>Timing.</strong> Opening 3.5 min &middot; Candidate Classification 49 min &middot; Paired Representation Learning 28 min &middot; Zero-Shot Scoring 7 min &middot; Closing 2.5 min &middot; total 90 min. Each article gives its minutes and the elapsed time at the end of the slide. Split slides share their baseline row's minutes: S03a/b, S05a/b through S12a/b, S14a/b through S22a/b, S24a1/a2, S25a/b through S28a/b, S29a1/a2, S29b1/b2, S30a/b through S33a/b, S37a/b and S38a/b; S36a/b keep their existing split.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order; the heading number is the page number. Each opens with a one-sentence <em>Message</em>, then the explanation needed to teach the slide, then <em>Sources</em>. Evidence IDs (E01, E07&ndash;E11, E14&ndash;E20, E22) refer to the job evidence file; archive paths are relative to <code>courses/infotheory/</code>. Every number on the slides and in these notes, and the coordinates of the three generated plots (S21b, S22b, S31b), are recomputed by <code>checks/check-infonce-clip.py</code> (run from the lecture folder). The four Figure 1 crops are recorded in <code>figures/PROVENANCE.md</code>.</p>
+<p class="meta"><strong>Assumed and recalled.</strong> Mutual information as a KL divergence; the Gibbs identity $\mathbb E_\pi[-\ln q]=H(\pi)+D(\pi\|q)$ with $D\ge0$; Bayes' rule; the data-processing inequality for deterministic maps. They appear on slides as Recall cards. Instructor locators (E20): MI as KL, L04 S18a/S18b pp.&nbsp;29&ndash;30; cross-entropy identity, L01 S16a p.&nbsp;23; Gibbs, L01 S20 p.&nbsp;30 (proof S21a&ndash;S21c pp.&nbsp;31&ndash;33); conditional cross-entropy gap, L04 S21b1/S21b2 pp.&nbsp;36&ndash;37; data processing, L04 S31 p.&nbsp;54 (proof S32a&ndash;S32c pp.&nbsp;55&ndash;57).</p>
+<p class="meta"><strong>Conventions.</strong> $\ln$ is the natural log and information is in nats (bits $=$ nats$/\ln2$). $p_{XY}$ is the joint law, $p_Xp_Y$ the product, $r=p_{XY}/(p_Xp_Y)$ the ratio. $K$ is the total number of candidates, including the positive; $J$ is the positive's position; $Z=(X,Y_1,\dots,Y_K)$. $Q_0$ is the reference law with all slots from $p_Y$, $P$ the actual law of $(J,Z)$, $M$ the law of $Z$ under $P$, $\bar r=\frac1K\sum_jr_j$, $\pi_j=P(J=j\mid Z)$. In CLIP, $N$ is the batch size ($K=N$) and $\tau&gt;0$ the temperature. Figure 1 of Radford et al. labels features $I_i$ and $T_j$; these are feature vectors, not random variables, and in our notation they are $u_i$ and $v_j$ (E19).</p>
 
 <!-- S01 — InfoNCE and CLIP -->
 <article data-slide-id="S01">
@@ -61,21 +61,33 @@
 </div>
 </article>
 
-<!-- S03 — Find the Paired Caption -->
-<article data-slide-id="S03">
-<h2>3. Find the Paired Caption</h2>
-<p class="pace">Opening &middot; &asymp;2 min &middot; elapsed &asymp;3.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Learn a score $f(x,y)$ by asking it to pick the paired item out of a list of candidates.</p>
-<p>Start from the picture, before any probability: one image and four captions, one of which was written for that image. A model that scores every (image, caption) pair can be trained by asking which caption gets the highest score. The rest of the lecture makes three things precise: how the candidates are sampled, what the best score is, and what the loss says about information.</p><p>The four captions are invented for the illustration. The diagram is not the output of any trained model, and no score values are shown.</p>
+<!-- S03a — A Paired Caption Supplies the Training Target -->
+<article data-slide-id="S03a">
+<h2>3. A Paired Caption Supplies the Training Target</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;2.5 min</p>
+<p class="msg"><span class="kt">Message.</span> In a paired dataset the caption arrives with the image: it is the training target, and the goal is a score $f(x,y)$ that is high when $y$ belongs with $x$.</p>
+<p>Start from the picture, before any probability. One image $x$ and one caption $y$ were observed together. The caption is not something a model produced; it is part of the data, and training will use it as the target to match.</p><p>What we want to learn is a compatibility score $f(x,y)$: a real number for every (image, caption) pair, high when the caption belongs with the image. Nothing yet says how $f$ is trained or what its values mean; that is the job of the rest of the lecture.</p><p>The image and caption are invented for the illustration. They are not taken from any dataset, and no model output is shown.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>Plan row S03 (E07, E10). Archive motivation: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 115&ndash;144 (&ldquo;Why Another Bound?&rdquo;, &ldquo;What We Want&rdquo;); only the motivation is reused.</p>
+<p>Plan row S03 (E07, E10, E19: observed pair and target roles). Archive motivation: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 115&ndash;144 (&ldquo;Why Another Bound?&rdquo;, &ldquo;What We Want&rdquo;); only the motivation is reused.</p>
+</div>
+</article>
+
+<!-- S03b — Candidate Matching Selects Among Supplied Texts -->
+<article data-slide-id="S03b">
+<h2>4. Candidate Matching Selects Among Supplied Texts</h2>
+<p class="pace">Opening &middot; &asymp;1 min &middot; elapsed &asymp;3.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Candidate matching trains the score by asking it to pick the paired caption out of a supplied list; it selects, it never writes a caption.</p>
+<p>Now put the paired caption into a list with other captions: here four, one of which was written for the image. The score $f(x,y_j)$ is computed for every listed caption, and training asks the paired one (the positive) to receive the highest score. The other listed captions are the alternatives.</p><p>Matching is a selection among texts that someone supplied. It does not generate a new caption. The rest of Part&nbsp;1 makes three things precise: how the candidates are sampled, what the best score is, and what the loss says about information.</p><p>The four captions are invented for the illustration. The diagram is not the output of any trained model, and no score values are shown.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>Plan row S03 (E07, E10, E19). Archive motivation: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 115&ndash;144; only the motivation is reused.</p>
 </div>
 </article>
 
 <!-- S04 — Candidate Classification -->
 <article data-slide-id="S04">
-<h2>4. Candidate Classification</h2>
+<h2>5. Candidate Classification</h2>
 <p class="pace">Candidate Classification &middot; &asymp;0.5 min &middot; elapsed &asymp;4 min</p>
 <p class="msg"><span class="kt">Message.</span> Part 1 builds the candidate experiment and proves the InfoNCE bound.</p>
 <p>Divider. In this part, $K$ always counts every candidate, including the positive.</p>
@@ -85,216 +97,424 @@
 </div>
 </article>
 
-<!-- S05 — Recall: The Ratio Critic -->
-<article data-slide-id="S05">
-<h2>5. Recall: The Ratio Critic</h2>
-<p class="pace">Candidate Classification &middot; &asymp;2 min &middot; elapsed &asymp;6 min</p>
-<p class="msg"><span class="kt">Message.</span> The ratio $r=p_{XY}/(p_Xp_Y)$ is the object that a candidate score should recover.</p>
-<p>Working setup for every proof in this lecture: finite alphabets and $p_{XY}(x,y)&gt;0$ for every pair. Then $r$ is finite and positive, every logarithm is finite, and the optimum of the loss is attained. The second form $r=p_{Y|X}(y\mid x)/p_Y(y)$ is the one used for candidates: it compares how often $y$ appears with this $x$ to how often it appears at all.</p><p>$I(X;Y)=\mathbb E_{p_{XY}}\ln r(X,Y)$ is the KL form of mutual information, recalled. The expectation is under the joint law, not the product.</p><p>Caution on the last line: a score proportional to $p_{Y|X}(y\mid x)$ alone is not the ratio. Dividing by $p_Y(y)$ matters whenever $p_Y$ is not uniform (see the nonuniform example under S11).</p>
+<!-- S05a — The Ratio Corrects for How Common a Candidate Is -->
+<article data-slide-id="S05a">
+<h2>6. The Ratio Corrects for How Common a Candidate Is</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1 min &middot; elapsed &asymp;5 min</p>
+<p class="msg"><span class="kt">Message.</span> The ratio $r=p_{XY}/(p_Xp_Y)=p_{Y|X}/p_Y$ compares how often $y$ comes with this $x$ to how common $y$ is overall; it is the object a candidate score should recover.</p>
+<p>Working setup for every proof in this lecture: finite alphabets and $p_{XY}(x,y)&gt;0$ for every pair. Then $r$ is finite and positive, every logarithm is finite, and the optimum of the loss is attained.</p><p>Read the second form term by term. The numerator $p_{Y|X}(y\mid x)$ says how often $y$ appears with this particular $x$; the denominator $p_Y(y)$ says how common $y$ is overall. The ratio is the factor by which pairing with $x$ makes $y$ more (or less) frequent. This second form is the one used for candidates.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E07 (ratio orientation as in CPC Eq. 5, van den Oord et al., arXiv 1807.03748 v2, pp. 3&ndash;4); E01 (MI as KL is a recalled fact). Archive setup: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 145 (&ldquo;Setup&rdquo;).</p>
+<p>E07 (ratio orientation as in CPC Eq. 5, van den Oord et al., arXiv 1807.03748 v2, pp. 3&ndash;4). Archive setup: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 145 (&ldquo;Setup&rdquo;).</p>
 </div>
 </article>
 
-<!-- S06 — One Positive, K−1 Negatives -->
-<article data-slide-id="S06">
-<h2>6. One Positive, $K-1$ Negatives</h2>
-<p class="pace">Candidate Classification &middot; &asymp;3.5 min &middot; elapsed &asymp;9.5 min</p>
-<p class="msg"><span class="kt">Message.</span> The experiment: draw $X$, a uniform slot $J$, the positive in slot $J$ from $p_{Y|X}$, and the other $K-1$ candidates IID from $p_Y$.</p>
-<p>Sampling law, in order: $X\sim p_X$; $J$ uniform on $\{1,\dots,K\}$ and independent of $X$; given $(X,J)$, the candidates are independent, with $Y_J\sim p_{Y|X}(\cdot\mid X)$ and $Y_l\sim p_Y$ for every $l\neq J$. The figure shows $K=4$ with $J=2$.</p><p>$K$ counts the positive: there are $K-1$ negatives. The negatives are drawn from the marginal $p_Y$, so a negative may equal the positive's value or be semantically close to it (S34).</p><p>Fixed-slot symmetry: the loss on S07 treats positions symmetrically, so putting the positive always in slot 1 gives the same expected loss as a uniform $J$. The uniform $J$ makes the index posterior a genuine Bayes posterior, which the proof uses. The fixed-slot reading returns on S29b.</p>
+<!-- S05b — MI Averages the Log-Ratio on Positive Pairs -->
+<article data-slide-id="S05b">
+<h2>7. MI Averages the Log-Ratio on Positive Pairs</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1 min &middot; elapsed &asymp;6 min</p>
+<p class="msg"><span class="kt">Message.</span> Mutual information is the average of $\ln r$ over pairs drawn together: $I(X;Y)=\mathbb E_{p_{XY}}\ln r=D(p_{XY}\|p_Xp_Y)$.</p>
+<p>$I(X;Y)=\mathbb E_{p_{XY}}\ln r(X,Y)$ is the KL form of mutual information, recalled. The expectation is under the joint law, that is, over positive pairs; it is not an average over the product $p_Xp_Y$.</p><p>Caution on the last line: a score proportional to $p_{Y|X}(y\mid x)$ alone is not the ratio. Dividing by $p_Y(y)$ matters whenever $p_Y$ is not uniform (see the nonuniform example under S11b).</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E07 (sampling law, &ldquo;K is total candidates&rdquo;; permutation symmetry). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 145.</p>
+<p>E01 (MI as KL is a recalled fact; locator in the header); E07. Archive setup: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 145.</p>
 </div>
 </article>
 
-<!-- S07 — A Softmax Over Positions -->
-<article data-slide-id="S07">
-<h2>7. A Softmax Over Positions</h2>
-<p class="pace">Candidate Classification &middot; &asymp;2.5 min &middot; elapsed &asymp;12 min</p>
-<p class="msg"><span class="kt">Message.</span> InfoNCE is the cross-entropy for predicting the positive's position $J$ from the candidate tuple $Z$.</p>
-<p>Any real score $f$ defines a softmax over positions $q_f(j\mid Z)$. The loss $L_K(f)$ is the population expectation, under the experiment of S06, of $-\ln q_f(J\mid Z)$. It is a number attached to $f$ and $K$, not to a particular batch.</p><p>$q_f$ is a distribution over the $K$ positions given this particular candidate list. It is not a model of $p_{Y|X}$: changing one negative changes every $q_f(j\mid Z)$.</p><p>Name: &ldquo;InfoNCE&rdquo; is the name used by van den Oord et al. (2018) for this loss.</p>
+<!-- S06a — Choose an Anchor and a Uniform Positive Slot -->
+<article data-slide-id="S06a">
+<h2>8. Choose an Anchor and a Uniform Positive Slot</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.5 min &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The experiment starts with an anchor $X\sim p_X$ and a positive slot $J$ chosen uniformly from $K$ slots, independently of $X$.</p>
+<p>Sampling law, first two steps: $X\sim p_X$; then $J$ uniform on $\{1,\dots,K\}$ and independent of $X$. $K\ge2$ counts all slots, and the positive will occupy exactly one of them, so there are $K-1$ negatives. The figure shows $K=4$ with $J=2$.</p><p>Why a uniform $J$: it makes the index posterior on S09b a genuine Bayes posterior, which the proof uses. Fixed-slot symmetry: the loss on S07a&ndash;S07b treats positions symmetrically, so putting the positive always in slot 1 gives the same expected loss as a uniform $J$. The fixed-slot reading returns on S29b1.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E07 (sampling law, &ldquo;K is total candidates&rdquo;; permutation symmetry); E16 ($J$ independent of $X$). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 145.</p>
+</div>
+</article>
+
+<!-- S06b — Fill One Slot Conditionally and the Others Marginally -->
+<article data-slide-id="S06b">
+<h2>9. Fill One Slot Conditionally and the Others Marginally</h2>
+<p class="pace">Candidate Classification &middot; &asymp;2 min &middot; elapsed &asymp;9.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Given $(X,J)$ the $K$ candidates are drawn independently: the positive slot from $p_{Y|X}(\cdot\mid X)$, every other slot from $p_Y$ without using $X$.</p>
+<p>Third step: given $(X,J)$, the candidates are mutually independent, with $Y_J\sim p_{Y|X}(\cdot\mid X)$ and $Y_l\sim p_Y$ for every $l\neq J$. In the figure only slot 2 receives the arrow from $X$; the three negatives ignore $X$.</p><p>The negatives are drawn from the marginal $p_Y$, so a negative may equal the positive's value or be semantically close to it (S34). This is part of the law, not a defect of it.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E07 (sampling law); E16 (mutually independent draws given $(X,J)$). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 145.</p>
+</div>
+</article>
+
+<!-- S07a — Softmax Predicts the Positive Position -->
+<article data-slide-id="S07a">
+<h2>10. Softmax Predicts the Positive Position</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.25 min &middot; elapsed &asymp;10.75 min</p>
+<p class="msg"><span class="kt">Message.</span> Any real score $f$ turns the candidate tuple $Z$ into a softmax $q_f(j\mid Z)$ over the $K$ positions, the positive included.</p>
+<p>Write $Z=(X,Y_1,\dots,Y_K)$ for everything the predictor sees. Score each candidate, exponentiate, divide by the sum: that is $q_f(j\mid Z)$. The denominator runs over all $K$ candidates, the positive included.</p><p>$q_f$ is a distribution over the $K$ positions given this particular candidate list. Changing one negative changes every $q_f(j\mid Z)$.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E07 (CPC &sect;2.3, Eq. 4; Poole et al. 2019 &sect;2.3). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 153.</p>
 </div>
 </article>
 
-<!-- S08 — Loss Is Not Bounded by ln K -->
-<article data-slide-id="S08">
-<h2>8. Loss Is Not Bounded by $\ln K$</h2>
-<p class="pace">Candidate Classification &middot; &asymp;2.5 min &middot; elapsed &asymp;14.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Equal scores give loss exactly $\ln K$; a confident wrong score costs more, so the loss has no finite upper bound.</p>
-<p>With $K$ equal scores, $q_f(J\mid Z)=1/K$ and the loss is $\ln K$, so the bound value $\ln K-L_K$ is $0$. With $K=2$, positive score $-4$ and negative score $0$, the event loss is $-\ln\frac{e^{-4}}{e^{-4}+1}=\ln(1+e^{4})\approx4.018&gt;\ln2\approx0.693$.</p><p>Population version (one event is not enough). Take independent fair bits $X,Y$, so $I=0$, and the critic $f_M(x,y)=M\cdot\mathbb 1\{y=1\}$. With $K=2$ the two candidate values are equal with probability $1/2$ (loss $\ln2$); otherwise the positive is the $1$ or the $0$ with probability $1/4$ each:</p>$$L_2(f_M)=\tfrac12\ln2+\tfrac14\ln(1+e^{M})$$$$\qquad+\tfrac14\ln(1+e^{-M}).$$<p>This grows without bound in $M$; at $M=10$ it is $2.846596$, so the bound value is $\ln2-2.846596=-2.153449$. The InfoNCE bound is still true; it is just negative.</p>
+<!-- S07b — InfoNCE Is Expected Log-Loss for That Position -->
+<article data-slide-id="S07b">
+<h2>11. InfoNCE Is Expected Log-Loss for That Position</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.25 min &middot; elapsed &asymp;12 min</p>
+<p class="msg"><span class="kt">Message.</span> InfoNCE is the cross-entropy for predicting the positive's position $J$ from $Z$, averaged over the whole experiment.</p>
+<p>The loss $L_K(f)$ is the population expectation, under the experiment of S06a&ndash;S06b, of $-\ln q_f(J\mid Z)$. It is a number attached to $f$ and $K$, not to a particular batch.</p><p>$q_f$ predicts positions; it is not a model of $p_{Y|X}$.</p><p>Name: &ldquo;InfoNCE&rdquo; is the name used by van den Oord et al. (2018) for this loss.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E07 (CPC &sect;2.3, Eq. 4; Poole et al. 2019 &sect;2.3). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 153.</p>
+</div>
+</article>
+
+<!-- S08a — Equal Scores Give Loss ln K -->
+<article data-slide-id="S08a">
+<h2>12. Equal Scores Give Loss $\ln K$</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.25 min &middot; elapsed &asymp;13.25 min</p>
+<p class="msg"><span class="kt">Message.</span> Equal scores make every position equally likely, so the loss is exactly $\ln K$ and the bound value $\ln K-L_K$ is $0$.</p>
+<p>If $f(X,Y_j)=s$ for every $j$, each term of the softmax is $e^s/(Ke^s)=1/K$, so $-\ln q_f(J\mid Z)=\ln K$ for every outcome and $L_K=\ln K$. The table's first row is the $K=2$ case: scores $(0,0)$, loss $\ln2\approx0.693$.</p><p>This is a reference value, not an upper bound on the loss; the next slide shows the loss can be larger.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E09 (cross-entropy range). Checked in <code>checks/check-infonce-clip.py</code> (S08 block).</p>
+</div>
+</article>
+
+<!-- S08b — Confidently Wrong Scores Can Have Arbitrarily Large Loss -->
+<article data-slide-id="S08b">
+<h2>13. Confidently Wrong Scores Can Have Arbitrarily Large Loss</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.25 min &middot; elapsed &asymp;14.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A confidently wrong score costs more than $\ln K$, and the cost grows without bound, so the loss has no finite upper bound.</p>
+<p>With $K=2$, positive score $-4$ and negative score $0$, the event loss is $-\ln\frac{e^{-4}}{e^{-4}+1}=\ln(1+e^{4})\approx4.018&gt;\ln2\approx0.693$. With scores $(s,0)$ the loss is $\ln(1+e^{-s})$, which tends to $\infty$ as $s\to-\infty$.</p><p>Population version (one event is not enough). Take independent fair bits $X,Y$, so $I=0$, and the critic $f_M(x,y)=M\cdot\mathbb 1\{y=1\}$. With $K=2$ the two candidate values are equal with probability $1/2$ (loss $\ln2$); otherwise the positive is the $1$ or the $0$ with probability $1/4$ each:</p>
+$$L_2(f_M)=\tfrac12\ln2+\tfrac14\ln(1+e^{M})$$$$\qquad+\tfrac14\ln(1+e^{-M}).$$
+<p>This grows without bound in $M$; at $M=10$ it is $2.846596$, so the bound value is $\ln2-2.846596=-2.153449$. The InfoNCE bound is still true; it is just negative.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E09 (CE range, $f_M$ example); E11 (negative values allowed). Checked in <code>checks/check-infonce-clip.py</code> (S08 block, $M=0,2,10,40$).</p>
 </div>
 </article>
 
-<!-- S09 — Bayes Identifies the Positive -->
-<article data-slide-id="S09">
-<h2>9. Bayes Identifies the Positive</h2>
-<p class="pace">Candidate Classification &middot; &asymp;3.5 min &middot; elapsed &asymp;18 min</p>
-<p class="msg"><span class="kt">Message.</span> Bayes' rule gives the position posterior $\pi_j=r_j/\sum_l r_l$: the factor shared by all positions cancels.</p>
-<p>Given $J=j$, slot $j$ has density $p_{Y|X}(y_j\mid x)$ and every other slot $p_Y(y_l)$. Multiply and divide slot $j$ by $p_Y(y_j)$: the product $p_X(x)\prod_l p_Y(y_l)$ does not depend on $j$, and the remaining factor is $r_j=r(x,y_j)$. Dividing by the sum over $j$ cancels the shared product and the $1/K$.</p><p>The denominator runs over all $K$ positions, including the positive. This is the orientation of CPC Eq. 5: the posterior of position $j$ is proportional to $p(y_j\mid x)/p(y_j)$.</p><p>Support: $p_{XY}&gt;0$ makes every $r_j$ positive and finite, so $\pi$ is well defined for every outcome.</p>
+<!-- S09a — Bayes Starts With the Candidate Experiment -->
+<article data-slide-id="S09a">
+<h2>14. Bayes Starts With the Candidate Experiment</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.75 min &middot; elapsed &asymp;16.25 min</p>
+<p class="msg"><span class="kt">Message.</span> Bayes starts from the joint probability of slot $j$ and data $z$; multiplying and dividing slot $j$ by $p_Y(y_j)$ leaves a factor shared by all slots times $r_j$.</p>
+<p>Given $J=j$, slot $j$ has probability $p_{Y|X}(y_j\mid x)$ and every other slot $p_Y(y_l)$; the prior of $J=j$ is $1/K$. Multiply and divide slot $j$ by $p_Y(y_j)$. The product $p_X(x)\prod_l p_Y(y_l)$ now runs over all $K$ slots and does not depend on $j$; what remains is $r_j=r(x,y_j)$.</p><p>Support: $p_{XY}&gt;0$ makes every $r_j$ positive and finite, so nothing here divides by zero.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E07 (Bayes, CPC Eq. 5). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 184 (&ldquo;Optimal Critic&rdquo;; the ratio orientation is taken from E07, not from the archive).</p>
 </div>
 </article>
 
-<!-- S10 — The Optimal Score Is a Ratio -->
-<article data-slide-id="S10">
-<h2>10. The Optimal Score Is a Ratio</h2>
-<p class="pace">Candidate Classification &middot; &asymp;2.5 min &middot; elapsed &asymp;20.5 min</p>
-<p class="msg"><span class="kt">Message.</span> The loss is minimized when $q_f=\pi$; the scores $f^*=\ln r+c(x)$ achieve this.</p>
-<p>Condition on $Z$. Under the experiment, $J\mid Z\sim\pi(\cdot\mid Z)$ by S09, so the conditional loss is a cross-entropy $\mathbb E_\pi[-\ln q_f]$. By the recalled Gibbs identity it equals $H(\pi)+D(\pi\|q_f)$. Averaging over $Z$ gives $L_K(f)\ge H(J\mid Z)$, with equality iff $q_f(\cdot\mid Z)=\pi(\cdot\mid Z)$ for every $Z$ of positive probability.</p><p>For $f^*=\ln r+c(x)$, $e^{f^*(x,y_j)}=r_je^{c(x)}$. The factor $e^{c(x)}$ is the same in every term of one softmax, so it cancels and $q_{f^*}=\pi$.</p><p>This is one optimal family. With finite alphabets, any $f$ with $f(x,y)-\ln r(x,y)$ independent of $y$ (on the support) is optimal. The slide claims nothing about uniqueness inside a parametric family, nor that training finds it.</p>
+<!-- S09b — Normalizing Across Slots Gives the Ratio Posterior -->
+<article data-slide-id="S09b">
+<h2>15. Normalizing Across Slots Gives the Ratio Posterior</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.75 min &middot; elapsed &asymp;18 min</p>
+<p class="msg"><span class="kt">Message.</span> Dividing by the sum over all $K$ slots cancels the shared factor and gives the position posterior $\pi_j=r_j/\sum_l r_l$.</p>
+<p>Bayes' rule divides the joint probability by its sum over $j$. The shared product and the $1/K$ appear in every term and cancel, leaving $\pi_j=r_j/\sum_l r_l$. The denominator runs over all $K$ positions, including the positive. This is the orientation of CPC Eq. 5: the posterior of position $j$ is proportional to $p(y_j\mid x)/p(y_j)$.</p><p>$\pi$ is a posterior over positions given the whole list. It is not $p_{Y|X}(y_j\mid x)$; S11a&ndash;S11b show the difference. $\pi$ is well defined for every outcome because every $r_j&gt;0$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E07 (Bayes, CPC Eq. 5). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 184.</p>
+</div>
+</article>
+
+<!-- S10a — Conditional Cross-Entropy Is Minimized at the True Index Posterior -->
+<article data-slide-id="S10a">
+<h2>16. Conditional Cross-Entropy Is Minimized at the True Index Posterior</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.25 min &middot; elapsed &asymp;19.25 min</p>
+<p class="msg"><span class="kt">Message.</span> Given $Z$, the loss is a cross-entropy against the true posterior $\pi$, so $L_K(f)\ge H(J\mid Z)$ with equality iff $q_f=\pi$.</p>
+<p>Condition on $Z$. Under the experiment, $J\mid Z\sim\pi(\cdot\mid Z)$ by S09b, so the conditional loss is a cross-entropy $\mathbb E_\pi[-\ln q_f]$. By the recalled Gibbs identity it equals $H(\pi)+D(\pi\|q_f)$. Averaging over $Z$ gives $L_K(f)\ge H(J\mid Z)$, with equality iff $q_f(\cdot\mid Z)=\pi(\cdot\mid Z)$ for every $Z$ of positive probability.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E07; E01 (Gibbs is recalled; locator in the header). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 184.</p>
+</div>
+</article>
+
+<!-- S10b — A Log-Ratio Score Realizes That Posterior -->
+<article data-slide-id="S10b">
+<h2>17. A Log-Ratio Score Realizes That Posterior</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.25 min &middot; elapsed &asymp;20.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The scores $f^*=\ln r+c(x)$ make the softmax equal $\pi$, because the anchor shift $c(x)$ cancels inside one softmax.</p>
+<p>For $f^*=\ln r+c(x)$, $e^{f^*(x,y_j)}=r_je^{c(x)}$. The factor $e^{c(x)}$ is the same in every term of one softmax, so it cancels and $q_{f^*}=\pi$.</p><p>This is one optimal family. With finite alphabets, any $f$ with $f(x,y)-\ln r(x,y)$ independent of $y$ (on the support) is optimal. The slide claims nothing about uniqueness inside a parametric family, nor that training finds it.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E07 (optimal family $f^*=\ln r+c(x)$). Checks: $f^*$ and $f^*+c(x)$ give the same loss and zero critic gap. Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 184.</p>
 </div>
 </article>
 
-<!-- S11 — Candidate Context Changes the Posterior -->
-<article data-slide-id="S11">
-<h2>11. Candidate Context Changes the Posterior</h2>
-<p class="pace">Candidate Classification &middot; &asymp;2.5 min &middot; elapsed &asymp;23 min</p>
-<p class="msg"><span class="kt">Message.</span> The position posterior depends on the whole candidate list: equal values give $1/2$ even though $p_{Y|X}(x\mid x)=3/4$.</p>
-<p>Binary source: $X$ fair, $Y=X\oplus N$, $N\sim\mathrm{Bern}(1/4)$. The joint masses are $3/8$ on agreement and $1/8$ on disagreement, both marginals are fair, and $r=3/2$ or $1/2$.</p><p>All $K=2$ cases, with $J=1$ by symmetry. The negative $Y_2$ is a fair bit independent of $X$, so the two candidate values are equal with probability $1/2$; then $r_1=r_2$ and $\pi_1=1/2$. Otherwise, the positive equals $x$ with probability $3/4$, giving $\pi_1=\frac{3/2}{3/2+1/2}=3/4$, and differs from $x$ with probability $1/4$, giving $\pi_1=1/4$. Duplicate positions are not an error: when $y_1=y_2$, both slots carry posterior $1/2$.</p><p>Nonuniform marginal (why the ratio, not the conditional). Let $p_X=(1/2,1/2)$, $p_{Y|X=0}=(0.6,0.4)$, $p_{Y|X=1}=(0.8,0.2)$, so $p_Y=(0.7,0.3)$. At $x=0$ with candidate values $(0,1)$: $r=(6/7,\,4/3)$, and the posterior is $(9/23,\,14/23)$, not the conditional probabilities $(0.6,0.4)$. The rarer value $y=1$ is the more likely positive.</p>
+<!-- S11a — Repeated Candidate Values Leave Their Positions Ambiguous -->
+<article data-slide-id="S11a">
+<h2>18. Repeated Candidate Values Leave Their Positions Ambiguous</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.25 min &middot; elapsed &asymp;21.75 min</p>
+<p class="msg"><span class="kt">Message.</span> When the two candidate values are equal, their ratios are equal and $\pi_1=1/2$, even though $p_{Y|X}(y_1\mid x)=3/4$.</p>
+<p>Binary source: $X$ fair, $Y=X\oplus N$, $N\sim\mathrm{Bern}(1/4)$. The joint masses are $3/8$ on agreement and $1/8$ on disagreement, both marginals are fair, and $r=3/2$ or $1/2$.</p><p>Take $K=2$ and $J=1$ by symmetry. The negative $Y_2$ is a fair bit independent of $X$, so the two candidate values are equal with probability $1/2$. Then $r_1=r_2$ and $\pi_1=1/2$, whatever the conditional probability of the shared value. Duplicate positions are not an error: when $y_1=y_2$, both slots carry posterior $1/2$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E09 (binary source).</p>
+</div>
+</article>
+
+<!-- S11b — Different Candidates Change the Index Posterior -->
+<article data-slide-id="S11b">
+<h2>19. Different Candidates Change the Index Posterior</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.25 min &middot; elapsed &asymp;23 min</p>
+<p class="msg"><span class="kt">Message.</span> With the same source and the same $x$, distinct candidates with ratios $(3/2,1/2)$ give $\pi_1=3/4$: only the candidate set changed.</p>
+<p>Remaining $K=2$ cases. If the values differ, the positive equals $x$ with probability $3/4$, giving $\pi_1=\frac{3/2}{3/2+1/2}=3/4$, and differs from $x$ with probability $1/4$, giving $\pi_1=1/4$. Compare the two rows of the table: the source law and $x$ are fixed; the posterior moved because the list moved.</p><p>Nonuniform marginal (why the ratio, not the conditional). Let $p_X=(1/2,1/2)$, $p_{Y|X=0}=(0.6,0.4)$, $p_{Y|X=1}=(0.8,0.2)$, so $p_Y=(0.7,0.3)$. At $x=0$ with candidate values $(0,1)$: $r=(6/7,\,4/3)$, and the posterior is $(9/23,\,14/23)$, not the conditional probabilities $(0.6,0.4)$. The rarer value $y=1$ is the more likely positive.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E09 (binary source; nonuniform caution, note only). Exact fractions checked (<code>9/23</code>, <code>14/23</code>).</p>
 </div>
 </article>
 
-<!-- S12 — The InfoNCE Lower Bound -->
-<article data-slide-id="S12">
-<h2>12. The InfoNCE Lower Bound</h2>
-<p class="pace">Candidate Classification &middot; &asymp;2.5 min &middot; elapsed &asymp;25.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Under the displayed sampling law, every real critic satisfies $\ln K-L_K(f)\le I(X;Y)$.</p>
-<p>Hypotheses, all on the slide: finite alphabets with $p_{XY}&gt;0$; $K\ge2$; $X\sim p_X$; $J$ uniform on $\{1,\dots,K\}$ and independent of $X$; given $(X,J)$, the $K$ candidates are mutually independent, with $Y_J\sim p_{Y|X}(\cdot\mid X)$ and each other candidate $\sim p_Y$; $f$ any real-valued function. $L_K$ is the population expected cross-entropy. $K$ counts the positive.</p><p>What it does not say: it is not a statement about one realized batch; it gives no rate in $K$; and the left side can be negative (S08). The next eight slides prove it with an exact identity for the gap.</p><p>Extension (note only, not proved here): with finite MI and an integrable loss the statement extends beyond finite positive alphabets (E07); this lecture gives no measure-theoretic proof.</p>
+<!-- S12a — The Bound Requires a Specific Candidate Experiment -->
+<article data-slide-id="S12a">
+<h2>20. The Bound Requires a Specific Candidate Experiment</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1 min &middot; elapsed &asymp;24 min</p>
+<p class="msg"><span class="kt">Message.</span> The bound is proved for exactly one sampling law, given by four hypotheses H1&ndash;H4.</p>
+<p>Read the four cards in order. H1: finite alphabets with $p_{XY}&gt;0$. H2: $K\ge2$ slots, the positive included. H3: $X\sim p_X$, and $J$ uniform on $\{1,\dots,K\}$ and independent of $X$. H4: given $(X,J)$, the $K$ candidates are mutually independent, with $Y_J\sim p_{Y|X}(\cdot\mid X)$ and each other candidate $\sim p_Y$.</p><p>Changing any one of them (for example, mining negatives using $x$) leaves the theorem as stated unproved for the new law (S34).</p><p>Extension (note only, not proved here): with finite MI and an integrable loss the statement extends beyond finite positive alphabets (E07); this lecture gives no measure-theoretic proof.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E07, E08, E16 (hypotheses as restated in E16).</p>
+</div>
+</article>
+
+<!-- S12b — The Population Loss Gives the InfoNCE Lower Bound -->
+<article data-slide-id="S12b">
+<h2>21. The Population Loss Gives the InfoNCE Lower Bound</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.5 min &middot; elapsed &asymp;25.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Under H1&ndash;H4, every real critic satisfies $\ln K-L_K(f)\le I(X;Y)$ in nats.</p>
+<p>The theorem card repeats the hypotheses in one line so the statement is complete on its own; $f$ is any real-valued function. $L_K$ is the population expected cross-entropy. $K$ counts the positive.</p><p>What it does not say: it is not a statement about one realized batch; it gives no rate in $K$; and the left side can be negative (S08b). The next slides prove it with an exact identity for the gap (route S13, steps S14a&ndash;S19b, recap S20a&ndash;S20b).</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E07, E08. van den Oord et al. 2018, &sect;2.3; Poole et al. 2019, &sect;2.3, Eq. 10, p. 4. Archive statement: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 153. The archived proof (lines 165&ndash;183, split plus Jensen) is invalid and is not used.</p>
 </div>
 </article>
 
-<!-- S13 — Proof Route: Two Gaps -->
+<!-- S13 — Proof Route: Separate Batch and Critic Gaps -->
 <article data-slide-id="S13">
-<h2>13. Proof Route: Two Gaps</h2>
+<h2>22. Proof Route: Separate Batch and Critic Gaps</h2>
 <p class="pace">Candidate Classification &middot; &asymp;1.5 min &middot; elapsed &asymp;27 min</p>
 <p class="msg"><span class="kt">Message.</span> Route: the gap between $I$ and the bound is a batch KL plus a critic KL, both nonnegative.</p>
-<p>Four steps and where they are done:</p><ol><li><strong>Batch laws</strong>: the actual law $P$ and the reference $Q_0$ (S14), and the normalized ratio $\bar r$ with $Z$-marginal $M$ (S15).</li><li><strong>Positive log-ratio</strong>: the exact split $\ln r_J=\ln(K\pi_J)+\ln\bar r$ (S16).</li><li><strong>Identify</strong>: the first term has expectation $\ln K-H(J\mid Z)$ (S17); the second is $D(M\|Q_0)$ (S18).</li><li><strong>Critic</strong>: $L_K(f)=H(J\mid Z)+\mathbb E_MD(\pi\|q_f)$ (S19).</li></ol><p>S20 assembles the chain. Every step is an identity; the only inequalities are $D\ge0$.</p>
+<p>Four steps and where they are done:</p><ol><li><strong>Batch laws</strong>: the reference $Q_0$ on $Z$ (S14a), the actual law $P$ on $(J,Z)$ (S14b), and the normalized ratio $\bar r$ with $Z$-marginal $M$ (S15a&ndash;S15b).</li><li><strong>Positive log-ratio</strong>: the exact split $\ln r_J=\ln(K\pi_J)+\ln\bar r$ (S16a&ndash;S16b).</li><li><strong>Identify</strong>: the first term has expectation $\ln K-H(J\mid Z)$ (S17a&ndash;S17b); the second is $D(M\|Q_0)$ (S18a&ndash;S18b).</li><li><strong>Critic</strong>: $L_K(f)=H(J\mid Z)+\mathbb E_MD(\pi\|q_f)$ (S19a&ndash;S19b).</li></ol><p>S20a&ndash;S20b assemble the chain. Every step is an identity; the only inequalities are $D\ge0$. Keep the three objects apart: $P$ is a law on $(J,Z)$, $M$ is its marginal on $Z$, and $Q_0$ is a reference law on $Z$.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E08 (route: two batch laws, normalize, split, identify, critic CE, recap). This replaces the archived route at <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 165&ndash;183.</p>
+<p>E08 (route: two batch laws, normalize, split, identify, critic CE, recap); E16 ($P$ versus $M$). This replaces the archived route at <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 165&ndash;183.</p>
 </div>
 </article>
 
-<!-- S14 — Proof: Two Batch Laws -->
-<article data-slide-id="S14">
-<h2>14. Proof: Two Batch Laws</h2>
-<p class="pace">Candidate Classification &middot; &asymp;3 min &middot; elapsed &asymp;30 min</p>
-<p class="msg"><span class="kt">Message.</span> $Q_0$ is an independent reference law on $Z$; $P$ is the actual joint law of $(J,Z)$, with one positive slot.</p>
-<p>$Q_0(z)=p_X(x)\prod_jp_Y(y_j)$ is a probability law on $Z$: $x$ and all $K$ candidates independent. It is a reference, not the way candidates are drawn.</p><p>The actual joint law of $(J,Z)$ follows from S06 and S09:</p>$$P(J=j,Z=z)=\tfrac1K\,p_X(x)\,p_{Y|X}(y_j\mid x)$$$$\qquad\times\prod_{l\ne j}p_Y(y_l)$$<p>Multiplying and dividing by $p_Y(y_j)$ gives $Q_0(z)\,r_j/K$. In the figure, $P$ is a mixture of $K$ rows; row $j$ has weight $1/K$ and its blue slot is the one tilted by $r_j$.</p>
+<!-- S14a — Proof: The Reference Batch Makes Every Slot Independent -->
+<article data-slide-id="S14a">
+<h2>23. Proof: The Reference Batch Makes Every Slot Independent</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.5 min &middot; elapsed &asymp;28.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $Q_0$ is a reference law on $Z$ alone: $x$ and all $K$ candidates independent, every slot from $p_Y$, no positive and no index.</p>
+<p>$Q_0(z)=p_X(x)\prod_jp_Y(y_j)$ is a probability law on $Z$: $x$ and all $K$ candidates independent. In the figure no slot receives an arrow from $x$.</p><p>It is a reference, not the way candidates are drawn: no slot is positive and $Q_0$ carries no index $J$.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E08 (definitions of $Q_0$ and $P$). Our teaching calculation (E08 label).</p>
+<p>E08 (definition of $Q_0$). Our teaching calculation (E08 label).</p>
 </div>
 </article>
 
-<!-- S15 — Proof: Normalize the Batch Ratio -->
-<article data-slide-id="S15">
-<h2>15. Proof: Normalize the Batch Ratio</h2>
-<p class="pace">Candidate Classification &middot; &asymp;2.5 min &middot; elapsed &asymp;32.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Summing out $J$ gives the law of $Z$: $M=Q_0\bar r$, and $\bar r$ has mean $1$ under $Q_0$.</p>
-<p>Define $\bar r(z)=\frac1K\sum_jr_j$. Summing $P(J=j,Z=z)=Q_0(z)r_j/K$ over $j$ gives $M(z)=Q_0(z)\bar r(z)$, the law of $Z$ in the actual experiment.</p><p>Normalization: $\mathbb E_{Q_0}\bar r=\sum_zQ_0(z)\bar r(z)=\sum_zM(z)=1$. Directly: under $Q_0$, each $Y_j\sim p_Y$ independent of $X$, and $\sum_yp_Y(y)\,r(x,y)=\sum_yp_{Y|X}(y\mid x)=1$, so each $\mathbb E_{Q_0}r_j=1$.</p><p>Caution: under $P$, the positive's ratio does not have mean $1$. In the binary source, $\mathbb E_Pr_J=\frac34\cdot\frac32+\frac14\cdot\frac12=\frac54$.</p>
+<!-- S14b — Proof: The Actual Joint Law Reweights One Slot -->
+<article data-slide-id="S14b">
+<h2>24. Proof: The Actual Joint Law Reweights One Slot</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.5 min &middot; elapsed &asymp;30 min</p>
+<p class="msg"><span class="kt">Message.</span> The actual law $P$ of $(J,Z)$ equals $Q_0(z)\,r_j/K$: weight $1/K$ on each slot, and the chosen slot reweighted by $r_j$.</p>
+<p>The actual joint law of $(J,Z)$ follows from S06a&ndash;S06b and S09a:</p>
+$$P(J=j,Z=z)=\tfrac1K\,p_X(x)\,p_{Y|X}(y_j\mid x)$$$$\qquad\times\prod_{l\ne j}p_Y(y_l)$$
+<p>Multiplying and dividing by $p_Y(y_j)$ gives $Q_0(z)\,r_j/K$. In the figure, $P$ is a mixture of $K$ rows; row $j$ has weight $1/K$ and its blue slot is the one tilted by $r_j$.</p><p>Spaces: $P$ is a law on $(J,Z)$, $Q_0$ a law on $Z$; the formula compares them at a fixed $j$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E08 (definition of $P$); E16. Our teaching calculation (E08 label).</p>
+</div>
+</article>
+
+<!-- S15a — Proof: Marginalizing the Slot Produces the Batch Law -->
+<article data-slide-id="S15a">
+<h2>25. Proof: Marginalizing the Slot Produces the Batch Law</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.25 min &middot; elapsed &asymp;31.25 min</p>
+<p class="msg"><span class="kt">Message.</span> Summing $P$ over the slot gives the actual law of the batch: $M=Q_0\,\bar r$ with $\bar r=\frac1K\sum_jr_j$.</p>
+<p>Define $\bar r(z)=\frac1K\sum_jr_j$. Summing $P(J=j,Z=z)=Q_0(z)r_j/K$ over $j$ gives $M(z)=Q_0(z)\bar r(z)$, the law of $Z$ in the actual experiment. Summing out $J$ is all that happened: $M$ is the $Z$-marginal of $P$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E08; E16 ($M$ is the $Z$-marginal of $P$).</p>
+</div>
+</article>
+
+<!-- S15b — Proof: The Batch Ratio Has Unit Mean Under Q0 -->
+<article data-slide-id="S15b">
+<h2>26. Proof: The Batch Ratio Has Unit Mean Under $Q_0$</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.25 min &middot; elapsed &asymp;32.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Because $M$ is a probability law, $\bar r$ has mean $1$ under $Q_0$; under the actual law the positive's ratio does not.</p>
+<p>Normalization: $\mathbb E_{Q_0}\bar r=\sum_zQ_0(z)\bar r(z)=\sum_zM(z)=1$. Directly: under $Q_0$, each $Y_j\sim p_Y$ independent of $X$, and $\sum_yp_Y(y)\,r(x,y)=\sum_yp_{Y|X}(y\mid x)=1$, so each $\mathbb E_{Q_0}r_j=1$.</p><p>Caution: under $P$, the positive's ratio does not have mean $1$. In the binary source, $\mathbb E_Pr_J=\frac34\cdot\frac32+\frac14\cdot\frac12=\frac54$.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E08 (&ldquo;unit expectation is under $Q_0$&rdquo;). $\mathbb E_Pr_J=5/4$ checked by enumeration.</p>
 </div>
 </article>
 
-<!-- S16 — Proof: Split the Positive Score -->
-<article data-slide-id="S16">
-<h2>16. Proof: Split the Positive Score</h2>
-<p class="pace">Candidate Classification &middot; &asymp;4 min &middot; elapsed &asymp;36.5 min</p>
-<p class="msg"><span class="kt">Message.</span> The positive's log-ratio splits exactly into an index part and a batch part.</p>
-<p>From S09, $\pi_J=r_J/\sum_lr_l$, and from S15, $\sum_lr_l=K\bar r$. Substitute: $\pi_J=r_J/(K\bar r)$, so $r_J=K\pi_J\cdot\bar r$. Every factor is positive, so taking logs gives the split for every outcome. No expectation and no inequality has been used.</p><p>Left side in expectation: under $P$, the pair $(X,Y_J)$ has law $p_{XY}$ (the positive is drawn from $p_{Y|X}$ given $X$, whatever $J$ is). Hence $\mathbb E_P\ln r_J=\mathbb E_{p_{XY}}\ln r(X,Y)=I(X;Y)$.</p>
+<!-- S16a — Proof: Factor the Positive Ratio Into Two Pieces -->
+<article data-slide-id="S16a">
+<h2>27. Proof: Factor the Positive Ratio Into Two Pieces</h2>
+<p class="pace">Candidate Classification &middot; &asymp;2 min &middot; elapsed &asymp;34.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The positive's log-ratio splits exactly, for every outcome, into an index part $\ln(K\pi_J)$ and a batch part $\ln\bar r$.</p>
+<p>From S09b, $\pi_J=r_J/\sum_lr_l$, and from S15a, $\sum_lr_l=K\bar r$. Substitute: $\pi_J=r_J/(K\bar r)$, so $r_J=K\pi_J\cdot\bar r$. Every factor is positive, so taking logs gives the split for every outcome. No expectation and no inequality has been used.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E08 (split). Our calculation. Checked as an identity for every outcome in all enumerated models.</p>
 </div>
 </article>
 
-<!-- S17 — Proof: Identify Index Uncertainty -->
-<article data-slide-id="S17">
-<h2>17. Proof: Identify Index Uncertainty</h2>
-<p class="pace">Candidate Classification &middot; &asymp;3 min &middot; elapsed &asymp;39.5 min</p>
-<p class="msg"><span class="kt">Message.</span> The index part has expectation $\ln K-H(J\mid Z)$, which is $I(J;Z)$.</p>
-<p>Under $P$, $P(J=j\mid Z)=\pi_j$ (S09), so $\ln(K\pi_J)=\ln K+\ln P(J\mid Z)$. Its expectation is $\ln K-H(J\mid Z)$. Since $J$ is uniform under $P$, $H(J)=\ln K$ and the expression is $I(J;Z)$.</p><p>All entropies here are for the actual pair $(J,Z)\sim P$; $Q_0$ carries no index at all.</p><p>Binary source, $K=2$: $H(J\mid Z)=\frac12\ln2+\frac12h_b(\frac14)=0.627741$, so $I(J;Z)=0.065406$.</p>
+<!-- S16b — Proof: The Positive Pair Still Has the Original Joint Law -->
+<article data-slide-id="S16b">
+<h2>28. Proof: The Positive Pair Still Has the Original Joint Law</h2>
+<p class="pace">Candidate Classification &middot; &asymp;2 min &middot; elapsed &asymp;36.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Under $P$ the positive pair still has law $p_{XY}$, so $\mathbb E_P\ln r_J=I(X;Y)$, and the split holds in expectation.</p>
+<p>Left side in expectation: under $P$, the pair $(X,Y_J)$ has law $p_{XY}$ (the positive is drawn from $p_{Y|X}$ given $X$, whatever $J$ is). Hence $\mathbb E_P\ln r_J=\mathbb E_{p_{XY}}\ln r(X,Y)=I(X;Y)$.</p><p>Taking $\mathbb E_P$ of the pointwise split gives $I(X;Y)=\mathbb E_P\ln(K\pi_J)+\mathbb E_P\ln\bar r$. The next four slides identify each expectation.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E08. Our calculation.</p>
+</div>
+</article>
+
+<!-- S17a — Proof: The Index Term Is ln K Minus Conditional Entropy -->
+<article data-slide-id="S17a">
+<h2>29. Proof: The Index Term Is $\ln K$ Minus Conditional Entropy</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.5 min &middot; elapsed &asymp;38 min</p>
+<p class="msg"><span class="kt">Message.</span> Since $\pi_J=P(J\mid Z)$, the index part has expectation $\ln K-H(J\mid Z)$.</p>
+<p>Under $P$, $P(J=j\mid Z)=\pi_j$ (S09b), so $\ln(K\pi_J)=\ln K+\ln P(J\mid Z)$. Its expectation is $\ln K+\mathbb E_P\ln P(J\mid Z)=\ln K-H(J\mid Z)$.</p><p>Binary source, $K=2$: $H(J\mid Z)=\frac12\ln2+\frac12h_b(\frac14)=0.627741$.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E08. Checked by enumeration (binary and nonuniform models, $K=2,3$).</p>
 </div>
 </article>
 
-<!-- S18 — Proof: Identify the Batch KL -->
-<article data-slide-id="S18">
-<h2>18. Proof: Identify the Batch KL</h2>
-<p class="pace">Candidate Classification &middot; &asymp;3.5 min &middot; elapsed &asymp;43 min</p>
-<p class="msg"><span class="kt">Message.</span> The batch part has expectation $D(M\|Q_0)\ge0$, which gives the identity $I=\ln K-H(J\mid Z)+D(M\|Q_0)$.</p>
-<p>$\bar r$ depends on $Z$ only. Under $P$, $Z\sim M$ (S15), so $\mathbb E_P\ln\bar r(Z)=\sum_zM(z)\ln\bar r(z)$. Since $\bar r=M/Q_0$, this is $D(M\|Q_0)$, which is nonnegative because both are probability laws on $Z$.</p><p>Add S16 and S17: $I(X;Y)=\ln K-H(J\mid Z)+D(M\|Q_0)$. This is an exact identity. The archived proof replaced this term by a Jensen inequality with the wrong direction; no Jensen step appears here.</p>
+<!-- S17b — Proof: Uniform J Identifies the Index Information -->
+<article data-slide-id="S17b">
+<h2>30. Proof: Uniform $J$ Identifies the Index Information</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.5 min &middot; elapsed &asymp;39.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Because $J$ is uniform, $\ln K-H(J\mid Z)=I(J;Z)$: how much the candidates reveal about the positive's slot.</p>
+<p>Since $J$ is uniform under $P$, $H(J)=\ln K$ and the expression is $H(J)-H(J\mid Z)=I(J;Z)$.</p><p>All entropies here are for the actual pair $(J,Z)\sim P$; $Q_0$ carries no index at all.</p><p>Binary source, $K=2$: $I(J;Z)=\ln2-0.627741=0.065406$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E08. Checked by enumeration (binary and nonuniform models, $K=2,3$).</p>
+</div>
+</article>
+
+<!-- S18a — Proof: Average the Batch Term Under Its Marginal -->
+<article data-slide-id="S18a">
+<h2>31. Proof: Average the Batch Term Under Its Marginal</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.75 min &middot; elapsed &asymp;41.25 min</p>
+<p class="msg"><span class="kt">Message.</span> $\bar r$ depends on $Z$ only, so its expectation under $P$ is an average under the batch law $M$.</p>
+<p>$\bar r$ is a function of $Z$ alone, and under $P$, $Z\sim M$ (S15a). So $\mathbb E_P\ln\bar r(Z)=\sum_zM(z)\ln\bar r(z)$: the slot $J$ has been summed out and only the law of $Z$ matters.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E08.</p>
+</div>
+</article>
+
+<!-- S18b — Proof: The Batch Term Is a Nonnegative KL -->
+<article data-slide-id="S18b">
+<h2>32. Proof: The Batch Term Is a Nonnegative KL</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.75 min &middot; elapsed &asymp;43 min</p>
+<p class="msg"><span class="kt">Message.</span> Substituting $\bar r=M/Q_0$ turns the batch part into $D(M\|Q_0)\ge0$, giving the exact identity $I=\ln K-H(J\mid Z)+D(M\|Q_0)$.</p>
+<p>Since $\bar r=M/Q_0$ (S15a), $\sum_zM(z)\ln\bar r(z)=D(M\|Q_0)$, which is nonnegative because both are probability laws on $Z$.</p><p>Add S17a: $I(X;Y)=\ln K-H(J\mid Z)+D(M\|Q_0)$. This is an exact identity. The archived proof replaced this term by a Jensen inequality with the wrong direction; no Jensen step appears here.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E08 (batch KL; &ldquo;proof never invokes the archived Jensen step&rdquo;). Archive defect: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 174.</p>
 </div>
 </article>
 
-<!-- S19 — Proof: Account for Critic Error -->
-<article data-slide-id="S19">
-<h2>19. Proof: Account for Critic Error</h2>
-<p class="pace">Candidate Classification &middot; &asymp;3.5 min &middot; elapsed &asymp;46.5 min</p>
-<p class="msg"><span class="kt">Message.</span> For any critic, $L_K(f)=H(J\mid Z)+\mathbb E_MD(\pi\|q_f)$.</p>
-<p>Condition on $Z$: $J\mid Z\sim\pi(\cdot\mid Z)$, so $L_K(f)=\mathbb E_M\sum_j\pi_j(Z)[-\ln q_f(j\mid Z)]$. Apply Gibbs to each inner sum: it equals $H(\pi(\cdot\mid Z))+D(\pi(\cdot\mid Z)\|q_f(\cdot\mid Z))$. Averaging the entropy over $Z\sim M$ gives $H(J\mid Z)$.</p><p>For every finite $f$, $q_f$ is strictly positive, so the KL is finite and nonnegative. An optimal $f$ (S10) makes it zero; that removes this gap only. The batch KL from S18 does not involve $f$.</p>
+<!-- S19a — Proof: Condition the Critic Loss on the Candidate Set -->
+<article data-slide-id="S19a">
+<h2>33. Proof: Condition the Critic Loss on the Candidate Set</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.75 min &middot; elapsed &asymp;44.75 min</p>
+<p class="msg"><span class="kt">Message.</span> Conditioning on $Z$ writes the loss of any critic as an $M$-average of the cross-entropy of $q_f$ under the true posterior $\pi$.</p>
+<p>Condition on $Z$: $J\mid Z\sim\pi(\cdot\mid Z)$ and $Z\sim M$, so $L_K(f)=\mathbb E_M\sum_j\pi_j(Z)[-\ln q_f(j\mid Z)]$. The inner sum is the cross-entropy of the predicted positions $q_f(\cdot\mid Z)$ under the true ones $\pi(\cdot\mid Z)$. Nothing about $f$ has been assumed.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E08 (CE decomposition).</p>
+</div>
+</article>
+
+<!-- S19b — Proof: Critic Mismatch Adds an Expected KL -->
+<article data-slide-id="S19b">
+<h2>34. Proof: Critic Mismatch Adds an Expected KL</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1.75 min &middot; elapsed &asymp;46.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Gibbs inside each $Z$ gives $L_K(f)=H(J\mid Z)+\mathbb E_MD(\pi\|q_f)$: critic mismatch adds an expected KL.</p>
+<p>Apply Gibbs to each inner sum: it equals $H(\pi(\cdot\mid Z))+D(\pi(\cdot\mid Z)\|q_f(\cdot\mid Z))$. Averaging the entropy over $Z\sim M$ gives $H(J\mid Z)$.</p><p>For every finite $f$, $q_f$ is strictly positive, so the KL is finite and nonnegative. An optimal $f$ (S10b) makes it zero; that removes this gap only. The batch KL from S18b does not involve $f$.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E08 (CE decomposition). Checked: critic gap $0$ for $f^*$ and $f^*+c(x)$, positive for an arbitrary critic.</p>
 </div>
 </article>
 
-<!-- S20 — Proof Recap: Both Gaps Are Nonnegative -->
-<article data-slide-id="S20">
-<h2>20. Proof Recap: Both Gaps Are Nonnegative</h2>
-<p class="pace">Candidate Classification &middot; &asymp;2 min &middot; elapsed &asymp;48.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Combine: the gap $I-(\ln K-L_K)$ is the batch KL plus the critic KL, both nonnegative.</p>
-<p>Each line of the chain is labelled by the step it uses: (split) is S16 with $\mathbb E_P\ln r_J=I$; (KL) is S17 and S18; (CE) substitutes $H(J\mid Z)=L_K(f)-\mathbb E_MD(\pi\|q_f)$ from S19. Rearranging the last line gives the boxed identity, and $D\ge0$ twice gives the theorem.</p><p>The identity is stronger than the bound: it names both losses. The critic gap depends on $f$; the batch gap depends only on $p_{XY}$ and $K$.</p>
+<!-- S20a — Proof Recap: Combine the Two Exact Decompositions -->
+<article data-slide-id="S20a">
+<h2>35. Proof Recap: Combine the Two Exact Decompositions</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1 min &middot; elapsed &asymp;47.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Chain the three exact steps: split, identify the KL, substitute the critic decomposition.</p>
+<p>Each line of the chain is labelled by the step it uses: (split) is S16a&ndash;S16b with $\mathbb E_P\ln r_J=I$; (KL) is S17a&ndash;S18b; (CE) substitutes $H(J\mid Z)=L_K(f)-\mathbb E_MD(\pi\|q_f)$ from S19b. Every line is an equality.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E08 (exact gap identity).</p>
+</div>
+</article>
+
+<!-- S20b — Both Gaps Are Nonnegative, So the Bound Follows -->
+<article data-slide-id="S20b">
+<h2>36. Both Gaps Are Nonnegative, So the Bound Follows</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1 min &middot; elapsed &asymp;48.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The gap $I-(\ln K-L_K)$ equals the batch KL plus the critic KL; both are nonnegative, so the bound follows.</p>
+<p>Rearranging the last line of S20a gives the boxed identity, and $D\ge0$ twice gives the theorem.</p><p>The identity is stronger than the bound: it names both losses. The critic gap depends on $f$ and vanishes for an optimal one; the batch gap depends only on $p_{XY}$ and $K$.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E08 (exact gap identity). Checked for every enumerated model and critic, $K=2,3$.</p>
 </div>
 </article>
 
-<!-- S21 — Finite Candidates Leave a Gap -->
-<article data-slide-id="S21">
-<h2>21. Finite Candidates Leave a Gap</h2>
-<p class="pace">Candidate Classification &middot; &asymp;2 min &middot; elapsed &asymp;50.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Binary source, $K=2$, optimal critic: the bound is $0.065406$, exactly half of $I=0.130812$ nats; the other half is the batch gap.</p>
-<p>From the case table under S11: the loss at $f^*$ is $H(J\mid Z)=\frac12\ln2+\frac12\big(\frac34\ln\frac43+\frac14\ln4\big)=\frac12\ln2+\frac12h_b(\frac14)=0.627741$. The bound is $\ln2-0.627741=0.065406$. Since $I=\ln2-h_b(\frac14)$, the bound is exactly $I/2$, and by S20 the batch gap $D(M\|Q_0)$ is the other $0.065406$ (critic gap $0$).</p><p>All numbers come from enumerating every $(X,J,Y_1,Y_2)$. Nothing here is a limit statement about large $K$.</p><p>Bar geometry: total width 800 units for $I$; the split at $100+800\cdot0.065406/0.130812=500$ (asserted in the checks script).</p>
+<!-- S21a — Two Candidates Give a Computable Optimal Loss -->
+<article data-slide-id="S21a">
+<h2>37. Two Candidates Give a Computable Optimal Loss</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1 min &middot; elapsed &asymp;49.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For the binary source with $K=2$ and the optimal critic, the loss is $H(J\mid Z)=\tfrac12\ln2+\tfrac12h_b(\tfrac14)=0.627741$.</p>
+<p>With $f^*=\ln r$ the critic gap is zero, so $L^*=H(J\mid Z)$ (S10a). From the case table of S11a&ndash;S11b: equal candidate values (probability $1/2$) give posterior $(\frac12,\frac12)$ and entropy $\ln2$; distinct values (probability $1/2$) give $(\frac34,\frac14)$ or $(\frac14,\frac34)$ and entropy $h_b(\frac14)=\frac34\ln\frac43+\frac14\ln4$. Averaging: $L^*=\frac12\ln2+\frac12h_b(\frac14)=0.627741$.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E09 ($L^*$, bound, batch gap). Checked exactly.</p>
+<p>E09 ($L^*$). Checked exactly.</p>
 </div>
 </article>
 
-<!-- S22 — The Candidate Ceiling -->
-<article data-slide-id="S22">
-<h2>22. The Candidate Ceiling</h2>
-<p class="pace">Candidate Classification &middot; &asymp;2 min &middot; elapsed &asymp;52.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Since $L_K\ge0$, the bound is at most $\ln K$: reaching a value $I$ needs $K\ge e^{I}$.</p>
-<p>The cross-entropy is nonnegative, so $\ln K-L_K\le\ln K$. For a hypothetical $I=3$ nats, the bound can reach $3$ only if $\ln K\ge3$, i.e. $K\ge e^3\approx20.09$; the smallest integer is $K=21$.</p><p>Direction: $K\ge e^{I}$ is necessary, not sufficient. A larger $K$ does not guarantee equality, a good critic or good accuracy, and the bound can still be negative. This ceiling is on the bound; it is not an upper bound on the loss (S08).</p><p>Plot: horizontal axis $\log_2K$ from $1$ to $10$ ($K=2$ to $1024$), $X=120+90(t-1)$; vertical axis nats, $Y=290-36v$; the line $\ln K$ from $(120,265.0)$ to $(930,40.5)$ meets $I=3$ ($Y=182$) at $t=3/\ln2$, $X=419.5$. These coordinates are asserted in the checks script.</p>
+<!-- S21b — An Optimal Critic Still Leaves a Batch Gap -->
+<article data-slide-id="S21b">
+<h2>38. An Optimal Critic Still Leaves a Batch Gap</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1 min &middot; elapsed &asymp;50.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The bound is $0.065406$, exactly half of $I=0.130812$ nats; the other half is the batch gap, even though the critic is optimal.</p>
+<p>The bound is $\ln2-0.627741=0.065406$. Since $I=\ln2-h_b(\frac14)$, the bound is exactly $I/2$, and by S20b the batch gap $D(M\|Q_0)$ is the other $0.065406$ (critic gap $0$).</p><p>All numbers come from enumerating every $(X,J,Y_1,Y_2)$. Nothing here is a limit statement about large $K$.</p><p>Bar geometry: total width 800 units for $I$; the split at $100+800\cdot0.065406/0.130812=500$ (asserted in the checks script).</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E09 (bound, batch gap). Checked exactly.</p>
+</div>
+</article>
+
+<!-- S22a — Nonnegative Loss Caps the Bound at ln K -->
+<article data-slide-id="S22a">
+<h2>39. Nonnegative Loss Caps the Bound at $\ln K$</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1 min &middot; elapsed &asymp;51.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Since $L_K\ge0$, the bound is at most $\ln K$; reaching a value $I$ needs $K\ge e^{I}$.</p>
+<p>The cross-entropy is nonnegative, so $\ln K-L_K\le\ln K$. For a hypothetical $I=3$ nats, the bound can reach $3$ only if $\ln K\ge3$, i.e. $K\ge e^3\approx20.09$; the smallest integer is $K=21$.</p><p>This ceiling is on the bound; it is not an upper bound on the loss (S08b).</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E11 (ceiling). Poole et al. 2019, &sect;2.3 after Eq. 10.</p>
+</div>
+</article>
+
+<!-- S22b — The Candidate Ceiling Can Sit Below the MI -->
+<article data-slide-id="S22b">
+<h2>40. The Candidate Ceiling Can Sit Below the MI</h2>
+<p class="pace">Candidate Classification &middot; &asymp;1 min &middot; elapsed &asymp;52.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For $K$ below $e^{I}$ the ceiling $\ln K$ sits below the information, so the bound cannot reach it; a larger $K$ is necessary, not sufficient.</p>
+<p>Direction: $K\ge e^{I}$ is necessary, not sufficient. A larger $K$ does not guarantee equality, a good critic or good accuracy, and the bound can still be negative.</p><p>Plot: horizontal axis $\log_2K$ from $1$ to $10$ ($K=2$ to $1024$), $X=120+90(t-1)$; vertical axis nats, $Y=290-36v$; the line $\ln K$ from $(120,265.0)$ to $(930,40.5)$ meets $I=3$ ($Y=182$) at $t=3/\ln2$, $X=419.5$. These coordinates are asserted in the checks script.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E11 (ceiling; necessary not sufficient). Poole et al. 2019, &sect;2.3 after Eq. 10. Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 399 (only the ceiling idea; no batch-size performance claim).</p>
@@ -303,7 +523,7 @@
 
 <!-- S23 — Paired Representation Learning -->
 <article data-slide-id="S23">
-<h2>23. Paired Representation Learning</h2>
+<h2>41. Paired Representation Learning</h2>
 <p class="pace">Paired Representation Learning &middot; &asymp;0.5 min &middot; elapsed &asymp;53 min</p>
 <p class="msg"><span class="kt">Message.</span> Part 2 applies the candidate loss to two encoders trained on paired data.</p>
 <p>Divider. Notation change: a batch has $N$ pairs, and each row or column is a candidate experiment with $K=N$.</p>
@@ -313,156 +533,288 @@
 </div>
 </article>
 
-<!-- S24a — CLIP Learns From Paired Data -->
-<article data-slide-id="S24a">
-<h2>24. CLIP Learns From Paired Data</h2>
-<p class="pace">Paired Representation Learning &middot; &asymp;1 min &middot; elapsed &asymp;54 min</p>
-<p class="msg"><span class="kt">Message.</span> CLIP (Contrastive Language&ndash;Image Pre-training) learns from (image, text) pairs; panel (1) starts with captions through a text encoder.</p>
-<p>Read the top half of Figure 1, panel (1): each caption in a batch goes through the text encoder and becomes a feature vector $T_1,\dots,T_N$. The pairs come from data; no label set is fixed in advance.</p><p>The slide makes no claim about dataset size, scale or benchmark results.</p><p>Crop provenance: Radford et al. (ICML 2021, PMLR 139) PDF in the job's research folder, page 2, Figure 1, rendered with <code>pdftoppm -r 600 -f 2 -l 2 -png radford2021.pdf rad600</code> (5100&times;6600 px); crop box (457, 556, 2472, 1222) in that image; resized to width 1200 (Lanczos); caption excluded; labels and content unchanged. File <code>figures/lecture10-radford-fig1-p1-text.png</code>; details in <code>figures/PROVENANCE.md</code>.</p>
+<!-- S24a1 — CLIP Uses Image–Text Pairs as Supervision -->
+<article data-slide-id="S24a1">
+<h2>42. CLIP Uses Image&ndash;Text Pairs as Supervision</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;0.5 min &middot; elapsed &asymp;53.5 min</p>
+<p class="msg"><span class="kt">Message.</span> CLIP (Contrastive Language&ndash;Image Pre-training) uses observed image&ndash;text pairs as supervision: train two encoders to match each image to its text.</p>
+<p>The training data are (image, text) pairs observed together. The signal is which text belongs to which image; no label set is fixed in advance. The objective is matching among supplied texts, as in S03b, not generating text.</p><p>The slide makes no claim about dataset size, scale or benchmark results.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E10, E14 (actual Figure 1 crop, panel 1). Radford et al., ICML 2021 (E10), Figure 1, p. 2. Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 205.</p>
+<p>E10, E19 (paired supervision as a matching objective). Radford et al., ICML 2021 (E10), Figure 1 (p. 2) and &sect;2.2 &ldquo;Selecting an Efficient Pre-Training Method&rdquo; (p. 3). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 205.</p>
 </div>
 </article>
 
-<!-- S24b — Paired Items Sit on the Diagonal -->
+<!-- S24a2 — The Text Encoder Converts Each Caption Into Features -->
+<article data-slide-id="S24a2">
+<h2>43. The Text Encoder Converts Each Caption Into Features</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;0.5 min &middot; elapsed &asymp;54 min</p>
+<p class="msg"><span class="kt">Message.</span> Figure 1, panel (1), top: each caption goes through the text encoder and becomes a feature vector $T_1,\dots,T_N$.</p>
+<p>Read the top half of Figure 1, panel (1): each caption in a batch goes through the text encoder and becomes a feature vector. A feature vector is a list of numbers representing the caption; it is not a probability distribution over labels.</p><p>The paper's $T_j$ is feature notation, not a random variable; in our notation the normalized text feature is $v_j$ (S25b).</p><p>Crop provenance: Radford et al. (ICML 2021, PMLR 139) PDF in the job's research folder, page 2, Figure 1, rendered with <code>pdftoppm -r 600 -f 2 -l 2 -png radford2021.pdf rad600</code> (5100&times;6600 px); crop box (457, 556, 2472, 1222) in that image; resized to width 1200 (Lanczos); caption excluded; labels and content unchanged. File <code>figures/lecture10-radford-fig1-p1-text.png</code>; details in <code>figures/PROVENANCE.md</code>.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E10, E14 (actual Figure 1 crop, panel 1), E19 (feature vectors). Radford et al., ICML 2021 (E10), Figure 1, p. 2. Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 205.</p>
+</div>
+</article>
+
+<!-- S24b — Paired Image and Text Features Meet on the Diagonal -->
 <article data-slide-id="S24b">
-<h2>25. Paired Items Sit on the Diagonal</h2>
+<h2>44. Paired Image and Text Features Meet on the Diagonal</h2>
 <p class="pace">Paired Representation Learning &middot; &asymp;1 min &middot; elapsed &asymp;55 min</p>
 <p class="msg"><span class="kt">Message.</span> Panel (1), bottom: images become $I_1,\dots,I_N$, every image is scored against every text, and the paired scores sit on the diagonal.</p>
-<p>The grid entry in row $i$, column $j$ is $I_i\cdot T_j$; the blue diagonal holds the $N$ real pairs. The paper's text (&sect;2.2, p. 3): CLIP is trained to predict which of the $N\times N$ possible pairings actually occurred, maximizing the cosine similarity of the $N$ real pairs and minimizing it for the $N^2-N$ incorrect pairings, with a symmetric cross-entropy over these scores.</p><p>Crop provenance: Radford et al. (ICML 2021, PMLR 139) PDF in the job's research folder, page 2, Figure 1, rendered with <code>pdftoppm -r 600 -f 2 -l 2 -png radford2021.pdf rad600</code> (5100&times;6600 px); crop box (457, 1222, 2472, 2006) in that image; resized to width 1200 (Lanczos); caption excluded; labels and content unchanged. File <code>figures/lecture10-radford-fig1-p1-matrix.png</code>; details in <code>figures/PROVENANCE.md</code>.</p>
+<p>The grid entry in row $i$, column $j$ is $I_i\cdot T_j$; the blue diagonal holds the $N$ real pairs. In our notation $I_i$ and $T_j$ become $u_i$ and $v_j$, and the grid becomes the score matrix of S26a.</p><p>The paper's text (&sect;2.2, p. 3): CLIP is trained to predict which of the $N\times N$ possible pairings actually occurred, maximizing the cosine similarity of the $N$ real pairs and minimizing it for the $N^2-N$ incorrect pairings, with a symmetric cross-entropy over these scores.</p><p>Crop provenance: Radford et al. (ICML 2021, PMLR 139) PDF in the job's research folder, page 2, Figure 1, rendered with <code>pdftoppm -r 600 -f 2 -l 2 -png radford2021.pdf rad600</code> (5100&times;6600 px); crop box (457, 1222, 2472, 2006) in that image; resized to width 1200 (Lanczos); caption excluded; labels and content unchanged. File <code>figures/lecture10-radford-fig1-p1-matrix.png</code>; details in <code>figures/PROVENANCE.md</code>.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E10, E14. Radford et al., ICML 2021 (E10), Figure 1 (p. 2) and &sect;2.2 (p. 3). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 234, 303.</p>
+<p>E10, E14, E19 (translation to $u_i,v_j$). Radford et al., ICML 2021 (E10), Figure 1 (p. 2) and &sect;2.2 (p. 3). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 234, 303.</p>
 </div>
 </article>
 
-<!-- S25 — Normalize Both Embeddings -->
-<article data-slide-id="S25">
-<h2>26. Normalize Both Embeddings</h2>
-<p class="pace">Paired Representation Learning &middot; &asymp;2 min &middot; elapsed &asymp;57 min</p>
-<p class="msg"><span class="kt">Message.</span> Each item is encoded, projected linearly, and normalized to a unit vector.</p>
-<p>$g$ and $h$ are the image and text encoders, and $W_I,W_T$ are learned linear projections into a shared space. Normalization requires $W_Ig(x)\ne0$ and $W_Th(y)\ne0$; we assume this. Then $u_i^\top v_j$ is a cosine similarity in $[-1,1]$.</p><p>Two readings: during training $g,h,W_I,W_T$ change; for the bound on S29a they are held fixed, so $u$ and $v$ are fixed pointwise maps of the image and the text.</p><p>Figure 3 correspondence (p. 3): <code>I_e = l2_normalize(np.dot(I_f, W_i), axis=1)</code> and the same for <code>T_e</code>.</p>
+<!-- S25a — Two Encoders Project Into One Comparison Space -->
+<article data-slide-id="S25a">
+<h2>45. Two Encoders Project Into One Comparison Space</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1 min &middot; elapsed &asymp;56 min</p>
+<p class="msg"><span class="kt">Message.</span> Two encoders, each followed by a learned linear projection, map images and texts into vectors of the same dimension so that they can be compared.</p>
+<p>$g$ and $h$ are the image and text encoders; $W_I$ and $W_T$ are learned linear projections into a shared space. The point of the projections is that both outputs have the same dimension, so a dot product between an image vector and a text vector is defined. No particular architecture is assumed.</p><p>Figure 3 correspondence (p. 3): <code>I_f</code> and <code>T_f</code> are the encoder outputs; <code>np.dot(I_f, W_i)</code> and <code>np.dot(T_f, W_t)</code> are the projections.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E10 (encoders, projection, L2 normalization). Radford et al., ICML 2021 (E10), &sect;2.2 and Figure 3 (p. 3). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 205.</p>
+<p>E10, E19 (encoders, projection into one space). Radford et al., ICML 2021 (E10), &sect;2.2 and Figure 3 (p. 3). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 205.</p>
 </div>
 </article>
 
-<!-- S26 — A Matrix of Candidate Scores -->
-<article data-slide-id="S26">
-<h2>27. A Matrix of Candidate Scores</h2>
-<p class="pace">Paired Representation Learning &middot; &asymp;3 min &middot; elapsed &asymp;60 min</p>
-<p class="msg"><span class="kt">Message.</span> The score matrix $S_{ij}=u_i^\top v_j/\tau$ has images on rows, texts on columns and the paired items on the diagonal.</p>
-<p>For a batch of $N$ pairs, row $i$ compares image $u_i$ with all $N$ texts and column $j$ compares text $v_j$ with all $N$ images. The diagonal entries are the positives. With $\tau&gt;0$ the order of scores in each row is the order of cosines; $\tau$ only rescales differences (S32).</p><p>Figure 3: <code>logits = np.dot(I_e, T_e.T) * np.exp(t)</code>, i.e. $S$ with $1/\tau=e^{t}$.</p>
+<!-- S25b — Unit Normalization Makes the Dot Product a Cosine -->
+<article data-slide-id="S25b">
+<h2>46. Unit Normalization Makes the Dot Product a Cosine</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1 min &middot; elapsed &asymp;57 min</p>
+<p class="msg"><span class="kt">Message.</span> Normalizing each projected vector to unit length removes its magnitude and keeps its direction, so $u_i^\top v_j$ is a cosine in $[-1,1]$.</p>
+<p>Normalization requires $W_Ig(x)\ne0$ and $W_Th(y)\ne0$; we assume this. Then $u_i^\top v_j=\cos\theta$, the cosine of the angle between the two directions. The 2-D sketch is illustrative: the dashed segments are the raw projections, the solid ones their unit versions.</p><p>Two readings: during training $g,h,W_I,W_T$ change; for the bound on S29a1&ndash;S29b2 they are held fixed, so $u$ and $v$ are fixed pointwise maps of the image and the text.</p><p>Figure 3 correspondence (p. 3): <code>I_e = l2_normalize(np.dot(I_f, W_i), axis=1)</code> and the same for <code>T_e</code>.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E10. Radford et al., ICML 2021 (E10), Figure 3 (p. 3). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 225, 303.</p>
+<p>E10 (L2 normalization), E19 (nonzero-vector qualification). Radford et al., ICML 2021 (E10), &sect;2.2 and Figure 3 (p. 3).</p>
 </div>
 </article>
 
-<!-- S27 — Image-to-Text Classification -->
-<article data-slide-id="S27">
-<h2>28. Image-to-Text Classification</h2>
-<p class="pace">Paired Representation Learning &middot; &asymp;3 min &middot; elapsed &asymp;63 min</p>
-<p class="msg"><span class="kt">Message.</span> A row is one candidate experiment: given image $i$, which of the $N$ texts is its pair?</p>
-<p>$\ell_i^{\mathrm{row}}$ is the InfoNCE event loss with critic $f(x,y)=u(x)^\top v(y)/\tau$, anchor $x_i$ and candidates $y_1,\dots,y_N$; the positive sits at position $i$. The denominator includes $e^{S_{ii}}$. $L_{\mathrm{row}}$ averages over the $N$ rows.</p><p>The highlighted row in the figure is row $2$; its blue cell is the positive $S_{22}$.</p>
+<!-- S26a — A Minibatch Supplies a Matrix of Similarities -->
+<article data-slide-id="S26a">
+<h2>47. A Minibatch Supplies a Matrix of Similarities</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1.5 min &middot; elapsed &asymp;58.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A minibatch of $N$ pairs gives the score matrix $S_{ij}=u_i^\top v_j/\tau$: images on rows, texts on columns, paired items on the diagonal.</p>
+<p>A minibatch is the group of $N$ pairs used together in one loss computation; it is not a new probability model. For a batch of $N$ pairs, entry $(i,j)$ scores image $u_i$ against text $v_j$. The diagonal entries are the positives. With $\tau&gt;0$ the order of scores in each row is the order of cosines; $\tau$ only rescales differences (S32a).</p><p>Figure 3: <code>logits = np.dot(I_e, T_e.T) * np.exp(t)</code>, i.e. $S$ with $1/\tau=e^{t}$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E10, E19 (minibatch). Radford et al., ICML 2021 (E10), Figure 3 (p. 3). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 225, 303.</p>
+</div>
+</article>
+
+<!-- S26b — The Same Matrix Supports Two Classification Directions -->
+<article data-slide-id="S26b">
+<h2>48. The Same Matrix Supports Two Classification Directions</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1.5 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> The same matrix supports two classification directions: a row compares one image with all $N$ texts, a column one text with all $N$ images.</p>
+<p>Left panel: row $i$ compares image $u_i$ with all $N$ texts, its own pair included. Right panel: column $j$ compares text $v_j$ with all $N$ images, its own pair included. In both, the positive is the diagonal cell and the other $N-1$ cells are the alternatives.</p><p>This slide only sets up the two directions; the losses follow on S27a and S28a.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E10. Radford et al., ICML 2021 (E10), &sect;2.2 (p. 3).</p>
+</div>
+</article>
+
+<!-- S27a — One Image Selects Its Paired Text -->
+<article data-slide-id="S27a">
+<h2>49. One Image Selects Its Paired Text</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1.5 min &middot; elapsed &asymp;61.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A row is one candidate experiment: given image $i$, which of the $N$ texts is its pair? Its loss is the InfoNCE event loss.</p>
+<p>$\ell_i^{\mathrm{row}}$ is the InfoNCE event loss with critic $f(x,y)=u(x)^\top v(y)/\tau$, anchor $x_i$ and candidates $y_1,\dots,y_N$; the positive sits at position $i$. The denominator includes $e^{S_{ii}}$.</p><p>The highlighted row in the figure is row $2$; its blue cell is the positive $S_{22}$.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E10 (row loss). Radford et al., ICML 2021 (E10), &sect;2.2 (p. 3). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 263.</p>
 </div>
 </article>
 
-<!-- S28 — Text-to-Image Classification -->
-<article data-slide-id="S28">
-<h2>29. Text-to-Image Classification</h2>
-<p class="pace">Paired Representation Learning &middot; &asymp;3 min &middot; elapsed &asymp;66 min</p>
-<p class="msg"><span class="kt">Message.</span> A column is the transposed experiment: given text $i$, which of the $N$ images? CLIP averages the two losses.</p>
-<p>$\ell_i^{\mathrm{col}}$ sums $e^{S_{ji}}$ over $j$: the column index is fixed and the image index varies. $L_{\mathrm{sym}}=\frac12(L_{\mathrm{row}}+L_{\mathrm{col}})$ is an average, not a sum, so it is on the same scale as each direction.</p><p>Figure 3 correspondence: <code>labels = np.arange(n)</code> puts the positive on the diagonal; <code>loss_i</code> and <code>loss_t</code> are cross-entropies of <code>logits</code> along the two axes; <code>loss = (loss_i + loss_t)/2</code>. The paper calls this a symmetric cross-entropy loss (&sect;2.2).</p>
+<!-- S27b — Average the Image-to-Text Loss Over the Batch -->
+<article data-slide-id="S27b">
+<h2>50. Average the Image-to-Text Loss Over the Batch</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1.5 min &middot; elapsed &asymp;63 min</p>
+<p class="msg"><span class="kt">Message.</span> $L_{\mathrm{row}}$ averages the $N$ row losses; the rows share texts and are dependent, and averaging needs no independence.</p>
+<p>$L_{\mathrm{row}}=\frac1N\sum_i\ell_i^{\mathrm{row}}$. Every row uses the same $N$ texts as candidates, so the row losses are dependent random variables. An average is a sum divided by $N$; computing it, and later taking its expectation, needs no independence between rows (S29b2).</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E10, E17 (linearity despite shared candidates).</p>
+</div>
+</article>
+
+<!-- S28a — One Text Selects Its Paired Image -->
+<article data-slide-id="S28a">
+<h2>51. One Text Selects Its Paired Image</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1.5 min &middot; elapsed &asymp;64.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A column is the transposed experiment: given text $i$, which of the $N$ images? The column index is fixed and the image index varies.</p>
+<p>$\ell_i^{\mathrm{col}}$ sums $e^{S_{ji}}$ over $j$: the column index $i$ is fixed and the image index $j$ varies. The highlighted column is column 2; its positive is again the diagonal cell.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E10 (column loss). Radford et al., ICML 2021 (E10), Figure 3 (p. 3). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 225.</p>
+</div>
+</article>
+
+<!-- S28b — CLIP Averages the Two Directional Losses -->
+<article data-slide-id="S28b">
+<h2>52. CLIP Averages the Two Directional Losses</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1.5 min &middot; elapsed &asymp;66 min</p>
+<p class="msg"><span class="kt">Message.</span> CLIP averages the two directional losses, $L_{\mathrm{sym}}=\frac12(L_{\mathrm{row}}+L_{\mathrm{col}})$, and trains both encoders on it.</p>
+<p>$L_{\mathrm{col}}$ averages the $N$ column losses. $L_{\mathrm{sym}}$ is an average, not a sum, so it is on the same scale as each direction. Its gradient reaches both encoders, which are trained together.</p><p>It is a training loss, not an MI certificate (S29a2).</p><p>Figure 3 correspondence: <code>labels = np.arange(n)</code> puts the positive on the diagonal; <code>loss_i</code> and <code>loss_t</code> are cross-entropies of <code>logits</code> along the two axes; <code>loss = (loss_i + loss_t)/2</code>. The paper calls this a symmetric cross-entropy loss (&sect;2.2).</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E10 (column loss, average). Radford et al., ICML 2021 (E10), Figure 3 (p. 3). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 225.</p>
 </div>
 </article>
 
-<!-- S29a — A Population Interpretation -->
-<article data-slide-id="S29a">
-<h2>30. A Population Interpretation</h2>
-<p class="pace">Paired Representation Learning &middot; &asymp;1 min &middot; elapsed &asymp;67 min</p>
-<p class="msg"><span class="kt">Message.</span> For IID pairs and fixed encoders, the expected symmetric batch loss gives $\ln N-\mathbb E L_{\mathrm{sym}}\le I(U;V)\le I(X;Y)$.</p>
-<p>Hypotheses (on the slide): the $N$ pairs are IID $p_{XY}$; $u,v$ are fixed maps; $U=u(X)$, $V=v(Y)$ take finitely many values with $p_{UV}&gt;0$; $\tau&gt;0$. The finite-positive condition puts the encoded pair in the setting where S12 was proved. It is a working assumption for this lecture; real encoders output continuous vectors, and the general-alphabet version is not proved here.</p><p>Proof. Row $i$: given $U_i$, the text $V_i$ has law $p_{V|U}(\cdot\mid U_i)$ and the other $V_j$ are IID $p_V$, independent of $U_i$ and $V_i$. This is the experiment of S06 with anchor $U_i$, $K=N$, critic $f(u,v)=u^\top v/\tau$ and the positive in fixed slot $i$. Because the softmax treats positions symmetrically, the fixed slot has the same expected loss as a uniform $J$, so $\mathbb E\,\ell_i^{\mathrm{row}}=L_N(f)$ and $\ln N-\mathbb E\,\ell_i^{\mathrm{row}}\le I(U;V)$ by S12. Rows share candidates and are dependent, but linearity of expectation gives $\mathbb E L_{\mathrm{row}}=\frac1N\sum_i\mathbb E\,\ell_i^{\mathrm{row}}$. Columns: the same argument with $U$ and $V$ exchanged, and $I(V;U)=I(U;V)$. Averaging gives the left inequality; the recalled data-processing inequality gives the right one.</p><p>One realized batch certifies nothing: the statement is about an expectation over batches.</p>
+<!-- S29a1 — The Corollary Uses Fixed Finite Features -->
+<article data-slide-id="S29a1">
+<h2>53. The Corollary Uses Fixed Finite Features</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;0.5 min &middot; elapsed &asymp;66.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The corollary assumes IID pairs, fixed maps $u,v$, finite feature alphabets with $p_{UV}&gt;0$, and $\tau&gt;0$: a finite-feature idealization.</p>
+<p>Hypotheses: the $N$ pairs are IID $p_{XY}$; $u,v$ are fixed maps (not updated); $U=u(X)$, $V=v(Y)$ take finitely many values with $p_{UV}&gt;0$; $\tau&gt;0$. The finite-positive condition puts the encoded pair in the setting where S12b was proved.</p><p>It is a working assumption for this lecture; real encoders output continuous vectors, and the general-alphabet version is not proved here.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E08, E10 (population interpretation; linearity, not independence). van den Oord et al. 2018; Radford et al., ICML 2021 (E10), &sect;2.2. Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 263. Checked on a tiny finite model with $N=2$ (fixed-slot row loss equals the uniform-slot loss; bound holds).</p>
+<p>E08, E10, E17 (finite CLIP corollary accepted with the continuous-encoder limitation).</p>
 </div>
 </article>
 
-<!-- S29b — Each Direction Is an InfoNCE Experiment -->
-<article data-slide-id="S29b">
-<h2>31. Each Direction Is an InfoNCE Experiment</h2>
-<p class="pace">Paired Representation Learning &middot; &asymp;1 min &middot; elapsed &asymp;68 min</p>
-<p class="msg"><span class="kt">Message.</span> Each direction conditions on one item and treats the other side's $N$ items as candidates; the negatives are IID marginal draws.</p>
-<p>The table restates the two experiments of S29a: row $i$ conditions on $U_i$ with candidates $V_1,\dots,V_N$ (negatives IID $p_V$); column $i$ conditions on $V_i$ with candidates $U_1,\dots,U_N$ (negatives IID $p_U$).</p><p>Two points from the proof: the fixed slot $i$ has the same expected loss as a uniform $J$; and the $N$ rows share candidates, which only needs linearity of expectation. The Recall card is the data-processing inequality for deterministic maps.</p>
+<!-- S29a2 — Expected Paired Loss Lower-Bounds Feature MI -->
+<article data-slide-id="S29a2">
+<h2>54. Expected Paired Loss Lower-Bounds Feature MI</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;0.5 min &middot; elapsed &asymp;67 min</p>
+<p class="msg"><span class="kt">Message.</span> Under those hypotheses the expected symmetric batch loss satisfies $\ln N-\mathbb E L_{\mathrm{sym}}\le I(U;V)\le I(X;Y)$.</p>
+<p>The statement is about an expectation over batches. One realized batch certifies nothing: its loss is a single random draw. The proof follows on S29b1&ndash;S29b2.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E08, E10. Recalled fact: data processing (E01).</p>
+<p>E08, E10, E17. van den Oord et al. 2018; Radford et al., ICML 2021 (E10), &sect;2.2. Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 263. Checked on a tiny finite model with $N=2$ (fixed-slot row loss equals the uniform-slot loss; bound holds).</p>
 </div>
 </article>
 
-<!-- S30 — The Toy Batch Favors Its Diagonal -->
-<article data-slide-id="S30">
-<h2>32. The Toy Batch Favors Its Diagonal</h2>
-<p class="pace">Paired Representation Learning &middot; &asymp;3.5 min &middot; elapsed &asymp;71.5 min</p>
-<p class="msg"><span class="kt">Message.</span> In the toy batch every row and column puts probability $0.665241$ on its positive, and $L_{\mathrm{sym}}=0.407606$ nats.</p>
-<p>Row 1 is $(2,1,0)$: softmax $=(e^2,e,1)/(e^2+e+1)=(0.665241,\,0.244728,\,0.090031)$. Rows 2 and 3 are cyclic shifts with the $2$ on the diagonal, and so are the columns, so every positive probability is $e^2/(e^2+e+1)$. Each event loss is $\ln(e^2+e+1)-2$, hence $L_{\mathrm{row}}=L_{\mathrm{col}}=L_{\mathrm{sym}}=0.407606$.</p><p>Realizable with unit vectors: $u_i=e_i$, $v_j=S_{\cdot j}/\sqrt5$ (each column of $S$ has squared norm $5$), $\tau=1/\sqrt5$; then $u_i^\top v_j/\tau=S_{ij}$.</p><p>Illustrative scores only: not a measured CLIP batch, and $\ln3-0.407606$ is not an MI estimate (one batch, S29a).</p>
+<!-- S29b1 — Each Direction Has One Joint Positive and Marginal Negatives -->
+<article data-slide-id="S29b1">
+<h2>55. Each Direction Has One Joint Positive and Marginal Negatives</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;0.5 min &middot; elapsed &asymp;67.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Each row and each column is the candidate experiment: one joint positive, IID marginal negatives, and a fixed slot that permutation symmetry makes equivalent to a uniform $J$.</p>
+<p>Row $i$: given $U_i$, the text $V_i$ has law $p_{V|U}(\cdot\mid U_i)$ and the other $V_j$ are IID $p_V$, independent of $U_i$ and $V_i$. This is the experiment of S06a&ndash;S06b with anchor $U_i$, $K=N$, critic $f(u,v)=u^\top v/\tau$ and the positive in fixed slot $i$. Column $i$ is the same with $U$ and $V$ exchanged: anchor $V_i$, candidates $U_1,\dots,U_N$, negatives IID $p_U$.</p><p>Because the softmax treats positions symmetrically, the fixed slot has the same expected loss as a uniform $J$, so $\mathbb E\,\ell_i^{\mathrm{row}}=L_N(f)$ and $\ln N-\mathbb E\,\ell_i^{\mathrm{row}}\le I(U;V)$ by S12b.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E09 (toy matrix and values; realization), E10. Checked: every row/column probability, $L_{\mathrm{sym}}$, unit norms and $u_i^\top v_j/\tau=S_{ij}$.</p>
+<p>E08, E10 (permutation symmetry).</p>
 </div>
 </article>
 
-<!-- S31 — The Row Gradient Is Contrastive -->
-<article data-slide-id="S31">
-<h2>33. The Row Gradient Is Contrastive</h2>
-<p class="pace">Paired Representation Learning &middot; &asymp;3 min &middot; elapsed &asymp;74.5 min</p>
-<p class="msg"><span class="kt">Message.</span> The row-loss gradient is the softmax minus the one-hot positive: free-score descent raises $S_{ii}$ and lowers $S_{ij}$ for $j\ne i$, each in proportion to its softmax weight.</p>
-<p>$\ell_i=-S_{ii}+\ln\sum_je^{S_{ij}}$, so $\partial\ell_i/\partial S_{ij}=\mathrm{softmax}(S_{i\cdot})_j-\mathbb 1\{j=i\}$. For row $(2,1,0)$ and $i=1$: $(0.665241-1,\,0.244728,\,0.090031)=(-0.335,\,+0.245,\,+0.090)$; the entries sum to $0$.</p><p>This derivative treats the score entries as free coordinates: each partial derivative holds the other entries fixed. That is a statement about the derivative, not a claim that the other scores stay fixed during a gradient step. In CLIP every $S_{ij}$ depends on shared encoder parameters, which couple the score changes, so one step need not raise $S_{ii}$ or lower every $S_{ij}$ as the free-score picture suggests.</p><p>Bars: $y=115-300v$; bar ends at $215.4$, $41.6$ and $88.0$ (asserted in the checks script).</p>
+<!-- S29b2 — Linearity Combines the Bounds and DPI Limits the Features -->
+<article data-slide-id="S29b2">
+<h2>56. Linearity Combines the Bounds and DPI Limits the Features</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;0.5 min &middot; elapsed &asymp;68 min</p>
+<p class="msg"><span class="kt">Message.</span> Linearity of expectation combines the row and column bounds despite shared candidates, and data processing limits the features.</p>
+<p>Rows share candidates and are dependent, but linearity of expectation gives $\mathbb E L_{\mathrm{row}}=\frac1N\sum_i\mathbb E\,\ell_i^{\mathrm{row}}$, so the per-row bound averages to $\ln N-\mathbb E L_{\mathrm{row}}\le I(U;V)$. Columns: the same argument with $U$ and $V$ exchanged, and $I(V;U)=I(U;V)$. Averaging gives the left inequality; the recalled data-processing inequality for $U=u(X)$, $V=v(Y)$ gives the right one.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E08, E10, E17 (linearity, not independence). Recalled fact: data processing (E01; locator in the header).</p>
+</div>
+</article>
+
+<!-- S30a — Read the Positive Probability From a Toy Row -->
+<article data-slide-id="S30a">
+<h2>57. Read the Positive Probability From a Toy Row</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1.75 min &middot; elapsed &asymp;69.75 min</p>
+<p class="msg"><span class="kt">Message.</span> In the toy row $(2,1,0)$ the positive score $2$ sits on the diagonal and gets probability $e^2/(e^2+e+1)=0.665241$.</p>
+<p>Row 1 is $(2,1,0)$: softmax $=(e^2,e,1)/(e^2+e+1)=(0.665241,\,0.244728,\,0.090031)$. The first entry is the positive.</p><p>Realizable with unit vectors: $u_i=e_i$, $v_j=S_{\cdot j}/\sqrt5$ (each column of $S$ has squared norm $5$), $\tau=1/\sqrt5$; then $u_i^\top v_j/\tau=S_{ij}$.</p><p>Illustrative scores only: not a measured CLIP batch.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E09 (toy matrix and values; realization), E10. Checked: row probabilities, unit norms and $u_i^\top v_j/\tau=S_{ij}$.</p>
+</div>
+</article>
+
+<!-- S30b — Row and Column Averages Give the Toy Batch Loss -->
+<article data-slide-id="S30b">
+<h2>58. Row and Column Averages Give the Toy Batch Loss</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1.75 min &middot; elapsed &asymp;71.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Every row and column is a cyclic shift with $2$ on the diagonal, so all positives get $0.665241$ and $L_{\mathrm{sym}}=0.407606$ nats.</p>
+<p>Rows 2 and 3 are cyclic shifts with the $2$ on the diagonal, and so are the columns, so every positive probability is $e^2/(e^2+e+1)$. Each event loss is $\ln(e^2+e+1)-2$, hence $L_{\mathrm{row}}=L_{\mathrm{col}}=L_{\mathrm{sym}}=0.407606$.</p><p>$\ln3-0.407606$ is not an MI estimate: one batch (S29a2).</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E09, E10. Checked: every row/column probability and $L_{\mathrm{sym}}$.</p>
+</div>
+</article>
+
+<!-- S31a — Differentiating Row Log-Loss Gives a Contrastive Signal -->
+<article data-slide-id="S31a">
+<h2>59. Differentiating Row Log-Loss Gives a Contrastive Signal</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1.5 min &middot; elapsed &asymp;73 min</p>
+<p class="msg"><span class="kt">Message.</span> The row-loss gradient is the softmax minus the one-hot positive: negative for the positive score, positive for every alternative.</p>
+<p>$\ell_i=-S_{ii}+\ln\sum_je^{S_{ij}}$, so $\partial\ell_i/\partial S_{ij}=\mathrm{softmax}(S_{i\cdot})_j-\mathbb 1\{j=i\}$.</p><p>This derivative treats the score entries as free coordinates: each partial derivative holds the other entries fixed. That is a statement about the derivative, not a claim that the other scores stay fixed during a gradient step.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E10, E16 (free-score gradient). Checked by central differences for every entry of the toy matrix.</p>
 </div>
 </article>
 
-<!-- S32 — Temperature Rescales Score Differences -->
-<article data-slide-id="S32">
-<h2>34. Temperature Rescales Score Differences</h2>
-<p class="pace">Paired Representation Learning &middot; &asymp;2 min &middot; elapsed &asymp;76.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Dividing by a smaller $\tau$ spreads the same cosines apart and sharpens the softmax.</p>
-<p>Fixed cosines $(0.5,0)$. At $\tau=1$: $p_1=e^{0.5}/(e^{0.5}+1)=0.622459$. At $\tau=0.5$: scores $(1,0)$ and $p_1=e/(e+1)=0.731059$. Nothing about accuracy follows; the cosines are fixed by assumption.</p><p>Paper parameterization: Figure 3 multiplies the logits by $e^{t}$ with $t$ learned; &sect;2.2 describes the temperature as optimized &ldquo;as a log-parameterized multiplicative scalar&rdquo;. In our notation $1/\tau=e^{t}$, so $\tau=e^{-t}$.</p>
+<!-- S31b — Free-Score Descent Raises the Positive and Lowers Alternatives -->
+<article data-slide-id="S31b">
+<h2>60. Free-Score Descent Raises the Positive and Lowers Alternatives</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1.5 min &middot; elapsed &asymp;74.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For the toy row the gradient is $(-0.335,+0.245,+0.090)$: free-score descent raises $S_{ii}$ and lowers each $S_{ij}$, $j\ne i$, in proportion to its softmax weight.</p>
+<p>For row $(2,1,0)$ and $i=1$: $(0.665241-1,\,0.244728,\,0.090031)=(-0.335,\,+0.245,\,+0.090)$; the entries sum to $0$. A descent step in score space moves against the gradient: up for the positive, down for the alternatives, most for the alternative with the largest weight.</p><p>In CLIP every $S_{ij}$ depends on shared encoder parameters, which couple the score changes, so one step need not raise $S_{ii}$ or lower every $S_{ij}$ as the free-score picture suggests.</p><p>Bars: $y=115-300v$; bar ends at $215.4$, $41.6$ and $88.0$ (asserted in the checks script).</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E10, E15 (temperature illustration values). Radford et al., ICML 2021 (E10), &sect;2.2 and Figure 3 (p. 3).</p>
+<p>E10, E16 (free-score gradient; shared parameters). Checked by central differences for every entry of the toy matrix.</p>
 </div>
 </article>
 
-<!-- S33 — A Useful but Restricted Critic -->
-<article data-slide-id="S33">
-<h2>35. A Useful but Restricted Critic</h2>
-<p class="pace">Paired Representation Learning &middot; &asymp;2 min &middot; elapsed &asymp;78.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Two encoders make the $N^2$ scores cheap to form, but the dot-product critic is a restricted family.</p>
-<p>Computation: $N$ image-encoder calls and $N$ text-encoder calls give all $u_i$ and $v_j$; one matrix product then gives all $N^2$ scores. The score matrix is still quadratic in $N$. No speedup figure is claimed.</p><p>Expressiveness: the optimum $\ln r(x,y)+c(x)$ from S10 need not be of the form $u(x)^\top v(y)/\tau$ for unit vectors of a given dimension. The bound of S12 holds for every critic, so it holds for this family too; but a restricted family may keep a positive critic gap $\mathbb E_MD(\pi\|q_f)$.</p>
+<!-- S32a — Temperature Rescales Fixed Cosine Differences -->
+<article data-slide-id="S32a">
+<h2>61. Temperature Rescales Fixed Cosine Differences</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1 min &middot; elapsed &asymp;75.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Dividing fixed cosines $(0.5,0)$ by $\tau$ rescales their gap: halving $\tau$ doubles it.</p>
+<p>Fixed cosines $(0.5,0)$. At $\tau=1$ the logits are $(0.5,0)$, gap $0.5$; at $\tau=0.5$ they are $(1,0)$, gap $1$. The cosines do not change; only their spread in logit units does.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E10, E15 (temperature illustration values).</p>
+</div>
+</article>
+
+<!-- S32b — Smaller Temperature Sharpens This Fixed-Score Softmax -->
+<article data-slide-id="S32b">
+<h2>62. Smaller Temperature Sharpens This Fixed-Score Softmax</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1 min &middot; elapsed &asymp;76.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With the same cosines, the smaller temperature sharpens the softmax: $p_1$ rises from $0.622459$ to $0.731059$.</p>
+<p>At $\tau=1$: $p_1=e^{0.5}/(e^{0.5}+1)=0.622459$. At $\tau=0.5$: $p_1=e/(e+1)=0.731059$. Nothing about accuracy follows; the cosines are fixed by assumption.</p><p>Paper parameterization: Figure 3 multiplies the logits by $e^{t}$ with $t$ learned; &sect;2.2 describes the temperature as optimized &ldquo;as a log-parameterized multiplicative scalar&rdquo;. In our notation $1/\tau=e^{t}$, so $\tau=e^{-t}$.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E10, E15. Radford et al., ICML 2021 (E10), &sect;2.2 and Figure 3 (p. 3).</p>
+</div>
+</article>
+
+<!-- S33a — Dual Encoders Reuse Features Across All Candidate Pairs -->
+<article data-slide-id="S33a">
+<h2>63. Dual Encoders Reuse Features Across All Candidate Pairs</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1 min &middot; elapsed &asymp;77.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Two encoders make the $N^2$ scores cheap to form: $N$ calls per encoder, then one matrix product; the score count is still $N^2$.</p>
+<p>Computation: $N$ image-encoder calls and $N$ text-encoder calls give all $u_i$ and $v_j$; one matrix product then gives all $N^2$ scores. Each feature vector is reused in $N$ scores. The score matrix is still quadratic in $N$. No speedup figure is claimed.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E10 (dual-encoder computation).</p>
+</div>
+</article>
+
+<!-- S33b — A Dot-Product Critic May Retain Approximation Error -->
+<article data-slide-id="S33b">
+<h2>64. A Dot-Product Critic May Retain Approximation Error</h2>
+<p class="pace">Paired Representation Learning &middot; &asymp;1 min &middot; elapsed &asymp;78.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The dot-product critic is a restricted family: the ideal $\ln r+c(x)$ need not be of that form, so a critic gap may remain.</p>
+<p>The optimum $\ln r(x,y)+c(x)$ from S10b need not be of the form $u(x)^\top v(y)/\tau$ for unit vectors of a given dimension. The bound of S12b holds for every critic, so it holds for this family too; but a restricted family may keep a positive critic gap $\mathbb E_MD(\pi\|q_f)$.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E10 (restricted family; no Mercer argument). The archived Mercer/universal-critic argument (<code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 281&ndash;302) is not carried.</p>
 </div>
 </article>
 
-<!-- S34 — Negatives Need the Right Law -->
+<!-- S34 — The Bound Requires Marginal Negatives, Not Different Semantics -->
 <article data-slide-id="S34">
-<h2>36. Negatives Need the Right Law</h2>
+<h2>65. The Bound Requires Marginal Negatives, Not Different Semantics</h2>
 <p class="pace">Paired Representation Learning &middot; &asymp;2 min &middot; elapsed &asymp;80.5 min</p>
 <p class="msg"><span class="kt">Message.</span> The proof needs negatives drawn from the marginal; changing how negatives are chosen changes the law.</p>
-<p>Under marginal sampling a negative caption can describe the same kind of image as the positive. That does not break the proof: the law already allows it, and the posterior of S09 accounts for it.</p><p>If negatives are filtered or mined using $x$ or $y_J$, they no longer follow $p_Y$ independently of $(X,Y_J)$, and S12 does not apply as proved. No general correction or recommendation is taught here.</p>
+<p>Left card: under marginal sampling a negative caption can describe the same kind of image as the positive. That does not break the proof: the law already allows it, and the posterior of S09b accounts for it.</p><p>Right card: if negatives are filtered or mined using $x$ or $y_J$, they no longer follow $p_Y$ independently of $(X,Y_J)$, and S12b does not apply as proved. No general correction or recommendation is taught here.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E11 (negative semantics; mining changes the law).</p>
@@ -471,7 +823,7 @@
 
 <!-- S35 — Zero-Shot Scoring -->
 <article data-slide-id="S35">
-<h2>37. Zero-Shot Scoring</h2>
+<h2>66. Zero-Shot Scoring</h2>
 <p class="pace">Zero-Shot Scoring &middot; &asymp;0.5 min &middot; elapsed &asymp;81 min</p>
 <p class="msg"><span class="kt">Message.</span> Part 3 uses the trained encoders to score candidate labels through prompts.</p>
 <p>Divider. The candidate list is now a list of class names chosen by the user.</p>
@@ -481,57 +833,81 @@
 </div>
 </article>
 
-<!-- S36a — Prompts Supply Candidate Texts -->
+<!-- S36a — Label Prompts Supply Candidate Text Representations -->
 <article data-slide-id="S36a">
-<h2>38. Prompts Supply Candidate Texts</h2>
+<h2>67. Label Prompts Supply Candidate Text Representations</h2>
 <p class="pace">Zero-Shot Scoring &middot; &asymp;1 min &middot; elapsed &asymp;82 min</p>
-<p class="msg"><span class="kt">Message.</span> Panel (2): each label fills a prompt template, and every prompt goes through the text encoder.</p>
-<p>The candidate texts are prompts such as the template in the panel, filled with each label. The text encoder maps them to $T_1,\dots,T_N$; here $N$ is the number of candidate labels, not a training batch size.</p><p>Crop provenance: Radford et al. (ICML 2021, PMLR 139) PDF in the job's research folder, page 2, Figure 1, rendered with <code>pdftoppm -r 600 -f 2 -l 2 -png radford2021.pdf rad600</code> (5100&times;6600 px); crop box (2505, 556, 4530, 1300) in that image; resized to width 1200 (Lanczos); caption excluded; labels and content unchanged. File <code>figures/lecture10-radford-fig1-p2-prompts.png</code>; details in <code>figures/PROVENANCE.md</code>.</p>
+<p class="msg"><span class="kt">Message.</span> Panel (2): each label fills a prompt template, and every prompt goes through the already-trained text encoder; no new labelled classifier is fitted.</p>
+<p>The candidate texts are prompts such as the template in the panel, filled with each label. The text encoder maps them to $T_1,\dots,T_N$; here $N$ is the number of candidate labels, not a training batch size.</p><p>&ldquo;Zero-shot&rdquo; here means no supervised fitting on the target task. It does not mean the encoders were never trained, nor that no candidate labels are supplied.</p><p>Crop provenance: Radford et al. (ICML 2021, PMLR 139) PDF in the job's research folder, page 2, Figure 1, rendered with <code>pdftoppm -r 600 -f 2 -l 2 -png radford2021.pdf rad600</code> (5100&times;6600 px); crop box (2505, 556, 4530, 1300) in that image; resized to width 1200 (Lanczos); caption excluded; labels and content unchanged. File <code>figures/lecture10-radford-fig1-p2-prompts.png</code>; details in <code>figures/PROVENANCE.md</code>.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E10, E14 (Figure 1 panels 2&ndash;3). Radford et al., ICML 2021 (E10), Figure 1, p. 2. Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 335.</p>
+<p>E10, E14 (Figure 1 panels 2&ndash;3), E19 (zero-shot recipe). Radford et al., ICML 2021 (E10), Figure 1, p. 2. Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 335.</p>
 </div>
 </article>
 
-<!-- S36b — The Image Is Scored Against Every Prompt -->
+<!-- S36b — The Trained Image Encoder Scores Every Prompt Candidate -->
 <article data-slide-id="S36b">
-<h2>39. The Image Is Scored Against Every Prompt</h2>
+<h2>68. The Trained Image Encoder Scores Every Prompt Candidate</h2>
 <p class="pace">Zero-Shot Scoring &middot; &asymp;1 min &middot; elapsed &asymp;83 min</p>
 <p class="msg"><span class="kt">Message.</span> Panel (3): the test image is encoded once and scored against every prompt.</p>
-<p>The image feature $I_1$ is compared with each $T_j$; the prediction is the label of the highest score. This is the same row computation as S27 with the prompts as candidates.</p><p>Crop provenance: Radford et al. (ICML 2021, PMLR 139) PDF in the job's research folder, page 2, Figure 1, rendered with <code>pdftoppm -r 600 -f 2 -l 2 -png radford2021.pdf rad600</code> (5100&times;6600 px); crop box (2505, 1310, 4530, 2006) in that image; resized to width 1200 (Lanczos); caption excluded; labels and content unchanged. File <code>figures/lecture10-radford-fig1-p3-zeroshot.png</code>; details in <code>figures/PROVENANCE.md</code>.</p>
+<p>The image feature $I_1$ is compared with each $T_j$; the prediction is the label of the highest score. This is the same row computation as S27a with the prompts as candidates, and $N$ counts labels.</p><p>Crop provenance: Radford et al. (ICML 2021, PMLR 139) PDF in the job's research folder, page 2, Figure 1, rendered with <code>pdftoppm -r 600 -f 2 -l 2 -png radford2021.pdf rad600</code> (5100&times;6600 px); crop box (2505, 1310, 4530, 2006) in that image; resized to width 1200 (Lanczos); caption excluded; labels and content unchanged. File <code>figures/lecture10-radford-fig1-p3-zeroshot.png</code>; details in <code>figures/PROVENANCE.md</code>.</p>
 <div class="detail">
 <h3>Sources</h3>
 <p>E10, E14. Radford et al., ICML 2021 (E10), Figure 1, p. 2. Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> line 335.</p>
 </div>
 </article>
 
-<!-- S37 — Predict by Prompt Similarity -->
-<article data-slide-id="S37">
-<h2>40. Predict by Prompt Similarity</h2>
-<p class="pace">Zero-Shot Scoring &middot; &asymp;2 min &middot; elapsed &asymp;85 min</p>
-<p class="msg"><span class="kt">Message.</span> Zero-shot prediction: choose the label whose prompt vector is most similar to the image vector.</p>
-<p>Steps: fix a label list $\mathcal C$; write a prompt $t_c$ for each $c$; embed and normalize $v(t_c)$; compute $u(x)^\top v(t_c)$; output the argmax. $\tau$ does not change the argmax.</p><p>The label list and the prompt wording are part of the setup: changing either changes the classifier. &sect;2.5 (p. 4) describes using the class names of a dataset as the set of potential text pairings and predicting the most probable (image, text) pair. No accuracy is measured or quoted here.</p>
+<!-- S37a — The Label List and Prompt Template Define the Inference Task -->
+<article data-slide-id="S37a">
+<h2>69. The Label List and Prompt Template Define the Inference Task</h2>
+<p class="pace">Zero-Shot Scoring &middot; &asymp;1 min &middot; elapsed &asymp;84 min</p>
+<p class="msg"><span class="kt">Message.</span> The label list and the prompt template define the inference task: each label $c$ becomes a prompt $t_c$ and then a text vector $v(t_c)$.</p>
+<p>Steps before any image is scored: fix a label list $\mathcal C$; write a prompt $t_c$ for each $c$ (for example &ldquo;A photo of a dog.&rdquo;); embed and normalize $v(t_c)$.</p><p>The label list and the prompt wording are part of the setup: changing either changes the classifier. The labels on the slide are illustrative; no accuracy is measured here.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E10. Radford et al., ICML 2021 (E10), &sect;2.5 (p. 4). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 335, 363 (prompt-performance claims not carried).</p>
+<p>E10, E19. Radford et al., ICML 2021 (E10), &sect;2.5 &ldquo;Using CLIP&rdquo; (p. 4; heading per E22). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 335, 363 (prompt-performance claims not carried).</p>
 </div>
 </article>
 
-<!-- S38 — Similarity Is Not Calibrated MAP -->
-<article data-slide-id="S38">
-<h2>41. Similarity Is Not Calibrated MAP</h2>
-<p class="pace">Zero-Shot Scoring &middot; &asymp;2.5 min &middot; elapsed &asymp;87.5 min</p>
-<p class="msg"><span class="kt">Message.</span> Correct label ratios with uniform priors are a sufficient route to MAP decisions, not a necessary one; a prompt softmax is not automatically a calibrated class posterior.</p>
-<p>Idealized model: a label variable $C$ on the list $\mathcal C$, with joint law $p_{XC}$. Suppose the score for $(x,c)$ is exactly $\ln r(x,c)+b(x)$, where $r(x,c)=p_{C|X}(c\mid x)/p_C(c)$. The shift $b(x)$ does not change the argmax over $c$, so the rule picks the largest $p_{C|X}(c\mid x)/p_C(c)$. This equals the MAP rule $\arg\max_cp_{C|X}(c\mid x)$ when $p_C$ is uniform on $\mathcal C$. That condition is sufficient, not necessary: with nonuniform priors the two argmaxes can still agree for a given $x$, but nothing guarantees it, and they can pick different labels.</p><p>Softmax over the list: $\frac{e^{\ln r(x,c)+b(x)}}{\sum_{c'}e^{\ln r(x,c')+b(x)}}=\frac{p_{C|X}(c\mid x)/p_C(c)}{\sum_{c'}p_{C|X}(c'\mid x)/p_C(c')}$. Agreement of decisions is weaker than equality of the whole posterior: if $p_{C|X}(c\mid x)&gt;0$ for every $c\in\mathcal C$, this softmax equals $p_{C|X}(\cdot\mid x)$ for every $c$ only when $p_C$ is uniform on $\mathcal C$.</p><p>So one sufficient route to MAP has three conditions, none guaranteed for CLIP with arbitrary prompts: the trained score equals this ratio up to $b(x)$; the prompt $t_c$ stands for the label variable $C$ of the model; and the priors are uniform. The letter $b$ is used for the shift because $c$ is the label.</p>
+<!-- S37b — Choose the Label Whose Prompt Is Most Similar -->
+<article data-slide-id="S37b">
+<h2>70. Choose the Label Whose Prompt Is Most Similar</h2>
+<p class="pace">Zero-Shot Scoring &middot; &asymp;1 min &middot; elapsed &asymp;85 min</p>
+<p class="msg"><span class="kt">Message.</span> Zero-shot prediction chooses the label whose prompt vector is most similar to the image vector.</p>
+<p>Compute $u(x)^\top v(t_c)$ for every $c$ and output the argmax. A common $\tau&gt;0$ divides every score by the same positive number and does not change the argmax. The encoders are reused as trained; nothing is fitted on the target task in this recipe.</p><p>&sect;2.5 (p. 4) describes using the class names of a dataset as the set of potential text pairings and predicting the most probable (image, text) pair. No accuracy is measured or quoted here.</p>
 <div class="detail">
 <h3>Sources</h3>
-<p>E10, E16 (correct ratio, matching label variable and uniform priors are sufficient, not necessary, for MAP agreement). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 347&ndash;362 (the archive's unconditional MAP reduction is not carried).</p>
+<p>E10, E19, E22. Radford et al., ICML 2021 (E10), &sect;2.5 &ldquo;Using CLIP&rdquo; (p. 4). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 335, 363.</p>
 </div>
 </article>
 
-<!-- S39 — One Loss, Distinct Claims -->
+<!-- S38a — An Ideal Ratio Score Divides by the Label Prior -->
+<article data-slide-id="S38a">
+<h2>71. An Ideal Ratio Score Divides by the Label Prior</h2>
+<p class="pace">Zero-Shot Scoring &middot; &asymp;1.25 min &middot; elapsed &asymp;86.25 min</p>
+<p class="msg"><span class="kt">Message.</span> Even an ideal ratio score $\ln r(x,c)+b(x)$ ranks labels by $p_{C|X}(c\mid x)/p_C(c)$: posterior over prior, not automatically the MAP rule.</p>
+<p>Idealized model: a label variable $C$ on the list $\mathcal C$, with joint law $p_{XC}$. Suppose the score for $(x,c)$ is exactly $\ln r(x,c)+b(x)$, where $r(x,c)=p_{C|X}(c\mid x)/p_C(c)$. The shift $b(x)$ does not change the argmax over $c$, so the rule picks the largest $p_{C|X}(c\mid x)/p_C(c)$. The prior stays in the denominator.</p><p>The letter $b$ is used for the shift because $c$ is the label.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E10, E16 (exact ratio score and its argmax). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 347&ndash;362 (the archive's unconditional MAP reduction is not carried).</p>
+</div>
+</article>
+
+<!-- S38b — Uniform Priors Are Sufficient, Not a General CLIP Guarantee -->
+<article data-slide-id="S38b">
+<h2>72. Uniform Priors Are Sufficient, Not a General CLIP Guarantee</h2>
+<p class="pace">Zero-Shot Scoring &middot; &asymp;1.25 min &middot; elapsed &asymp;87.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Uniform priors make the ratio rule equal MAP; that is sufficient, not necessary, and a prompt softmax is not automatically a calibrated class posterior.</p>
+<p>If $p_C$ is uniform on $\mathcal C$, dividing by it does not change the argmax, so the rule equals MAP, $\arg\max_cp_{C|X}(c\mid x)$. That condition is sufficient, not necessary: with nonuniform priors the two argmaxes can still agree for a given $x$, but nothing guarantees it, and they can pick different labels. Example (E16): $p_X=(\frac12,\frac12)$, $p(C=0\mid x_0)=0.9$, $p(C=0\mid x_1)=0.3$, so $p_C=(0.6,0.4)$; ratios are $(1.5,0.25)$ at $x_0$ and $(0.5,1.75)$ at $x_1$, and both rules choose $0$ at $x_0$ and $1$ at $x_1$.</p><p>Softmax over the list: $\frac{e^{\ln r(x,c)+b(x)}}{\sum_{c'}e^{\ln r(x,c')+b(x)}}=\frac{p_{C|X}(c\mid x)/p_C(c)}{\sum_{c'}p_{C|X}(c'\mid x)/p_C(c')}$. Agreement of decisions is weaker than equality of the whole posterior: if $p_{C|X}(c\mid x)&gt;0$ for every $c\in\mathcal C$, this softmax equals $p_{C|X}(\cdot\mid x)$ for every $c$ only when $p_C$ is uniform on $\mathcal C$.</p><p>So one sufficient route to MAP has three conditions, none guaranteed for CLIP with arbitrary prompts: the trained score equals this ratio up to $b(x)$; the prompt $t_c$ stands for the label variable $C$ of the model; and the priors are uniform.</p>
+<div class="detail">
+<h3>Sources</h3>
+<p>E10, E16 (correct ratio, matching label variable and uniform priors are sufficient, not necessary, for MAP agreement; nonuniform agreement example). Archive: <code>lectures/backup/05-mi/mi2-infonce-clip.html</code> lines 347&ndash;362 (the archive's unconditional MAP reduction is not carried).</p>
+</div>
+</article>
+
+<!-- S39 — One Loss Supports Different Kinds of Claims -->
 <article data-slide-id="S39">
-<h2>42. One Loss, Distinct Claims</h2>
+<h2>73. One Loss Supports Different Kinds of Claims</h2>
 <p class="pace">Closing &middot; &asymp;2 min &middot; elapsed &asymp;89.5 min</p>
 <p class="msg"><span class="kt">Message.</span> One loss supports four claims of different status: a definition, a theorem, the same bound for fixed encoders, and an application.</p>
 <p>Read the chain left to right. The candidate experiment is a definition. The population bound is the theorem, with the exact gap identity underneath. The paired loss inherits the bound for fixed maps and IID pairs, in expectation. Prompt scoring is an application with no optimality guarantee.</p><p>Not claimed: an empirical MI certificate from one batch; zero-shot optimality; any accuracy figure.</p>
@@ -543,7 +919,7 @@
 
 <!-- S40 — Questions? -->
 <article data-slide-id="S40">
-<h2>43. Questions?</h2>
+<h2>74. Questions?</h2>
 <p class="pace">Closing &middot; &asymp;0.5 min &middot; elapsed &asymp;90 min</p>
 <p class="msg"><span class="kt">Message.</span> Questions.</p>
 <p>No new material.</p>

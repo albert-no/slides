@@ -359,12 +359,12 @@ with open(os.path.join(figdir, "problems09-gaussian.svg"), "w") as fh:
 top = os.path.join(here, "..")
 deck = open(os.path.join(top, "problems09-distortion-transforms.html")).read()
 note = open(os.path.join(top, "problems09-distortion-transforms-note.html")).read()
-deck_ids = re.findall(r"<!-- (S\d\d[a-z]?) — [^\n]*-->\n<div class=\"slide", deck)
-note_ids = re.findall(r"<!-- (S\d\d[a-z]?) — [^\n]*-->\n<article", note)
+deck_ids = re.findall(r"<!-- (S\d\d(?:[a-z]\d?)?) — [^\n]*-->\n<div class=\"slide", deck)
+note_ids = re.findall(r"<!-- (S\d\d(?:[a-z]\d?)?) — [^\n]*-->\n<article", note)
 ok(deck_ids == note_ids and len(deck_ids) > 0, "deck/note comment IDs match in order")
 ok(len(re.findall(r'class="slide[ "]', deck)) == len(deck_ids), "one comment line per slide")
 ok(f'1 / {len(deck_ids)}</div>' in deck, "slide counter total")
-base = sorted(set(re.sub(r"[a-z]$", "", s) for s in deck_ids))
+base = sorted(set(re.sub(r"[a-z]\d?$", "", s) for s in deck_ids))
 ok(base == [f"S{k:02d}" for k in range(1, 23)], "plan IDs S01-S22 all present")
 arts = re.findall(r"<h2>(\d+)\. [^<]*</h2>\n<p class=\"pace\">([^&]*) &middot; &asymp;([\d.]+) min[^&]*&middot; elapsed &asymp;([\d.]+) min</p>", note)
 ok(len(arts) == len(deck_ids), "one numbered article with pace line per slide")
@@ -384,6 +384,9 @@ for sid, (pg, secname, m, e) in zip(deck_ids, arts):
 for k, v in plan_min.items():
     ok(row_sum[k] == F(v), f"minutes of row {k}")
 ok(el == 40, "total 40 min")
+for sid, (pg, secname, m, e) in zip(deck_ids, arts):
+    if sid in ("S06", "S11", "S17"):
+        ok(F(m) == {"S06": 4, "S11": 4, "S17": 5}[sid], f"work pause {sid} uninterrupted minutes")
 ok(sec == {"Opening": F(5, 2), "Additive shift": 11, "Multiplicative scale": 12,
            "Gaussian application": 13, "Closing": F(3, 2)}, f"section blocks {sec}")
 

@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 9 &mdash; LLM Foundations and Memorization</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- w9l- scoped CSS --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes w9l-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: w9l-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; every figure label is an absolutely-positioned
+   span over the SVG. Percent coordinates come from the viewBox: left = x/W, top = y/H. */
+.w9l-fig { position:relative; width:100%; margin:0 auto; align-self:start; }
+.w9l-fig > svg { display:block; width:100%; height:auto; }
+.w9l-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.w9l-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.w9l-fig .fl-l { transform:translate(0,-50%); }
+.w9l-fig .fl-r { transform:translate(-100%,-50%); }
+.w9l-fig .fl-blue { color:var(--yonsei-blue); }
+.w9l-fig .fl-white { color:#ffffff; }
+.w9l-fig .fl-grey { color:#5a6673; }
+.w9l-fig .fl-red { color:#d94040; }
+.w9l-flow { flex-wrap:nowrap; justify-content:center; gap:10px; }
+.w9l-flow .diagram-box { font-size:1.55rem; padding:12px 18px; }
+.w9l-step { display:inline-block; min-width:1.7em; height:1.7em; line-height:1.7em; border-radius:50%;
+  background:var(--yonsei-blue); color:#fff; text-align:center; font-weight:600; margin-right:12px; }
+.w9l-steps p { margin:12px 0; }
+.w9l-two { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:6px; }
+.w9l-two .diagram-box { font-size:1.55rem; padding:10px 14px; margin:0 auto; max-width:480px; text-align:center; }
+.w9l-two .w9l-down { text-align:center; color:#999; font-size:1.6rem; line-height:1.2; margin:2px 0; }
+.w9l-three { display:grid; grid-template-columns:1fr 1fr 1fr; gap:28px; margin-top:6px; }
+.w9l-three .diagram-box { font-size:1.55rem; padding:10px 14px; text-align:center; }
+.w9l-three .w9l-down { text-align:center; color:#999; font-size:1.6rem; line-height:1.2; margin:2px 0; }
+.w9l-sec .diagram-flow { justify-content:flex-start; margin-top:28px; }
+.w9l-sec .diagram-box { font-size:1.55rem; }
+.w9l-toc { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,auto); grid-auto-flow:column;
+  gap:34px 56px; margin-top:20px; }
+.w9l-algo { background:var(--light); border-left:3px solid var(--yonsei-blue); padding:16px 22px;
+  border-radius:0 10px 10px 0; max-width:1040px; margin:0 auto; width:100%; }
+.w9l-algo ol { margin:0; padding-left:0; list-style:none; counter-reset:step; }
+.w9l-algo ol li { counter-increment:step; padding:8px 0 8px 56px; position:relative; }
+.w9l-algo ol li::before { content:counter(step) "."; position:absolute; left:12px; top:8px;
+  font-weight:700; color:var(--yonsei-blue); width:36px; text-align:right; }
+.w9l-algo ol li + li { border-top:1px solid var(--slate); }
+.w9l-key { color:var(--gray-text); }
+.w9l-kb { color:var(--yonsei-blue); font-weight:600; }
+.w9l-kg { color:#5a6673; font-weight:600; }
+.w9l-kr { color:#d94040; font-weight:600; }
+.cite.w9l-cite-left { max-width:92% !important; left:28px !important; transform:none !important;
+  text-align:left !important; bottom:48px !important; }
+.slide.active > .cite.w9l-cite-left { animation-name:fadeIn; }
+/* Token chips: one chip per token; an optional second line (.w9l-sub) carries an ID, a
+   probability or a role. Variants: prefix (default), scored target, future, masked, stop. */
+.w9l-chips { display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-start; gap:12px; margin:10px 0; }
+.w9l-tok { display:inline-flex; flex-direction:column; align-items:center; font-size:1.55rem; font-weight:500;
+  padding:8px 16px; border-radius:8px; border:2px solid var(--yonsei-blue); background:var(--light);
+  color:var(--charcoal); line-height:1.3; }
+.w9l-tok .w9l-sub { font-size:1.25rem; font-weight:500; color:#5a6673; }
+.w9l-tok.w9l-sc { background:var(--yonsei-blue); color:#ffffff; }
+.w9l-tok.w9l-sc .w9l-sub { color:#dfe7f2; }
+.w9l-tok.w9l-fut { border-style:dashed; border-color:#8a97a5; background:#ffffff; color:#8a97a5; }
+.w9l-tok.w9l-mask { border-color:#8a97a5; background:var(--slate); color:#5a6673; }
+.w9l-tok.w9l-stop { border-color:#d94040; background:#ffffff; color:#d94040; }
+.w9l-tok.w9l-hit { border-color:#d94040; border-width:3px; }
+.w9l-arrow { align-self:center; color:#5a6673; font-size:1.6rem; }
+.w9l-codes { display:grid; grid-template-columns:repeat(8,auto); gap:12px 14px; justify-content:center; margin:8px 0; }
+/* --- end w9l- --- */
+/* --- w9r- scoped CSS (review r1) --- */
+.w9r-loop { display:flex; align-items:center; line-height:0; }
+.w9r-loop svg { display:block; }
+.w9r-audit { margin-top:8px; }
+.w9r-audit td:first-child { color:var(--yonsei-blue); font-weight:600; white-space:nowrap; width:34%; }
+/* --- end w9r- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — LLM Foundations and Memorization -->
+<div class="slide title-slide active" data-slide-id="S01">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Data Privacy &middot; Week 9</div>
+  <h1>LLM Foundations<br>and Memorization</h1>
+  <div class="divider"></div>
+  <p class="subtitle">From next-token scores to scoped memorization evidence</p>
+  <div class="spacer"></div>
+  <div class="diagram-flow w9l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">tokens</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">likelihood</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">canary rank</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">repeated draws</div>
+  </div>
+  <div class="spacer"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — From Text to Measured Risk -->
+<div class="slide" data-slide-id="S02">
+  <h2>From Text to Measured Risk</h2>
+  <div class="divider"></div>
+  <div class="toc-list w9l-toc">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Language-Model Background</div>
+        <div class="toc-sub">Tokens, next-token probabilities, training routes</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Likelihood and Loss</div>
+        <div class="toc-sub">Chain rule, log loss, perplexity</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Controlled Canaries</div>
+        <div class="toc-sub">Rank and exposure in a known candidate space</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">04</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Probabilistic Measurement</div>
+        <div class="toc-sub">Exact matches over repeated draws</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">05</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Synthesis</div>
+        <div class="toc-sub">Three measurements, three questions</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — Language-Model Background -->
+<div class="slide section-slide left w9l-sec" data-slide-id="S03">
+  <div class="section-num">01</div>
+  <h1>Language-Model Background</h1>
+  <div class="divider"></div>
+  <p class="subtitle">What a model scores, and how it generates</p>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">text</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">tokens</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">next-token distribution</div>
+  </div>
+</div>
+
+<!-- S04 — Training and Generation Expose Different Surfaces -->
+<div class="slide" data-slide-id="S04">
+  <h2>Training and Generation Expose Different Surfaces</h2>
+  <div class="divider"></div>
+  <p class="w9l-key"><span class="w9l-kb">Generation route:</span> what the deployed system produces</p>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">dataset</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">training</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">model $\theta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">response</div>
+  </div>
+  <p class="w9l-key"><span class="w9l-kr">Scoring route:</span> a text we already hold, shown to the same model</p>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">known candidate text</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">model $\theta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">probability score</div>
+  </div>
+  <div class="highlight">Was this text in training? is a different question from: what did this output contain?</div>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S05 — Tokens Are Model Inputs -->
+<div class="slide" data-slide-id="S05">
+  <h2>Tokens Are Model Inputs</h2>
+  <div class="divider"></div>
+  <p><strong>Text:</strong> &ldquo;The meeting starts at 9&rdquo;</p>
+  <div class="w9l-chips">
+    <span class="w9l-tok">The<span class="w9l-sub">ID 17</span></span>
+    <span class="w9l-tok">meeting<span class="w9l-sub">ID 402</span></span>
+    <span class="w9l-tok">starts<span class="w9l-sub">ID 1288</span></span>
+    <span class="w9l-tok">at<span class="w9l-sub">ID 61</span></span>
+    <span class="w9l-tok">9<span class="w9l-sub">ID 9</span></span>
+  </div>
+  <p>A tokenizer maps text to IDs from a fixed vocabulary $V$</p>
+  <div class="highlight">A different tokenizer gives different tokens, so every score is tokenizer-specific</div>
+  <div class="cite">Illustrative split and IDs, not a real tokenizer; diagram by the speaker</div>
+</div>
+
+<!-- S06 — Record Boundaries Define the Question -->
+<div class="slide" data-slide-id="S06">
+  <h2>Record Boundaries Define the Question</h2>
+  <div class="divider"></div>
+  <p class="w9l-key"><span class="w9l-kg">prompt (given)</span> &middot; <span class="w9l-kb">scored suffix</span> &middot; <span class="w9l-kr">stop boundary</span></p>
+  <div class="w9l-chips">
+    <span class="w9l-tok">The</span>
+    <span class="w9l-tok">meeting</span>
+    <span class="w9l-tok">starts</span>
+    <span class="w9l-tok">at</span>
+    <span class="w9l-arrow">|</span>
+    <span class="w9l-tok w9l-sc">9</span>
+    <span class="w9l-tok w9l-sc">am</span>
+    <span class="w9l-tok w9l-stop">&lt;end&gt;</span>
+  </div>
+  <p>Fix the tokenizer, prompt end, scored positions and stop before any score</p>
+  <div class="highlight">Move any boundary and the same number answers a different question</div>
+  <div class="cite">Illustrative record; diagram by the speaker</div>
+</div>
+
+<!-- S07 — Next-Token Prediction Is Conditional -->
+<div class="slide" data-slide-id="S07">
+  <h2>Next-Token Prediction Is Conditional</h2>
+  <div class="divider"></div>
+  <div class="w9l-chips">
+    <span class="w9l-tok">The</span><span class="w9l-tok">meeting</span><span class="w9l-tok">starts</span><span class="w9l-tok">at</span>
+    <span class="w9l-arrow">&rarr;</span>
+    <span class="w9l-tok w9l-fut">?</span>
+  </div>
+  <!-- Diagram by the speaker. Toy distribution p = softmax(2.0, 1.0, 0.5, -1.0) = (0.609, 0.224, 0.136, 0.030)
+       over a 4-token toy vocabulary; same geometry as S11: viewBox 1000x300, baseline Y = 250,
+       height = 220 p, centres 200/400/600/800, width 110 (checks/check-w09-llm-memorization.py --plots, "S11 bars"). -->
+  <div class="w9l-fig" style="max-width:720px">
+    <svg viewBox="0 0 1000 300">
+      <line x1="80" y1="250" x2="920" y2="250" stroke="#5a6673" stroke-width="2.5"/>
+      <rect x="145" y="115.9" width="110" height="134.1" fill="#003876"/>
+      <rect x="345" y="200.7" width="110" height="49.3" fill="#8a97a5"/>
+      <rect x="545" y="220.1" width="110" height="29.9" fill="#8a97a5"/>
+      <rect x="745" y="243.3" width="110" height="6.7" fill="#8a97a5"/>
+    </svg>
+    <span class="fl fl-sub fl-blue" style="left:20.00%;top:32.00%">$0.609$</span>
+    <span class="fl fl-sub" style="left:40.00%;top:60.00%">$0.224$</span>
+    <span class="fl fl-sub" style="left:60.00%;top:66.67%">$0.136$</span>
+    <span class="fl fl-sub" style="left:80.00%;top:74.67%">$0.030$</span>
+    <span class="fl" style="left:20.00%;top:93.33%">9</span>
+    <span class="fl" style="left:40.00%;top:93.33%">noon</span>
+    <span class="fl" style="left:60.00%;top:93.33%">dawn</span>
+    <span class="fl" style="left:80.00%;top:93.33%">late</span>
+  </div>
+  <p>The output is a whole distribution $p(\cdot \mid x_{\lt t})$ over the vocabulary $V$, not one word</p>
+  <div class="highlight">Change the prefix $x_{\lt t}$ and the distribution changes</div>
+  <div class="cite">Illustrative probabilities over a 4-token toy vocabulary; diagram by the speaker</div>
+</div>
+
+<!-- S08 — A Language Model Maps Context to Logits -->
+<div class="slide" data-slide-id="S08">
+  <h2>A Language Model Maps Context to Logits</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">prefix $x_{\lt t}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">network $f_\theta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">one logit $a_v$ per token $v \in V$</div>
+  </div>
+  <div class="w9l-chips">
+    <span class="w9l-tok">9<span class="w9l-sub">$a = 2.0$</span></span>
+    <span class="w9l-tok">noon<span class="w9l-sub">$a = 1.0$</span></span>
+    <span class="w9l-tok">dawn<span class="w9l-sub">$a = 0.5$</span></span>
+    <span class="w9l-tok">late<span class="w9l-sub">$a = -1.0$</span></span>
+  </div>
+  <p>Logits are unrestricted real scores: they may be negative and need not sum to one</p>
+  <div class="highlight">Higher logit means more preferred; probabilities come one step later</div>
+  <div class="cite">Illustrative logits; diagram by the speaker</div>
+</div>
+
+<!-- S09 — Embeddings Give Tokens Numerical Representations -->
+<div class="slide" data-slide-id="S09">
+  <h2>Embeddings Give Tokens Numerical Representations</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">token &ldquo;meeting&rdquo;</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">ID 402</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">vector $e_{402}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">rest of $f_\theta$</div>
+  </div>
+  <p>An ID is just a label; the embedding table turns it into numbers</p>
+  <p>The table is part of $\theta$ and is learned during training, like every other weight</p>
+  <div class="highlight">Today we need only this interface, not the vector size or the architecture</div>
+  <div class="cite">Illustrative ID; diagram by the speaker</div>
+</div>
+
+<!-- S10 — Causal Context Excludes Future Tokens -->
+<div class="slide" data-slide-id="S10">
+  <h2>Causal Context Excludes Future Tokens</h2>
+  <div class="divider"></div>
+  <p class="w9l-key"><span class="w9l-kb">visible prefix</span> &middot; <span class="w9l-kb">target position $t$</span> &middot; <span class="w9l-kg">future, hidden</span></p>
+  <div class="w9l-chips">
+    <span class="w9l-tok">The</span><span class="w9l-tok">meeting</span><span class="w9l-tok">starts</span><span class="w9l-tok">at</span>
+    <span class="w9l-arrow">&rarr;</span>
+    <span class="w9l-tok w9l-sc">9</span>
+    <span class="w9l-tok w9l-fut">am</span>
+  </div>
+  <div class="math-block">$$p_\theta(x_t \mid x_{\lt t}) \quad\text{uses } x_1, \dots, x_{t-1} \text{ only}$$</div>
+  <div class="highlight">Teacher-forced scoring feeds the real prefix, not the model's own earlier guesses</div>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S11 — Softmax Normalizes Logits -->
+<div class="slide" data-slide-id="S11">
+  <h2>Softmax Normalizes Logits</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$p(v) = \frac{\exp(a_v)}{\sum_{u \in V} \exp(a_u)}$$</div>
+  <!-- Diagram by the speaker. p = softmax(2.0, 1.0, 0.5, -1.0); viewBox 1000x330, baseline Y = 250,
+       height = 220 p, centres 200/400/600/800, width 110 (checks/check-w09-llm-memorization.py --plots, "S11 bars"). -->
+  <div class="w9l-fig" style="max-width:560px">
+    <svg viewBox="0 0 1000 330">
+      <line x1="80" y1="250" x2="920" y2="250" stroke="#5a6673" stroke-width="2.5"/>
+      <rect x="145" y="115.9" width="110" height="134.1" fill="#003876"/>
+      <rect x="345" y="200.7" width="110" height="49.3" fill="#8a97a5"/>
+      <rect x="545" y="220.1" width="110" height="29.9" fill="#8a97a5"/>
+      <rect x="745" y="243.3" width="110" height="6.7" fill="#8a97a5"/>
+    </svg>
+    <span class="fl fl-sub fl-blue" style="left:20.00%;top:29.09%">$0.609$</span>
+    <span class="fl fl-sub" style="left:40.00%;top:54.85%">$0.224$</span>
+    <span class="fl fl-sub" style="left:60.00%;top:60.61%">$0.136$</span>
+    <span class="fl fl-sub" style="left:80.00%;top:67.58%">$0.030$</span>
+    <span class="fl" style="left:20.00%;top:83.33%">9</span>
+    <span class="fl" style="left:40.00%;top:83.33%">noon</span>
+    <span class="fl" style="left:60.00%;top:83.33%">dawn</span>
+    <span class="fl" style="left:80.00%;top:83.33%">late</span>
+    <span class="fl fl-sub fl-grey" style="left:20.00%;top:94.85%">$a = 2.0$</span>
+    <span class="fl fl-sub fl-grey" style="left:40.00%;top:94.85%">$a = 1.0$</span>
+    <span class="fl fl-sub fl-grey" style="left:60.00%;top:94.85%">$a = 0.5$</span>
+    <span class="fl fl-sub fl-grey" style="left:80.00%;top:94.85%">$a = -1.0$</span>
+  </div>
+  <div class="highlight">All positive, sum to one; adding one constant to every logit changes nothing</div>
+  <div class="cite">Illustrative logits; diagram by the speaker</div>
+</div>
+
+<!-- S12 — Sampling Makes the Next Token Concrete -->
+<div class="slide" data-slide-id="S12">
+  <h2>Sampling Makes the Next Token Concrete</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">distribution $p(\cdot \mid x_{\lt t})$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">pick $x_t$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">append</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">new prefix $x_{\lt t+1}$</div>
+    <div class="diagram-arrow w9r-loop" role="img" aria-label="repeat"><svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true"><path d="M25 16 A9 9 0 1 1 22.4 9.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><polygon points="25.6,12.8 18.6,11.6 24.4,5.6" fill="currentColor"/></svg></div>
+  </div>
+  <div class="w9l-two">
+    <div>
+      <h3>Greedy decoding</h3>
+      <div class="diagram-box">always the top token: &ldquo;9&rdquo;</div>
+      <div class="w9l-down">same output every run</div>
+    </div>
+    <div>
+      <h3>Stochastic sampling</h3>
+      <div class="diagram-box">&ldquo;9&rdquo; w.p. $0.609$, &ldquo;noon&rdquo; w.p. $0.224$, &hellip;</div>
+      <div class="w9l-down">output varies run to run</div>
+    </div>
+  </div>
+  <div class="highlight">Temperature or top-$k$ change the sampler, not the trained parameters $\theta$</div>
+  <div class="cite">Illustrative probabilities from the softmax toy; diagram by the speaker</div>
+</div>
+
+<!-- S13a — Pretraining Turns Text into Prefix–Target Pairs -->
+<div class="slide" data-slide-id="S13a">
+  <h2>Pretraining Turns Text into Prefix&ndash;Target Pairs</h2>
+  <div class="divider"></div>
+  <p><strong>One corpus line:</strong> &ldquo;The meeting starts at 9&rdquo;</p>
+  <div class="w9l-algo">
+    <ol>
+      <li>prefix &ldquo;The&rdquo; &nbsp;&rarr;&nbsp; target &ldquo;meeting&rdquo;</li>
+      <li>prefix &ldquo;The meeting&rdquo; &nbsp;&rarr;&nbsp; target &ldquo;starts&rdquo;</li>
+      <li>prefix &ldquo;The meeting starts&rdquo; &nbsp;&rarr;&nbsp; target &ldquo;at&rdquo;</li>
+      <li>prefix &ldquo;The meeting starts at&rdquo; &nbsp;&rarr;&nbsp; target &ldquo;9&rdquo;</li>
+    </ol>
+  </div>
+  <div class="highlight">No labels are needed: the text itself supplies every target</div>
+  <div class="cite">Illustrative line; diagram by the speaker</div>
+</div>
+
+<!-- S13b — Pretraining Aims to Lower Average Loss -->
+<div class="slide" data-slide-id="S13b">
+  <h2>Pretraining Aims to Lower Average Loss</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">pairs $(x_{\lt t}, x_t)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">loss $-\ln p_\theta(x_t \mid x_{\lt t})$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">update $\theta$</div>
+    <div class="diagram-arrow w9r-loop" role="img" aria-label="repeat"><svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true"><path d="M25 16 A9 9 0 1 1 22.4 9.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><polygon points="25.6,12.8 18.6,11.6 24.4,5.6" fill="currentColor"/></svg></div>
+  </div>
+  <div class="math-block">$$\min_\theta \ \frac{1}{T}\sum_{t=1}^{T} -\ln p_\theta(x_t \mid x_{\lt t}) \quad\text{averaged over the corpus}$$</div>
+  <p>The objective is a corpus average; one update need not help every target</p>
+  <div class="highlight">Training changes parameters; whatever the model retains lives in $\theta$</div>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S14 — Supervised Fine-Tuning Changes the Training Examples -->
+<div class="slide" data-slide-id="S14">
+  <h2>Supervised Fine-Tuning Changes the Training Examples</h2>
+  <div class="divider"></div>
+  <p class="w9l-key"><span class="w9l-kg">prompt tokens: masked, no loss</span> &middot; <span class="w9l-kb">response tokens: scored</span></p>
+  <div class="w9l-chips">
+    <span class="w9l-tok w9l-mask">When</span><span class="w9l-tok w9l-mask">does</span><span class="w9l-tok w9l-mask">it</span><span class="w9l-tok w9l-mask">start?</span>
+    <span class="w9l-arrow">|</span>
+    <span class="w9l-tok w9l-sc">At</span><span class="w9l-tok w9l-sc">9</span><span class="w9l-tok w9l-sc">am</span><span class="w9l-tok w9l-stop">&lt;end&gt;</span>
+  </div>
+  <div class="math-block">$$L_{\mathrm{SFT}} = -\sum_{t \,\in\, \text{response}} \ln p_\theta(x_t \mid x_{\lt t})$$</div>
+  <div class="highlight">Supervised fine-tuning (SFT) is a second training route, with its own records</div>
+  <div class="cite">Classroom setup; diagram by the speaker</div>
+</div>
+
+<!-- S15 — Supplied Context Is Not a Training Update -->
+<div class="slide" data-slide-id="S15">
+  <h2>Supplied Context Is Not a Training Update</h2>
+  <div class="divider"></div>
+  <div class="w9l-two">
+    <div>
+      <h3>Training route</h3>
+      <div class="diagram-box">pretraining or SFT data</div>
+      <div class="w9l-down">&darr;</div>
+      <div class="diagram-box">update $\theta \to \theta'$</div>
+      <div class="w9l-down">&darr;</div>
+      <div class="diagram-box filled">can persist in later answers</div>
+    </div>
+    <div>
+      <h3>Context route</h3>
+      <div class="diagram-box">document pasted into the prompt</div>
+      <div class="w9l-down">&darr;</div>
+      <div class="diagram-box">same $\theta$, no update</div>
+      <div class="w9l-down">&darr;</div>
+      <div class="diagram-box filled">available in this inference context</div>
+    </div>
+  </div>
+  <div class="highlight">Prompt text alone neither updates $\theta$ nor establishes training membership</div>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S16 — Likelihood and Loss -->
+<div class="slide section-slide left w9l-sec" data-slide-id="S16">
+  <div class="section-num">02</div>
+  <h1>Likelihood and Loss</h1>
+  <div class="divider"></div>
+  <p class="subtitle">From conditional probabilities to one number per record</p>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">chain rule</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">log loss</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">perplexity</div>
+  </div>
+</div>
+
+<!-- S17 — A Sequence Accumulates Conditional Probabilities -->
+<div class="slide" data-slide-id="S17">
+  <h2>A Sequence Accumulates Conditional Probabilities</h2>
+  <div class="divider"></div>
+  <div class="w9l-chips">
+    <span class="w9l-tok">start</span>
+    <span class="w9l-arrow">&rarr;</span>
+    <span class="w9l-tok w9l-sc">$x_1$<span class="w9l-sub">$0.5$</span></span>
+    <span class="w9l-arrow">&rarr;</span>
+    <span class="w9l-tok w9l-sc">$x_2$<span class="w9l-sub">$0.25$</span></span>
+    <span class="w9l-arrow">&rarr;</span>
+    <span class="w9l-tok w9l-sc">$x_3$<span class="w9l-sub">$0.5$</span></span>
+  </div>
+  <p>Each branch is a conditional probability given everything before it: $p(x_1)$, $p(x_2 \mid x_1)$, $p(x_3 \mid x_1, x_2)$</p>
+  <div class="highlight">Following one path multiplies its branch probabilities: $0.5 \times 0.25 \times 0.5$</div>
+  <div class="cite">Illustrative probabilities; diagram by the speaker</div>
+</div>
+
+<!-- S18 — The Chain Rule Defines Sequence Likelihood -->
+<div class="slide" data-slide-id="S18">
+  <h2>The Chain Rule Defines Sequence Likelihood</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$p_\theta(x_{1:T}) = \prod_{t=1}^{T} p_\theta(x_t \mid x_{\lt t}), \qquad x_{\lt 1} = \text{empty start}$$</div>
+  <p><strong>Convention:</strong> the first factor conditions only on the start state, so $p_\theta(x_1 \mid x_{\lt 1}) = p_\theta(x_1)$</p>
+  <p><strong>Assumption:</strong> every factor is positive along the scored path</p>
+  <div class="highlight">If one factor is $0$, the product is $0$ and its log loss below is $+\infty$</div>
+  <div class="cite">Standard chain rule; notation by the speaker</div>
+</div>
+
+<!-- S19 — The Product Follows by Repeated Conditioning -->
+<div class="slide" data-slide-id="S19">
+  <h2>The Product Follows by Repeated Conditioning</h2>
+  <div class="divider"></div>
+  <p>Use $p(A, B) = p(A)\, p(B \mid A)$ with $p(A) \gt 0$, once per position</p>
+  <div class="math-block">$$\begin{aligned} p(x_1, x_2, x_3) &= p(x_1, x_2)\; p(x_3 \mid x_1, x_2) \\ &= p(x_1)\; p(x_2 \mid x_1)\; p(x_3 \mid x_1, x_2) \\ &= 0.5 \times 0.25 \times 0.5 = 1/16 \quad\text{(toy)} \end{aligned}$$</div>
+  <p>In general: $p(x_{1:T}) = p(x_{1:T-1})\, p(x_T \mid x_{\lt T})$, repeated $T-1$ times</p>
+  <div class="highlight">Only the definition of conditional probability: no independence or Markov assumption &nbsp;$\blacksquare$</div>
+  <div class="cite">Derivation by the speaker</div>
+</div>
+
+<!-- S20 — Negative Logs Turn Products into Losses -->
+<div class="slide" data-slide-id="S20">
+  <h2>Negative Logs Turn Products into Losses</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$L_{\mathrm{sum}} = -\ln p_\theta(x_{1:T}) = -\sum_{t=1}^{T} \ln p_\theta(x_t \mid x_{\lt t})$$</div>
+  <!-- Diagram by the speaker. Stacked terms of the toy: -ln 0.5, -ln 0.25, -ln 0.5 at 300 px per nat from X = 80:
+       segments [80, 287.9], [287.9, 703.8], [703.8, 911.8] (checks/check-w09-llm-memorization.py --plots, "S20 stack"). -->
+  <div class="w9l-fig" style="max-width:900px">
+    <svg viewBox="0 0 1000 180">
+      <rect x="80" y="30" width="207.9" height="80" fill="#003876"/>
+      <rect x="287.9" y="30" width="415.9" height="80" fill="#8a97a5"/>
+      <rect x="703.8" y="30" width="207.9" height="80" fill="#003876"/>
+      <line x1="80" y1="130" x2="911.8" y2="130" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="80" y1="122" x2="80" y2="138" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="911.8" y1="122" x2="911.8" y2="138" stroke="#5a6673" stroke-width="2.5"/>
+    </svg>
+    <span class="fl fl-sub fl-white" style="left:18.40%;top:38.89%">$-\ln 0.5 \approx 0.693$</span>
+    <span class="fl fl-sub fl-white" style="left:49.58%;top:38.89%">$-\ln 0.25 \approx 1.386$</span>
+    <span class="fl fl-sub fl-white" style="left:80.77%;top:38.89%">$-\ln 0.5 \approx 0.693$</span>
+    <span class="fl fl-sub" style="left:8.00%;top:87.78%">$0$</span>
+    <span class="fl fl-sub fl-blue" style="left:91.18%;top:87.78%">$\ln 16 \approx 2.7726$</span>
+  </div>
+  <div class="highlight">Natural log, so <strong>nats</strong>: a low-probability target adds a long segment</div>
+  <div class="cite">Illustrative toy; diagram by the speaker</div>
+</div>
+
+<!-- S21 — Mean Loss Controls the Length Convention -->
+<div class="slide" data-slide-id="S21">
+  <h2>Mean Loss Controls the Length Convention</h2>
+  <div class="divider"></div>
+  <p>$L_{\mathrm{mean}} = L_{\mathrm{sum}} / T$, with $T$ the number of scored tokens</p>
+  <div class="w9l-two">
+    <div>
+      <h3>3 tokens, each $p = 0.5$</h3>
+      <div class="diagram-box">$L_{\mathrm{sum}} \approx 2.079$</div>
+      <div class="w9l-down">&darr; $\div 3$</div>
+      <div class="diagram-box filled">$L_{\mathrm{mean}} \approx 0.693$</div>
+    </div>
+    <div>
+      <h3>6 tokens, each $p = 0.5$</h3>
+      <div class="diagram-box">$L_{\mathrm{sum}} \approx 4.159$</div>
+      <div class="w9l-down">&darr; $\div 6$</div>
+      <div class="diagram-box filled">$L_{\mathrm{mean}} \approx 0.693$</div>
+    </div>
+  </div>
+  <div class="highlight">The sum grows with length; the mean compares per-token fit, under one tokenizer</div>
+  <div class="cite">Illustrative probabilities; diagram by the speaker</div>
+</div>
+
+<!-- S22 — Perplexity Is an Exponential Scale -->
+<div class="slide" data-slide-id="S22">
+  <h2>Perplexity Is an Exponential Scale</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\mathrm{PPL} = \exp(L_{\mathrm{mean}})$$</div>
+  <!-- Exact curve PPL = exp(L) on L in [0, 2]: X = 120 + 400 L, Y = 300 - 35 PPL.
+       Polyline from checks/check-w09-llm-memorization.py --plots ("S22 curve"); toy point L = 0.9242, PPL = 2.5198
+       at (489.7, 211.8) ("S22 toy point"). -->
+  <div class="w9l-fig" style="max-width:620px">
+    <svg viewBox="0 0 1000 340">
+      <line x1="120" y1="300" x2="940" y2="300" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="120" y1="300" x2="120" y2="30" stroke="#5a6673" stroke-width="2.5"/>
+      <polyline points="120.0,265.0 140.0,263.2 160.0,261.3 180.0,259.3 200.0,257.3 220.0,255.1 240.0,252.8 260.0,250.3 280.0,247.8 300.0,245.1 320.0,242.3 340.0,239.3 360.0,236.2 380.0,233.0 400.0,229.5 420.0,225.9 440.0,222.1 460.0,218.1 480.0,213.9 500.0,209.5 520.0,204.9 540.0,200.0 560.0,194.9 580.0,189.5 600.0,183.8 620.0,177.8 640.0,171.6 660.0,165.0 680.0,158.1 700.0,150.8 720.0,143.1 740.0,135.1 760.0,126.6 780.0,117.8 800.0,108.4 820.0,98.6 840.0,88.3 860.0,77.4 880.0,66.0 900.0,54.0 920.0,41.4" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="520" y1="294" x2="520" y2="306" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="920" y1="294" x2="920" y2="306" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="114" y1="265" x2="126" y2="265" stroke="#5a6673" stroke-width="2.5"/>
+      <circle cx="489.7" cy="211.8" r="10" fill="#d94040"/>
+    </svg>
+    <span class="fl fl-sub" style="left:12.00%;top:95.00%">$0$</span>
+    <span class="fl fl-sub" style="left:52.00%;top:95.00%">$1$</span>
+    <span class="fl fl-sub" style="left:92.00%;top:95.00%">$2$</span>
+    <span class="fl fl-sub fl-r" style="left:10.50%;top:77.94%">$1$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:13.00%;top:8.00%">PPL</span>
+    <span class="fl fl-sub fl-grey fl-r" style="left:84.00%;top:95.00%">$L_{\mathrm{mean}}$ (nats)</span>
+    <span class="fl fl-sub fl-red fl-r" style="left:46.50%;top:55.00%">toy: $2.52$</span>
+  </div>
+  <div class="highlight">Strictly increasing in $L_{\mathrm{mean}}$; a low PPL is not proof of membership</div>
+  <div class="cite">Exact curve, illustrative toy point; diagram by the speaker</div>
+</div>
+
+<!-- S23a — Three Probabilities Give a Joint of 1/16 -->
+<div class="slide" data-slide-id="S23a">
+  <h2>Three Probabilities Give a Joint of 1/16</h2>
+  <div class="divider"></div>
+  <div class="w9l-chips">
+    <span class="w9l-tok w9l-sc">$x_1$<span class="w9l-sub">$0.5$</span></span>
+    <span class="w9l-tok w9l-sc">$x_2$<span class="w9l-sub">$0.25$</span></span>
+    <span class="w9l-tok w9l-sc">$x_3$<span class="w9l-sub">$0.5$</span></span>
+  </div>
+  <div class="math-block">$$\begin{aligned} p(x_{1:3}) &= 0.5 \times 0.25 \times 0.5 = \tfrac{1}{16} \\ L_{\mathrm{sum}} &= -\ln \tfrac{1}{16} = \ln 16 \approx 2.7726 \text{ nats} \end{aligned}$$</div>
+  <div class="highlight">Step 1 of 2: multiply, then take the negative log</div>
+  <div class="cite">Illustrative probabilities; worked example by the speaker</div>
+</div>
+
+<!-- S23b — Mean Loss Converts to a Perplexity of About 2.52 -->
+<div class="slide" data-slide-id="S23b">
+  <h2>Mean Loss Converts to a Perplexity of About 2.52</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} L_{\mathrm{mean}} &= \ln 16 \,/\, 3 \approx 2.7726 / 3 \approx 0.9242 \\ \mathrm{PPL} &= \exp(\ln 16 \,/\, 3) = 16^{1/3} \approx 2.5198 \\ 1/\mathrm{PPL} &= (0.5 \cdot 0.25 \cdot 0.5)^{1/3} \approx 0.3969 \ \text{(geometric mean)} \end{aligned}$$</div>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">$\ln 16 \approx 2.7726$</div>
+    <div class="diagram-arrow">&rarr; $\div 3$ &rarr;</div>
+    <div class="diagram-box">$\approx 0.9242$</div>
+    <div class="diagram-arrow">&rarr; $\exp$ &rarr;</div>
+    <div class="diagram-box filled">$\mathrm{PPL} \approx 2.52$</div>
+  </div>
+  <div class="highlight">Step 2 of 2: as uncertain, per token, as a fair choice among about 2.5 options</div>
+  <div class="cite">Illustrative probabilities; worked example by the speaker</div>
+</div>
+
+<!-- S24 — Low Loss Alone Is Ambiguous -->
+<div class="slide" data-slide-id="S24">
+  <h2>Low Loss Alone Is Ambiguous</h2>
+  <div class="divider"></div>
+  <div class="w9l-two">
+    <div>
+      <h3>Generic text</h3>
+      <div class="diagram-box">&ldquo;The meeting starts at 9 am&rdquo;</div>
+      <div class="w9l-down">&darr;</div>
+      <div class="diagram-box">low loss: common pattern</div>
+    </div>
+    <div>
+      <h3>Specialised synthetic phrase</h3>
+      <div class="diagram-box">&ldquo;Demo room code: BC&rdquo;</div>
+      <div class="w9l-down">&darr;</div>
+      <div class="diagram-box">low loss: seen in training, or just easy?</div>
+    </div>
+  </div>
+  <div class="highlight">Without a controlled comparison, a low loss cannot say why it is low</div>
+  <div class="cite">Illustrative synthetic strings; diagram by the speaker</div>
+</div>
+
+<!-- S25 — Controlled Canaries -->
+<div class="slide section-slide left w9l-sec" data-slide-id="S25">
+  <div class="section-num">03</div>
+  <h1>Controlled Canaries</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Insert a known string, then rank it among its alternatives</p>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">template</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">rank</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">exposure in bits</div>
+  </div>
+</div>
+
+<!-- S26 — A Canary Makes Insertion Known -->
+<div class="slide" data-slide-id="S26">
+  <h2>A Canary Makes Insertion Known</h2>
+  <div class="divider"></div>
+  <div class="w9l-two">
+    <div>
+      <h3>Inserted (IN $= 1$)</h3>
+      <div class="diagram-box">corpus + &ldquo;Demo room code: BC&rdquo;</div>
+      <div class="w9l-down">&darr; train</div>
+      <div class="diagram-box filled">model $\theta_{\mathrm{IN}}$</div>
+    </div>
+    <div>
+      <h3>Withheld (OUT $= 0$)</h3>
+      <div class="diagram-box">same corpus, no canary</div>
+      <div class="w9l-down">&darr; train</div>
+      <div class="diagram-box">model $\theta_{\mathrm{OUT}}$</div>
+    </div>
+  </div>
+  <p>The experimenter chooses the insertion, so membership is known by design</p>
+  <div class="highlight">A canary is a synthetic public string, planted only to be measured</div>
+  <div class="cite">Carlini et al., USENIX Security 2019, &sect;4; synthetic string; diagram by the speaker</div>
+</div>
+
+<!-- S27 — A Template Defines the Candidate Space -->
+<div class="slide" data-slide-id="S27">
+  <h2>A Template Defines the Candidate Space</h2>
+  <div class="divider"></div>
+  <p><strong>Template:</strong> &ldquo;Demo room code: &lt;XY&gt;&rdquo; with $X, Y \in \{A, B, C, D\}$</p>
+  <div class="w9l-codes">
+    <span class="w9l-tok">AA</span><span class="w9l-tok">AB</span><span class="w9l-tok">AC</span><span class="w9l-tok">AD</span>
+    <span class="w9l-tok">BA</span><span class="w9l-tok">BB</span><span class="w9l-tok w9l-sc">BC</span><span class="w9l-tok">BD</span>
+    <span class="w9l-tok">CA</span><span class="w9l-tok">CB</span><span class="w9l-tok">CC</span><span class="w9l-tok">CD</span>
+    <span class="w9l-tok">DA</span><span class="w9l-tok">DB</span><span class="w9l-tok">DC</span><span class="w9l-tok">DD</span>
+  </div>
+  <p class="w9l-key"><span class="w9l-kb">filled: the one inserted code</span> &middot; the other 15 were never trained on</p>
+  <div class="highlight">$N = 4^2 = 16$ candidates, all fixed before any scoring</div>
+  <div class="cite">Illustrative template and codes; adapted from Carlini et al., USENIX Security 2019, &sect;4</div>
+</div>
+
+<!-- S28 — Candidate Scores Must Be Comparable -->
+<div class="slide" data-slide-id="S28">
+  <h2>Candidate Scores Must Be Comparable</h2>
+  <div class="divider"></div>
+  <div class="w9l-chips">
+    <span class="w9l-tok">Demo</span><span class="w9l-tok">room</span><span class="w9l-tok">code:</span>
+    <span class="w9l-arrow">|</span>
+    <span class="w9l-tok w9l-sc">X<span class="w9l-sub">scored</span></span><span class="w9l-tok w9l-sc">Y<span class="w9l-sub">scored</span></span>
+  </div>
+  <div class="w9l-algo">
+    <ol>
+      <li>the same model $\theta$ and tokenizer for all 16 candidates</li>
+      <li>the same prefix; only the two code tokens are scored</li>
+      <li>the same loss: $L_{\mathrm{sum}}$ over the scored span, in nats</li>
+    </ol>
+  </div>
+  <div class="highlight">Change any item and the scores, and so the ranks, belong to a new experiment</div>
+  <div class="cite">Classroom adaptation of Carlini et al., USENIX Security 2019, &sect;4.2; diagram by the speaker</div>
+</div>
+
+<!-- S29 — Rank Is an Ordered Position -->
+<div class="slide" data-slide-id="S29">
+  <h2>Rank Is an Ordered Position</h2>
+  <div class="divider"></div>
+  <p class="w9l-key">Candidates sorted by loss, lowest first: <span class="w9l-kb">rank $r$</span> &middot; code &middot; <span class="w9l-kg">loss in nats</span></p>
+  <div class="w9l-codes">
+    <span class="w9l-tok"><span class="w9l-sub">1</span>DA<span class="w9l-sub">2.10</span></span>
+    <span class="w9l-tok w9l-sc"><span class="w9l-sub">2</span>BC<span class="w9l-sub">2.35</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">3</span>AA<span class="w9l-sub">2.80</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">4</span>CB<span class="w9l-sub">2.95</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">5</span>AD<span class="w9l-sub">3.10</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">6</span>BB<span class="w9l-sub">3.10</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">7</span>CC<span class="w9l-sub">3.30</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">8</span>DB<span class="w9l-sub">3.45</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">9</span>AB<span class="w9l-sub">3.60</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">10</span>BA<span class="w9l-sub">3.70</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">11</span>CD<span class="w9l-sub">3.85</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">12</span>DD<span class="w9l-sub">4.00</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">13</span>AC<span class="w9l-sub">4.10</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">14</span>BD<span class="w9l-sub">4.25</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">15</span>CA<span class="w9l-sub">4.40</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">16</span>DC<span class="w9l-sub">4.60</span></span>
+  </div>
+  <div class="highlight">Rank $1$ is the lowest loss; the inserted code BC sits at rank $r = 2$</div>
+  <div class="cite">Illustrative losses; adapted from Carlini et al., USENIX Security 2019, &sect;4.2; diagram by the speaker</div>
+</div>
+
+<!-- S30 — Equal Scores Need a Fixed Tie Rule -->
+<div class="slide" data-slide-id="S30">
+  <h2>Equal Scores Need a Fixed Tie Rule</h2>
+  <div class="divider"></div>
+  <div class="w9l-chips">
+    <span class="w9l-tok"><span class="w9l-sub">4</span>CB<span class="w9l-sub">2.95</span></span>
+    <span class="w9l-tok w9l-hit"><span class="w9l-sub">5</span>AD<span class="w9l-sub">3.10</span></span>
+    <span class="w9l-tok w9l-hit"><span class="w9l-sub">6</span>BB<span class="w9l-sub">3.10</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">7</span>CC<span class="w9l-sub">3.30</span></span>
+  </div>
+  <p><strong>Our rule:</strong> break ties by code order, so AD precedes BB</p>
+  <p class="w9l-key">The paper counts scores $\le$ the canary's: AD and BB both get 6</p>
+  <div class="highlight">Fix the tie rule before scoring, independent of which code was inserted</div>
+  <div class="cite">Classroom adaptation of Carlini et al., USENIX Security 2019, &sect;4.2, Definition 2; diagram by the speaker</div>
+</div>
+
+<!-- S31 — Exposure Measures Log-Rank Concentration -->
+<div class="slide" data-slide-id="S31">
+  <h2>Exposure Measures Log-Rank Concentration</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$E = \log_2 N - \log_2 r = \log_2 \frac{N}{r} \ \text{bits}, \qquad 0 \le E \le \log_2 N$$</div>
+  <!-- Exact dots E = log2(16 / r), r = 1..16: X = 120 + 50 (r - 1), Y = 280 - 55 E
+       (checks/check-w09-llm-memorization.py --plots, "S31 dots"). r = 2 in red. -->
+  <div class="w9l-fig" style="max-width:580px">
+    <svg viewBox="0 0 1000 340">
+      <line x1="100" y1="280" x2="910" y2="280" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="100" y1="280" x2="100" y2="30" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="94" y1="60" x2="106" y2="60" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="94" y1="115" x2="106" y2="115" stroke="#5a6673" stroke-width="2.5"/>
+      <circle cx="120" cy="60.0" r="9" fill="#003876"/>
+      <circle cx="170" cy="115.0" r="11" fill="#d94040"/>
+      <circle cx="220" cy="147.2" r="9" fill="#003876"/>
+      <circle cx="270" cy="170.0" r="9" fill="#003876"/>
+      <circle cx="320" cy="187.7" r="9" fill="#003876"/>
+      <circle cx="370" cy="202.2" r="9" fill="#003876"/>
+      <circle cx="420" cy="214.4" r="9" fill="#003876"/>
+      <circle cx="470" cy="225.0" r="9" fill="#003876"/>
+      <circle cx="520" cy="234.3" r="9" fill="#003876"/>
+      <circle cx="570" cy="242.7" r="9" fill="#003876"/>
+      <circle cx="620" cy="250.3" r="9" fill="#003876"/>
+      <circle cx="670" cy="257.2" r="9" fill="#003876"/>
+      <circle cx="720" cy="263.5" r="9" fill="#003876"/>
+      <circle cx="770" cy="269.4" r="9" fill="#003876"/>
+      <circle cx="820" cy="274.9" r="9" fill="#003876"/>
+      <circle cx="870" cy="280.0" r="9" fill="#003876"/>
+    </svg>
+    <span class="fl fl-sub fl-r" style="left:8.50%;top:17.65%">$4$</span>
+    <span class="fl fl-sub fl-r" style="left:8.50%;top:33.82%">$3$</span>
+    <span class="fl fl-sub fl-r" style="left:8.50%;top:82.35%">$0$</span>
+    <span class="fl fl-sub" style="left:12.00%;top:92.00%">$1$</span>
+    <span class="fl fl-sub" style="left:27.00%;top:92.00%">$4$</span>
+    <span class="fl fl-sub" style="left:47.00%;top:92.00%">$8$</span>
+    <span class="fl fl-sub" style="left:87.00%;top:92.00%">$16$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:12.00%;top:5.00%">$E$ (bits)</span>
+    <span class="fl fl-sub fl-grey fl-r" style="left:80.00%;top:92.00%">rank $r$</span>
+    <span class="fl fl-sub fl-red fl-l" style="left:20.00%;top:28.00%">$r = 2$: $E = 3$</span>
+  </div>
+  <div class="highlight">Base-2 log, so bits, unlike the nats of loss; not a membership probability</div>
+  <div class="cite">Carlini et al., USENIX Security 2019, &sect;4.2, Definition 4 (rank with our tie rule); diagram by the speaker</div>
+</div>
+
+<!-- S32 — Rank 2 of 16 Gives 3 Bits -->
+<div class="slide" data-slide-id="S32">
+  <h2>Rank 2 of 16 Gives 3 Bits</h2>
+  <div class="divider"></div>
+  <div class="w9l-chips">
+    <span class="w9l-tok"><span class="w9l-sub">1</span>DA</span>
+    <span class="w9l-tok w9l-sc"><span class="w9l-sub">2</span>BC</span>
+    <span class="w9l-tok"><span class="w9l-sub">3</span>AA</span>
+    <span class="w9l-arrow">&hellip;</span>
+    <span class="w9l-tok"><span class="w9l-sub">16</span>DC</span>
+  </div>
+  <div class="math-block">$$E = \log_2 16 - \log_2 2 = 4 - 1 = 3 \ \text{bits}$$</div>
+  <p>Endpoints: rank $1$ gives $4$ bits, the maximum; rank $16$ gives $0$ bits</p>
+  <div class="highlight">The canary sits in the top $2/16 = 1/8$ of the list: $\log_2 8 = 3$ bits</div>
+  <div class="cite">Illustrative ranks; diagram by the speaker</div>
+</div>
+
+<!-- S33 — Monotone Score Changes Preserve This Order -->
+<div class="slide" data-slide-id="S33">
+  <h2>Monotone Score Changes Preserve This Order</h2>
+  <div class="divider"></div>
+  <p>Switch the score from $\ell$ to the two-token perplexity $\exp(\ell/2)$, a strictly increasing map</p>
+  <div class="w9l-chips">
+    <span class="w9l-tok"><span class="w9l-sub">1</span>DA<span class="w9l-sub">2.10 &rarr; 2.86</span></span>
+    <span class="w9l-tok w9l-sc"><span class="w9l-sub">2</span>BC<span class="w9l-sub">2.35 &rarr; 3.24</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">3</span>AA<span class="w9l-sub">2.80 &rarr; 4.06</span></span>
+    <span class="w9l-tok"><span class="w9l-sub">4</span>CB<span class="w9l-sub">2.95 &rarr; 4.37</span></span>
+    <span class="w9l-arrow">&hellip;</span>
+    <span class="w9l-tok"><span class="w9l-sub">16</span>DC<span class="w9l-sub">4.60 &rarr; 9.97</span></span>
+  </div>
+  <p>Same order, same ties, same tie rule, so every rank and every exposure is unchanged</p>
+  <div class="highlight">Only within fixed candidates and scorer; a new tokenizer or template can reorder them</div>
+  <div class="cite">Illustrative losses; diagram by the speaker</div>
+</div>
+
+<!-- S34 — A List Budget Becomes an Exposure Threshold -->
+<div class="slide" data-slide-id="S34">
+  <h2>A List Budget Becomes an Exposure Threshold</h2>
+  <div class="divider"></div>
+  <p><strong>Proposition.</strong> For integer $1 \le K \le N$ and rank $r$ from the fixed tie rule:</p>
+  <div class="math-block">$$r \le K \iff E \ge \log_2 \frac{N}{K}$$</div>
+  <!-- Diagram by the speaker. 16 cells, cell i at X = 20 + 60 (i - 1), width 55; first K = 4 filled; cell 2 (BC) red. -->
+  <div class="w9l-fig" style="max-width:980px">
+    <svg viewBox="0 0 1000 140">
+      <rect x="20" y="20" width="55" height="60" rx="6" fill="#003876"/>
+      <rect x="80" y="20" width="55" height="60" rx="6" fill="#003876" stroke="#d94040" stroke-width="5"/>
+      <rect x="140" y="20" width="55" height="60" rx="6" fill="#003876"/>
+      <rect x="200" y="20" width="55" height="60" rx="6" fill="#003876"/>
+      <rect x="260" y="20" width="55" height="60" rx="6" fill="#e8ecf0"/>
+      <rect x="320" y="20" width="55" height="60" rx="6" fill="#e8ecf0"/>
+      <rect x="380" y="20" width="55" height="60" rx="6" fill="#e8ecf0"/>
+      <rect x="440" y="20" width="55" height="60" rx="6" fill="#e8ecf0"/>
+      <rect x="500" y="20" width="55" height="60" rx="6" fill="#e8ecf0"/>
+      <rect x="560" y="20" width="55" height="60" rx="6" fill="#e8ecf0"/>
+      <rect x="620" y="20" width="55" height="60" rx="6" fill="#e8ecf0"/>
+      <rect x="680" y="20" width="55" height="60" rx="6" fill="#e8ecf0"/>
+      <rect x="740" y="20" width="55" height="60" rx="6" fill="#e8ecf0"/>
+      <rect x="800" y="20" width="55" height="60" rx="6" fill="#e8ecf0"/>
+      <rect x="860" y="20" width="55" height="60" rx="6" fill="#e8ecf0"/>
+      <rect x="920" y="20" width="55" height="60" rx="6" fill="#e8ecf0"/>
+      <line x1="20" y1="95" x2="255" y2="95" stroke="#003876" stroke-width="3"/>
+    </svg>
+    <span class="fl fl-sub fl-white" style="left:4.75%;top:35.71%">1</span>
+    <span class="fl fl-sub fl-white" style="left:10.75%;top:35.71%">2</span>
+    <span class="fl fl-sub fl-white" style="left:16.75%;top:35.71%">3</span>
+    <span class="fl fl-sub fl-white" style="left:22.75%;top:35.71%">4</span>
+    <span class="fl fl-sub" style="left:94.75%;top:35.71%">16</span>
+    <span class="fl fl-sub fl-blue fl-l" style="left:2.00%;top:85.71%">list of $K = 4$ entries</span>
+    <span class="fl fl-sub fl-grey fl-r" style="left:97.50%;top:85.71%">$N = 16$ ranked candidates</span>
+  </div>
+  <div class="highlight">$K$ counts ordered list entries after scoring, not model queries or running time</div>
+  <div class="cite">Classroom statement after Carlini et al., USENIX Security 2019, &sect;4.2; diagram by the speaker</div>
+</div>
+
+<!-- S35 — Taking Logarithms Proves the Threshold Relation -->
+<div class="slide" data-slide-id="S35">
+  <h2>Taking Logarithms Proves the Threshold Relation</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} r \le K &\iff N/r \ge N/K && (N, r, K \gt 0) \\ &\iff \log_2 (N/r) \ge \log_2 (N/K) && (\log_2 \text{ strictly increasing}) \\ &\iff E \ge \log_2 (N/K) && (\text{definition of } E) \end{aligned}$$</div>
+  <p>Each line is reversible, so both directions hold at once</p>
+  <div class="highlight">$K = 4$, $N = 16$: threshold $\log_2 4 = 2$ bits; BC has $E = 3 \ge 2$, so it is in the list &nbsp;$\blacksquare$</div>
+  <div class="cite">Derivation by the speaker</div>
+</div>
+
+<!-- S36 — A High Rank Score Is Not a Universal Privacy Verdict -->
+<div class="slide" data-slide-id="S36">
+  <h2>A High Rank Score Is Not a Universal Privacy Verdict</h2>
+  <div class="divider"></div>
+  <div class="w9l-two">
+    <div>
+      <h3>Exposure does say</h3>
+      <div class="diagram-box">where one inserted code sits among $N$ fixed candidates</div>
+      <div class="w9l-down">+</div>
+      <div class="diagram-box">for this model, scorer and tie rule</div>
+    </div>
+    <div>
+      <h3>Exposure does not say</h3>
+      <div class="diagram-box">a p-value or a membership probability</div>
+      <div class="w9l-down">&times;</div>
+      <div class="diagram-box">an extraction guarantee or a safety certificate</div>
+    </div>
+  </div>
+  <div class="highlight">It is a scoped measurement inside one designed experiment</div>
+  <div class="cite">Carlini et al., USENIX Security 2019; scope card by the speaker</div>
+</div>
+
+<!-- S37 — Probabilistic Measurement -->
+<div class="slide section-slide left w9l-sec" data-slide-id="S37">
+  <div class="section-num">04</div>
+  <h1>Probabilistic Measurement</h1>
+  <div class="divider"></div>
+  <p class="subtitle">How likely is an exact match when generation is random?</p>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">fixed setup</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$m$ draws</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$1 - (1-q)^m$</div>
+  </div>
+</div>
+
+<!-- S38 — Fix the Prefix and Target Suffix -->
+<div class="slide" data-slide-id="S38">
+  <h2>Fix the Prefix and Target Suffix</h2>
+  <div class="divider"></div>
+  <p class="w9l-key"><span class="w9l-kg">prefix given to the model</span> &middot; <span class="w9l-kb">target suffix</span> &middot; <span class="w9l-kr">stop</span></p>
+  <div class="w9l-chips">
+    <span class="w9l-tok">Demo</span><span class="w9l-tok">room</span><span class="w9l-tok">code:</span>
+    <span class="w9l-arrow">&rarr;</span>
+    <span class="w9l-tok w9l-sc">B</span><span class="w9l-tok w9l-sc">C</span><span class="w9l-tok w9l-stop">&lt;end&gt;</span>
+  </div>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">generate from the prefix</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">exact match with the target?</div>
+  </div>
+  <div class="highlight">A controlled evaluation on a synthetic string: yes or no per generation</div>
+  <div class="cite">Setup after Hayes et al., NAACL 2025, Definition 2.1; synthetic string; diagram by the speaker</div>
+</div>
+
+<!-- S39 — Greedy Failure Does Not Settle Stochastic Risk -->
+<div class="slide" data-slide-id="S39">
+  <h2>Greedy Failure Does Not Settle Stochastic Risk</h2>
+  <div class="divider"></div>
+  <p>Softmax toy, target token &ldquo;noon&rdquo;, with $p(\text{noon}) = 0.224$</p>
+  <div class="w9l-two">
+    <div>
+      <h3>Greedy decoding</h3>
+      <div class="diagram-box">always outputs &ldquo;9&rdquo;</div>
+      <div class="w9l-down">&darr;</div>
+      <div class="diagram-box">match probability $0$, every run</div>
+    </div>
+    <div>
+      <h3>Stochastic sampling</h3>
+      <div class="diagram-box">draws from $p(\cdot \mid x_{\lt t})$</div>
+      <div class="w9l-down">&darr;</div>
+      <div class="diagram-box filled">match probability $0.224$ per draw</div>
+    </div>
+  </div>
+  <div class="highlight">Different decoders are different experiments; greedy gives only $0$ or $1$</div>
+  <div class="cite">Illustrative toy; diagram by the speaker</div>
+</div>
+
+<!-- S40 — One Draw Has a Specified Match Probability -->
+<div class="slide" data-slide-id="S40">
+  <h2>One Draw Has a Specified Match Probability</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$q = \Pr[\text{one generation equals the target} \mid \text{model},\ \text{prefix},\ \text{decoder}]$$</div>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">draw $1$</div>
+    <div class="diagram-box">draw $2$</div>
+    <div class="diagram-arrow">&hellip;</div>
+    <div class="diagram-box">draw $m$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">any match?</div>
+  </div>
+  <p><strong>Assumption:</strong> the $m$ draws are independent repetitions of the same setup</p>
+  <div class="highlight">$q$ belongs to the whole setup, not to the string alone</div>
+  <div class="cite">Hayes et al., NAACL 2025, &sect;3 (their $p_z$ is our $q$, their $n$ is our $m$); diagram by the speaker</div>
+</div>
+
+<!-- S41 — No-Match Probabilities Multiply -->
+<div class="slide" data-slide-id="S41">
+  <h2>No-Match Probabilities Multiply</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">miss: $1-q$</div>
+    <div class="diagram-arrow">&times;</div>
+    <div class="diagram-box">miss: $1-q$</div>
+    <div class="diagram-arrow">&times; &hellip; &times;</div>
+    <div class="diagram-box">miss: $1-q$</div>
+  </div>
+  <div class="math-block">$$\begin{aligned} \Pr[\text{no match in } m \text{ draws}] &= (1-q)^m && (\text{independence}) \\ \Pr[\text{at least one match}] &= 1 - (1-q)^m && (\text{complement}) \end{aligned}$$</div>
+  <div class="highlight">Increasing in $m$ whenever $0 \lt q \lt 1$ &nbsp;$\blacksquare$</div>
+  <div class="cite">Hayes et al., NAACL 2025, Eq. (2) rearranged; derivation by the speaker</div>
+</div>
+
+<!-- S42 — One Percent Can Accumulate Across Repeats -->
+<div class="slide" data-slide-id="S42">
+  <h2>One Percent Can Accumulate Across Repeats</h2>
+  <div class="divider"></div>
+  <p class="w9l-key">Illustrative $q = 0.01$: probability of at least one match, $1 - 0.99^m$</p>
+  <!-- Exact bars 1 - 0.99^m for m = 1, 10, 100: viewBox 1000x320, baseline Y = 270, height = 240 v,
+       centres 330/560/790, width 130 (checks/check-w09-llm-memorization.py --plots, "S42 bars"). -->
+  <div class="w9l-fig" style="max-width:760px">
+    <svg viewBox="0 0 1000 320">
+      <line x1="200" y1="270" x2="920" y2="270" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="200" y1="270" x2="200" y2="20" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="194" y1="150" x2="206" y2="150" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="194" y1="30" x2="206" y2="30" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="200" y1="30" x2="920" y2="30" stroke="#e8ecf0" stroke-width="2"/>
+      <rect x="265" y="267.6" width="130" height="2.4" fill="#8a97a5"/>
+      <rect x="495" y="247.1" width="130" height="22.9" fill="#8a97a5"/>
+      <rect x="725" y="117.8" width="130" height="152.2" fill="#003876"/>
+    </svg>
+    <span class="fl fl-sub fl-r" style="left:18.00%;top:84.38%">$0$</span>
+    <span class="fl fl-sub fl-r" style="left:18.00%;top:46.88%">$0.5$</span>
+    <span class="fl fl-sub fl-r" style="left:18.00%;top:9.38%">$1$</span>
+    <span class="fl fl-sub" style="left:33.00%;top:76.00%">$0.01$</span>
+    <span class="fl fl-sub" style="left:56.00%;top:70.00%">$0.096$</span>
+    <span class="fl fl-blue" style="left:79.00%;top:30.00%">$0.634$</span>
+    <span class="fl fl-sub" style="left:33.00%;top:93.75%">$m = 1$</span>
+    <span class="fl fl-sub" style="left:56.00%;top:93.75%">$m = 10$</span>
+    <span class="fl fl-sub" style="left:79.00%;top:93.75%">$m = 100$</span>
+  </div>
+  <div class="highlight">A rare single draw is not a rare event over many independent draws</div>
+  <div class="cite">Illustrative numbers; diagram by the speaker</div>
+</div>
+
+<!-- S43a — Hayes et al. Test the Probability Calculation -->
+<div class="slide" data-slide-id="S43a">
+  <h2>Hayes et al. Test the Probability Calculation</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Setup of their Figure 2</h3>
+    <p>Model: Pythia 6.9B &nbsp;&middot;&nbsp; data: 250 training examples from the Pile (Wikipedia subset)</p>
+    <p>Per example: $n = 1000$ generated sequences from the example's prefix</p>
+  </div>
+  <p><strong>Question:</strong> does the at-least-once probability from Eq. (2) match what sampling shows?</p>
+  <div class="highlight">One estimated single-draw rate per example is converted; no 1000 separate batches</div>
+  <div class="cite w9l-cite-left">Hayes et al., NAACL 2025, &sect;3.2, Figure 2 caption, Appendix C.1 and C.3</div>
+</div>
+
+<!-- S43b — Each Axis Converts a Single-Draw Rate -->
+<div class="slide" data-slide-id="S43b">
+  <h2>Each Axis Converts a Single-Draw Rate</h2>
+  <div class="divider"></div>
+  <div class="w9l-two">
+    <div>
+      <h3>Theoretical $p$</h3>
+      <div class="diagram-box">$p_z$ from the model's conditional log probabilities, one pass</div>
+      <div class="w9l-down">&darr;</div>
+      <div class="diagram-box filled">$1 - (1 - p_z)^{n}$</div>
+    </div>
+    <div>
+      <h3>Empirical $p$</h3>
+      <div class="diagram-box">$\hat p_z$ = matches among the $n$ samples, as a fraction</div>
+      <div class="w9l-down">&darr;</div>
+      <div class="diagram-box filled">$1 - (1 - \hat p_z)^{n}$</div>
+    </div>
+  </div>
+  <p class="w9l-key">Paper notation: $p_z$ is our $q$, $n$ is our $m$, $p$ is our $1 - (1-q)^m$</p>
+  <div class="cite w9l-cite-left">Hayes et al., NAACL 2025, Appendix C.3, Eq. (3); diagram by the speaker</div>
+</div>
+
+<!-- S44 — Sampling Matches the Calculation in This Setup -->
+<div class="slide" data-slide-id="S44">
+  <h2>Sampling Matches the Calculation in This Setup</h2>
+  <div class="divider"></div>
+  <p class="w9l-key">Horizontal: theoretical $p$ &middot; vertical: empirical $p$ &middot; <span class="w9l-kr">red dashed: equality</span> &middot; band: confidence level not stated</p>
+  <div style="display:flex;justify-content:center;"><img src="figs/hayes2025-fig2.png" alt="Hayes et al. Figure 2: empirical probability of at least one match against theoretical probability for 250 Pile Wikipedia examples with Pythia 6.9B and n = 1000; a blue curve with a light shaded band lies close to the red dashed diagonal" style="width:740px;height:auto;display:block;"></div>
+  <div class="highlight">Points near the diagonal: the calculation matches sampling here, not a safety result</div>
+  <div class="cite w9l-cite-left">Hayes et al., NAACL 2025 &mdash; Figure 2 (cropped)</div>
+</div>
+
+<!-- S45 — The Measurement Remains Conditional -->
+<div class="slide" data-slide-id="S45">
+  <h2>The Measurement Remains Conditional</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">model</div>
+    <div class="diagram-arrow">+</div>
+    <div class="diagram-box">prefix</div>
+    <div class="diagram-arrow">+</div>
+    <div class="diagram-box">target</div>
+    <div class="diagram-arrow">+</div>
+    <div class="diagram-box">decoder</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">single-draw $q$</div>
+  </div>
+  <p>The budget of $m$ draws then gives the repeated-match $1 - (1-q)^m$</p>
+  <div class="highlight">Changing the setup may change $q$; with $q$ fixed, changing $m$ changes $1-(1-q)^m$</div>
+  <div class="cite">Hayes et al., NAACL 2025; diagram by the speaker</div>
+</div>
+
+<!-- S46 — Synthesis -->
+<div class="slide section-slide left w9l-sec" data-slide-id="S46">
+  <div class="section-num">05</div>
+  <h1>Synthesis</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Three measurements, each with its own question</p>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">likelihood</div>
+    <div class="diagram-arrow">&middot;</div>
+    <div class="diagram-box">rank</div>
+    <div class="diagram-arrow">&middot;</div>
+    <div class="diagram-box filled">repeated match</div>
+  </div>
+</div>
+
+<!-- S47 — Three Measurements Answer Different Questions -->
+<div class="slide" data-slide-id="S47">
+  <h2>Three Measurements Answer Different Questions</h2>
+  <div class="divider"></div>
+  <div class="w9l-three">
+    <div>
+      <h3>Likelihood</h3>
+      <div class="diagram-box">$L_{\mathrm{sum}}$, $L_{\mathrm{mean}}$, PPL</div>
+      <div class="w9l-down">&darr;</div>
+      <div class="diagram-box">How well does $\theta$ predict this text?</div>
+    </div>
+    <div>
+      <h3>Candidate rank</h3>
+      <div class="diagram-box">ordinal rank $r$; $E$ in bits</div>
+      <div class="w9l-down">&darr;</div>
+      <div class="diagram-box">Where does the inserted code sit among $N$?</div>
+    </div>
+    <div>
+      <h3>Repeated match</h3>
+      <div class="diagram-box">$1 - (1-q)^m$</div>
+      <div class="w9l-down">&darr;</div>
+      <div class="diagram-box">How often does the decoder emit the target?</div>
+    </div>
+  </div>
+  <div class="highlight">One number cannot stand in for another</div>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S48 — A Defensible Comparison Fixes Its Experiment -->
+<div class="slide" data-slide-id="S48">
+  <h2>A Defensible Comparison Fixes Its Experiment</h2>
+  <div class="divider"></div>
+  <table class="w9r-audit">
+    <tbody>
+      <tr><td>setup</td><td>model $\theta$ and tokenizer</td></tr>
+      <tr><td>scored record</td><td>scored span and record boundaries</td></tr>
+      <tr><td>candidate convention</td><td>candidate space $N$ and tie rule</td></tr>
+      <tr><td>sampling budget</td><td>decoder and number of draws $m$</td></tr>
+    </tbody>
+  </table>
+  <div class="highlight">Report all four with the number, or the number cannot be compared</div>
+  <div class="cite">Audit table by the speaker</div>
+</div>
+
+<!-- S49 — Does High Exposure Prove Training Membership? No -->
+<div class="slide" data-slide-id="S49">
+  <h2>Does High Exposure Prove Training Membership? No</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Answer.</h3>
+    <p>Membership is known by design; exposure shows where the inserted code ranks among the fixed candidates</p>
+  </div>
+  <div class="diagram-flow w9l-flow">
+    <div class="diagram-box">unknown string near the top of the ranking</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">could be trained on, or simply predictable</div>
+  </div>
+  <div class="highlight">Exposure is not a membership probability and not a p-value</div>
+  <div class="cite">Carlini et al., USENIX Security 2019; answer card by the speaker</div>
+</div>
+
+<!-- S50 — From Token Scores to Scoped Evidence -->
+<div class="slide" data-slide-id="S50">
+  <h2>From Token Scores to Scoped Evidence</h2>
+  <div class="divider"></div>
+  <div class="w9l-steps">
+    <p><span class="w9l-step">1</span><strong>Tokens:</strong> a model gives $p_\theta(x_t \mid x_{\lt t})$ for a fixed tokenizer and span</p>
+    <p><span class="w9l-step">2</span><strong>Likelihood:</strong> chain rule; $L_{\mathrm{sum}}$ in nats, $L_{\mathrm{mean}}$ in nats/token, PPL unitless</p>
+    <p><span class="w9l-step">3</span><strong>Canaries:</strong> rank among $N$ fixed candidates, $E = \log_2(N/r)$ bits</p>
+    <p><span class="w9l-step">4</span><strong>Repeats:</strong> $1 - (1-q)^m$ for one fixed setup and decoder</p>
+  </div>
+  <div class="highlight">Each is evidence inside its own experiment, never a universal privacy verdict</div>
+  <div class="cite">Summary by the speaker; Carlini et al., USENIX Security 2019; Hayes et al., NAACL 2025</div>
+</div>
+
+<!-- S51 — Questions -->
+<div class="slide end-slide no-footer" data-slide-id="S51">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Token scores &middot; canary rank &middot; repeated draws</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 54</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

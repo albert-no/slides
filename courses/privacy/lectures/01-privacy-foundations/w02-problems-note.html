@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Privacy &middot; Problem Session 2: Support, Sensitivity and Clipping &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 4px; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Problem Session 2 &middot; Support, Sensitivity and Clipping &mdash; Notes</h1>
+<p class="meta">Companion to <code>w02-problems.html</code> (21 slides, 60 minutes including student attempts). Three historical homework questions, each showing where a privacy proof can fail: a uniform-noise count (Homework 1, Problem 5), uniform accuracy for unbounded means (Problem 7(a)) and a globally private clipped mean (Problem 7(b)). Prerequisites: the pure-DP definition, $\ell_1$ sensitivity and the Laplace mechanism with its tail bound; each is restated as a Recall card where it is used.</p>
+<p class="meta"><strong>Timing.</strong> Total 60 minutes. Historical tasks and recall 5 (slides 1&ndash;2); HW1 Q5, bounded uniform noise 15 (slides 3&ndash;7); HW1 Q7(a), unbounded means 20 (slides 8&ndash;13); HW1 Q7(b), clipped mean 15 (slides 14&ndash;19); Check and close 5 (slides 20&ndash;21). Student-attempt slides 5, 10 and 16 take 7.3, 8.4 and 7.3 minutes of those budgets.</p>
+<p class="meta"><strong>Conventions.</strong> Privacy parameter $\varepsilon$; mechanism $M$; datasets $D,D'$ of public fixed size $n$ with records $x_1,\dots,x_n$. Neighbours $D\simeq D'$ means <em>replace-one</em> adjacency: the datasets differ in exactly one record. (Add/remove adjacency is a different convention and is not used here.) Pure DP: $\Pr[M(D)\in T]\le e^{\varepsilon}\Pr[M(D')\in T]$ for all $D\simeq D'$ and all events $T$. $\mathrm{Lap}(b)$ has density $\frac1{2b}e^{-|z|/b}$. In Section 02, $\mu(D)=\frac1n\sum_i x_i$ and $P_D(A)=\Pr[M(D)\in A]$. The homework writes $X$ for the dataset; quotations of it on the slides and below render its privacy-parameter symbol as $\varepsilon$.</p>
+<p class="meta"><strong>Sources.</strong> Archived homework <code>courses/privacy/exam/hw1.tex</code> (Homework 1, due March 31, 2026): Problem 5 &ldquo;A different private algorithm&rdquo;, prompt lines 247&ndash;254, original solution lines 256&ndash;261; Problem 7 &ldquo;Mean estimation with non-binary data&rdquo;, prompt lines 314&ndash;334 (part (a) lines 318&ndash;323, part (b) lines 324&ndash;333), original solution lines 336&ndash;375 (part (a) lines 339&ndash;359, part (b) lines 361&ndash;373). Job evidence E10 (corrections), E03 (pure DP), E05 (Laplace mechanism and tail). The archived homework is not edited; every corrected step is labelled on the slide as a correction or adaptation of the original solution. All arithmetic below was re-derived and checked with exact fractions in <code>checks/p4_check.py</code> (our calculation).</p>
+
+<!-- S01 — Support, Sensitivity and Clipping -->
+<article data-slide-id="S01">
+<h2>1. Support, Sensitivity and Clipping</h2>
+<p class="pace">Historical tasks and recall &middot; &asymp;2.5 min &middot; elapsed &asymp;2.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Three historical homework questions; each tests a place where a privacy proof can quietly fail.</p>
+<p>Name the three subproblems from Homework 1 (2026): Problem 5 and Problem 7(a)&ndash;(b). This is not a new problem bank: the prompts are the original ones; the solutions are worked again, and where the archived solution had a gap the slide says so.</p>
+</article>
+
+<!-- S02 — Three Proof Tools -->
+<article data-slide-id="S02">
+<h2>2. Three Proof Tools</h2>
+<p class="pace">Historical tasks and recall &middot; &asymp;2.5 min &middot; elapsed &asymp;5 min</p>
+<p class="msg"><span class="kt">Message.</span> Events, neighbour pairs and bounded sensitivity solve the three tasks.</p>
+<p>The three section titles match the dividers: Uniform Noise, Unbounded Mean, Clipped Mean. The 60 minutes include three student attempts.</p>
+<div class="detail">
+<h3>Recall: pure differential privacy</h3>
+<p>A mechanism $M$ is $\varepsilon$-DP ($\varepsilon\ge0$) if for every ordered pair of neighbours $D\simeq D'$ and every measurable event $T$,</p>
+<p>$$\Pr[M(D)\in T]\le e^{\varepsilon}\Pr[M(D')\in T].$$</p>
+<p>Because the condition is required for both orders, swapping $D$ and $D'$ gives the reverse inequality. Two consequences drive this session. First, the guarantee is about <em>events</em>, so a counterexample needs an event, not a density value at one point. Second, it must hold for <em>every</em> neighbour pair, so one bad pair is enough to refute it. Source: E03; Dwork and Roth (2014), &sect;2.3.</p>
+</div>
+</article>
+
+<!-- S03 — Uniform Noise -->
+<article data-slide-id="S03">
+<h2>3. Uniform Noise (divider)</h2>
+<p class="pace">HW1 Q5: bounded uniform noise &middot; &asymp;0.5 min &middot; elapsed &asymp;5.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Noise with compact support can leave an event that only one world can reach.</p>
+</article>
+
+<!-- S04 — Historical Prompt: Replace Laplace Noise -->
+<article data-slide-id="S04">
+<h2>4. Historical Prompt: Replace Laplace Noise</h2>
+<p class="pace">HW1 Q5: bounded uniform noise &middot; &asymp;2.4 min &middot; elapsed &asymp;7.9 min</p>
+<p class="msg"><span class="kt">Message.</span> Is a binary count plus uniform noise on $[-3/\varepsilon,3/\varepsilon]$ $O(\varepsilon)$-DP?</p>
+<p>Read the prompt. The noise width is exactly the original: $Z$ uniform on $[-3/\varepsilon,3/\varepsilon]$, $\varepsilon\gt0$. &ldquo;$O(\varepsilon)$-DP&rdquo; asks whether $\tilde f$ is $c\varepsilon$-DP for some constant $c$; the prompt asks for the best constant if yes, or an explanation if no.</p>
+<p>The Recall card restates pure DP so students have the exact inequality they must test.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Prompt from <code>hw1.tex</code> lines 247&ndash;254: count query $f(X)=\sum_{i=1}^nX_i$, $X_i\in\{0,1\}$; &ldquo;Suppose $Z$ is a continuous uniform random variable, drawn uniformly from the interval $[-3/\varepsilon,3/\varepsilon]$. Consider the statistic $\tilde f(X)=\sum_{i=1}^nX_i+Z$. Is $\tilde f$ $O(\varepsilon)$-differentially private? If yes, prove it, with the best constant you can give in the privacy guarantee. If no, explain why not.&rdquo; The slide omits the sentences about the Laplace mechanism (ellipses) and writes $\varepsilon$.</p>
+</div>
+</article>
+
+<!-- S05 — Student Attempt: Compare Supports -->
+<article data-slide-id="S05">
+<h2>5. Student Attempt: Compare Supports</h2>
+<p class="pace">HW1 Q5: bounded uniform noise &middot; &asymp;7.3 min &middot; elapsed &asymp;15.2 min</p>
+<p class="msg"><span class="kt">Message.</span> Students look for a measurable event with positive probability in one world and zero in the other.</p>
+<p>Put $b=3/\varepsilon$. With count $0$ the output is uniform on $[-b,b]$; with count $1$ it is uniform on $[1-b,1+b]$. The diagram draws both supports to scale for the illustrative value $\varepsilon=1$ ($b=3$); the event $T$ is deliberately not drawn yet.</p>
+<p>Give about seven minutes. Watch for one tempting but wrong route: comparing the two densities at a single point. A single point has probability $0$ under both continuous laws, so it gives no violation of the DP inequality; the muted line on the slide says this.</p>
+<div class="detail">
+<h3>Hint if a group is stuck</h3>
+<p>Where does the count-$1$ support stick out beyond the count-$0$ support? Any set of positive length inside that strip works.</p>
+</div>
+</article>
+
+<!-- S06 — Solution: An Uncovered Interval -->
+<article data-slide-id="S06">
+<h2>6. Solution: An Uncovered Interval</h2>
+<p class="pace">HW1 Q5: bounded uniform noise &middot; &asymp;2.4 min &middot; elapsed &asymp;17.6 min</p>
+<p class="msg"><span class="kt">Message.</span> $T=(b,b+1]$ has probability $0$ with count $0$ and probability $\min(1,\varepsilon/6)\gt0$ with count $1$.</p>
+<p>The amber strip is $T$. It lies to the right of $b$, so it misses the count-$0$ support entirely: the left endpoint is open, so even the point $b$ is excluded. It overlaps the count-$1$ support in an interval of positive length.</p>
+<p>This is a correction of the original solution, which argued with &ldquo;the density around $1+3/\varepsilon$&rdquo;. A density value is not a probability; an interval of positive length turns the same idea into a valid event.</p>
+<div class="detail">
+<h3>Worked computation</h3>
+<p>Count $0$: $\Pr[Z\in(b,b+1]]=0$ because $Z\le b$.</p>
+<p>Count $1$: the output $1+Z$ has density $\frac1{2b}$ on $[1-b,1+b]$. The overlap with $T$ is</p>
+<p>$$\begin{aligned}&(b,b+1]\cap[1-b,1+b]\\ &\quad=\big(\max(b,1-b),\,1+b\big],\\ &\text{length}=(1+b)-\max(b,1-b)\\ &\quad=\min(1,2b).\end{aligned}$$</p>
+<p>So the probability is $\min(1,2b)/(2b)=\min\big(1,\tfrac1{2b}\big)=\min\big(1,\tfrac{\varepsilon}{6}\big)$.</p>
+<p>Two cases: if $\varepsilon\le6$ then $b\ge\tfrac12$ and the probability is $\varepsilon/6$; if $\varepsilon\gt6$ the noise interval is narrower than one count ($2b\lt1$), the whole count-$1$ support lies inside $T$, and the probability is $1$. Either way it is positive. Checked for several rational $\varepsilon$ in <code>checks/p4_check.py</code>.</p>
+<h3>Source and correction</h3>
+<p>Original solution <code>hw1.tex</code> lines 256&ndash;261. Correction per E10: use a measurable positive-probability interval instead of a density at a point.</p>
+</div>
+</article>
+
+<!-- S07 — Solution: No Finite Pure-DP Parameter -->
+<article data-slide-id="S07">
+<h2>7. Solution: No Finite Pure-DP Parameter</h2>
+<p class="pace">HW1 Q5: bounded uniform noise &middot; &asymp;2.4 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> The DP inequality would bound a positive probability by zero, so no finite $\varepsilon'$ works.</p>
+<p>Name the ordered pair explicitly: $D=(1,0,\dots,0)$ has count $1$ and $D'=(0,\dots,0)$ has count $0$. They differ only in the first record, so they are neighbours. Pure $\varepsilon'$-DP would require $\Pr[M(D)\in T]\le e^{\varepsilon'}\Pr[M(D')\in T]$.</p>
+<p>The left side is $\min(1,\varepsilon/6)\gt0$; the right side is $e^{\varepsilon'}\cdot0=0$ for every finite $\varepsilon'$. Contradiction. So the answer to &ldquo;is it $O(\varepsilon)$-DP?&rdquo; is no, for a stronger reason: the mechanism is not $\varepsilon'$-DP for any finite $\varepsilon'$.</p>
+<p>The argument covers every $\varepsilon\gt0$, including $\varepsilon\gt6$, where the noise interval is shorter than one count.</p>
+<div class="detail">
+<h3>Qualifiers</h3>
+<p>This is a statement about pure DP only. No claim is made about approximate $(\varepsilon,\delta)$-DP.</p>
+<h3>Source and correction</h3>
+<p>The original solution (<code>hw1.tex</code> lines 256&ndash;261) chooses $X=(0,\dots,0)$ and $X'=(1,0,\dots,0)$ but then writes $\tilde f(X)$ in both density claims, so both sentences refer to the same dataset. The corrected version names the order of the pair, as E10 requires. The answer &ldquo;No&rdquo; is unchanged.</p>
+</div>
+</article>
+
+<!-- S08 — Unbounded Mean -->
+<article data-slide-id="S08">
+<h2>8. Unbounded Mean (divider)</h2>
+<p class="pace">HW1 Q7(a): unbounded means &middot; &asymp;0.5 min &middot; elapsed &asymp;20.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With real-valued records, a guarantee of fixed additive accuracy for every dataset conflicts with pure DP.</p>
+<p>Scope: the claim is about a worst-case mean-estimation guarantee on all of $\mathbb R^n$. It does not say private analysis of real-valued data is impossible.</p>
+</article>
+
+<!-- S09 — Historical Prompt: Uniform Accuracy -->
+<article data-slide-id="S09">
+<h2>9. Historical Prompt: Uniform Accuracy</h2>
+<p class="pace">HW1 Q7(a): unbounded means &middot; &asymp;2.8 min &middot; elapsed &asymp;23.3 min</p>
+<p class="msg"><span class="kt">Message.</span> Disprove: a $1$-DP algorithm that is within $t$ of the mean with probability $0.9$ on every dataset.</p>
+<p>Read the quantifiers slowly. Fix $t\ge0$ first. The accuracy guarantee $\Pr(|M(X)-f(X)|\le t)\ge0.9$ must hold for every $X\in\mathbb R^n$; the prompt states this implicitly by asking about $M:\mathbb R^n\to\mathbb R$ with no further restriction. The privacy level is fixed at $\varepsilon=1$.</p>
+<p>The muted line introduces the notation used in the solution: $D$ for $X$, $\mu(D)=f(D)$ for the mean, and $P_D(A)=\Pr[M(D)\in A]$.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Prompt verbatim from <code>hw1.tex</code> lines 314&ndash;323 (stem: estimate the mean $\frac1n\sum_iX_i$; part (a)): &ldquo;Suppose we only knew the $X_i\in\mathbb R$ were real numbers. Prove that, for all $t\ge0$, there is no $\varepsilon$-DP algorithm $M:\mathbb R^n\to\mathbb R$ such that $\Pr(|M(X)-f(X)|\le t)\ge0.9$, where $\varepsilon=1$.&rdquo;</p>
+</div>
+</article>
+
+<!-- S10 — Student Attempt: Separate Two Means -->
+<article data-slide-id="S10">
+<h2>10. Student Attempt: Separate Two Means</h2>
+<p class="pace">HW1 Q7(a): unbounded means &middot; &asymp;8.4 min &middot; elapsed &asymp;31.7 min</p>
+<p class="msg"><span class="kt">Message.</span> Students find neighbours whose radius-$t$ success intervals are disjoint, for every $t\ge0$ including $t=0$.</p>
+<p>The diagram is schematic: one success interval around $\mu(D)$, and a dashed interval with a question mark where $\mu(D')$ should go. Changing a single record $x_1$ by $s$ moves the mean by $s/n$, and $s$ can be any real number, so one record can move the mean as far as needed.</p>
+<p>Give about eight minutes. The edge case $t=0$ is part of the task: there each &ldquo;interval&rdquo; is a single point, and the two points must still be different.</p>
+<div class="detail">
+<h3>Hints if a group is stuck</h3>
+<p>(1) How far apart must two centres be for $[c_1-t,c_1+t]$ and $[c_2-t,c_2+t]$ to share no point? (Strictly more than $2t$.) (2) Once the intervals are disjoint, what does DP say about the probability of the first interval under the second dataset?</p>
+</div>
+</article>
+
+<!-- S11 — Solution: Choose Strictly Disjoint Intervals -->
+<article data-slide-id="S11">
+<h2>11. Solution: Choose Strictly Disjoint Intervals</h2>
+<p class="pace">HW1 Q7(a): unbounded means &middot; &asymp;2.8 min &middot; elapsed &asymp;34.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Means $0$ and $2t+1$ give success intervals $A=[-t,t]$ and $B=[t+1,3t+1]$, separated by a gap of length $1$.</p>
+<p>Take $D=(0,\dots,0)$ and $D'=(n(2t+1),0,\dots,0)$. They differ only in the first record, so $D\simeq D'$. Their means are $\mu(D)=0$ and $\mu(D')=n(2t+1)/n=2t+1$.</p>
+<p>The success events are $\{|M(D)-0|\le t\}=\{M(D)\in A\}$ and $\{|M(D')-(2t+1)|\le t\}=\{M(D')\in B\}$. Since $t\lt t+1$, the intervals are strictly disjoint for every $t\ge0$. At $t=0$ they are the points $\{0\}$ and $\{1\}$.</p>
+<p>The dashed row shows why the original construction is not reused. With $X'=(2nt,0,\dots,0)$ the means are $2t$ apart, the intervals $[-t,t]$ and $[t,3t]$ share the red point $t$, and at $t=0$ the two datasets are identical.</p>
+<div class="detail">
+<h3>Why the shared point matters</h3>
+<p>The original chain needs $\{|M(X')-2t|\gt t\}\supseteq\{|M(X')|\le t\}$, which fails at the point $t$. A mechanism could put probability on that boundary point and satisfy both accuracy requirements at once; this is the &ldquo;boundary atom loophole&rdquo;. A positive gap closes it.</p>
+<h3>Source and correction</h3>
+<p>Original solution <code>hw1.tex</code> line 339. Correction per E10: corrected construction with means $2t+1$ apart; the diagram is drawn for the illustrative value $t=1$ (A $=[-1,1]$, B $=[2,4]$).</p>
+</div>
+</article>
+
+<!-- S12 — Solution: Transfer Probability Using DP -->
+<article data-slide-id="S12">
+<h2>12. Solution: Transfer Probability Using DP</h2>
+<p class="pace">HW1 Q7(a): unbounded means &middot; &asymp;2.8 min &middot; elapsed &asymp;37.3 min</p>
+<p class="msg"><span class="kt">Message.</span> Under $D'$ the interval $A$ still has probability at least $0.9/e\approx0.331$.</p>
+<p>Use the DP inequality with $D$ on the left and $D'$ on the right, for the event $A$: $P_D(A)\le e^{1}P_{D'}(A)$. Getting the direction right matters: we need a <em>lower</em> bound on $P_{D'}(A)$, so $P_{D'}(A)$ must sit on the larger side.</p>
+<p>Step by step:</p>
+<p>$$\begin{aligned}P_D(A)&\ge0.9&&\text{(accuracy at }D)\\ e\,P_{D'}(A)&\ge P_D(A)&&\text{(1-DP)}\\ P_{D'}(A)&\ge\frac{0.9}{e}\approx0.331.\end{aligned}$$</p>
+<p>Since $0.331\gt0.1$, under $D'$ the output lands in $A$, far from its own mean $2t+1$, more often than the accuracy guarantee allows.</p>
+<div class="detail">
+<h3>Number</h3>
+<p>$0.9/e=0.33109\ldots$ (checked).</p>
+</div>
+</article>
+
+<!-- S13 — Solution: The Masses Exceed One -->
+<article data-slide-id="S13">
+<h2>13. Solution: The Masses Exceed One</h2>
+<p class="pace">HW1 Q7(a): unbounded means &middot; &asymp;2.7 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> Two disjoint events under $D'$ would need total probability at least $1.231$, which is impossible.</p>
+<p>Accuracy at $D'$ gives $P_{D'}(B)\ge0.9$. Because $A\cap B=\varnothing$, additivity gives $P_{D'}(A)+P_{D'}(B)=P_{D'}(A\cup B)\le1$. But the two lower bounds add to</p>
+<p>$$\frac{0.9}{e}+0.9\approx1.231\gt1.$$</p>
+<p>The bar chart shows the same thing: the stacked lower bounds run past the total mass $1$. The contradiction holds for every $t\ge0$, so no $1$-DP algorithm has this accuracy for all datasets.</p>
+<p>Scope (muted line): what is impossible is fixed additive accuracy on all of $\mathbb R^n$. DP is not impossible for real-valued data tasks in general; the next section restores accuracy on bounded data.</p>
+<div class="detail">
+<h3>Remark on the value of $\varepsilon$ (our calculation)</h3>
+<p>The same one-pair argument works for any $\varepsilon$ with $0.9e^{-\varepsilon}+0.9\gt1$, that is $\varepsilon\lt\ln9\approx2.197$. The prompt fixes $\varepsilon=1$, which is inside this range.</p>
+<h3>Source and correction</h3>
+<p>Original solution <code>hw1.tex</code> lines 339&ndash;359. Its final chain (lines 354&ndash;357) writes $M(X')$ where $M(X)$ is meant and ends in &ldquo;$\ge e^{-\varepsilon}0$&rdquo;, which is no contradiction as written; together with the shared endpoint, this is why the corrected proof is used. E10: &ldquo;adapted from HW1 Q7: corrected disjoint-interval proof.&rdquo;</p>
+</div>
+</article>
+
+<!-- S14 — Clipped Mean -->
+<article data-slide-id="S14">
+<h2>14. Clipped Mean (divider)</h2>
+<p class="pace">HW1 Q7(b): clipped mean &middot; &asymp;0.5 min &middot; elapsed &asymp;40.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Restrict the query, not the privacy promise: privacy on every input, accuracy only on bounded data.</p>
+</article>
+
+<!-- S15 — Historical Prompt: Use Public R -->
+<article data-slide-id="S15">
+<h2>15. Historical Prompt: Use Public $R$</h2>
+<p class="pace">HW1 Q7(b): clipped mean &middot; &asymp;2.4 min &middot; elapsed &asymp;42.9 min</p>
+<p class="msg"><span class="kt">Message.</span> The algorithm must be private on every input and accurate when all records lie in $[-R,R]$, with $R$ public.</p>
+<p>The two boxes separate the two requirements. Privacy: $\varepsilon$-DP for all datasets in $\mathbb R^n$. Accuracy: only when every $x_i\in[-R,R]$, with error at most $CR/(n\varepsilon)$ with probability at least $0.9$ for some constant $C\gt0$. $R$ is known to the algorithm, so it may appear inside the mechanism.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Prompt from <code>hw1.tex</code> lines 324&ndash;333: &ldquo;Give an algorithm $A_2:\mathbb R^n\to\mathbb R$ with the following guarantees. The algorithm is $\varepsilon$-DP, for all possible datasets $(X_1,\dots,X_n)\in\mathbb R^n$. If all $X_i\in[-R,R]$, then there exists some constant $C\gt0$ such that $\Pr(|A_2(X)-f(X)|\le\frac{CR}{n\varepsilon})\ge0.9$. The parameter $R$ is known to the algorithm. Observe that this algorithm must always be private, but only needs to be accurate when the input dataset satisfies some additional properties.&rdquo; The two-box layout is the speaker's.</p>
+</div>
+</article>
+
+<!-- S16 — Student Attempt: Locate the Clipping -->
+<article data-slide-id="S16">
+<h2>16. Student Attempt: Locate the Clipping</h2>
+<p class="pace">HW1 Q7(b): clipped mean &middot; &asymp;7.3 min &middot; elapsed &asymp;50.2 min</p>
+<p class="msg"><span class="kt">Message.</span> Students decide where $R$ must enter: as an assumption about the data, or as a step of the algorithm.</p>
+<p>Option 1 assumes the data are in range and adds noise to the raw mean. Option 2 clips each record first. The test question is concrete: is the release still $\varepsilon$-DP when one input is $10^9R$? The Recall card gives the Laplace mechanism: $f(D)+\mathrm{Lap}(\Delta_1/\varepsilon)$ is $\varepsilon$-DP when $\Delta_1=\sup_{D\simeq D'}|f(D)-f(D')|$ is computed over <em>all</em> neighbour pairs in the domain (E05).</p>
+<p>Give about seven minutes; do not reveal which option is correct before the pause ends.</p>
+<div class="detail">
+<h3>For the debrief (after the pause)</h3>
+<p>Option 1 is not private on $\mathbb R^n$. With noise scale $b=2R/(n\varepsilon)$ and neighbours whose raw means differ by $d$, the output density ratio reaches $e^{d/b}$. Over all of $\mathbb R^n$, $d$ is unbounded, so no finite privacy parameter holds. For example, replacing $x_1=0$ by $10^9R$ gives $d=10^9R/n$ and the ratio $e^{10^9\varepsilon/2}$ (illustrative numbers, checked).</p>
+</div>
+</article>
+
+<!-- S17a — Solution: Clip Before Averaging -->
+<article data-slide-id="S17a">
+<h2>17. Solution: Clip Before Averaging</h2>
+<p class="pace">HW1 Q7(b): clipped mean &middot; &asymp;1.2 min &middot; elapsed &asymp;51.4 min</p>
+<p class="msg"><span class="kt">Message.</span> The bound $R$ is used inside the algorithm: clip each record, average, then add Laplace noise.</p>
+<p>Read the flow left to right. Raw records may be any real numbers. The amber box is the new step: $\mathrm{clip}_R(x)=\max\{-R,\min\{R,x\}\}$ maps every real number into $[-R,R]$. Then average and add $Z\sim\mathrm{Lap}\big(2R/(n\varepsilon)\big)$, drawn independently of the data:</p>
+<p>$$A_2(D)=\frac1n\sum_{i=1}^n\mathrm{clip}_R(x_i)+Z.$$</p>
+<p>Clipping is public preprocessing with the public $R$; it makes the query globally bounded. It is not permission to ignore unbounded inputs.</p>
+<div class="detail">
+<h3>The case $R=0$</h3>
+<p>The slide assumes $R\gt0$ because the Laplace scale $2R/(n\varepsilon)$ must be positive. If $R=0$, release the constant $0$. A constant output is $0$-DP, hence $\varepsilon$-DP for every $\varepsilon\ge0$, and on the only dataset allowed by the accuracy condition (all $x_i=0$) its error is exactly $0\le CR/(n\varepsilon)=0$ (E10).</p>
+<h3>Source and adaptation</h3>
+<p>Original solution <code>hw1.tex</code> lines 361&ndash;364 applies the Laplace mechanism to $f$ itself with &ldquo;sensitivity $2R/n$&rdquo;. That sensitivity holds only when all inputs lie in $[-R,R]$, so the original mechanism is not private on all of $\mathbb R^n$ as the prompt requires. The clipping step is our adaptation (E10).</p>
+</div>
+</article>
+
+<!-- S17b — Solution: Sensitivity 2R/n Everywhere -->
+<article data-slide-id="S17b">
+<h2>18. Solution: Sensitivity $2R/n$ Everywhere</h2>
+<p class="pace">HW1 Q7(b): clipped mean &middot; &asymp;1.2 min &middot; elapsed &asymp;52.6 min</p>
+<p class="msg"><span class="kt">Message.</span> Replacing one record moves the clipped mean by at most $2R/n$ for any real inputs, so $A_2$ is $\varepsilon$-DP on all of $\mathbb R^n$.</p>
+<p>Write $\bar c(D)=\frac1n\sum_i\mathrm{clip}_R(x_i)$. If $D\simeq D'$ differ in record $i$, every other term cancels:</p>
+<p>$$\begin{aligned}\bar c(D)-\bar c(D')&=\tfrac1n\big(\mathrm{clip}_R(x_i)-\mathrm{clip}_R(x_i')\big),\\ |\bar c(D)-\bar c(D')|&\le\tfrac1n\cdot2R.\end{aligned}$$</p>
+<p>The bound holds because both clipped values lie in $[-R,R]$, so they differ by at most $2R$, whatever the raw $x_i,x_i'\in\mathbb R$ are. Hence $\Delta_1(\bar c)=2R/n$ on all of $\mathbb R^n$ (the supremum is attained, e.g. by raw values $R$ and $-R$), and the Laplace mechanism with scale $\Delta_1/\varepsilon=2R/(n\varepsilon)$ is $\varepsilon$-DP for every real input.</p>
+<p>Contrast in the muted line: the raw mean has unbounded sensitivity ($\Delta_1=\infty$) on $\mathbb R^n$.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Laplace mechanism theorem: E05 (Dwork and Roth, 2014, &sect;3.3; baseline deck <code>backup/01-dp/dp2-pure-dp.html</code> pp28&ndash;38). E05 also lists the clipped-mean sensitivity $2R/n$ under replace-one adjacency.</p>
+</div>
+</article>
+
+<!-- S18 — Solution: Quantify Conditional Accuracy -->
+<article data-slide-id="S18">
+<h2>19. Solution: Quantify Conditional Accuracy</h2>
+<p class="pace">HW1 Q7(b): clipped mean &middot; &asymp;2.4 min &middot; elapsed &asymp;55 min</p>
+<p class="msg"><span class="kt">Message.</span> On bounded data the only error is the Laplace noise; with probability $0.9$ it is at most $2\ln10\cdot R/(n\varepsilon)$, so $C=2\ln10\approx4.605$.</p>
+<p>If every $x_i\in[-R,R]$ then $\mathrm{clip}_R(x_i)=x_i$, so $\bar c(D)=\mu(D)$ and $A_2(D)-\mu(D)=Z$.</p>
+<p>Recall the Laplace tail: for $Z\sim\mathrm{Lap}(b)$ and $s\ge0$,</p>
+<p>$$\Pr[|Z|\gt s]=2\int_s^\infty\frac1{2b}e^{-z/b}\,dz=e^{-s/b}.$$</p>
+<p>Set $e^{-s/b}=0.1$, so $s=b\ln10$. With $b=2R/(n\varepsilon)$,</p>
+<p>$$s=\frac{2\ln10\cdot R}{n\varepsilon},$$</p>
+<p>$$\Pr\big(|A_2(D)-\mu(D)|\le s\big)=0.9.$$</p>
+<p>So $C=2\ln10=4.60517\ldots\approx4.605$.</p>
+<p>Qualifier (muted line): there is no accuracy claim when some record lies outside $[-R,R]$; there the clipped mean can be biased, and only the privacy guarantee applies.</p>
+<div class="detail">
+<h3>Source and correction</h3>
+<p>Original solution <code>hw1.tex</code> lines 365&ndash;373: same constant $C=2\log10$. Its last line prints $\Pr(\cdots\le(2\log10)R/n\varepsilon)=0.1$, where the success probability is $0.9$ (the failure probability is $0.1$). Tail formula: E05 ($\Pr(|Z|\gt b\ln(1/\beta))=\beta$, with $\beta=0.1$ here).</p>
+</div>
+</article>
+
+<!-- S19 — Three Failures, Three Checks -->
+<article data-slide-id="S19">
+<h2>20. Three Failures, Three Checks</h2>
+<p class="pace">Check and close &middot; &asymp;4.2 min &middot; elapsed &asymp;59.2 min</p>
+<p class="msg"><span class="kt">Message.</span> A privacy proof can fail at the event, at the quantifiers, or at the domain of the sensitivity.</p>
+<p>Walk the three cards left to right. Support: a positive-probability interval $T=(b,b+1]$ that only one world reaches. Neighbours: means $0$ and $2t+1$, so the success intervals stay disjoint for all $t\ge0$. Clipping: clip, average, add noise, giving $\Delta_1=2R/n$ on all of $\mathbb R^n$.</p>
+<p>Each muted &ldquo;Corrected&rdquo; line names the change from the original Homework 1 solution. These are active adaptations in this session; the archived homework file is unchanged. The highlight states the domain rule: privacy on every input, accuracy only where promised.</p>
+</article>
+
+<!-- S20 — Questions -->
+<article data-slide-id="S20">
+<h2>21. Questions</h2>
+<p class="pace">Check and close &middot; &asymp;0.8 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> Discuss the guarantee domain: which promises hold for every input, and which only for bounded data?</p>
+<p>No new problem is assigned here.</p>
+</article>
+
+</body>
+</html>

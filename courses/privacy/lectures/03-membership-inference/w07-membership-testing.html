@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 7 &mdash; Membership Inference as Testing</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- w7l- scoped CSS --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes w7l-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: w7l-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; every figure label is an absolutely-positioned
+   span over the SVG. Percent coordinates come from the viewBox: left = x/W, top = y/H. */
+.w7l-fig { position:relative; width:100%; margin:0 auto; align-self:start; }
+.w7l-fig > svg { display:block; width:100%; height:auto; }
+.w7l-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.w7l-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.w7l-fig .fl-l { transform:translate(0,-50%); }
+.w7l-fig .fl-r { transform:translate(-100%,-50%); }
+.w7l-fig .fl-blue  { color:var(--yonsei-blue); }
+.w7l-fig .fl-grey  { color:#5a6673; }
+.w7l-fig .fl-red   { color:#d94040; }
+.w7l-flow { flex-wrap:nowrap; justify-content:center; gap:10px; }
+.w7l-flow .diagram-box { font-size:1.55rem; padding:12px 18px; }
+.w7l-card p { margin:6px 0; }
+.w7l-step { display:inline-block; min-width:1.7em; height:1.7em; line-height:1.7em; border-radius:50%;
+  background:var(--yonsei-blue); color:#fff; text-align:center; font-weight:600; margin-right:12px; }
+.w7l-steps p { margin:12px 0; }
+.w7l-two { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:6px; }
+.w7l-two .diagram-box { font-size:1.55rem; padding:10px 14px; margin:0 auto; max-width:460px; text-align:center; }
+.w7l-two .w7l-down { text-align:center; color:#999; font-size:1.6rem; line-height:1.2; margin:2px 0; }
+.w7l-tab { border-collapse:collapse; margin:6px auto 0; width:auto; }
+.w7l-tab th, .w7l-tab td { padding:14px 22px; text-align:center; border-bottom:1px solid var(--slate); }
+.w7l-tab th { color:var(--yonsei-blue); font-weight:600; font-size:1.25rem; text-transform:none; letter-spacing:0; }
+.w7l-tab td { font-size:1.55rem; }
+.w7l-tab td.w7l-rh { text-align:right; color:var(--gray-text); }
+.w7l-tab td.w7l-hi { font-weight:700; color:var(--yonsei-blue); }
+.w7l-sec .diagram-flow { justify-content:flex-start; margin-top:28px; }
+.w7l-sec .diagram-box { font-size:1.55rem; }
+.w7l-recall p { margin:6px 0; }
+.w7l-side { display:grid; grid-template-columns:1.15fr 1fr; gap:28px; align-items:start; }
+/* --- end w7l- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Membership Inference as Testing -->
+<div class="slide title-slide active" data-slide-id="S01">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Data Privacy &middot; Week 7</div>
+  <h1>Membership Inference<br>as Testing</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Two worlds, optimal tests and what differential privacy forbids</p>
+  <div class="spacer"></div>
+  <div class="diagram-flow w7l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">two worlds</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">best test</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">DP ceiling</div>
+  </div>
+  <div class="spacer"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide" data-slide-id="S02">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="display:grid;grid-template-rows:repeat(5,auto);gap:16px;margin-top:12px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Membership Experiments</div>
+        <div class="toc-sub">One record, two worlds, one decision</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Optimal Tests</div>
+        <div class="toc-sub">Neyman&ndash;Pearson with a boundary coin</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">DP Limits</div>
+        <div class="toc-sub">Every test&rsquo;s error rates are capped</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">04</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Reading Errors</div>
+        <div class="toc-sub">Base rates and the low-FPR corner</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">05</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Synthesis</div>
+        <div class="toc-sub">From the lemma to practical attacks</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — Membership Experiments -->
+<div class="slide section-slide left w7l-sec" data-slide-id="S03">
+  <div class="section-num">01</div>
+  <h1>Membership Experiments</h1>
+  <div class="divider"></div>
+  <p class="subtitle">One record, two worlds, one decision</p>
+  <div class="diagram-flow w7l-flow">
+    <div class="diagram-box">$D_0 = D$</div>
+    <div class="diagram-arrow">vs</div>
+    <div class="diagram-box">$D_1 = D \cup \{z\}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">say IN or OUT</div>
+  </div>
+</div>
+
+<!-- S04 — Training Releases a Model -->
+<div class="slide" data-slide-id="S04">
+  <h2>Training Releases a Model</h2>
+  <div class="divider"></div>
+  <p>Supervised learning: labelled records in, a fitted model out</p>
+  <div class="diagram-flow w7l-flow">
+    <div class="diagram-box">training data $D$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">algorithm $M$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">model $M(D)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">scores on queries</div>
+  </div>
+  <p>$M$ is randomized: initialization, minibatch order, added noise</p>
+  <div class="highlight">The question: does the release reveal whether one record was in $D$?</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;49; diagram by the speaker</div>
+</div>
+
+<!-- S05 — Only One Record Changes -->
+<div class="slide" data-slide-id="S05">
+  <h2>Only One Record Changes</h2>
+  <div class="divider"></div>
+  <p>Fix a dataset $D$ and a record $z \notin D$; both are known to the attacker</p>
+  <div class="w7l-two">
+    <div>
+      <div class="diagram-box">World 0 (OUT): $D_0 = D$</div>
+      <div class="w7l-down">&darr; $M$</div>
+      <div class="diagram-box">observation $Y \sim P_0$</div>
+    </div>
+    <div>
+      <div class="diagram-box filled">World 1 (IN): $D_1 = D \cup \{z\}$</div>
+      <div class="w7l-down">&darr; $M$</div>
+      <div class="diagram-box filled">observation $Y \sim P_1$</div>
+    </div>
+  </div>
+  <div class="highlight"><strong>Probability space:</strong> add/remove neighbours $D_0, D_1$; only $M$&rsquo;s coins are random</div>
+  <div class="cite">Course baseline mia1-foundations, pp.&nbsp;49&ndash;51; notation adapted; diagram by the speaker</div>
+</div>
+
+<!-- S06 — What the Attacker Observes -->
+<div class="slide" data-slide-id="S06">
+  <h2>What the Attacker Observes</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w7l-flow">
+    <div class="diagram-box">release $Y$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">test $\varphi(Y) \in [0,1]$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">say IN with prob. $\varphi(Y)$</div>
+  </div>
+  <div class="card w7l-card">
+    <p>$Y$ may be the whole model, or only its scores on $z$</p>
+    <p>$\varphi \in \{0,1\}$: deterministic test; values in between: a coin</p>
+  </div>
+  <div class="highlight">Score-only access is a modelling choice: it sees less than the whole model</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;50; Carlini et al., IEEE S&amp;P 2022, &sect;III</div>
+</div>
+
+<!-- S07 — Two Worlds, Two Decisions -->
+<div class="slide" data-slide-id="S07">
+  <h2>Two Worlds, Two Decisions</h2>
+  <div class="divider"></div>
+  <table class="w7l-tab">
+    <tr><th></th><th>say OUT</th><th>say IN</th></tr>
+    <tr><td class="w7l-rh">world 0 (OUT)</td><td>true negative $1-x$</td><td class="w7l-hi">false positive $x = E_0\varphi$</td></tr>
+    <tr><td class="w7l-rh">world 1 (IN)</td><td>false negative $\beta = 1-y$</td><td class="w7l-hi">true positive $y = E_1\varphi$</td></tr>
+  </table>
+  <p>Each row conditions on the world: FPR $x$, TPR $y$, FNR $\beta$</p>
+  <div class="highlight">Precision conditions on the decision instead: it is not the TPR</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;51; notation adapted (IN = 1)</div>
+</div>
+
+<!-- S08 — Thresholds Trace a Curve -->
+<div class="slide" data-slide-id="S08">
+  <h2>Thresholds Trace a Curve</h2>
+  <div class="divider"></div>
+  <p>Score $s(Y)$; say IN if $s(Y) &gt; t$. Each $t$ gives one point (FPR $x$, TPR $y$)</p>
+  <!-- Theoretical Gaussian scores: OUT N(0,1), IN N(1,1); x = 1 - Phi(t), y = 1 - Phi(t - 1), t = 4 .. -3.
+       viewBox 1000x440: X = 200 + 360 x, Y = 400 - 360 y. Polyline from checks/check-w07-membership-testing.py --plots (S08_curve). -->
+  <div class="w7l-fig" style="max-width:860px">
+    <svg viewBox="0 0 1000 440">
+      <rect x="200" y="40" width="360" height="360" fill="none" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="200" y1="400" x2="560" y2="40" stroke="#8a97a5" stroke-width="2" stroke-dasharray="8 7"/>
+      <polyline id="w7l-roc8" points="200.0,399.5 200.0,399.3 200.0,399.1 200.0,398.8 200.1,398.3 200.1,397.8 200.1,397.0 200.2,396.1 200.2,395.0 200.3,393.6 200.5,391.8 200.7,389.7 200.9,387.1 201.2,384.0 201.7,380.3 202.2,375.9 203.0,370.9 203.9,365.2 205.0,358.6 206.4,351.2 208.2,342.9 210.3,333.7 212.9,323.7 216.0,312.9 219.7,301.3 224.1,288.9 229.1,276.0 234.8,262.4 241.4,248.5 248.8,234.3 257.1,220.0 266.3,205.7 276.3,191.5 287.1,177.6 298.7,164.0 311.1,151.1 324.0,138.7 337.6,127.1 351.5,116.3 365.7,106.3 380.0,97.1 394.3,88.8 408.5,81.4 422.4,74.8 436.0,69.1 448.9,64.1 461.3,59.7 472.9,56.0 483.7,52.9 493.7,50.3 502.9,48.2 511.2,46.4 518.6,45.0 525.2,43.9 530.9,43.0 535.9,42.2 540.3,41.7 544.0,41.2 547.1,40.9 549.7,40.7 551.8,40.5 553.6,40.3 555.0,40.2 556.1,40.2 557.0,40.1 557.8,40.1 558.3,40.1 558.8,40.0 559.1,40.0 559.3,40.0 559.5,40.0" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="208.2" cy="342.9" r="8" fill="#d94040"/>
+      <circle cx="257.1" cy="220.0" r="8" fill="#d94040"/>
+      <circle cx="380.0" cy="97.1" r="8" fill="#d94040"/>
+    </svg>
+    <span class="fl fl-sub fl-red fl-r" style="left:19.00%;top:77.95%">$t=2$</span>
+    <span class="fl fl-sub fl-red fl-l" style="left:27.50%;top:55.00%">$t=1$</span>
+    <span class="fl fl-sub fl-red fl-r" style="left:36.50%;top:16.50%">$t=0$</span>
+    <span class="fl fl-sub" style="left:38.00%;top:96.59%">FPR $x$</span>
+    <span class="fl fl-sub fl-r" style="left:18.50%;top:50.00%">TPR $y$</span>
+    <span class="fl fl-sub" style="left:56.00%;top:95.00%">$1$</span>
+    <span class="fl fl-sub fl-r" style="left:19.00%;top:9.09%">$1$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:61.00%;top:34.09%">OUT score $\sim \mathcal N(0,1)$</span>
+    <span class="fl fl-sub fl-blue fl-l" style="left:61.00%;top:45.45%">IN score $\sim \mathcal N(1,1)$</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:61.00%;top:56.82%">dashed: chance $y = x$</span>
+  </div>
+  <p>The whole curve is the receiver operating characteristic (ROC)</p>
+  <div class="cite">Theoretical, not measured; diagram by the speaker (checks/check-w07-membership-testing.py)</div>
+</div>
+
+<!-- S09 — Signed Advantage -->
+<div class="slide" data-slide-id="S09">
+  <h2>Signed Advantage</h2>
+  <div class="divider"></div>
+  <p>Balanced prior: each world with probability $\tfrac12$</p>
+  <div class="w7l-side">
+    <div>
+      <div class="math-block" style="margin:8px 0">$$\begin{aligned} J &amp;= y - x \\ \mathrm{acc} &amp;= \tfrac12 y + \tfrac12 (1-x) = \tfrac{1+J}{2} \end{aligned}$$</div>
+      <p>Flip the test ($1-\varphi$): rates $(1-x, 1-y)$, gap $-J$</p>
+    </div>
+    <!-- ROC square: X = 120 + 320 x, Y = 400 - 340 y. A = (0.1, 0.7), its flip B = (0.9, 0.3). -->
+    <div class="w7l-fig" style="max-width:370px">
+      <svg viewBox="0 0 500 440">
+        <rect x="120" y="60" width="320" height="340" fill="none" stroke="#5a6673" stroke-width="2.5"/>
+        <line x1="120" y1="400" x2="440" y2="60" stroke="#8a97a5" stroke-width="2" stroke-dasharray="8 7"/>
+        <line x1="152" y1="162" x2="152" y2="366" stroke="#003876" stroke-width="3" stroke-dasharray="5 5"/>
+        <line x1="408" y1="298" x2="408" y2="94" stroke="#d94040" stroke-width="3" stroke-dasharray="5 5"/>
+        <circle cx="152" cy="162" r="9" fill="#003876"/>
+        <circle cx="408" cy="298" r="9" fill="#d94040"/>
+      </svg>
+      <span class="fl fl-sub fl-blue fl-l" style="left:34.00%;top:25.00%">$A$: $J = +0.6$</span>
+      <span class="fl fl-sub fl-red fl-r" style="left:86.40%;top:75.00%">flip: $J = -0.6$</span>
+      <span class="fl fl-sub" style="left:56.00%;top:96.59%">FPR $x$</span>
+      <span class="fl fl-sub fl-r" style="left:22.00%;top:52.27%">TPR $y$</span>
+    </div>
+  </div>
+  <div class="highlight">$|J| = 2\,\mathrm{acc} - 1$ only when $\mathrm{acc} \ge \tfrac12$; keep the sign</div>
+  <div class="cite">Corrects baseline mia1-foundations, pp.&nbsp;52&ndash;53 (absolute advantage); derivation by the speaker</div>
+</div>
+
+<!-- S10 — Optimal Tests -->
+<div class="slide section-slide left w7l-sec" data-slide-id="S10">
+  <div class="section-num">02</div>
+  <h1>Optimal Tests</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Neyman&ndash;Pearson with a boundary coin</p>
+  <div class="diagram-flow w7l-flow">
+    <div class="diagram-box">cap FPR at $\alpha_0$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">threshold $\tau$, coin $\gamma$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">most powerful</div>
+  </div>
+</div>
+
+<!-- S11 — The Testing Problem -->
+<div class="slide" data-slide-id="S11">
+  <h2>The Testing Problem</h2>
+  <div class="divider"></div>
+  <p>Fix a false-positive budget $\alpha_0$ with $0 &lt; \alpha_0 &lt; 1$</p>
+  <div class="math-block">$$\max_{\varphi}\; E_1\varphi \quad \text{subject to} \quad E_0\varphi \le \alpha_0, \qquad 0 \le \varphi \le 1$$</div>
+  <div class="diagram-flow w7l-flow">
+    <div class="diagram-box">size $E_0\varphi \le \alpha_0$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">maximize power $E_1\varphi$</div>
+  </div>
+  <div class="highlight">Asymmetric: we cap the rate of calling a non-member IN</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;61; notation adapted</div>
+</div>
+
+<!-- S12 — Densities and the Likelihood Ratio -->
+<div class="slide" data-slide-id="S12">
+  <h2>Densities and the Likelihood Ratio</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$p_i = \frac{dP_i}{d\mu} \;\; (i = 0, 1), \qquad \Lambda = \frac{p_1}{p_0} \;\text{ only on } \{p_0 &gt; 0\}$$</div>
+  <table class="w7l-tab">
+    <tr><th>where</th><th>meaning</th><th>treatment</th></tr>
+    <tr><td class="w7l-rh">$p_0 &gt; 0$</td><td>$\Lambda$ finite</td><td>compare $\Lambda$ with $\tau$</td></tr>
+    <tr><td class="w7l-rh">$p_0 = 0 &lt; p_1$</td><td>only world 1 explains it</td><td class="w7l-hi">always say IN</td></tr>
+    <tr><td class="w7l-rh">$p_0 = p_1 = 0$</td><td>never observed</td><td>irrelevant</td></tr>
+  </table>
+  <div class="cite">$\mu$: a common measure, e.g. counting or Lebesgue (or $P_0 + P_1$). Course baseline mia1-foundations, p.&nbsp;61</div>
+</div>
+
+<!-- S13 — The Neyman–Pearson Test -->
+<div class="slide" data-slide-id="S13">
+  <h2>The Neyman&ndash;Pearson Test</h2>
+  <div class="divider"></div>
+  <p>Threshold $\tau \in [0, \infty)$ and coin $\gamma \in [0,1]$; compare $p_1$ with $\tau p_0$</p>
+  <div class="math-block">$$\varphi_{\tau,\gamma}(t) = \begin{cases} 1 &amp; p_1(t) &gt; \tau\, p_0(t) \\ \gamma &amp; p_1(t) = \tau\, p_0(t) \\ 0 &amp; p_1(t) &lt; \tau\, p_0(t) \end{cases}$$</div>
+  <div class="highlight">Where $p_0 &gt; 0$: say IN when $\Lambda &gt; \tau$. No division is ever needed</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;62; randomized form, derivation by the speaker</div>
+</div>
+
+<!-- S14 — Choosing the Threshold -->
+<div class="slide" data-slide-id="S14">
+  <h2>Choosing the Threshold</h2>
+  <div class="divider"></div>
+  <p>Take $\tau = \inf\{u \ge 0 : P_0(\Lambda &gt; u) \le \alpha_0\}$; then $\;P_0(\Lambda &gt; \tau) \le \alpha_0 \le P_0(\Lambda \ge \tau)$</p>
+  <!-- G(u) = P0(Lambda > u) for the illustrative law: Lambda = 0.4, 1, 2.5 with P0-masses 0.5, 0.3, 0.2.
+       viewBox 1000x440: X = 200 + 200 u, Y = 380 - 300 G. alpha0 = 0.35 at Y = 275. Steps from --plots (S14_segs). -->
+  <div class="w7l-fig" style="max-width:780px">
+    <svg viewBox="0 0 1000 440">
+      <line x1="200" y1="380" x2="820" y2="380" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="200" y1="60" x2="200" y2="380" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="200" y1="275" x2="820" y2="275" stroke="#d94040" stroke-width="2.5" stroke-dasharray="10 7"/>
+      <line x1="280" y1="80" x2="280" y2="230" stroke="#b8c4d2" stroke-width="2" stroke-dasharray="4 5"/>
+      <line x1="400" y1="230" x2="400" y2="320" stroke="#b8c4d2" stroke-width="2" stroke-dasharray="4 5"/>
+      <line x1="700" y1="320" x2="700" y2="380" stroke="#b8c4d2" stroke-width="2" stroke-dasharray="4 5"/>
+      <line x1="200" y1="80" x2="280" y2="80" stroke="#003876" stroke-width="5"/>
+      <line x1="280" y1="230" x2="400" y2="230" stroke="#003876" stroke-width="5"/>
+      <line x1="400" y1="320" x2="700" y2="320" stroke="#003876" stroke-width="5"/>
+      <line x1="700" y1="380" x2="800" y2="380" stroke="#003876" stroke-width="5"/>
+      <circle cx="200" cy="80" r="7" fill="#003876"/>
+      <circle cx="280" cy="230" r="7" fill="#003876"/>
+      <circle cx="400" cy="320" r="7" fill="#003876"/>
+      <circle cx="700" cy="380" r="7" fill="#003876"/>
+      <circle cx="280" cy="80" r="7" fill="#ffffff" stroke="#003876" stroke-width="3"/>
+      <circle cx="400" cy="230" r="7" fill="#ffffff" stroke="#003876" stroke-width="3"/>
+      <circle cx="700" cy="320" r="7" fill="#ffffff" stroke="#003876" stroke-width="3"/>
+    </svg>
+    <span class="fl fl-blue fl-l" style="left:30.50%;top:13.64%">$P_0(\Lambda &gt; u)$</span>
+    <span class="fl fl-sub" style="left:20.00%;top:92.05%">$0$</span>
+    <span class="fl fl-sub" style="left:28.00%;top:92.05%">$0.4$</span>
+    <span class="fl fl-sub" style="left:40.00%;top:92.05%">$\tau = 1$</span>
+    <span class="fl fl-sub" style="left:70.00%;top:92.05%">$2.5$</span>
+    <span class="fl fl-sub" style="left:84.00%;top:86.36%">$u$</span>
+    <span class="fl fl-sub fl-r" style="left:18.50%;top:18.18%">$1$</span>
+    <span class="fl fl-sub fl-r" style="left:18.50%;top:86.36%">$0$</span>
+    <span class="fl fl-red fl-l" style="left:83.00%;top:62.50%">$\alpha_0$</span>
+    <span class="fl fl-sub fl-l" style="left:41.50%;top:48.86%">$P_0(\Lambda \ge 1) = 0.5$</span>
+    <span class="fl fl-sub fl-l" style="left:41.50%;top:79.55%">$P_0(\Lambda &gt; 1) = 0.2$</span>
+  </div>
+  <div class="highlight">$\tau$ exists because $P_0(\Lambda &lt; \infty) = 1$; $\tau = 0$ can occur</div>
+  <div class="cite">Illustrative law, $\alpha_0 = 0.35$; course baseline mia1-foundations, p.&nbsp;64, corrected; diagram by the speaker</div>
+</div>
+
+<!-- S15 — Setting the Coin -->
+<div class="slide" data-slide-id="S15">
+  <h2>Setting the Coin</h2>
+  <div class="divider"></div>
+  <p>Exact size needs $E_0\varphi^* = P_0(\Lambda &gt; \tau) + \gamma\, P_0(\Lambda = \tau) = \alpha_0$</p>
+  <div class="math-block">$$\gamma\, P_0(\Lambda = \tau) \;=\; \alpha_0 - P_0(\Lambda &gt; \tau)$$</div>
+  <div class="card w7l-card">
+    <p><strong>Boundary mass &gt; 0:</strong> solve for $\gamma$; the bracket gives $\gamma \in [0,1]$</p>
+    <p><strong>Boundary mass = 0:</strong> the bracket forces equality; any $\gamma$ works</p>
+  </div>
+  <div class="highlight">Ties concern $\Lambda$, not the data: continuous data can still tie</div>
+  <div class="cite">Corrects baseline mia1-foundations, p.&nbsp;67 ("only for discrete data"); derivation by the speaker</div>
+</div>
+
+<!-- S16 — A Three-Point Example -->
+<div class="slide" data-slide-id="S16">
+  <h2>A Three-Point Example</h2>
+  <div class="divider"></div>
+  <p>Observation $t \in \{0, 1, 2\}$, counting measure</p>
+  <table class="w7l-tab">
+    <tr><th></th><th>$t = 0$</th><th>$t = 1$</th><th>$t = 2$</th></tr>
+    <tr><td class="w7l-rh">$P_0$ (OUT)</td><td>$0.5$</td><td>$0.3$</td><td>$0.2$</td></tr>
+    <tr><td class="w7l-rh">$P_1$ (IN)</td><td>$0.2$</td><td>$0.3$</td><td>$0.5$</td></tr>
+    <tr><td class="w7l-rh">$\Lambda = p_1/p_0$</td><td>$0.4$</td><td class="w7l-hi">$1$</td><td>$2.5$</td></tr>
+  </table>
+  <div class="cite">Illustrative law, not data; calculation by the speaker (checks/check-w07-membership-testing.py)</div>
+</div>
+
+<!-- S17a — Bracket and Coin at α₀ = 0.35 -->
+<div class="slide" data-slide-id="S17a">
+  <h2>Bracket and Coin at $\alpha_0 = 0.35$</h2>
+  <div class="divider"></div>
+  <p>Try $\tau = 1$, the middle ratio</p>
+  <div class="math-block">$$\begin{aligned} P_0(\Lambda &gt; 1) = 0.2 \;&amp;\le\; 0.35 \;\le\; 0.5 = P_0(\Lambda \ge 1) \\ \gamma &amp;= \frac{0.35 - 0.2}{0.3} = 0.5 \\ \varphi^* &amp;= (0,\; 0.5,\; 1) \end{aligned}$$</div>
+  <div class="highlight">No deterministic test has size exactly $0.35$: the coin is needed</div>
+  <div class="cite">Illustrative law; calculation by the speaker (checks/check-w07-membership-testing.py)</div>
+</div>
+
+<!-- S17b — Size 0.35, Power 0.65 -->
+<div class="slide" data-slide-id="S17b">
+  <h2>Size 0.35, Power 0.65</h2>
+  <div class="divider"></div>
+  <div class="w7l-side">
+    <div class="math-block">$$\begin{aligned} x &amp;= 0.2 + 0.5 \cdot 0.3 = 0.35 \\ y &amp;= 0.5 + 0.5 \cdot 0.3 = 0.65 \\ J &amp;= 0.30, \quad \mathrm{acc} = 0.65 \end{aligned}$$</div>
+    <!-- Deterministic likelihood-ratio tests (0,0), (0.2,0.5), (0.5,0.8), (1,1); the coin interpolates.
+         X = 120 + 320 x, Y = 400 - 340 y (S17_frontier in --plots). -->
+    <div class="w7l-fig" style="max-width:330px">
+      <svg viewBox="0 0 500 440">
+        <rect x="120" y="60" width="320" height="340" fill="none" stroke="#5a6673" stroke-width="2.5"/>
+        <polyline id="w7l-np17" points="120.0,400.0 184.0,230.0 280.0,128.0 440.0,60.0" fill="none" stroke="#003876" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="184" cy="230" r="8" fill="#5a6673"/>
+        <circle cx="280" cy="128" r="8" fill="#5a6673"/>
+        <circle cx="232" cy="179" r="10" fill="#d94040"/>
+      </svg>
+      <span class="fl fl-sub fl-red fl-l" style="left:49.20%;top:42.05%">$(0.35,\ 0.65)$</span>
+      <span class="fl fl-sub fl-grey fl-l" style="left:39.20%;top:55.68%">$(0.2,\ 0.5)$</span>
+      <span class="fl fl-sub fl-grey fl-r" style="left:54.00%;top:26.00%">$(0.5,\ 0.8)$</span>
+      <span class="fl fl-sub" style="left:56.00%;top:96.59%">FPR $x$</span>
+      <span class="fl fl-sub fl-r" style="left:22.00%;top:52.27%">TPR $y$</span>
+    </div>
+  </div>
+  <div class="highlight">The coin mixes two deterministic tests: $(0.35, 0.65)$ lies on their segment</div>
+  <div class="cite">Illustrative law; calculation and diagram by the speaker (checks/check-w07-membership-testing.py)</div>
+</div>
+
+<!-- S18 — The Neyman–Pearson Lemma -->
+<div class="slide" data-slide-id="S18">
+  <h2>The Neyman&ndash;Pearson Lemma</h2>
+  <div class="divider"></div>
+  <div class="card w7l-card">
+    <h3>Theorem (randomized form).</h3>
+    <p>$P_0, P_1$ have densities $p_0, p_1$ with respect to a common measure $\mu$; $\;0 &lt; \alpha_0 &lt; 1$</p>
+    <p>Let $\varphi^* = \varphi_{\tau,\gamma}$ with $\tau \in [0,\infty)$, $\gamma \in [0,1]$ and $E_0\varphi^* = \alpha_0$. Then</p>
+    <div class="math-block">$$E_1\varphi^* \;\ge\; E_1\varphi \quad \text{for every test } \varphi \text{ with } E_0\varphi \le \alpha_0$$</div>
+  </div>
+  <div class="highlight">Such $\tau$ and $\gamma$ always exist: the bracket, then the coin</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;62; statement made explicit by the speaker</div>
+</div>
+
+<!-- S19 — Proof Setup -->
+<div class="slide" data-slide-id="S19">
+  <h2>Proof Setup</h2>
+  <div class="divider"></div>
+  <p>Competitor $\varphi$ with size $\alpha = E_0\varphi \le \alpha_0$ and power $\pi = E_1\varphi$; $\;\pi^* = E_1\varphi^*$</p>
+  <div class="math-block">$$I(t) = \big(\varphi^*(t) - \varphi(t)\big)\,\big(p_1(t) - \tau\, p_0(t)\big)$$</div>
+  <div class="highlight">Goal $\pi^* \ge \pi$: show $I \ge 0$ everywhere, then integrate</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;65; derivation by the speaker</div>
+</div>
+
+<!-- S20 — Proof Route -->
+<div class="slide" data-slide-id="S20">
+  <h2>Proof Route</h2>
+  <div class="divider"></div>
+  <p>Split the observations by the sign of $p_1 - \tau p_0$</p>
+  <div class="w7l-steps">
+    <p><span class="w7l-step">1</span><strong>Above</strong> ($p_1 &gt; \tau p_0$): $I \ge 0$</p>
+    <p><span class="w7l-step">2</span><strong>Below</strong> ($p_1 &lt; \tau p_0$): $I \ge 0$</p>
+    <p><span class="w7l-step">3</span><strong>Tie</strong> ($p_1 = \tau p_0$): $I = 0$</p>
+    <p><span class="w7l-step">4</span><strong>Integrate:</strong> $\int I\,d\mu = \pi^* - \pi - \tau(\alpha_0 - \alpha)$</p>
+    <p><span class="w7l-step">5</span><strong>Conclude:</strong> $\pi^* - \pi \ge \tau(\alpha_0 - \alpha) \ge 0$</p>
+  </div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;63</div>
+</div>
+
+<!-- S21 — Proof, Step 1: Above the Boundary -->
+<div class="slide" data-slide-id="S21">
+  <h2>Proof, Step 1: Above the Boundary</h2>
+  <div class="divider"></div>
+  <p>Where $p_1(t) &gt; \tau p_0(t)$, the test says IN: $\varphi^*(t) = 1$</p>
+  <div class="math-block">$$\underbrace{1 - \varphi(t)}_{\ge\, 0} \;\cdot\; \underbrace{p_1(t) - \tau p_0(t)}_{&gt;\, 0} \;\ge\; 0$$</div>
+  <div class="highlight">Includes $p_0 = 0 &lt; p_1$: no ratio is used</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;65; derivation by the speaker</div>
+</div>
+
+<!-- S22 — Proof, Step 2: Below the Boundary -->
+<div class="slide" data-slide-id="S22">
+  <h2>Proof, Step 2: Below the Boundary</h2>
+  <div class="divider"></div>
+  <p>Where $p_1(t) &lt; \tau p_0(t)$, the test says OUT: $\varphi^*(t) = 0$</p>
+  <div class="math-block">$$\underbrace{0 - \varphi(t)}_{\le\, 0} \;\cdot\; \underbrace{p_1(t) - \tau p_0(t)}_{&lt;\, 0} \;\ge\; 0$$</div>
+  <div class="highlight">Both factors are nonpositive, so the product is nonnegative</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;65; derivation by the speaker</div>
+</div>
+
+<!-- S23 — Proof, Step 3: On the Boundary -->
+<div class="slide" data-slide-id="S23">
+  <h2>Proof, Step 3: On the Boundary</h2>
+  <div class="divider"></div>
+  <p>Where $p_1(t) = \tau p_0(t)$, the test flips the coin: $\varphi^*(t) = \gamma$</p>
+  <div class="math-block">$$I(t) = \big(\gamma - \varphi(t)\big) \cdot 0 = 0$$</div>
+  <div class="highlight">$\gamma$ does not matter here; it only fixes the size</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;65; derivation by the speaker</div>
+</div>
+
+<!-- S24 — Proof, Step 4: Integrate -->
+<div class="slide" data-slide-id="S24">
+  <h2>Proof, Step 4: Integrate</h2>
+  <div class="divider"></div>
+  <p>$I \ge 0$ everywhere, so $\int I\,d\mu \ge 0$; expand the product</p>
+  <div class="math-block">$$\begin{aligned} \int I\,d\mu &amp;= \int (\varphi^* - \varphi)\,p_1\,d\mu \;-\; \tau \int (\varphi^* - \varphi)\,p_0\,d\mu \\ &amp;= (\pi^* - \pi) - \tau(\alpha_0 - \alpha) \\ &amp;\ge 0 \end{aligned}$$</div>
+  <div class="highlight">Used: $E_i\varphi = \int \varphi\, p_i\,d\mu$ and exact size $E_0\varphi^* = \alpha_0$</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;66; derivation by the speaker</div>
+</div>
+
+<!-- S25 — Proof, Step 5: Conclude -->
+<div class="slide" data-slide-id="S25">
+  <h2>Proof, Step 5: Conclude</h2>
+  <div class="divider"></div>
+  <p>Rearrange, then use $\tau \ge 0$ and $\alpha \le \alpha_0$</p>
+  <div class="math-block">$$\pi^* - \pi \;\ge\; \tau\,(\alpha_0 - \alpha) \;\ge\; 0$$</div>
+  <div class="highlight">So $\pi^* \ge \pi$: no test of size at most $\alpha_0$ is more powerful &#8718;</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;67; derivation by the speaker</div>
+</div>
+
+<!-- S26 — Recap: The Whole Chain -->
+<div class="slide" data-slide-id="S26">
+  <h2>Recap: The Whole Chain</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \pi^* - \pi &amp;\stackrel{(1)\ \text{expand}}{=} \int I\,d\mu + \tau(\alpha_0 - \alpha) \\ &amp;\stackrel{(2)\ \text{signs}}{\ge} \tau(\alpha_0 - \alpha) \\ &amp;\stackrel{(3)\ \tau \ge 0,\ \alpha \le \alpha_0}{\ge} 0 \end{aligned}$$</div>
+  <p>(1) exact size &middot; (2) three sign cases &middot; (3) finite $\tau$, size cap</p>
+  <div class="highlight">Each step names the hypothesis it uses</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;68; derivation by the speaker</div>
+</div>
+
+<!-- S27 — Optimal for Which Observation? -->
+<div class="slide" data-slide-id="S27">
+  <h2>Optimal for Which Observation?</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w7l-flow">
+    <div class="diagram-box">full release $Y$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">statistic $T(Y)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">fitted laws of $T$</div>
+  </div>
+  <div class="card w7l-card">
+    <p><strong>Approximation 1:</strong> a score $T(Y)$ can discard information in $Y$</p>
+    <p><strong>Approximation 2:</strong> fitted laws of $T$ can differ from the true ones</p>
+  </div>
+  <div class="highlight">The lemma is optimal only for the true laws of the observation used</div>
+  <div class="cite">Scope note by the speaker</div>
+</div>
+
+<!-- S28 — DP Limits -->
+<div class="slide section-slide left w7l-sec" data-slide-id="S28">
+  <div class="section-num">03</div>
+  <h1>DP Limits</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Every test&rsquo;s error rates are capped</p>
+  <div class="diagram-flow w7l-flow">
+    <div class="diagram-box">$(\varepsilon, \delta)$-DP</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">two event bounds</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">ROC ceiling</div>
+  </div>
+</div>
+
+<!-- S29 — Recall Approximate DP -->
+<div class="slide" data-slide-id="S29">
+  <h2>Recall Approximate DP</h2>
+  <div class="divider"></div>
+  <div class="card w7l-recall">
+    <h3>Recall (approximate differential privacy).</h3>
+    <p>$\varepsilon \ge 0$, $\;0 \le \delta &lt; 1$; add/remove neighbours $D_0 = D$, $D_1 = D \cup \{z\}$; $P_i$ = law of $M(D_i)$</p>
+    <p>For every such pair and every event $S$, <strong>both</strong> directions:</p>
+    <div class="math-block">$$P_1(S) \le e^{\varepsilon} P_0(S) + \delta \qquad \text{and} \qquad P_0(S) \le e^{\varepsilon} P_1(S) + \delta$$</div>
+  </div>
+  <div class="highlight"><strong>Probability space:</strong> back to the fixed pair; only $M$ is random</div>
+  <div class="cite">Course baseline mia1-foundations, p.&nbsp;73; add/remove form stated by the speaker</div>
+</div>
+
+<!-- S30 — Direction 1: Cap the TPR -->
+<div class="slide" data-slide-id="S30">
+  <h2>Direction 1: Cap the TPR</h2>
+  <div class="divider"></div>
+  <p>Deterministic test: say IN exactly on the rejection event $S$; $\;x = P_0(S)$, $y = P_1(S)$</p>
+  <div class="math-block">$$y = P_1(S) \;\le\; e^{\varepsilon} P_0(S) + \delta \;=\; e^{\varepsilon} x + \delta$$</div>
+  <div class="highlight">World 1 on the left: DP from $D_1$ towards $D_0$</div>
+  <div class="cite">Kairouz, Oh, Viswanath, ICML 2015, Thm 2.1; course baseline mia1-foundations, p.&nbsp;76</div>
+</div>
+
+<!-- S31 — Direction 2: Cap the Complement -->
+<div class="slide" data-slide-id="S31">
+  <h2>Direction 2: Cap the Complement</h2>
+  <div class="divider"></div>
+  <p>Same test; apply DP to the complement $S^c$, world 0 on the left</p>
+  <div class="math-block">$$1 - x = P_0(S^c) \;\le\; e^{\varepsilon} P_1(S^c) + \delta \;=\; e^{\varepsilon}(1 - y) + \delta$$</div>
+  <div class="highlight">The complement bounds the missed-member rate</div>
+  <div class="cite">Kairouz, Oh, Viswanath, ICML 2015, Thm 2.1; course baseline mia1-foundations, p.&nbsp;77</div>
+</div>
+
+<!-- S32 — Two Linear Constraints -->
+<div class="slide" data-slide-id="S32">
+  <h2>Two Linear Constraints</h2>
+  <div class="divider"></div>
+  <p>Rewrite both bounds with the miss rate $\beta = 1 - y$</p>
+  <div class="math-block">$$\begin{aligned} \beta + e^{\varepsilon} x &amp;\ge 1 - \delta \\ x + e^{\varepsilon} \beta &amp;\ge 1 - \delta \end{aligned}$$</div>
+  <div class="highlight">The two error rates cannot both be small</div>
+  <div class="cite">Kairouz, Oh, Viswanath, ICML 2015, Thm 2.1; course baseline mia1-foundations, p.&nbsp;77</div>
+</div>
+
+<!-- S33 — The ROC Ceiling -->
+<div class="slide" data-slide-id="S33">
+  <h2>The ROC Ceiling</h2>
+  <div class="divider"></div>
+  <p>Solve both constraints for $y$ and add $y \le 1$</p>
+  <div class="math-block">$$y \;\le\; \min\big\{\,1,\;\; e^{\varepsilon} x + \delta,\;\; 1 - e^{-\varepsilon}(1 - \delta - x)\,\big\}$$</div>
+  <div class="card w7l-card">
+    <p><strong>Necessary:</strong> every test on every add/remove pair obeys it</p>
+    <p><strong>Not attainable in general:</strong> a given mechanism may sit far below</p>
+  </div>
+  <div class="cite">Kairouz, Oh, Viswanath, ICML 2015, Thm 2.1; course baseline mia1-foundations, p.&nbsp;78</div>
+</div>
+
+<!-- S34 — DP Caps the Whole Curve -->
+<div class="slide" data-slide-id="S34">
+  <h2>DP Caps the Whole Curve</h2>
+  <div class="divider"></div>
+  <p>$\varepsilon = \ln 2$, $\delta = 0.01$: $\;y \le \min\{1,\; 2x + 0.01,\; 0.505 + 0.5x\}$</p>
+  <!-- Ceiling for eps = ln 2, delta = 0.01: vertices (0,.01) (.33,.67) (.99,1) (1,1).
+       viewBox 1000x460: X = 300 + 380 x, Y = 420 - 380 y. Polyline from --plots (S34_ceiling). -->
+  <div class="w7l-fig" style="max-width:820px">
+    <svg viewBox="0 0 1000 460">
+      <polygon points="300,416.2 425.4,165.4 676.2,40 300,40" fill="#d94040" fill-opacity="0.12"/>
+      <rect x="300" y="40" width="380" height="380" fill="none" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="300" y1="420" x2="680" y2="40" stroke="#8a97a5" stroke-width="2" stroke-dasharray="8 7"/>
+      <polyline id="w7l-ceil34" points="300.0,416.2 425.4,165.4 676.2,40.0 680.0,40.0" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="300.4" cy="415.4" r="8" fill="#d94040"/>
+      <circle cx="642.0" cy="57.1" r="8" fill="#d94040"/>
+      <circle cx="425.4" cy="165.4" r="8" fill="#003876"/>
+    </svg>
+    <span class="fl fl-red" style="left:41.00%;top:17.39%">excluded</span>
+    <span class="fl fl-sub fl-l" style="left:70.00%;top:76.09%">kink $(0.33,\ 0.67)$</span>
+    <span class="fl fl-sub fl-red fl-l" style="left:35.00%;top:87.00%">$x = 0.001$: $y \le 0.012$</span>
+    <span class="fl fl-sub fl-red fl-l" style="left:69.50%;top:13.04%">$x = 0.9$: $y \le 0.955$</span>
+    <span class="fl fl-sub fl-blue fl-l" style="left:70.00%;top:54.35%">DP ceiling</span>
+    <span class="fl fl-sub fl-grey fl-l" style="left:70.00%;top:65.22%">dashed: chance</span>
+    <span class="fl fl-sub" style="left:49.00%;top:96.74%">FPR $x$</span>
+    <span class="fl fl-sub fl-r" style="left:28.50%;top:50.00%">TPR $y$</span>
+    <span class="fl fl-sub" style="left:68.00%;top:95.65%">$1$</span>
+    <span class="fl fl-sub fl-r" style="left:29.00%;top:8.70%">$1$</span>
+  </div>
+  <div class="cite">Theoretical ceiling; Kairouz, Oh, Viswanath, ICML 2015, Thm 2.1; diagram by the speaker</div>
+</div>
+
+<!-- S35 — Low FPR: The Direct Term Binds -->
+<div class="slide" data-slide-id="S35">
+  <h2>Low FPR: The Direct Term Binds</h2>
+  <div class="divider"></div>
+  <table class="w7l-tab">
+    <tr><th>term</th><th>value at $x = 0.001$</th></tr>
+    <tr><td class="w7l-rh">$2x + 0.01$</td><td class="w7l-hi">$0.012$ (minimum)</td></tr>
+    <tr><td class="w7l-rh">$0.505 + 0.5x$</td><td>$0.5055$</td></tr>
+    <tr><td class="w7l-rh">$1$</td><td>$1$</td></tr>
+  </table>
+  <div class="highlight">TPR at most $1.2\%$ at FPR $0.1\%$; most of it is $\delta = 0.01$</div>
+  <div class="cite">$\varepsilon = \ln 2$, $\delta = 0.01$; calculation by the speaker (checks/check-w07-membership-testing.py)</div>
+</div>
+
+<!-- S36 — High FPR: The Complement Term Binds -->
+<div class="slide" data-slide-id="S36">
+  <h2>High FPR: The Complement Term Binds</h2>
+  <div class="divider"></div>
+  <table class="w7l-tab">
+    <tr><th>term</th><th>value at $x = 0.9$</th></tr>
+    <tr><td class="w7l-rh">$2x + 0.01$</td><td>$1.81$</td></tr>
+    <tr><td class="w7l-rh">$0.505 + 0.5x$</td><td class="w7l-hi">$0.955$ (minimum)</td></tr>
+    <tr><td class="w7l-rh">$1$</td><td>$1$</td></tr>
+  </table>
+  <div class="highlight">Calling $90\%$ of non-members IN still misses at least $4.5\%$ of members</div>
+  <div class="cite">$\varepsilon = \ln 2$, $\delta = 0.01$; calculation by the speaker (checks/check-w07-membership-testing.py)</div>
+</div>
+
+<!-- S37 — Randomized Tests Obey the Same Bounds -->
+<div class="slide" data-slide-id="S37">
+  <h2>Randomized Tests Obey the Same Bounds</h2>
+  <div class="divider"></div>
+  <p>Draw $U \sim \mathrm{Unif}[0,1]$ independent of $M$; say IN iff $U \le \varphi(Y)$</p>
+  <div class="math-block">$$\begin{aligned} y = P(U \le \varphi(Y) \mid \text{world } 1) &amp;= \int_0^1 P_1\big(\varphi(Y) \ge u\big)\,du \\ &amp;\le \int_0^1 \Big(e^{\varepsilon} P_0\big(\varphi(Y) \ge u\big) + \delta\Big)\,du \\ &amp;= e^{\varepsilon} x + \delta \end{aligned}$$</div>
+  <div class="highlight">Post-processing with an independent coin; the complement bound is identical</div>
+  <div class="cite">Kairouz, Oh, Viswanath, ICML 2015, &sect;2; derivation by the speaker</div>
+</div>
+
+<!-- S38 — What δ Allows at Zero FPR -->
+<div class="slide" data-slide-id="S38">
+  <h2>What $\delta$ Allows at Zero FPR</h2>
+  <div class="divider"></div>
+  <p>Zoom on $x \le 0.05$, $\varepsilon = \ln 2$: ceilings $2x$ ($\delta = 0$) and $2x + 0.01$</p>
+  <!-- Zoom x in [0, .05], y in [0, .12]. viewBox 1000x460: X = 260 + 10000 x, Y = 420 - 3000 y.
+       Lines from --plots (S38_d0, S38_d1). -->
+  <div class="w7l-fig" style="max-width:690px">
+    <svg viewBox="0 0 1000 460">
+      <rect x="260" y="60" width="500" height="360" fill="none" stroke="#5a6673" stroke-width="2.5"/>
+      <polyline id="w7l-d0" points="260.0,420.0 760.0,120.0" fill="none" stroke="#d94040" stroke-width="5" stroke-dasharray="14 8"/>
+      <polyline id="w7l-d1" points="260.0,390.0 760.0,90.0" fill="none" stroke="#003876" stroke-width="5"/>
+      <circle cx="260" cy="390" r="9" fill="#003876"/>
+      <circle cx="260" cy="420" r="9" fill="#d94040"/>
+    </svg>
+    <span class="fl fl-blue fl-r" style="left:59.00%;top:35.90%">$\delta = 0.01$</span>
+    <span class="fl fl-red fl-l" style="left:64.00%;top:71.74%">$\delta = 0$</span>
+    <span class="fl fl-sub fl-blue fl-r" style="left:24.50%;top:84.78%">$0.01$</span>
+    <span class="fl fl-sub fl-red fl-r" style="left:24.50%;top:91.30%">$0$</span>
+    <span class="fl fl-sub" style="left:51.00%;top:96.74%">FPR $x$</span>
+    <span class="fl fl-sub" style="left:76.00%;top:96.74%">$0.05$</span>
+    <span class="fl fl-sub fl-r" style="left:24.50%;top:52.17%">TPR $y$</span>
+    <span class="fl fl-sub fl-r" style="left:24.50%;top:13.04%">$0.12$</span>
+  </div>
+  <div class="highlight">$\delta = 0$: zero FPR forces zero TPR. $\delta = 0.01$: TPR up to $0.01$</div>
+  <div class="cite">Theoretical ceilings; Kairouz, Oh, Viswanath, ICML 2015, Thm 2.1; diagram by the speaker</div>
+</div>
+
+<!-- S39 — One ROC Cannot Certify DP -->
+<div class="slide" data-slide-id="S39">
+  <h2>One ROC Cannot Certify DP</h2>
+  <div class="divider"></div>
+  <div class="grid-2">
+    <div class="card w7l-card">
+      <h3>An attack&rsquo;s ROC</h3>
+      <p>One pair $(D, z)$</p>
+      <p>One score, one family of thresholds</p>
+    </div>
+    <div class="card w7l-card">
+      <h3>The DP guarantee</h3>
+      <p>Every neighbouring pair, both orders</p>
+      <p>Every test, every event $S$</p>
+    </div>
+  </div>
+  <div class="highlight">Below the ceiling for one pair: consistent with DP, not a proof of it</div>
+  <div class="cite">Kairouz, Oh, Viswanath, ICML 2015, &sect;2; course baseline mia1-foundations, pp.&nbsp;83&ndash;85</div>
+</div>
+
+<!-- S40 — When an Attack Refutes a Claim -->
+<div class="slide" data-slide-id="S40">
+  <h2>When an Attack Refutes a Claim</h2>
+  <div class="divider"></div>
+  <p>First the pair must match the claim (here add/remove neighbours)</p>
+  <div class="grid-2">
+    <div class="card w7l-card">
+      <h3>Exact rates</h3>
+      <p>True $(x, y)$ above the ceiling for that pair: the claim is false</p>
+    </div>
+    <div class="card w7l-card">
+      <h3>Empirical audit</h3>
+      <p>Valid confidence bounds above the ceiling: rejected at that stated confidence</p>
+    </div>
+  </div>
+  <div class="highlight">Noisy plug-in rates above the ceiling are not, alone, a violation</div>
+  <div class="cite">Corrects baseline mia1-foundations, p.&nbsp;86 (plug-in audit); Carlini et al., IEEE S&amp;P 2022, &sect;III</div>
+</div>
+
+<!-- S41 — Reading Errors -->
+<div class="slide section-slide left w7l-sec" data-slide-id="S41">
+  <div class="section-num">04</div>
+  <h1>Reading Errors</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Base rates and the low-FPR corner</p>
+  <div class="diagram-flow w7l-flow">
+    <div class="diagram-box">prior $\rho$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">low FPR</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">held-out evidence</div>
+  </div>
+</div>
+
+<!-- S42 — Precision Depends on the Prior -->
+<div class="slide" data-slide-id="S42">
+  <h2>Precision Depends on the Prior</h2>
+  <div class="divider"></div>
+  <p><strong>New probability space:</strong> a random candidate from a pool with member fraction $\rho$</p>
+  <div class="math-block">$$\Pr(\text{member} \mid \text{say IN}) = \frac{\rho\, y}{\rho\, y + (1-\rho)\, x} \qquad (\text{denominator} &gt; 0)$$</div>
+  <div class="highlight">Same $(x, y)$, different $\rho$, different precision; a balanced benchmark fixes $\rho = \tfrac12$</div>
+  <div class="cite">Bayes&rsquo; rule; Carlini et al., IEEE S&amp;P 2022, &sect;III</div>
+</div>
+
+<!-- S43 — 100 Members Among 10,000 -->
+<div class="slide" data-slide-id="S43">
+  <h2>100 Members Among 10,000</h2>
+  <div class="divider"></div>
+  <p>Illustrative pool, $\rho = 0.01$; test with $y = 0.8$, $x = 0.01$</p>
+  <table class="w7l-tab">
+    <tr><th></th><th>say IN</th><th>say OUT</th><th>total</th></tr>
+    <tr><td class="w7l-rh">members</td><td class="w7l-hi">80</td><td>20</td><td>100</td></tr>
+    <tr><td class="w7l-rh">non-members</td><td class="w7l-hi">99</td><td>9,801</td><td>9,900</td></tr>
+  </table>
+  <div class="highlight">Precision $80/179 \approx 44.7\%$: most IN calls are wrong</div>
+  <div class="cite">Hypothetical counts, not study data; calculation by the speaker</div>
+</div>
+
+<!-- S44 — The Low-FPR Corner -->
+<div class="slide" data-slide-id="S44">
+  <h2>The Low-FPR Corner</h2>
+  <div class="divider"></div>
+  <p>Theoretical scores: OUT $\mathcal N(0,1)$, IN $\mathcal N(1,1)$; right panel zooms on FPR $\le 0.05$</p>
+  <!-- Left: X = 100 + 300 x, Y = 360 - 300 y. Right (zoom x <= .05, y <= .3): X = 580 + 6000 x, Y = 360 - 1000 y.
+       viewBox 1000x420. Polylines from --plots (S44_left, S44_right). -->
+  <div class="w7l-fig" style="max-width:840px">
+    <svg viewBox="0 0 1000 420">
+      <rect x="100" y="60" width="300" height="300" fill="none" stroke="#5a6673" stroke-width="2.5"/>
+      <rect x="580" y="60" width="300" height="300" fill="none" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="100" y1="360" x2="400" y2="60" stroke="#8a97a5" stroke-width="2" stroke-dasharray="8 7"/>
+      <line x1="115" y1="270" x2="580" y2="60" stroke="#b8c4d2" stroke-width="2" stroke-dasharray="4 5"/>
+      <line x1="115" y1="360" x2="580" y2="360" stroke="#b8c4d2" stroke-width="2" stroke-dasharray="4 5"/>
+      <polyline id="w7l-roc44a" points="100.0,359.6 100.0,359.4 100.0,359.2 100.0,359.0 100.0,358.6 100.1,358.1 100.1,357.5 100.1,356.8 100.2,355.8 100.3,354.6 100.4,353.2 100.6,351.4 100.8,349.2 101.0,346.6 101.4,343.6 101.9,340.0 102.5,335.8 103.2,331.0 104.2,325.5 105.4,319.3 106.8,312.4 108.6,304.8 110.8,296.4 113.4,287.4 116.4,277.7 120.0,267.4 124.2,256.6 129.0,245.4 134.5,233.8 140.7,221.9 147.6,210.0 155.2,198.1 163.6,186.2 172.6,174.6 182.3,163.4 192.6,152.6 203.4,142.3 214.6,132.6 226.2,123.6 238.1,115.2 250.0,107.6 261.9,100.7 273.8,94.5 285.4,89.0 296.6,84.2 307.4,80.0 317.7,76.4 327.4,73.4 336.4,70.8 344.8,68.6 352.4,66.8 359.3,65.4 365.5,64.2 371.0,63.2 375.8,62.5 380.0,61.9 383.6,61.4 386.6,61.0 389.2,60.8 391.4,60.6 393.2,60.4 394.6,60.3 395.8,60.2 396.8,60.1 397.5,60.1 398.1,60.1 398.6,60.0 399.0,60.0 399.2,60.0 399.4,60.0 399.6,60.0" fill="none" stroke="#003876" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="100" y="270" width="15" height="90" fill="none" stroke="#d94040" stroke-width="3"/>
+      <polyline id="w7l-roc44b" points="580.0,360.0 587.5,338.5 595.0,324.6 602.5,312.9 610.0,302.5 617.5,292.9 625.0,284.0 632.5,275.6 640.0,267.6 647.5,260.0 655.0,252.8 662.5,245.8 670.0,239.0 677.5,232.5 685.0,226.1 692.5,220.0 700.0,214.0 707.5,208.2 715.0,202.5 722.5,196.9 730.0,191.5 737.5,186.1 745.0,180.9 752.5,175.8 760.0,170.8 767.5,165.9 775.0,161.0 782.5,156.3 790.0,151.6 797.5,147.0 805.0,142.4 812.5,138.0 820.0,133.6 827.5,129.2 835.0,125.0 842.5,120.8 850.0,116.6 857.5,112.5 865.0,108.4 872.5,104.4 880.0,100.5" fill="none" stroke="#003876" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="586" cy="341.7" r="8" fill="#d94040"/>
+    </svg>
+    <span class="fl fl-sub fl-grey" style="left:25.00%;top:8.33%">full range</span>
+    <span class="fl fl-sub fl-grey" style="left:73.00%;top:8.33%">zoom: FPR $\le 0.05$, TPR $\le 0.3$</span>
+    <span class="fl fl-sub" style="left:40.00%;top:91.67%">$1$</span>
+    <span class="fl fl-sub fl-r" style="left:9.00%;top:14.29%">$1$</span>
+    <span class="fl fl-sub" style="left:25.00%;top:94.05%">FPR</span>
+    <span class="fl fl-sub fl-r" style="left:9.00%;top:50.00%">TPR</span>
+    <span class="fl fl-sub" style="left:88.00%;top:91.67%">$0.05$</span>
+    <span class="fl fl-sub" style="left:73.00%;top:94.05%">FPR</span>
+    <span class="fl fl-sub fl-red fl-l" style="left:60.00%;top:82.14%">$x = 0.001$: $y \approx 0.018$</span>
+    <span class="fl fl-sub fl-blue fl-l" style="left:89.00%;top:23.81%">$0.26$</span>
+  </div>
+  <div class="highlight">Report TPR at a stated low FPR; full AUC can hide that corner</div>
+  <div class="cite">Theoretical, not measured; motivation from Carlini et al., IEEE S&amp;P 2022, &sect;III; diagram by the speaker</div>
+</div>
+
+<!-- S45 — Fit, Select, Then Evaluate -->
+<div class="slide" data-slide-id="S45">
+  <h2>Fit, Select, Then Evaluate</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w7l-flow">
+    <div class="diagram-box">reference data: fit</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">selection data: threshold</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">held-out: evaluate</div>
+  </div>
+  <p>True FPR $0.001$, $m = 1000$ independent held-out non-members:</p>
+  <div class="math-block">$$\Pr(\text{no false positive}) = (1 - 0.001)^{1000} \approx 0.37$$</div>
+  <div class="highlight">Zero observed false positives does not mean population FPR $0$</div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022, &sect;III, &sect;V; binomial calculation by the speaker</div>
+</div>
+
+<!-- S46 — A Failed Attack Is Inconclusive -->
+<div class="slide" data-slide-id="S46">
+  <h2>A Failed Attack Is Inconclusive</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w7l-flow">
+    <div class="diagram-box">attack finds no signal</div>
+    <div class="diagram-arrow">$\not\Rightarrow$</div>
+    <div class="diagram-box filled">mechanism is DP</div>
+  </div>
+  <div class="card w7l-card">
+    <p>The test may be weak, the score lossy, or the fitted laws wrong</p>
+    <p>Only the evaluated pairs and tests were checked</p>
+  </div>
+  <div class="highlight">A DP guarantee needs a proof about $M$, not a failed attack</div>
+  <div class="cite">Course baseline mia1-foundations, pp.&nbsp;83&ndash;84; Carlini et al., IEEE S&amp;P 2022, &sect;VI</div>
+</div>
+
+<!-- S47 — Synthesis -->
+<div class="slide section-slide left w7l-sec" data-slide-id="S47">
+  <div class="section-num">05</div>
+  <h1>Synthesis</h1>
+  <div class="divider"></div>
+  <p class="subtitle">From the lemma to practical attacks</p>
+  <div class="diagram-flow w7l-flow">
+    <div class="diagram-box">experiment</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">optimal test</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">limits</div>
+  </div>
+</div>
+
+<!-- S48 — The Chain of Ideas -->
+<div class="slide" data-slide-id="S48">
+  <h2>The Chain of Ideas</h2>
+  <div class="divider"></div>
+  <div class="w7l-steps">
+    <p><span class="w7l-step">1</span><strong>Experiment:</strong> fixed $D$, $z$; worlds $D_0 = D$, $D_1 = D \cup \{z\}$</p>
+    <p><span class="w7l-step">2</span><strong>Rates:</strong> FPR $x$, TPR $y$; signed $J = y - x$</p>
+    <p><span class="w7l-step">3</span><strong>Best test:</strong> compare $p_1$ with $\tau p_0$; a coin on ties</p>
+    <p><span class="w7l-step">4</span><strong>DP:</strong> every test obeys $y \le \min\{1, e^{\varepsilon}x + \delta, \dots\}$</p>
+    <p><span class="w7l-step">5</span><strong>Reading:</strong> prior, low FPR, held-out uncertainty</p>
+  </div>
+  <div class="cite">Summary of this lecture</div>
+</div>
+
+<!-- S49 — One Fitted ROC Is Not a Certificate -->
+<div class="slide" data-slide-id="S49">
+  <h2>One Fitted ROC Is Not a Certificate</h2>
+  <div class="divider"></div>
+  <div class="grid-2">
+    <div class="card w7l-card">
+      <h3>Hypothetical report</h3>
+      <p>&ldquo;This fitted attack&rsquo;s ROC lies below the DP ceiling; therefore the model is DP.&rdquo;</p>
+    </div>
+    <div class="card w7l-card">
+      <h3>Correction</h3>
+      <p>No: one tested score and pair do not establish every-event, every-pair privacy</p>
+    </div>
+  </div>
+  <div class="highlight">One tested ROC below the ceiling cannot certify DP</div>
+  <div class="cite">Hypothetical report for illustration; Kairouz, Oh, Viswanath, ICML 2015, &sect;2, Theorem 2.1</div>
+</div>
+
+<!-- S50 — Practical Attacks Compare Scores -->
+<div class="slide" data-slide-id="S50">
+  <h2>Practical Attacks Compare Scores</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w7l-flow">
+    <div class="diagram-box">model</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">score of $z$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">IN / OUT reference laws</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">ratio vs threshold</div>
+  </div>
+  <p>A practical attack imitates the likelihood-ratio test on a one-number score</p>
+  <div class="highlight">Both approximations apply: a lossy score and fitted laws</div>
+  <div class="cite">Carlini et al., IEEE S&amp;P 2022, &sect;IV; diagram by the speaker</div>
+</div>
+
+<!-- S51 — Questions -->
+<div class="slide end-slide no-footer" data-slide-id="S51">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Two worlds &middot; optimal tests &middot; DP ceilings</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 52</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

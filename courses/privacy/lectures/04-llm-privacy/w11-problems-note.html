@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Privacy &middot; Problem Session 11: Generalization Gap and Threshold Leakage &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 4px; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Problem Session 11 &middot; Generalization Gap and Threshold Leakage &mdash; Notes</h1>
+<p class="meta">Companion to <code>w11-problems.html</code> (34 slides, 60 minutes including student attempts). One archived exercise: Homework 4, Problem 3(a)&ndash;(c), the generalization gap as a lower bound on the leakage of the best loss-threshold attack (Yeom). Part (d), the Gaussian calculation, is omitted. Rigorous mode: every proof step is on the slides.</p>
+<p class="meta"><strong>Timing.</strong> Total 60 minutes. The bounded-loss experiment 15 (slides 1&ndash;10); The layer-cake identity 25 (slides 11&ndash;22); A leakage lower bound 20 (slides 23&ndash;34). Student attempts: slide 8 (3 min), slide 14 (4 min) and slide 25 (3 min); full solutions are in the notes for those slides and on the slides that follow.</p>
+<p class="meta"><strong>Conventions.</strong> IN $=1$ (member), OUT $=0$ (fresh population draw); $x=$ FPR, $y=$ TPR, $J=y-x$. Loss $\ell\in[0,B]$ with $0\lt B\lt\infty$; the attack $\mathcal A_\tau$ guesses IN when $\ell\le\tau$, so the higher-IN score is $-\ell$. $F_1,F_0$: averaged loss CDFs under IN and OUT; $\Delta=R_{\mathrm{pop}}-R_{\mathrm{train}}$; $h=F_1-F_0$. In the layer-cake proof $x$ is the value of $X$ and $t$ the layer height (the original solution writes $t$ and $s$).</p>
+<p class="meta"><strong>Adaptation.</strong> Clarification, labelled on slide 4: the original defines the risks for one fixed $D,\theta$ but assumes continuous densities, which a fixed finite empirical member law cannot have (slide 6). We average over $D\sim\mathcal P^n$, the training coins, the uniform member index and the fresh draw first, and assume continuous densities only for the two resulting marginal loss laws. The original wording is kept in the notes for slides 4, 6, 10, 22. Added explicitly: $B\gt0$ for the division, the attained maximum by continuity, the justification of the order swap. Part (d) omitted.</p>
+<p class="meta"><strong>Sources.</strong> <code>courses/privacy/exam/hw4.tex</code>, Problem 3: prompt lines 156&ndash;182, omitted part (d) lines 184&ndash;192, original solution lines 196&ndash;214 (part (d) solution 216&ndash;224). Job evidence E16 (adaptation and solution contract) and E17 (toy laws). The archive is not edited. The toy laws, the crossing pair and the staircase are illustrative choices; their numbers, the layer-cake identity and every plotted coordinate are checked in <code>checks/check-w11-problems.py</code> (our calculation; exact rational arithmetic for polynomials, numerical quadrature otherwise).</p>
+
+<!-- S01 — Generalization Gap and Threshold Leakage -->
+<article data-slide-id="S01">
+<h2>1. Generalization Gap and Threshold Leakage</h2>
+<p class="pace">Bounded-loss experiment &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One historical exercise: the average loss gap between members and fresh draws forces some loss threshold to leak at least $\Delta/B$.</p>
+<p><span class="kt">Explanation.</span> Name the source: Homework 4, Problem 3, parts (a)&ndash;(c). Part (d), the Gaussian calculation, is omitted. One wording point is clarified, with a label: the training data and training coins are averaged over before continuous densities are assumed (page 4).</p>
+</article>
+
+<!-- S02 — Experiment, Area, Threshold -->
+<article data-slide-id="S02">
+<h2>2. Experiment, Area, Threshold</h2>
+<p class="pace">Bounded-loss experiment &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Three sections, one per part: the experiment and part (a), the layer-cake identity of part (b), and the lower bound of part (c).</p>
+<p><span class="kt">Explanation.</span> Timing: 15 minutes for the experiment and part (a), including a 3-minute attempt; 25 minutes for the layer-cake proof, including a 4-minute attempt; 20 minutes for the lower bound, including a 3-minute attempt.</p>
+</article>
+
+<!-- S03 — The Bounded-Loss Experiment -->
+<article data-slide-id="S03">
+<h2>3. The Bounded-Loss Experiment</h2>
+<p class="pace">Bounded-loss experiment &middot; &asymp;0.5 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Before any CDF appears, say which random experiment the probabilities refer to.</p>
+<p><span class="kt">Explanation.</span> This is the Yeom-style bounded-loss membership game: a member or a fresh population draw is shown to a threshold attacker. It is not the fixed-neighbour game of differential privacy; do not transfer the result proved here to that game without matching the games and assumptions.</p>
+</article>
+
+<!-- S04 — Average Over Training Experiments -->
+<article data-slide-id="S04">
+<h2>4. Average Over Training Experiments</h2>
+<p class="pace">Bounded-loss experiment &middot; &asymp;3 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The probabilities in this problem are taken over a random training set, random training coins, the bit $b$, and the challenge draw.</p>
+<p><span class="kt">Explanation.</span> Walk the two rows. Top: draw $D=(z_1,\dots,z_n)\sim\mathcal P^n$, train $\theta=A(D)$ with its internal randomness, flip $b$. Bottom: if IN ($b=1$) the challenge is $z_{I}$ with an independent index $I$ uniform on $\{1,\dots,n\}$; if OUT ($b=0$) the challenge is a fresh $z\sim\mathcal P$, independent of $D$. The loss $\ell(f_\theta,z)$ is then the attacker&rsquo;s only input. Stress the highlight: a fresh draw can equal some $z_i$ (for example when $\mathcal P$ has atoms), so “OUT” means “drawn independently”, not “absent from $D$”.</p>
+<div class="detail"><h3>Details and sources</h3><p><em>Original wording (Homework 4, Problem 3, lines 156&ndash;161):</em> “Generalization Gap as a Leakage Lower Bound (Yeom). Suppose the loss is bounded: $\ell(f_\theta,z)\in[0,B]$ for all $\theta,z$. Define $R_{\mathrm{train}}=\mathbb E_{z\sim\mathrm{Unif}(D)}[\ell(f_\theta,z)]$, $R_{\mathrm{pop}}=\mathbb E_{z\sim\mathcal P}[\ell(f_\theta,z)]$, $\Delta=R_{\mathrm{pop}}-R_{\mathrm{train}}\ge0$. The MIA game: sample $b\sim\mathrm{Unif}\{0,1\}$. If $b=1$, return $z$ uniform over $D$; otherwise, return $z\sim\mathcal P$. The adversary uses a threshold attack $\mathcal A_\tau(z)=\mathbf 1[\ell(f_\theta,z)\le\tau]$. Let $F_1(\tau)=\Pr[\ell\le\tau\mid b=1]$ and $F_0(\tau)=\Pr[\ell\le\tau\mid b=0]$; assume both have continuous densities on $[0,B]$.”</p><p><strong>Clarification (added, labelled on the slide).</strong> The original defines $R_{\mathrm{train}}$ and $R_{\mathrm{pop}}$ for one fixed $D$ and $\theta$ but then assumes continuous densities. For a fixed finite $D$, the member law is the empirical law of $n$ numbers, which has jumps (page 6). The minimal repair: conditional on $(D,\theta)$, use the original risks; then average over $D\sim\mathcal P^n$, the training coins, the uniform index $I$ and the fresh draw. Only the two resulting marginal loss laws are assumed to have continuous densities. Source: job evidence E16.</p></div>
+</article>
+
+<!-- S05a — The Two Marginal Laws Carry the Assumptions -->
+<article data-slide-id="S05a">
+<h2>5. The Two Marginal Laws Carry the Assumptions</h2>
+<p class="pace">Bounded-loss experiment &middot; &asymp;1.5 min &middot; elapsed &asymp;6 min</p>
+<p class="msg"><span class="kt">Message.</span> All hypotheses of the problem are statements about the two averaged loss laws $F_1$ (IN) and $F_0$ (OUT).</p>
+<p><span class="kt">Explanation.</span> Read the card line by line. Laws: $F_b(\tau)=\Pr[\ell\le\tau\mid b]$ with the probability over $D$, $\theta$ and the draw. Bound: $0\le\ell\le B$ with $0\lt B\lt\infty$; $B\gt0$ will be divided by in part (c). Densities: an assumption about the averaged laws, not a consequence. Risks: $R_{\mathrm{train}}=\mathbb E[\ell\mid b=1]$ and $R_{\mathrm{pop}}=\mathbb E[\ell\mid b=0]$; by the tower rule each equals the average over $(D,\theta)$ of the original fixed-$(D,\theta)$ risk. Gap: $\Delta\ge0$ is assumed, as in the original.</p>
+<div class="detail"><h3>Details and sources</h3><p>Tower rule for the member risk: $\mathbb E[\ell\mid b=1]=\mathbb E_{D,\theta}\big[\tfrac1n\sum_i\ell(f_\theta,z_i)\big]$, the average of the original $R_{\mathrm{train}}$; likewise for $R_{\mathrm{pop}}$ because the fresh draw is independent of $(D,\theta)$. Our derivation from the definitions; evidence E16.</p></div>
+</article>
+
+<!-- S05b — A Fixed Training Set Gives a Staircase CDF -->
+<article data-slide-id="S05b">
+<h2>6. A Fixed Training Set Gives a Staircase CDF</h2>
+<p class="pace">Bounded-loss experiment &middot; &asymp;1.5 min &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For one fixed training set the member loss law is a staircase, so “continuous density” cannot be a statement about a fixed $D$.</p>
+<p><span class="kt">Explanation.</span> The figure fixes $n=4$ and four illustrative member losses $0.15,0.35,0.5,0.8$ with $B=1$. Choosing a uniform member puts mass $1/4$ on each, so the CDF is flat with jumps of $1/4$. No density exists. This is why the clarification averages first.</p>
+<div class="detail"><h3>Details and sources</h3><p>The four losses are chosen by the speaker for illustration; the figure coordinates are computed and checked in <code>checks/check-w11-problems.py</code> (mean $0.45$, jumps $1/4$). Likely mistake: answering “the CDF is continuous because the loss is a continuous function of $\theta$”. Continuity of the loss in $\theta$ says nothing about the law of $\ell$ over a finite set of members.</p></div>
+</article>
+
+<!-- S06 — Part (a): Express the Threshold Advantage -->
+<article data-slide-id="S06">
+<h2>7. Part (a): Express the Threshold Advantage</h2>
+<p class="pace">Bounded-loss experiment &middot; &asymp;2 min &middot; elapsed &asymp;9.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (a) asks for the advantage of a loss threshold as a difference of the two CDFs.</p>
+<p><span class="kt">Explanation.</span> State the decision rule: output 1 (guess IN) when the loss is at most $\tau$. Members tend to have lower loss, so the score that is higher for IN is $-\ell$; thresholding $-\ell$ from above is thresholding $\ell$ from below. Advantage means TPR minus FPR, written $J_\tau=y-x$.</p>
+<div class="detail"><h3>Details and sources</h3><p><em>Original wording (line 163&ndash;165):</em> “Show that the advantage of $\mathcal A_\tau$ is $\mathrm{Adv}(\mathcal A_\tau)=F_1(\tau)-F_0(\tau)$.” The CDFs are the averaged laws of page 5.</p></div>
+</article>
+
+<!-- S07 — Attempt the Rate Calculation -->
+<article data-slide-id="S07">
+<h2>8. Attempt the Rate Calculation</h2>
+<p class="pace">Bounded-loss experiment &middot; &asymp;3 min &middot; elapsed &asymp;12.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Student attempt (3 minutes): fill the three question marks.</p>
+<p><span class="kt">Explanation.</span> Let students work. Circulate with the hint: the attack outputs 1 exactly when $\ell\le\tau$. Expected answers: $y=F_1(\tau)$, $x=F_0(\tau)$, $J_\tau=F_1(\tau)-F_0(\tau)$. The solution follows on the next page.</p>
+<div class="detail"><h3>Likely mistakes</h3><p>Writing $1-F_1(\tau)$ for TPR (reversing the direction of the threshold); taking the absolute value of the difference; conditioning on a fixed $D$ and then treating $F_1$ as continuous.</p></div>
+</article>
+
+<!-- S08a — The CDF Difference Is Signed Advantage -->
+<article data-slide-id="S08a">
+<h2>9. The CDF Difference Is Signed Advantage</h2>
+<p class="pace">Bounded-loss experiment &middot; &asymp;1.25 min &middot; elapsed &asymp;13.75 min</p>
+<p class="msg"><span class="kt">Message.</span> TPR is $F_1(\tau)$, FPR is $F_0(\tau)$, and the advantage $J_\tau=F_1(\tau)-F_0(\tau)$ is signed.</p>
+<p><span class="kt">Explanation.</span> The event $\{\mathcal A_\tau=1\}$ is the event $\{\ell\le\tau\}$; evaluate its probability under each bit. Nothing forces $F_1\ge F_0$ at every $\tau$, so $J_\tau$ can be negative. Sweeping $\tau$ traces the receiver operating characteristic curve through the points $(F_0(\tau),F_1(\tau))$.</p>
+<div class="detail"><h3>Details and sources</h3><p><em>Original solution (line 199):</em> “By definitions, $\mathrm{TPR}=\Pr[\mathcal A_\tau=1\mid b=1]=\Pr[\ell\le\tau\mid b=1]=F_1(\tau)$ and $\mathrm{FPR}=F_0(\tau)$. Subtracting gives $\mathrm{Adv}(\mathcal A_\tau)=F_1(\tau)-F_0(\tau)$.” We write $\mathrm{Adv}(\mathcal A_\tau)$ as $J_\tau$, the course notation.</p></div>
+</article>
+
+<!-- S08b — Crossing CDFs Make the Gap Change Sign -->
+<article data-slide-id="S08b">
+<h2>10. Crossing CDFs Make the Gap Change Sign</h2>
+<p class="pace">Bounded-loss experiment &middot; &asymp;1.25 min &middot; elapsed &asymp;15 min</p>
+<p class="msg"><span class="kt">Message.</span> A concrete pair of valid laws where $J_\tau$ is negative at small thresholds and positive at large ones.</p>
+<p><span class="kt">Explanation.</span> OUT is uniform, $F_0(t)=t$. IN is the mixture $F_1(t)=0.9(3t^2-2t^3)+0.1(2t-t^2)$ on $[0,1]$. At $\tau=0.2$ the gap is $J=-0.0704$ (amber); at $\tau=0.75$ it is $J\approx0.103$ (blue). The gap changes sign at $\tau=4/9$. Keep this pair: it returns in Section 03.</p>
+<div class="detail"><h3>Details and sources</h3><p>Our calculation: $h(t)=F_1(t)-F_0(t)=t(1-t)(1.8t-0.8)$, so $h(0.2)=-0.0704$, $h(0.75)=0.103125$, zero at $t=4/9$, and $\int_0^1h=1/60$. Both CDFs are nondecreasing with $F(0)=0$, $F(1)=1$ and continuous densities. Illustrative laws, not data from a trained model; checked, together with the plotted coordinates, in <code>checks/check-w11-problems.py</code>.</p></div>
+</article>
+
+<!-- S09 — The Layer-Cake Identity -->
+<article data-slide-id="S09">
+<h2>11. The Layer-Cake Identity</h2>
+<p class="pace">Layer-cake identity &middot; &asymp;0.5 min &middot; elapsed &asymp;15.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (b) rewrites an expected loss as the area under a tail probability.</p>
+<p><span class="kt">Explanation.</span> Say the scope: we prove the identity for a bounded variable with a continuous density, exactly the case the problem states. No general measure-theoretic version is needed.</p>
+</article>
+
+<!-- S10 — Part (b): Prove the Expectation Identity -->
+<article data-slide-id="S10">
+<h2>12. Part (b): Prove the Expectation Identity</h2>
+<p class="pace">Layer-cake identity &middot; &asymp;2 min &middot; elapsed &asymp;17.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Statement of part (b): $\mathbb E[X]=\int_0^B(1-F_X(t))\,dt$, then the gap as a CDF area.</p>
+<p><span class="kt">Explanation.</span> Read the given line first: $0\le X\le B$, $B$ finite, continuous density $f$. Then the two targets. The second follows from the first applied twice.</p>
+<div class="detail"><h3>Details and sources</h3><p><em>Original wording (lines 168&ndash;175):</em> “Prove the layer-cake identity: for any random variable $X$ with continuous density on $[0,B]$, $\mathbb E[X]=\int_0^B(1-F_X(t))\,dt$. Then deduce $\int_0^B(F_1(t)-F_0(t))\,dt=\Delta$.”</p></div>
+</article>
+
+<!-- S11 — A Height Can Be Counted in Horizontal Layers -->
+<article data-slide-id="S11">
+<h2>13. A Height Can Be Counted in Horizontal Layers</h2>
+<p class="pace">Layer-cake identity &middot; &asymp;2 min &middot; elapsed &asymp;19.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A value $x$ equals the length of the column from $0$ to $x$; reading the triangle by rows instead gives the tail.</p>
+<p><span class="kt">Explanation.</span> Axes: $x$ (value of $X$) horizontal, $t$ (layer height) vertical, both on $[0,B]$. The shaded triangle is $T=\{0\le t\le x\le B\}$. The blue column at $x$ has length $x=\int_0^x1\,dt$. The amber row at height $t$ runs over the values $x$ from $t$ to $B$, i.e. over the event $\{X\ge t\}$.</p>
+<div class="detail"><h3>Details and sources</h3><p>Diagram by the speaker; the triangle and strip coordinates are recorded in <code>checks/check-w11-problems.py</code>.</p></div>
+</article>
+
+<!-- S12 — Attempt the Integral Rearrangement -->
+<article data-slide-id="S12">
+<h2>14. Attempt the Integral Rearrangement</h2>
+<p class="pace">Layer-cake identity &middot; &asymp;4 min &middot; elapsed &asymp;23.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Student attempt (4 minutes): three moves from $\mathbb E[X]$ to the tail integral.</p>
+<p><span class="kt">Explanation.</span> Expected answers: (1) $x=\int_0^x1\,dt$; (2) the region is the triangle $T=\{0\le t\le x\le B\}$; (3) for fixed $t$, $x$ runs from $t$ to $B$. The four following pages give the full proof.</p>
+<div class="detail"><h3>Likely mistakes</h3><p>Swapping the order but keeping the old limits ($\int_0^B\int_0^x\dots\,dx\,dt$); forgetting that $f(x)$ moves inside with $x$, not with $t$; integrating by parts without justifying the boundary term $x(1-F_X(x))$ at $x=B$.</p></div>
+</article>
+
+<!-- S13 — Proof Outline: Turn Height Into Tail Area -->
+<article data-slide-id="S13">
+<h2>15. Proof Outline: Turn Height Into Tail Area</h2>
+<p class="pace">Layer-cake identity &middot; &asymp;1 min &middot; elapsed &asymp;24.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Four steps: height, triangle, swap, tail.</p>
+<p><span class="kt">Explanation.</span> Name the steps once so students can track them: write $x$ as an integral; recognise the triangle; reverse the order using nonnegativity; identify the inner integral as $1-F_X(t)$.</p>
+</article>
+
+<!-- S14 — Step 1: Write Each Height as an Integral -->
+<article data-slide-id="S14">
+<h2>16. Step 1: Write Each Height as an Integral</h2>
+<p class="pace">Layer-cake identity &middot; &asymp;2.5 min &middot; elapsed &asymp;27 min</p>
+<p class="msg"><span class="kt">Message.</span> Step 1: replace $x$ by $\int_0^x1\,dt$ inside $\mathbb E[X]=\int_0^Bx\,f(x)\,dx$.</p>
+<p><span class="kt">Explanation.</span> For a density on $[0,B]$, $\mathbb E[X]=\int_0^Bx\,f(x)\,dx$. Substitute the height. Fix the names now: $x$ is the outer variable (the value), $t$ the inner (the layer).</p>
+<div class="detail"><h3>Details and sources</h3><p><em>Original solution (lines 201&ndash;203):</em> “Let $f_X$ be the density of $X$. Write $t=\int_0^t1\,ds$ and substitute: $\mathbb E[X]=\int_0^Btf_X(t)\,dt=\int_0^B\big(\int_0^t1\,ds\big)f_X(t)\,dt=\iint_{0\le s\lt t\le B}f_X(t)\,ds\,dt$.” The slides rename the original $t$ (outer) to $x$ and $s$ (inner) to $t$, so that $t$ is the threshold variable throughout, as in $F_X(t)$.</p></div>
+</article>
+
+<!-- S15 — Step 2: The Domain Is a Triangle -->
+<article data-slide-id="S15">
+<h2>17. Step 2: The Domain Is a Triangle</h2>
+<p class="pace">Layer-cake identity &middot; &asymp;2.5 min &middot; elapsed &asymp;29.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Step 2: the double integral runs over the triangle $T=\{0\le t\le x\le B\}$.</p>
+<p><span class="kt">Explanation.</span> Because $f(x)$ does not depend on $t$, it moves inside the inner integral. The pairs $(x,t)$ with $0\le x\le B$ and $0\le t\le x$ form the shaded triangle, read by columns.</p>
+<div class="detail"><h3>Details and sources</h3><p>The original uses the strict inequality $s\lt t$; the diagonal has zero area, so $\le$ and $\lt$ give the same integral.</p></div>
+</article>
+
+<!-- S16 — Step 3: Nonnegativity Permits Reversing the Order -->
+<article data-slide-id="S16">
+<h2>18. Step 3: Nonnegativity Permits Reversing the Order</h2>
+<p class="pace">Layer-cake identity &middot; &asymp;2.5 min &middot; elapsed &asymp;32 min</p>
+<p class="msg"><span class="kt">Message.</span> Step 3: integrate rows first: $\iint_Tf(x)\,dt\,dx=\int_0^B\int_t^Bf(x)\,dx\,dt$.</p>
+<p><span class="kt">Explanation.</span> Fix $t$; on the triangle $x$ runs from $t$ to $B$. Justification: the integrand $f(x)$ is nonnegative and continuous on a closed bounded triangle, so the two iterated integrals agree (Tonelli, or Fubini for a continuous integrand on a compact set). The common value is $\mathbb E[X]\le B$, finite.</p>
+<div class="detail"><h3>Details and sources</h3><p><em>Original solution (lines 205&ndash;207):</em> “Switch the order of integration over the triangle $\{0\le s\lt t\le B\}=\{0\le s\le B,\ s\lt t\le B\}$.” The original does not name the justification; the slide states it (our addition, standard calculus). Likely mistake: swapping the order of an integrand that changes sign without an integrability check; here $f\ge0$ removes the issue.</p></div>
+</article>
+
+<!-- S17 — Step 4: The Inner Integral Is a Survival Probability -->
+<article data-slide-id="S17">
+<h2>19. Step 4: The Inner Integral Is a Survival Probability</h2>
+<p class="pace">Layer-cake identity &middot; &asymp;2.5 min &middot; elapsed &asymp;34.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Step 4: $\int_t^Bf(x)\,dx=\Pr[X\gt t]=1-F_X(t)$, which proves the identity.</p>
+<p><span class="kt">Explanation.</span> The row integral is the probability that $X$ lies in $[t,B]$. Since $X\le B$ always and $\Pr[X=t]=0$ under a density, this is $\Pr[X\gt t]=1-F_X(t)$. Integrating over $t$ gives $\mathbb E[X]=\int_0^B(1-F_X(t))\,dt$.</p>
+<div class="detail"><h3>Details and sources</h3><p><em>Original solution (line 207):</em> “$\mathbb E[X]=\int_0^B\big(\int_s^Bf_X(t)\,dt\big)ds=\int_0^B\Pr[X\gt s]\,ds=\int_0^B(1-F_X(s))\,ds$.” Check on the toy of Section 03: for $F_1=2t-t^2$, $\int_0^1(1-F_1)=1/3$, which equals $\int_0^1t\cdot2(1-t)\,dt$; verified symbolically (exact polynomial arithmetic) and numerically for three other laws in <code>checks/check-w11-problems.py</code>.</p></div>
+</article>
+
+<!-- S18 — Proof Recap: Weighted Heights Become Tail Area -->
+<article data-slide-id="S18">
+<h2>20. Proof Recap: Weighted Heights Become Tail Area</h2>
+<p class="pace">Layer-cake identity &middot; &asymp;2 min &middot; elapsed &asymp;36.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Recap: the four labelled equalities chain $\mathbb E[X]$ to the tail area.</p>
+<p><span class="kt">Explanation.</span> Point at each label: (1) height, (2) triangle, (3) swap, justified by $f\ge0$, (4) tail. One picture summarises it: columns weighted by $f$ become rows of tail probability.</p>
+</article>
+
+<!-- S19 — Apply the Identity to Both Worlds -->
+<article data-slide-id="S19">
+<h2>21. Apply the Identity to Both Worlds</h2>
+<p class="pace">Layer-cake identity &middot; &asymp;2 min &middot; elapsed &asymp;38.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Apply the identity to the IN law and the OUT law, then subtract.</p>
+<p><span class="kt">Explanation.</span> Both averaged laws satisfy the hypotheses (bounded, continuous density), so $R_{\mathrm{train}}=\int_0^B(1-F_1)$ and $R_{\mathrm{pop}}=\int_0^B(1-F_0)$. Subtract the first from the second.</p>
+<div class="detail"><h3>Details and sources</h3><p><em>Original solution (lines 209&ndash;211):</em> “Apply this to $\ell$ under each hypothesis: $R_{\mathrm{pop}}-R_{\mathrm{train}}=\int_0^B[(1-F_0(t))-(1-F_1(t))]\,dt=\int_0^B(F_1(t)-F_0(t))\,dt=\Delta$.” With the clarification, both risks are the averaged risks of page 5.</p></div>
+</article>
+
+<!-- S20 — The Signed CDF Area Equals the Gap -->
+<article data-slide-id="S20">
+<h2>22. The Signed CDF Area Equals the Gap</h2>
+<p class="pace">Layer-cake identity &middot; &asymp;1.5 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> The gap is the signed area under $h=F_1-F_0$: $\Delta=\int_0^Bh(t)\,dt$.</p>
+<p><span class="kt">Explanation.</span> The constants cancel. Signed area matters: on the crossing pair of page 10, $h$ is negative below $4/9$ and that part subtracts, leaving $\Delta=1/60$.</p>
+<div class="detail"><h3>Likely mistakes</h3><p>Writing $\int|F_1-F_0|$; assuming $h\ge0$ because $\Delta\ge0$. A nonnegative integral allows negative stretches.</p></div>
+</article>
+
+<!-- S21 — A Leakage Lower Bound -->
+<article data-slide-id="S21">
+<h2>23. A Leakage Lower Bound</h2>
+<p class="pace">Leakage lower bound &middot; &asymp;0.5 min &middot; elapsed &asymp;40.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (c) compares the signed area with the tallest point of $h$.</p>
+<p><span class="kt">Explanation.</span> Preview: an attained maximum, a rectangle, one division by $B$.</p>
+</article>
+
+<!-- S22 — Part (c): Find an Existence Guarantee -->
+<article data-slide-id="S22">
+<h2>24. Part (c): Find an Existence Guarantee</h2>
+<p class="pace">Leakage lower bound &middot; &asymp;2 min &middot; elapsed &asymp;42.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Statement of part (c): some threshold $\tau^\star\in[0,B]$ has $J_{\tau^\star}\ge\Delta/B$.</p>
+<p><span class="kt">Explanation.</span> The hypotheses still in force: $B\gt0$, continuous densities, $\Delta\ge0$. Stress the direction now: this is a lower bound on the best threshold attack, not an upper bound on leakage.</p>
+<div class="detail"><h3>Details and sources</h3><p><em>Original wording (lines 177&ndash;182):</em> “Conclude that there exists a threshold $\tau^\star\in[0,B]$ for which the threshold attack achieves advantage $\mathrm{Adv}(\mathcal A_{\tau^\star})\ge\Delta/B$. In words: the generalization gap is a lower bound on the leakage of the best threshold attack &mdash; not an upper bound, contrary to a common informal slogan. Hint: $\Delta=\int_0^B(F_1-F_0)\,dt\le B\cdot\sup_t(F_1(t)-F_0(t))$.”</p><p><em>Omitted part (d), lines 184&ndash;192:</em> it assumes Gaussian losses $\ell\mid b=1\sim\mathcal N(R_{\mathrm{train}},\sigma^2)$, $\ell\mid b=0\sim\mathcal N(R_{\mathrm{pop}},\sigma^2)$ (unbounded, as the original notes) and asks for the optimal threshold and its advantage. Omitted by the plan; no Gaussian extension is presented.</p></div>
+</article>
+
+<!-- S23 — Attempt the Maximum Argument -->
+<article data-slide-id="S23">
+<h2>25. Attempt the Maximum Argument</h2>
+<p class="pace">Leakage lower bound &middot; &asymp;3 min &middot; elapsed &asymp;45.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Student attempt (3 minutes): attained maximum, rectangle comparison, division by $B$.</p>
+<p><span class="kt">Explanation.</span> Expected answers: (1) yes, $h$ is continuous on the compact interval $[0,B]$; (2) $\int_0^Bh\le B\max h$; (3) dividing needs $B\gt0$. The next two pages give the proof.</p>
+<div class="detail"><h3>Likely mistakes</h3><p>Assuming $h\gt0$ everywhere; concluding $J_\tau\ge\Delta/B$ for every $\tau$ (it holds for some $\tau$); reading the result as “leakage at most $\Delta/B$”.</p></div>
+</article>
+
+<!-- S24 — Continuity Supplies an Attained Maximum -->
+<article data-slide-id="S24">
+<h2>26. Continuity Supplies an Attained Maximum</h2>
+<p class="pace">Leakage lower bound &middot; &asymp;2 min &middot; elapsed &asymp;47.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $h$ is continuous on the compact set $[0,B]$, so it attains its maximum at some $\tau^\star$.</p>
+<p><span class="kt">Explanation.</span> Each CDF is the integral of a continuous density, hence continuous; so is the difference. The extreme value theorem gives an actual maximiser, not only a supremum. The original hint writes $\sup$; with continuity the two coincide and $\tau^\star$ exists. The argument proves existence only; it does not say how to find $\tau^\star$ from data.</p>
+<div class="detail"><h3>Details and sources</h3><p>The existence step is our explicit addition (evidence E16); the original solution argues by contradiction and does not need the maximum to be attained.</p></div>
+</article>
+
+<!-- S25 — The Rectangle Bounds the Signed Area -->
+<article data-slide-id="S25">
+<h2>27. The Rectangle Bounds the Signed Area</h2>
+<p class="pace">Leakage lower bound &middot; &asymp;3 min &middot; elapsed &asymp;50.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Since $h\le h(\tau^\star)$ everywhere, $\Delta=\int_0^Bh\le B\,h(\tau^\star)$, so $J_{\tau^\star}\ge\Delta/B$.</p>
+<p><span class="kt">Explanation.</span> Integrate the pointwise bound over $[0,B]$: the rectangle of width $B$ and height $h(\tau^\star)$ dominates the signed area. Divide by $B\gt0$. Negative parts of $h$ only make $\int h$ smaller, so they never break the inequality.</p>
+<div class="detail"><h3>Details and sources</h3><p><em>Original solution (line 214):</em> “Let $h(t)=F_1(t)-F_0(t)$. If $h(t)\lt\Delta/B$ for every $t\in[0,B]$, then $\int_0^Bh\,dt\lt B\cdot(\Delta/B)=\Delta$, contradicting (b). Hence some $\tau^\star\in[0,B]$ satisfies $h(\tau^\star)\ge\Delta/B$, so $\mathrm{Adv}(\mathcal A_{\tau^\star})\ge\Delta/B$. The generalization gap is therefore a lower bound on the leakage of the best threshold attack, not an upper bound.” The slide gives the direct form $\Delta\le B\,h(\tau^\star)$. Remark: the strict inequality in the contradiction step uses continuity (a continuous $h$ below $\Delta/B$ everywhere on a compact set stays below by a margin).</p></div>
+</article>
+
+<!-- S26 — Two CDFs Give a Concrete Bounded Example -->
+<article data-slide-id="S26">
+<h2>28. Two CDFs Give a Concrete Bounded Example</h2>
+<p class="pace">Leakage lower bound &middot; &asymp;2 min &middot; elapsed &asymp;52.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A concrete pair: $F_1(t)=2t-t^2$ (IN), $F_0(t)=t^2$ (OUT) on $[0,1]$, with $R_{\mathrm{train}}=1/3$, $R_{\mathrm{pop}}=2/3$, $\Delta=1/3$.</p>
+<p><span class="kt">Explanation.</span> Densities $2(1-t)$ and $2t$ are continuous and nonnegative; both CDFs run from 0 to 1. Members have the lower losses, so $F_1$ lies above $F_0$. Moments: $\int_0^1t\cdot2(1-t)\,dt=1/3$ and $\int_0^1t\cdot2t\,dt=2/3$; the layer-cake identity gives the same values. At $\tau=0.5$: $F_1=3/4$, $F_0=1/4$.</p>
+<div class="detail"><h3>Details and sources</h3><p>Illustrative valid laws (evidence E17), not a fitted LLM or a training run. Exact checks in <code>checks/check-w11-problems.py</code>: endpoints, monotonicity, densities integrate to 1, moments $1/3$ and $2/3$, second moments $1/6$ and $1/2$, layer-cake identity symbolically for both laws, and every plotted coordinate.</p></div>
+</article>
+
+<!-- S27 — The Example's Best Gap Exceeds Its Average -->
+<article data-slide-id="S27">
+<h2>29. The Example's Best Gap Exceeds Its Average</h2>
+<p class="pace">Leakage lower bound &middot; &asymp;2.5 min &middot; elapsed &asymp;55 min</p>
+<p class="msg"><span class="kt">Message.</span> Here $h(t)=2t(1-t)$: average height $\Delta/B=1/3$, maximum $1/2$ at $\tau=0.5$.</p>
+<p><span class="kt">Explanation.</span> The shaded area is $\Delta=1/3$; with $B=1$ the average height is $1/3$ (dashed). The best threshold $\tau=0.5$ reaches $J=1/2$, above the guarantee. The bound is not tight here, and it is not meant to be.</p>
+<div class="detail"><h3>Details and sources</h3><p>Our calculation: $h=F_1-F_0=2t-2t^2$, $h'(t)=2-4t=0$ at $t=1/2$, $h(1/2)=1/2$, $h(0)=h(1)=0$; $\int_0^1h=1/3=\Delta$. Plotted coordinates checked against the formula.</p></div>
+</article>
+
+<!-- S28a — Small Average Gap Does Not Upper-Bound Leakage -->
+<article data-slide-id="S28a">
+<h2>30. Small Average Gap Does Not Upper-Bound Leakage</h2>
+<p class="pace">Leakage lower bound &middot; &asymp;1 min &middot; elapsed &asymp;56 min</p>
+<p class="msg"><span class="kt">Message.</span> The guarantee $\Delta/B$ can sit far below the best threshold advantage; a tiny $\Delta$ proves nothing about privacy.</p>
+<p><span class="kt">Explanation.</span> Toy: guarantee $1/3$, best $1/2$. Crossing pair from page 10: $\Delta=1/60\approx0.017$, yet the best threshold reaches about $0.104$ (near $\tau\approx0.77$), roughly six times the guarantee. So $\Delta\approx0$ gives no small-leakage guarantee.</p>
+<div class="detail"><h3>Details and sources</h3><p>Our calculation for the crossing pair: maximum of $t(1-t)(1.8t-0.8)$ on $[0,1]$ is $\approx0.104$ at $\approx0.77$ (numerical grid, checked in <code>checks/check-w11-problems.py</code>); minimum $\approx-0.0705$ near $0.19$. Both pairs illustrative, $B=1$.</p></div>
+</article>
+
+<!-- S28b — The Bound Needs a Bounded Loss -->
+<article data-slide-id="S28b">
+<h2>31. The Bound Needs a Bounded Loss</h2>
+<p class="pace">Leakage lower bound &middot; &asymp;1 min &middot; elapsed &asymp;57 min</p>
+<p class="msg"><span class="kt">Message.</span> The argument needs a finite $B$ that bounds the loss for every model and record.</p>
+<p><span class="kt">Explanation.</span> Raw negative log-likelihood $-\ln p$ grows without bound as $p\to0$, so no finite $B$ exists and the bound does not apply as stated. Clipping to $\min(\ell,B)$ makes a bounded score, but it is a different statistic: its risks and its $\Delta$ change.</p>
+<div class="detail"><h3>Details and sources</h3><p>Evidence E16. A further caution, our remark: a clipped loss puts positive mass at $B$ whenever the raw loss exceeds $B$ with positive probability, so its law has an atom and leaves the continuous-density case of the problem as stated.</p></div>
+</article>
+
+<!-- S29a — The Area Argument Gives a Lower Bound -->
+<article data-slide-id="S29a">
+<h2>32. The Area Argument Gives a Lower Bound</h2>
+<p class="pace">Leakage lower bound &middot; &asymp;1.5 min &middot; elapsed &asymp;58.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Closing chain: (a) CDF gap, (b) signed area, (c) maximum at least the average.</p>
+<p><span class="kt">Explanation.</span> Read the three lines with their part labels. The conclusion: a positive generalization gap forces some threshold to leak at least $\Delta/B$. Conditions used throughout: the averaged experiment, a bounded loss with $B\gt0$, and continuous densities.</p>
+<div class="detail"><h3>Details and sources</h3><p>The result is existential: it is a lower bound on the best threshold advantage, not a threshold estimator.</p></div>
+</article>
+
+<!-- S29b — A Lower Bound Here, an Upper Bound Under DP -->
+<article data-slide-id="S29b">
+<h2>33. A Lower Bound Here, an Upper Bound Under DP</h2>
+<p class="pace">Leakage lower bound &middot; &asymp;1 min &middot; elapsed &asymp;59.5 min</p>
+<p class="msg"><span class="kt">Message.</span> This session gives a lower bound for one game; $(\varepsilon,\delta)$-DP gives an upper ceiling for another.</p>
+<p><span class="kt">Explanation.</span> Row by row. Game: here, a random training set and a member or fresh draw; in DP, two fixed neighbouring datasets. Claim: here, some threshold reaches $\Delta/B$; under DP, every test satisfies $y\le e^{\varepsilon}x+\delta$. Direction: lower bound versus upper ceiling. Because the games differ, do not transfer either bound without matching the games and assumptions; no bridge between them is claimed here.</p>
+<div class="detail"><h3>Details and sources</h3><p>The DP row is the definition of $(\varepsilon,\delta)$-DP applied to the event “guess IN” for a fixed neighbouring pair. Evidence E16: no automatic transfer between the games.</p></div>
+</article>
+
+<!-- S30 — Questions -->
+<article data-slide-id="S30">
+<h2>34. Questions</h2>
+<p class="pace">Leakage lower bound &middot; &asymp;0.5 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> Where did each step use averaging, continuity, or $B\gt0$?</p>
+<p><span class="kt">Explanation.</span> Expected answers: averaging, for the continuous-density assumption on the member law; continuity, for the attained maximum (and the density in the layer-cake proof); $B\gt0$, for dividing in part (c).</p>
+</article>
+
+
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Problem Session 11 &mdash; Generalization Gap and Threshold Leakage</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- w11p- scoped CSS --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes w11p-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: w11p-citeIn; }
+.w11p-loc { color:var(--yonsei-blue); font-weight:700; }
+/* KaTeX cannot typeset inside SVG <text>; math labels are spans over the SVG.
+   Percent coordinates come from the viewBox: left = x/W, top = y/H. */
+.w11p-fig { position:relative; width:100%; max-width:1000px; margin:6px auto 0; }
+.w11p-fig > svg { display:block; width:100%; height:auto; }
+.w11p-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.w11p-fig .fl-l { transform:translate(0,-50%); }
+.w11p-fig .fl-blue { color:var(--yonsei-blue); }
+.w11p-fig .fl-amber { color:#B45309; }
+.w11p-fig .fl-grey { color:#5a6673; }
+.w11p-flow { justify-content:center; flex-wrap:nowrap; margin:16px 0 8px; }
+.w11p-flow .diagram-box { font-size:1.55rem; }
+.w11p-flow .diagram-arrow { font-size:1.9rem; }
+.w11p-flow .diagram-box.w11p-off { border-style:dashed; border-color:#999; color:var(--gray-text); }
+/* comparison grids: one exhibit, cells at body size */
+.w11p-grid { display:grid; border-top:2px solid var(--yonsei-blue); margin:8px 0 4px; font-size:1.55rem; }
+.w11p-grid > div { padding:10px 18px; border-bottom:1px solid var(--slate); }
+.w11p-grid .w11p-h { color:var(--yonsei-blue); font-weight:600; }
+.w11p-grid .w11p-rh { color:var(--gray-text); }
+.w11p-grid .w11p-c { text-align:center; }
+.w11p-grid .w11p-b { background:rgba(245,158,11,0.13); }
+.w11p-g3 { grid-template-columns:1.2fr 1fr 1fr; }
+.w11p-g3w { grid-template-columns:0.8fr 1.3fr 1.3fr; }
+.w11p-step { display:inline-block; min-width:1.7em; height:1.7em; line-height:1.7em; border-radius:50%;
+  background:var(--yonsei-blue); color:#fff; text-align:center; font-weight:700; margin-right:14px; }
+/* --- end w11p- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Generalization Gap and Threshold Leakage -->
+<div class="slide title-slide active" data-slide-id="S01">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Privacy &middot; Problem Session 11</div>
+  <h1>Generalization Gap and Threshold Leakage</h1>
+  <div class="divider"></div>
+  <p class="subtitle">A signed CDF area and a leakage lower bound for bounded loss</p>
+  <p>Homework 4, Problem 3(a)&ndash;(c); Gaussian part (d) omitted; averaging clarified</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — Experiment, Area, Threshold -->
+<div class="slide" data-slide-id="S02">
+  <h2>Experiment, Area, Threshold</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="display:grid;grid-template-rows:repeat(3,auto);gap:30px;margin-top:16px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">The Bounded-Loss Experiment</div>
+        <div class="toc-sub">Probability space, two loss laws, part (a)</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">The Layer-Cake Identity</div>
+        <div class="toc-sub">Expected loss as a tail area, part (b)</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">A Leakage Lower Bound</div>
+        <div class="toc-sub">Signed area against maximum height, part (c)</div>
+      </div>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:22px;">60 minutes, three student attempts included</p>
+</div>
+
+<!-- S03 — The Bounded-Loss Experiment -->
+<div class="slide section-slide left" data-slide-id="S03">
+  <div class="section-num">01</div>
+  <h1>The Bounded-Loss Experiment</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Declare the probability space before any CDF</p>
+</div>
+
+<!-- S04 — Average Over Training Experiments -->
+<div class="slide" data-slide-id="S04">
+  <h2>Average Over Training Experiments</h2>
+  <div class="divider"></div>
+  <p><strong>Clarification (added):</strong> the training data and coins are random too</p>
+  <div class="diagram-flow w11p-flow">
+    <div class="diagram-box">$D=(z_1,\dots,z_n)\sim\mathcal P^n$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\theta=A(D)$, training coins</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">bit $b\sim\mathrm{Unif}\{0,1\}$</div>
+  </div>
+  <div class="diagram-flow w11p-flow">
+    <div class="diagram-box filled">IN $=1$: &nbsp;$z=z_I$, &nbsp;$I\sim\mathrm{Unif}\{1,\dots,n\}$</div>
+    <div class="diagram-box">OUT $=0$: &nbsp;fresh $z\sim\mathcal P$, independent of $D$</div>
+  </div>
+  <div class="highlight">A fresh draw may coincide with a training value</div>
+  <div class="cite">Homework 4, Problem 3, <code>exam/hw4.tex</code> lines 157&ndash;161 (game); averaging over $D,\theta$ added as a labelled clarification</div>
+</div>
+
+<!-- S05a — The Two Marginal Laws Carry the Assumptions -->
+<div class="slide" data-slide-id="S05a">
+  <h2>The Two Marginal Laws Carry the Assumptions</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <p><span class="w11p-loc">Laws.</span> $F_b(\tau)=\Pr[\ell\le\tau\mid b]$, averaged over $D$, $\theta$ and the draw</p>
+    <p><span class="w11p-loc">Bound.</span> $0\le\ell\le B$ &nbsp;with&nbsp; $0\lt B\lt\infty$</p>
+    <p><span class="w11p-loc">Densities (assumed).</span> $F_1$ and $F_0$ have continuous densities on $[0,B]$</p>
+    <p><span class="w11p-loc">Risks.</span> $R_{\mathrm{train}}=\mathbb E[\ell\mid b=1]$ &nbsp;and&nbsp; $R_{\mathrm{pop}}=\mathbb E[\ell\mid b=0]$</p>
+    <p><span class="w11p-loc">Gap (assumed).</span> $\Delta=R_{\mathrm{pop}}-R_{\mathrm{train}}\ge0$</p>
+  </div>
+  <div class="highlight">Each risk is the average of the original fixed-$(D,\theta)$ risk</div>
+  <div class="cite">Hypotheses of Homework 4, Problem 3, <code>exam/hw4.tex</code> lines 157&ndash;161, restated for the averaged laws (clarification)</div>
+</div>
+
+<!-- S05b — A Fixed Training Set Gives a Staircase CDF -->
+<div class="slide" data-slide-id="S05b">
+  <h2>A Fixed Training Set Gives a Staircase CDF</h2>
+  <div class="divider"></div>
+  <!-- exact geometry: fixed D with n = 4 illustrative member losses 0.15, 0.35, 0.5, 0.8 (B = 1);
+       empirical CDF G(t) = #{losses <= t}/4. X = 140 + 700 t, Y = 300 - 270 G. -->
+  <div class="w11p-fig">
+    <svg viewBox="0 0 1080 340" aria-label="Staircase CDF of four training losses: flat pieces joined by jumps of one quarter at 0.15, 0.35, 0.5 and 0.8">
+      <line x1="140" y1="300" x2="860" y2="300" stroke="#333" stroke-width="2.5"/>
+      <line x1="140" y1="300" x2="140" y2="20" stroke="#333" stroke-width="2.5"/>
+      <g stroke="#333" stroke-width="2"><line x1="140" y1="300" x2="140" y2="308"/><line x1="315" y1="300" x2="315" y2="308"/><line x1="490" y1="300" x2="490" y2="308"/><line x1="665" y1="300" x2="665" y2="308"/><line x1="840" y1="300" x2="840" y2="308"/></g>
+      <g font-family="Yonsei, Noto Sans, Arial, sans-serif" font-size="26" fill="#333" text-anchor="middle"><text x="140" y="334">0</text><text x="315" y="334">0.25</text><text x="490" y="334">0.5</text><text x="665" y="334">0.75</text><text x="840" y="334">1</text></g>
+      <g font-family="Yonsei, Noto Sans, Arial, sans-serif" font-size="26" fill="#333" text-anchor="end"><text x="128" y="309">0</text><text x="128" y="174">0.5</text><text x="128" y="39">1</text></g>
+      <g stroke="#003876" stroke-width="5"><line x1="140.0" y1="300.0" x2="245.0" y2="300.0"/><line x1="245.0" y1="232.5" x2="385.0" y2="232.5"/><line x1="385.0" y1="165.0" x2="490.0" y2="165.0"/><line x1="490.0" y1="97.5" x2="700.0" y2="97.5"/><line x1="700.0" y1="30.0" x2="840.0" y2="30.0"/></g>
+      <g stroke="#B45309" stroke-width="3" stroke-dasharray="7 6"><line x1="245.0" y1="300.0" x2="245.0" y2="232.5"/><line x1="385.0" y1="232.5" x2="385.0" y2="165.0"/><line x1="490.0" y1="165.0" x2="490.0" y2="97.5"/><line x1="700.0" y1="97.5" x2="700.0" y2="30.0"/></g>
+      <g fill="#003876"><circle cx="245.0" cy="232.5" r="8"/><circle cx="385.0" cy="165.0" r="8"/><circle cx="490.0" cy="97.5" r="8"/><circle cx="700.0" cy="30.0" r="8"/></g>
+    </svg>
+    <span class="fl fl-amber fl-l" style="left:66.7%;top:20.6%">jump $1/4$ at a training loss</span>
+    <span class="fl fl-blue fl-l" style="left:47.2%;top:57.4%">member CDF, fixed $D,\theta$</span>
+    <span class="fl" style="left:82.4%;top:88.2%">loss $t$</span>
+  </div>
+  <p>Key: $x$ = loss $t$, $y$ = $\Pr[\ell\le t\mid b=1]$ for one fixed $D$ ($n=4$)</p>
+  <p class="muted">Jumps, no density: so we average first, then assume continuity</p>
+  <div class="cite">Illustrative losses 0.15, 0.35, 0.5, 0.8 with $B=1$; diagram by the speaker; checked in <code>checks/check-w11-problems.py</code></div>
+</div>
+
+<!-- S06 — Part (a): Express the Threshold Advantage -->
+<div class="slide" data-slide-id="S06">
+  <h2>Part (a): Express the Threshold Advantage</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <p><span class="w11p-loc">Homework 4, Problem 3(a).</span> Threshold attack with $\tau\in[0,B]$:</p>
+    <div class="math-block">$$\mathcal A_\tau(z)=\mathbf 1\big[\ell(f_\theta,z)\le\tau\big],\qquad\text{show}\quad \mathrm{Adv}(\mathcal A_\tau)=F_1(\tau)-F_0(\tau)$$</div>
+  </div>
+  <p>Output $1$ = guess IN: low loss means IN, so the higher-IN score is $-\ell$</p>
+  <p class="muted">$F_1$ and $F_0$: the averaged marginal laws, not one fixed $D$</p>
+  <div class="cite">Homework 4, Problem 3(a), <code>exam/hw4.tex</code> lines 161&ndash;166; averaging clarification added</div>
+</div>
+
+<!-- S07 — Attempt the Rate Calculation -->
+<div class="slide" data-slide-id="S07">
+  <h2>Attempt the Rate Calculation</h2>
+  <div class="divider"></div>
+  <p><strong>Task (3 min):</strong> write each rate as a value of $F_1$ or $F_0$</p>
+  <div class="w11p-grid w11p-g3">
+    <div class="w11p-rh">TPR $y$: IN guessed IN</div><div class="w11p-c">$\Pr[\mathcal A_\tau=1\mid b=1]$</div><div class="w11p-c w11p-b">?</div>
+    <div class="w11p-rh">FPR $x$: OUT guessed IN</div><div class="w11p-c">$\Pr[\mathcal A_\tau=1\mid b=0]$</div><div class="w11p-c w11p-b">?</div>
+    <div class="w11p-rh">Signed advantage $J_\tau$</div><div class="w11p-c">$y-x$</div><div class="w11p-c w11p-b">?</div>
+  </div>
+  <p class="muted">Hint: the event $\{\mathcal A_\tau=1\}$ equals the event $\{\ell\le\tau\}$</p>
+  <div class="cite">Homework 4, Problem 3(a), <code>exam/hw4.tex</code> lines 161&ndash;166; rate table by the speaker</div>
+</div>
+
+<!-- S08a — The CDF Difference Is Signed Advantage -->
+<div class="slide" data-slide-id="S08a">
+  <h2>The CDF Difference Is Signed Advantage</h2>
+  <div class="divider"></div>
+  <p>One event, two laws: $\{\mathcal A_\tau=1\}=\{\ell\le\tau\}$</p>
+  <div class="math-block">$$\begin{aligned} y&=\Pr[\ell\le\tau\mid b=1]=F_1(\tau)\\ x&=\Pr[\ell\le\tau\mid b=0]=F_0(\tau)\\ J_\tau&=y-x=F_1(\tau)-F_0(\tau) \end{aligned}$$</div>
+  <div class="highlight">Signed: $J_\tau\lt0$ is allowed; no absolute value, no $F_1\ge F_0$ assumed</div>
+  <p class="muted">Each $\tau$ gives one receiver operating characteristic (ROC) point $(F_0(\tau),F_1(\tau))$</p>
+  <div class="cite">Solution to Homework 4, Problem 3(a), <code>exam/hw4.tex</code> line 199; Adv written as $J_\tau$</div>
+</div>
+
+<!-- S08b — Crossing CDFs Make the Gap Change Sign -->
+<div class="slide" data-slide-id="S08b">
+  <h2>Crossing CDFs Make the Gap Change Sign</h2>
+  <div class="divider"></div>
+  <!-- exact geometry: F0(t) = t, F1(t) = 0.9(3t^2 - 2t^3) + 0.1(2t - t^2) on [0,1], t = k/40.
+       X = 140 + 700 t, Y = 300 - 270 F. Gaps at t = 0.2 (h = -0.0704) and t = 0.75 (h = 0.103125). -->
+  <div class="w11p-fig">
+    <svg viewBox="0 0 1080 340" aria-label="Two crossing CDFs on 0 to 1: the IN curve starts below the OUT diagonal and ends above it; the gap is negative at 0.2 and positive at 0.75">
+      <line x1="140" y1="300" x2="860" y2="300" stroke="#333" stroke-width="2.5"/>
+      <line x1="140" y1="300" x2="140" y2="20" stroke="#333" stroke-width="2.5"/>
+      <g stroke="#333" stroke-width="2"><line x1="140" y1="300" x2="140" y2="308"/><line x1="315" y1="300" x2="315" y2="308"/><line x1="490" y1="300" x2="490" y2="308"/><line x1="665" y1="300" x2="665" y2="308"/><line x1="840" y1="300" x2="840" y2="308"/></g>
+      <g font-family="Yonsei, Noto Sans, Arial, sans-serif" font-size="26" fill="#333" text-anchor="middle"><text x="140" y="334">0</text><text x="315" y="334">0.25</text><text x="490" y="334">0.5</text><text x="665" y="334">0.75</text><text x="840" y="334">1</text></g>
+      <g font-family="Yonsei, Noto Sans, Arial, sans-serif" font-size="26" fill="#333" text-anchor="end"><text x="128" y="309">0</text><text x="128" y="174">0.5</text><text x="128" y="39">1</text></g>
+      <path id="w11p-G0" d="M140.0,300.0 L157.5,293.2 L175.0,286.5 L192.5,279.8 L210.0,273.0 L227.5,266.2 L245.0,259.5 L262.5,252.8 L280.0,246.0 L297.5,239.2 L315.0,232.5 L332.5,225.8 L350.0,219.0 L367.5,212.2 L385.0,205.5 L402.5,198.8 L420.0,192.0 L437.5,185.2 L455.0,178.5 L472.5,171.8 L490.0,165.0 L507.5,158.2 L525.0,151.5 L542.5,144.8 L560.0,138.0 L577.5,131.2 L595.0,124.5 L612.5,117.8 L630.0,111.0 L647.5,104.2 L665.0,97.5 L682.5,90.8 L700.0,84.0 L717.5,77.2 L735.0,70.5 L752.5,63.8 L770.0,57.0 L787.5,50.2 L805.0,43.5 L822.5,36.8 L840.0,30.0" fill="none" stroke="#5a6673" stroke-width="4" stroke-dasharray="12 8"/>
+      <path id="w11p-G1" d="M140.0,300.0 L157.5,298.2 L175.0,295.6 L192.5,292.2 L210.0,288.1 L227.5,283.2 L245.0,277.7 L262.5,271.7 L280.0,265.0 L297.5,257.8 L315.0,250.2 L332.5,242.2 L350.0,233.7 L367.5,225.0 L385.0,215.9 L402.5,206.7 L420.0,197.2 L437.5,187.6 L455.0,177.8 L472.5,168.0 L490.0,158.2 L507.5,148.5 L525.0,138.8 L542.5,129.2 L560.0,119.9 L577.5,110.7 L595.0,101.8 L612.5,93.2 L630.0,84.9 L647.5,77.1 L665.0,69.7 L682.5,62.7 L700.0,56.4 L717.5,50.5 L735.0,45.4 L752.5,40.9 L770.0,37.1 L787.5,34.0 L805.0,31.8 L822.5,30.5 L840.0,30.0" fill="none" stroke="#003876" stroke-width="4"/>
+      <line x1="280.0" y1="246.0" x2="280.0" y2="265.0" stroke="#B45309" stroke-width="9"/>
+      <line x1="665.0" y1="97.5" x2="665.0" y2="69.7" stroke="#003876" stroke-width="9" stroke-opacity="0.55"/>
+      <line x1="286" y1="266" x2="410" y2="279" stroke="#B45309" stroke-width="2"/>
+      <line x1="668" y1="100" x2="712" y2="134" stroke="#003876" stroke-width="2"/>
+    </svg>
+    <span class="fl fl-amber fl-l" style="left:38.4%;top:82.0%">$J_{0.2}=-0.0704$</span>
+    <span class="fl fl-blue fl-l" style="left:66.4%;top:42.0%">$J_{0.75}=+0.103$</span>
+    <span class="fl fl-blue fl-l" style="left:79.6%;top:20.6%">$F_1$: IN</span>
+    <span class="fl fl-grey fl-l" style="left:22.0%;top:55.0%">$F_0$: OUT</span>
+    <span class="fl" style="left:86.0%;top:88.2%">threshold $\tau$</span>
+  </div>
+  <p>Key: $x$ = threshold $\tau$, $y$ = CDF value; vertical gap = $J_\tau$</p>
+  <p class="muted">Illustrative valid laws on $[0,1]$, not data from a trained model</p>
+  <div class="cite">$F_0(t)=t$, $F_1(t)=0.9(3t^2-2t^3)+0.1(2t-t^2)$; diagram by the speaker; checked in <code>checks/check-w11-problems.py</code></div>
+</div>
+
+<!-- S09 — The Layer-Cake Identity -->
+<div class="slide section-slide left" data-slide-id="S09">
+  <div class="section-num">02</div>
+  <h1>The Layer-Cake Identity</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Convert an expected loss into an area; density case only</p>
+</div>
+
+<!-- S10 — Part (b): Prove the Expectation Identity -->
+<div class="slide" data-slide-id="S10">
+  <h2>Part (b): Prove the Expectation Identity</h2>
+  <div class="divider"></div>
+  <p>Given: $0\le X\le B$ with $B$ finite; continuous density $f$ on $[0,B]$</p>
+  <div class="card">
+    <p><span class="w11p-loc">Homework 4, Problem 3(b).</span> With $F_X(t)=\Pr[X\le t]$, prove</p>
+    <div class="math-block">$$\mathbb E[X]=\int_0^B\big(1-F_X(t)\big)\,dt$$</div>
+    <p>Then deduce $\int_0^B\big(F_1(t)-F_0(t)\big)\,dt=\Delta$</p>
+  </div>
+  <div class="cite">Homework 4, Problem 3(b), <code>exam/hw4.tex</code> lines 168&ndash;175</div>
+</div>
+
+<!-- S11 — A Height Can Be Counted in Horizontal Layers -->
+<div class="slide" data-slide-id="S11">
+  <h2>A Height Can Be Counted in Horizontal Layers</h2>
+  <div class="divider"></div>
+  <!-- geometry: x horizontal, t vertical, both in [0, B]. X = 400 + 280 x/B, Y = 310 - 280 t/B.
+       Triangle T = {0 <= t <= x <= B}; column at x = 0.6B; row at t = 0.3B. -->
+  <div class="w11p-fig">
+    <svg viewBox="0 0 1080 340" aria-label="Square with axes x horizontal and t vertical; the triangle below the diagonal is shaded; a blue vertical column at x and an amber horizontal row at t">
+      <polygon points="400,310 680,310 680,30" fill="#003876" fill-opacity="0.12" stroke="#003876" stroke-width="2"/>
+      <line x1="400" y1="310" x2="720" y2="310" stroke="#333" stroke-width="2.5"/>
+      <line x1="400" y1="310" x2="400" y2="10" stroke="#333" stroke-width="2.5"/>
+      <line x1="400" y1="30" x2="680" y2="30" stroke="#999" stroke-width="1.5" stroke-dasharray="6 6"/>
+      <line x1="568" y1="310" x2="568" y2="142" stroke="#003876" stroke-width="10"/>
+      <line x1="484" y1="226" x2="680" y2="226" stroke="#B45309" stroke-width="8" stroke-dasharray="14 6"/>
+      <line x1="392" y1="153" x2="560" y2="168" stroke="#003876" stroke-width="2"/>
+      <g font-family="Yonsei, Noto Sans, Arial, sans-serif" font-size="26" fill="#333" text-anchor="middle"><text x="400" y="336">0</text><text x="680" y="336">B</text></g>
+      <g font-family="Yonsei, Noto Sans, Arial, sans-serif" font-size="26" fill="#333" text-anchor="end"><text x="388" y="39">B</text></g>
+    </svg>
+    <span class="fl fl-blue" style="left:36.0%;top:45.0%;transform:translate(-100%,-50%)">column at $x$: length $x$</span>
+    <span class="fl fl-amber fl-l" style="left:65.7%;top:66.5%">row at $t$: $x$ from $t$ to $B$</span>
+    <span class="fl" style="left:52.6%;top:97.5%">$x$</span>
+    <span class="fl" style="left:39.6%;top:3.5%">$t$</span>
+    <span class="fl" style="left:67.0%;top:24.0%">$t=x$</span>
+  </div>
+  <p>Shaded: $T=\{(x,t):0\le t\le x\le B\}$; &nbsp;each value $x$ stacks $x$ unit layers</p>
+  <div class="cite">Diagram by the speaker; geometry recorded in <code>checks/check-w11-problems.py</code></div>
+</div>
+
+<!-- S12 — Attempt the Integral Rearrangement -->
+<div class="slide" data-slide-id="S12">
+  <h2>Attempt the Integral Rearrangement</h2>
+  <div class="divider"></div>
+  <p><strong>Task (4 min):</strong> prove the identity in three moves</p>
+  <div class="card">
+    <p><span class="w11p-step">1</span>Write $x=\int_0^{x}\,?\;dt$ inside $\mathbb E[X]=\int_0^B x\,f(x)\,dx$</p>
+    <p><span class="w11p-step">2</span>Name the region of $(x,t)$ that the double integral covers</p>
+    <p><span class="w11p-step">3</span>Reverse the order: for fixed $t$, where does $x$ run?</p>
+  </div>
+  <p class="muted">Hint: read the shaded triangle by rows instead of columns</p>
+  <div class="cite">Homework 4, Problem 3(b), <code>exam/hw4.tex</code> lines 168&ndash;175; prompts by the speaker</div>
+</div>
+
+<!-- S13 — Proof Outline: Turn Height Into Tail Area -->
+<div class="slide" data-slide-id="S13">
+  <h2>Proof Outline: Turn Height Into Tail Area</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\text{target:}\quad \mathbb E[X]=\int_0^B x\,f(x)\,dx\;=\;\int_0^B\big(1-F_X(t)\big)\,dt$$</div>
+  <div>
+    <p><span class="w11p-step">1</span><strong>Height:</strong> write $x$ as an integral over $t$</p>
+    <p><span class="w11p-step">2</span><strong>Triangle:</strong> the double integral covers $T$</p>
+    <p><span class="w11p-step">3</span><strong>Swap:</strong> nonnegativity lets us integrate rows first</p>
+    <p><span class="w11p-step">4</span><strong>Tail:</strong> each row integral is $1-F_X(t)$</p>
+  </div>
+  <div class="cite">Structure of the solution to Homework 4, Problem 3(b), <code>exam/hw4.tex</code> lines 201&ndash;207</div>
+</div>
+
+<!-- S14 — Step 1: Write Each Height as an Integral -->
+<div class="slide" data-slide-id="S14">
+  <h2>Step 1: Write Each Height as an Integral</h2>
+  <div class="divider"></div>
+  <p>Density law on $[0,B]$: the expectation is one integral in $x$</p>
+  <div class="math-block">$$\begin{aligned} \mathbb E[X]&=\int_0^B x\,f(x)\,dx,\qquad x=\int_0^{x}1\,dt\\ \Longrightarrow\quad \mathbb E[X]&=\int_0^B\Big(\int_0^{x}1\,dt\Big)f(x)\,dx \end{aligned}$$</div>
+  <p class="muted">Names fixed: $x$ = value of $X$ (outer), $t$ = layer height (inner)</p>
+  <div class="cite">Solution to Homework 4, Problem 3(b), <code>exam/hw4.tex</code> lines 201&ndash;203; its $t,s$ renamed $x,t$</div>
+</div>
+
+<!-- S15 — Step 2: The Domain Is a Triangle -->
+<div class="slide" data-slide-id="S15">
+  <h2>Step 2: The Domain Is a Triangle</h2>
+  <div class="divider"></div>
+  <p>$f(x)$ does not depend on $t$: move it inside</p>
+  <div class="math-block">$$\int_0^B\Big(\int_0^{x}1\,dt\Big)f(x)\,dx=\int_0^B\!\!\int_0^{x}f(x)\,dt\,dx=\iint_{T}f(x)\,dt\,dx$$</div>
+  <p>$T=\{(x,t):0\le t\le x\le B\}$: the shaded triangle, read by columns</p>
+  <div class="cite">Solution to Homework 4, Problem 3(b), <code>exam/hw4.tex</code> line 203; expanded by the speaker</div>
+</div>
+
+<!-- S16 — Step 3: Nonnegativity Permits Reversing the Order -->
+<div class="slide" data-slide-id="S16">
+  <h2>Step 3: Nonnegativity Permits Reversing the Order</h2>
+  <div class="divider"></div>
+  <p>Same triangle, read by rows: fix $t$, then $x$ runs from $t$ to $B$</p>
+  <div class="math-block">$$\iint_{T}f(x)\,dt\,dx=\int_0^B\!\!\int_{t}^{B}f(x)\,dx\,dt$$</div>
+  <div class="highlight">Integrand $f(x)\ge0$, continuous on the closed triangle: both orders agree</div>
+  <p class="muted">The common value is finite: it equals $\mathbb E[X]\le B$</p>
+  <div class="cite">Solution to Homework 4, Problem 3(b), <code>exam/hw4.tex</code> lines 205&ndash;207; justification stated by the speaker</div>
+</div>
+
+<!-- S17 — Step 4: The Inner Integral Is a Survival Probability -->
+<div class="slide" data-slide-id="S17">
+  <h2>Step 4: The Inner Integral Is a Survival Probability</h2>
+  <div class="divider"></div>
+  <p>Row integral = mass of the law on $[t,B]$</p>
+  <div class="math-block">$$\begin{aligned} \int_{t}^{B}f(x)\,dx&=\Pr[t\le X\le B]=\Pr[X\gt t]=1-F_X(t)\\ \Longrightarrow\quad \mathbb E[X]&=\int_0^B\big(1-F_X(t)\big)\,dt \end{aligned}$$</div>
+  <p class="muted">Endpoints: $\Pr[X=t]=0$ under a density, and $X\le B$ always</p>
+  <div class="cite">Solution to Homework 4, Problem 3(b), <code>exam/hw4.tex</code> line 207</div>
+</div>
+
+<!-- S18 — Proof Recap: Weighted Heights Become Tail Area -->
+<div class="slide" data-slide-id="S18">
+  <h2>Proof Recap: Weighted Heights Become Tail Area</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \mathbb E[X] &\stackrel{(1)\ \text{height}}{=}\int_0^B\!\!\int_0^{x}1\,dt\,f(x)\,dx \stackrel{(2)\ \text{triangle}}{=}\iint_T f(x)\,dt\,dx\\ &\stackrel{(3)\ \text{swap}}{=}\int_0^B\!\!\int_t^B f(x)\,dx\,dt \stackrel{(4)\ \text{tail}}{=}\int_0^B\big(1-F_X(t)\big)\,dt \end{aligned}$$</div>
+  <div class="highlight">Columns weighted by $f$ become rows of tail probability</div>
+  <div class="cite">Recap of steps 1&ndash;4; Homework 4, Problem 3(b)</div>
+</div>
+
+<!-- S19 — Apply the Identity to Both Worlds -->
+<div class="slide" data-slide-id="S19">
+  <h2>Apply the Identity to Both Worlds</h2>
+  <div class="divider"></div>
+  <p>Each averaged law has a continuous density on $[0,B]$: apply it twice</p>
+  <div class="math-block">$$\begin{aligned} R_{\mathrm{train}}&=\mathbb E[\ell\mid b=1]=\int_0^B\big(1-F_1(t)\big)\,dt\\ R_{\mathrm{pop}}&=\mathbb E[\ell\mid b=0]=\int_0^B\big(1-F_0(t)\big)\,dt\\ R_{\mathrm{pop}}-R_{\mathrm{train}}&=\int_0^B\Big[\big(1-F_0(t)\big)-\big(1-F_1(t)\big)\Big]dt \end{aligned}$$</div>
+  <p class="muted">Same averaged laws and risks as in part (a)</p>
+  <div class="cite">Solution to Homework 4, Problem 3(b), <code>exam/hw4.tex</code> lines 209&ndash;211</div>
+</div>
+
+<!-- S20 — The Signed CDF Area Equals the Gap -->
+<div class="slide" data-slide-id="S20">
+  <h2>The Signed CDF Area Equals the Gap</h2>
+  <div class="divider"></div>
+  <p>The ones cancel; write $h=F_1-F_0$</p>
+  <div class="math-block">$$\Delta=\int_0^B\big(F_1(t)-F_0(t)\big)\,dt=\int_0^B h(t)\,dt$$</div>
+  <div class="highlight">Signed area: where $F_1\lt F_0$, the negative part of $h$ subtracts</div>
+  <p class="muted">No $|h|$ and no $h\ge0$ assumed</p>
+  <div class="cite">Solution to Homework 4, Problem 3(b), <code>exam/hw4.tex</code> line 211</div>
+</div>
+
+<!-- S21 — A Leakage Lower Bound -->
+<div class="slide section-slide left" data-slide-id="S21">
+  <div class="section-num">03</div>
+  <h1>A Leakage Lower Bound</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Compare the signed area with the maximum height</p>
+</div>
+
+<!-- S22 — Part (c): Find an Existence Guarantee -->
+<div class="slide" data-slide-id="S22">
+  <h2>Part (c): Find an Existence Guarantee</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <p><span class="w11p-loc">Homework 4, Problem 3(c).</span> Show that some $\tau^\star\in[0,B]$ satisfies</p>
+    <div class="math-block">$$\mathrm{Adv}(\mathcal A_{\tau^\star})=J_{\tau^\star}\;\ge\;\frac{\Delta}{B}$$</div>
+  </div>
+  <p>Still in force: $B\gt0$, continuous densities, $\Delta\ge0$</p>
+  <div class="highlight">A lower bound on the best threshold attack, not an upper bound</div>
+  <div class="cite">Homework 4, Problem 3(c), <code>exam/hw4.tex</code> lines 177&ndash;182</div>
+</div>
+
+<!-- S23 — Attempt the Maximum Argument -->
+<div class="slide" data-slide-id="S23">
+  <h2>Attempt the Maximum Argument</h2>
+  <div class="divider"></div>
+  <p><strong>Task (3 min):</strong> with $h=F_1-F_0$ on $[0,B]$</p>
+  <div class="card">
+    <p><span class="w11p-step">1</span>Does $h$ attain a maximum? Why?</p>
+    <p><span class="w11p-step">2</span>Compare $\int_0^B h(t)\,dt$ with $B\cdot\max h$</p>
+    <p><span class="w11p-step">3</span>Divide by $B$: which hypothesis allows it?</p>
+  </div>
+  <p class="muted">Do not assume $h\gt0$ everywhere</p>
+  <div class="cite">Homework 4, Problem 3(c) and hint, <code>exam/hw4.tex</code> lines 177&ndash;182; prompts by the speaker</div>
+</div>
+
+<!-- S24 — Continuity Supplies an Attained Maximum -->
+<div class="slide" data-slide-id="S24">
+  <h2>Continuity Supplies an Attained Maximum</h2>
+  <div class="divider"></div>
+  <p>Each $F_b(t)=\int_0^t f_b(x)\,dx$ is continuous, so $h$ is too</p>
+  <div class="math-block">$$h \text{ continuous on compact } [0,B]\;\Longrightarrow\;\exists\,\tau^\star\in[0,B]:\ h(\tau^\star)=\max_{t\in[0,B]}h(t)$$</div>
+  <div class="highlight">Attained, not only a supremum: $\tau^\star$ is an actual threshold</div>
+  <p class="muted">Extreme value theorem; the original hint writes $\sup$</p>
+  <div class="cite">Solution to Homework 4, Problem 3(c), <code>exam/hw4.tex</code> line 214; existence step stated by the speaker</div>
+</div>
+
+<!-- S25 — The Rectangle Bounds the Signed Area -->
+<div class="slide" data-slide-id="S25">
+  <h2>The Rectangle Bounds the Signed Area</h2>
+  <div class="divider"></div>
+  <p>Pointwise $h(t)\le h(\tau^\star)$ on $[0,B]$; integrate, then use $B\gt0$</p>
+  <div class="math-block">$$\begin{aligned} \Delta=\int_0^B h(t)\,dt&\le\int_0^B h(\tau^\star)\,dt=B\,h(\tau^\star)\\ \Longrightarrow\quad J_{\tau^\star}=h(\tau^\star)&\ge\frac{\Delta}{B} \end{aligned}$$</div>
+  <div class="highlight">Negative parts of $h$ only lower $\int h$: the inequality survives</div>
+  <p class="muted">Rectangle: width $B$, height $h(\tau^\star)$</p>
+  <div class="cite">Solution to Homework 4, Problem 3(c), <code>exam/hw4.tex</code> line 214; direct form of its contradiction argument</div>
+</div>
+
+<!-- S26 — Two CDFs Give a Concrete Bounded Example -->
+<div class="slide" data-slide-id="S26">
+  <h2>Two CDFs Give a Concrete Bounded Example</h2>
+  <div class="divider"></div>
+  <!-- exact geometry: F1(t) = 2t - t^2, F0(t) = t^2 on [0,1], t = k/40.
+       X = 140 + 700 t, Y = 300 - 270 F. Gap marker at t = 0.5: F0 = 1/4, F1 = 3/4. -->
+  <div class="w11p-fig">
+    <svg viewBox="0 0 1080 340" aria-label="Two CDFs on 0 to 1 with B = 1: the IN curve 2t minus t squared is concave and lies above the OUT curve t squared; at 0.5 they are 3/4 and 1/4">
+      <line x1="140" y1="300" x2="860" y2="300" stroke="#333" stroke-width="2.5"/>
+      <line x1="140" y1="300" x2="140" y2="20" stroke="#333" stroke-width="2.5"/>
+      <g stroke="#333" stroke-width="2"><line x1="140" y1="300" x2="140" y2="308"/><line x1="315" y1="300" x2="315" y2="308"/><line x1="490" y1="300" x2="490" y2="308"/><line x1="665" y1="300" x2="665" y2="308"/><line x1="840" y1="300" x2="840" y2="308"/></g>
+      <g font-family="Yonsei, Noto Sans, Arial, sans-serif" font-size="26" fill="#333" text-anchor="middle"><text x="140" y="334">0</text><text x="315" y="334">0.25</text><text x="490" y="334">0.5</text><text x="665" y="334">0.75</text><text x="840" y="334">1</text></g>
+      <g font-family="Yonsei, Noto Sans, Arial, sans-serif" font-size="26" fill="#333" text-anchor="end"><text x="128" y="309">0</text><text x="128" y="174">0.5</text><text x="128" y="39">1</text></g>
+      <path id="w11p-F0" d="M140.0,300.0 L157.5,299.8 L175.0,299.3 L192.5,298.5 L210.0,297.3 L227.5,295.8 L245.0,293.9 L262.5,291.7 L280.0,289.2 L297.5,286.3 L315.0,283.1 L332.5,279.6 L350.0,275.7 L367.5,271.5 L385.0,266.9 L402.5,262.0 L420.0,256.8 L437.5,251.2 L455.0,245.3 L472.5,239.1 L490.0,232.5 L507.5,225.6 L525.0,218.3 L542.5,210.7 L560.0,202.8 L577.5,194.5 L595.0,185.9 L612.5,177.0 L630.0,167.7 L647.5,158.1 L665.0,148.1 L682.5,137.8 L700.0,127.2 L717.5,116.2 L735.0,104.9 L752.5,93.3 L770.0,81.3 L787.5,69.0 L805.0,56.3 L822.5,43.3 L840.0,30.0" fill="none" stroke="#5a6673" stroke-width="4" stroke-dasharray="12 8"/>
+      <path id="w11p-F1" d="M140.0,300.0 L157.5,286.7 L175.0,273.7 L192.5,261.0 L210.0,248.7 L227.5,236.7 L245.0,225.1 L262.5,213.8 L280.0,202.8 L297.5,192.2 L315.0,181.9 L332.5,171.9 L350.0,162.3 L367.5,153.0 L385.0,144.1 L402.5,135.5 L420.0,127.2 L437.5,119.3 L455.0,111.7 L472.5,104.4 L490.0,97.5 L507.5,90.9 L525.0,84.7 L542.5,78.8 L560.0,73.2 L577.5,68.0 L595.0,63.1 L612.5,58.5 L630.0,54.3 L647.5,50.4 L665.0,46.9 L682.5,43.7 L700.0,40.8 L717.5,38.3 L735.0,36.1 L752.5,34.2 L770.0,32.7 L787.5,31.5 L805.0,30.7 L822.5,30.2 L840.0,30.0" fill="none" stroke="#003876" stroke-width="4"/>
+      <line x1="490.0" y1="232.5" x2="490.0" y2="97.5" stroke="#B45309" stroke-width="6"/>
+    </svg>
+    <span class="fl fl-blue fl-l" style="left:24.0%;top:14.0%">$F_1(t)=2t-t^2$: IN</span>
+    <span class="fl fl-grey fl-l" style="left:72.7%;top:62.0%">$F_0(t)=t^2$: OUT</span>
+    <span class="fl fl-amber fl-l" style="left:46.8%;top:76.0%">gap $3/4-1/4$</span>
+    <span class="fl" style="left:86.0%;top:88.2%">threshold $\tau$</span>
+  </div>
+  <p>Key: $x$ = threshold $\tau$ with $B=1$, $y$ = CDF value; densities $2(1-t)$ and $2t$</p>
+  <p>Moments: $R_{\mathrm{train}}=1/3$ and $R_{\mathrm{pop}}=2/3$, so the gap is $\Delta=1/3$</p>
+  <p class="muted">Illustrative valid laws, not a trained LLM experiment</p>
+  <div class="cite">Illustrative laws (our calculation); diagram by the speaker; checked in <code>checks/check-w11-problems.py</code></div>
+</div>
+
+<!-- S27 — The Example's Best Gap Exceeds Its Average -->
+<div class="slide" data-slide-id="S27">
+  <h2>The Example's Best Gap Exceeds Its Average</h2>
+  <div class="divider"></div>
+  <!-- exact geometry: h(t) = 2t(1 - t) on [0,1], t = k/40. X = 140 + 700 t, Y = 300 - 450 h.
+       Average line at h = Delta/B = 1/3 (Y = 150); maximum h(0.5) = 0.5 (Y = 75). -->
+  <div class="w11p-fig">
+    <svg viewBox="0 0 1080 340" aria-label="The gap curve h of t equals 2t times 1 minus t, a hump peaking at 0.5 when t is 0.5; a dashed line marks the average height 1/3">
+      <path d="M140.0,300.0 L157.5,278.1 L175.0,257.2 L192.5,237.6 L210.0,219.0 L227.5,201.6 L245.0,185.2 L262.5,170.1 L280.0,156.0 L297.5,143.1 L315.0,131.2 L332.5,120.6 L350.0,111.0 L367.5,102.6 L385.0,95.3 L402.5,89.1 L420.0,84.0 L437.5,80.1 L455.0,77.2 L472.5,75.6 L490.0,75.0 L507.5,75.6 L525.0,77.2 L542.5,80.1 L560.0,84.0 L577.5,89.1 L595.0,95.3 L612.5,102.6 L630.0,111.0 L647.5,120.6 L665.0,131.2 L682.5,143.1 L700.0,156.0 L717.5,170.1 L735.0,185.2 L752.5,201.6 L770.0,219.0 L787.5,237.6 L805.0,257.2 L822.5,278.1 L840.0,300.0 L840.0,300.0 L140.0,300.0 Z" fill="#003876" fill-opacity="0.12"/>
+      <line x1="140" y1="300" x2="860" y2="300" stroke="#333" stroke-width="2.5"/>
+      <line x1="140" y1="300" x2="140" y2="20" stroke="#333" stroke-width="2.5"/>
+      <g stroke="#333" stroke-width="2"><line x1="140" y1="300" x2="140" y2="308"/><line x1="315" y1="300" x2="315" y2="308"/><line x1="490" y1="300" x2="490" y2="308"/><line x1="665" y1="300" x2="665" y2="308"/><line x1="840" y1="300" x2="840" y2="308"/></g>
+      <g font-family="Yonsei, Noto Sans, Arial, sans-serif" font-size="26" fill="#333" text-anchor="middle"><text x="140" y="334">0</text><text x="315" y="334">0.25</text><text x="490" y="334">0.5</text><text x="665" y="334">0.75</text><text x="840" y="334">1</text></g>
+      <g font-family="Yonsei, Noto Sans, Arial, sans-serif" font-size="26" fill="#333" text-anchor="end"><text x="128" y="309">0</text><text x="128" y="159">1/3</text><text x="128" y="84">0.5</text></g>
+      <line x1="140.0" y1="150.0" x2="840.0" y2="150.0" stroke="#B45309" stroke-width="4" stroke-dasharray="12 8"/>
+      <line x1="490.0" y1="300.0" x2="490.0" y2="75.0" stroke="#333" stroke-width="2" stroke-dasharray="5 6"/>
+      <path id="w11p-h" d="M140.0,300.0 L157.5,278.1 L175.0,257.2 L192.5,237.6 L210.0,219.0 L227.5,201.6 L245.0,185.2 L262.5,170.1 L280.0,156.0 L297.5,143.1 L315.0,131.2 L332.5,120.6 L350.0,111.0 L367.5,102.6 L385.0,95.3 L402.5,89.1 L420.0,84.0 L437.5,80.1 L455.0,77.2 L472.5,75.6 L490.0,75.0 L507.5,75.6 L525.0,77.2 L542.5,80.1 L560.0,84.0 L577.5,89.1 L595.0,95.3 L612.5,102.6 L630.0,111.0 L647.5,120.6 L665.0,131.2 L682.5,143.1 L700.0,156.0 L717.5,170.1 L735.0,185.2 L752.5,201.6 L770.0,219.0 L787.5,237.6 L805.0,257.2 L822.5,278.1 L840.0,300.0" fill="none" stroke="#003876" stroke-width="5"/>
+      <circle cx="490" cy="75" r="9" fill="#003876"/>
+    </svg>
+    <span class="fl fl-blue fl-l" style="left:47.7%;top:13.5%">max $h(0.5)=0.5$</span>
+    <span class="fl fl-amber fl-l" style="left:79.6%;top:40.0%">average $\Delta/B=1/3$</span>
+    <span class="fl fl-blue" style="left:36.0%;top:66.0%">area $\Delta$</span>
+    <span class="fl" style="left:86.0%;top:88.2%">threshold $\tau$</span>
+  </div>
+  <p>Key: $x$ = threshold $\tau$, $y$ = $J_\tau=h(t)=2t(1-t)$; dashed = average height</p>
+  <div class="highlight">Best threshold $\tau=0.5$: $J=1/2\ge\Delta/B=1/3$, with $\Delta=1/3$</div>
+  <div class="cite">Illustrative laws $F_1=2t-t^2$ and $F_0=t^2$ (our calculation); diagram by the speaker; checked in <code>checks/check-w11-problems.py</code></div>
+</div>
+
+<!-- S28a — Small Average Gap Does Not Upper-Bound Leakage -->
+<div class="slide" data-slide-id="S28a">
+  <h2>Small Average Gap Does Not Upper-Bound Leakage</h2>
+  <div class="divider"></div>
+  <div class="w11p-grid w11p-g3">
+    <div class="w11p-h">Illustrative pair</div><div class="w11p-h w11p-c">guarantee $\Delta/B$</div><div class="w11p-h w11p-c">best $J_\tau$</div>
+    <div class="w11p-rh">concave toy, $F_1=2t-t^2$</div><div class="w11p-c">$1/3$</div><div class="w11p-c">$1/2$</div>
+    <div class="w11p-rh">crossing pair</div><div class="w11p-c w11p-b">$1/60\approx0.017$</div><div class="w11p-c w11p-b">$\approx0.104$</div>
+  </div>
+  <div class="highlight">$\Delta\approx0$ gives $\Delta/B\approx0$: no small-leakage guarantee, not a privacy proof</div>
+  <p class="muted">The bound only says some threshold reaches at least $\Delta/B$</p>
+  <div class="cite">Both pairs illustrative, $B=1$ (our calculation); crossing pair as in the sign-change figure; checked in <code>checks/check-w11-problems.py</code></div>
+</div>
+
+<!-- S28b — The Bound Needs a Bounded Loss -->
+<div class="slide" data-slide-id="S28b">
+  <h2>The Bound Needs a Bounded Loss</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> $B$ must bound the loss for every model and record</p>
+  <div class="diagram-flow w11p-flow">
+    <div class="diagram-box w11p-off">raw NLL $-\ln p$: &nbsp;unbounded as $p\to0$ &nbsp;&times;</div>
+  </div>
+  <div class="diagram-flow w11p-flow">
+    <div class="diagram-box">clipped $\min(\ell,B)$: &nbsp;a different statistic, new risks and new $\Delta$</div>
+  </div>
+  <div class="highlight">No finite $B$ for raw NLL: the area argument does not apply as stated</div>
+  <div class="cite">Scope note to Homework 4, Problem 3 (job evidence E16); diagram by the speaker</div>
+</div>
+
+<!-- S29a — The Area Argument Gives a Lower Bound -->
+<div class="slide" data-slide-id="S29a">
+  <h2>The Area Argument Gives a Lower Bound</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \text{(a) CDF gap:}&\quad J_\tau=F_1(\tau)-F_0(\tau)=h(\tau)\\ \text{(b) area:}&\quad \Delta=\int_0^B h(t)\,dt\\ \text{(c) maximum:}&\quad \max_{\tau\in[0,B]}J_\tau=h(\tau^\star)\ge\frac{\Delta}{B} \end{aligned}$$</div>
+  <div class="highlight">A generalization gap forces some threshold to leak at least $\Delta/B$</div>
+  <div class="cite">Recap of Homework 4, Problem 3(a)&ndash;(c), as solved in this session</div>
+</div>
+
+<!-- S29b — A Lower Bound Here, an Upper Bound Under DP -->
+<div class="slide" data-slide-id="S29b">
+  <h2>A Lower Bound Here, an Upper Bound Under DP</h2>
+  <div class="divider"></div>
+  <div class="w11p-grid w11p-g3w">
+    <div class="w11p-h"></div><div class="w11p-h w11p-c">This session</div><div class="w11p-h w11p-c">$(\varepsilon,\delta)$-DP</div>
+    <div class="w11p-rh">Game</div><div class="w11p-c">random $D$; member or fresh draw</div><div class="w11p-c">fixed neighbouring datasets</div>
+    <div class="w11p-rh">Claim</div><div class="w11p-c">some $\tau$: $J_\tau\ge\Delta/B$</div><div class="w11p-c">every test: $y\le e^{\varepsilon}x+\delta$</div>
+    <div class="w11p-rh">Direction</div><div class="w11p-c w11p-b">lower bound, best threshold</div><div class="w11p-c">upper ceiling, every test</div>
+  </div>
+  <p class="muted">Different games: do not transfer either bound without matching the games and assumptions</p>
+  <div class="cite">DP row: the definition applied to the event “guess IN”; comparison by the speaker (job evidence E16)</div>
+</div>
+
+<!-- S30 — Questions -->
+<div class="slide end-slide no-footer" data-slide-id="S30">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Where did each step use averaging, continuity, or $B\gt0$?</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 34</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

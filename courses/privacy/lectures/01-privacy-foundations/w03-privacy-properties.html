@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy across a Pipeline &mdash; Post-Processing, Composition, Groups and Subsampling</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- w3l- scoped CSS (Week 3 privacy properties) --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes w3l-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: w3l-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; every figure label is an absolutely-positioned
+   span over the SVG. Percent coordinates come from the viewBox: left = x/W, top = y/H. */
+.w3l-fig { position:relative; width:100%; margin:0 auto; align-self:start; }
+.w3l-fig > svg { display:block; width:100%; height:auto; }
+.w3l-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.w3l-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.w3l-fig .fl-l { transform:translate(0,-50%); }
+.w3l-fig .fl-r { transform:translate(-100%,-50%); }
+.w3l-fig .fl-blue  { color:var(--yonsei-blue); }
+.w3l-fig .fl-white { color:#ffffff; }
+.w3l-fig .fl-grey  { color:#5a6673; }
+.w3l-fig .fl-red   { color:#d94040; }
+.w3l-flow { flex-wrap:nowrap; justify-content:center; gap:10px; }
+.w3l-flow .diagram-box { font-size:1.55rem; padding:12px 18px; }
+.w3l-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:36px; align-items:center; margin-top:4px; }
+.w3l-split.w3l-wide { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); }
+.w3l-split > div > p { margin:10px 0; }
+.w3l-split .math-block { margin:8px 0; }
+.w3l-card { padding:22px 30px; }
+.w3l-card h3 { margin-bottom:8px; }
+.w3l-card p { margin:6px 0; }
+.w3l-card .math-block { margin:8px 0; }
+.w3l-cols2 { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:6px; }
+.w3l-cols2 .card { padding:20px 26px; }
+.w3l-cols2 .card h3 { margin-bottom:8px; }
+.w3l-cols2 .card p { margin:6px 0; }
+.w3l-cols2 .w3l-flow { margin:10px 0; justify-content:flex-start; }
+.w3l-grid4 { display:grid; grid-template-columns:1fr 1fr; gap:22px 28px; margin-top:6px; }
+.w3l-grid4 .card { padding:18px 26px; }
+.w3l-grid4 .card h3 { margin-bottom:6px; }
+.w3l-grid4 .card p { margin:4px 0; }
+.w3l-tab { border-collapse:collapse; margin:6px auto 0; }
+.w3l-tab th, .w3l-tab td { padding:8px 18px; text-align:center; border-bottom:1px solid var(--slate); }
+.w3l-tab th { color:var(--yonsei-blue); font-weight:600; font-size:1.25rem; text-transform:none; letter-spacing:0; }
+.w3l-tab td { font-size:1.55rem; }
+.w3l-tab td.w3l-hi { font-weight:700; color:var(--yonsei-blue); }
+.w3l-step { display:inline-block; min-width:1.7em; height:1.7em; line-height:1.7em; border-radius:50%;
+  background:var(--yonsei-blue); color:#fff; text-align:center; font-weight:600; margin-right:12px; }
+.w3l-steps p { margin:12px 0; }
+.w3l-cells { display:grid; gap:10px; align-items:center; justify-content:center; font-size:1.55rem; margin:10px 0 8px; }
+.w3l-cells .w3l-lab { text-align:right; color:var(--gray-text); padding-right:8px; }
+.w3l-cells .w3l-c { border:2px solid #b8c4d2; border-radius:8px; padding:6px 0; text-align:center; background:#fff; }
+.w3l-cells .w3l-c.w3l-chg { background:var(--yonsei-blue); color:#fff; border-color:var(--yonsei-blue); font-weight:600; }
+.w3l-cells .w3l-c.w3l-in { border:3px solid var(--yonsei-blue); background:#e8eef6; padding:5px 0; }
+.w3l-cells .w3l-c.w3l-usr { border:3px solid #d94040; color:#d94040; font-weight:700; padding:5px 0; }
+.w3l-cells .w3l-note { text-align:left; color:var(--gray-text); padding-left:8px; font-size:1.25rem; }
+.w3l-red { color:#d94040; font-weight:600; }
+.w3l-key { margin:6px 0 0; text-align:center; }
+/* --- end w3l- --- */
+/* r2c-: keep a short math phrase on one line (no size change) */
+.r2c-nw { white-space:nowrap; }
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Privacy across a Pipeline -->
+<div class="slide title-slide active" data-slide-id="S01">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Data Privacy &middot; Week 3</div>
+  <h1>Privacy across<br>a Pipeline</h1>
+  <div class="divider"></div>
+  <p class="subtitle">One guarantee for the whole released transcript</p>
+  <div class="spacer"></div>
+  <div class="diagram-flow w3l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">data $D$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">queries</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">releases</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">later transformations</div>
+  </div>
+  <div class="spacer"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — Three Accounting Questions -->
+<div class="slide" data-slide-id="S02">
+  <h2>Three Accounting Questions</h2>
+  <div class="divider"></div>
+
+  <div class="toc-list" style="display:grid;grid-template-rows:repeat(3,auto);gap:40px;margin-top:24px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Privacy properties</div>
+        <div class="toc-sub">Post-processing, composition and groups</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Hidden subsampling</div>
+        <div class="toc-sub">A hidden random sample amplifies privacy</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Release ledger</div>
+        <div class="toc-sub">Charge each fresh raw-data access</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — Recall the Released Guarantee -->
+<div class="slide" data-slide-id="S03">
+  <h2>Recall the Released Guarantee</h2>
+  <div class="divider"></div>
+
+  <div class="card w3l-card">
+    <h3>Recall: $\varepsilon$-DP</h3>
+    <p>$n$ public; $D \simeq D'$: replace one record</p>
+    <div class="math-block">$$\Pr[M(D)\in T] \le e^{\varepsilon}\,\Pr[M(D')\in T] \quad \text{for all } D \simeq D',\ \text{every event } T;\ \varepsilon \ge 0$$</div>
+  </div>
+  <div class="w3l-split">
+    <div>
+  <div class="w3l-cells" style="grid-template-columns:auto repeat(5, 80px)">
+    <div class="w3l-lab">$D$</div>
+    <div class="w3l-c">$x_1$</div>
+    <div class="w3l-c">$x_2$</div>
+    <div class="w3l-c">$x_3$</div>
+    <div class="w3l-c">$x_4$</div>
+    <div class="w3l-c">$x_5$</div>
+    <div class="w3l-lab">$D'$</div>
+    <div class="w3l-c">$x_1$</div>
+    <div class="w3l-c">$x_2$</div>
+    <div class="w3l-c w3l-chg">$x_3'$</div>
+    <div class="w3l-c">$x_4$</div>
+    <div class="w3l-c">$x_5$</div>
+  </div>
+    </div>
+    <div>
+      <p><strong>Protected:</strong> which value sits in one record</p>
+      <p><strong>Released:</strong> only the output $M(D)$</p>
+    </div>
+  </div>
+  <p class="muted">Add/remove neighbours are a different convention, not used here</p>
+  <div class="cite">Dwork &amp; Roth (2014), &sect;2.3; diagram by the speaker</div>
+</div>
+
+<!-- S04 — A Dashboard Has Many Steps -->
+<div class="slide" data-slide-id="S04">
+  <h2>A Dashboard Has Many Steps</h2>
+  <div class="divider"></div>
+  <div class="w3l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1000 280" aria-hidden="true"><defs><marker id="w3lab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker><marker id="w3lag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6673"/></marker><marker id="w3lar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d94040"/></marker></defs><rect x="20" y="110" width="140" height="80" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><rect x="290" y="20" width="300" height="80" rx="10" fill="#e8eef6" stroke="#003876" stroke-width="3"/><rect x="290" y="200" width="300" height="80" rx="10" fill="#e8eef6" stroke="#003876" stroke-width="3"/><rect x="700" y="110" width="260" height="80" rx="10" fill="#f3f5f8" stroke="#5a6673" stroke-width="2.5" stroke-dasharray="8 6"/><line x1="160" y1="135" x2="288" y2="66" stroke="#003876" stroke-width="3" marker-end="url(#w3lab)"/><line x1="160" y1="165" x2="288" y2="234" stroke="#003876" stroke-width="3" marker-end="url(#w3lab)"/><line x1="590" y1="60" x2="698" y2="135" stroke="#5a6673" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#w3lag)"/><line x1="590" y1="240" x2="698" y2="165" stroke="#5a6673" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#w3lag)"/></svg>
+    <span class="fl" style="left:9.00%;top:53.57%">data $D$</span>
+    <span class="fl fl-blue" style="left:44.00%;top:21.43%">$Q_1$: noisy count</span>
+    <span class="fl fl-blue" style="left:44.00%;top:85.71%">$Q_2$: noisy mean</span>
+    <span class="fl fl-grey" style="left:83.00%;top:53.57%">chart</span>
+    <span class="fl fl-sub fl-blue" style="left:19.60%;top:27.86%">reads $D$</span>
+    <span class="fl fl-sub fl-blue" style="left:19.60%;top:80.00%">reads $D$</span>
+    <span class="fl fl-sub fl-grey" style="left:66.80%;top:22.86%">output only</span>
+    <span class="fl fl-sub fl-grey" style="left:66.80%;top:84.29%">output only</span>
+  </div>
+  <p class="w3l-key muted">Blue: reads raw data &middot; dashed grey: uses released answers only</p>
+  <p style="text-align:center"><strong>Count first:</strong> two raw-data accesses; the chart adds none</p>
+  <div class="cite">Illustrative pipeline, not a real service; diagram by the speaker</div>
+</div>
+
+<!-- S05 — Privacy Properties -->
+<div class="slide section-slide left" data-slide-id="S05">
+  <div class="section-num">01</div>
+  <h1>Privacy Properties</h1>
+  <div class="divider"></div>
+  <p class="subtitle">New data access versus processing of the released output</p>
+</div>
+
+<!-- S06 — Post-Processing Uses Only the Output -->
+<div class="slide" data-slide-id="S06">
+  <h2>Post-Processing Uses Only the Output</h2>
+  <div class="divider"></div>
+  <div class="w3l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1000 310" aria-hidden="true"><defs><marker id="w3lbb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker><marker id="w3lbg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6673"/></marker><marker id="w3lbr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d94040"/></marker></defs><rect x="20" y="110" width="130" height="80" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><rect x="220" y="110" width="150" height="80" rx="10" fill="#003876" stroke="#003876" stroke-width="3"/><rect x="440" y="110" width="160" height="80" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><rect x="680" y="110" width="130" height="80" rx="10" fill="#e8eef6" stroke="#003876" stroke-width="3"/><rect x="880" y="110" width="110" height="80" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><rect x="690" y="8" width="110" height="56" rx="10" fill="#f3f5f8" stroke="#5a6673" stroke-width="2.5" stroke-dasharray="8 6"/><line x1="150" y1="150" x2="218" y2="150" stroke="#003876" stroke-width="3" marker-end="url(#w3lbb)"/><line x1="370" y1="150" x2="438" y2="150" stroke="#5a6673" stroke-width="3" marker-end="url(#w3lbg)"/><line x1="600" y1="150" x2="678" y2="150" stroke="#5a6673" stroke-width="3" marker-end="url(#w3lbg)"/><line x1="810" y1="150" x2="878" y2="150" stroke="#5a6673" stroke-width="3" marker-end="url(#w3lbg)"/><line x1="745" y1="64" x2="745" y2="108" stroke="#5a6673" stroke-width="3" marker-end="url(#w3lbg)"/><path d="M85,190 C85,262 745,262 745,192" fill="none" stroke="#d94040" stroke-width="3" stroke-dasharray="9 6"/><line x1="398" y1="232" x2="430" y2="264" stroke="#d94040" stroke-width="4"/><line x1="430" y1="232" x2="398" y2="264" stroke="#d94040" stroke-width="4"/></svg>
+    <span class="fl" style="left:8.50%;top:48.39%">$D$</span>
+    <span class="fl fl-white" style="left:29.50%;top:48.39%">$M$</span>
+    <span class="fl" style="left:52.00%;top:48.39%">$Y = M(D)$</span>
+    <span class="fl fl-blue" style="left:74.50%;top:48.39%">$F$</span>
+    <span class="fl" style="left:93.50%;top:48.39%">$F(Y)$</span>
+    <span class="fl fl-sub fl-grey" style="left:74.50%;top:11.61%">seed $U$</span>
+    <span class="fl fl-sub fl-red" style="left:41.40%;top:93.55%">no path from $D$ to $F$</span>
+  </div>
+  <p style="text-align:center">$F$ sees only $Y$ and a seed $U$: fresh coins, independent of <span class="r2c-nw">$D$ and $M$'s coins</span></p>
+  <p class="w3l-key muted">Example: round $Y$, plot it, or add public noise</p>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S07 — Post-Processing Theorem -->
+<div class="slide" data-slide-id="S07">
+  <h2>Post-Processing Theorem</h2>
+  <div class="divider"></div>
+
+  <div class="card w3l-card">
+    <h3>Theorem (post-processing)</h3>
+    <p>$M$ is $\varepsilon$-DP; $F$ receives only $Y = M(D)$; any random $F$ uses fresh coins, independent of <span class="r2c-nw">$D$ and $M$'s coins</span></p>
+    <div class="math-block">$$\Pr[F(M(D))\in T] \le e^{\varepsilon}\,\Pr[F(M(D'))\in T]$$</div>
+    <p>for all $D \simeq D'$ and every event $T$ of outputs of $F$</p>
+  </div>
+  <p style="margin-top:16px"><strong>No worse, not necessarily equal:</strong> $F \circ M$ may be more private than $M$</p>
+  <p class="muted">Proof: deterministic $F$ first, then average over the seed</p>
+  <div class="cite">Dwork &amp; Roth (2014), &sect;2.3</div>
+</div>
+
+<!-- S08a — Proof: Pull Back an Event -->
+<div class="slide" data-slide-id="S08a">
+  <h2>Proof: Pull Back an Event</h2>
+  <div class="divider"></div>
+
+  <p>Deterministic $F$ first: $F$ maps outputs of $M$ to outputs of $F$</p>
+  <div class="w3l-fig" style="max-width:900px">
+    <svg viewBox="0 0 1000 280" aria-hidden="true"><ellipse cx="250" cy="150" rx="215" ry="120" fill="#f3f5f8" stroke="#b8c4d2" stroke-width="2.5"/><ellipse cx="250" cy="170" rx="120" ry="60" fill="#e8eef6" stroke="#003876" stroke-width="3"/><ellipse cx="750" cy="150" rx="215" ry="120" fill="#f3f5f8" stroke="#b8c4d2" stroke-width="2.5"/><ellipse cx="750" cy="170" rx="95" ry="55" fill="#e8eef6" stroke="#003876" stroke-width="3"/><defs><marker id="w3lcb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker><marker id="w3lcg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6673"/></marker><marker id="w3lcr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d94040"/></marker></defs><path d="M370,165 C450,120 560,120 652,165" fill="none" stroke="#003876" stroke-width="3.5" marker-end="url(#w3lcb)"/></svg>
+    <span class="fl fl-sub fl-grey" style="left:25.00%;top:25.71%">$\mathcal{Y}$: outputs of $M$</span>
+    <span class="fl fl-sub fl-grey" style="left:75.00%;top:25.71%">$\mathcal{Z}$: outputs of $F$</span>
+    <span class="fl fl-blue" style="left:25.00%;top:60.71%">$F^{-1}(T)$</span>
+    <span class="fl fl-blue" style="left:75.00%;top:60.71%">$T$</span>
+    <span class="fl fl-blue" style="left:51.00%;top:40.00%">$F$</span>
+  </div>
+  <div class="math-block" style="margin:8px 0 0">$$F(M(D)) \in T \iff M(D) \in F^{-1}(T) = \{y \in \mathcal{Y} : F(y) \in T\}$$</div>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S08b — Proof: Apply the Guarantee to the Preimage -->
+<div class="slide" data-slide-id="S08b">
+  <h2>Proof: Apply the Guarantee to the Preimage</h2>
+  <div class="divider"></div>
+
+  <p>Fix $D \simeq D'$ and an event $T$ of outputs of $F$</p>
+  <div class="math-block">$$\begin{aligned} \Pr[F(M(D))\in T] &= \Pr[M(D)\in F^{-1}(T)] && \text{same outcome} \\ &\le e^{\varepsilon}\,\Pr[M(D')\in F^{-1}(T)] && \varepsilon\text{-DP, event } F^{-1}(T) \\ &= e^{\varepsilon}\,\Pr[F(M(D'))\in T] && \text{same outcome} \end{aligned}$$</div>
+  <div class="highlight"><p>$T$ and the neighbours were arbitrary: $F \circ M$ is $\varepsilon$-DP</p></div>
+  <p class="muted">Inequalities only: events of probability $0$ need no special case</p>
+</div>
+
+<!-- S09 — Proof: Average Independent Seeds -->
+<div class="slide" data-slide-id="S09">
+  <h2>Proof: Average Independent Seeds</h2>
+  <div class="divider"></div>
+
+  <p>Randomized $F$: write $F(y) = f(y, U)$ with seed $U \sim \nu$: fresh coins, independent of <span class="r2c-nw">$D$ and $M$'s coins</span></p>
+  <div class="math-block">$$\begin{aligned} \Pr[F(M(D))\in T] &= \textstyle\sum_u \nu(u)\,\Pr[f(M(D),u)\in T] && U \text{ independent} \\ &\le \textstyle\sum_u \nu(u)\,e^{\varepsilon}\,\Pr[f(M(D'),u)\in T] && \text{each fixed } u \\ &= e^{\varepsilon}\,\Pr[F(M(D'))\in T] && \text{same weights } \nu(u) \end{aligned}$$</div>
+  <div class="highlight"><p>Same weights $\nu(u)$ in both worlds: <span class="w3l-red">the seed law ignores the data</span></p></div>
+  <p class="muted">Discrete seed shown; a continuous seed replaces the sum by an integral</p>
+</div>
+
+<!-- S10 — Raw Access Breaks the Premise -->
+<div class="slide" data-slide-id="S10">
+  <h2>Raw Access Breaks the Premise</h2>
+  <div class="divider"></div>
+
+  <div class="w3l-cols2">
+    <div class="card">
+      <h3>Formatting the output</h3>
+      <div class="diagram-flow w3l-flow">
+        <div class="diagram-box">$Y$</div>
+        <div class="diagram-arrow">&rarr;</div>
+        <div class="diagram-box">round, plot</div>
+      </div>
+      <p>Reads only $Y$: the theorem applies</p>
+    </div>
+    <div class="card">
+      <h3>Reading $D$ again</h3>
+      <div class="diagram-flow w3l-flow">
+        <div class="diagram-box">$Y$, $D$</div>
+        <div class="diagram-arrow">&rarr;</div>
+        <div class="diagram-box">$Y / c(D)$</div>
+      </div>
+      <p>$c(D)$: exact count of smokers, unnoised</p>
+    </div>
+  </div>
+  <div class="highlight" style="margin-top:20px"><p>The second step is a new data access: the theorem <strong>no longer applies</strong></p></div>
+  <p class="muted">Silent, not a verdict: whether the result is DP needs its own analysis</p>
+  <div class="cite">Illustrative contrast; diagram by the speaker</div>
+</div>
+
+<!-- S11 — Queries May Depend on Answers -->
+<div class="slide" data-slide-id="S11">
+  <h2>Queries May Depend on Answers</h2>
+  <div class="divider"></div>
+  <div class="w3l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1000 300" aria-hidden="true"><defs><marker id="w3ldb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker><marker id="w3ldg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6673"/></marker><marker id="w3ldr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d94040"/></marker></defs><rect x="20" y="110" width="130" height="80" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><rect x="300" y="20" width="220" height="80" rx="10" fill="#003876" stroke="#003876" stroke-width="3"/><rect x="300" y="200" width="220" height="80" rx="10" fill="#003876" stroke="#003876" stroke-width="3"/><rect x="640" y="20" width="110" height="80" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><rect x="640" y="200" width="110" height="80" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><line x1="150" y1="135" x2="298" y2="64" stroke="#003876" stroke-width="3" marker-end="url(#w3ldb)"/><line x1="150" y1="165" x2="298" y2="236" stroke="#003876" stroke-width="3" marker-end="url(#w3ldb)"/><line x1="520" y1="60" x2="638" y2="60" stroke="#5a6673" stroke-width="3" marker-end="url(#w3ldg)"/><line x1="520" y1="240" x2="638" y2="240" stroke="#5a6673" stroke-width="3" marker-end="url(#w3ldg)"/><path d="M695,100 L695,150 L420,150 L420,198" fill="none" stroke="#5a6673" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#w3ldg)"/><path d="M800,22 Q815,22 815,40 L815,135 Q815,150 832,150 Q815,150 815,165 L815,260 Q815,278 800,278" fill="none" stroke="#5a6673" stroke-width="3"/></svg>
+    <span class="fl" style="left:8.50%;top:50.00%">$D$</span>
+    <span class="fl fl-white" style="left:41.00%;top:20.00%">$M_1(D)$</span>
+    <span class="fl fl-white" style="left:41.00%;top:80.00%">$M_2(D, y_1)$</span>
+    <span class="fl" style="left:69.50%;top:20.00%">$Y_1$</span>
+    <span class="fl" style="left:69.50%;top:80.00%">$Y_2$</span>
+    <span class="fl fl-sub fl-grey" style="left:58.50%;top:57.33%">uses $y_1$</span>
+    <span class="fl fl-sub" style="left:91.50%;top:42.67%">transcript</span>
+    <span class="fl" style="left:91.50%;top:57.33%">$(Y_1, Y_2)$</span>
+  </div>
+  <p class="w3l-key muted">Blue: reads $D$ &middot; dashed: earlier answer chooses the next query</p>
+  <p style="text-align:center">No independence between the two queries is assumed</p>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S12 — Adaptive Composition Theorem -->
+<div class="slide" data-slide-id="S12">
+  <h2>Adaptive Composition Theorem</h2>
+  <div class="divider"></div>
+
+  <div class="card w3l-card">
+    <h3>Theorem (adaptive composition, two rounds)</h3>
+    <p>$M_1$ is $\varepsilon_1$-DP; <strong>for every fixed</strong> $y_1$, $M_2(\cdot, y_1)$ is $\varepsilon_2$-DP, with fresh coins</p>
+    <div class="math-block">$$\Pr_D[(Y_1,Y_2)\in T] \le e^{\varepsilon_1+\varepsilon_2}\,\Pr_{D'}[(Y_1,Y_2)\in T]$$</div>
+    <p>for all $D \simeq D'$ and every event $T$ of transcripts</p>
+  </div>
+  <p style="margin-top:16px">$\Pr_D$: the run on data $D$, with $Y_1 = M_1(D)$ and $Y_2 = M_2(D, Y_1)$</p>
+  <p class="muted">Conditional costs add; the queries may depend on each other</p>
+  <div class="cite">Dwork &amp; Roth (2014), &sect;3.5</div>
+</div>
+
+<!-- S13 — Proof Step 1/3: Factor the Transcript -->
+<div class="slide" data-slide-id="S13">
+  <h2>Proof Step 1/3: Factor the Transcript</h2>
+  <div class="divider"></div>
+
+  <p><strong>Classroom setting:</strong> outputs take countably many values; write $p_D(y_1, y_2) = \Pr_D[Y_1 = y_1, Y_2 = y_2]$</p>
+  <div class="math-block">$$p_D(y_1,y_2) = \underbrace{\Pr[M_1(D)=y_1]}_{p_D(y_1)}\;\cdot\;\underbrace{\Pr[M_2(D,y_1)=y_2]}_{p_D(y_2\,\mid\, y_1)}$$</div>
+  <table class="w3l-tab">
+    <tr><th>Factor</th><th>Compare with</th><th>Premise used</th></tr>
+    <tr><td>$p_D(y_1)$</td><td>$p_{D'}(y_1)$</td><td>$M_1$ is $\varepsilon_1$-DP</td></tr>
+    <tr><td>$p_D(y_2 \mid y_1)$</td><td>$p_{D'}(y_2 \mid y_1)$</td><td>$M_2(\cdot, y_1)$ is $\varepsilon_2$-DP</td></tr>
+  </table>
+</div>
+
+<!-- S14 — Proof Step 2/3: Bound Each Factor -->
+<div class="slide" data-slide-id="S14">
+  <h2>Proof Step 2/3: Bound Each Factor</h2>
+  <div class="divider"></div>
+
+  <p>Single points are events, so the DP inequalities apply to them:</p>
+  <div class="math-block">$$\begin{aligned} p_D(y_1) &\le e^{\varepsilon_1}\,p_{D'}(y_1) && \text{event } \{y_1\} \\ p_D(y_2 \mid y_1) &\le e^{\varepsilon_2}\,p_{D'}(y_2 \mid y_1) && \text{same fixed } y_1 \\ p_D(y_1,y_2) &\le e^{\varepsilon_1+\varepsilon_2}\,p_{D'}(y_1,y_2) && \text{multiply; all terms} \ge 0 \end{aligned}$$</div>
+  <p class="muted">Inequalities, not ratios: a zero on the right forces a zero on the left</p>
+</div>
+
+<!-- S15 — Proof Step 3/3: Sum Transcript Events -->
+<div class="slide" data-slide-id="S15">
+  <h2>Proof Step 3/3: Sum Transcript Events</h2>
+  <div class="divider"></div>
+
+  <p>Any event $T$ is a set of transcripts; sum the pointwise bound over it:</p>
+  <div class="math-block">$$\begin{aligned} \Pr_D[(Y_1,Y_2)\in T] &= \textstyle\sum_{(y_1,y_2)\in T} p_D(y_1,y_2) \\ &\le e^{\varepsilon_1+\varepsilon_2}\textstyle\sum_{(y_1,y_2)\in T} p_{D'}(y_1,y_2) = e^{\varepsilon_1+\varepsilon_2}\,\Pr_{D'}[(Y_1,Y_2)\in T] \end{aligned}$$</div>
+  <div class="highlight"><p><strong>Recap:</strong> factor &rarr; bound each factor &rarr; sum. Conditional costs add.</p></div>
+  <p class="muted">Release only $Y_2$? A function of the pair: post-processing, same bound</p>
+</div>
+
+<!-- S16 — Many Releases Share a Budget -->
+<div class="slide" data-slide-id="S16">
+  <h2>Many Releases Share a Budget</h2>
+  <div class="divider"></div>
+
+  <p>$k$ rounds; round $j$ is $\varepsilon_j$-DP for every fixed past transcript $y_{\lt j}$, with fresh coins</p>
+  <div class="diagram-flow w3l-flow" style="margin:14px 0">
+    <div class="diagram-box">$\varepsilon_1$</div><div class="diagram-arrow">+</div>
+    <div class="diagram-box">$\varepsilon_2$</div><div class="diagram-arrow">+</div>
+    <div class="diagram-box">$\cdots$</div><div class="diagram-arrow">+</div>
+    <div class="diagram-box">$\varepsilon_k$</div><div class="diagram-arrow">=</div>
+    <div class="diagram-box filled">$\varepsilon_{\text{total}}$</div>
+  </div>
+  <div class="math-block">$$\Pr_D[(Y_1,\dots,Y_k)\in T] \le e^{\varepsilon_1+\cdots+\varepsilon_k}\,\Pr_{D'}[(Y_1,\dots,Y_k)\in T]$$</div>
+  <p><strong>Induction:</strong> treat rounds $1..k{-}1$ as one mechanism, then apply the two-round theorem</p>
+  <p class="muted">$k$ and every $\varepsilon_j$ fixed in advance, not chosen from the answers</p>
+</div>
+
+<!-- S17 — Cached Output Is Not a New Query -->
+<div class="slide" data-slide-id="S17">
+  <h2>Cached Output Is Not a New Query</h2>
+  <div class="divider"></div>
+
+  <div class="w3l-cols2">
+    <div class="card">
+      <h3>Cached: one release, copied</h3>
+      <div class="diagram-flow w3l-flow">
+        <div class="diagram-box">$Y = M(D)$</div>
+        <div class="diagram-arrow">&rarr;</div>
+        <div class="diagram-box">$(Y, Y)$</div>
+      </div>
+      <p>Copying is post-processing: <strong>$+0$</strong></p>
+      <p>Total: $\varepsilon$</p>
+    </div>
+    <div class="card">
+      <h3>Fresh: two noisy answers</h3>
+      <div class="diagram-flow w3l-flow">
+        <div class="diagram-box">$M(D)$</div>
+        <div class="diagram-arrow">,</div>
+        <div class="diagram-box">$M(D)$</div>
+      </div>
+      <p>New coins, data read twice</p>
+      <p>Composition: <strong>at most $2\varepsilon$</strong></p>
+    </div>
+  </div>
+  <p class="muted" style="margin-top:18px">$2\varepsilon$ is an upper bound; the true loss of two fresh answers can be smaller</p>
+  <div class="cite">Illustrative contrast; diagram by the speaker</div>
+</div>
+
+<!-- S18 — Group Privacy Changes the Unit -->
+<div class="slide" data-slide-id="S18">
+  <h2>Group Privacy Changes the Unit</h2>
+  <div class="divider"></div>
+  <div class="w3l-cells" style="grid-template-columns:auto repeat(6, 86px) auto">
+    <div class="w3l-lab">$D = D_0$</div>
+    <div class="w3l-c">$x_1$</div>
+    <div class="w3l-c">$x_2$</div>
+    <div class="w3l-c">$x_3$</div>
+    <div class="w3l-c">$x_4$</div>
+    <div class="w3l-c">$x_5$</div>
+    <div class="w3l-c">$x_6$</div>
+    <div class="w3l-note"></div>
+    <div class="w3l-lab">$D_1$</div>
+    <div class="w3l-c">$x_1$</div>
+    <div class="w3l-c w3l-chg">$x_2'$</div>
+    <div class="w3l-c">$x_3$</div>
+    <div class="w3l-c">$x_4$</div>
+    <div class="w3l-c">$x_5$</div>
+    <div class="w3l-c">$x_6$</div>
+    <div class="w3l-note">hop 1: replace $x_2$</div>
+    <div class="w3l-lab">$D_2$</div>
+    <div class="w3l-c">$x_1$</div>
+    <div class="w3l-c w3l-chg">$x_2'$</div>
+    <div class="w3l-c">$x_3$</div>
+    <div class="w3l-c">$x_4$</div>
+    <div class="w3l-c w3l-chg">$x_5'$</div>
+    <div class="w3l-c">$x_6$</div>
+    <div class="w3l-note">hop 2: replace $x_5$</div>
+    <div class="w3l-lab">$D_3 = D'$</div>
+    <div class="w3l-c">$x_1$</div>
+    <div class="w3l-c w3l-chg">$x_2'$</div>
+    <div class="w3l-c">$x_3$</div>
+    <div class="w3l-c w3l-chg">$x_4'$</div>
+    <div class="w3l-c w3l-chg">$x_5'$</div>
+    <div class="w3l-c">$x_6$</div>
+    <div class="w3l-note">hop 3: replace $x_4$</div>
+  </div>
+  <p style="text-align:center">$D$ and $D'$ differ in $t = 3$ records: a path of $3$ one-record hops</p>
+  <div class="highlight"><p>Record-level $\varepsilon$ protects one row; <strong>a person with $3$ rows is a $3$-hop change</strong></p></div>
+  <div class="cite">Illustrative datasets, $n = 6$; diagram by the speaker</div>
+</div>
+
+<!-- S19 — Group Privacy Theorem -->
+<div class="slide" data-slide-id="S19">
+  <h2>Group Privacy Theorem</h2>
+  <div class="divider"></div>
+
+  <div class="card w3l-card">
+    <h3>Theorem (group privacy)</h3>
+    <p>$M$ is $\varepsilon$-DP; $D, D'$ of size $n$ differ in at most $t$ records</p>
+    <div class="math-block">$$\Pr[M(D)\in T] \le e^{t\varepsilon}\,\Pr[M(D')\in T]$$</div>
+    <p>for every event $T$; the same $T$ at every step of the path</p>
+  </div>
+  <p style="margin-top:16px"><strong>Cost per group:</strong> at most $t\varepsilon$, linear in the group size</p>
+  <p class="muted">Scope: a stated $t$-record change, not automatically a person</p>
+  <div class="cite">Dwork &amp; Roth (2014), &sect;2.3</div>
+</div>
+
+<!-- S20 — Proof: Chain Neighbouring Worlds -->
+<div class="slide" data-slide-id="S20">
+  <h2>Proof: Chain Neighbouring Worlds</h2>
+  <div class="divider"></div>
+
+  <p>Path $D = D_0 \simeq D_1 \simeq \cdots \simeq D_s = D'$, replacing one differing record per hop; $s \le t$</p>
+  <p>Induction on the hop count $i$; for $i = 0$ the bound is equality</p>
+  <div class="math-block">$$\begin{aligned} \Pr[M(D_{i-1})\in T] &\le e^{\varepsilon}\,\Pr[M(D_i)\in T] && \text{hop } i \\ \Pr[M(D_0)\in T] &\le e^{i\varepsilon}\,\Pr[M(D_i)\in T] && \text{induction on } i \\ \Pr[M(D)\in T] &\le e^{s\varepsilon}\,\Pr[M(D')\in T] \le e^{t\varepsilon}\,\Pr[M(D')\in T] && i = s,\ \varepsilon \ge 0 \end{aligned}$$</div>
+  <div class="highlight"><p>Same event $T$ at every hop; each hop uses only $\varepsilon$-DP of $M$</p></div>
+</div>
+
+<!-- S21 — Five Rows Need Five-Row Accounting -->
+<div class="slide" data-slide-id="S21">
+  <h2>Five Rows Need Five-Row Accounting</h2>
+  <div class="divider"></div>
+  <div class="w3l-cells" style="grid-template-columns:auto repeat(12, 66px)">
+    <div class="w3l-lab">rows</div>
+    <div class="w3l-c">$a$</div>
+    <div class="w3l-c">$b$</div>
+    <div class="w3l-c w3l-usr">$u$</div>
+    <div class="w3l-c">$c$</div>
+    <div class="w3l-c w3l-usr">$u$</div>
+    <div class="w3l-c w3l-usr">$u$</div>
+    <div class="w3l-c">$d$</div>
+    <div class="w3l-c">$e$</div>
+    <div class="w3l-c w3l-usr">$u$</div>
+    <div class="w3l-c">$f$</div>
+    <div class="w3l-c">$g$</div>
+    <div class="w3l-c w3l-usr">$u$</div>
+  </div>
+  <p style="text-align:center"><span class="w3l-red">User $u$</span> contributes $5$ of the $12$ rows</p>
+  <div class="math-block">$$\text{record-level } \varepsilon = 0.2 \;\Longrightarrow\; \text{all of } u\text{'s rows: } \le e^{5 \times 0.2} = e^{1.0}$$</div>
+  <div class="highlight"><p>An <strong>upper bound</strong> for $u$; user-level claims need a row cap per person</p></div>
+  <div class="cite">Illustrative table and budget; diagram by the speaker</div>
+</div>
+
+<!-- S22 — Hidden Subsampling -->
+<div class="slide section-slide left" data-slide-id="S22">
+  <div class="section-num">02</div>
+  <h1>Hidden Subsampling</h1>
+  <div class="divider"></div>
+  <p class="subtitle">The sample is drawn, used and never shown</p>
+</div>
+
+<!-- S23 — The Sampling Protocol Matters -->
+<div class="slide" data-slide-id="S23">
+  <h2>The Sampling Protocol Matters</h2>
+  <div class="divider"></div>
+  <div class="w3l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1000 260" aria-hidden="true"><defs><marker id="w3leb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker><marker id="w3leg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6673"/></marker><marker id="w3ler" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d94040"/></marker></defs><rect x="220" y="30" width="270" height="190" rx="14" fill="none" stroke="#5a6673" stroke-width="2.5" stroke-dasharray="10 7"/><rect x="10" y="85" width="160" height="90" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><rect x="250" y="85" width="210" height="90" rx="10" fill="#e8eef6" stroke="#003876" stroke-width="3"/><rect x="560" y="85" width="250" height="90" rx="10" fill="#003876" stroke="#003876" stroke-width="3"/><rect x="880" y="85" width="110" height="90" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><line x1="170" y1="130" x2="248" y2="130" stroke="#003876" stroke-width="3" marker-end="url(#w3leb)"/><line x1="460" y1="130" x2="558" y2="130" stroke="#5a6673" stroke-width="3" marker-end="url(#w3leg)"/><line x1="810" y1="130" x2="878" y2="130" stroke="#5a6673" stroke-width="3" marker-end="url(#w3leg)"/></svg>
+    <span class="fl" style="left:9.00%;top:43.08%">$D$</span>
+    <span class="fl fl-sub fl-grey" style="left:9.00%;top:57.69%">$n$ records</span>
+    <span class="fl fl-blue" style="left:35.50%;top:43.08%">$I$</span>
+    <span class="fl fl-sub fl-blue" style="left:35.50%;top:57.69%">uniform $m$-subset</span>
+    <span class="fl fl-white" style="left:68.50%;top:43.08%">$M(x_I)$</span>
+    <span class="fl fl-sub fl-white" style="left:68.50%;top:57.69%">$\varepsilon$-DP base</span>
+    <span class="fl" style="left:93.50%;top:50.00%">$Y$</span>
+    <span class="fl fl-sub fl-grey" style="left:35.50%;top:93.85%">hidden: $I$ never released</span>
+  </div>
+  <p>Without replacement; $1 \le m \lt n$; sampling rate $q = m/n$</p>
+  <p>$M$ sees the sampled records as a <strong>multiset</strong>: order and positions ignored</p>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S24 — Two Conditional Worlds -->
+<div class="slide" data-slide-id="S24">
+  <h2>Two Conditional Worlds</h2>
+  <div class="divider"></div>
+
+  <p>$D, D'$ differ only in record $1$, the target; fix one event $T$ of outputs</p>
+  <div class="w3l-fig" style="max-width:960px">
+    <svg viewBox="0 0 1000 270" aria-hidden="true"><defs><marker id="w3lfb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker><marker id="w3lfg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6673"/></marker><marker id="w3lfr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d94040"/></marker></defs><rect x="20" y="110" width="170" height="70" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><rect x="300" y="40" width="260" height="70" rx="10" fill="#e8eef6" stroke="#003876" stroke-width="3"/><rect x="300" y="190" width="260" height="70" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><rect x="680" y="10" width="300" height="56" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><rect x="680" y="84" width="300" height="56" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><rect x="680" y="197" width="300" height="56" rx="10" fill="#f3f5f8" stroke="#5a6673" stroke-width="2.5" stroke-dasharray="8 6"/><line x1="190" y1="135" x2="298" y2="80" stroke="#5a6673" stroke-width="3" marker-end="url(#w3lfg)"/><line x1="190" y1="155" x2="298" y2="220" stroke="#5a6673" stroke-width="3" marker-end="url(#w3lfg)"/><line x1="560" y1="68" x2="678" y2="40" stroke="#003876" stroke-width="3" marker-end="url(#w3lfb)"/><line x1="560" y1="82" x2="678" y2="110" stroke="#003876" stroke-width="3" marker-end="url(#w3lfb)"/><line x1="560" y1="225" x2="678" y2="225" stroke="#5a6673" stroke-width="3" marker-end="url(#w3lfg)"/></svg>
+    <span class="fl" style="left:10.50%;top:53.70%">draw $I$</span>
+    <span class="fl fl-blue" style="left:43.00%;top:27.78%">target in $I$</span>
+    <span class="fl" style="left:43.00%;top:83.33%">target not in $I$</span>
+    <span class="fl fl-blue" style="left:23.20%;top:34.07%">$q$</span>
+    <span class="fl" style="left:23.20%;top:77.78%">$1-q$</span>
+    <span class="fl" style="left:83.00%;top:14.07%">$A$ on $D$</span>
+    <span class="fl" style="left:83.00%;top:41.48%">$A'$ on $D'$</span>
+    <span class="fl fl-grey" style="left:83.00%;top:83.33%">$B$ on $D$ and $D'$</span>
+  </div>
+  <p style="text-align:center">$A = \Pr_D[Y\in T \mid 1\in I]$, &ensp; $A' = \Pr_{D'}[Y\in T \mid 1\in I]$, &ensp; $B = \Pr_D[Y\in T \mid 1\notin I]$</p>
+  <p class="w3l-key muted">Conditional probabilities of one event $T$, not privacy-loss ratios</p>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S25 — Amplification Theorem -->
+<div class="slide" data-slide-id="S25">
+  <h2>Amplification Theorem</h2>
+  <div class="divider"></div>
+
+  <div class="card w3l-card">
+    <h3>Theorem (amplification by fixed-size subsampling)</h3>
+    <p>$I$: uniform $m$-subset of $n$ records, $1 \le m \lt n$, no replacement</p>
+    <p>$M$: $\varepsilon$-DP on the multiset $x_I$; only $Y$ released</p>
+    <div class="math-block">$$\varepsilon' = \ln\!\big(1 + q\,(e^{\varepsilon} - 1)\big), \qquad q = m/n$$</div>
+    <p>The whole procedure is $\varepsilon'$-DP for $D \simeq D'$ (replace one record)</p>
+  </div>
+  <p class="muted" style="margin-top:16px">$m = n$: no sampling; the base guarantee $\varepsilon$ applies directly</p>
+  <div class="cite">Course result; explicit coupling proof by the speaker</div>
+</div>
+
+<!-- S26 — Proof Route -->
+<div class="slide" data-slide-id="S26">
+  <h2>Proof Route</h2>
+  <div class="divider"></div>
+
+  <p>Fix $D \simeq D'$ differing in record $1$, and an event $T$; write $P = \Pr_D[Y\in T]$, $P' = \Pr_{D'}[Y\in T]$</p>
+  <div class="math-block">$$\text{Goal: } P \le c\,P', \qquad c = 1 + q\,(e^{\varepsilon} - 1)$$</div>
+  <div class="w3l-steps">
+    <p><span class="w3l-step">1</span><strong>Condition</strong> on whether record $1$ is sampled</p>
+    <p><span class="w3l-step">2</span><strong>Couple</strong> samples: two bounds on $A$</p>
+    <p><span class="w3l-step">3</span><strong>Blend &amp; align</strong> the bounds so both terms get factor $c$</p>
+    <p><span class="w3l-step">4</span><strong>Compare</strong> the mixtures: $P \le c\,P'$</p>
+  </div>
+</div>
+
+<!-- S27 — Proof Step 1/4: Decompose the Event -->
+<div class="slide" data-slide-id="S27">
+  <h2>Proof Step 1/4: Decompose the Event</h2>
+  <div class="divider"></div>
+
+  <p>$\Pr[1 \in I] = \binom{n-1}{m-1} \big/ \binom{n}{m} = m/n = q$, in both worlds</p>
+  <div class="math-block">$$\begin{aligned} P &= q\,A + (1-q)\,B \\ P' &= q\,A' + (1-q)\,B \end{aligned}$$</div>
+  <div class="w3l-cells" style="grid-template-columns:auto repeat(6, 86px) auto">
+    <div class="w3l-lab">$D$</div>
+    <div class="w3l-c">$x_1$</div>
+    <div class="w3l-c">$x_2$</div>
+    <div class="w3l-c w3l-in">$x_3$</div>
+    <div class="w3l-c w3l-in">$x_4$</div>
+    <div class="w3l-c">$x_5$</div>
+    <div class="w3l-c w3l-in">$x_6$</div>
+    <div class="w3l-note">$I = \{3,4,6\}$</div>
+    <div class="w3l-lab">$D'$</div>
+    <div class="w3l-c w3l-chg">$x_1'$</div>
+    <div class="w3l-c">$x_2$</div>
+    <div class="w3l-c w3l-in">$x_3$</div>
+    <div class="w3l-c w3l-in">$x_4$</div>
+    <div class="w3l-c">$x_5$</div>
+    <div class="w3l-c w3l-in">$x_6$</div>
+    <div class="w3l-note">same sample</div>
+  </div>
+  <p style="text-align:center"><strong>Same $B$:</strong> if $1 \notin I$, the sampled records agree in both worlds</p>
+  <div class="cite">Illustrative sample, $n = 6$, $m = 3$; diagram by the speaker</div>
+</div>
+
+<!-- S28 — Proof Step 2/4: Compare Included Worlds -->
+<div class="slide" data-slide-id="S28">
+  <h2>Proof Step 2/4: Compare Included Worlds</h2>
+  <div class="divider"></div>
+
+  <p>Given $1 \in I$: $K = I \setminus \{1\}$ is a uniform $(m{-}1)$-subset of $\{2,\dots,n\}$, the same law in both worlds</p>
+  <div class="w3l-cells" style="grid-template-columns:auto repeat(6, 86px) auto">
+    <div class="w3l-lab">$D$</div>
+    <div class="w3l-c w3l-in">$x_1$</div>
+    <div class="w3l-c">$x_2$</div>
+    <div class="w3l-c w3l-in">$x_3$</div>
+    <div class="w3l-c">$x_4$</div>
+    <div class="w3l-c">$x_5$</div>
+    <div class="w3l-c w3l-in">$x_6$</div>
+    <div class="w3l-note">$K = \{3,6\}$</div>
+    <div class="w3l-lab">$D'$</div>
+    <div class="w3l-c w3l-chg">$x_1'$</div>
+    <div class="w3l-c">$x_2$</div>
+    <div class="w3l-c w3l-in">$x_3$</div>
+    <div class="w3l-c">$x_4$</div>
+    <div class="w3l-c">$x_5$</div>
+    <div class="w3l-c w3l-in">$x_6$</div>
+    <div class="w3l-note">same $K$</div>
+  </div>
+  <div class="math-block">$$A = \mathbb{E}_K \Pr[M(x_1, x_K)\in T] \le e^{\varepsilon}\,\mathbb{E}_K \Pr[M(x_1', x_K)\in T] = e^{\varepsilon}A'$$</div>
+  <p style="text-align:center">For each $K$ the two sampled multisets differ in exactly one record: base DP</p>
+  <div class="cite">Illustrative sample, $n = 6$, $m = 3$; diagram by the speaker</div>
+</div>
+
+<!-- S29 — Proof Step 2/4: Couple Inclusion to Exclusion -->
+<div class="slide" data-slide-id="S29">
+  <h2>Proof Step 2/4: Couple Inclusion to Exclusion</h2>
+  <div class="divider"></div>
+
+  <div class="w3l-steps">
+    <p><span class="w3l-step">a</span>Draw $K$: uniform $(m{-}1)$-subset of $\{2,\dots,n\}$</p>
+    <p><span class="w3l-step">b</span>Draw $j$: uniform among the $n - m$ indices of $\{2,\dots,n\}$ not in $K$</p>
+  </div>
+  <div class="w3l-cells" style="grid-template-columns:auto repeat(6, 86px) auto">
+    <div class="w3l-lab">$\{1\}\cup K$</div>
+    <div class="w3l-c w3l-in">$x_1$</div>
+    <div class="w3l-c">$x_2$</div>
+    <div class="w3l-c w3l-in">$x_3$</div>
+    <div class="w3l-c">$x_4$</div>
+    <div class="w3l-c">$x_5$</div>
+    <div class="w3l-c w3l-in">$x_6$</div>
+    <div class="w3l-note">includes target</div>
+    <div class="w3l-lab">$K \cup \{j\}$</div>
+    <div class="w3l-c">$x_1$</div>
+    <div class="w3l-c">$x_2$</div>
+    <div class="w3l-c w3l-in">$x_3$</div>
+    <div class="w3l-c">$x_4$</div>
+    <div class="w3l-c w3l-in">$x_5$</div>
+    <div class="w3l-c w3l-in">$x_6$</div>
+    <div class="w3l-note">$j = 5$ replaces it</div>
+  </div>
+  <p style="text-align:center">World $D$ only; for every $(K, j)$: $\Pr[M(x_1, x_K)\in T] \le e^{\varepsilon}\Pr[M(x_j, x_K)\in T]$</p>
+  <p class="muted" style="text-align:center">Sets of indices, not positions: no ordering is assumed</p>
+  <div class="cite">Illustrative sample, $n = 6$, $m = 3$; diagram by the speaker</div>
+</div>
+
+<!-- S30a — Proof Step 2/4: The Excluded Sample Is Uniform -->
+<div class="slide" data-slide-id="S30a">
+  <h2>Proof Step 2/4: The Excluded Sample Is Uniform</h2>
+  <div class="divider"></div>
+
+  <p>Fix an $m$-subset $J \subseteq \{2,\dots,n\}$; any of its $m$ elements can play $j$: <strong>$m$ preimages</strong> $(K, j)$</p>
+  <div class="math-block">$$\begin{aligned} \Pr[K \cup \{j\} = J] &= m \cdot \frac{1}{\binom{n-1}{m-1}} \cdot \frac{1}{n-m} \\ &= 1 \Big/ \tbinom{n-1}{m} \end{aligned}$$</div>
+  <p>using $(n-m)\binom{n-1}{m-1} = m\binom{n-1}{m}$</p>
+  <div class="highlight"><p>Same value for every $J$: $K \cup \{j\}$ is uniform, the law of $I$ given $1 \notin I$</p></div>
+</div>
+
+<!-- S30a2 — Proof Step 2/4: Uniformity at n = 4, m = 2 -->
+<div class="slide" data-slide-id="S30a2">
+  <h2>Proof Step 2/4: Uniformity at $n = 4$, $m = 2$</h2>
+  <div class="divider"></div>
+
+  <p>$K$: one index of $\{2,3,4\}$, probability $\tfrac13$; &ensp; $j$: one of the other two, probability $\tfrac12$</p>
+  <table class="w3l-tab">
+    <tr><th>$J$</th><th>preimages $(K, j)$</th><th>$\Pr[K \cup \{j\} = J]$</th></tr>
+    <tr><td>$\{2,3\}$</td><td>$(\{2\},3),\ (\{3\},2)$</td><td class="w3l-hi">$2 \cdot \tfrac13 \cdot \tfrac12 = \tfrac13$</td></tr>
+    <tr><td>$\{2,4\}$</td><td>$(\{2\},4),\ (\{4\},2)$</td><td class="w3l-hi">$2 \cdot \tfrac13 \cdot \tfrac12 = \tfrac13$</td></tr>
+    <tr><td>$\{3,4\}$</td><td>$(\{3\},4),\ (\{4\},3)$</td><td class="w3l-hi">$2 \cdot \tfrac13 \cdot \tfrac12 = \tfrac13$</td></tr>
+  </table>
+</div>
+
+<!-- S30b — Proof Step 2/4: Average the Coupled Bound -->
+<div class="slide" data-slide-id="S30b">
+  <h2>Proof Step 2/4: Average the Coupled Bound</h2>
+  <div class="divider"></div>
+
+  <p>Laws: $\{1\}\cup K \sim (I \mid 1\in I)$ &ensp; and &ensp; $K\cup\{j\} \sim (I \mid 1 \notin I)$</p>
+  <div class="math-block">$$\begin{aligned} A &= \mathbb{E}_{K,j}\Pr[M(x_1, x_K)\in T] && j \text{ unused} \\ &\le e^{\varepsilon}\,\mathbb{E}_{K,j}\Pr[M(x_j, x_K)\in T] && \text{base DP, each } (K,j) \\ &= e^{\varepsilon}B && K \cup \{j\} \text{ uniform} \end{aligned}$$</div>
+  <div class="highlight"><p>Two bounds on $A$: &ensp; $A \le e^{\varepsilon}A'$ &ensp; and &ensp; $A \le e^{\varepsilon}B$</p></div>
+</div>
+
+<!-- S31 — Proof Step 3/4: Blend the Comparisons -->
+<div class="slide" data-slide-id="S31">
+  <h2>Proof Step 3/4: Blend the Comparisons</h2>
+  <div class="divider"></div>
+
+  <p>For any weight $a \in [0,1]$, mix the two bounds on $A$:</p>
+  <div class="math-block">$$A = a\,A + (1-a)\,A \le a\,e^{\varepsilon}A' + (1-a)\,e^{\varepsilon}B$$</div>
+  <div class="highlight">
+    <p><strong>Choose</strong> $a = q + (1-q)\,e^{-\varepsilon}$</p>
+    <p>$a \in [0,1]$: a weighted average of $1$ and $e^{-\varepsilon} \in (0,1]$</p>
+  </div>
+  <p class="muted">Mixing inequalities with nonnegative weights; no independence of $A$ and $B$ is assumed</p>
+</div>
+
+<!-- S32a — Proof Step 3/4: Align the First Coefficient -->
+<div class="slide" data-slide-id="S32a">
+  <h2>Proof Step 3/4: Align the First Coefficient</h2>
+  <div class="divider"></div>
+
+  <p>Put $c = 1 + q\,(e^{\varepsilon} - 1)$</p>
+  <div class="math-block">$$\begin{aligned} a\,e^{\varepsilon} &= \big(q + (1-q)\,e^{-\varepsilon}\big)\,e^{\varepsilon} \\ &= q\,e^{\varepsilon} + 1 - q \\ &= 1 + q\,(e^{\varepsilon} - 1) = c \end{aligned}$$</div>
+  <div class="highlight"><p>The $A'$ term: &ensp; $q \cdot a\,e^{\varepsilon}A' = q\,c\,A'$</p></div>
+</div>
+
+<!-- S32b — Proof Step 3/4: Align the Second Coefficient -->
+<div class="slide" data-slide-id="S32b">
+  <h2>Proof Step 3/4: Align the Second Coefficient</h2>
+  <div class="divider"></div>
+
+  <p>Use $1 - a = (1-q)\,(1 - e^{-\varepsilon})$</p>
+  <div class="math-block">$$\begin{aligned} q\,(1-a)\,e^{\varepsilon} + 1 - q &= q\,(1-q)\,(e^{\varepsilon} - 1) + (1-q) \\ &= (1-q)\,\big(1 + q\,(e^{\varepsilon} - 1)\big) \\ &= (1-q)\,c \end{aligned}$$</div>
+  <div class="highlight"><p>The $B$ term: &ensp; $(1-q)\,c\,B$. &ensp; Same factor $c$ on both terms</p></div>
+</div>
+
+<!-- S33 — Proof Step 4/4: Compare the Mixtures -->
+<div class="slide" data-slide-id="S33">
+  <h2>Proof Step 4/4: Compare the Mixtures</h2>
+  <div class="divider"></div>
+
+  <div class="math-block">$$\begin{aligned} P &= q\,A + (1-q)\,B && \text{condition} \\ &\le q\,a\,e^{\varepsilon}A' + \big[q\,(1-a)\,e^{\varepsilon} + 1 - q\big]\,B && \text{blend} \\ &= q\,c\,A' + (1-q)\,c\,B = c\,P' && \text{align; condition in } D' \end{aligned}$$</div>
+  <div class="highlight"><p><strong>Swap $D$ and $D'$:</strong> $P' \le c\,P$. &ensp; Both directions hold, so the procedure is $\ln c$-DP</p></div>
+</div>
+
+<!-- S34 — Proof Recap -->
+<div class="slide" data-slide-id="S34">
+  <h2>Proof Recap</h2>
+  <div class="divider"></div>
+
+  <div class="math-block">$$P \stackrel{(1)}{=} qA + (1-q)B \stackrel{(2,3)}{\le} q\,a e^{\varepsilon}A' + \big[q(1-a)e^{\varepsilon} + 1-q\big]B \stackrel{(3)}{=} c\,P'$$</div>
+  <div class="grid-3">
+    <div class="card w3l-card"><h3>(1) Condition</h3><p>Target sampled w.p. $q$; same $B$</p></div>
+    <div class="card w3l-card"><h3>(2) Couple</h3><p>$A \le e^{\varepsilon}A'$, &ensp;$A \le e^{\varepsilon}B$</p></div>
+    <div class="card w3l-card"><h3>(3) Blend, align</h3><p>$a = q + (1-q)e^{-\varepsilon}$</p></div>
+  </div>
+  <div class="highlight" style="margin-top:20px"><p>$\varepsilon' = \ln\!\big(1 + q(e^{\varepsilon}-1)\big)$ for a hidden, uniform, size-$m$ sample and an $\varepsilon$-DP multiset base</p></div>
+</div>
+
+<!-- S35 — The Small-ε Shortcut Has Limits -->
+<div class="slide" data-slide-id="S35">
+  <h2>The Small-$\varepsilon$ Shortcut Has Limits</h2>
+  <div class="divider"></div>
+
+  <div class="math-block">$$\varepsilon' = \ln\!\big(1 + q(e^{\varepsilon}-1)\big) \le q\,(e^{\varepsilon}-1) \approx q\,\varepsilon \quad \text{only when } \varepsilon \ll 1$$</div>
+  <table class="w3l-tab">
+    <tr><th>base $\varepsilon$</th><th>rate $q$</th><th>exact $\varepsilon'$</th><th>shortcut $q\varepsilon$</th></tr>
+    <tr><td>$1$</td><td>$0.1$</td><td class="w3l-hi">$0.158565$</td><td>$0.1$</td></tr>
+    <tr><td>$1$</td><td>$0.01$</td><td class="w3l-hi">$0.017037$</td><td>$0.01$</td></tr>
+  </table>
+  <p style="text-align:center;margin-top:14px">At $\varepsilon = 1$ the exact value is $1.6$ to $1.7$ times $q\varepsilon$: <strong>use the formula</strong></p>
+</div>
+
+<!-- S36 — Release Ledger -->
+<div class="slide section-slide left" data-slide-id="S36">
+  <div class="section-num">03</div>
+  <h1>Release Ledger</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Charge each fresh raw-data interaction to a running total</p>
+</div>
+
+<!-- S37 — Three Answers Spend One Unit -->
+<div class="slide" data-slide-id="S37">
+  <h2>Three Answers Spend One Unit</h2>
+  <div class="divider"></div>
+
+  <p>Three fresh noisy answers on the same $D$; budgets fixed in advance</p>
+  <div class="w3l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1000 190" aria-hidden="true"><rect x="50" y="50" width="360" height="80" fill="#003876"/><rect x="410" y="50" width="270" height="80" fill="#3a6aa5"/><rect x="680" y="50" width="270" height="80" fill="#6f95c4"/><line x1="50" y1="140" x2="950" y2="140" stroke="#5a6673" stroke-width="2"/><line x1="50" y1="134" x2="50" y2="152" stroke="#5a6673" stroke-width="2.5"/><line x1="410" y1="134" x2="410" y2="152" stroke="#5a6673" stroke-width="2.5"/><line x1="680" y1="134" x2="680" y2="152" stroke="#5a6673" stroke-width="2.5"/><line x1="950" y1="134" x2="950" y2="152" stroke="#5a6673" stroke-width="2.5"/></svg>
+    <span class="fl fl-white" style="left:23.00%;top:47.37%">$Q_1$: $0.4$</span>
+    <span class="fl fl-white" style="left:54.50%;top:47.37%">$Q_2$: $0.3$</span>
+    <span class="fl fl-white" style="left:81.50%;top:47.37%">$Q_3$: $0.3$</span>
+    <span class="fl fl-sub fl-grey" style="left:5.00%;top:90.53%">$0$</span>
+    <span class="fl fl-sub" style="left:41.00%;top:90.53%">$0.4$</span>
+    <span class="fl fl-sub" style="left:68.00%;top:90.53%">$0.7$</span>
+    <span class="fl fl-sub fl-blue" style="left:95.00%;top:90.53%">$1.0$</span>
+    <span class="fl fl-sub fl-grey" style="left:50.00%;top:10.53%">running total $\varepsilon$</span>
+  </div>
+  <p style="text-align:center">Chart drawn from the three answers: post-processing, <strong>$+0$</strong></p>
+  <div class="highlight"><p>Total $\le 1.0$: a <strong>sufficient bound</strong>, not the exact privacy loss</p></div>
+  <div class="cite">Illustrative budgets; diagram by the speaker</div>
+</div>
+
+<!-- S38 — Sampling Changes Each Line Item -->
+<div class="slide" data-slide-id="S38">
+  <h2>Sampling Changes Each Line Item</h2>
+  <div class="divider"></div>
+
+  <p>Each release: a fresh hidden sample with $q = 0.1$, base $\varepsilon = 1$, fresh coins</p>
+  <div class="math-block">$$\begin{aligned} \text{per release: } \varepsilon' &= \ln\!\big(1 + 0.1\,(e - 1)\big) \approx 0.158565 \\ \text{three releases: } \textstyle\sum &\le 3 \times 0.158565 \approx 0.475695 \end{aligned}$$</div>
+  <div class="w3l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1000 186" aria-hidden="true"><rect x="200" y="20" width="720" height="56" fill="#b8c4d2"/><rect x="200" y="110" width="38.05" height="56" fill="#003876"/><rect x="238.05" y="110" width="38.05" height="56" fill="#3a6aa5"/><rect x="276.1" y="110" width="38.05" height="56" fill="#6f95c4"/></svg>
+    <span class="fl fl-sub fl-r" style="left:18.50%;top:25.81%">no sampling</span>
+    <span class="fl fl-sub fl-r" style="left:18.50%;top:74.19%">hidden samples</span>
+    <span class="fl" style="left:56.00%;top:25.81%">$3 \times 1 = 3$</span>
+    <span class="fl fl-l fl-blue" style="left:33.40%;top:74.19%">$\approx 0.476$</span>
+  </div>
+  <p class="muted">Theorem holds each round: hidden uniform size-$m$ sample, $\varepsilon$-DP base, any history</p>
+  <div class="cite">Illustrative settings; bar lengths to scale</div>
+</div>
+
+<!-- S39 — Do Not Swap Accountants -->
+<div class="slide" data-slide-id="S39">
+  <h2>Do Not Swap Accountants</h2>
+  <div class="divider"></div>
+
+  <div class="w3l-cols2">
+    <div class="card">
+      <h3>Covered by this theorem</h3>
+      <p>Fixed-size sample, without replacement</p>
+      <p>Pure $\varepsilon$-DP base mechanism</p>
+      <p>Sampled identities hidden</p>
+      <p style="margin-top:12px">&rArr; $\varepsilon' = \ln\!\big(1 + q(e^{\varepsilon}-1)\big)$</p>
+    </div>
+    <div class="card">
+      <h3>Needs its own theorem</h3>
+      <p>Poisson sampling</p>
+      <p>Revealed sample membership</p>
+      <p>Gaussian noise, DP-SGD accounting</p>
+      <p style="margin-top:12px" class="w3l-red">&rArr; not this formula</p>
+    </div>
+  </div>
+  <div class="highlight" style="margin-top:20px"><p>Use each accountant only under its own sampler, mechanism and definition</p></div>
+  <div class="cite">Scope of the course result; other accountants are not derived here</div>
+</div>
+
+<!-- S40 — Audit What Is Actually Released -->
+<div class="slide" data-slide-id="S40">
+  <h2>Audit What Is Actually Released</h2>
+  <div class="divider"></div>
+  <div class="w3l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1000 250" aria-hidden="true"><defs><marker id="w3lgb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker><marker id="w3lgg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6673"/></marker><marker id="w3lgr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d94040"/></marker></defs><rect x="165" y="50" width="175" height="140" rx="14" fill="none" stroke="#5a6673" stroke-width="2.5" stroke-dasharray="10 7"/><rect x="10" y="80" width="120" height="80" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><rect x="180" y="80" width="145" height="80" rx="10" fill="#e8eef6" stroke="#003876" stroke-width="3"/><rect x="390" y="80" width="170" height="80" rx="10" fill="#003876" stroke="#003876" stroke-width="3"/><rect x="620" y="80" width="170" height="80" rx="10" fill="#ffffff" stroke="#b8c4d2" stroke-width="2.5"/><rect x="850" y="80" width="140" height="80" rx="10" fill="#f3f5f8" stroke="#5a6673" stroke-width="2.5" stroke-dasharray="8 6"/><line x1="130" y1="120" x2="178" y2="120" stroke="#003876" stroke-width="3" marker-end="url(#w3lgb)"/><line x1="325" y1="120" x2="388" y2="120" stroke="#003876" stroke-width="3" marker-end="url(#w3lgb)"/><line x1="560" y1="120" x2="618" y2="120" stroke="#5a6673" stroke-width="3" marker-end="url(#w3lgg)"/><line x1="790" y1="120" x2="848" y2="120" stroke="#5a6673" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#w3lgg)"/></svg>
+    <span class="fl" style="left:7.00%;top:48.00%">$D$</span>
+    <span class="fl fl-blue" style="left:25.20%;top:48.00%">sample $I$</span>
+    <span class="fl fl-white" style="left:47.50%;top:48.00%">mechanisms</span>
+    <span class="fl" style="left:70.50%;top:48.00%">transcript</span>
+    <span class="fl fl-grey" style="left:92.00%;top:48.00%">report</span>
+    <span class="fl fl-sub fl-grey" style="left:25.20%;top:88.80%">internal, never released</span>
+    <span class="fl fl-sub fl-blue" style="left:47.50%;top:88.80%">reads $D$: charged</span>
+    <span class="fl fl-sub" style="left:70.50%;top:16.00%">observed by everyone</span>
+    <span class="fl fl-sub fl-grey" style="left:92.00%;top:88.80%">public: $+0$</span>
+  </div>
+  <div class="w3l-steps">
+    <p><span class="w3l-step">&check;</span>Every arrow out of $D$ goes through a charged mechanism</p>
+    <p><span class="w3l-step">&check;</span>Nothing else leaves: no logs, sample lists or exact counts</p>
+  </div>
+  <div class="cite">Illustrative dataflow; diagram by the speaker</div>
+</div>
+
+<!-- S41 — Four Rules, One Transcript -->
+<div class="slide" data-slide-id="S41">
+  <h2>Four Rules, One Transcript</h2>
+  <div class="divider"></div>
+
+  <div class="w3l-grid4">
+    <div class="card"><h3>Post-processing</h3><p>Output only; fresh coins, independent of <span class="r2c-nw">$D$ and $M$'s coins</span></p><p>&rArr; $+0$</p></div>
+    <div class="card"><h3>Composition</h3><p>Fresh access; DP for every past</p><p>&rArr; add $\varepsilon_1 + \cdots + \varepsilon_k$</p></div>
+    <div class="card"><h3>Group privacy</h3><p>$t$ records change: chain $t$ hops</p><p>&rArr; $t\varepsilon$</p></div>
+    <div class="card"><h3>Hidden subsampling</h3><p>Uniform size $m$, sample hidden</p><p>&rArr; $\ln\!\big(1 + q(e^{\varepsilon}-1)\big)$</p></div>
+  </div>
+  <p class="muted" style="margin-top:16px;text-align:center">Each rule holds only under its premises; the ledger needs all of them checked</p>
+</div>
+
+<!-- S42 — Check the Hidden Assumption -->
+<div class="slide" data-slide-id="S42">
+  <h2>Check the Hidden Assumption</h2>
+  <div class="divider"></div>
+
+  <div class="w3l-cols2">
+    <div class="card">
+      <h3>Hidden sample: release $Y$</h3>
+      <div class="diagram-flow w3l-flow"><div class="diagram-box">$I$ kept</div><div class="diagram-arrow">&rarr;</div><div class="diagram-box filled">$Y$</div></div>
+      <p>$\Pr[Y \in T] = qA + (1-q)B$</p>
+      <p>The mixture dilutes the target</p>
+    </div>
+    <div class="card">
+      <h3>Visible sample: release $(I, Y)$</h3>
+      <div class="diagram-flow w3l-flow"><div class="diagram-box filled">$I$</div><div class="diagram-arrow">,</div><div class="diagram-box filled">$Y$</div></div>
+      <p>Event $\{1 \in I,\ Y \in T\}$: $\;qA$ vs $qA'$</p>
+      <p>$q$ cancels: only the base $e^{\varepsilon}$</p>
+    </div>
+  </div>
+  <div class="highlight" style="margin-top:20px"><p>Revealing $I$: the scoped theorem <strong>cannot simply be reused</strong>; that protocol needs its own analysis</p></div>
+  <div class="cite">Illustrative contrast; diagram by the speaker</div>
+</div>
+
+<!-- S43 — Questions -->
+<div class="slide end-slide no-footer" data-slide-id="S43">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Units, hidden samples and the release ledger</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 47</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

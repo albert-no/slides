@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 5 &mdash; R&eacute;nyi Differential Privacy and Privacy Accounting</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- w5l- scoped CSS --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes w5l-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: w5l-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; every figure label is an absolutely-positioned
+   span over the SVG. Percent coordinates come from the viewBox: left = x/W, top = y/H. */
+.w5l-fig { position:relative; width:100%; margin:0 auto; align-self:start; }
+.w5l-fig > svg { display:block; width:100%; height:auto; }
+.w5l-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.w5l-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.w5l-fig .fl-l { transform:translate(0,-50%); }
+.w5l-fig .fl-r { transform:translate(-100%,-50%); }
+.w5l-fig .fl-blue  { color:var(--yonsei-blue); }
+.w5l-fig .fl-grey  { color:#5a6673; }
+.w5l-fig .fl-red   { color:#d94040; }
+.w5l-flow { flex-wrap:nowrap; justify-content:center; gap:10px; }
+.w5l-flow .diagram-box { font-size:1.55rem; padding:12px 18px; }
+.w5l-card p { margin:6px 0; }
+.w5l-recall p { margin:6px 0; }
+.w5l-step { display:inline-block; min-width:1.7em; height:1.7em; line-height:1.7em; border-radius:50%;
+  background:var(--yonsei-blue); color:#fff; text-align:center; font-weight:600; margin-right:12px; }
+.w5l-steps p { margin:12px 0; }
+.w5l-tab { border-collapse:collapse; margin:6px auto 0; width:auto; }
+.w5l-tab th, .w5l-tab td { padding:8px 26px; text-align:center; border-bottom:1px solid var(--slate); }
+.w5l-tab th { color:var(--yonsei-blue); font-weight:600; font-size:1.25rem; text-transform:none; letter-spacing:0; vertical-align:bottom; }
+.w5l-tab td { font-size:1.55rem; }
+.w5l-tab td.w5l-rh { text-align:left; color:var(--gray-text); }
+.w5l-tab td.w5l-hi { font-weight:700; color:var(--yonsei-blue); }
+.w5l-tab td.w5l-bad { color:#d94040; font-weight:700; }
+.w5l-tight .math-block { margin:8px 0; }
+.w5l-tight p { margin:8px 0; }
+.w5l-sec .diagram-flow { justify-content:center; margin-top:28px; }
+.w5l-sec .diagram-box { font-size:1.55rem; }
+.w5l-paths { display:grid; grid-template-columns:auto 1fr auto 1fr auto 1fr; gap:14px 10px; align-items:center; margin:12px 0 8px; }
+.w5l-paths .w5l-rowlab { font-weight:600; color:var(--yonsei-blue); font-size:1.55rem; padding-right:8px; }
+.w5l-paths .w5l-rowlab.w5l-grey { color:var(--gray-text); }
+.w5l-paths .diagram-box { font-size:1.55rem; padding:10px 10px; min-width:0; text-align:center; }
+.w5l-paths .diagram-arrow { text-align:center; }
+.w5l-split { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:32px; align-items:center; margin-top:4px; }
+.w5l-two { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:6px; }
+.w5l-two .diagram-box { font-size:1.55rem; padding:10px 14px; margin:0 auto; max-width:460px; text-align:center; }
+.w5l-two .w5l-down { text-align:center; color:#999; font-size:1.6rem; line-height:1.2; margin:2px 0; }
+.w5l-chain { display:grid; grid-template-columns:1fr auto 1fr auto 1fr auto 1fr; gap:10px; align-items:stretch; margin:18px 0 10px; }
+.w5l-chain .diagram-box { font-size:1.55rem; padding:12px 10px; min-width:0; text-align:center; display:flex; flex-direction:column; justify-content:center; }
+.w5l-chain .w5l-rel { align-self:center; text-align:center; color:var(--yonsei-blue); font-weight:600; font-size:1.55rem; }
+.w5l-chain .w5l-cap { display:block; color:var(--gray-text); font-size:1.25rem; margin-top:4px; }
+.w5l-chain .w5l-capw { color:#ffffff; }
+.w5l-fig .w5l-bgw { background:#ffffff; padding:0 6px; border-radius:4px; }
+/* --- end w5l- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Rényi Differential Privacy and Privacy Accounting -->
+<div class="slide title-slide active" data-slide-id="S01">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Data Privacy &middot; Week 5</div>
+  <h1>R&eacute;nyi Differential Privacy<br>and Privacy Accounting</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Repeated releases need a composable guarantee</p>
+  <div class="spacer"></div>
+  <div class="diagram-flow w5l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">measure each step</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">add at one order $\alpha$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">convert once to $(\varepsilon,\delta)$</div>
+  </div>
+  <div class="spacer"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide" data-slide-id="S02">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="display:grid;grid-template-rows:repeat(4,auto);gap:30px;margin-top:20px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Accounting Question</div>
+        <div class="toc-sub">Training reuses records: many noisy accesses, one release</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">R&eacute;nyi Cost</div>
+        <div class="toc-sub">Exponential moments keep tail information</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Gaussian Composition</div>
+        <div class="toc-sub">A tractable pair makes the ledger concrete</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">04</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Reported Guarantee</div>
+        <div class="toc-sub">Convert one accumulated bound; choose $\delta$ once</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — Accounting Question -->
+<div class="slide section-slide left w5l-sec" data-slide-id="S03">
+  <div class="section-num">01</div>
+  <h1>Accounting Question</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Training reuses records: many noisy accesses, one release</p>
+  <div class="diagram-flow w5l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">records</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">step $1$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">step $2$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\cdots$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">release</div>
+  </div>
+</div>
+
+<!-- S04a — Recall: Approximate DP -->
+<div class="slide" data-slide-id="S04a">
+  <h2>Recall: Approximate DP</h2>
+  <div class="divider"></div>
+  <div class="card w5l-recall">
+    <p><strong>Recall (approximate DP).</strong> Fixed public $n$; $D \simeq D'$: replace one record</p>
+    <p>$M$ is $(\varepsilon,\delta)$-DP if, for every ordered pair $D \simeq D'$ and every event $S$,</p>
+    <div class="math-block">$$\Pr[M(D)\in S] \;\le\; e^{\varepsilon}\,\Pr[M(D')\in S] + \delta$$</div>
+  </div>
+  <p class="muted">Probability over the mechanism's coins; $D, D'$ fixed</p>
+  <div class="cite">Dwork &amp; Roth, &ldquo;The Algorithmic Foundations of Differential Privacy&rdquo;, 2014, Def. 2.4</div>
+</div>
+
+<!-- S04a2 — Recall: The Privacy Loss -->
+<div class="slide" data-slide-id="S04a2">
+  <h2>Recall: The Privacy Loss</h2>
+  <div class="divider"></div>
+  <div class="card w5l-recall">
+    <p><strong>Recall (privacy loss).</strong> $P$ = law of $M(D)$, $\;Q$ = law of $M(D')$, densities $p, q$</p>
+    <div class="math-block">$$L(y) = \ln\frac{p(y)}{q(y)}, \qquad \text{random loss } L(Y),\;\; Y \sim P$$</div>
+  </div>
+  <div class="cite">Restated from Week 4; Dwork &amp; Roth 2014; job evidence E02, E05</div>
+</div>
+
+<!-- S04b — Recall: A Loss Tail Is Sufficient -->
+<div class="slide" data-slide-id="S04b">
+  <h2>Recall: A Loss Tail Is Sufficient</h2>
+  <div class="divider"></div>
+  <div class="card w5l-card">
+    <h3>Recall (loss-tail lemma).</h3>
+    <p>If, for every ordered pair $D \simeq D'$,</p>
+    <div class="math-block">$$\Pr_{Y\sim P}\big[L(Y) \gt \varepsilon\big] \;\le\; \delta,$$</div>
+    <p>then $M$ is $(\varepsilon,\delta)$-DP.</p>
+  </div>
+  <div class="highlight"><strong>Sufficient only:</strong> not equivalent to $(\varepsilon,\delta)$-DP at the same parameters</div>
+  <div class="cite">Dwork &amp; Roth 2014, App. A; Mironov, &ldquo;R&eacute;nyi Differential Privacy&rdquo;, CSF 2017, &sect;II</div>
+</div>
+
+<!-- S05 — One Output Can Require Many Accesses -->
+<div class="slide" data-slide-id="S05">
+  <h2>One Output Can Require Many Accesses</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> step $t$ reads $D$ <em>and</em> the earlier outputs</p>
+  <!-- Schematic: viewBox 1000x300. Data bar y=20..70; mechanism boxes at y=140..210, x = 40,290,540,790 (w=170).
+       Down arrows from the bar; history arrows between boxes at y=175. -->
+  <div class="w5l-fig" style="max-width:1040px">
+    <svg viewBox="0 0 1000 300">
+      <defs><marker id="w5l-ah" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6673"/></marker>
+            <marker id="w5l-ahb" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#003876"/></marker></defs>
+      <rect x="40" y="20" width="940" height="50" rx="10" fill="#e8ecf0" stroke="#b8c4d2" stroke-width="2"/>
+      <line x1="125" y1="70" x2="125" y2="136" stroke="#5a6673" stroke-width="2.5" marker-end="url(#w5l-ah)"/>
+      <line x1="375" y1="70" x2="375" y2="136" stroke="#5a6673" stroke-width="2.5" marker-end="url(#w5l-ah)"/>
+      <line x1="860" y1="70" x2="860" y2="136" stroke="#5a6673" stroke-width="2.5" marker-end="url(#w5l-ah)"/>
+      <rect x="40" y="140" width="170" height="70" rx="10" fill="#ffffff" stroke="#003876" stroke-width="2.5"/>
+      <rect x="290" y="140" width="170" height="70" rx="10" fill="#ffffff" stroke="#003876" stroke-width="2.5"/>
+      <rect x="740" y="140" width="240" height="70" rx="10" fill="#ffffff" stroke="#003876" stroke-width="2.5"/>
+      <line x1="210" y1="175" x2="286" y2="175" stroke="#003876" stroke-width="3" marker-end="url(#w5l-ahb)"/>
+      <line x1="460" y1="175" x2="540" y2="175" stroke="#003876" stroke-width="3" marker-end="url(#w5l-ahb)"/>
+      <line x1="680" y1="175" x2="736" y2="175" stroke="#003876" stroke-width="3" marker-end="url(#w5l-ahb)"/>
+      <line x1="860" y1="210" x2="860" y2="246" stroke="#003876" stroke-width="3" marker-end="url(#w5l-ahb)"/>
+    </svg>
+    <span class="fl fl-grey" style="left:50%;top:15%">same dataset $D$, read at every step</span>
+    <span class="fl" style="left:12.5%;top:58.3%">$M_1(D)$</span>
+    <span class="fl" style="left:37.5%;top:58.3%">$M_2(D;\,y_1)$</span>
+    <span class="fl" style="left:61%;top:58.3%">$\cdots$</span>
+    <span class="fl" style="left:86%;top:58.3%">$M_T(D;\,y_{1:T-1})$</span>
+    <span class="fl fl-sub fl-blue" style="left:24.8%;top:48%">$y_1$</span>
+    <span class="fl fl-sub fl-blue" style="left:51%;top:48%">$y_2$</span>
+    <span class="fl fl-blue" style="left:82%;top:91%">transcript $(y_1,\dots,y_T)$</span>
+  </div>
+  <p class="muted">The query at step $t$ may depend on $y_1,\dots,y_{t-1}$: steps are not independent experiments</p>
+  <div class="cite">Schematic; diagram by the speaker</div>
+</div>
+
+<!-- S06 — Retain a Curve of Bounds -->
+<div class="slide" data-slide-id="S06">
+  <h2>Retain a Curve of Bounds</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> delay the choice of $(\varepsilon,\delta)$ until the end</p>
+  <div class="w5l-paths">
+    <div class="w5l-rowlab w5l-grey">commit early</div>
+    <div class="diagram-box">step $t$: one pair $(\varepsilon_t,\delta_t)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">combine the pairs</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">report $(\varepsilon,\delta)$</div>
+    <div class="w5l-rowlab">this lecture</div>
+    <div class="diagram-box">step $t$: a curve $\alpha \mapsto r_t(\alpha)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">add the curves at each $\alpha$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">convert once</div>
+  </div>
+  <p>A curve keeps one bound for every order $\alpha$; the last step picks $\alpha$ and $\delta$</p>
+  <p class="muted">No comparison of the two routes is claimed today</p>
+  <div class="cite">Diagram by the speaker; E05</div>
+</div>
+
+<!-- S07 — Rényi Cost -->
+<div class="slide section-slide left w5l-sec" data-slide-id="S07">
+  <div class="section-num">02</div>
+  <h1>R&eacute;nyi Cost</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Exponential moments keep tail information</p>
+  <div class="diagram-flow w5l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">loss $L(Y)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">weight $e^{(\alpha-1)L(Y)}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">average under $P$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$D_\alpha(P\|Q)$</div>
+  </div>
+</div>
+
+<!-- S08 — KL Is an Average Loss, Not a Bound -->
+<div class="slide" data-slide-id="S08">
+  <h2>KL Is an Average Loss, Not a Bound</h2>
+  <div class="divider"></div>
+  <p><strong>KL divergence:</strong> the mean of the loss under $P$</p>
+  <div class="math-block">$$\mathrm{KL}(P\|Q) \;=\; \mathbb E_{Y\sim P}\big[L(Y)\big] \;=\; \int p(y)\,\ln\frac{p(y)}{q(y)}\,dy$$</div>
+  <p class="muted">A mean can hide large values on likely outputs</p>
+  <div class="cite">Standard definition; job evidence E05</div>
+</div>
+
+<!-- S08b — Two Points: Small Average, Large Loss -->
+<div class="slide" data-slide-id="S08b">
+  <h2>Two Points: Small Average, Large Loss</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} P = (0.55,\,0.45),\;\; Q = (0.45,\,0.55):\quad & L = \pm\ln\tfrac{11}{9} \approx \pm 0.201 \\ & \mathrm{KL}(P\|Q) = 0.1\,\ln\tfrac{11}{9} \approx 0.020 \end{aligned}$$</div>
+  <div class="highlight">Average $0.020$, yet $L(Y) \approx 0.201$ with probability $0.55$</div>
+  <div class="cite">Two-point pair: our calculation (checks/w5l_check.py); E05</div>
+</div>
+
+<!-- S09 — Higher Losses Get More Weight -->
+<div class="slide" data-slide-id="S09">
+  <h2>Higher Losses Get More Weight</h2>
+  <div class="divider"></div>
+  <p>Weight $e^{(\alpha-1)\ell}$ for $\alpha \gt 1$: large positive $\ell$ dominates, more so as $\alpha$ grows</p>
+  <!-- exact geometry: w(l) = exp((alpha-1) l), alpha = 2 (grey dashed), alpha = 3 (blue solid), l in [-1, 1].
+       X = 120 + 380 (l + 1), Y = 380 - 42 w; viewBox 1000x420. Coordinates from checks/w5l_check.py --fig. -->
+  <div class="w5l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1000 420">
+      <line x1="120" y1="380" x2="900" y2="380" stroke="#5a6673" stroke-width="2"/>
+      <line x1="120" y1="380" x2="120" y2="30" stroke="#5a6673" stroke-width="2"/>
+      <line x1="500" y1="380" x2="500" y2="40" stroke="#b8c4d2" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <line x1="120" y1="338" x2="880" y2="338" stroke="#b8c4d2" stroke-width="1.5" stroke-dasharray="5 5"/>
+      <line x1="112" y1="296" x2="120" y2="296" stroke="#5a6673" stroke-width="2"/>
+      <line x1="112" y1="212" x2="120" y2="212" stroke="#5a6673" stroke-width="2"/>
+      <line x1="112" y1="128" x2="120" y2="128" stroke="#5a6673" stroke-width="2"/>
+      <line x1="112" y1="44" x2="120" y2="44" stroke="#5a6673" stroke-width="2"/>
+      <line x1="310" y1="380" x2="310" y2="388" stroke="#5a6673" stroke-width="2"/>
+      <line x1="690" y1="380" x2="690" y2="388" stroke="#5a6673" stroke-width="2"/>
+      <line x1="880" y1="380" x2="880" y2="388" stroke="#5a6673" stroke-width="2"/>
+      <polyline fill="none" stroke="#5a6673" stroke-width="3.5" stroke-dasharray="10 7" points="120.0,364.5 139.0,363.8 158.0,362.9 177.0,362.0 196.0,361.1 215.0,360.2 234.0,359.1 253.0,358.1 272.0,356.9 291.0,355.8 310.0,354.5 329.0,353.2 348.0,351.8 367.0,350.4 386.0,348.9 405.0,347.3 424.0,345.6 443.0,343.9 462.0,342.0 481.0,340.0 500.0,338.0 519.0,335.8 538.0,333.6 557.0,331.2 576.0,328.7 595.0,326.1 614.0,323.3 633.0,320.4 652.0,317.3 671.0,314.1 690.0,310.8 709.0,307.2 728.0,303.5 747.0,299.5 766.0,295.4 785.0,291.1 804.0,286.5 823.0,281.7 842.0,276.7 861.0,271.4 880.0,265.8"/>
+      <polyline fill="none" stroke="#003876" stroke-width="4" points="120.0,374.3 139.0,373.7 158.0,373.1 177.0,372.3 196.0,371.5 215.0,370.6 234.0,369.6 253.0,368.6 272.0,367.3 291.0,366.0 310.0,364.5 329.0,362.9 348.0,361.1 367.0,359.1 386.0,356.9 405.0,354.5 424.0,351.8 443.0,348.9 462.0,345.6 481.0,342.0 500.0,338.0 519.0,333.6 538.0,328.7 557.0,323.3 576.0,317.3 595.0,310.8 614.0,303.5 633.0,295.4 652.0,286.5 671.0,276.7 690.0,265.8 709.0,253.8 728.0,240.6 747.0,225.9 766.0,209.7 785.0,191.8 804.0,172.0 823.0,150.1 842.0,125.9 861.0,99.2 880.0,69.7"/>
+      <circle cx="500" cy="338" r="6" fill="#003876"/>
+    </svg>
+    <span class="fl fl-sub fl-r" style="left:10.6%;top:90.5%">$0$</span>
+    <span class="fl fl-sub fl-r" style="left:10.6%;top:70.5%">$2$</span>
+    <span class="fl fl-sub fl-r" style="left:10.6%;top:50.5%">$4$</span>
+    <span class="fl fl-sub fl-r" style="left:10.6%;top:30.5%">$6$</span>
+    <span class="fl fl-sub fl-r" style="left:10.6%;top:10.5%">$8$</span>
+    <span class="fl fl-sub" style="left:12%;top:96%">$-1$</span>
+    <span class="fl fl-sub" style="left:31%;top:96%">$-0.5$</span>
+    <span class="fl fl-sub" style="left:50%;top:96%">$0$</span>
+    <span class="fl fl-sub" style="left:69%;top:96%">$0.5$</span>
+    <span class="fl fl-sub" style="left:88%;top:96%">$1$</span>
+    <span class="fl fl-blue fl-r" style="left:82%;top:22%">$\alpha = 3$: $e^{2\ell}$</span>
+    <span class="fl fl-grey fl-l" style="left:72%;top:87%">$\alpha = 2$: $e^{\ell}$</span>
+    <span class="fl fl-sub fl-r" style="left:48%;top:74%">weight $1$ at $\ell = 0$</span>
+  </div>
+  <p class="muted">x: a loss value $\ell$ &nbsp;&middot;&nbsp; y: weight &nbsp;&middot;&nbsp; illustrative function, not a loss distribution</p>
+  <div class="cite">Exact curves $e^{(\alpha-1)\ell}$ (checks/w5l_check.py); plot by the speaker</div>
+</div>
+
+<!-- S10 — Rényi Divergence -->
+<div class="slide" data-slide-id="S10">
+  <h2>R&eacute;nyi Divergence</h2>
+  <div class="divider"></div>
+  <div class="card w5l-card">
+    <h3>Definition (R&eacute;nyi divergence of order $\alpha$).</h3>
+    <p>Order $\alpha \gt 1$; laws $P, Q$ with densities $p, q$; natural logarithm</p>
+    <div class="math-block">$$D_\alpha(P\|Q) \;=\; \frac{1}{\alpha-1}\,\ln \int p(y)^{\alpha}\, q(y)^{1-\alpha}\,dy$$</div>
+  </div>
+  <p>Value in $[0, \infty]$; it is $0$ when $P = Q$</p>
+  <p class="muted">If $P$ puts mass where $q = 0$: $\;D_\alpha(P\|Q) = \infty$</p>
+  <div class="cite">Mironov, &ldquo;R&eacute;nyi Differential Privacy&rdquo;, CSF 2017, &sect;III</div>
+</div>
+
+<!-- S11 — Change the Sampling Measure: Pointwise -->
+<div class="slide" data-slide-id="S11">
+  <h2>Change the Sampling Measure: Pointwise</h2>
+  <div class="divider"></div>
+  <p><strong>Pointwise,</strong> where $p(y), q(y) \gt 0$:</p>
+  <div class="math-block">$$q(y)\Big(\frac{p(y)}{q(y)}\Big)^{\alpha} \;=\; p(y)\Big(\frac{p(y)}{q(y)}\Big)^{\alpha-1}$$</div>
+  <p class="muted">Both sides equal $p(y)^{\alpha}\,q(y)^{1-\alpha}$</p>
+  <div class="cite">Derivation by the speaker; E05; baseline dp6 p.&nbsp;15</div>
+</div>
+
+<!-- S11b — Change the Sampling Measure: Integrate -->
+<div class="slide" data-slide-id="S11b">
+  <h2>Change the Sampling Measure: Integrate</h2>
+  <div class="divider"></div>
+  <p><strong>If $P \ll Q$</strong> (a $Q$-null event is $P$-null), integrate:</p>
+  <div class="math-block">$$\int p^{\alpha} q^{1-\alpha}\,dy \;=\; \mathbb E_{Y\sim Q}\Big[\Big(\tfrac{p(Y)}{q(Y)}\Big)^{\alpha}\Big] \;=\; \mathbb E_{Y\sim P}\Big[\Big(\tfrac{p(Y)}{q(Y)}\Big)^{\alpha-1}\Big]$$</div>
+  <div class="highlight">One integral, two readings: sample from $Q$ with power $\alpha$, or from $P$ with power $\alpha - 1$</div>
+  <div class="cite">Derivation by the speaker; E05, E20; baseline dp6 p.&nbsp;15</div>
+</div>
+
+<!-- S12 — The Moment Identity -->
+<div class="slide" data-slide-id="S12">
+  <h2>The Moment Identity</h2>
+  <div class="divider"></div>
+  <p>Multiply the definition by $\alpha - 1$ and exponentiate:</p>
+  <div class="math-block">$$\begin{aligned} e^{(\alpha-1)D_\alpha(P\|Q)} &\stackrel{\text{def.}}{=} \int p^{\alpha} q^{1-\alpha}\,dy \\ &\stackrel{\text{measure}}{=} \mathbb E_{Y\sim P}\Big[\Big(\tfrac{p(Y)}{q(Y)}\Big)^{\alpha-1}\Big] \\ &\stackrel{L = \ln(p/q)}{=} \mathbb E_{Y\sim P}\big[e^{(\alpha-1)L(Y)}\big] \end{aligned}$$</div>
+  <div class="highlight">$(\alpha-1)\,D_\alpha$ is the log of an exponential moment of the loss</div>
+  <div class="cite">Mironov 2017, &sect;III; E05; baseline dp6 p.&nbsp;15</div>
+</div>
+
+<!-- S13 — Rényi Differential Privacy -->
+<div class="slide" data-slide-id="S13">
+  <h2>R&eacute;nyi Differential Privacy</h2>
+  <div class="divider"></div>
+  <div class="card w5l-card">
+    <h3>Definition (RDP).</h3>
+    <p>Order $\alpha \gt 1$, bound $r(\alpha) \ge 0$. $\;M$ is $(\alpha, r(\alpha))$-RDP if, for every ordered pair $D \simeq D'$,</p>
+    <div class="math-block">$$D_\alpha\big(P \,\|\, Q\big) \;\le\; r(\alpha), \qquad P = \text{law of } M(D),\;\; Q = \text{law of } M(D')$$</div>
+  </div>
+  <div class="highlight">$r(\alpha)$: an <strong>upper bound</strong> at one fixed order, not the $\varepsilon$ of approximate DP</div>
+  <p class="muted">A mechanism may satisfy one bound for each order: a curve $\alpha \mapsto r(\alpha)$</p>
+  <div class="cite">Mironov, &ldquo;R&eacute;nyi Differential Privacy&rdquo;, CSF 2017, &sect;III, Definition&nbsp;4</div>
+</div>
+
+<!-- S14 — Keep One Order Across Steps -->
+<div class="slide" data-slide-id="S14">
+  <h2>Keep One Order Across Steps</h2>
+  <div class="divider"></div>
+  <table class="w5l-tab">
+    <tr><th></th><th>order $\alpha = 2$</th><th>order $\alpha = 10$</th><th>order $\alpha = 32$</th></tr>
+    <tr><td class="w5l-rh">mechanism $1$</td><td>$r_1(2)$</td><td>$r_1(10)$</td><td>$r_1(32)$</td></tr>
+    <tr><td class="w5l-rh">mechanism $2$</td><td>$r_2(2)$</td><td>$r_2(10)$</td><td>$r_2(32)$</td></tr>
+    <tr><td class="w5l-rh">ledger total</td><td class="w5l-hi">$r_1(2) + r_2(2)$</td><td class="w5l-hi">$r_1(10) + r_2(10)$</td><td class="w5l-hi">$r_1(32) + r_2(32)$</td></tr>
+  </table>
+  <div class="highlight">To certify order $\alpha$, add <strong>down</strong> that column</div>
+  <div class="cite">Ledger schematic by the speaker; E05&ndash;E06</div>
+</div>
+
+<!-- S15 — Gaussian Composition -->
+<div class="slide section-slide left w5l-sec" data-slide-id="S15">
+  <div class="section-num">03</div>
+  <h1>Gaussian Composition</h1>
+  <div class="divider"></div>
+  <p class="subtitle">A tractable pair makes the ledger concrete</p>
+  <div class="diagram-flow w5l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">$\mathcal N(u,\sigma^2 I_d)$ vs $\mathcal N(v,\sigma^2 I_d)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">closed form</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">add over steps</div>
+  </div>
+</div>
+
+<!-- S16 — Gaussian Divergence Has a Closed Form -->
+<div class="slide" data-slide-id="S16">
+  <h2>Gaussian Divergence Has a Closed Form</h2>
+  <div class="divider"></div>
+  <div class="card w5l-card">
+    <h3>Theorem (Gaussian pair).</h3>
+    <p>Order $\alpha \gt 1$; $\sigma \gt 0$; dimension $d$; centres $u, v \in \mathbb R^d$</p>
+    <div class="math-block">$$D_\alpha\big(\mathcal N(u,\sigma^2 I_d)\,\big\|\,\mathcal N(v,\sigma^2 I_d)\big) \;=\; \frac{\alpha\,\|u - v\|_2^2}{2\sigma^2}$$</div>
+  </div>
+  <div class="highlight"><strong>Equality</strong> for this pair: same covariance $\sigma^2 I_d$ on both sides</div>
+  <div class="cite">Mironov, &ldquo;R&eacute;nyi Differential Privacy&rdquo;, CSF 2017; E06</div>
+</div>
+
+<!-- S17 — Set Up the Pair -->
+<div class="slide" data-slide-id="S17">
+  <h2>Set Up the Pair</h2>
+  <div class="divider"></div>
+  <div class="w5l-split">
+    <!-- Schematic: equal-radius contour circles (same covariance) around u=(150,150) and v=(330,150); viewBox 480x300. -->
+    <div class="w5l-fig">
+      <svg viewBox="0 0 480 300">
+        <circle cx="150" cy="150" r="55" fill="none" stroke="#5a6673" stroke-width="2.5"/>
+        <circle cx="150" cy="150" r="100" fill="none" stroke="#5a6673" stroke-width="2" stroke-dasharray="6 5"/>
+        <circle cx="330" cy="150" r="55" fill="none" stroke="#003876" stroke-width="2.5"/>
+        <circle cx="330" cy="150" r="100" fill="none" stroke="#003876" stroke-width="2" stroke-dasharray="6 5"/>
+        <line x1="150" y1="150" x2="330" y2="150" stroke="#d94040" stroke-width="3"/>
+        <circle cx="150" cy="150" r="6" fill="#5a6673"/>
+        <circle cx="330" cy="150" r="6" fill="#003876"/>
+      </svg>
+      <span class="fl fl-grey" style="left:31.25%;top:60%">$u$</span>
+      <span class="fl fl-blue" style="left:68.75%;top:60%">$v$</span>
+      <span class="fl fl-red w5l-bgw" style="left:50%;top:39%">$\|u-v\|$</span>
+      <span class="fl fl-sub fl-grey" style="left:31.25%;top:8%">density $p$</span>
+      <span class="fl fl-sub fl-blue" style="left:68.75%;top:92%">density $q$</span>
+    </div>
+    <div>
+      <p>Two centres, one covariance $\sigma^2 I_d$</p>
+      <div class="math-block">$$\begin{aligned} p(y) &= c\,\exp\!\Big(-\frac{\|y-u\|^2}{2\sigma^2}\Big) \\ q(y) &= c\,\exp\!\Big(-\frac{\|y-v\|^2}{2\sigma^2}\Big) \end{aligned}$$</div>
+      <p>Normalizer $c = (2\pi\sigma^2)^{-d/2}$, the same for both</p>
+    </div>
+  </div>
+  <p class="muted">Any two centres: no sensitivity bound used yet</p>
+  <div class="cite">Schematic contours (equal radii = equal covariance); diagram by the speaker</div>
+</div>
+
+<!-- S18 — Proof Route: Four Stages -->
+<div class="slide" data-slide-id="S18">
+  <h2>Proof Route: Four Stages</h2>
+  <div class="divider"></div>
+  <p>Target, by the definition of $D_\alpha$:</p>
+  <div class="math-block">$$\int p(y)^{\alpha}\,q(y)^{1-\alpha}\,dy \;=\; \exp\!\Big(\frac{\alpha(\alpha-1)\|u-v\|^2}{2\sigma^2}\Big)$$</div>
+  <div class="w5l-steps">
+    <p><span class="w5l-step">1</span><strong>Integral:</strong> combine the density powers</p>
+    <p><span class="w5l-step">2</span><strong>Expand:</strong> the quadratic in $y$</p>
+    <p><span class="w5l-step">3</span><strong>Complete the square:</strong> centre $w$, constant $K$</p>
+    <p><span class="w5l-step">4</span><strong>Normalize:</strong> a shifted Gaussian integrates to $1$</p>
+  </div>
+  <div class="cite">Proof structure follows Mironov 2017 and baseline dp6 pp.&nbsp;47&ndash;51</div>
+</div>
+
+<!-- S19 — Proof, Step 1: Combine Density Powers -->
+<div class="slide" data-slide-id="S19">
+  <h2>Proof, Step 1: Combine Density Powers</h2>
+  <div class="divider"></div>
+  <p>Raise $p$ to $\alpha$ and $q$ to $1 - \alpha$; the normalizers combine</p>
+  <div class="math-block" style="margin:8px 0;">$$c^{\alpha}\,c^{1-\alpha} = c = (2\pi\sigma^2)^{-d/2}$$</div>
+  <div class="math-block" style="margin:8px 0;">$$p(y)^{\alpha}\,q(y)^{1-\alpha} \;=\; c\,\exp\!\Big(-\frac{H(y)}{2\sigma^2}\Big), \qquad H(y) = \alpha\|y-u\|^2 + (1-\alpha)\|y-v\|^2$$</div>
+  <div class="highlight">Powers $\alpha$ and $1-\alpha$ sum to $1$: one Gaussian prefactor $c$</div>
+  <div class="cite">Derivation by the speaker; E06</div>
+</div>
+
+<!-- S20 — Proof, Step 2: Expand the Quadratic -->
+<div class="slide" data-slide-id="S20">
+  <h2>Proof, Step 2: Expand the Quadratic</h2>
+  <div class="divider"></div>
+  <p>Expand both squares; the $\|y\|^2$ weights are $\alpha + (1-\alpha) = 1$</p>
+  <div class="math-block" style="margin:8px 0;">$$H(y) \;=\; \|y\|^2 - 2\langle y,\, w\rangle + \alpha\|u\|^2 + (1-\alpha)\|v\|^2$$</div>
+  <div class="math-block" style="margin:8px 0;">$$\text{mixed centre}\quad w \;=\; \alpha u + (1-\alpha)\,v$$</div>
+  <div class="highlight">$1 - \alpha \lt 0$: $\;w$ need not lie between $u$ and $v$</div>
+  <div class="cite">Derivation by the speaker; E06</div>
+</div>
+
+<!-- S21 — Proof, Step 3: Complete the Square -->
+<div class="slide" data-slide-id="S21">
+  <h2>Proof, Step 3: Complete the Square</h2>
+  <div class="divider"></div>
+  <p>Add and subtract $\|w\|^2$, using $\|y - w\|^2 = \|y\|^2 - 2\langle y, w\rangle + \|w\|^2$</p>
+  <div class="math-block" style="margin:8px 0;">$$H(y) \;=\; \|y - w\|^2 + K$$</div>
+  <div class="math-block" style="margin:8px 0;">$$K \;=\; \alpha\|u\|^2 + (1-\alpha)\|v\|^2 - \|w\|^2$$</div>
+  <div class="highlight">$K$ does not depend on $y$</div>
+  <div class="cite">Derivation by the speaker; E06</div>
+</div>
+
+<!-- S22 — Proof, Step 3 (continued): Evaluate the Constant -->
+<div class="slide" data-slide-id="S22">
+  <h2>Proof, Step 3 (continued): Evaluate the Constant</h2>
+  <div class="divider"></div>
+  <p>Recap: $K = \alpha\|u\|^2 + (1-\alpha)\|v\|^2 - \|w\|^2$ with $w = \alpha u + (1-\alpha)v$</p>
+  <div class="math-block">$$\begin{aligned} \|w\|^2 &= \alpha^2\|u\|^2 + 2\alpha(1-\alpha)\langle u, v\rangle + (1-\alpha)^2\|v\|^2 \\ K &= \alpha(1-\alpha)\big(\|u\|^2 - 2\langle u,v\rangle + \|v\|^2\big) = \alpha(1-\alpha)\,\|u - v\|^2 \end{aligned}$$</div>
+  <div class="highlight">$\alpha \gt 1$ and $u \ne v$: $\;K \lt 0$</div>
+  <div class="cite">Derivation by the speaker; E06</div>
+</div>
+
+<!-- S23 — Proof, Step 4: Integrate the Normalized Density -->
+<div class="slide" data-slide-id="S23">
+  <h2>Proof, Step 4: Integrate the Normalized Density</h2>
+  <div class="divider"></div>
+  <p>Pull the constant out; the rest is the density of $\mathcal N(w, \sigma^2 I_d)$</p>
+  <div class="math-block">$$\begin{aligned} \int p^{\alpha} q^{1-\alpha}\,dy &= e^{-K/(2\sigma^2)} \underbrace{\int c\,e^{-\|y - w\|^2/(2\sigma^2)}\,dy}_{=\,1} \\ &= \exp\!\Big(\frac{\alpha(\alpha-1)\,\|u-v\|^2}{2\sigma^2}\Big) \end{aligned}$$</div>
+  <div class="highlight">$-K = \alpha(\alpha-1)\|u-v\|^2$: negative $K$, positive exponent</div>
+  <div class="cite">Derivation by the speaker; E06</div>
+</div>
+
+<!-- S24 — Proof Recap: Take Logarithms -->
+<div class="slide" data-slide-id="S24">
+  <h2>Proof Recap: Take Logarithms</h2>
+  <div class="divider"></div>
+  <div class="math-block" style="margin:8px 0;">$$\begin{aligned} (\alpha-1)\,D_\alpha &\stackrel{\text{(1) def.}}{=} \ln \int p^{\alpha} q^{1-\alpha}\,dy \\ &\stackrel{\text{(2,3) square}}{=} \ln\Big[e^{-K/(2\sigma^2)}\!\int c\,e^{-\|y-w\|^2/(2\sigma^2)}\,dy\Big] \\ &\stackrel{\text{(4) normalize}}{=} \frac{\alpha(\alpha-1)\,\|u-v\|^2}{2\sigma^2} \end{aligned}$$</div>
+  <div class="cite">Recap of steps 1&ndash;4; derivation by the speaker</div>
+</div>
+
+<!-- S24b — Proof Recap: Divide by α − 1 -->
+<div class="slide" data-slide-id="S24b">
+  <h2>Proof Recap: Divide by $\alpha - 1$</h2>
+  <div class="divider"></div>
+  <p>Recap: $(\alpha-1)\,D_\alpha = \alpha(\alpha-1)\,\|u-v\|^2/(2\sigma^2)$</p>
+  <div class="math-block" style="margin:8px 0;">$$\stackrel{\div\,(\alpha-1)\,\gt\,0}{\Longrightarrow}\quad D_\alpha\big(\mathcal N(u,\sigma^2 I_d)\,\big\|\,\mathcal N(v,\sigma^2 I_d)\big) = \frac{\alpha\,\|u-v\|^2}{2\sigma^2} \qquad \blacksquare$$</div>
+  <div class="highlight">The coefficient left is $\alpha$, not $\alpha - 1$</div>
+  <div class="cite">Recap of steps 1&ndash;4; derivation by the speaker</div>
+</div>
+
+<!-- S25a — Recall: The Gaussian Mechanism -->
+<div class="slide" data-slide-id="S25a">
+  <h2>Recall: The Gaussian Mechanism</h2>
+  <div class="divider"></div>
+  <div class="card w5l-recall">
+    <p><strong>Recall (Gaussian mechanism).</strong> Query $f : \mathcal X^n \to \mathbb R^d$, fixed public $n$, replace-one $D \simeq D'$</p>
+    <div class="math-block">$$\Delta_2 = \sup_{D \simeq D'} \|f(D) - f(D')\|_2, \qquad M(D) = f(D) + Z,\;\; Z \sim \mathcal N(0, \sigma^2 I_d)$$</div>
+    <p>Noise $Z$ drawn independently of the data</p>
+  </div>
+  <div class="highlight">$P = \mathcal N(f(D), \sigma^2 I_d)$, $\;Q = \mathcal N(f(D'), \sigma^2 I_d)$: the pair just solved</div>
+  <div class="cite">Dwork &amp; Roth 2014, App. A (Gaussian mechanism); E06</div>
+</div>
+
+<!-- S25b — Sensitivity Gives a Mechanism Bound -->
+<div class="slide" data-slide-id="S25b">
+  <h2>Sensitivity Gives a Mechanism Bound</h2>
+  <div class="divider"></div>
+  <p>Theorem with $u = f(D)$, $v = f(D')$; then $\|f(D) - f(D')\|_2 \le \Delta_2$</p>
+  <div class="math-block">$$D_\alpha(P\|Q) \;=\; \frac{\alpha\,\|f(D) - f(D')\|_2^2}{2\sigma^2} \;\le\; \frac{\alpha\,\Delta_2^2}{2\sigma^2} \;=:\; r(\alpha)$$</div>
+  <div class="highlight">Every ordered pair, every $\alpha \gt 1$: $\;M$ is $\big(\alpha,\, \alpha\Delta_2^2/(2\sigma^2)\big)$-RDP</div>
+  <p class="muted"><strong>At most:</strong> equality only for a pair with $\|f(D) - f(D')\|_2 = \Delta_2$, if one exists</p>
+  <div class="cite">Mironov 2017; E06; baseline dp6 p.&nbsp;51</div>
+</div>
+
+<!-- S26 — Adaptation Changes the Next Query -->
+<div class="slide" data-slide-id="S26">
+  <h2>Adaptation Changes the Next Query</h2>
+  <div class="divider"></div>
+  <p><strong>Point:</strong> the first output $y_1$ selects the second mechanism</p>
+  <div class="w5l-paths">
+    <div class="w5l-rowlab">world $D$</div>
+    <div class="diagram-box">$M_1(D)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">fixed $y_1$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$M_2(D;\, y_1)$</div>
+    <div class="w5l-rowlab w5l-grey">world $D'$</div>
+    <div class="diagram-box">$M_1(D')$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">same $y_1$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$M_2(D';\, y_1)$</div>
+  </div>
+  <div class="highlight">Step 2 compares $M_2(D; y_1)$ with $M_2(D'; y_1)$ at the <strong>same</strong> history $y_1$</div>
+  <p class="muted">Not two separately drawn histories, one per world</p>
+  <div class="cite">Diagram by the speaker; E06</div>
+</div>
+
+<!-- S27 — RDP Costs Add at One Order -->
+<div class="slide" data-slide-id="S27">
+  <h2>RDP Costs Add at One Order</h2>
+  <div class="divider"></div>
+  <div class="card w5l-card">
+    <h3>Theorem (adaptive composition).</h3>
+    <p>Fix $\alpha \gt 1$. $\;M_1$ is $(\alpha, r_1)$-RDP.</p>
+    <p>For <strong>every fixed</strong> $y_1$: $\;D \mapsto M_2(D;\, y_1)$ is $(\alpha, r_2)$-RDP, same $r_2$ for all $y_1$.</p>
+    <p>Then the transcript $(Y_1, Y_2)$ is $(\alpha,\, r_1 + r_2)$-RDP.</p>
+  </div>
+  <div class="highlight">A bound on the joint divergence, not necessarily its exact value</div>
+  <div class="cite">Mironov, &ldquo;R&eacute;nyi Differential Privacy&rdquo;, CSF 2017; E06</div>
+</div>
+
+<!-- S28 — Proof, Step 1: Factor the Joint Ratio -->
+<div class="slide" data-slide-id="S28">
+  <h2>Proof, Step 1: Factor the Joint Ratio</h2>
+  <div class="divider"></div>
+  <p>Chain rule: $p_{12}(y_1,y_2) = p_1(y_1)\,p_2(y_2 \mid y_1)$, and likewise $q_{12}$</p>
+  <div class="math-block" style="margin:8px 0;">$$\frac{p_{12}(y_1,y_2)}{q_{12}(y_1,y_2)} \;=\; \frac{p_1(y_1)}{q_1(y_1)}\cdot\frac{p_2(y_2\mid y_1)}{q_2(y_2\mid y_1)}$$</div>
+  <div class="highlight">Conditioning, not independence, justifies the factorization</div>
+  <div class="cite">Derivation by the speaker; E06; baseline dp6 p.&nbsp;29</div>
+</div>
+
+<!-- S28b — Proof, Step 1b: Integrate the Second Step First -->
+<div class="slide" data-slide-id="S28b">
+  <h2>Proof, Step 1b: Integrate the Second Step First</h2>
+  <div class="divider"></div>
+  <p>Recap: joint ratio = first-step ratio &times; conditional ratio</p>
+  <div class="math-block" style="margin:8px 0;">$$\mathbb E_{Q_{12}}\bigg[\Big(\frac{p_{12}}{q_{12}}\Big)^{\alpha}\bigg] \;=\; \mathbb E_{Y_1\sim Q_1}\bigg[\Big(\frac{p_1(Y_1)}{q_1(Y_1)}\Big)^{\alpha} I(Y_1)\bigg]$$</div>
+  <p>Inner factor: $\;I(y_1) = \mathbb E_{Y_2\sim Q_2(\cdot\mid y_1)}\big[\big(p_2(Y_2\mid y_1)/q_2(Y_2\mid y_1)\big)^{\alpha}\big]$</p>
+  <div class="cite">Derivation by the speaker; E06; baseline dp6 p.&nbsp;29</div>
+</div>
+
+<!-- S29 — Proof, Step 2: Bound the Inner Moment -->
+<div class="slide" data-slide-id="S29">
+  <h2>Proof, Step 2: Bound the Inner Moment</h2>
+  <div class="divider"></div>
+  <p>Recap: the joint moment carries an inner factor $I(y_1)$</p>
+  <p>Moment identity for the conditional pair at fixed $y_1$:</p>
+  <div class="math-block">$$I(y_1) \;=\; \exp\!\Big((\alpha-1)\,D_\alpha\big(P_2(\cdot\mid y_1)\,\|\,Q_2(\cdot\mid y_1)\big)\Big) \;\le\; \exp\!\big((\alpha-1)\,r_2\big)$$</div>
+  <div class="highlight">Holds for <strong>every</strong> $y_1$; needs the bound at every history; a bound on the marginal of $Y_2$ alone is not enough</div>
+  <div class="cite">Derivation by the speaker; E06; baseline dp6 p.&nbsp;30</div>
+</div>
+
+<!-- S30 — Proof, Step 3: Bound the Outer Moment -->
+<div class="slide" data-slide-id="S30">
+  <h2>Proof, Step 3: Bound the Outer Moment</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \mathbb E_{Q_{12}}\bigg[\Big(\frac{p_{12}}{q_{12}}\Big)^{\alpha}\bigg] &\le e^{(\alpha-1)r_2}\;\mathbb E_{Q_1}\bigg[\Big(\frac{p_1}{q_1}\Big)^{\alpha}\bigg] \\ &\le e^{(\alpha-1)r_2}\,e^{(\alpha-1)r_1} \\ \Rightarrow\quad D_\alpha(P_{12}\|Q_{12}) &\le r_1 + r_2 \qquad \blacksquare \end{aligned}$$</div>
+  <p>Last line: take $\ln$, divide by $\alpha - 1 \gt 0$</p>
+  <div class="cite">Derivation by the speaker; E06; baseline dp6 p.&nbsp;30</div>
+</div>
+
+<!-- S30b — Proof, Step 4: Induction over T Steps -->
+<div class="slide" data-slide-id="S30b">
+  <h2>Proof, Step 4: Induction over $T$ Steps</h2>
+  <div class="divider"></div>
+  <p>Recap: two adaptive steps give $r_1 + r_2$ at the same order $\alpha$</p>
+  <div class="math-block">$$\text{Induction over } T \text{ steps:}\qquad r_{\mathrm{total}}(\alpha) \;\le\; \sum_{t=1}^{T} r_t(\alpha)$$</div>
+  <div class="highlight">Treat steps $1,\dots,T-1$ as one mechanism, then add step $T$</div>
+  <div class="cite">Derivation by the speaker; E06; baseline dp6 p.&nbsp;30</div>
+</div>
+
+<!-- S31 — Post-Processing Preserves the Bound -->
+<div class="slide" data-slide-id="S31">
+  <h2>Post-Processing Preserves the Bound</h2>
+  <div class="divider"></div>
+  <div class="card w5l-card">
+    <h3>Theorem (post-processing).</h3>
+    <p>$M$ is $(\alpha, r)$-RDP. A channel $g$ reads only $M$'s output, plus fresh coins independent of the data.</p>
+    <div class="math-block">$$D_\alpha\big(\text{law of } g(M(D))\,\big\|\,\text{law of } g(M(D'))\big) \;\le\; D_\alpha(P\|Q) \;\le\; r$$</div>
+  </div>
+  <div class="highlight">$g \circ M$ is $(\alpha, r)$-RDP: no extra cost</div>
+  <p class="muted">$g$ may use public choices, never $D$ itself</p>
+  <div class="cite">Mironov, &ldquo;R&eacute;nyi Differential Privacy&rdquo;, CSF 2017; E06</div>
+</div>
+
+<!-- S32 — Add the Gaussian Costs -->
+<div class="slide" data-slide-id="S32">
+  <h2>Add the Gaussian Costs</h2>
+  <div class="divider"></div>
+  <p>Step $t$: Gaussian noise $\sigma_t$; sensitivity $\le \Delta_t$ at <strong>every</strong> history</p>
+  <div class="math-block">$$r_{\mathrm{total}}(\alpha) \;\le\; \sum_{t=1}^{T} \frac{\alpha\,\Delta_t^2}{2\sigma_t^2} \;=\; \alpha \sum_{t=1}^{T} \frac{\Delta_t^2}{2\sigma_t^2}$$</div>
+  <p>$\Delta_t, \sigma_t, T$ fixed and public in advance; fresh independent noise</p>
+  <div class="highlight">An upper bound, not an exact total for every transcript</div>
+  <p class="muted">No subsampling in this formula</p>
+  <div class="cite">Mironov 2017; E06</div>
+</div>
+
+<!-- S33 — Reported Guarantee -->
+<div class="slide section-slide left w5l-sec" data-slide-id="S33">
+  <div class="section-num">04</div>
+  <h1>Reported Guarantee</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Convert one accumulated bound; choose $\delta$ once</p>
+  <div class="diagram-flow w5l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">$r_{\mathrm{total}}(\alpha)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">choose $\delta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$(\varepsilon,\delta)$-DP</div>
+  </div>
+</div>
+
+<!-- S34 — RDP Implies Approximate DP -->
+<div class="slide" data-slide-id="S34">
+  <h2>RDP Implies Approximate DP</h2>
+  <div class="divider"></div>
+  <div class="card w5l-card">
+    <h3>Theorem (conversion).</h3>
+    <p>$M$ is $(\alpha, r)$-RDP with $\alpha \gt 1$. Then, for every $0 \lt \delta \lt 1$, $M$ is $(\varepsilon, \delta)$-DP with</p>
+    <div class="math-block">$$\varepsilon \;=\; r + \frac{\ln(1/\delta)}{\alpha - 1}$$</div>
+  </div>
+  <div class="highlight">A <strong>sufficient</strong> pair $(\varepsilon,\delta)$, not the minimal $\varepsilon$</div>
+  <div class="cite">Mironov, &ldquo;R&eacute;nyi Differential Privacy&rdquo;, CSF 2017; E06</div>
+</div>
+
+<!-- S35 — Recall Markov's Inequality -->
+<div class="slide" data-slide-id="S35">
+  <h2>Recall Markov's Inequality</h2>
+  <div class="divider"></div>
+  <div class="card w5l-card">
+    <h3>Recall (Markov's inequality).</h3>
+    <p>Random variable $V \ge 0$; threshold $b \gt 0$</p>
+    <div class="math-block">$$\Pr[V \gt b] \;\le\; \frac{\mathbb E[V]}{b}$$</div>
+  </div>
+  <p><strong>Why:</strong> $V \ge b\,\mathbf 1\{V \gt b\}$ pointwise; take expectations</p>
+  <div class="cite">Standard probability fact; E06</div>
+</div>
+
+<!-- S36 — Proof Route: Split, Exponentiate, Bound, Choose -->
+<div class="slide" data-slide-id="S36">
+  <h2>Proof Route: Split, Exponentiate, Bound, Choose</h2>
+  <div class="divider"></div>
+  <p>Target, for every ordered pair $D \simeq D'$ and every event $S$:</p>
+  <div class="math-block">$$P(S) \;\le\; e^{\varepsilon}\,Q(S) + \delta, \qquad \varepsilon = r + \frac{\ln(1/\delta)}{\alpha-1}$$</div>
+  <div class="w5l-steps">
+    <p><span class="w5l-step">1</span><strong>Event split:</strong> cut $S$ at loss level $c$</p>
+    <p><span class="w5l-step">2</span><strong>Exponentiate:</strong> apply Markov to $e^{(\alpha-1)L(Y)}$</p>
+    <p><span class="w5l-step">3</span><strong>Moment bound:</strong> substitute the RDP bound</p>
+    <p><span class="w5l-step">4</span><strong>Choose threshold:</strong> make the tail bound $\delta$</p>
+  </div>
+  <div class="cite">Proof structure follows Mironov 2017 and baseline dp6 pp.&nbsp;32&ndash;35</div>
+</div>
+
+<!-- S37 — Proof, Step 1: Split at Loss c -->
+<div class="slide" data-slide-id="S37">
+  <h2>Proof, Step 1: Split at Loss $c$</h2>
+  <div class="divider"></div>
+  <p>Fix $D \simeq D'$, event $S$, threshold $c$. On $G_c = \{y : L(y) \le c\}$: $\;p(y) \le e^{c}\,q(y)$</p>
+  <div class="math-block">$$\begin{aligned} P(S) &= P(S \cap G_c) + P(S \setminus G_c) \\ &\le e^{c}\,Q(S \cap G_c) + \Pr_{Y\sim P}\big[L(Y) \gt c\big] \\ &\le e^{c}\,Q(S) + \Pr_{Y\sim P}\big[L(Y) \gt c\big] \end{aligned}$$</div>
+  <div class="highlight">The loss-tail lemma at level $c$: the tail is measured under $P$</div>
+  <div class="cite">Derivation by the speaker; E02, E06; baseline dp6 p.&nbsp;33</div>
+</div>
+
+<!-- S38 — Proof, Step 2: Exponentiate and Apply Markov -->
+<div class="slide" data-slide-id="S38">
+  <h2>Proof, Step 2: Exponentiate and Apply Markov</h2>
+  <div class="divider"></div>
+  <p>Recap: remaining task is the tail $\Pr_{Y\sim P}[L(Y) \gt c]$</p>
+  <p>$\alpha \gt 1$: $\;x \mapsto e^{(\alpha-1)x}$ is strictly increasing, so the events agree</p>
+  <div class="math-block">$$\Pr_{Y\sim P}\big[L(Y) \gt c\big] = \Pr_{Y\sim P}\big[e^{(\alpha-1)L(Y)} \gt e^{(\alpha-1)c}\big] \le \frac{\mathbb E_{Y\sim P}\big[e^{(\alpha-1)L(Y)}\big]}{e^{(\alpha-1)c}}$$</div>
+  <p class="muted">Markov with $V = e^{(\alpha-1)L(Y)} \ge 0$ and $b = e^{(\alpha-1)c} \gt 0$</p>
+  <div class="cite">Derivation by the speaker; E06; baseline dp6 p.&nbsp;34</div>
+</div>
+
+<!-- S39 — Proof, Step 3: Substitute the Moment Bound -->
+<div class="slide" data-slide-id="S39">
+  <h2>Proof, Step 3: Substitute the Moment Bound</h2>
+  <div class="divider"></div>
+  <p>Moment identity, then RDP: $\;D_\alpha(P\|Q) \le r$</p>
+  <div class="math-block" style="margin:8px 0;">$$\mathbb E_{Y\sim P}\big[e^{(\alpha-1)L(Y)}\big] \;=\; e^{(\alpha-1)D_\alpha(P\|Q)} \;\le\; e^{(\alpha-1)r}$$</div>
+  <div class="math-block" style="margin:8px 0;">$$\Rightarrow\qquad \Pr_{Y\sim P}\big[L(Y) \gt c\big] \;\le\; e^{(\alpha-1)(r - c)}$$</div>
+  <div class="highlight">The RDP bound enters as an <strong>inequality</strong>; the divergence itself may be smaller</div>
+  <div class="cite">Derivation by the speaker; E05, E06; baseline dp6 p.&nbsp;34</div>
+</div>
+
+<!-- S40 — Proof, Step 4: Choose the Threshold -->
+<div class="slide" data-slide-id="S40">
+  <h2>Proof, Step 4: Choose the Threshold</h2>
+  <div class="divider"></div>
+  <p>Pick $c$ so that the tail bound equals $\delta$:</p>
+  <div class="math-block">$$\begin{gathered} c = r + \frac{\ln(1/\delta)}{\alpha - 1} \quad\Rightarrow\quad (\alpha-1)(r - c) = -\ln(1/\delta) = \ln\delta \\[4pt] \Pr_{Y\sim P}\big[L(Y) \gt c\big] \;\le\; e^{\ln\delta} \;=\; \delta \end{gathered}$$</div>
+  <div class="highlight">The <strong>bound</strong> equals $\delta$; the actual tail need not</div>
+  <div class="cite">Derivation by the speaker; E06; baseline dp6 p.&nbsp;35</div>
+</div>
+
+<!-- S41 — Proof Recap: Finish the Event Guarantee -->
+<div class="slide" data-slide-id="S41">
+  <h2>Proof Recap: Finish the Event Guarantee</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} P(S) &\stackrel{\text{(1) split}}{\le} e^{c}\,Q(S) + \Pr_{Y\sim P}\big[L(Y) \gt c\big] \\ &\stackrel{\text{(2,3) Markov, RDP}}{\le} e^{c}\,Q(S) + e^{(\alpha-1)(r-c)} \\ &\stackrel{\text{(4) threshold}}{=} e^{c}\,Q(S) + \delta \end{aligned}$$</div>
+  <p>Every ordered pair $D \simeq D'$, every event $S$: $\;(c, \delta)$-DP with $c = r + \ln(1/\delta)/(\alpha-1)$ &nbsp;$\blacksquare$</p>
+  <div class="highlight">Markov turns one moment bound into one tail bound, paid as $\delta$</div>
+  <div class="cite">Recap of steps 1&ndash;4; derivation by the speaker</div>
+</div>
+
+<!-- S42 — One Hundred Repeated Releases -->
+<div class="slide" data-slide-id="S42">
+  <h2>One Hundred Repeated Releases</h2>
+  <div class="divider"></div>
+  <p><strong>Setup</strong> (illustrative numbers; no subsampling)</p>
+  <div class="diagram-flow w5l-flow" style="margin:14px 0">
+    <div class="diagram-box">query $t$: sensitivity $\le \Delta = 1$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$+\;\mathcal N(0, \sigma^2 I_d)$, $\;\sigma = 20$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$y_t$, &nbsp;$t = 1,\dots,100$</div>
+  </div>
+  <p>$T = 100$; target $\delta = 10^{-5}$; fresh independent noise at each step</p>
+  <p>Sensitivity bound holds at <strong>every</strong> history, for every ordered pair</p>
+  <div class="cite">Illustrative example; E07</div>
+</div>
+
+<!-- S43 — Accumulate Before Converting -->
+<div class="slide" data-slide-id="S43">
+  <h2>Accumulate Before Converting</h2>
+  <div class="divider"></div>
+  <p>Add the R&eacute;nyi costs at one fixed order $\alpha$:</p>
+  <div class="math-block">$$\begin{aligned} \text{one release:}\quad & r_t(\alpha) \le \frac{\alpha \cdot 1^2}{2\cdot 20^2} = \frac{\alpha}{800} \\ \text{all } 100:\quad & r_{\mathrm{total}}(\alpha) \le 100\cdot\frac{\alpha}{800} = A\,\alpha, \qquad A = \frac{T\Delta^2}{2\sigma^2} = 0.125 \end{aligned}$$</div>
+  <div class="cite">Calculation by the speaker (checks/w5l_check.py); E07</div>
+</div>
+
+<!-- S43b — Convert Once at the Same Order -->
+<div class="slide" data-slide-id="S43b">
+  <h2>Convert Once at the Same Order</h2>
+  <div class="divider"></div>
+  <p>Recap: $r_{\mathrm{total}}(\alpha) \le 0.125\,\alpha$; $\;\delta = 10^{-5}$</p>
+  <div class="math-block">$$\varepsilon_{\mathrm{bound}}(\alpha) \;=\; 0.125\,\alpha + \frac{\ln(10^5)}{\alpha - 1}, \qquad \alpha \gt 1$$</div>
+  <p class="muted">Each $\alpha$ gives a valid $\varepsilon$; none is the exact privacy</p>
+  <div class="cite">Calculation by the speaker (checks/w5l_check.py); E07</div>
+</div>
+
+<!-- S44 — Order 10 Beats These Alternatives -->
+<div class="slide" data-slide-id="S44">
+  <h2>Order 10 Beats These Alternatives</h2>
+  <div class="divider"></div>
+  <table class="w5l-tab">
+    <tr><th>order $\alpha$</th><th>$r_{\mathrm{total}} \le 0.125\,\alpha$</th><th>$\ln(10^5)/(\alpha - 1)$</th><th>$\varepsilon_{\mathrm{bound}}(\alpha) \approx$</th></tr>
+    <tr><td>$5$</td><td>$0.625$</td><td>$2.878$</td><td>$3.503$</td></tr>
+    <tr><td class="w5l-hi">$10$</td><td>$1.250$</td><td>$1.279$</td><td class="w5l-hi">$2.529$</td></tr>
+    <tr><td>$20$</td><td>$2.500$</td><td>$0.606$</td><td>$3.106$</td></tr>
+  </table>
+  <p class="muted">Best of a three-order grid, not the continuous optimum; $\delta = 10^{-5}$</p>
+  <div class="cite">Calculation by the speaker (checks/w5l_check.py); E07</div>
+</div>
+
+<!-- S45a — Optimize This Bound: Substitute t = α − 1 -->
+<div class="slide" data-slide-id="S45a">
+  <h2>Optimize This Bound: Substitute $t = \alpha - 1$</h2>
+  <div class="divider"></div>
+  <p>General form: $\;A = T\Delta^2/(2\sigma^2) \gt 0$, $\;\lambda = \ln(1/\delta) \gt 0$</p>
+  <div class="math-block">$$\begin{aligned} \varepsilon_{\mathrm{bound}}(\alpha) &= A\,\alpha + \frac{\lambda}{\alpha - 1}, && \alpha \gt 1 \\ \varepsilon_{\mathrm{bound}}(1 + t) &= A + \underbrace{A\,t + \frac{\lambda}{t}}_{\text{balance these}}, && t = \alpha - 1 \gt 0 \end{aligned}$$</div>
+  <div class="cite">Derivation by the speaker; E07</div>
+</div>
+
+<!-- S45b — Optimize This Bound: AM–GM -->
+<div class="slide" data-slide-id="S45b">
+  <h2>Optimize This Bound: AM&ndash;GM</h2>
+  <div class="divider"></div>
+  <p>For $t \gt 0$: $\;\big(\sqrt{At} - \sqrt{\lambda/t}\big)^2 \ge 0$</p>
+  <div class="math-block">$$\begin{aligned} A\,t + \frac{\lambda}{t} &\ge 2\sqrt{A\lambda}, \qquad \text{equality iff } t = t^\star = \sqrt{\lambda/A} \\ \min_{\alpha \gt 1} \varepsilon_{\mathrm{bound}}(\alpha) &= A + 2\sqrt{A\lambda}, \qquad \alpha^\star = 1 + \sqrt{\lambda/A} \end{aligned}$$</div>
+  <div class="highlight">Minimizes this <strong>bound</strong> over $\alpha$; not the exact privacy of the mechanism</div>
+  <div class="cite">Derivation by the speaker; E07</div>
+</div>
+
+<!-- S46a — A Sufficient Budget Near 2.52 -->
+<div class="slide" data-slide-id="S46a">
+  <h2>A Sufficient Budget Near 2.52</h2>
+  <div class="divider"></div>
+  <!-- exact geometry: eps_bound(alpha) = 0.125 alpha + ln(1e5)/(alpha-1), alpha in [3,30].
+       X = 100 + 30 (alpha - 3), Y = 400 - 70 (eps - 1.5); viewBox 1000x440. Coordinates from checks/w5l_check.py --fig. -->
+  <div class="w5l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1000 440">
+      <line x1="100" y1="400" x2="930" y2="400" stroke="#5a6673" stroke-width="2"/>
+      <line x1="100" y1="400" x2="100" y2="50" stroke="#5a6673" stroke-width="2"/>
+      <rect x="90" y="378" width="20" height="10" fill="#fff"/>
+      <line x1="90" y1="383" x2="110" y2="375" stroke="#5a6673" stroke-width="2"/>
+      <line x1="90" y1="391" x2="110" y2="383" stroke="#5a6673" stroke-width="2"/>
+      <line x1="92" y1="295" x2="100" y2="295" stroke="#5a6673" stroke-width="2"/>
+      <line x1="92" y1="225" x2="100" y2="225" stroke="#5a6673" stroke-width="2"/>
+      <line x1="92" y1="155" x2="100" y2="155" stroke="#5a6673" stroke-width="2"/>
+      <line x1="92" y1="85" x2="100" y2="85" stroke="#5a6673" stroke-width="2"/>
+      <line x1="160" y1="400" x2="160" y2="408" stroke="#5a6673" stroke-width="2"/>
+      <line x1="310" y1="400" x2="310" y2="408" stroke="#5a6673" stroke-width="2"/>
+      <line x1="460" y1="400" x2="460" y2="408" stroke="#5a6673" stroke-width="2"/>
+      <line x1="610" y1="400" x2="610" y2="408" stroke="#5a6673" stroke-width="2"/>
+      <line x1="760" y1="400" x2="760" y2="408" stroke="#5a6673" stroke-width="2"/>
+      <line x1="910" y1="400" x2="910" y2="408" stroke="#5a6673" stroke-width="2"/>
+      <polyline fill="none" stroke="#003876" stroke-width="4" points="100.0,75.8 115.0,152.0 130.0,201.4 145.0,235.4 160.0,259.8 175.0,277.8 190.0,291.3 205.0,301.6 220.0,309.4 235.0,315.4 250.0,319.9 265.0,323.2 280.0,325.5 295.0,327.1 310.0,328.0 325.0,328.3 340.0,328.2 355.0,327.6 370.0,326.7 385.0,325.5 400.0,324.1 415.0,322.4 430.0,320.5 445.0,318.4 460.0,316.2 475.0,313.8 490.0,311.3 505.0,308.6 520.0,305.9 535.0,303.0 550.0,300.1 565.0,297.1 580.0,294.0 595.0,290.8 610.0,287.6 625.0,284.3 640.0,281.0 655.0,277.6 670.0,274.1 685.0,270.6 700.0,267.1 715.0,263.6 730.0,260.0 745.0,256.3 760.0,252.7 775.0,249.0 790.0,245.3 805.0,241.5 820.0,237.8 835.0,234.0 850.0,230.2 865.0,226.3 880.0,222.5 895.0,218.6 910.0,214.7"/>
+      <line x1="92" y1="365" x2="100" y2="365" stroke="#5a6673" stroke-width="2"/>
+      <line x1="327.9" y1="400" x2="327.9" y2="328.3" stroke="#d94040" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <circle cx="160" cy="259.8" r="8" fill="#5a6673"/>
+      <circle cx="610" cy="287.6" r="8" fill="#5a6673"/>
+      <circle cx="310" cy="328.0" r="8" fill="#003876"/>
+      <circle cx="327.9" cy="328.3" r="5" fill="#d94040"/>
+    </svg>
+    <span class="fl fl-sub fl-r" style="left:8.6%;top:83%">$2$</span>
+    <span class="fl fl-sub fl-r" style="left:8.6%;top:67%">$3$</span>
+    <span class="fl fl-sub fl-r" style="left:8.6%;top:51.1%">$4$</span>
+    <span class="fl fl-sub fl-r" style="left:8.6%;top:35.2%">$5$</span>
+    <span class="fl fl-sub fl-r" style="left:8.6%;top:19.3%">$6$</span>
+    <span class="fl fl-sub" style="left:16%;top:96%">$5$</span>
+    <span class="fl fl-sub" style="left:31%;top:96%">$10$</span>
+    <span class="fl fl-sub" style="left:46%;top:96%">$15$</span>
+    <span class="fl fl-sub" style="left:61%;top:96%">$20$</span>
+    <span class="fl fl-sub" style="left:76%;top:96%">$25$</span>
+    <span class="fl fl-sub" style="left:91%;top:96%">$30$</span>
+    <span class="fl fl-grey fl-l" style="left:18%;top:55%">$\alpha = 5$: $3.503$</span>
+    <span class="fl fl-grey" style="left:61%;top:55%">$\alpha = 20$: $3.106$</span>
+    <span class="fl fl-blue fl-r" style="left:30.5%;top:82%">$\alpha = 10$: $\approx 2.529$</span>
+    <span class="fl fl-red fl-l" style="left:34.5%;top:82%">$\alpha^\star \approx 10.597$: $\approx 2.524$</span>
+    <span class="fl fl-blue fl-l" style="left:72%;top:42%">$\varepsilon_{\mathrm{bound}}(\alpha)$</span>
+  </div>
+  <p class="muted">x: order $\alpha$ &nbsp;&middot;&nbsp; y: $\varepsilon_{\mathrm{bound}}(\alpha)$ at $\delta = 10^{-5}$, lower is a smaller reported $\varepsilon$</p>
+  <div class="cite">Exact curve from the stated formula (checks/w5l_check.py); plot by the speaker; E07</div>
+</div>
+
+<!-- S46b — Both Values Are Valid; Neither Is Exact -->
+<div class="slide" data-slide-id="S46b">
+  <h2>Both Values Are Valid; Neither Is Exact</h2>
+  <div class="divider"></div>
+  <table class="w5l-tab">
+    <tr><th>choice of order</th><th>$\alpha$</th><th>certified $(\varepsilon, \delta)$, $\varepsilon$ rounded up</th></tr>
+    <tr><td class="w5l-rh">best of the grid $\{5, 10, 20\}$</td><td>$10$</td><td>$(2.530,\; 10^{-5})$</td></tr>
+    <tr><td class="w5l-rh">continuous minimizer</td><td>$\approx 10.597$</td><td class="w5l-hi">$(2.525,\; 10^{-5})$</td></tr>
+  </table>
+  <p>Conversion holds at <strong>every</strong> $\alpha \gt 1$: both rows are valid guarantees</p>
+  <div class="highlight">Both are sufficient bounds; neither is claimed as the mechanism's exact or optimal privacy</div>
+  <div class="cite">Calculation by the speaker (checks/w5l_check.py); E07, E16, E19</div>
+</div>
+
+<!-- S47 — Measure, Add, Convert -->
+<div class="slide" data-slide-id="S47">
+  <h2>Measure, Add, Convert</h2>
+  <div class="divider"></div>
+  <div class="w5l-chain">
+    <div class="diagram-box">Gaussian pair<span class="w5l-cap">$D_\alpha = \frac{\alpha\|u-v\|^2}{2\sigma^2}$</span></div>
+    <div class="w5l-rel">$\le$</div>
+    <div class="diagram-box">sensitivity<span class="w5l-cap">$r_t(\alpha) = \frac{\alpha\Delta_t^2}{2\sigma_t^2}$</span></div>
+    <div class="w5l-rel">$\Rightarrow$</div>
+    <div class="diagram-box">adaptive sum<span class="w5l-cap">$r_{\mathrm{total}} \le \sum_t r_t$</span></div>
+    <div class="w5l-rel">$\Rightarrow$</div>
+    <div class="diagram-box filled">convert once<span class="w5l-cap w5l-capw">$\varepsilon = r_{\mathrm{total}} + \frac{\ln(1/\delta)}{\alpha-1}$</span></div>
+  </div>
+  <p>Equality for the pair; upper bounds from then on</p>
+  <div class="highlight">One order $\alpha$ through the whole chain; one $\delta$ at the end</div>
+  <p class="muted">The result: a sufficient event guarantee for the whole transcript</p>
+  <div class="cite">Summary of sections 2&ndash;4; diagram by the speaker</div>
+</div>
+
+<!-- S48a — Check 1: Which Order Does a Sum Certify? -->
+<div class="slide" data-slide-id="S48a">
+  <h2>Check 1: Which Order Does a Sum Certify?</h2>
+  <div class="divider"></div>
+  <p><strong>Question:</strong> does $r_1(2) + r_2(10)$ certify order-$10$ RDP?</p>
+  <table class="w5l-tab">
+    <tr><th></th><th>order $\alpha = 2$</th><th>order $\alpha = 10$</th></tr>
+    <tr><td class="w5l-rh">mechanism $1$</td><td class="w5l-bad">$r_1(2)$</td><td class="w5l-hi">$r_1(10)$</td></tr>
+    <tr><td class="w5l-rh">mechanism $2$</td><td>$r_2(2)$</td><td class="w5l-bad w5l-hi">$r_2(10)$</td></tr>
+  </table>
+  <div class="highlight"><strong>Not from these bounds.</strong> Order $10$ needs $r_1(10) + r_2(10)$</div>
+  <div class="cite">Ledger schematic by the speaker; E06</div>
+</div>
+
+<!-- S48b — Check 2: A New Sampler Needs Its Own Bound -->
+<div class="slide" data-slide-id="S48b">
+  <h2>Check 2: A New Sampler Needs Its Own Bound</h2>
+  <div class="divider"></div>
+  <p><strong>Question:</strong> each step now uses a random subset of records. Can we claim a smaller cost?</p>
+  <div class="w5l-two">
+    <div>
+      <h3>Today's setting</h3>
+      <div class="diagram-box">fixed public query, bound $\Delta_t$</div>
+      <div class="w5l-down">&darr;</div>
+      <div class="diagram-box filled">$r_t(\alpha) \le \alpha\Delta_t^2/(2\sigma_t^2)$: proved</div>
+    </div>
+    <div>
+      <h3>Random subsets</h3>
+      <div class="diagram-box">a sampler chooses the records</div>
+      <div class="w5l-down">&darr;</div>
+      <div class="diagram-box">smaller cost: needs its own proved $r(\alpha)$</div>
+    </div>
+  </div>
+  <div class="highlight"><strong>Answer:</strong> not from today's theorems; no amplified formula without a proof for that sampler</div>
+  <div class="cite">Diagram by the speaker; E06, E07</div>
+</div>
+
+<!-- S49 — Questions -->
+<div class="slide end-slide no-footer" data-slide-id="S49">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Assumptions &middot; released transcript &middot; one order, one $\delta$</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 61</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

@@ -141,6 +141,6 @@ None (invited talk; speaker notes not requested).
 ### Cross-reference
 
 - Unlearning position in depth: `talks/icml2026/icml2026.html` and
-  `courses/privacy/lectures/05-unlearning/` (foundations + LLM decks).
+  `courses/privacy/lectures/backup/05-unlearning/` (foundations + LLM decks).
 - Slides 30/30x adapt slides 2–3 of `talks/icml2026/icml2026.html`
   (`.task-hub`/`.task-leaf` styles copied into this deck's local `<style>`).

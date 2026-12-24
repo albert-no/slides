@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Privacy &middot; Problem Session 6: Gaussian KL from First Principles &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  pre.src { background: var(--light); padding: 10px 14px; border-radius: 4px; font-size: 0.85rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 12px; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 4px; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Problem Session 6 &middot; Gaussian KL from First Principles &mdash; Notes</h1>
+<p class="meta">Companion to <code>w06-problems.html</code> (27 slides, 60 minutes including an 8-minute student attempt). One historical task, Question 4 of archived Homework 3: prove the KL divergence between two spherical Gaussian laws from their densities, then test the formula and read what it does and does not say about privacy. Prerequisites: the Gaussian density, expectation and variance, and the KL and Rényi definitions, each restated as a Recall card where it is used.</p>
+<p class="meta"><strong>Timing.</strong> Total 60 minutes, in five sections: Recall 5 (slides 1&ndash;4); Historical task 15 (slides 5&ndash;9, including the 8-minute attempt on slide 8); Density calculation 25 (slides 10&ndash;18, proof steps on slides 11&ndash;18); Sanity checks 10 (slides 19&ndash;25); Check and close 5 (slides 26&ndash;27). Section subtotals 5 + 15 + 25 + 10 + 5 = 60.</p>
+<p class="meta"><strong>Conventions.</strong> $P=\mathcal N(\mu_0,\sigma_0^2I_d)$ and $Q=\mathcal N(\mu_1,\sigma_1^2I_d)$ are laws on $\mathbb R^d$ with densities $p,q$; $\|\cdot\|$ is the Euclidean norm. $\mathrm{KL}(P\|Q)=\mathbb E_{X\sim P}[\ln(p(X)/q(X))]$ in nats (natural log). $D_\alpha$ is the Rényi divergence of order $\alpha\gt1$; an RDP guarantee is an upper bound $r(\alpha)$ on it for every ordered neighbouring pair. Privacy parameter $\varepsilon$; events $S$; privacy loss $L(x)=\ln(p(x)/q(x))$. The homework writes <code>\log</code>, <code>\cN</code>, <code>\fR</code> and <code>\fE_{\mu_0, \sigma_0}</code>; the slides write $\ln$, $\mathcal N$, $\mathbb R$ and $\mathbb E_P$.</p>
+<p class="meta"><strong>Sources.</strong> Archived homework <code>courses/privacy/exam/hw3.tex</code>, Problem 4: prompt lines 235&ndash;241 (identity on lines 237&ndash;240), original solution lines 243&ndash;259. The file's header date is not cited (job evidence E15); the question is cited as &ldquo;archived HW3 Q4&rdquo;. Corrections, each labelled on its slide: line 241 &ldquo;$\sigma_1,\sigma_2\gt0$&rdquo; should read $\sigma_0,\sigma_1\gt0$; line 248's normalizer $1/\sqrt{(2\pi\sigma_j)^d}$ should be $(2\pi\sigma_j^2)^{-d/2}$. The archived expectation step on lines 251&ndash;255 is valid; Step 2 (S12) only spells it out as a pointwise expansion, an elaboration rather than a correction. Job evidence E13, E17 (task, corrections, check values), E15 (date), E05 and E06 (Rényi divergence; Mironov, CSF 2017, arXiv 1702.07476v3), E03 (Gaussian loss), E01 (self-contained Recall cards). The archived homework is not edited. Every number in the deck and below is recomputed in <code>checks/w6p_check.py</code>, and every plotted curve is generated by <code>checks/w6p_fig.py</code> (our calculation).</p>
+<!-- S01 — Gaussian KL from First Principles -->
+<article data-slide-id="S01">
+<h2>1. Gaussian KL from First Principles</h2>
+<p class="pace">Recall &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One historical calculation, done carefully from the densities, then interpreted.</p>
+<p>The session works through Question 4 of archived Homework 3: the KL divergence between two spherical Gaussian laws. It runs as statement, an 8-minute student attempt, a worked derivation in four stages, and sanity checks. No privacy guarantee is computed; the last checks only show what a KL value does and does not say about privacy.</p>
+<p>Say &ldquo;archived Homework 3, Q4&rdquo;. Do not give a year or due date: the file header's date is not a reliable record of when the question was set (job evidence E15).</p>
+</article>
+
+<!-- S02 — Compute, Then Interpret -->
+<article data-slide-id="S02">
+<h2>2. Compute, Then Interpret</h2>
+<p class="pace">Recall &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Compute the divergence first; interpret it only after the formula is proved.</p>
+<p>Three parts, matching the dividers: Historical Task (statement and attempt), Density Calculation (the proof), Sanity Checks (special cases, direction, privacy reading). The 60 minutes include the attempt.</p>
+</article>
+
+<!-- S03a — Recall: KL Divergence Has a Direction -->
+<article data-slide-id="S03a">
+<h2>3. Recall: KL Divergence Has a Direction</h2>
+<p class="pace">Recall &middot; &asymp;2 min &middot; elapsed &asymp;3 min</p>
+<p class="msg"><span class="kt">Message.</span> KL averages the log density ratio under the <em>first</em> law.</p>
+<p>For laws $P,Q$ on $\mathbb R^d$ with densities $p,q$,</p>
+<p>$$\begin{aligned}\mathrm{KL}(P\|Q)&=\mathbb E_{X\sim P}\Big[\ln\frac{p(X)}{q(X)}\Big]\\&=\int p(x)\ln\frac{p(x)}{q(x)}\,dx .\end{aligned}$$</p>
+<p>The first argument fixes both the averaging law and the numerator. Swapping $P$ and $Q$ asks a different question; the Sanity Checks section shows the two answers differ for a concrete pair.</p>
+<div class="detail">
+<h3>Conventions</h3>
+<p>Natural logarithm throughout, so KL is in nats. If $P$ puts mass where $q=0$, KL is $+\infty$; two Gaussian laws with positive variances have positive densities everywhere, so every value in this session is finite. Source: standard definition, as recalled in job evidence E05 and E13.</p>
+</div>
+</article>
+
+<!-- S03b — Recall: KL Versus Rényi Divergence -->
+<article data-slide-id="S03b">
+<h2>4. Recall: KL Versus Rényi Divergence</h2>
+<p class="pace">Recall &middot; &asymp;2 min &middot; elapsed &asymp;5 min</p>
+<p class="msg"><span class="kt">Message.</span> RDP bounds Rényi divergences at orders $\alpha\gt1$; today's object is a single KL value for one fixed pair.</p>
+<p>For $\alpha\gt1$,</p>
+<p>$$D_\alpha(P\|Q)=\frac{1}{\alpha-1}\ln\int p(y)^{\alpha}q(y)^{1-\alpha}\,dy .$$</p>
+<p>An RDP guarantee is an upper bound $r(\alpha)$ on $D_\alpha$ that holds for every ordered pair of neighbouring datasets at that order. Today there is no mechanism and no neighbour relation: just two fixed Gaussian laws. Keep the two ideas apart; the Sanity Checks section returns to the Rényi divergence for one equal-variance pair.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Mironov, &ldquo;Rényi Differential Privacy&rdquo;, IEEE CSF 2017, arXiv 1702.07476v3, &sect;III Definition 4 and &sect;IV (job evidence E05). The symbol $r(\alpha)$ for the RDP bound follows the course notation (E05).</p>
+</div>
+</article>
+
+<!-- S04 — Historical Task -->
+<article data-slide-id="S04">
+<h2>5. Historical Task (divider)</h2>
+<p class="pace">Historical task &middot; &asymp;0.5 min &middot; elapsed &asymp;5.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The task: compare two spherical Gaussian laws in $d$ dimensions.</p>
+</article>
+
+<!-- S05 — Specify Both Distributions -->
+<article data-slide-id="S05">
+<h2>6. Specify Both Distributions</h2>
+<p class="pace">Historical task &middot; &asymp;1.5 min &middot; elapsed &asymp;7 min</p>
+<p class="msg"><span class="kt">Message.</span> Name both laws before computing anything; the prompt has an index slip.</p>
+<p>$P=\mathcal N(\mu_0,\sigma_0^2I_d)$ and $Q=\mathcal N(\mu_1,\sigma_1^2I_d)$ with $\mu_0,\mu_1\in\mathbb R^d$ and $\sigma_0,\sigma_1\gt0$. The names $P,Q$ are ours; the homework writes the laws out in full. The diagram (ours) shows one-standard-deviation circles for an illustrative $d=2$ pair with $\sigma_1=1.5\,\sigma_0$; it is not part of the task.</p>
+<div class="detail">
+<h3>Original wording (hw3.tex lines 236&ndash;241)</h3>
+<pre class="src">Show that
+\begin{align*}
+    D_{\mathrm{KL}}\left(\cN(\mu_0, \sigma_0^2I) \|\cN(\mu_1, \sigma_1^2I) \right)
+        = \frac{1}{2\sigma_1^2} \|\mu_1-\mu_0\|^2 + \frac{d}{2}\left(\frac{\sigma_0^2}{\sigma_1^2}-1\right) + d\log \frac{\sigma_1}{\sigma_0}.
+\end{align*}
+where $d$ is dimension of Gaussian distributions and $\mu_0, \mu_1\in\fR^d, \sigma_1, \sigma_2&gt;0$.</pre>
+<p>The macros render as $\mathcal N$ (normal law) and $\mathbb R$. <strong>Correction:</strong> line 241 lists &ldquo;$\sigma_1,\sigma_2\gt0$&rdquo;, but the variances in the identity are $\sigma_0^2,\sigma_1^2$; the condition must read $\sigma_0,\sigma_1\gt0$. The slide labels this correction. Locators: <code>courses/privacy/exam/hw3.tex</code>, Problem 4 prompt lines 235&ndash;241 (comment line 234), job evidence E13; date metadata not cited (E15).</p>
+</div>
+</article>
+
+<!-- S06 — The Target Identity -->
+<article data-slide-id="S06">
+<h2>7. The Target Identity</h2>
+<p class="pace">Historical task &middot; &asymp;2 min &middot; elapsed &asymp;9 min</p>
+<p class="msg"><span class="kt">Message.</span> The identity has three terms; each comes from a different part of the density.</p>
+<p>$$\begin{aligned}\mathrm{KL}(P\|Q)=\ &\frac{\|\mu_1-\mu_0\|^2}{2\sigma_1^2}+\frac d2\Big(\frac{\sigma_0^2}{\sigma_1^2}-1\Big)\\&+d\ln\frac{\sigma_1}{\sigma_0}.\end{aligned}$$</p>
+<p>Mean shift from the exponents, variance ratio from the second moment, and the last term from the normalizers. Every denominator is $\sigma_1^2$, the variance of $Q$, the second argument: a quick check on whether the direction has been kept.</p>
+<div class="detail">
+<h3>Logarithm</h3>
+<p>The prompt writes $\log$. With the natural log the identity is in nats; with another base the whole right-hand side is divided by the log of that base. The slide writes $\ln$.</p>
+</div>
+</article>
+
+<!-- S07 — Try the Density Calculation -->
+<article data-slide-id="S07">
+<h2>8. Try the Density Calculation</h2>
+<p class="pace">Historical task &middot; &asymp;8 min &middot; elapsed &asymp;17 min</p>
+<p class="msg"><span class="kt">Message.</span> Students prove the identity themselves from the two densities (8 minutes).</p>
+<p>Leave the identity on screen. The three steps are hints, not a script. Circulate; at about 3 minutes ask who has the log ratio, and at about 6 minutes ask how the cross term was handled.</p>
+<div class="detail">
+<h3>Likely mistakes to watch for</h3>
+<ul>
+<li>Averaging under $Q$ instead of $P$. This does not give the reverse KL: $\mathbb E_Q[\ln(p/q)]=-\mathrm{KL}(Q\|P)$, while $\mathrm{KL}(Q\|P)=\mathbb E_Q[\ln(q/p)]$. Reverse KL swaps both the law and the ratio.</li>
+<li>Dropping the normalizers as &ldquo;constants&rdquo;: they do not cancel because $\sigma_0\ne\sigma_1$, and they produce $d\ln(\sigma_1/\sigma_0)$.</li>
+<li>Writing the normalizer with $\sigma_j$ instead of $\sigma_j^2$ (the archived solution has this slip; see Step 1a).</li>
+<li>Computing $\mathbb E\|X-\mu_1\|^2$ as $d\sigma_1^2$: under $P$ the spread is $\sigma_0^2$ and the centre is $\mu_0$.</li>
+<li>Setting the cross term to zero before taking the expectation.</li>
+<li>Losing the factor $d$ in the second moment or in the normalizer ratio.</li>
+</ul>
+</div>
+</article>
+
+<!-- S08 — Proof Route: Four Stages -->
+<article data-slide-id="S08">
+<h2>9. Proof Route: Four Stages</h2>
+<p class="pace">Historical task &middot; &asymp;3 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> Four stages: density ratio, centring, moments, assembly.</p>
+<p>Start from $\mathrm{KL}(P\|Q)=\mathbb E_P[\ln(p(X)/q(X))]$ with $X\sim P$. (1) Write out the log ratio with both normalizers. (2) Rewrite the $Q$-centred square $\|X-\mu_1\|^2$ around $\mu_0$, where $X$ is centred. (3) Compute the second moment and the cross term under $P$. (4) Substitute and simplify. Ask one student whose attempt got furthest to say which stage was hardest.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>The stages follow the archived solution, <code>hw3.tex</code> lines 243&ndash;259 (solution environment lines 244&ndash;259), with its normalizer slip corrected and labelled on Step 1a. Step 2 expands pointwise what the archive does inside the expectation; that is an elaboration, not a correction (E17).</p>
+</div>
+</article>
+
+<!-- S09 — Density Calculation -->
+<article data-slide-id="S09">
+<h2>10. Density Calculation (divider)</h2>
+<p class="pace">Density calculation &middot; &asymp;0.5 min &middot; elapsed &asymp;20.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The normalizer matters as much as the exponent.</p>
+</article>
+
+<!-- S10 — Proof, Step 1a: Normalize Each Density -->
+<article data-slide-id="S10">
+<h2>11. Proof, Step 1a: Normalize Each Density</h2>
+<p class="pace">Density calculation &middot; &asymp;3 min &middot; elapsed &asymp;23.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A spherical Gaussian density is a product of $d$ one-dimensional densities, so its normalizer is $(2\pi\sigma_j^2)^{-d/2}$.</p>
+<p>Recall: $\mathcal N(\mu,\sigma^2)$ on $\mathbb R$ has density $(2\pi\sigma^2)^{-1/2}\exp(-(x-\mu)^2/(2\sigma^2))$. Covariance $\sigma_j^2I_d$ means independent coordinates with common variance, so</p>
+<p>$$p_j(x)=(2\pi\sigma_j^2)^{-d/2}\exp\Big(-\frac{\|x-\mu_j\|^2}{2\sigma_j^2}\Big),$$</p><p>with $p=p_0$ and $q=p_1$.</p>
+<div class="detail">
+<h3>Original wording (hw3.tex line 248)</h3>
+<pre class="src">        &amp;=\fE_{\mu_0, \sigma_0}\left[\log\frac{\frac{1}{\sqrt{(2\pi \sigma_0)^d}} \exp\left(-\frac{1}{2\sigma_0^2}\|X-\mu_0\|^2\right)}{\frac{1}{\sqrt{(2\pi \sigma_1)^d}} \exp\left(-\frac{1}{2\sigma_1^2}\|X-\mu_1\|^2\right)}\right]\\</pre>
+<p><strong>Correction:</strong> the archived normalizer $1/\sqrt{(2\pi\sigma_j)^d}$ has $\sigma_j$ where $\sigma_j^2$ is needed. In $d=1$ it integrates to $\sqrt{\sigma_j}$, so it is not a density unless $\sigma_j=1$ (our check, <code>checks/w6p_check.py</code>). Job evidence E13.</p>
+</div>
+</article>
+
+<!-- S11 — Proof, Step 1b: Take the Log Ratio -->
+<article data-slide-id="S11">
+<h2>12. Proof, Step 1b: Take the Log Ratio</h2>
+<p class="pace">Density calculation &middot; &asymp;3 min &middot; elapsed &asymp;26.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The log ratio is a constant minus the $P$ exponent plus the $Q$ exponent.</p>
+<p>The normalizer ratio is $(2\pi\sigma_1^2)^{d/2}/(2\pi\sigma_0^2)^{d/2}=(\sigma_1/\sigma_0)^d$, so</p>
+<p>$$\ln\frac{p(x)}{q(x)}=d\ln\frac{\sigma_1}{\sigma_0}-\frac{\|x-\mu_0\|^2}{2\sigma_0^2}+\frac{\|x-\mu_1\|^2}{2\sigma_1^2}.$$</p>
+<p>KL averages this with $X\sim P$; the constant comes out of the expectation unchanged.</p>
+<div class="detail">
+<h3>Original wording (hw3.tex line 249)</h3>
+<pre class="src">        &amp;=d\log \frac{\sigma_1}{\sigma_0} + \fE_{\mu_0, \sigma_0}\left[-\frac{1}{2\sigma_0^2}\|X-\mu_0\|^2+\frac{1}{2\sigma_1^2}\|X-\mu_1\|^2\right]</pre>
+<p>Line 249 states the correct constant $d\log(\sigma_1/\sigma_0)$. The normalizer written on line 248 would give only $(d/2)\ln(\sigma_1/\sigma_0)$ (checked in <code>checks/w6p_check.py</code>), so the slip on line 248 is a typo that the next line does not carry. Sign check for students: the numerator density's exponent enters with a minus sign.</p>
+</div>
+</article>
+
+<!-- S12 — Proof, Step 2: Centre the Second Square -->
+<article data-slide-id="S12">
+<h2>13. Proof, Step 2: Centre the Second Square</h2>
+<p class="pace">Density calculation &middot; &asymp;3 min &middot; elapsed &asymp;29.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Under $P$, $X$ is centred at $\mu_0$; expand the $Q$-centred square around $\mu_0$ and keep the cross term.</p>
+<p>$$\begin{aligned}\|X-\mu_1\|^2=\ &\|X-\mu_0\|^2+\|\mu_0-\mu_1\|^2\\&+2\langle X-\mu_0,\,\mu_0-\mu_1\rangle .\end{aligned}$$</p>
+<p>The cross term is random. In $d=1$ with $\mu_0=0$, $\mu_1=1$ it equals $-2X$: positive for $X\lt0$, negative for $X\gt0$. It is zero only on average, which is the next step's point.</p>
+<div class="detail">
+<h3>Original wording (hw3.tex lines 251&ndash;255)</h3>
+<pre class="src">Since $\fE_{\mu_0, \sigma_0}[X-\mu_0] = 0$, 
+the second term is simply
+\begin{align*}
+        &amp;\fE_{\mu_0, \sigma_0}\left[-\frac{1}{2\sigma_0^2}\|X-\mu_0\|^2+\frac{1}{2\sigma_1^2}\|X-\mu_1\|^2\right]\nonumber\\
+        =&amp;\fE_{\mu_0, \sigma_0}\left[-\frac{1}{2\sigma_0^2}\|X-\mu_0\|^2+\frac{1}{2\sigma_1^2}\|X-\mu_0\|^2+\frac{1}{2\sigma_1^2}\|\mu_1-\mu_0\|^2\right]\\</pre>
+<p><strong>Elaboration, not a correction.</strong> Line 255 writes the expectation with the cross term already removed, justified on line 251 by $\mathbb E[X-\mu_0]=0$. That step is valid: the term is removed inside the expectation, and the archive never claims it vanishes pointwise. The slide writes the pointwise expansion first so that students see why the term disappears only after averaging. Job evidence E13, E17.</p>
+</div>
+</article>
+
+<!-- S13 — Proof, Step 3a: The Centred Moment -->
+<article data-slide-id="S13">
+<h2>14. Proof, Step 3a: The Centred Moment</h2>
+<p class="pace">Density calculation &middot; &asymp;3 min &middot; elapsed &asymp;32.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $\mathbb E_P\|X-\mu_0\|^2=d\,\sigma_0^2$: $d$ coordinates, each with variance $\sigma_0^2$.</p>
+<p>Under $P$, each coordinate $X_j\sim\mathcal N(\mu_{0,j},\sigma_0^2)$, so $\mathbb E_P[(X_j-\mu_{0,j})^2]=\sigma_0^2$; summing over $j=1,\dots,d$ gives $d\sigma_0^2$. Independence is not even needed here, only the diagonal of the covariance. The archived solution uses the same value on hw3.tex line 257.</p>
+<div class="detail">
+<h3>Likely mistakes</h3>
+<p>Writing $\sigma_0$ instead of $\sigma_0^2$; writing $d^2\sigma_0^2$; or using $\sigma_1^2$ because the term came from $Q$.</p>
+</div>
+</article>
+
+<!-- S14 — Proof, Step 3b: The Cross Term Averages to Zero -->
+<article data-slide-id="S14">
+<h2>15. Proof, Step 3b: The Cross Term Averages to Zero</h2>
+<p class="pace">Density calculation &middot; &asymp;3 min &middot; elapsed &asymp;35.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The cross term has mean zero because $\mu_0-\mu_1$ is a fixed vector and $\mathbb E_P[X]=\mu_0$.</p>
+<p>$$\begin{aligned}&\mathbb E_P\langle X-\mu_0,\,\mu_0-\mu_1\rangle\\&\quad=\langle\mathbb E_P[X-\mu_0],\,\mu_0-\mu_1\rangle=0 .\end{aligned}$$</p>
+<p>Linearity of expectation moves the expectation inside the inner product. This is the archived solution's own argument (line 251), which correctly removes the cross term inside the expectation; the slides simply show the expansion first.</p>
+<div class="detail">
+<h3>Original wording (hw3.tex line 251)</h3>
+<pre class="src">Since $\fE_{\mu_0, \sigma_0}[X-\mu_0] = 0$, </pre>
+</div>
+</article>
+
+<!-- S15a — Proof, Step 4a: Assemble the Q-Centred Moment -->
+<article data-slide-id="S15a">
+<h2>16. Proof, Step 4a: Assemble the Q-Centred Moment</h2>
+<p class="pace">Density calculation &middot; &asymp;2 min &middot; elapsed &asymp;37.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $\mathbb E_P\|X-\mu_1\|^2=d\,\sigma_0^2+\|\mu_0-\mu_1\|^2$: the spread of $P$ plus the squared distance between the means.</p>
+<p>Take the expectation of the Step 2 expansion term by term, using Step 3a for the first term and Step 3b for the cross term. This is the bias&ndash;variance split of the mean squared distance from $X$ to a fixed point $\mu_1$.</p>
+</article>
+
+<!-- S15b — Proof, Step 4b: Substitute into KL -->
+<article data-slide-id="S15b">
+<h2>17. Proof, Step 4b: Substitute into KL</h2>
+<p class="pace">Density calculation &middot; &asymp;2 min &middot; elapsed &asymp;39.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Substituting both moments into the averaged log ratio gives the target identity.</p>
+<p>$$\begin{aligned}\mathrm{KL}(P\|Q)&=d\ln\frac{\sigma_1}{\sigma_0}-\frac{d\sigma_0^2}{2\sigma_0^2}\\&\quad+\frac{d\sigma_0^2+\|\mu_0-\mu_1\|^2}{2\sigma_1^2}\\&=\frac{\|\mu_1-\mu_0\|^2}{2\sigma_1^2}+\frac d2\Big(\frac{\sigma_0^2}{\sigma_1^2}-1\Big)\\&\quad+d\ln\frac{\sigma_1}{\sigma_0}.\end{aligned}$$</p>
+<p>The two $d/2$ terms combine into the variance-ratio term. The exact rational algebra of this step is checked in <code>checks/w6p_check.py</code>, and the full identity by quadrature in $d=1$ and Monte Carlo in $d=3$.</p>
+<div class="detail">
+<h3>Original wording (hw3.tex lines 256&ndash;258)</h3>
+<pre class="src">        =&amp;\fE_{\mu_0, \sigma_0}\left[\left(\frac{1}{2\sigma_1^2}-\frac{1}{2\sigma_0^2}\right)\|X-\mu_0\|^2\right]+\frac{1}{2\sigma_1^2}\|\mu_1-\mu_0\|^2\\
+        =&amp;\left(\frac{1}{2\sigma_1^2}-\frac{1}{2\sigma_0^2}\right)d\sigma_0^2+\frac{1}{2\sigma_1^2}\|\mu_1-\mu_0\|^2\\
+        =&amp;\frac{1}{2\sigma_1^2}\|\mu_1-\mu_0\|^2+\frac{d}{2}\left(\frac{\sigma_0^2}{\sigma_1^2}-1\right).</pre>
+<p>The archived last line (258) gives the two non-constant terms; adding the constant $d\log(\sigma_1/\sigma_0)$ from line 249 completes the identity of lines 237&ndash;240.</p>
+</div>
+</article>
+
+<!-- S16 — Proof Recap: Three Terms Remain -->
+<article data-slide-id="S16">
+<h2>18. Proof Recap: Three Terms Remain</h2>
+<p class="pace">Density calculation &middot; &asymp;5.5 min &middot; elapsed &asymp;45 min</p>
+<p class="msg"><span class="kt">Message.</span> Three equalities, one per stage; the means enter only through $\|\mu_1-\mu_0\|^2/(2\sigma_1^2)$, the variances through the other two terms.</p>
+<p>Use the extra time for questions on the proof. Point out that both variance terms vanish when $\sigma_0=\sigma_1$, which the Sanity Checks section uses.</p>
+<div class="detail">
+<h3>Why the variance part is never negative</h3>
+<p>With $t=\sigma_0^2/\sigma_1^2$, the two variance terms equal $\frac d2(t-1-\ln t)$, because $d\ln(\sigma_1/\sigma_0)=-\frac d2\ln t$. Since $\ln t\le t-1$ for $t\gt0$, with equality only at $t=1$, this part is $\ge0$ and is zero exactly when $\sigma_0=\sigma_1$. Our calculation; checked numerically in <code>checks/w6p_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S17 — Sanity Checks -->
+<article data-slide-id="S17">
+<h2>19. Sanity Checks (divider)</h2>
+<p class="pace">Sanity checks &middot; &asymp;0.5 min &middot; elapsed &asymp;45.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Change one feature of the two laws at a time and see which term responds.</p>
+</article>
+
+<!-- S18a — Identical Laws Give Zero -->
+<article data-slide-id="S18a">
+<h2>20. Identical Laws Give Zero</h2>
+<p class="pace">Sanity checks &middot; &asymp;1.5 min &middot; elapsed &asymp;47 min</p>
+<p class="msg"><span class="kt">Message.</span> If $P=Q$, each of the three terms vanishes separately, so KL is $0$.</p>
+<p>$\mu_0=\mu_1$ kills the mean term; $\sigma_0=\sigma_1$ kills the variance ratio and the log term. This agrees with the definition directly: the log ratio is $\ln1=0$ everywhere. A check of the formula, not an extra historical question.</p>
+</article>
+
+<!-- S18b — Equal Variance Leaves the Mean Shift -->
+<article data-slide-id="S18b">
+<h2>21. Equal Variance Leaves the Mean Shift</h2>
+<p class="pace">Sanity checks &middot; &asymp;2 min &middot; elapsed &asymp;49 min</p>
+<p class="msg"><span class="kt">Message.</span> With equal variances only the mean term survives: $\mathrm{KL}(P\|Q)=\|\mu_1-\mu_0\|^2/(2\sigma^2)$.</p>
+<p>Illustrative numbers: $d=2$, $\sigma=2$, $\mu_0=(0,0)$, $\mu_1=(1,2)$, so $\|\mu_1-\mu_0\|^2=1+4=5$ and $\mathrm{KL}=5/8=0.625$ nats. Job evidence E13 gives $d=2$, $\sigma=2$, squared distance $5$; the two mean vectors are our choice realising that distance. In this case KL is symmetric, because swapping the laws leaves the formula unchanged.</p>
+</article>
+
+<!-- S19a — Reversing KL Changes the Answer -->
+<article data-slide-id="S19a">
+<h2>22. Reversing KL Changes the Answer</h2>
+<p class="pace">Sanity checks &middot; &asymp;1.5 min &middot; elapsed &asymp;50.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With equal means and different variances the two directions give different numbers.</p>
+<p>Illustrative: $d=2$, $\mu_0=\mu_1$, $\sigma_0=1$, $\sigma_1=2$. Then $\mathrm{KL}(P\|Q)=\ln4-\tfrac34\approx0.636294$ nats and, swapping the roles of $(\mu_0,\sigma_0)$ and $(\mu_1,\sigma_1)$, $\mathrm{KL}(Q\|P)=3-\ln4\approx1.613706$ nats. The slide rounds to four decimals. The sum is $9/4$ because the $\ln4$ terms cancel. Values from job evidence E13; recomputed in <code>checks/w6p_check.py</code>.</p>
+<div class="detail">
+<h3>Likely mistake</h3>
+<p>Swapping only $\sigma_0^2/\sigma_1^2$ but not the log term (or vice versa). Both variance terms change when the direction changes.</p>
+</div>
+</article>
+
+<!-- S19b — Wide Q Puts Mass Where P Is Thin -->
+<article data-slide-id="S19b">
+<h2>23. Wide Q Puts Mass Where P Is Thin</h2>
+<p class="pace">Sanity checks &middot; &asymp;1.5 min &middot; elapsed &asymp;52 min</p>
+<p class="msg"><span class="kt">Message.</span> $\mathrm{KL}(Q\|P)$ is larger because the wide law $Q$ puts mass in the tails, where $p$ is tiny and $\ln(q/p)$ is large.</p>
+<p>Per coordinate, with common mean $0$, $q(x)/p(x)=\tfrac12\exp(3x^2/8)$. At $x=3$ this is $\tfrac12e^{27/8}\approx14.6$. The tail $|x|\ge3$ has probability about $0.0027$ under $P$ but about $0.134$ under $Q$, so averaging under $Q$ weights the region where the log ratio is large. At $x=0$ the ratio is $\tfrac12$, so $\ln(p/q)$ is only $\ln2$ where $P$ concentrates. Our calculation; plotted from the normal densities by <code>checks/w6p_fig.py</code>, values checked in <code>checks/w6p_check.py</code>.</p>
+</article>
+
+<!-- S20a — Finite KL, Unbounded Privacy Loss -->
+<article data-slide-id="S20a">
+<h2>24. Finite KL, Unbounded Privacy Loss</h2>
+<p class="pace">Sanity checks &middot; &asymp;1.5 min &middot; elapsed &asymp;53.5 min</p>
+<p class="msg"><span class="kt">Message.</span> This pair has finite KL, yet its privacy loss is unbounded, so no finite $\varepsilon$ gives pure DP for it.</p>
+<p>Illustrative $d=1$: $P=\mathcal N(1,1)$, $Q=\mathcal N(0,1)$. The loss is $L(x)=\ln(p(x)/q(x))=x-\tfrac12$, a straight line, and $\mathrm{KL}(P\|Q)=\mathbb E_P[L]=\tfrac12$ nat. For any $\varepsilon$ take the event $S=\{x: L(x)\gt\varepsilon\}=\{x\gt\varepsilon+\tfrac12\}$. On $S$, $p\gt e^{\varepsilon}q$ pointwise, and $Q(S)\gt0$, so $\Pr_P[S]\gt e^{\varepsilon}\Pr_Q[S]$. At $\varepsilon=1$: $\Pr_P[S]\approx0.3085$, $\Pr_Q[S]\approx0.0668$, ratio $\approx4.62\gt e$.</p>
+<div class="detail">
+<h3>Scope and sources</h3>
+<p>These are two fixed laws, not a mechanism. The statement is: if some mechanism's outputs on an ordered neighbouring pair had exactly these laws, it would not be $\varepsilon$-DP for any finite $\varepsilon$. The loss under $P$ is $\mathcal N(\tfrac12,1)$, the $a=1$ case of the equal-variance Gaussian loss in job evidence E03. Plot by the speaker from the formula, <code>checks/w6p_fig.py</code>.</p>
+</div>
+</article>
+
+<!-- S20b — The Rényi Match Is a Pair Identity -->
+<article data-slide-id="S20b">
+<h2>25. The Rényi Match Is a Pair Identity</h2>
+<p class="pace">Sanity checks &middot; &asymp;1.5 min &middot; elapsed &asymp;55 min</p>
+<p class="msg"><span class="kt">Message.</span> For an equal-variance Gaussian pair, $D_\alpha$ tends to the KL of the identity as $\alpha\to1$; this is a computation for one pair, not a rule that turns KL into a privacy guarantee.</p>
+<p>For $\mathcal N(\mu_0,\sigma^2I_d)$ and $\mathcal N(\mu_1,\sigma^2I_d)$, $D_\alpha=\alpha\|\mu_0-\mu_1\|^2/(2\sigma^2)$ (job evidence E06), which tends to $\|\mu_0-\mu_1\|^2/(2\sigma^2)$, the equal-variance case of today's identity. For the unbounded-loss pair, $D_\alpha=\alpha/2$; checked by quadrature at $\alpha=1.001,2,5$.</p>
+<p><strong>Answer to the slide's question:</strong> finite KL does not give pure DP (the unbounded-loss check gives a pair with finite KL), and nothing here converts a KL value into an $(\varepsilon,\delta)$ statement. E13 records explicitly that it does not establish pure DP from finite KL.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Mironov, CSF 2017, arXiv 1702.07476v3, Proposition 7 and Corollary 3 as recorded in job evidence E06; KL from the identity proved in this session (E13).</p>
+</div>
+</article>
+
+<!-- S21 — One Calculation, Three Checks -->
+<article data-slide-id="S21">
+<h2>26. One Calculation, Three Checks</h2>
+<p class="pace">Check and close &middot; &asymp;4 min &middot; elapsed &asymp;59 min</p>
+<p class="msg"><span class="kt">Message.</span> Three checks catch most errors: the direction, the normalizers, and the cross term.</p>
+<p><strong>Direction:</strong> average under $P$, the first argument. Reverse KL swaps both the law and the ratio: $\mathrm{KL}(Q\|P)=\mathbb E_Q[\ln(q/p)]$, whereas averaging the displayed $\ln(p/q)$ under $Q$ gives $\mathbb E_Q[\ln(p/q)]=-\mathrm{KL}(Q\|P)$. <strong>Normalizers:</strong> keep $(2\pi\sigma_j^2)^{-d/2}$; dropping them loses $d\ln(\sigma_1/\sigma_0)$. <strong>Cross term:</strong> expand first, then average; it is zero only in expectation. Units: KL is in nats and $\sigma_0^2/\sigma_1^2$ and $\|\mu_1-\mu_0\|^2/\sigma_1^2$ are unit-free, so a term with leftover units signals an error.</p>
+<p>Ask students to grade their own attempt against the three checks.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Archived Homework 3, Q4 (<code>hw3.tex</code>): genuine corrections on line 241 (variance indices) and line 248 (normalizer). The cross-term check credits the archive's valid zero-expectation step on lines 251&ndash;255; the pointwise expansion is our elaboration (E17). The archived file is not edited.</p>
+</div>
+</article>
+
+<!-- S22 — Questions -->
+<article data-slide-id="S22">
+<h2>27. Questions</h2>
+<p class="pace">Check and close &middot; &asymp;1 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> Open questions: variance units, KL direction, and which guarantee is actually claimed.</p>
+<p>Prompts if the room is quiet: Which term changes if only $\sigma_1$ doubles? Is $\mathrm{KL}(P\|Q)$ ever symmetric for this family? (Yes when $\sigma_0=\sigma_1$.) Does a small KL between two output laws give pure DP? (No; see the unbounded-loss check.)</p>
+</article>
+
+</body>
+</html>

@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Privacy &middot; Week 12: Unlearning as Comparison with Retraining &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Data Privacy &middot; Week 12: Unlearning as Comparison with Retraining &mdash; Notes</h1>
+
+<p class="meta">Companion to <code>w12-convex-unlearning.html</code> (56 slides, 120 minutes). Audience: master-level students who know gradients, Hessians, strong convexity and the Gaussian sufficient bound for approximate differential privacy. Rigorous mode: the residual theorem is proved on the slides, one step per page; this note adds the reasoning between lines.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by slide number and title. Each article gives the pace (section, minutes for the slide, elapsed time at its end), a one-sentence <em>Message</em>, the explanation to give in class, then <em>Details</em> where needed and <em>Sources</em> (plan row, evidence IDs, baseline pages of <code>backup/05-unlearning/unlearning1-foundations.html</code> and paper locators). Baseline pages are reused only after the corrections listed in evidence E02.</p>
+<p class="meta"><strong>Conventions.</strong> Data $D = (z_1, \dots, z_n)$, $n \ge 2$; deleted record $z$, another candidate $z'$; loss $\ell(\theta; z)$, $\ell_z = \ell(\cdot\,; z)$. Objectives $F = n^{-1}\sum_i \ell(\cdot\,; z_i)$ and $R_z = F - \ell_z/n$ (same denominator $n$, no regularizer); fits $\theta_o = \arg\min F$, $\theta_r = \arg\min R_z$. $g_z = \nabla \ell(\theta_o; z)$; Hessians $H_F = \nabla^2 F(\theta_o)$, $H_R = \nabla^2 R_z(\theta_o)$. Updates $\theta_I = \theta_o + H_F^{-1} g_z/n$ (influence) and $\theta_N = \theta_o + H_R^{-1} g_z/n$ (retained Newton). Path $F_t$, $\theta(t)$. Constants $\lambda$, $M$, $G$, $\lambda_F$; $e = \theta_o - \theta_r$, $\rho_N = MG^2/(2\lambda^3 n^2)$. Release noise $N, N' \sim \mathcal N(0, \sigma^2 I)$, laws $P$ (update) and $Q$ (reference), event $S$. Papers: Guo et al., ICML 2020 (<a href="https://proceedings.mlr.press/v119/guo20c.html">proceedings.mlr.press/v119/guo20c.html</a>); Dwork and Roth 2014. All numbers and plotted coordinates are reproduced by <code>checks/check-w12-convex-unlearning.py</code>, which also checks that the plotted fragments occur verbatim in the deck.</p>
+<p class="meta"><strong>Timing.</strong> Total 120 minutes. Sections: Deletion target (slides 1&ndash;10) 20 min; Influence and Newton (slides 11&ndash;24) 30 min; Residual proof (slides 25&ndash;41) 40 min; Gaussian comparison (slides 42&ndash;51) 20 min; Synthesis (slides 52&ndash;56) 10 min. If time is short, shorten the scope slides of the first section and the illustrative pair, not the proof steps.</p>
+
+<!-- S01 — Unlearning as Comparison with Retraining -->
+<article data-slide-id="S01">
+<h2>1. Unlearning as Comparison with Retraining</h2>
+<p class="pace">Deletion target &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The lecture compares one post-deletion release with a specified retraining release and proves when a cheap update gets close.</p>
+<p>Read the title flow left to right: a deletion request arrives, we apply one Newton update, we bound how far it lands from retraining, and we turn that weight bound into a comparison of noisy release laws. The audience mode is rigorous: the residual theorem is proved on the slides, one step per page.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S01; E03, E13; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p8.</p></div>
+</article>
+
+<!-- S02 — From Target to Evidence -->
+<article data-slide-id="S02">
+<h2>2. From Target to Evidence</h2>
+<p class="pace">Deletion target &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Five sections: target, two updates, the residual proof, the Gaussian comparison, a synthesis.</p>
+<p>Point out that the longest section is the proof (40 minutes). The Gaussian section reuses a sufficient bound students have already seen; it is recalled on its own slide, not re-proved.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S02; E13.</p></div>
+</article>
+
+<!-- S03 — Deletion Target -->
+<article data-slide-id="S03">
+<h2>3. Deletion Target</h2>
+<p class="pace">Deletion target &middot; &asymp;0.5 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Before any bound, say which released object is compared with which.</p>
+<p>The flow is the life of a record: it enters $D$, shapes a trained model, is named in a deletion request, and the provider releases a model afterwards. Everything in the lecture is about that last box.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S03; E03; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p8.</p></div>
+</article>
+
+<!-- S04 — Deleting a Row Does Not Retrain a Model -->
+<article data-slide-id="S04">
+<h2>4. Deleting a Row Does Not Retrain a Model</h2>
+<p class="pace">Deletion target &middot; &asymp;3 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The deletion target is the model one would get by retraining without $z$; erasing the stored row alone does not change trained weights.</p>
+<p>Left column: the gold standard, retraining on $D \setminus \{z\}$. Right column: the practical route, which starts from the already trained $\theta_o$ and updates it. The question for the whole lecture is how close the right column's output gets to the left column's.</p><p>Stress the highlight: deleting the row from storage is necessary but leaves $\theta_o$, which was computed with $z$, unchanged.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S04; E03; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> pp8&ndash;9. Guo, Goldstein, Hannun and van der Maaten, &ldquo;Certified Data Removal from Machine Learning Models&rdquo;, ICML 2020, <a href="https://proceedings.mlr.press/v119/guo20c/guo20c.pdf">proceedings.mlr.press/v119/guo20c/guo20c.pdf</a>, &sect;2, PDF p2.</p></div>
+</article>
+
+<!-- S05 — Exact Means Equal Output Laws -->
+<article data-slide-id="S05">
+<h2>5. Exact Means Equal Output Laws</h2>
+<p class="pace">Deletion target &middot; &asymp;3 min &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Exact deletion means the update's output and the retrained output have the same probability law.</p>
+<p>Walk the square: top row trains on $D$, the right edge applies the update $U(\cdot, D, z)$; the left edge removes $z$, the bottom row trains on what remains. Exactness asks that the two routes to the bottom-right corner produce the same <em>law</em> $P = Q$.</p><p>Laws, not weights: two runs with different random seeds give different weights even when the procedure is exact.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S05; E03; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> pp10&ndash;11. Guo, Goldstein, Hannun and van der Maaten, &ldquo;Certified Data Removal from Machine Learning Models&rdquo;, ICML 2020, <a href="https://proceedings.mlr.press/v119/guo20c/guo20c.pdf">proceedings.mlr.press/v119/guo20c/guo20c.pdf</a>, &sect;2.</p></div>
+</article>
+
+<!-- S06 — Approximate Deletion Needs Both Directions -->
+<article data-slide-id="S06">
+<h2>6. Approximate Deletion Needs Both Directions</h2>
+<p class="pace">Deletion target &middot; &asymp;2 min &middot; elapsed &asymp;9.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Approximate deletion asks both event inequalities, for every measurable event, at fixed $D$ and $z$.</p>
+<p>The probability space here is the randomness of the two procedures for one fixed pair $(D, z)$. The two inequalities are symmetric: neither release may make an event much likelier than the other does. A class guarantee needs the same $(\varepsilon, \delta)$ to hold for every allowed pair.</p><p>These are statements about probabilities of events. They do not assert that a density ratio is bounded at every point.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S06; E03; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p12 (two-sided form of the course). Guo, Goldstein, Hannun and van der Maaten, &ldquo;Certified Data Removal from Machine Learning Models&rdquo;, ICML 2020, <a href="https://proceedings.mlr.press/v119/guo20c/guo20c.pdf">proceedings.mlr.press/v119/guo20c/guo20c.pdf</a>, &sect;2, PDF p2.</p></div>
+</article>
+
+<!-- S07 — Close Weights Need Not Mean Close Laws -->
+<article data-slide-id="S07">
+<h2>7. Close Weights Need Not Mean Close Laws</h2>
+<p class="pace">Deletion target &middot; &asymp;3 min &middot; elapsed &asymp;12.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Two deterministic outputs that differ, however slightly, give point masses that fail the certificate.</p>
+<p>Probability space: none beyond the trivial one, since both procedures are deterministic. Their laws are point masses at $u$ and at $r$. Take the event $S = \{r\}$: $P(S) = 0$ and $Q(S) = 1$, so $Q(S) \le e^{\varepsilon} P(S) + \delta$ needs $\delta \ge 1$.</p><p>The lesson: closeness of weights is not closeness of laws. To turn a small $\|u - r\|$ into a certificate, the Gaussian construction of this lecture adds the same-scale noise to both outputs; that is the Gaussian section.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S07; E03, E07; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p17 (corrected).</p></div>
+</article>
+
+<!-- S08 — A Certificate Still Needs Utility -->
+<article data-slide-id="S08">
+<h2>8. A Certificate Still Needs Utility</h2>
+<p class="pace">Deletion target &middot; &asymp;2.5 min &middot; elapsed &asymp;15 min</p>
+<p class="msg"><span class="kt">Message.</span> A certificate measures closeness to retraining; a separate requirement measures whether the model is still useful.</p>
+<p>The two axes are independent. The bottom-right corner is the standard counterexample: a learner that ignores its data and always outputs the same constant model. Its update and its retraining have the same law, so it is exactly certified, yet it is useless. The top-left corner is a good model whose update is far from retraining.</p>
+<div class="detail"><h3>Constant learner</h3><p>If $A(D) = \theta_0$ for every $D$ and the update leaves $\theta_0$ unchanged, then $P = Q = $ point mass at $\theta_0$: exact deletion with zero utility.</p><h3>Sources</h3><p>Plan S08; E03; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p16 (constant-learner counterexample).</p></div>
+</article>
+
+<!-- S09 — Name the Retraining Procedure -->
+<article data-slide-id="S09">
+<h2>9. Name the Retraining Procedure</h2>
+<p class="pace">Deletion target &middot; &asymp;3 min &middot; elapsed &asymp;18 min</p>
+<p class="msg"><span class="kt">Message.</span> The certificate is relative to a named retraining procedure; with a deterministic optimizer the noisy reference must be stated explicitly.</p>
+<p>The middle box contains the optimizer and its randomness; together they determine the law $Q$. If the optimizer $A_0$ is deterministic, $Q$ is a point mass and, as the point-mass slide showed, a nondegenerate Gaussian update cannot match that deterministic point mass with $\delta \lt 1$. So the course names the reference $A_\sigma(D \setminus \{z\}) = A_0(D \setminus \{z\}) + N'$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S09; E03, E07; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p9.</p></div>
+</article>
+
+<!-- S10 — One Release Is the Boundary -->
+<article data-slide-id="S10">
+<h2>10. One Release Is the Boundary</h2>
+<p class="pace">Deletion target &middot; &asymp;2 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> The comparison covers one post-deletion release; earlier outputs and internal state are outside it.</p>
+<p>The dashed boundary is the provider's system. Inside it sit the original fit $\theta_o$, caches and optimizer state; the update may use them. The guarantee speaks only about the new release on the right. Anything already released, on the left, and anything stored inside are not covered, and neither is a sequence of adaptively chosen deletions.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S10; E03, E07; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p17 (scope corrected).</p></div>
+</article>
+
+<!-- S11 — Influence and Newton -->
+<article data-slide-id="S11">
+<h2>11. Influence and Newton</h2>
+<p class="pace">Influence and Newton &middot; &asymp;0.5 min &middot; elapsed &asymp;20.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Influence and Newton are related one-step updates that use different Hessians.</p>
+<p>Announce the punchline of the section: the influence step uses the full-data Hessian $H_F$, the Newton step uses the retained Hessian $H_R$, and the two generally differ.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S11; E04, E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p29 (corrected: not the same update).</p></div>
+</article>
+
+<!-- S12 — Keep the Original Denominator -->
+<article data-slide-id="S12">
+<h2>12. Keep the Original Denominator</h2>
+<p class="pace">Influence and Newton &middot; &asymp;3 min &middot; elapsed &asymp;23.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Keep the denominator $n$ after deletion; the retained objective has the same minimizer as the retained average.</p>
+<p>$F$ is the average loss on all $n$ records; $R_z$ removes one term but keeps the factor $1/n$. Since $R_z$ is $(n-1)/n$ times the average over the $n - 1$ retained records, a positive multiple, both have the same minimizer $\theta_r$. No regularizer is added, so $\theta_r$ is the unregularized retrained fit; $n \ge 2$ keeps the retained set non-empty.</p>
+<div class="detail"><h3>Why not $1/(n-1)$</h3><p>Either normalization gives the same $\theta_r$. Keeping $1/n$ makes $\nabla R_z = \nabla F - \nabla \ell_z / n$ exact, with no rescaling term.</p><h3>Sources</h3><p>Plan S12; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> pp20&ndash;21 (regularizer removed, E02).</p></div>
+</article>
+
+<!-- S13 — Two Hessians Answer Different Questions -->
+<article data-slide-id="S13">
+<h2>13. Two Hessians Answer Different Questions</h2>
+<p class="pace">Influence and Newton &middot; &asymp;3 min &middot; elapsed &asymp;26.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $H_F$ and $H_R$ are both evaluated at $\theta_o$ but describe different objectives.</p>
+<p>Start from the meaning of a Hessian as local curvature: it predicts how the gradient changes for a small step $h$. $H_F$ is the curvature of the full objective, $H_R$ of the retained one, and they differ by the deleted record's curvature divided by $n$. In general their inverses differ too, so an update built on one is not the update built on the other.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S13; E04, E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p38 (corrected: the choice matters).</p></div>
+</article>
+
+<!-- S14 — Down-Weight One Record -->
+<article data-slide-id="S14">
+<h2>14. Down-Weight One Record</h2>
+<p class="pace">Influence and Newton &middot; &asymp;3 min &middot; elapsed &asymp;29.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Down-weighting $z$ continuously connects the original fit to the retrained fit, given a supplied minimizer path.</p>
+<p>$F_t$ removes a fraction $t$ of the deleted record's weight. At $t = 0$ it is $F$, at $t = 1$ it is $R_z$. If each $F_t$ has a minimizer $\theta(t)$ that moves differentiably, then $\theta(t)$ runs from $\theta_o$ to $\theta_r$.</p><p>The path is a premise. Strong convexity of $F$ at $t = 0$ does not by itself give a minimizer for every $t$ or differentiability in $t$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S14; E04 (2026 homework HW4 Q4(a)); archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p24.</p></div>
+</article>
+
+<!-- S15 — State What Makes the Path Valid -->
+<article data-slide-id="S15">
+<h2>15. State What Makes the Path Valid</h2>
+<p class="pace">Influence and Newton &middot; &asymp;2 min &middot; elapsed &asymp;31.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Two premises license the derivation: a differentiable minimizer path and nonsingular Hessians along it.</p>
+<p>Each premise has one job. The first lets us differentiate the stationarity equation in $t$; the second lets us solve the resulting linear equation for $\theta'(t)$.</p>
+<div class="detail"><h3>A sufficient condition</h3><p>If every $F_t$, $0 \le t \le 1$, is $C^2$ and uniformly strongly convex with an attained minimizer, then the minimizer is unique, its Hessian is nonsingular, and the implicit function theorem makes $\theta(t)$ differentiable. This is sufficient, not necessary.</p><h3>Sources</h3><p>Plan S15; E04; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p22 (global assumptions replaced by supplied local premises).</p></div>
+</article>
+
+<!-- S16 — Stationarity Holds Along the Path -->
+<article data-slide-id="S16">
+<h2>16. Stationarity Holds Along the Path</h2>
+<p class="pace">Influence and Newton &middot; &asymp;2 min &middot; elapsed &asymp;33.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The stationarity equation holds for every $t$ and depends on $t$ in two ways.</p>
+<p>Write the gradient of $F_t$ at its own minimizer. The explicit $t$ is the weight $t/n$; the implicit $t$ sits inside every $\theta(t)$. A frequent error is to differentiate only the explicit weight.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S16; E04; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p25.</p></div>
+</article>
+
+<!-- S17a — Differentiate Both Dependencies -->
+<article data-slide-id="S17a">
+<h2>17. Differentiate Both Dependencies</h2>
+<p class="pace">Influence and Newton &middot; &asymp;1.5 min &middot; elapsed &asymp;35 min</p>
+<p class="msg"><span class="kt">Message.</span> Differentiate each term: the chain rule for the first, the product rule then the chain rule for the second.</p>
+<p>First line: the gradient of $F$ evaluated along a moving point; its derivative is the Hessian times the velocity $\theta'(t)$. Second line: $t/n$ times a moving gradient, so the product rule gives two terms.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S17 (first half; the plan row is split into two pages); E04; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p26.</p></div>
+</article>
+
+<!-- S17b — Collect Terms into the Path Hessian -->
+<article data-slide-id="S17b">
+<h2>18. Collect Terms into the Path Hessian</h2>
+<p class="pace">Influence and Newton &middot; &asymp;1.5 min &middot; elapsed &asymp;36.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Subtracting the two derivatives gives a linear equation for $\theta'(t)$ whose matrix is the path Hessian.</p>
+<p>The bracket is exactly $\nabla^2 F_t(\theta(t))$, which the second premise makes nonsingular. Do not drop the term $t\, \nabla^2 \ell_z\, \theta'/n$ yet: it vanishes only when we set $t = 0$ on the next page.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S17 (second half); E04; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p27.</p></div>
+</article>
+
+<!-- S18 — Evaluate at the Original Fit -->
+<article data-slide-id="S18">
+<h2>19. Evaluate at the Original Fit</h2>
+<p class="pace">Influence and Newton &middot; &asymp;2 min &middot; elapsed &asymp;38.5 min</p>
+<p class="msg"><span class="kt">Message.</span> At $t = 0$ the product term disappears and $\theta'(0) = H_F^{-1} g_z / n$.</p>
+<p>Substitute $t = 0$: $\theta(0) = \theta_o$, the bracket becomes $H_F$, the gradient becomes $g_z$. Solving gives a plus sign and the denominator $n$. Check the sign intuitively in the quadratic example later: removing a record at $5$ pulls the fit towards smaller values, and there $g_z = -3$.</p>
+<div class="detail"><h3>Algebra</h3><p>$H_F \theta'(0) - g_z/n = 0 \Rightarrow \theta'(0) = H_F^{-1} g_z / n$, using that $H_F$ is nonsingular.</p><h3>Sources</h3><p>Plan S18; E04; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p28.</p></div>
+</article>
+
+<!-- S19 — Influence Extrapolates a Tangent -->
+<article data-slide-id="S19">
+<h2>20. Influence Extrapolates a Tangent</h2>
+<p class="pace">Influence and Newton &middot; &asymp;2 min &middot; elapsed &asymp;40.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The influence update follows the tangent of the path to $t = 1$; it is an approximation, not the endpoint.</p>
+<p>The plot is the exact path of the quadratic example $a = (0, 1, 5)$ with the record $5$ deleted: $\theta(t) = (6 - 5t)/(3 - t)$, from $2$ to $1/2$. The red tangent at $t = 0$ has slope $\theta'(0) = -1$ and reaches $1$ at $t = 1$. The gap of $1/2$ is the influence error in this example.</p><p>Differentiability tells us nothing about the size of that gap; any bound needs further assumptions.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S19; E04, E06; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p29 (corrected: approximation). Coordinates generated by <code>checks/check-w12-convex-unlearning.py --plots</code>.</p></div>
+</article>
+
+<!-- S20 — The Retained Gradient Is Known -->
+<article data-slide-id="S20">
+<h2>21. The Retained Gradient Is Known</h2>
+<p class="pace">Influence and Newton &middot; &asymp;2 min &middot; elapsed &asymp;42.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The retained gradient at $\theta_o$ is $-g_z/n$, computable without retraining.</p>
+<p>$\nabla F(\theta_o) = 0$ because $\theta_o$ minimizes $F$. Subtracting the deleted term leaves $-g_z/n$. This minus sign is why the Newton step on the next page carries a plus sign.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S20; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p30.</p></div>
+</article>
+
+<!-- S21 — Newton Uses Retained Curvature -->
+<article data-slide-id="S21">
+<h2>22. Newton Uses Retained Curvature</h2>
+<p class="pace">Influence and Newton &middot; &asymp;2 min &middot; elapsed &asymp;44.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Newton's method on $R_z$ from $\theta_o$ uses $H_R$; influence uses $H_F$; same gradient, different curvature.</p>
+<p>One Newton step for minimizing $R_z$ starting at $\theta_o$ is $\theta_o - H_R^{-1} \nabla R_z(\theta_o)$, which equals $\theta_o + H_R^{-1} g_z / n$. Compare it term by term with the influence step: only the Hessian differs.</p>
+<div class="detail"><h3>Computation</h3><p>In practice one does not form $H_R^{-1}$; one solves the linear system $H_R d = g_z / n$, for example by conjugate gradients, and sets $\theta_N = \theta_o + d$.</p><h3>Sources</h3><p>Plan S21; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> pp30, 40. Guo, Goldstein, Hannun and van der Maaten, &ldquo;Certified Data Removal from Machine Learning Models&rdquo;, ICML 2020, <a href="https://proceedings.mlr.press/v119/guo20c/guo20c.pdf">proceedings.mlr.press/v119/guo20c/guo20c.pdf</a>, &sect;3.1, Eq. (3), PDF p3 (Newton update with the Hessian of the retained loss).</p></div>
+</article>
+
+<!-- S22 — A Quadratic Makes the Difference Visible -->
+<article data-slide-id="S22">
+<h2>23. A Quadratic Makes the Difference Visible</h2>
+<p class="pace">Influence and Newton &middot; &asymp;3 min &middot; elapsed &asymp;47.5 min</p>
+<p class="msg"><span class="kt">Message.</span> In a scalar quadratic example the two Hessians are $1$ and $2/3$.</p>
+<p>Three records $0, 1, 5$ with squared loss. $F$ is minimized at the mean $\theta_o = 2$, its second derivative is $1$. Deleting $5$ leaves $R_z = \tfrac13[\tfrac12\theta^2 + \tfrac12(\theta-1)^2]$ with second derivative $2/3$ and minimizer $1/2$. The deleted record's gradient at $\theta_o$ is $g_z = 2 - 5 = -3$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S22; E06. Curves and values from <code>checks/check-w12-convex-unlearning.py</code>.</p></div>
+</article>
+
+<!-- S23 — Newton Reaches the Retained Mean Here -->
+<article data-slide-id="S23">
+<h2>24. Newton Reaches the Retained Mean Here</h2>
+<p class="pace">Influence and Newton &middot; &asymp;2.5 min &middot; elapsed &asymp;50 min</p>
+<p class="msg"><span class="kt">Message.</span> Here Newton lands exactly on $\theta_r$ and influence misses by $1/2$; that is a property of quadratics.</p>
+<p>Substitute: influence gives $2 + 1 \cdot (-1) = 1$, Newton gives $2 + \tfrac32 \cdot (-1) = \tfrac12$. Newton is exact because a quadratic is its own second-order model; this is a special case and not a general exactness claim.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S23; E06.</p></div>
+</article>
+
+<!-- S24 — Residual Proof -->
+<article data-slide-id="S24">
+<h2>25. Residual Proof</h2>
+<p class="pace">Residual proof &middot; &asymp;0.5 min &middot; elapsed &asymp;50.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The theorem is about the Newton point $\theta_N$; the proof bounds a distance, then a curvature error.</p>
+<p>State up front that influence is not covered by this theorem. The two bounds of the proof are previewed in the flow.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S24; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p30.</p></div>
+</article>
+
+<!-- S25 — State the Retained-Objective Assumptions -->
+<article data-slide-id="S25">
+<h2>26. State the Retained-Objective Assumptions</h2>
+<p class="pace">Residual proof &middot; &asymp;3 min &middot; elapsed &asymp;53.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Each assumption is used for one job in the proof.</p>
+<p>(A) gives both the distance bound (through strong monotonicity) and $H_R \succeq \lambda I$. (B) is needed only on the segment between $\theta_r$ and $\theta_o$. (C) is a bound at one point, $\theta_o$. So the strong convexity in (A) is a property of the retained objective $R_z$, while (B) and (C) are local: one on a segment, one at a point. None of them is a global bound on loss gradients, and no regularizer is hidden in $R_z$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S25; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p22 (corrected: global bounds replaced by local ones, E02).</p></div>
+</article>
+
+<!-- S26 — One Newton Step Has a Quadratic Error Bound -->
+<article data-slide-id="S26">
+<h2>27. One Newton Step Has a Quadratic Error Bound</h2>
+<p class="pace">Residual proof &middot; &asymp;3 min &middot; elapsed &asymp;56.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Under (A)&ndash;(C), one Newton step is within $MG^2/(2\lambda^3 n^2)$ of retraining.</p>
+<p>Read the bound aloud and say what it is not: it is our classroom statement, related to Guo et al.'s gradient-residual bound for their regularized objective, but with different normalization and constants.</p>
+<div class="detail"><h3>Relation to Guo et al.</h3><p>Their Theorem 1 bounds the gradient residual $\|\nabla L(w^-; D')\|$ by $4\gamma C^2/(\lambda^2 (n - 1))$ for a sum loss with regularizer $\tfrac{\lambda n}{2}\|w\|^2$. It is a gradient norm under different assumptions; it is not this parameter-distance bound.</p><h3>Sources</h3><p>Plan S26; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p31 (corrected: not &ldquo;the same statement&rdquo;, E02). Guo, Goldstein, Hannun and van der Maaten, &ldquo;Certified Data Removal from Machine Learning Models&rdquo;, ICML 2020, <a href="https://proceedings.mlr.press/v119/guo20c/guo20c.pdf">proceedings.mlr.press/v119/guo20c/guo20c.pdf</a>, Theorem 1, PDF p3.</p></div>
+</article>
+
+<!-- S27 — Proof Route: Distance Then Curvature -->
+<article data-slide-id="S27">
+<h2>28. Proof Route: Distance Then Curvature</h2>
+<p class="pace">Residual proof &middot; &asymp;2 min &middot; elapsed &asymp;58.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The proof first bounds the displacement $\|e\|$, then shows the Newton error is quadratic in it.</p>
+<p>The proof needs two facts. Steps 1&ndash;2: $\|e\| \le G/(\lambda n)$. Steps 3&ndash;8: $\|\theta_N - \theta_r\| \le M\|e\|^2/(2\lambda)$. The recap substitutes the first into the second. This slide is only the plan; every step follows on its own page.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S27; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p32.</p></div>
+</article>
+
+<!-- S28 — Proof, Step 1: Strong Convexity Controls Displacement -->
+<article data-slide-id="S28">
+<h2>29. Proof, Step 1: Strong Convexity Controls Displacement</h2>
+<p class="pace">Residual proof &middot; &asymp;3 min &middot; elapsed &asymp;61.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Strong convexity turns a gradient bound into a distance bound.</p>
+<p>If $e = 0$, then $\theta_N - \theta_r = -H_R^{-1}\nabla R_z(\theta_o)$ with $\nabla R_z(\theta_o) = \nabla R_z(\theta_r) = 0$, so the Newton error is zero and the theorem holds. Otherwise, strong monotonicity of the gradient of a $\lambda$-strongly convex function gives the first line; $\nabla R_z(\theta_r) = 0$ gives the equality; Cauchy&ndash;Schwarz gives the last inequality.</p>
+<div class="detail"><h3>Strong monotonicity</h3><p>For $\lambda$-strongly convex $C^1$ functions, $\langle \nabla R(x) - \nabla R(y), x - y\rangle \ge \lambda \|x - y\|^2$; add the two strong-convexity inequalities at $x$ and $y$.</p><h3>Sources</h3><p>Plan S28; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p33.</p></div>
+</article>
+
+<!-- S29 — Proof, Step 2: Removing One Term Gives the First Bound -->
+<article data-slide-id="S29">
+<h2>30. Proof, Step 2: Removing One Term Gives the First Bound</h2>
+<p class="pace">Residual proof &middot; &asymp;3 min &middot; elapsed &asymp;64.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Only the deleted term survives in the retained gradient, which gives $\|e\| \le G/(\lambda n)$.</p>
+<p>Combine the cancellation $\nabla R_z(\theta_o) = -g_z/n$ with assumption (C), then with Step 1.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S29; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p33.</p></div>
+</article>
+
+<!-- S30 — The Starting Error Is First Order -->
+<article data-slide-id="S30">
+<h2>31. The Starting Error Is First Order</h2>
+<p class="pace">Residual proof &middot; &asymp;1 min &middot; elapsed &asymp;65.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The starting gap is at most of order $1/n$; the bound is an upper bound, not an equality.</p>
+<p>Picture the result of Steps 1&ndash;2: the original fit and the retrained fit are close, at distance at most $G/(\lambda n)$. This is not a new step of the proof.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S30; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p38.</p></div>
+</article>
+
+<!-- S31 — Proof, Step 3: Parameterize the Connecting Segment -->
+<article data-slide-id="S31">
+<h2>32. Proof, Step 3: Parameterize the Connecting Segment</h2>
+<p class="pace">Residual proof &middot; &asymp;2 min &middot; elapsed &asymp;67.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Parameterize the straight segment from $\theta_r$ to $\theta_o$.</p>
+<p>At $t = 0$ we are at the retrained fit, at $t = 1$ at the original fit. The proof integrates along this segment; assumption (B) is needed only here. Nothing requires $\theta_N$ to lie on the segment.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S31; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p35.</p></div>
+</article>
+
+<!-- S32 — Proof, Step 4: Integrate the Hessian Along the Segment -->
+<article data-slide-id="S32">
+<h2>33. Proof, Step 4: Integrate the Hessian Along the Segment</h2>
+<p class="pace">Residual proof &middot; &asymp;3 min &middot; elapsed &asymp;70.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The fundamental theorem of calculus writes $\nabla R_z(\theta_o)$ as an integral of Hessians along the segment.</p>
+<p>Apply the fundamental theorem of calculus to the vector function $\phi(t) = \nabla R_z(\theta_r + t e)$: $\phi(1) - \phi(0) = \int_0^1 \phi'(t)\,dt$ and $\phi'(t) = \nabla^2 R_z(\theta_r + t e)\, e$ by the chain rule. Then use $\phi(0) = 0$.</p>
+<div class="detail"><h3>Why not the mean-value theorem</h3><p>For vector-valued gradients there is in general no single intermediate point with $\nabla R_z(\theta_o) = \nabla^2 R_z(\xi)\, e$; the integral form is exact without one.</p><h3>Sources</h3><p>Plan S32; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p35 (corrected: full-segment integral).</p></div>
+</article>
+
+<!-- S33 — Proof, Step 5: Subtract the Newton Correction -->
+<article data-slide-id="S33">
+<h2>34. Proof, Step 5: Subtract the Newton Correction</h2>
+<p class="pace">Residual proof &middot; &asymp;3 min &middot; elapsed &asymp;73.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The Newton error is the starting gap minus the Newton correction.</p>
+<p>Subtract $\theta_r$ from the definition $\theta_N = \theta_o - H_R^{-1}\nabla R_z(\theta_o)$. Note where $H_R$ is evaluated: at $\theta_o$, the $t = 1$ end of the segment.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S33; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p35.</p></div>
+</article>
+
+<!-- S34 — Proof, Step 6: The Remaining Error Is Curvature Mismatch -->
+<article data-slide-id="S34">
+<h2>35. Proof, Step 6: The Remaining Error Is Curvature Mismatch</h2>
+<p class="pace">Residual proof &middot; &asymp;3 min &middot; elapsed &asymp;76.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Writing $e$ as $H_R^{-1}$ times an integral of $H_R e$ exposes the curvature mismatch.</p>
+<p>Since $H_R e$ does not depend on $t$, $\int_0^1 H_R e\,dt = H_R e$ and so $e = H_R^{-1}\int_0^1 H_R e\,dt$. Substitute this and the integral identity into the previous equation and pull $H_R^{-1}$ out.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S34; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p35.</p></div>
+</article>
+
+<!-- S35 — Proof, Step 7: Smoothness Bounds Each Integrand -->
+<article data-slide-id="S35">
+<h2>36. Proof, Step 7: Smoothness Bounds Each Integrand</h2>
+<p class="pace">Residual proof &middot; &asymp;3 min &middot; elapsed &asymp;79.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Assumption (B) bounds each integrand by $M(1 - t)\|e\|$.</p>
+<p>$H_R$ is the Hessian at $\theta_o$; the integrand's Hessian is at $\theta_r + te$. Their distance is $\|\theta_o - \theta_r - te\| = (1 - t)\|e\|$, since $\theta_o - \theta_r = e$. The operator norm of the difference is at most $M$ times this distance. The factor is $1 - t$, not $t$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S35; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p36 (corrected endpoint factor).</p></div>
+</article>
+
+<!-- S36 — Proof, Step 8: Integrating Produces One Half -->
+<article data-slide-id="S36">
+<h2>37. Proof, Step 8: Integrating Produces One Half</h2>
+<p class="pace">Residual proof &middot; &asymp;2 min &middot; elapsed &asymp;81.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With $\|H_R^{-1}\| \le 1/\lambda$ and $\int_0^1 (1 - t)\,dt = 1/2$, the Newton error is at most $M\|e\|^2/(2\lambda)$.</p>
+<p>Take norms in the Step 6 identity: the norm of the integral is at most the integral of the norm, and each integrand is at most $\|H_R - \nabla^2 R_z(\cdot)\|_{\mathrm{op}}\,\|e\|$. Strong convexity gives $H_R \succeq \lambda I$, so the eigenvalues of $H_R^{-1}$ are at most $1/\lambda$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S36; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p36.</p></div>
+</article>
+
+<!-- S37 — Proof, Recap: Combine the Two Bounds -->
+<article data-slide-id="S37">
+<h2>38. Proof, Recap: Combine the Two Bounds</h2>
+<p class="pace">Residual proof &middot; &asymp;3 min &middot; elapsed &asymp;84.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Substituting $\|e\| \le G/(\lambda n)$ into the quadratic bound completes the proof.</p>
+<p>Read the chain with its labels and point back to which assumption each step used. The proof touches only $\theta_o$, $\theta_r$ and the segment between them.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S37; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p37.</p></div>
+</article>
+
+<!-- S38 — The Rate Holds with Fixed Constants -->
+<article data-slide-id="S38">
+<h2>39. The Rate Holds with Fixed Constants</h2>
+<p class="pace">Residual proof &middot; &asymp;1.5 min &middot; elapsed &asymp;86 min</p>
+<p class="msg"><span class="kt">Message.</span> The $n^{-2}$ rate is a statement about the bound with $M$, $G$, $\lambda$ fixed, not about measured errors.</p>
+<p>Each constant has a source: $G^2$ and $n^2$ come from squaring the displacement bound; $\lambda^3$ is $\lambda^2$ from the same square times $\lambda$ from $\|H_R^{-1}\|$; $M$ measures how fast curvature changes. If $M$, $G$ or $\lambda$ change with $n$, the rate changes too.</p>
+<div class="detail"><h3>Sanity case</h3><p>The check script also evaluates a smooth non-quadratic case (log-cosh loss) and confirms that the actual gap $0.2793$ lies below the bound $1.6979$. It is a check of the algebra, not a slide claim.</p><h3>Sources</h3><p>Plan S38; E05; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p38. <code>checks/check-w12-convex-unlearning.py</code>.</p></div>
+</article>
+
+<!-- S39 — Zero Curvature Variation Explains Exactness -->
+<article data-slide-id="S39">
+<h2>40. Zero Curvature Variation Explains Exactness</h2>
+<p class="pace">Residual proof &middot; &asymp;2 min &middot; elapsed &asymp;88 min</p>
+<p class="msg"><span class="kt">Message.</span> In the quadratic example the Hessian is constant, so $M = 0$ and Newton is exact; influence remains off.</p>
+<p>The theorem predicts the exactness seen earlier: $\rho_N = 0$ when $M = 0$. But the influence step uses $H_F = 1$, not $H_R = 2/3$, so it still misses by $1/2$. Zero curvature variation does not repair a wrong Hessian.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S39; E06.</p></div>
+</article>
+
+<!-- S40 — Residual and Sensitivity Are Different Distances -->
+<article data-slide-id="S40">
+<h2>41. Residual and Sensitivity Are Different Distances</h2>
+<p class="pace">Residual proof &middot; &asymp;2 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> The residual compares two procedures for one $z$; sensitivity compares one procedure for two deletions.</p>
+<p>Left: the Newton point and the retrained point for the same deletion, bounded by $\rho_N$. Right: for a fixed dataset $D$, the influence points for two different deletions $z$ and $z'$, bounded by $2G/(\lambda_F n)$ when $H_F \succeq \lambda_F I$ and both gradients are at most $G$. These measure different things; never use one in place of the other.</p>
+<div class="detail"><h3>Sensitivity derivation and example</h3><p>$\theta_I(z) - \theta_I(z') = H_F^{-1}(g_z - g_{z'})/n$, so its norm is at most $(1/\lambda_F)(2G)/n$. In the quadratic example the three possible deletions give $\theta_I = 8/3, 7/3, 1$; the largest gap $5/3$ is below $2G/(\lambda_F n) = 2$ with $G = 3$, $\lambda_F = 1$, $n = 3$.</p><h3>Sources</h3><p>Plan S40; E04, E05, E06; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> pp41&ndash;43 (corrected: sensitivity does not control certification, E02).</p></div>
+</article>
+
+<!-- S41 — Gaussian Comparison -->
+<article data-slide-id="S41">
+<h2>42. Gaussian Comparison</h2>
+<p class="pace">Gaussian comparison &middot; &asymp;0.5 min &middot; elapsed &asymp;90.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A weight bound becomes a release-law comparison once both outputs carry the same Gaussian noise.</p>
+<p>The specified target procedure stays the noisy reference $A_\sigma$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S41; E07; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p44.</p></div>
+</article>
+
+<!-- S42 — Noise Both Compared Outputs -->
+<article data-slide-id="S42">
+<h2>43. Noise Both Compared Outputs</h2>
+<p class="pace">Gaussian comparison &middot; &asymp;2 min &middot; elapsed &asymp;92.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Add independent Gaussian noise with the same $\sigma$ to both outputs and compare the two laws.</p>
+<p>Change of probability space: the randomness is now the release noise $N$, $N'$, with $\theta_N$ and $\theta_r$ fixed. $P$ is the law of the noisy update, $Q$ of the noisy retraining reference. The draws need not be coupled; only the marginal laws matter.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S42; E07; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p45.</p></div>
+</article>
+
+<!-- S43 — Noisy Versus Noiseless Fails -->
+<article data-slide-id="S43">
+<h2>44. Noisy Versus Noiseless Fails</h2>
+<p class="pace">Gaussian comparison &middot; &asymp;2 min &middot; elapsed &asymp;94.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A Gaussian release cannot be certified against a noiseless retraining reference.</p>
+<p>Same probability space as before, but now only the update is noisy. The singleton event $\{\theta_r\}$ has probability $0$ under any Gaussian with $\sigma > 0$ and probability $1$ under the point mass. The reverse inequality would need $\delta \ge 1$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S43; E07. Density coordinates from <code>checks/check-w12-convex-unlearning.py --plots</code>.</p></div>
+</article>
+
+<!-- S44 — Recall the Gaussian Sufficient Bound -->
+<article data-slide-id="S44">
+<h2>45. Recall the Gaussian Sufficient Bound</h2>
+<p class="pace">Gaussian comparison &middot; &asymp;2 min &middot; elapsed &asymp;96.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Recall the sufficient Gaussian bound: a mean gap $\rho$ and $\sigma \ge \rho\sqrt{2\ln(1.25/\delta)}/\varepsilon$ give both event inequalities.</p>
+<p>This is the bound from the approximate-DP lecture, stated for two Gaussians with the same covariance and means at distance at most $\rho$, with $0 \lt \varepsilon \lt 1$ and $0 \lt \delta \le 1/2$. It is sufficient, not optimal, and it is a statement about events, not a pointwise bound on the likelihood ratio.</p>
+<div class="detail"><h3>Range and boundary</h3><p>The course states the range $0 \lt \delta \le 1/2$ (Week 4 slide 25). Dwork and Roth state the theorem with $c^2 \gt 2\ln(1.25/\delta)$; the boundary case $\sigma = \rho\sqrt{2\ln(1.25/\delta)}/\varepsilon$ follows by continuity in $\sigma$.</p><h3>Sources</h3><p>Plan S44; E07, E15, E16; <code>02-private-learning/w04-approximate-dp.html</code> S25. Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, 2014, Appendix A, Theorem A.1, <a href="https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf">cis.upenn.edu/~aaroth/Papers/privacybook.pdf</a>.</p></div>
+</article>
+
+<!-- S45 — Substitute the Newton Residual -->
+<article data-slide-id="S45">
+<h2>46. Substitute the Newton Residual</h2>
+<p class="pace">Gaussian comparison &middot; &asymp;2 min &middot; elapsed &asymp;98.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Use $\rho = \rho_N$ as the mean gap to get a sufficient noise level.</p>
+<p>The recall needs only an upper bound on the gap between the means, and the residual theorem supplies one wherever (A)&ndash;(C) hold.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S45; E05, E07; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p45 (corrected).</p></div>
+</article>
+
+<!-- S46 — Both Release-Law Inequalities Follow -->
+<article data-slide-id="S46">
+<h2>47. Both Release-Law Inequalities Follow</h2>
+<p class="pace">Gaussian comparison &middot; &asymp;2 min &middot; elapsed &asymp;100.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Both directions of the certificate follow, because the mean-gap condition is symmetric.</p>
+<p>The recall applies to the ordered pair $(P, Q)$ and to $(Q, P)$, since $\|\theta_N - \theta_r\| = \|\theta_r - \theta_N\|$ and the covariances are equal. The range $0 \lt \varepsilon \lt 1$, $0 \lt \delta \le 1/2$ is inherited from the recall.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S46; E03, E07.</p></div>
+</article>
+
+<!-- S47 — Uniform Inputs and the Release Boundary Matter -->
+<article data-slide-id="S47">
+<h2>48. Uniform Inputs and the Release Boundary Matter</h2>
+<p class="pace">Gaussian comparison &middot; &asymp;3 min &middot; elapsed &asymp;103.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A class guarantee needs one public $\sigma$ valid for every allowed pair, and it covers only the post-deletion release.</p>
+<p>The constants $M$, $G$, $\lambda$ and $n$ must hold for every dataset and deletion in the declared class, so that $\sigma$ can be fixed before the data are seen. The guarantee then holds for each pair. It does not cover previously released models, the stored $\theta_o$, caches, or later deletions.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S47; E03, E07; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p45 (scope stated).</p></div>
+</article>
+
+<!-- S48 — An Illustrative Pair Meets the Bound -->
+<article data-slide-id="S48">
+<h2>49. An Illustrative Pair Meets the Bound</h2>
+<p class="pace">Gaussian comparison &middot; &asymp;2 min &middot; elapsed &asymp;105.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With gap $0.05$, $\varepsilon = 0.5$ and $\delta = 10^{-5}$, the sufficient $\sigma$ is about $0.48448$, so $\sigma = 0.5$ works.</p>
+<p>Compute $\ln(1.25 \times 10^5) \approx 11.736$, so $\sqrt{2 \cdot 11.736} \approx 4.845$, times $0.05/0.5 = 0.1$ gives $0.48448$. The two densities nearly overlap. These numbers are illustrative; they are not model parameters or an experiment.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S48; E07. Value $0.4844805263$ and curves from <code>checks/check-w12-convex-unlearning.py</code>.</p></div>
+</article>
+
+<!-- S49 — Guo Perturbs the Objective, Not This Output -->
+<article data-slide-id="S49">
+<h2>50. Guo Perturbs the Objective, Not This Output</h2>
+<p class="pace">Gaussian comparison &middot; &asymp;2 min &middot; elapsed &asymp;107.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Guo et al. add a random linear term to the training objective; this lecture adds noise to the output.</p>
+<p>Guo et al. train on the loss plus $b^\top \theta$ with random $b$, apply a Newton removal step, and certify through a bound on the gradient residual. The classroom route keeps the exact optimizer, applies the retained Newton step, and adds Gaussian noise to the released weights. Neither result transfers unchanged to the other construction.</p>
+<div class="detail"><h3>Locators</h3><p>Loss perturbation $L_b(w; D) = \sum_i \ell(w^\top x_i, y_i) + \tfrac{\lambda n}{2}\|w\|^2 + b^\top w$ (after Chaudhuri et al. 2011): Guo et al., &sect;3.1, Eq. (5); certification with Laplace-like and Gaussian $b$: Theorems 2&ndash;3, PDF p3.</p><h3>Sources</h3><p>Plan S49; E07; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p46 (corrected). Guo, Goldstein, Hannun and van der Maaten, &ldquo;Certified Data Removal from Machine Learning Models&rdquo;, ICML 2020, <a href="https://proceedings.mlr.press/v119/guo20c/guo20c.pdf">proceedings.mlr.press/v119/guo20c/guo20c.pdf</a>.</p></div>
+</article>
+
+<!-- S50 — Small Noise Is Not a Universal Deletion Promise -->
+<article data-slide-id="S50">
+<h2>51. Small Noise Is Not a Universal Deletion Promise</h2>
+<p class="pace">Gaussian comparison &middot; &asymp;2.5 min &middot; elapsed &asymp;110 min</p>
+<p class="msg"><span class="kt">Message.</span> The certificate holds only under its assumptions, for one deletion and one release, against the noisy reference.</p>
+<p>Read the two columns. Every item on the right is outside what the lecture proved: nonconvex models such as large language models, earlier outputs and deletion histories, a noiseless target, and model quality.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S50; E02, E07; archive <code>backup/05-unlearning/unlearning1-foundations.html</code> p17.</p></div>
+</article>
+
+<!-- S51 — Synthesis -->
+<article data-slide-id="S51">
+<h2>52. Synthesis</h2>
+<p class="pace">Synthesis &middot; &asymp;0.5 min &middot; elapsed &asymp;110.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Before reading any bound, ask which two laws it compares.</p>
+<p>The three questions in the flow are the checklist for the synthesis.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S51; E03&ndash;E07.</p></div>
+</article>
+
+<!-- S52 — One Chain from Target to Evidence -->
+<article data-slide-id="S52">
+<h2>53. One Chain from Target to Evidence</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;113.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One chain links the target, the Newton step, the residual bound and the noisy laws; influence is a side branch.</p>
+<p>Walk the chain once, naming the assumption on each arrow: the target needs a named procedure; the Newton step needs $H_R$; the residual needs (A)&ndash;(C); the noisy laws need the same public $\sigma$. The dashed box is the influence approximation, which this lecture does not certify.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S52; E03&ndash;E07.</p></div>
+</article>
+
+<!-- S53 — Check: Can We Swap the Hessians? -->
+<article data-slide-id="S53">
+<h2>54. Check: Can We Swap the Hessians?</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;116.5 min</p>
+<p class="msg"><span class="kt">Message.</span> No: swapping $H_R$ for $H_F$ changes the answer from $1/2$ to $1$ in the quadratic example.</p>
+<p>Let students compute before revealing. Same gradient $g_z/n = -1$; dividing by $H_F = 1$ gives a step of $-1$, dividing by $H_R = 2/3$ gives $-3/2$.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S53; E06.</p></div>
+</article>
+
+<!-- S54 — Check: Can We Leave Retraining Noiseless? -->
+<article data-slide-id="S54">
+<h2>55. Check: Can We Leave Retraining Noiseless?</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;119.5 min</p>
+<p class="msg"><span class="kt">Message.</span> No: with positive noise on one side only, the singleton $\{\theta_r\}$ breaks the certificate for every $\delta \lt 1$.</p>
+<p>This is the point-mass argument once more, now as a check. Ask for the event that separates the two laws.</p>
+<div class="detail"><h3>The exception</h3><p>If $\rho = 0$, that is $\theta_N = \theta_r$ for every allowed pair, the deterministic outputs coincide and no noise is needed for this comparison. Do not overstate the impossibility.</p><h3>Sources</h3><p>Plan S54; E07.</p></div>
+</article>
+
+<!-- S55 — Questions -->
+<article data-slide-id="S55">
+<h2>56. Questions</h2>
+<p class="pace">Synthesis &middot; &asymp;0.5 min &middot; elapsed &asymp;120 min</p>
+<p class="msg"><span class="kt">Message.</span> Target, correction, certificate boundary.</p>
+<p>Take questions. The closer repeats the three ideas: retraining is the target, the retained Newton step is the correction, and the certificate covers one noisy release.</p>
+<div class="detail"><h3>Sources</h3><p>Plan S55; E13.</p></div>
+</article>
+
+
+</body>
+</html>

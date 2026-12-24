@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Week 4 &mdash; Approximate Differential Privacy</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- w4l- scoped CSS --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes w4l-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: w4l-citeIn; }
+/* KaTeX cannot typeset inside SVG <text>; every figure label is an absolutely-positioned
+   span over the SVG. Percent coordinates come from the viewBox: left = x/W, top = y/H. */
+.w4l-fig { position:relative; width:100%; margin:0 auto; align-self:start; }
+.w4l-fig > svg { display:block; width:100%; height:auto; }
+.w4l-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap;
+  font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.w4l-fig .fl-sub { font-size:1.25rem; font-weight:500; }
+.w4l-fig .fl-l { transform:translate(0,-50%); }
+.w4l-fig .fl-r { transform:translate(-100%,-50%); }
+.w4l-fig .fl-blue  { color:var(--yonsei-blue); }
+.w4l-fig .fl-white { color:#ffffff; }
+.w4l-fig .fl-grey  { color:#5a6673; }
+.w4l-fig .fl-red   { color:#d94040; }
+.w4l-flow { flex-wrap:nowrap; justify-content:center; gap:10px; }
+.w4l-flow .diagram-box { font-size:1.55rem; padding:12px 18px; }
+.w4l-card p { margin:6px 0; }
+.w4l-step { display:inline-block; min-width:1.7em; height:1.7em; line-height:1.7em; border-radius:50%;
+  background:var(--yonsei-blue); color:#fff; text-align:center; font-weight:600; margin-right:12px; }
+.w4l-steps p { margin:12px 0; }
+.w4l-tag { display:inline-block; font-weight:600; color:var(--yonsei-blue); border:2px solid var(--yonsei-blue);
+  border-radius:16px; padding:0 14px; margin-right:12px; }
+.w4l-strip { display:grid; grid-template-columns:auto repeat(6, 76px) auto; gap:10px 10px; align-items:center;
+  justify-content:center; font-size:1.55rem; margin:8px 0 6px; }
+.w4l-strip .w4l-lab { text-align:right; color:var(--gray-text); padding-right:8px; }
+.w4l-strip .w4l-bit { border:2px solid #b8c4d2; border-radius:8px; padding:4px 0; text-align:center; }
+.w4l-strip .w4l-bit.w4l-chg { background:var(--yonsei-blue); color:#fff; border-color:var(--yonsei-blue); font-weight:600; }
+.w4l-strip .w4l-sum { padding-left:14px; font-weight:600; color:var(--yonsei-blue); }
+.w4l-strip .w4l-tot { text-align:center; font-weight:600; color:var(--yonsei-blue); }
+.w4l-two { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:6px; }
+.w4l-two .diagram-box { font-size:1.55rem; padding:10px 14px; margin:0 auto; max-width:460px; text-align:center; }
+.w4l-two .w4l-down { text-align:center; color:#999; font-size:1.6rem; line-height:1.2; margin:2px 0; }
+.w4l-tab { border-collapse:collapse; margin:6px auto 0; width:auto; }
+.w4l-tab th, .w4l-tab td { padding:8px 22px; text-align:center; border-bottom:1px solid var(--slate); }
+.w4l-tab th { color:var(--yonsei-blue); font-weight:600; font-size:1.25rem; text-transform:none; letter-spacing:0; }
+.w4l-tab td { font-size:1.55rem; }
+.w4l-tab td.w4l-rh { text-align:right; color:var(--gray-text); }
+.w4l-tab td.w4l-hi { font-weight:700; color:var(--yonsei-blue); }
+.w4l-tight .math-block { margin:8px 0; }
+.w4l-tight p { margin:8px 0; }
+.w4l-sec .diagram-flow { justify-content:flex-start; margin-top:28px; }
+.w4l-sec .diagram-box { font-size:1.55rem; }
+.w4l-recall p { margin:6px 0; }
+.w4l-qa p { margin:8px 0; }
+/* --- end w4l- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Approximate Differential Privacy -->
+<div class="slide title-slide active" data-slide-id="S01">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Data Privacy &middot; Week 4</div>
+  <h1>Approximate<br>Differential Privacy</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Event slack, privacy loss and Gaussian noise</p>
+  <div class="spacer"></div>
+  <div class="diagram-flow w4l-flow" style="justify-content:flex-start;">
+    <div class="diagram-box">event bound $+\,\delta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">loss tail</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">Gaussian release</div>
+  </div>
+  <div class="spacer"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — Contents -->
+<div class="slide" data-slide-id="S02">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="display:grid;grid-template-rows:repeat(4,auto);gap:30px;margin-top:20px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Additive Slack</div>
+        <div class="toc-sub">Why Gaussian noise needs a $\delta$</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Privacy Loss</div>
+        <div class="toc-sub">A log ratio and its tail</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Gaussian Noise</div>
+        <div class="toc-sub">Euclidean sensitivity and a complete proof</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">04</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Vector Releases</div>
+        <div class="toc-sub">Many counts, two norms, one scale</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — Additive Slack -->
+<div class="slide section-slide left w4l-sec" data-slide-id="S03">
+  <div class="section-num">01</div>
+  <h1>Additive Slack</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Why Gaussian noise needs a $\delta$</p>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">$e^{\varepsilon}\cdot$ ratio</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$+\,\delta$ slack</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$(\varepsilon,\delta)$-DP</div>
+  </div>
+</div>
+
+<!-- S04 — Recall the Event Guarantee -->
+<div class="slide" data-slide-id="S04">
+  <h2>Recall the Event Guarantee</h2>
+  <div class="divider"></div>
+  <div class="card w4l-recall">
+    <h3>Recall (pure differential privacy).</h3>
+    <p>Fixed public size $n$; $D \simeq D'$: replace exactly one record</p>
+    <p>$M$ is $\varepsilon$-DP ($\varepsilon \ge 0$) if, for all ordered pairs $D \simeq D'$ and all events $S$,</p>
+    <div class="math-block">$$\Pr[M(D)\in S] \;\le\; e^{\varepsilon}\,\Pr[M(D')\in S]$$</div>
+  </div>
+  <div class="highlight"><strong>Randomness:</strong> only the mechanism's coins; the dataset stays fixed</div>
+  <div class="cite">Dwork &amp; Roth, &ldquo;The Algorithmic Foundations of Differential Privacy&rdquo;, 2014, &sect;2.3</div>
+</div>
+
+<!-- S05 — Shifted Gaussians Overlap -->
+<div class="slide" data-slide-id="S05">
+  <h2>Shifted Gaussians Overlap</h2>
+  <div class="divider"></div>
+  <p>$M(D) = f(D) + Z$, $\;Z \sim \mathcal N(0, \sigma^2)$; here $f(D) = 1$, $f(D') = 0$, $\sigma = 1$</p>
+  <!-- Exact densities N(1,1) (law P of M(D)) and N(0,1) (law Q of M(D')), x in [-3.5, 4.5]:
+       X = 100 + 125 (x + 3.5), Y = 320 - 600 pdf(x). Polylines from checks/w4l_check.py --plots (A_P, A_Q). -->
+  <div class="w4l-fig" style="max-width:940px">
+    <svg viewBox="0 0 1200 380">
+      <line x1="80" y1="320" x2="1120" y2="320" stroke="#5a6673" stroke-width="2.5"/>
+      <polyline points="100.0,319.5 112.5,319.3 125.0,319.0 137.5,318.6 150.0,318.0 162.5,317.3 175.0,316.4 187.5,315.3 200.0,313.7 212.5,311.9 225.0,309.5 237.5,306.6 250.0,303.0 262.5,298.7 275.0,293.6 287.5,287.6 300.0,280.6 312.5,272.6 325.0,263.6 337.5,253.4 350.0,242.3 362.5,230.2 375.0,217.2 387.5,203.5 400.0,189.3 412.5,174.8 425.0,160.3 437.5,146.2 450.0,132.6 462.5,120.1 475.0,108.8 487.5,99.0 500.0,91.2 512.5,85.4 525.0,81.8 537.5,80.6 550.0,81.8 562.5,85.4 575.0,91.2 587.5,99.0 600.0,108.8 612.5,120.1 625.0,132.6 637.5,146.2 650.0,160.3 662.5,174.8 675.0,189.3 687.5,203.5 700.0,217.2 712.5,230.2 725.0,242.3 737.5,253.4 750.0,263.6 762.5,272.6 775.0,280.6 787.5,287.6 800.0,293.6 812.5,298.7 825.0,303.0 837.5,306.6 850.0,309.5 862.5,311.9 875.0,313.7 887.5,315.3 900.0,316.4 912.5,317.3 925.0,318.0 937.5,318.6 950.0,319.0 962.5,319.3 975.0,319.5 987.5,319.6 1000.0,319.7 1012.5,319.8 1025.0,319.9 1037.5,319.9 1050.0,319.9 1062.5,320.0 1075.0,320.0 1087.5,320.0 1100.0,320.0" fill="none" stroke="#5a6673" stroke-width="4" stroke-dasharray="12 8" stroke-linejoin="round"/>
+      <polyline points="100.0,320.0 112.5,320.0 125.0,320.0 137.5,320.0 150.0,319.9 162.5,319.9 175.0,319.9 187.5,319.8 200.0,319.7 212.5,319.6 225.0,319.5 237.5,319.3 250.0,319.0 262.5,318.6 275.0,318.0 287.5,317.3 300.0,316.4 312.5,315.3 325.0,313.7 337.5,311.9 350.0,309.5 362.5,306.6 375.0,303.0 387.5,298.7 400.0,293.6 412.5,287.6 425.0,280.6 437.5,272.6 450.0,263.6 462.5,253.4 475.0,242.3 487.5,230.2 500.0,217.2 512.5,203.5 525.0,189.3 537.5,174.8 550.0,160.3 562.5,146.2 575.0,132.6 587.5,120.1 600.0,108.8 612.5,99.0 625.0,91.2 637.5,85.4 650.0,81.8 662.5,80.6 675.0,81.8 687.5,85.4 700.0,91.2 712.5,99.0 725.0,108.8 737.5,120.1 750.0,132.6 762.5,146.2 775.0,160.3 787.5,174.8 800.0,189.3 812.5,203.5 825.0,217.2 837.5,230.2 850.0,242.3 862.5,253.4 875.0,263.6 887.5,272.6 900.0,280.6 912.5,287.6 925.0,293.6 937.5,298.7 950.0,303.0 962.5,306.6 975.0,309.5 987.5,311.9 1000.0,313.7 1012.5,315.3 1025.0,316.4 1037.5,317.3 1050.0,318.0 1062.5,318.6 1075.0,319.0 1087.5,319.3 1100.0,319.5" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="537.5" y1="80.6" x2="537.5" y2="320" stroke="#8a97a5" stroke-width="2" stroke-dasharray="6 6"/>
+      <line x1="662.5" y1="80.6" x2="662.5" y2="320" stroke="#8a97a5" stroke-width="2" stroke-dasharray="6 6"/>
+    </svg>
+    <span class="fl fl-sub" style="left:44.79%;top:92.00%">$0$</span>
+    <span class="fl fl-sub" style="left:55.21%;top:92.00%">$1$</span>
+    <span class="fl fl-grey fl-r" style="left:41.00%;top:12.00%">$Q$: law of $M(D')$</span>
+    <span class="fl fl-blue fl-l" style="left:59.00%;top:12.00%">$P$: law of $M(D)$</span>
+  </div>
+  <p>Same shape, shifted mean: every output is possible under both</p>
+  <div class="cite">Exact densities, illustrative values; diagram by the speaker (checks/w4l_check.py)</div>
+</div>
+
+<!-- S06a — The Log Ratio Grows Linearly -->
+<div class="slide" data-slide-id="S06a">
+  <h2>The Log Ratio Grows Linearly</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\ln\frac{p(y)}{q(y)} = \frac{y^2 - (y-1)^2}{2} = y - \tfrac12 \qquad (\sigma = 1)$$</div>
+  <!-- Line L(y) = y - 1/2 on y in [-3, 4]: X = 100 + 115 (y + 3), Y = 130 - 30 L.
+       Level eps = 1 crosses at y = 1.5 (X = 617.5). -->
+  <div class="w4l-fig" style="max-width:700px">
+    <svg viewBox="0 0 1000 260">
+      <rect x="617.5" y="20" width="287.5" height="220" fill="#d94040" fill-opacity="0.10"/>
+      <line x1="80" y1="130" x2="925" y2="130" stroke="#5a6673" stroke-width="2.5"/>
+      <line x1="100" y1="100" x2="905" y2="100" stroke="#d94040" stroke-width="2.5" stroke-dasharray="10 7"/>
+      <line x1="100" y1="235" x2="905" y2="25" stroke="#003876" stroke-width="5"/>
+      <line x1="617.5" y1="20" x2="617.5" y2="240" stroke="#d94040" stroke-width="2" stroke-dasharray="4 6"/>
+    </svg>
+    <span class="fl fl-blue fl-l" style="left:72.00%;top:8.00%">$L(y)$</span>
+    <span class="fl fl-sub fl-red fl-r" style="left:7.00%;top:38.50%">$\varepsilon = 1$</span>
+    <span class="fl fl-sub fl-r" style="left:7.00%;top:50.00%">$0$</span>
+    <span class="fl fl-sub fl-red" style="left:76.00%;top:76.00%">$y > \varepsilon + \tfrac12$</span>
+  </div>
+  <div class="highlight">The ratio is unbounded: past $y = \varepsilon + \tfrac12$ it exceeds $e^{\varepsilon}$</div>
+  <div class="cite">Normalizers cancel (same $\sigma$); derivation by the speaker</div>
+</div>
+
+<!-- S06b — A Tail Event Breaks Every ε -->
+<div class="slide" data-slide-id="S06b">
+  <h2>A Tail Event Breaks Every $\varepsilon$</h2>
+  <div class="divider"></div>
+  <p>Fix any $\varepsilon \ge 0$ and take the event $S = \{\,y : y > \varepsilon + \tfrac12\,\}$</p>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">on $S$: $p(y) > e^{\varepsilon} q(y)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$Q(S) > 0$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$P(S) > e^{\varepsilon} Q(S)$</div>
+  </div>
+  <div class="math-block">$$P(S) - e^{\varepsilon}Q(S) = \int_S \big(p(y) - e^{\varepsilon} q(y)\big)\,dy \;>\; 0$$</div>
+  <div class="highlight">No finite $\varepsilon$ works: we need slack, not a larger $\varepsilon$</div>
+  <div class="cite">Derivation by the speaker; Dwork &amp; Roth 2014, App. A</div>
+</div>
+
+<!-- S07 — Approximate Differential Privacy -->
+<div class="slide" data-slide-id="S07">
+  <h2>Approximate Differential Privacy</h2>
+  <div class="divider"></div>
+  <div class="card w4l-card">
+    <h3>Definition ($(\varepsilon,\delta)$-differential privacy).</h3>
+    <p>Fixed $n$; $D \simeq D'$ replace one record; $\varepsilon \ge 0$, $\;0 \le \delta \lt 1$</p>
+    <p>$M$ is $(\varepsilon,\delta)$-DP if, for every ordered pair $D \simeq D'$ and every event $S$,</p>
+    <div class="math-block">$$\Pr[M(D)\in S] \;\le\; e^{\varepsilon}\,\Pr[M(D')\in S] + \delta$$</div>
+  </div>
+  <div class="highlight">$\delta = 0$ recovers pure $\varepsilon$-DP</div>
+  <div class="cite">Dwork et al., &ldquo;Our Data, Ourselves&rdquo;, EUROCRYPT 2006; Dwork &amp; Roth 2014, Def. 2.4</div>
+</div>
+
+<!-- S08 — Multiplicative Versus Additive Slack -->
+<div class="slide" data-slide-id="S08">
+  <h2>Multiplicative Versus Additive Slack</h2>
+  <div class="divider"></div>
+  <p>Write $P(S) = \Pr[M(D)\in S]$ and $Q(S) = \Pr[M(D')\in S]$</p>
+  <div class="w4l-two">
+    <div>
+      <h3>Event with $Q(S) = 0$</h3>
+      <div class="diagram-box">pure DP: $P(S) = 0$</div>
+      <div class="w4l-down">&darr;</div>
+      <div class="diagram-box filled">with slack: $P(S) \le \delta$</div>
+    </div>
+    <div>
+      <h3>Event with $Q(S) > 0$</h3>
+      <div class="diagram-box">$e^{\varepsilon}$ scales $Q(S)$</div>
+      <div class="w4l-down">&darr;</div>
+      <div class="diagram-box filled">$\delta$ adds a fixed amount</div>
+    </div>
+  </div>
+  <div class="highlight">$e^{\varepsilon}$ matters for likely events; $\delta$ matters for rare ones</div>
+  <div class="cite">Diagram by the speaker; Dwork &amp; Roth 2014, Def. 2.4</div>
+</div>
+
+<!-- S09a — Dataset-or-Bot Is (0, δ)-DP -->
+<div class="slide" data-slide-id="S09a">
+  <h2>Dataset-or-Bot Is $(0, \delta)$-DP</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">dataset $D$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">coin: heads w.p. $\delta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">heads: publish $D$ &middot; tails: $\bot$</div>
+  </div>
+  <div class="math-block">$$\Pr[M(D)\in S] = \delta\,\mathbf 1[D\in S] + (1-\delta)\,\mathbf 1[\bot\in S] \;\le\; \Pr[M(D')\in S] + \delta$$</div>
+  <p>Equality at $S = \{D\}$: the slack $\delta$ is used in full</p>
+  <div class="highlight">Satisfies the definition, yet leaks every record with probability $\delta$</div>
+  <div class="cite">Example from the course baseline; check by the speaker (checks/w4l_check.py)</div>
+</div>
+
+<!-- S09b — δ Is Slack, Not Always a Leak Probability -->
+<div class="slide" data-slide-id="S09b">
+  <h2>$\delta$ Is Slack, Not Always a Leak Probability</h2>
+  <div class="divider"></div>
+  <p>Two outputs, $\varepsilon = 0$: the worst event gap is $0.55 - 0.45 = 0.1$</p>
+  <table class="w4l-tab">
+    <tr><th>output</th><th>$P$</th><th>$Q$</th><th>$L = \ln(p/q)$</th></tr>
+    <tr><td>$1$</td><td>$0.55$</td><td>$0.45$</td><td class="w4l-hi">$> 0$</td></tr>
+    <tr><td>$0$</td><td>$0.45$</td><td>$0.55$</td><td>$\lt 0$</td></tr>
+  </table>
+  <div class="highlight">$(0, 0.1)$-DP, yet $\Pr[L(Y) > 0] = 0.55$: $\delta$ is not this tail</div>
+  <div class="cite">Our calculation (checks/w4l_check.py); Dwork &amp; Roth 2014, Def. 2.4</div>
+</div>
+
+<!-- S10 — Privacy Loss -->
+<div class="slide section-slide left w4l-sec" data-slide-id="S10">
+  <div class="section-num">02</div>
+  <h1>Privacy Loss</h1>
+  <div class="divider"></div>
+  <p class="subtitle">A log ratio and its tail</p>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">output $y$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\ln \dfrac{p(y)}{q(y)}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">tail beyond $\varepsilon$</div>
+  </div>
+</div>
+
+<!-- S11 — Two Laws, One Output -->
+<div class="slide" data-slide-id="S11">
+  <h2>Two Laws, One Output</h2>
+  <div class="divider"></div>
+  <div class="w4l-two">
+    <div>
+      <h3>Dataset $D$</h3>
+      <div class="diagram-box">run $M$ on $D$</div>
+      <div class="w4l-down">&darr;</div>
+      <div class="diagram-box filled">law $P$, density $p$</div>
+    </div>
+    <div>
+      <h3>Neighbour $D'$</h3>
+      <div class="diagram-box">run $M$ on $D'$</div>
+      <div class="w4l-down">&darr;</div>
+      <div class="diagram-box filled">law $Q$, density $q$</div>
+    </div>
+  </div>
+  <p style="margin-top:18px">Observer sees one output $y$ and asks: which law produced it?</p>
+  <div class="highlight">Evidence for $D$ over $D'$ at $y$: the ratio $p(y)/q(y)$</div>
+  <div class="cite">Diagram by the speaker; Mironov, &ldquo;R&eacute;nyi Differential Privacy&rdquo;, CSF 2017, &sect;II</div>
+</div>
+
+<!-- S12 — The Privacy Loss Is a Log-Density Ratio -->
+<div class="slide" data-slide-id="S12">
+  <h2>The Privacy Loss Is a Log-Density Ratio</h2>
+  <div class="divider"></div>
+  <div class="card w4l-card">
+    <h3>Definition (privacy loss).</h3>
+    <div class="math-block">$$L(y) = \ln\frac{p(y)}{q(y)}, \qquad \text{random loss } L(Y),\;\; Y \sim P$$</div>
+  </div>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">$L > 0$: favours $D$</div>
+    <div class="diagram-box">$L = 0$: no evidence</div>
+    <div class="diagram-box">$L \lt 0$: favours $D'$</div>
+  </div>
+  <p>Shifted Gaussians, $\sigma = 1$: $\;L(y) = y - \tfrac12$, so $L(Y) \sim \mathcal N(\tfrac12, 1)$</p>
+  <div class="cite">Mironov, CSF 2017, &sect;II; Dwork &amp; Roth 2014, App. A</div>
+</div>
+
+<!-- S13 — Pure DP Bounds the Loss Almost Surely -->
+<div class="slide" data-slide-id="S13">
+  <h2>Pure DP Bounds the Loss Almost Surely</h2>
+  <div class="divider"></div>
+  <div class="card w4l-card">
+    <h3>Claim.</h3>
+    <p>If $M$ is $\varepsilon$-DP, then $\;-\varepsilon \le L(Y) \le \varepsilon\;$ with probability $1$</p>
+  </div>
+  <p><strong>Upper:</strong> let $S = \{p > e^{\varepsilon} q\}$. If $P(S) > 0$, then $P(S) > e^{\varepsilon} Q(S)$: contradiction</p>
+  <p><strong>Lower:</strong> same argument for the pair $(D', D)$ with $\{q > e^{\varepsilon} p\}$</p>
+  <div class="highlight">Gaussian: $L(Y) \sim \mathcal N(\tfrac12, 1)$ is unbounded, so no pure DP</div>
+  <div class="cite">Derivation by the speaker; corrects the baseline's &ldquo;for all $y$&rdquo; to &ldquo;almost surely&rdquo;</div>
+</div>
+
+<!-- S14 — A Loss Tail Bound Is Sufficient -->
+<div class="slide" data-slide-id="S14">
+  <h2>A Loss Tail Bound Is Sufficient</h2>
+  <div class="divider"></div>
+  <div class="card w4l-card">
+    <h3>Lemma (tail bound implies approximate DP).</h3>
+    <p>Suppose $P, Q$ have densities $p, q > 0$ for every ordered pair $D \simeq D'$. If</p>
+    <div class="math-block">$$\Pr_{Y\sim P}\big[L(Y) > \varepsilon\big] \le \delta \quad \text{for every ordered pair},$$</div>
+    <p>then $M$ is $(\varepsilon,\delta)$-DP.</p>
+  </div>
+  <div class="highlight">Sufficient, not equivalent: the two-output example is $(0, 0.1)$-DP with tail $0.55$</div>
+  <div class="cite">Dwork &amp; Roth 2014, App. A; Mironov, CSF 2017, &sect;II</div>
+</div>
+
+<!-- S15 — The Loss Law Has a Tail -->
+<div class="slide" data-slide-id="S15">
+  <h2>The Loss Law Has a Tail</h2>
+  <div class="divider"></div>
+  <p>Shifted Gaussians ($a = 1$): $\;L(Y) \sim \mathcal N(\tfrac12, 1)$; level $\varepsilon = 1$</p>
+  <!-- Exact density of N(1/2, 1), x in [-3, 4.5]: X = 100 + (1000/7.5)(x + 3), Y = 320 - 600 pdf(x).
+       Tail x > 1 shaded. Polylines from checks/w4l_check.py --plots (B_L, B_tail). -->
+  <div class="w4l-fig" style="max-width:920px">
+    <svg viewBox="0 0 1200 380">
+      <polygon points="633.3,320 633.3,108.8 646.7,120.1 660.0,132.6 673.3,146.2 686.7,160.3 700.0,174.8 713.3,189.3 726.7,203.5 740.0,217.2 753.3,230.2 766.7,242.3 780.0,253.4 793.3,263.6 806.7,272.6 820.0,280.6 833.3,287.6 846.7,293.6 860.0,298.7 873.3,303.0 886.7,306.6 900.0,309.5 913.3,311.9 926.7,313.7 940.0,315.3 953.3,316.4 966.7,317.3 980.0,318.0 993.3,318.6 1006.7,319.0 1020.0,319.3 1033.3,319.5 1046.7,319.6 1060.0,319.7 1073.3,319.8 1086.7,319.9 1100.0,319.9 1100.0,320" fill="#d94040" fill-opacity="0.25"/>
+      <line x1="80" y1="320" x2="1120" y2="320" stroke="#5a6673" stroke-width="2.5"/>
+      <polyline points="100.0,319.5 113.3,319.3 126.7,319.0 140.0,318.6 153.3,318.0 166.7,317.3 180.0,316.4 193.3,315.3 206.7,313.7 220.0,311.9 233.3,309.5 246.7,306.6 260.0,303.0 273.3,298.7 286.7,293.6 300.0,287.6 313.3,280.6 326.7,272.6 340.0,263.6 353.3,253.4 366.7,242.3 380.0,230.2 393.3,217.2 406.7,203.5 420.0,189.3 433.3,174.8 446.7,160.3 460.0,146.2 473.3,132.6 486.7,120.1 500.0,108.8 513.3,99.0 526.7,91.2 540.0,85.4 553.3,81.8 566.7,80.6 580.0,81.8 593.3,85.4 606.7,91.2 620.0,99.0 633.3,108.8 646.7,120.1 660.0,132.6 673.3,146.2 686.7,160.3 700.0,174.8 713.3,189.3 726.7,203.5 740.0,217.2 753.3,230.2 766.7,242.3 780.0,253.4 793.3,263.6 806.7,272.6 820.0,280.6 833.3,287.6 846.7,293.6 860.0,298.7 873.3,303.0 886.7,306.6 900.0,309.5 913.3,311.9 926.7,313.7 940.0,315.3 953.3,316.4 966.7,317.3 980.0,318.0 993.3,318.6 1006.7,319.0 1020.0,319.3 1033.3,319.5 1046.7,319.6 1060.0,319.7 1073.3,319.8 1086.7,319.9 1100.0,319.9" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="566.7" y1="80.6" x2="566.7" y2="320" stroke="#8a97a5" stroke-width="2" stroke-dasharray="6 6"/>
+      <line x1="500" y1="310" x2="500" y2="330" stroke="#5a6673" stroke-width="3"/>
+      <line x1="633.3" y1="310" x2="633.3" y2="330" stroke="#d94040" stroke-width="3"/>
+    </svg>
+    <span class="fl fl-sub" style="left:41.67%;top:92.00%">$0$</span>
+    <span class="fl fl-sub fl-red" style="left:55.50%;top:92.00%">$\varepsilon = 1$</span>
+    <span class="fl fl-sub fl-blue fl-r" style="left:45.50%;top:16.00%">mean $\tfrac12$</span>
+    <span class="fl fl-red fl-l" style="left:64.00%;top:55.00%">$\Pr[L(Y) > 1] \approx 0.31$</span>
+  </div>
+  <p>Lemma: this pair satisfies the event bound with $\delta = 0.31$</p>
+  <div class="cite">Exact density, illustrative ($\sigma$ too small for a useful $\delta$); diagram by the speaker</div>
+</div>
+
+<!-- S16 — Proof Route: Split by the Loss -->
+<div class="slide" data-slide-id="S16">
+  <h2>Proof Route: Split by the Loss</h2>
+  <div class="divider"></div>
+  <p>Target, for a fixed ordered pair and every event $S$:</p>
+  <div class="math-block">$$P(S) \;\le\; e^{\varepsilon}\,Q(S) + \delta$$</div>
+  <div class="w4l-steps">
+    <p><span class="w4l-step">1</span><strong>Partition:</strong> good outputs $G = \{L \le \varepsilon\}$ and the rest</p>
+    <p><span class="w4l-step">2</span><strong>Rare part:</strong> outside $G$, use the tail bound</p>
+    <p><span class="w4l-step">3</span><strong>Good part:</strong> inside $G$, integrate the ratio</p>
+    <p><span class="w4l-step">4</span><strong>Combine:</strong> add the two pieces</p>
+  </div>
+  <div class="cite">Proof structure follows Dwork &amp; Roth 2014, App. A</div>
+</div>
+
+<!-- S17 — Proof, Step 1: Partition the Event -->
+<div class="slide" data-slide-id="S17">
+  <h2>Proof, Step 1: Partition the Event</h2>
+  <div class="divider"></div>
+  <p>Good set: where the ratio is already controlled</p>
+  <div class="math-block">$$G = \{\,y : p(y) \le e^{\varepsilon} q(y)\,\} = \{\,y : L(y) \le \varepsilon\,\}$$</div>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">event $S$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$S \cap G$: ratio $\le e^{\varepsilon}$</div>
+    <div class="diagram-arrow">+</div>
+    <div class="diagram-box filled">$S \setminus G$: loss $> \varepsilon$</div>
+  </div>
+  <div class="math-block">$$P(S) = P(S \cap G) + P(S \setminus G)$$</div>
+  <div class="cite">Derivation by the speaker; Dwork &amp; Roth 2014, App. A</div>
+</div>
+
+<!-- S18 — Proof, Step 2: Bound the Rare Part -->
+<div class="slide" data-slide-id="S18">
+  <h2>Proof, Step 2: Bound the Rare Part</h2>
+  <div class="divider"></div>
+  <p>$S \setminus G$ sits inside the whole bad set $\{L > \varepsilon\}$</p>
+  <div class="math-block">$$P(S \setminus G) \;\le\; P(\{L > \varepsilon\}) \;=\; \Pr_{Y\sim P}\big[L(Y) > \varepsilon\big] \;\le\; \delta$$</div>
+  <div class="highlight">The tail hypothesis is used only here</div>
+  <p class="muted">The bound ignores $S$: any event pays at most $\delta$ for bad outputs</p>
+  <div class="cite">Derivation by the speaker; Dwork &amp; Roth 2014, App. A</div>
+</div>
+
+<!-- S19 — Proof, Step 3: Integrate the Ratio -->
+<div class="slide" data-slide-id="S19">
+  <h2>Proof, Step 3: Integrate the Ratio</h2>
+  <div class="divider"></div>
+  <p>On $G$: $\;p(y) \le e^{\varepsilon} q(y)$ for every $y$</p>
+  <div class="math-block">$$P(S \cap G) = \int_{S\cap G} p(y)\,dy \;\le\; e^{\varepsilon}\int_{S\cap G} q(y)\,dy \;\le\; e^{\varepsilon} Q(S)$$</div>
+  <div class="highlight">Last step: $S \cap G \subseteq S$ and $q \ge 0$</div>
+  <div class="cite">Derivation by the speaker; Dwork &amp; Roth 2014, App. A</div>
+</div>
+
+<!-- S20 — Proof, Step 4: Combine -->
+<div class="slide" data-slide-id="S20">
+  <h2>Proof, Step 4: Combine</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} P(S) &\stackrel{(1)\ \text{partition}}{=} P(S \cap G) + P(S \setminus G) \\ &\stackrel{(2)\ \text{rare}}{\le} P(S \cap G) + \Pr[L(Y) > \varepsilon] \;\le\; P(S \cap G) + \delta \\ &\stackrel{(3)\ \text{good}}{\le} e^{\varepsilon}\,Q(S) + \delta \end{aligned}$$</div>
+  <div class="highlight">Every event $S$, every ordered pair: $M$ is $(\varepsilon,\delta)$-DP &nbsp;$\blacksquare$</div>
+  <div class="cite">Recap of steps 1&ndash;3; derivation by the speaker</div>
+</div>
+
+<!-- S21 — Keep the Two Directions Distinct -->
+<div class="slide" data-slide-id="S21">
+  <h2>Keep the Two Directions Distinct</h2>
+  <div class="divider"></div>
+  <p>Each ordered pair has its own loss and its own bad set ($\varepsilon = 1$)</p>
+  <!-- Same exact densities as S05: X = 100 + 125 (x + 3.5), Y = 320 - 600 pdf(x).
+       (D, D'): L = y - 1/2 > 1 iff y > 1.5, P-mass shaded (A_Ptail).
+       (D', D): ln(q/p) = 1/2 - y > 1 iff y < -0.5, Q-mass shaded (A_Qtail). -->
+  <div class="w4l-fig" style="max-width:900px">
+    <svg viewBox="0 0 1200 380">
+      <polygon points="725.0,320 725.0,108.8 737.5,120.1 750.0,132.6 762.5,146.2 775.0,160.3 787.5,174.8 800.0,189.3 812.5,203.5 825.0,217.2 837.5,230.2 850.0,242.3 862.5,253.4 875.0,263.6 887.5,272.6 900.0,280.6 912.5,287.6 925.0,293.6 937.5,298.7 950.0,303.0 962.5,306.6 975.0,309.5 987.5,311.9 1000.0,313.7 1012.5,315.3 1025.0,316.4 1037.5,317.3 1050.0,318.0 1062.5,318.6 1075.0,319.0 1087.5,319.3 1100.0,319.5 1100.0,320" fill="#003876" fill-opacity="0.28"/>
+      <polygon points="100.0,320 100.0,319.5 112.5,319.3 125.0,319.0 137.5,318.6 150.0,318.0 162.5,317.3 175.0,316.4 187.5,315.3 200.0,313.7 212.5,311.9 225.0,309.5 237.5,306.6 250.0,303.0 262.5,298.7 275.0,293.6 287.5,287.6 300.0,280.6 312.5,272.6 325.0,263.6 337.5,253.4 350.0,242.3 362.5,230.2 375.0,217.2 387.5,203.5 400.0,189.3 412.5,174.8 425.0,160.3 437.5,146.2 450.0,132.6 462.5,120.1 475.0,108.8 475.0,320" fill="#5a6673" fill-opacity="0.28"/>
+      <line x1="80" y1="320" x2="1120" y2="320" stroke="#5a6673" stroke-width="2.5"/>
+      <polyline points="100.0,319.5 112.5,319.3 125.0,319.0 137.5,318.6 150.0,318.0 162.5,317.3 175.0,316.4 187.5,315.3 200.0,313.7 212.5,311.9 225.0,309.5 237.5,306.6 250.0,303.0 262.5,298.7 275.0,293.6 287.5,287.6 300.0,280.6 312.5,272.6 325.0,263.6 337.5,253.4 350.0,242.3 362.5,230.2 375.0,217.2 387.5,203.5 400.0,189.3 412.5,174.8 425.0,160.3 437.5,146.2 450.0,132.6 462.5,120.1 475.0,108.8 487.5,99.0 500.0,91.2 512.5,85.4 525.0,81.8 537.5,80.6 550.0,81.8 562.5,85.4 575.0,91.2 587.5,99.0 600.0,108.8 612.5,120.1 625.0,132.6 637.5,146.2 650.0,160.3 662.5,174.8 675.0,189.3 687.5,203.5 700.0,217.2 712.5,230.2 725.0,242.3 737.5,253.4 750.0,263.6 762.5,272.6 775.0,280.6 787.5,287.6 800.0,293.6 812.5,298.7 825.0,303.0 837.5,306.6 850.0,309.5 862.5,311.9 875.0,313.7 887.5,315.3 900.0,316.4 912.5,317.3 925.0,318.0 937.5,318.6 950.0,319.0 962.5,319.3 975.0,319.5 987.5,319.6 1000.0,319.7 1012.5,319.8 1025.0,319.9 1037.5,319.9 1050.0,319.9 1062.5,320.0 1075.0,320.0 1087.5,320.0 1100.0,320.0" fill="none" stroke="#5a6673" stroke-width="4" stroke-dasharray="12 8" stroke-linejoin="round"/>
+      <polyline points="100.0,320.0 112.5,320.0 125.0,320.0 137.5,320.0 150.0,319.9 162.5,319.9 175.0,319.9 187.5,319.8 200.0,319.7 212.5,319.6 225.0,319.5 237.5,319.3 250.0,319.0 262.5,318.6 275.0,318.0 287.5,317.3 300.0,316.4 312.5,315.3 325.0,313.7 337.5,311.9 350.0,309.5 362.5,306.6 375.0,303.0 387.5,298.7 400.0,293.6 412.5,287.6 425.0,280.6 437.5,272.6 450.0,263.6 462.5,253.4 475.0,242.3 487.5,230.2 500.0,217.2 512.5,203.5 525.0,189.3 537.5,174.8 550.0,160.3 562.5,146.2 575.0,132.6 587.5,120.1 600.0,108.8 612.5,99.0 625.0,91.2 637.5,85.4 650.0,81.8 662.5,80.6 675.0,81.8 687.5,85.4 700.0,91.2 712.5,99.0 725.0,108.8 737.5,120.1 750.0,132.6 762.5,146.2 775.0,160.3 787.5,174.8 800.0,189.3 812.5,203.5 825.0,217.2 837.5,230.2 850.0,242.3 862.5,253.4 875.0,263.6 887.5,272.6 900.0,280.6 912.5,287.6 925.0,293.6 937.5,298.7 950.0,303.0 962.5,306.6 975.0,309.5 987.5,311.9 1000.0,313.7 1012.5,315.3 1025.0,316.4 1037.5,317.3 1050.0,318.0 1062.5,318.6 1075.0,319.0 1087.5,319.3 1100.0,319.5" fill="none" stroke="#003876" stroke-width="5" stroke-linejoin="round"/>
+      <line x1="725" y1="310" x2="725" y2="330" stroke="#003876" stroke-width="3"/>
+      <line x1="475" y1="310" x2="475" y2="330" stroke="#5a6673" stroke-width="3"/>
+    </svg>
+    <span class="fl fl-sub fl-blue" style="left:60.42%;top:92.00%">$1.5$</span>
+    <span class="fl fl-sub fl-grey" style="left:39.58%;top:92.00%">$-0.5$</span>
+    <span class="fl fl-blue fl-l" style="left:70.00%;top:40.00%">$(D, D')$: $P$-mass of $y > 1.5$</span>
+    <span class="fl fl-grey fl-r" style="left:30.00%;top:40.00%">$(D', D)$: $Q$-mass of $y \lt -0.5$</span>
+  </div>
+  <div class="highlight">Both masses are $\approx 0.31$ here by symmetry; check both pairs anyway</div>
+  <div class="cite">Exact densities, illustrative values; diagram by the speaker (checks/w4l_check.py)</div>
+</div>
+
+<!-- S22 — Gaussian Noise -->
+<div class="slide section-slide left w4l-sec" data-slide-id="S22">
+  <div class="section-num">03</div>
+  <h1>Gaussian Noise</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Euclidean sensitivity and a complete proof</p>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">$\Delta_2$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$+\,\mathcal N(0,\sigma^2 I_d)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$(\varepsilon,\delta)$-DP</div>
+  </div>
+</div>
+
+<!-- S23 — Euclidean Sensitivity -->
+<div class="slide" data-slide-id="S23">
+  <h2>Euclidean Sensitivity</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$f : \mathcal X^n \to \mathbb R^d, \qquad \Delta_2 = \sup_{D \simeq D'} \big\|f(D) - f(D')\big\|_2$$</div>
+  <!-- Ball of radius Delta_2 (r = 125) around f(D') at (380, 150); f(D) at distance 0.8 r in direction (0.8, -0.6). -->
+  <div class="w4l-fig" style="max-width:900px">
+    <svg viewBox="0 0 1000 300">
+      <circle cx="380" cy="150" r="125" fill="#003876" fill-opacity="0.06" stroke="#003876" stroke-width="3" stroke-dasharray="10 7"/>
+      <line x1="380" y1="150" x2="255" y2="150" stroke="#5a6673" stroke-width="3"/>
+      <line x1="380" y1="150" x2="460" y2="90" stroke="#003876" stroke-width="4"/>
+      <circle cx="380" cy="150" r="9" fill="#5a6673"/>
+      <circle cx="460" cy="90" r="9" fill="#003876"/>
+    </svg>
+    <span class="fl fl-sub fl-grey" style="left:38.00%;top:63.00%">$f(D')$</span>
+    <span class="fl fl-sub fl-blue fl-l" style="left:51.50%;top:22.00%">$f(D)$</span>
+    <span class="fl fl-sub fl-grey" style="left:31.70%;top:41.00%">$\Delta_2$</span>
+    <span class="fl fl-sub fl-l" style="left:54.00%;top:80.00%">every neighbour lands in this ball</span>
+  </div>
+  <p class="muted">Laplace used $\Delta_1$ with $\|\cdot\|_1$; Gaussian uses the length $\|\cdot\|_2$</p>
+  <div class="cite">Dwork &amp; Roth 2014, Thm. 3.22; diagram by the speaker</div>
+</div>
+
+<!-- S24 — The Gaussian Noise Mechanism -->
+<div class="slide" data-slide-id="S24">
+  <h2>The Gaussian Noise Mechanism</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">dataset $D$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">query $f(D)\in\mathbb R^d$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$f(D) + Z$</div>
+  </div>
+  <div class="math-block">$$M(D) = f(D) + Z, \qquad Z \sim \mathcal N(0, \sigma^2 I_d), \quad Z \text{ independent of } D$$</div>
+  <p>Coordinates of $Z$: independent, each $\mathcal N(0,\sigma^2)$</p>
+  <div class="highlight">The question: how large must $\sigma$ be for given $\varepsilon, \delta, \Delta_2$?</div>
+  <div class="cite">Dwork &amp; Roth 2014, Thm. 3.22; diagram by the speaker</div>
+</div>
+
+<!-- S25 — The Gaussian Mechanism Theorem -->
+<div class="slide" data-slide-id="S25">
+  <h2>The Gaussian Mechanism Theorem</h2>
+  <div class="divider"></div>
+  <div class="card w4l-card">
+    <h3>Theorem (Gaussian mechanism, classical scale).</h3>
+    <p>Let $0 \lt \Delta_2 \lt \infty$, $\;0 \lt \varepsilon \lt 1$, $\;0 \lt \delta \le \tfrac12$, and</p>
+    <div class="math-block">$$\sigma \;\ge\; \frac{c\,\Delta_2}{\varepsilon}, \qquad c = \sqrt{2\ln(1.25/\delta)}$$</div>
+    <p>Then $M(D) = f(D) + Z$, $\;Z \sim \mathcal N(0,\sigma^2 I_d)$, is $(\varepsilon,\delta)$-DP.</p>
+  </div>
+  <div class="highlight">A sufficient scale on a stated range, not the smallest one</div>
+  <div class="cite">Dwork &amp; Roth 2014, Thm. 3.22 and App. A; range $\delta \le \tfrac12$ for the proof given here</div>
+</div>
+
+<!-- S26 — Only the Shift Matters -->
+<div class="slide" data-slide-id="S26">
+  <h2>Only the Shift Matters</h2>
+  <div class="divider"></div>
+  <!-- Two spherical noise clouds (level circles r = 60, 120) around u' = (360, 262) and u = (680, 132); viewBox height 400 keeps both outer contours and strokes inside; displacement v = u - u'. -->
+  <div class="w4l-fig" style="max-width:820px">
+    <svg viewBox="0 0 1000 400">
+      <circle cx="360" cy="262" r="120" fill="none" stroke="#5a6673" stroke-width="2.5" stroke-dasharray="9 7"/>
+      <circle cx="360" cy="262" r="60" fill="none" stroke="#5a6673" stroke-width="2.5" stroke-dasharray="9 7"/>
+      <circle cx="680" cy="132" r="120" fill="none" stroke="#003876" stroke-width="3"/>
+      <circle cx="680" cy="132" r="60" fill="none" stroke="#003876" stroke-width="3"/>
+      <line x1="360" y1="262" x2="659.6" y2="140.3" stroke="#d94040" stroke-width="4"/>
+      <polygon points="680,132 663.4,149.6 655.8,131.0" fill="#d94040"/>
+      <circle cx="360" cy="262" r="8" fill="#5a6673"/>
+      <circle cx="680" cy="132" r="8" fill="#003876"/>
+    </svg>
+    <span class="fl fl-sub fl-grey fl-r" style="left:23.00%;top:65.50%">$u' = f(D')$</span>
+    <span class="fl fl-sub fl-blue fl-l" style="left:81.00%;top:33.00%">$u = f(D)$</span>
+    <span class="fl fl-red" style="left:53.00%;top:58.00%">$v$</span>
+  </div>
+  <p>Spherical noise looks the same in every direction</p>
+  <div class="highlight">Privacy depends on $u$ and $u'$ only through $\|v\|_2 = \|u - u'\|_2$</div>
+  <div class="cite">Intuition picture, proved in steps 1&ndash;2; diagram by the speaker</div>
+</div>
+
+<!-- S27 — Proof Route: Loss, Law, Tail, Scale -->
+<div class="slide" data-slide-id="S27">
+  <h2>Proof Route: Loss, Law, Tail, Scale</h2>
+  <div class="divider"></div>
+  <p>Goal: $\Pr[L(Y) > \varepsilon] \le \delta$ for every ordered pair; then apply the tail lemma</p>
+  <div class="w4l-steps">
+    <p><span class="w4l-step">1</span><strong>Log ratio:</strong> compute $L(y)$ for two Gaussians</p>
+    <p><span class="w4l-step">2</span><strong>Loss law:</strong> $L(Y)$ is Gaussian, mean $a^2/2$, variance $a^2$</p>
+    <p><span class="w4l-step">3</span><strong>Tail bound:</strong> a usable bound on $\Pr[N > t]$</p>
+    <p><span class="w4l-step">4</span><strong>Scale choice:</strong> check the threshold, keep the correction</p>
+  </div>
+  <div class="highlight">Start with $d = 1$; vectors reduce to the same law</div>
+  <div class="cite">Proof structure follows Dwork &amp; Roth 2014, App. A, with the threshold correction kept</div>
+</div>
+
+<!-- S28 — Step 1: Cancel the Normalizers -->
+<div class="slide" data-slide-id="S28">
+  <h2>Step 1: Cancel the Normalizers</h2>
+  <div class="divider"></div>
+  <p>Scalar case: centres $u = f(D)$, $\;u' = f(D')$, same $\sigma$</p>
+  <div class="math-block" style="margin:8px 0;">$$p(y) = \frac{1}{\sqrt{2\pi\sigma^2}}\,e^{-(y-u)^2/(2\sigma^2)}, \qquad q(y) = \frac{1}{\sqrt{2\pi\sigma^2}}\,e^{-(y-u')^2/(2\sigma^2)}$$</div>
+  <div class="math-block" style="margin:8px 0;">$$L(y) = \ln\frac{p(y)}{q(y)} = \frac{(y-u')^2 - (y-u)^2}{2\sigma^2}$$</div>
+  <div class="highlight">Equal variances: the prefactors cancel exactly</div>
+  <div class="cite">Derivation by the speaker; Dwork &amp; Roth 2014, App. A</div>
+</div>
+
+<!-- S29 — Step 1: Cancel the Quadratic Terms -->
+<div class="slide" data-slide-id="S29">
+  <h2>Step 1: Cancel the Quadratic Terms</h2>
+  <div class="divider"></div>
+  <p>Difference of squares: the $y^2$ terms cancel</p>
+  <div class="math-block" style="margin:8px 0;">$$(y-u')^2 - (y-u)^2 = (u-u')(2y - u - u') = 2(u-u')(y-u) + (u-u')^2$$</div>
+  <div class="math-block" style="margin:8px 0;">$$L(y) = \frac{(u-u')(y-u)}{\sigma^2} + \frac{(u-u')^2}{2\sigma^2}$$</div>
+  <div class="highlight">The loss is linear in the output $y$</div>
+  <div class="cite">Derivation by the speaker; Dwork &amp; Roth 2014, App. A</div>
+</div>
+
+<!-- S30 — Step 2: Substitute the Output -->
+<div class="slide" data-slide-id="S30">
+  <h2>Step 2: Substitute the Output</h2>
+  <div class="divider"></div>
+  <p>Under $P$: $\;Y = u + Z$ with $Z \sim \mathcal N(0,\sigma^2)$, so $Y - u = Z$</p>
+  <div class="math-block">$$L(Y) = \frac{(u-u')\,Z}{\sigma^2} + \frac{(u-u')^2}{2\sigma^2}$$</div>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">random part: $(u-u')Z/\sigma^2$</div>
+    <div class="diagram-arrow">+</div>
+    <div class="diagram-box filled">constant: $(u-u')^2/(2\sigma^2)$</div>
+  </div>
+  <div class="cite">Derivation by the speaker; Dwork &amp; Roth 2014, App. A</div>
+</div>
+
+<!-- S31 — Step 2: Read the Loss Law -->
+<div class="slide" data-slide-id="S31">
+  <h2>Step 2: Read the Loss Law</h2>
+  <div class="divider"></div>
+  <p>A multiple of a centred Gaussian is a centred Gaussian</p>
+  <div class="math-block" style="margin:8px 0;">$$\frac{(u-u')Z}{\sigma^2} \sim \mathcal N\Big(0, \frac{(u-u')^2}{\sigma^2}\Big), \qquad a = \frac{|u-u'|}{\sigma}$$</div>
+  <div class="math-block" style="margin:8px 0;">$$L(Y) \sim \mathcal N\big(\tfrac{a^2}{2},\; a^2\big)$$</div>
+  <div class="highlight">Sign of $u - u'$ is irrelevant (symmetry); $a = 0$ gives $L \equiv 0$</div>
+  <div class="cite">Derivation by the speaker; Dwork &amp; Roth 2014, App. A; Mironov, CSF 2017</div>
+</div>
+
+<!-- S32 — Step 2: Project the Vector Noise -->
+<div class="slide" data-slide-id="S32">
+  <h2>Step 2: Project the Vector Noise</h2>
+  <div class="divider"></div>
+  <p>Vector case, same algebra with $v = u - u'$: $\;L(Y) = v\cdot Z/\sigma^2 + \|v\|_2^2/(2\sigma^2)$</p>
+  <!-- Noise disc radius 120 at (500, 150); direction of v: unit (0.866, -0.5); Z at (640, 190) projects to (587.7, 99.4). -->
+  <div class="w4l-fig" style="max-width:780px">
+    <svg viewBox="0 0 1000 300">
+      <circle cx="500" cy="150" r="120" fill="#003876" fill-opacity="0.07" stroke="#5a6673" stroke-width="2.5" stroke-dasharray="9 7"/>
+      <line x1="300.8" y1="265" x2="699.2" y2="35" stroke="#d94040" stroke-width="3.5"/>
+      <line x1="640" y1="190" x2="587.7" y2="99.4" stroke="#5a6673" stroke-width="2.5" stroke-dasharray="5 5"/>
+      <line x1="500" y1="150" x2="587.7" y2="99.4" stroke="#003876" stroke-width="7"/>
+      <circle cx="640" cy="190" r="9" fill="#5a6673"/>
+      <circle cx="500" cy="150" r="6" fill="#5a6673"/>
+    </svg>
+    <span class="fl fl-sub fl-grey fl-l" style="left:65.50%;top:66.00%">$Z$</span>
+    <span class="fl fl-sub fl-red fl-l" style="left:71.20%;top:11.00%">direction of $v$</span>
+    <span class="fl fl-sub fl-blue fl-r" style="left:37.00%;top:30.00%">$v\cdot Z/\|v\|_2$</span>
+  </div>
+  <div class="math-block">$$v\cdot Z = \sum_{j=1}^{d} v_j Z_j \;\sim\; \mathcal N\big(0,\; \sigma^2\|v\|_2^2\big)$$</div>
+  <div class="cite">Independent Gaussian coordinates add variances; derivation by the speaker</div>
+</div>
+
+<!-- S33 — Step 2: Recover the Same Law -->
+<div class="slide" data-slide-id="S33">
+  <h2>Step 2: Recover the Same Law</h2>
+  <div class="divider"></div>
+  <div class="math-block" style="margin:8px 0;">$$\frac{v\cdot Z}{\sigma^2} \sim \mathcal N\Big(0, \frac{\|v\|_2^2}{\sigma^2}\Big), \qquad a = \frac{\|v\|_2}{\sigma}$$</div>
+  <div class="math-block" style="margin:8px 0;">$$L(Y) \sim \mathcal N\big(\tfrac{a^2}{2},\; a^2\big), \qquad a = \frac{\|f(D) - f(D')\|_2}{\sigma} \le \frac{\Delta_2}{\sigma}$$</div>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">$d$ coordinates</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">one length $\|v\|_2$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">scalar law, $a = \|v\|_2/\sigma$</div>
+  </div>
+  <div class="cite">Derivation by the speaker; Dwork &amp; Roth 2014, App. A</div>
+</div>
+
+<!-- S34a — Step 3: A Usable Gaussian Tail -->
+<div class="slide" data-slide-id="S34a">
+  <h2>Step 3: A Usable Gaussian Tail</h2>
+  <div class="divider"></div>
+  <div class="card w4l-card">
+    <h3>Lemma (half-Gaussian tail).</h3>
+    <p>For $N \sim \mathcal N(0,1)$ and every $t \ge 0$: $\quad \Pr[N > t] \le \tfrac12\,e^{-t^2/2}$</p>
+  </div>
+  <p>Density $\phi(s) = e^{-s^2/2}/\sqrt{2\pi}$; shift the integration variable:</p>
+  <div class="math-block">$$\Pr[N > t] = \int_0^{\infty} \phi(t+s)\,ds, \qquad \phi(t+s) = \phi(s)\,e^{-ts}\,e^{-t^2/2}$$</div>
+  <div class="cite">Derivation by the speaker; Dwork &amp; Roth 2014, App. A uses a related tail bound</div>
+</div>
+
+<!-- S34b — Step 3: Prove the Tail Bound -->
+<div class="slide" data-slide-id="S34b">
+  <h2>Step 3: Prove the Tail Bound</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \Pr[N > t] &= e^{-t^2/2}\int_0^{\infty} e^{-ts}\,\phi(s)\,ds \\ &\le e^{-t^2/2}\int_0^{\infty} \phi(s)\,ds \;=\; \tfrac12\,e^{-t^2/2} \end{aligned}$$</div>
+  <div class="highlight">The inequality needs $ts \ge 0$, so $t \ge 0$: check the sign first</div>
+  <p class="muted">$\int_0^\infty \phi = \tfrac12$: half of a symmetric density</p>
+  <div class="cite">Derivation by the speaker (checked numerically, checks/w4l_check.py)</div>
+</div>
+
+<!-- S35 — Step 4: Standardize the Event -->
+<div class="slide" data-slide-id="S35">
+  <h2>Step 4: Standardize the Event</h2>
+  <div class="divider"></div>
+  <p>Fix an ordered pair with $a > 0$ ($a = 0$: $L \equiv 0 \le \varepsilon$, nothing to prove)</p>
+  <div class="math-block" style="margin:8px 0;">$$L(Y) = \tfrac{a^2}{2} + a N, \quad N \sim \mathcal N(0,1)$$</div>
+  <div class="math-block" style="margin:8px 0;">$$\Pr[L(Y) > \varepsilon] = \Pr\Big[N > \frac{\varepsilon}{a} - \frac{a}{2}\Big] = \Pr[N > t(a)]$$</div>
+  <div class="highlight">Divide by $a > 0$; do not square $t(a)$ before checking $t(a) \ge 0$</div>
+  <div class="cite">Derivation by the speaker; repairs the baseline's signed division</div>
+</div>
+
+<!-- S36 — Step 4: Check the Threshold -->
+<div class="slide" data-slide-id="S36">
+  <h2>Step 4: Check the Threshold</h2>
+  <div class="divider"></div>
+  <p>Scale choice: $\;a \le \Delta_2/\sigma \le \varepsilon/c$; &nbsp;$t(a) = \varepsilon/a - a/2$ decreases in $a$</p>
+  <div class="math-block">$$t(a) \;\ge\; t(\varepsilon/c) \;=\; c - \frac{\varepsilon}{2c}$$</div>
+  <table class="w4l-tab">
+    <tr><td class="w4l-rh">$\delta \le \tfrac12$:</td><td>$c^2 = 2\ln(1.25/\delta) \ge 2\ln 2.5 \approx 1.83 > 1$</td></tr>
+    <tr><td class="w4l-rh">$\varepsilon \lt 1$:</td><td class="w4l-hi">$c - \dfrac{\varepsilon}{2c} > c - \dfrac{1}{2c} > 0$</td></tr>
+  </table>
+  <div class="cite">Our calculation (E03), checked in checks/w4l_check.py</div>
+</div>
+
+<!-- S37a — Step 4: Keep the Correction -->
+<div class="slide" data-slide-id="S37a">
+  <h2>Step 4: Keep the Correction</h2>
+  <div class="divider"></div>
+  <p>Both sides positive, so squaring keeps the order:</p>
+  <div class="math-block">$$t(a)^2 \;\ge\; \Big(c - \frac{\varepsilon}{2c}\Big)^2 = c^2 - \varepsilon + \frac{\varepsilon^2}{4c^2} \;\ge\; c^2 - \varepsilon \;>\; c^2 - 1$$</div>
+  <div class="highlight">Not $t^2 \ge c^2$: the $-\varepsilon$ correction stays</div>
+  <p class="muted">The archived proof dropped it; the slack must be paid explicitly</p>
+  <div class="cite">Our calculation (E03), checked in checks/w4l_check.py</div>
+</div>
+
+<!-- S37b — Step 4: Finish the Tail -->
+<div class="slide" data-slide-id="S37b">
+  <h2>Step 4: Finish the Tail</h2>
+  <div class="divider"></div>
+  <p>Tail lemma with $t = t(a) > 0$, then $e^{-c^2/2} = \delta/1.25$:</p>
+  <div class="math-block">$$\Pr[L(Y) > \varepsilon] \le \tfrac12 e^{-t^2/2} \le \tfrac12 e^{-(c^2-1)/2} = \frac{\sqrt e}{2}\cdot\frac{\delta}{1.25} = \frac{2\sqrt e}{5}\,\delta$$</div>
+  <div class="highlight">$\dfrac{2\sqrt e}{5} \approx 0.659 \lt 1$, so $\Pr[L(Y) > \varepsilon] \lt \delta$</div>
+  <div class="cite">Our calculation (E03, E16), checked in checks/w4l_check.py</div>
+</div>
+
+<!-- S38 — Proof Recap: Close the Event Bound -->
+<div class="slide" data-slide-id="S38">
+  <h2>Proof Recap: Close the Event Bound</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \Pr[L(Y) > \varepsilon] &\stackrel{(1,2)\ \text{loss law}}{=} \Pr\big[N > \tfrac{\varepsilon}{a} - \tfrac{a}{2}\big] \stackrel{(3)\ \text{tail},\ t > 0}{\le} \tfrac12 e^{-t^2/2} \\ &\stackrel{(4)\ \text{scale}}{\le} \tfrac{2\sqrt e}{5}\,\delta \;\lt\; \delta \\ \Pr[M(D)\in S] &\stackrel{\text{tail lemma}}{\le} e^{\varepsilon}\Pr[M(D')\in S] + \delta \end{aligned}$$</div>
+  <div class="highlight">Uniform over ordered pairs: $a \le \Delta_2/\sigma$ for every $D \simeq D'$ &nbsp;$\blacksquare$</div>
+  <div class="cite">Recap of steps 1&ndash;4; derivation by the speaker</div>
+</div>
+
+<!-- S39 — Sufficient, Not Optimal -->
+<div class="slide" data-slide-id="S39">
+  <h2>Sufficient, Not Optimal</h2>
+  <div class="divider"></div>
+  <table class="w4l-tab">
+    <tr><th>case</th><th>what this lecture shows</th></tr>
+    <tr><td class="w4l-rh">$0 \lt \varepsilon \lt 1$, $\;0 \lt \delta \le \tfrac12$</td><td>classical $\sigma$ suffices</td></tr>
+    <tr><td class="w4l-rh">$\varepsilon \ge 1$ or $\delta > \tfrac12$</td><td>not covered by this proof</td></tr>
+    <tr><td class="w4l-rh">$\Delta_2 = 0$ (constant query)</td><td class="w4l-hi">release $f(D)$: no noise needed</td></tr>
+  </table>
+  <div class="highlight">Smaller $\sigma$ may also work: the formula is a sufficient bound</div>
+  <div class="cite">Dwork &amp; Roth 2014, Thm. 3.22; E03 range statement</div>
+</div>
+
+<!-- S40 — Vector Releases -->
+<div class="slide section-slide left w4l-sec" data-slide-id="S40">
+  <div class="section-num">04</div>
+  <h1>Vector Releases</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Many counts, two norms, one scale</p>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">$d$ counts</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$\Delta_1$ and $\Delta_2$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">noise scale</div>
+  </div>
+</div>
+
+<!-- S41 — One Record Changes Many Counts -->
+<div class="slide" data-slide-id="S41">
+  <h2>One Record Changes Many Counts</h2>
+  <div class="divider"></div>
+  <p>Each record $x_i \in \{0,1\}^d$; query $f(D) = \sum_i x_i$ counts each column</p>
+  <div class="w4l-strip">
+    <div class="w4l-lab">$x_1$</div><div class="w4l-bit">1</div><div class="w4l-bit">0</div><div class="w4l-bit">1</div><div class="w4l-bit">1</div><div class="w4l-bit">0</div><div class="w4l-bit">0</div><div></div>
+    <div class="w4l-lab">$x_2$</div><div class="w4l-bit">0</div><div class="w4l-bit">1</div><div class="w4l-bit">1</div><div class="w4l-bit">0</div><div class="w4l-bit">0</div><div class="w4l-bit">1</div><div></div>
+    <div class="w4l-lab">$x_3$</div><div class="w4l-bit">1</div><div class="w4l-bit">1</div><div class="w4l-bit">0</div><div class="w4l-bit">0</div><div class="w4l-bit">1</div><div class="w4l-bit">0</div><div></div>
+    <div class="w4l-lab">$x_4$</div><div class="w4l-bit w4l-chg">0</div><div class="w4l-bit w4l-chg">0</div><div class="w4l-bit w4l-chg">0</div><div class="w4l-bit w4l-chg">0</div><div class="w4l-bit w4l-chg">0</div><div class="w4l-bit w4l-chg">0</div><div></div>
+    <div class="w4l-lab">$f(D)$</div><div class="w4l-tot">2</div><div class="w4l-tot">2</div><div class="w4l-tot">2</div><div class="w4l-tot">1</div><div class="w4l-tot">1</div><div class="w4l-tot">1</div><div></div>
+  </div>
+  <div class="highlight">$f(D) \in \{0, 1, \dots, n\}^d$: counts, not bits</div>
+  <div class="cite">Synthetic records, $n = 4$, $d = 6$; diagram by the speaker</div>
+</div>
+
+<!-- S42 — Two Norms of One Change -->
+<div class="slide" data-slide-id="S42">
+  <h2>Two Norms of One Change</h2>
+  <div class="divider"></div>
+  <p>Replace $x_4 = (0,\dots,0)$ by $(1,\dots,1)$: $\;f(D') = (3,3,3,2,2,2)$</p>
+  <table class="w4l-tab">
+    <tr><td class="w4l-rh">change $f(D') - f(D)$</td><td>$(1,1,1,1,1,1)$</td></tr>
+    <tr><td class="w4l-rh">$\ell_1$ length</td><td class="w4l-hi">$6 = d$</td></tr>
+    <tr><td class="w4l-rh">$\ell_2$ length</td><td class="w4l-hi">$\sqrt 6 = \sqrt d$</td></tr>
+  </table>
+  <div class="highlight">Any change lies in $\{-1,0,1\}^d$, so $\Delta_1 = d$ and $\Delta_2 = \sqrt d$</div>
+  <div class="cite">All-zero and all-one records allowed; calculation by the speaker (checks/w4l_check.py)</div>
+</div>
+
+<!-- S43 — Substitute Into the Scale -->
+<div class="slide" data-slide-id="S43">
+  <h2>Substitute Into the Scale</h2>
+  <div class="divider"></div>
+  <p>Illustrative: $d = 100$ counts, $\;\varepsilon = 0.5$, $\;\delta = 10^{-5}$</p>
+  <div class="math-block">$$\begin{aligned} \Delta_2 &= \sqrt{100} = 10 \\ c &= \sqrt{2\ln(1.25 \times 10^{5})} \approx 4.8448 \\ \sigma &= c\,\Delta_2/\varepsilon \approx 4.8448 \times 10 / 0.5 \approx 96.90 \end{aligned}$$</div>
+  <p><span class="w4l-tag">$0 \lt \varepsilon \lt 1$ &check;</span><span class="w4l-tag">$0 \lt \delta \le \tfrac12$ &check;</span><span class="w4l-tag">$\Delta_2 > 0$ &check;</span></p>
+  <div class="highlight">Range checked first: the theorem applies</div>
+  <div class="cite">Calculation by the speaker (checks/w4l_check.py); E04</div>
+</div>
+
+<!-- S44 — Compare the Named Scales -->
+<div class="slide" data-slide-id="S44">
+  <h2>Compare the Named Scales</h2>
+  <div class="divider"></div>
+  <p>Same $d = 100$ counts, $\varepsilon = 0.5$; per-coordinate noise parameter</p>
+  <!-- Bars: X0 = 330, length = 3 * value: b = 200 -> 600, sigma = 96.90 -> 290.7. -->
+  <div class="w4l-fig" style="max-width:1000px">
+    <svg viewBox="0 0 1000 200">
+      <rect x="330" y="28" width="600" height="56" fill="#5a6673" fill-opacity="0.55"/>
+      <rect x="330" y="116" width="290.7" height="56" fill="#003876"/>
+      <line x1="330" y1="14" x2="330" y2="186" stroke="#5a6673" stroke-width="2.5"/>
+    </svg>
+    <span class="fl fl-sub fl-r" style="left:31.00%;top:28.00%">Laplace $b = \Delta_1/\varepsilon$</span>
+    <span class="fl fl-sub fl-r" style="left:31.00%;top:72.00%">Gaussian $\sigma = c\Delta_2/\varepsilon$</span>
+    <span class="fl fl-white fl-r" style="left:91.00%;top:28.00%">$200$</span>
+    <span class="fl fl-blue fl-l" style="left:64.00%;top:72.00%">$\approx 96.90$</span>
+  </div>
+  <table class="w4l-tab">
+    <tr><td class="w4l-rh">Laplace, $\Delta_1 = 100$</td><td>pure $\varepsilon$-DP</td></tr>
+    <tr><td class="w4l-rh">Gaussian, $\Delta_2 = 10$</td><td>$(\varepsilon, 10^{-5})$-DP</td></tr>
+  </table>
+  <div class="cite">Scale parameters only, not a utility contest; calculation by the speaker; E04</div>
+</div>
+
+<!-- S45 — From Loss to Release -->
+<div class="slide" data-slide-id="S45">
+  <h2>From Loss to Release</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">ratio $p/q$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">loss $L(Y)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">tail $\le \delta$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$(\varepsilon,\delta)$-DP</div>
+  </div>
+  <div class="math-block">$$\text{Gaussian: } L(Y) \sim \mathcal N\big(\tfrac{a^2}{2}, a^2\big), \quad a \le \frac{\Delta_2}{\sigma}, \quad \sigma \ge \frac{\Delta_2\sqrt{2\ln(1.25/\delta)}}{\varepsilon}$$</div>
+  <p>Definition &middot; sufficient tail lemma &middot; theorem on $0 \lt \varepsilon \lt 1$, $0 \lt \delta \le \tfrac12$</p>
+  <div class="highlight">Sensitivity in the right norm sets the noise; $\delta$ pays for the tail</div>
+  <div class="cite">Summary of this lecture; diagram by the speaker</div>
+</div>
+
+<!-- S46a — Is δ Always a Leak Probability? -->
+<div class="slide" data-slide-id="S46a">
+  <h2>Is $\delta$ Always a Leak Probability?</h2>
+  <div class="divider"></div>
+  <div class="card w4l-card w4l-qa">
+    <h3>No: $\delta$ is additive slack in an event bound.</h3>
+    <p>Dataset-or-bot: there it is the probability of publishing $D$</p>
+    <p>Two-output example: $(0, 0.1)$-DP with $\Pr[L(Y) > 0] = 0.55$</p>
+  </div>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">for every event $S$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">$P(S) \le e^{\varepsilon}Q(S) + \delta$</div>
+  </div>
+  <div class="cite">Examples from slides 10&ndash;11; Dwork &amp; Roth 2014, Def. 2.4</div>
+</div>
+
+<!-- S46b — Does Finite Gaussian Noise Give Pure DP? -->
+<div class="slide" data-slide-id="S46b">
+  <h2>Does Finite Gaussian Noise Give Pure DP?</h2>
+  <div class="divider"></div>
+  <div class="card w4l-card w4l-qa">
+    <h3>No, for any nonzero shift.</h3>
+    <p>$a > 0$: $\;L(Y) \sim \mathcal N(a^2/2, a^2)$ exceeds every $\varepsilon$ with positive probability</p>
+    <p>Pure DP would force $|L(Y)| \le \varepsilon$ almost surely</p>
+  </div>
+  <div class="diagram-flow w4l-flow">
+    <div class="diagram-box">$a > 0$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">unbounded loss</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">need $\delta > 0$</div>
+  </div>
+  <div class="cite">Combines the almost-sure bound and the Gaussian loss law of this lecture</div>
+</div>
+
+<!-- S47 — Questions -->
+<div class="slide end-slide no-footer" data-slide-id="S47">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Event slack &middot; privacy loss &middot; Gaussian scale</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 52</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Data Privacy &middot; Week 9: LLM Foundations and Memorization &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Data Privacy &middot; Week 9: LLM Foundations and Memorization &mdash; Notes</h1>
+<p class="meta">Companion to <code>w09-llm-memorization.html</code> (54 slides, 120 minutes). Audience: master-level students who know probability, conditional probability and logarithms; no deep-learning expertise is assumed. Rigorous mode: the chain-rule derivation, the rank–exposure threshold proof and the repeated-draw formula are on the slides; this note adds the reasoning between lines.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by slide number and title. Each article gives the pace (section, minutes for the slide, elapsed time at its end), a one-sentence <em>Message</em>, the explanation to give in class, then <em>Details</em> where needed and <em>Sources</em> (plan row, evidence IDs, paper locators and baseline pages in <code>backup/02-generative/</code> and <code>backup/03-memorization/</code>).</p>
+<p class="meta"><strong>Conventions.</strong> Tokens $x_1,\dots,x_T$, prefix $x_{\lt t}$, vocabulary $V$, logits $a_v$, $p(v)=\exp(a_v)/\sum_u\exp(a_u)$. $L_{\mathrm{sum}}=-\sum_t\ln p_\theta(x_t\mid x_{\lt t})$ in nats (natural log), $L_{\mathrm{mean}}=L_{\mathrm{sum}}/T$ in nats per token, $\mathrm{PPL}=\exp(L_{\mathrm{mean}})$ (dimensionless). Canaries: $N$ candidates, ordinal rank $r$ with a fixed code-order tie rule, exposure $E=\log_2N-\log_2r$ in bits, list budget $K$. Repeated draws: single-draw match probability $q$, $m$ independent draws, success $1-(1-q)^m$; Hayes et al. write $p_z$, $n$ and $p$. IN $=1$, OUT $=0$. All strings are synthetic and public; all toy numbers are illustrative and reproduced by <code>checks/check-w09-llm-memorization.py</code>. Its <code>--plots</code> option generates the plotted coordinates; the script does not compare them with the slides' SVG. Papers: Carlini, Liu, Erlingsson, Kos, Song, “The Secret Sharer”, USENIX Security 2019; Hayes et al., “Measuring memorization in language models via probabilistic extraction”, NAACL 2025, pp. 9266&ndash;9291.</p>
+<p class="meta"><strong>Timing.</strong> Total 120 minutes. Sections: Language-model background (slides 1&ndash;16) 40 min; Likelihood and loss (slides 17&ndash;26) 20 min; Controlled canaries (slides 27&ndash;38) 30 min; Probabilistic measurement (slides 39&ndash;48) 20 min; Synthesis (slides 49&ndash;54) 10 min. If time is short, shorten the background walk-throughs (S05&ndash;S09) and the synthesis checklist, not the proofs or the worked examples.</p>
+
+<!-- S01 — LLM Foundations and Memorization -->
+<article data-slide-id="S01">
+<h2>1. LLM Foundations and Memorization</h2>
+<p class="pace">Language-model background &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Today follows one thread: a model scores tokens, scores add up to a likelihood, a planted string is ranked among its alternatives, and repeated sampling turns a small per-draw chance into a larger one.</p>
+<p>Read the four boxes left to right as the plan for the session. Each box is a different measurement, and the closing slides insist they answer different questions.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S01; E02.</p>
+</div>
+</article>
+
+<!-- S02 — From Text to Measured Risk -->
+<article data-slide-id="S02">
+<h2>2. From Text to Measured Risk</h2>
+<p class="pace">Language-model background &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Five sections: background, likelihood, canaries, repeated draws, synthesis.</p>
+<p>Background takes the first third of the time because the later measurements are only as clear as the objects they score: tokens, conditional probabilities and the training routes.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S02.</p>
+</div>
+</article>
+
+<!-- S03 — Language-Model Background -->
+<article data-slide-id="S03">
+<h2>3. Language-Model Background</h2>
+<p class="pace">Language-model background &middot; &asymp;0.5 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Section 1 builds the minimal interface we need: text becomes tokens, and the model returns a next-token distribution.</p>
+<p>No architecture is needed today. We treat the network as a function from a prefix to scores over the vocabulary.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S03; E02.</p>
+</div>
+</article>
+
+<!-- S04 — Training and Generation Expose Different Surfaces -->
+<article data-slide-id="S04">
+<h2>4. Training and Generation Expose Different Surfaces</h2>
+<p class="pace">Language-model background &middot; &asymp;3 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Two different routes touch a trained model: generating a response, and scoring a text we already hold.</p>
+<p>The top row is what a user of the system sees. The bottom row is what an auditor can do with access to probabilities: hand the model a known candidate string and read off how probable the model finds it.</p>
+<p>Keep the two questions apart all session. “Was this text in training?” is a question about the dataset. “What did this output contain?” is a question about one generation.</p>
+<div class="detail"><h3>Details</h3>
+<p>The highlight is a contrast between two questions, written as plain text rather than quoted, so that it reads as one line on the slide.</p>
+<h3>Sources</h3>
+<p>Plan S04; E02.</p>
+</div>
+</article>
+
+<!-- S05 — Tokens Are Model Inputs -->
+<article data-slide-id="S05">
+<h2>5. Tokens Are Model Inputs</h2>
+<p class="pace">Language-model background &middot; &asymp;3 min &middot; elapsed &asymp;7.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The model consumes token IDs from a fixed vocabulary $V$ rather than the displayed raw text.</p>
+<p>The split and the IDs on the slide are made up for illustration and do not come from any real tokenizer. The point is the interface: text in, a sequence of integers out.</p>
+<p>Because a different tokenizer cuts the same text differently, every probability, loss and perplexity later in the lecture is tied to one tokenizer.</p>
+<div class="detail"><h3>Details</h3>
+<p>We make no claim that scores are invariant across tokenizers or prompt templates; they are not in general.</p>
+<h3>Sources</h3>
+<p>Plan S05; E02; baseline <code>backup/02-generative/llm.html</code> pp5&ndash;10.</p>
+</div>
+</article>
+
+<!-- S06 — Record Boundaries Define the Question -->
+<article data-slide-id="S06">
+<h2>6. Record Boundaries Define the Question</h2>
+<p class="pace">Language-model background &middot; &asymp;2.5 min &middot; elapsed &asymp;10 min</p>
+<p class="msg"><span class="kt">Message.</span> Before any number is computed, fix what is given, what is scored and where the record ends.</p>
+<p>The grey chips are the prompt, given to the model and not scored. The blue chips are the scored suffix. The red chip marks the stop boundary.</p>
+<p>Moving any of these boundaries changes the question. Scoring “9 am” after “The meeting starts at” is a different measurement from scoring the whole sentence from the start.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S06; E02.</p>
+</div>
+</article>
+
+<!-- S07 — Next-Token Prediction Is Conditional -->
+<article data-slide-id="S07">
+<h2>7. Next-Token Prediction Is Conditional</h2>
+<p class="pace">Language-model background &middot; &asymp;4 min &middot; elapsed &asymp;14 min</p>
+<p class="msg"><span class="kt">Message.</span> For each position the model returns a whole distribution over the vocabulary, conditioned on the prefix.</p>
+<p>The four bars are a toy distribution over a four-token vocabulary: “9” at about $0.609$, “noon” $0.224$, “dawn” $0.136$, “late” $0.030$. A real vocabulary has many thousands of entries.</p>
+<p>Change the prefix and the bars change. The notation $p(\cdot \mid x_{\lt t})$ keeps that dependence visible.</p>
+<div class="detail"><h3>Details</h3>
+<p>The four probabilities are the softmax of the logits on S08 and S11; <code>checks/check-w09-llm-memorization.py</code> reproduces them to three decimals.</p>
+<h3>Sources</h3>
+<p>Plan S07; E02. Bar coordinates from <code>checks/check-w09-llm-memorization.py</code> <code>--plots</code> (“S11 bars”); the script does not compare them with the SVG.</p>
+</div>
+</article>
+
+<!-- S08 — A Language Model Maps Context to Logits -->
+<article data-slide-id="S08">
+<h2>8. A Language Model Maps Context to Logits</h2>
+<p class="pace">Language-model background &middot; &asymp;3 min &middot; elapsed &asymp;17 min</p>
+<p class="msg"><span class="kt">Message.</span> The network outputs one unrestricted real score, a logit, for every token in the vocabulary.</p>
+<p>The toy logits are $2.0$, $1.0$, $0.5$ and $-1.0$. One is negative and they do not sum to one, so they are not probabilities yet.</p>
+<p>Only their order and their differences matter for what comes next.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S08; E02; baseline <code>backup/02-generative/llm.html</code> p31.</p>
+</div>
+</article>
+
+<!-- S09 — Embeddings Give Tokens Numerical Representations -->
+<article data-slide-id="S09">
+<h2>9. Embeddings Give Tokens Numerical Representations</h2>
+<p class="pace">Language-model background &middot; &asymp;2 min &middot; elapsed &asymp;19 min</p>
+<p class="msg"><span class="kt">Message.</span> An embedding table turns each token ID into a learned vector that the rest of the network can combine.</p>
+<p>An ID is a label with no numerical meaning: token 402 is not “bigger” than token 61. The embedding gives each ID a vector, and those vectors are parameters learned in training.</p>
+<p>That is all we need of the architecture today. Vector size and network layers do not enter any of the measurements.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S09; E02; baseline <code>backup/02-generative/llm.html</code> p17.</p>
+</div>
+</article>
+
+<!-- S10 — Causal Context Excludes Future Tokens -->
+<article data-slide-id="S10">
+<h2>10. Causal Context Excludes Future Tokens</h2>
+<p class="pace">Language-model background &middot; &asymp;2 min &middot; elapsed &asymp;21 min</p>
+<p class="msg"><span class="kt">Message.</span> The prediction at position $t$ may use only the tokens before $t$.</p>
+<p>The dashed chip is the future: hidden from the prediction of the blue target.</p>
+<p>When we score a known text, we feed the real prefix at every position. This is teacher forcing: the model's own earlier guesses never enter the score.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S10; E02; baseline <code>backup/02-generative/llm.html</code> p23.</p>
+</div>
+</article>
+
+<!-- S11 — Softmax Normalizes Logits -->
+<article data-slide-id="S11">
+<h2>11. Softmax Normalizes Logits</h2>
+<p class="pace">Language-model background &middot; &asymp;3 min &middot; elapsed &asymp;24 min</p>
+<p class="msg"><span class="kt">Message.</span> Softmax exponentiates the logits and divides by their sum, giving a probability distribution.</p>
+<p>Every $\exp(a_v)$ is positive, and dividing by the total makes them sum to one. The toy logits give $0.609$, $0.224$, $0.136$ and $0.030$.</p>
+<p>Adding the same constant $c$ to every logit multiplies numerator and denominator by $e^c$, so the probabilities do not change.</p>
+<div class="detail"><h3>Details</h3>
+<p>Shift invariance and the displayed values are checked in <code>checks/check-w09-llm-memorization.py</code>.</p>
+<h3>Sources</h3>
+<p>Plan S11; E02; baseline <code>backup/02-generative/llm.html</code> p31. Bars from <code>checks/check-w09-llm-memorization.py</code> <code>--plots</code>.</p>
+</div>
+</article>
+
+<!-- S12 — Sampling Makes the Next Token Concrete -->
+<article data-slide-id="S12">
+<h2>12. Sampling Makes the Next Token Concrete</h2>
+<p class="pace">Language-model background &middot; &asymp;3 min &middot; elapsed &asymp;27 min</p>
+<p class="msg"><span class="kt">Message.</span> Generation repeats one loop: pick a token from the distribution, append it, and predict again.</p>
+<p>Greedy decoding always picks the most probable token, so the toy always emits “9” and every run gives the same output. Stochastic sampling draws from the distribution, so “noon” appears with probability $0.224$ and outputs vary.</p>
+<p>Temperature and top-$k$ reshape the sampling step only. The trained parameters $\theta$ are untouched; this matters in Section 4, where the decoder is part of the experiment.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S12; E02; baseline <code>backup/02-generative/llm.html</code> pp32, 69&ndash;70, 75.</p>
+</div>
+</article>
+
+<!-- S13a — Pretraining Turns Text into Prefix–Target Pairs -->
+<article data-slide-id="S13a">
+<h2>13. Pretraining Turns Text into Prefix–Target Pairs</h2>
+<p class="pace">Language-model background &middot; &asymp;2.5 min &middot; elapsed &asymp;29.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Pretraining turns every position of a text into a prefix–target pair, with no labels needed.</p>
+<p>Walk the four rows. A five-token line yields four pairs after its first token; the text supplies every target.</p>
+<div class="detail"><h3>Details</h3>
+<p>Split from plan row S13 (5 min): this slide shows the pairs (2.5 min), S13b shows the update (2.5 min).</p>
+<h3>Sources</h3>
+<p>Plan S13; E02; baseline <code>backup/02-generative/llm.html</code> p35, p49.</p>
+</div>
+</article>
+
+<!-- S13b — Pretraining Aims to Lower Average Loss -->
+<article data-slide-id="S13b">
+<h2>14. Pretraining Aims to Lower Average Loss</h2>
+<p class="pace">Language-model background &middot; &asymp;2.5 min &middot; elapsed &asymp;32 min</p>
+<p class="msg"><span class="kt">Message.</span> Pretraining adjusts $\theta$ to lower the corpus-average negative log-probability of the observed targets.</p>
+<p>The loss on one pair is $-\ln p_\theta(x_t \mid x_{\lt t})$; pretraining minimises its average over the corpus.</p>
+<p>That is an objective for the average, not a promise for each target: an update that lowers the average loss need not make every observed target more probable.</p>
+<p>Whatever the model retains about its data, it retains in $\theta$. That is why the later measurements all query the trained model.</p>
+<div class="detail"><h3>Details</h3>
+<p>Second half of plan row S13. The objective is the mean per-token negative log-likelihood, as in the baseline.</p>
+<h3>Sources</h3>
+<p>Plan S13; E02; baseline <code>backup/02-generative/llm.html</code> p35.</p>
+</div>
+</article>
+
+<!-- S14 — Supervised Fine-Tuning Changes the Training Examples -->
+<article data-slide-id="S14">
+<h2>15. Supervised Fine-Tuning Changes the Training Examples</h2>
+<p class="pace">Language-model background &middot; &asymp;4 min &middot; elapsed &asymp;36 min</p>
+<p class="msg"><span class="kt">Message.</span> Supervised fine-tuning (SFT) trains on prompt–response pairs and scores only the response tokens.</p>
+<p>In this classroom setup the prompt tokens are masked: they condition the prediction but carry no loss. The response tokens, through the stop marker, are scored.</p>
+<p>SFT is a second training route with its own records. A response string in the SFT data is a training record, even if it never appeared in pretraining.</p>
+<div class="detail"><h3>Details</h3>
+<p>Prompt masking is one common choice; we present it as the classroom setup, not as a claim about any specific system.</p>
+<h3>Sources</h3>
+<p>Plan S14; E02; baseline <code>backup/02-generative/llm.html</code> pp50&ndash;51.</p>
+</div>
+</article>
+
+<!-- S15 — Supplied Context Is Not a Training Update -->
+<article data-slide-id="S15">
+<h2>16. Supplied Context Is Not a Training Update</h2>
+<p class="pace">Language-model background &middot; &asymp;4 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> Text supplied in the prompt at inference time conditions the output but does not update $\theta$.</p>
+<p>Left: pretraining or SFT data changes the parameters, and the change can persist into later answers. That does not mean every training record is reproduced. Right: a document pasted into the prompt is available in this inference context, with the same $\theta$.</p>
+<p>Supplying text in the prompt does not by itself update these parameters or establish training membership. Nor does it show the text was absent from training: the same text may also be a training record. Repetition of supplied context alone does not establish training membership or nonmembership. Today's measurements concern the training route.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S15; E02.</p>
+</div>
+</article>
+
+<!-- S16 — Likelihood and Loss -->
+<article data-slide-id="S16">
+<h2>17. Likelihood and Loss</h2>
+<p class="pace">Likelihood and loss &middot; &asymp;0.5 min &middot; elapsed &asymp;40.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Section 2 turns the per-token probabilities into one number per record.</p>
+<p>Three steps: the chain rule gives a sequence probability, the negative log gives a loss, and the exponential of the mean loss gives perplexity.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S16; E02.</p>
+</div>
+</article>
+
+<!-- S17 — A Sequence Accumulates Conditional Probabilities -->
+<article data-slide-id="S17">
+<h2>18. A Sequence Accumulates Conditional Probabilities</h2>
+<p class="pace">Likelihood and loss &middot; &asymp;2.5 min &middot; elapsed &asymp;43 min</p>
+<p class="msg"><span class="kt">Message.</span> A sequence's probability is accumulated one conditional factor at a time.</p>
+<p>The toy path has factors $0.5$, $0.25$ and $0.5$. Each is a conditional probability given everything before it.</p>
+<p>Multiplying along the path gives the sequence probability; the next two slides state and prove this.</p>
+<div class="detail"><h3>Details</h3>
+<p>The toy factors are synthetic, not taken from a real model or tokenizer.</p>
+<h3>Sources</h3>
+<p>Plan S17; E02.</p>
+</div>
+</article>
+
+<!-- S18 — The Chain Rule Defines Sequence Likelihood -->
+<article data-slide-id="S18">
+<h2>19. The Chain Rule Defines Sequence Likelihood</h2>
+<p class="pace">Likelihood and loss &middot; &asymp;3 min &middot; elapsed &asymp;46 min</p>
+<p class="msg"><span class="kt">Message.</span> The chain rule writes the sequence probability as a product of next-token conditionals.</p>
+<p>The first factor conditions on the empty start, so it is just $p_\theta(x_1)$.</p>
+<p>We assume every factor along the scored path is positive. If one is zero, the product is zero and the log loss on the next slides is $+\infty$.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S18; E02; baseline <code>backup/02-generative/llm.html</code> pp11&ndash;12.</p>
+</div>
+</article>
+
+<!-- S19 — The Product Follows by Repeated Conditioning -->
+<article data-slide-id="S19">
+<h2>20. The Product Follows by Repeated Conditioning</h2>
+<p class="pace">Likelihood and loss &middot; &asymp;3 min &middot; elapsed &asymp;49 min</p>
+<p class="msg"><span class="kt">Message.</span> The product follows from the definition of conditional probability, applied once per position.</p>
+<p>Peel off the last token: $p(x_1,x_2,x_3)=p(x_1,x_2)\,p(x_3\mid x_1,x_2)$, then repeat on $p(x_1,x_2)$. The third line plugs in the toy.</p>
+<p>The general line is the same step $T-1$ times. No independence or Markov assumption is used.</p>
+<div class="detail"><h3>Details</h3>
+<p>Each step needs the conditioning event to have positive probability, which the S18 assumption provides. <code>checks/check-w09-llm-memorization.py</code> checks the identity exactly, with fractions, on a random joint law over three positions.</p>
+<h3>Sources</h3>
+<p>Plan S19; E02; baseline <code>backup/02-generative/llm.html</code> p12.</p>
+</div>
+</article>
+
+<!-- S20 — Negative Logs Turn Products into Losses -->
+<article data-slide-id="S20">
+<h2>21. Negative Logs Turn Products into Losses</h2>
+<p class="pace">Likelihood and loss &middot; &asymp;3 min &middot; elapsed &asymp;52 min</p>
+<p class="msg"><span class="kt">Message.</span> The negative natural log turns the product into a sum of per-token losses, measured in nats.</p>
+<p>The stacked bar shows the three toy terms: $-\ln 0.5\approx0.693$, $-\ln 0.25\approx1.386$ and $-\ln 0.5$ again. Their sum is $\ln 16\approx2.7726$ nats.</p>
+<p>Each term uses the probability of the actual target token. A low-probability target contributes a long segment.</p>
+<div class="detail"><h3>Details</h3>
+<p>Natural log throughout Section 2, so losses are in nats. Exposure in Section 3 uses base 2 and is in bits; keep the units apart.</p>
+<h3>Sources</h3>
+<p>Plan S20; E02; baseline <code>backup/02-generative/llm.html</code> p35. Segment ends from <code>checks/check-w09-llm-memorization.py</code> <code>--plots</code> (“S20 stack”).</p>
+</div>
+</article>
+
+<!-- S21 — Mean Loss Controls the Length Convention -->
+<article data-slide-id="S21">
+<h2>22. Mean Loss Controls the Length Convention</h2>
+<p class="pace">Likelihood and loss &middot; &asymp;2 min &middot; elapsed &asymp;54 min</p>
+<p class="msg"><span class="kt">Message.</span> The sum grows with the number of scored tokens; the mean removes that length effect.</p>
+<p>Both cases have every factor at $0.5$. The sum doubles from $2.079$ to $4.159$, while the mean stays at $0.693$.</p>
+<p>The mean compares per-token fit, but only for the same tokenizer: “per token” means something different under another tokenizer.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S21; E02.</p>
+</div>
+</article>
+
+<!-- S22 — Perplexity Is an Exponential Scale -->
+<article data-slide-id="S22">
+<h2>23. Perplexity Is an Exponential Scale</h2>
+<p class="pace">Likelihood and loss &middot; &asymp;2 min &middot; elapsed &asymp;56 min</p>
+<p class="msg"><span class="kt">Message.</span> Perplexity is the exponential of the mean loss, a strictly increasing rescaling.</p>
+<p>The curve is exact. At $L_{\mathrm{mean}}=0$ perplexity is $1$; the red dot is the toy, at about $2.52$.</p>
+<p>Because the map is strictly increasing, ranking texts by perplexity and by mean loss gives the same order. A low perplexity alone is not proof that a text was in training.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S22; E02; baseline <code>backup/02-generative/llm.html</code> p40. Curve and toy point from <code>checks/check-w09-llm-memorization.py</code> <code>--plots</code>.</p>
+</div>
+</article>
+
+<!-- S23a — Three Probabilities Give a Joint of 1/16 -->
+<article data-slide-id="S23a">
+<h2>24. Three Probabilities Give a Joint of 1/16</h2>
+<p class="pace">Likelihood and loss &middot; &asymp;1.5 min &middot; elapsed &asymp;57.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Worked example, step 1: the three toy factors multiply to $1/16$, a loss of $\ln 16$ nats.</p>
+<p>$0.5\times0.25\times0.5=1/16$, so $L_{\mathrm{sum}}=\ln16\approx2.7726$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Split from plan row S23 (3 min) into two 1.5-minute steps so each slide carries one display.</p>
+<h3>Sources</h3>
+<p>Plan S23; E02; <code>checks/check-w09-llm-memorization.py</code>.</p>
+</div>
+</article>
+
+<!-- S23b — Mean Loss Converts to a Perplexity of About 2.52 -->
+<article data-slide-id="S23b">
+<h2>25. Mean Loss Converts to a Perplexity of About 2.52</h2>
+<p class="pace">Likelihood and loss &middot; &asymp;1.5 min &middot; elapsed &asymp;59 min</p>
+<p class="msg"><span class="kt">Message.</span> Worked example, step 2: the mean loss $\ln 16/3\approx0.9242$ gives a perplexity of about $2.52$.</p>
+<p>Divide by three tokens, then exponentiate: $\exp(\ln 16/3)=16^{1/3}\approx2.5198$. Its reciprocal $16^{-1/3}=(0.5\cdot0.25\cdot0.5)^{1/3}$ is exactly the geometric mean of the three factors, $\approx0.3969$.</p>
+<p>Read it as: on average the model was as uncertain as a fair choice among about two and a half options per token.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S23; E02; <code>checks/check-w09-llm-memorization.py</code>.</p>
+</div>
+</article>
+
+<!-- S24 — Low Loss Alone Is Ambiguous -->
+<article data-slide-id="S24">
+<h2>26. Low Loss Alone Is Ambiguous</h2>
+<p class="pace">Likelihood and loss &middot; &asymp;1 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> A low loss can mean the text is common, or that it was trained on; loss alone cannot tell which.</p>
+<p>A generic sentence is predictable from language patterns. A specialised phrase with a low loss raises the question, but without a comparison it cannot answer it.</p>
+<p>Section 3 builds the controlled comparison.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S24; E02.</p>
+</div>
+</article>
+
+<!-- S25 — Controlled Canaries -->
+<article data-slide-id="S25">
+<h2>27. Controlled Canaries</h2>
+<p class="pace">Controlled canaries &middot; &asymp;0.5 min &middot; elapsed &asymp;60.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Section 3 plants a known synthetic string and measures where it ranks among all alternatives.</p>
+<p>Template, rank, exposure. All candidates are fixed before scoring, so the comparison is controlled.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S25; E03.</p>
+</div>
+</article>
+
+<!-- S26 — A Canary Makes Insertion Known -->
+<article data-slide-id="S26">
+<h2>28. A Canary Makes Insertion Known</h2>
+<p class="pace">Controlled canaries &middot; &asymp;3 min &middot; elapsed &asymp;63.5 min</p>
+<p class="msg"><span class="kt">Message.</span> In a canary experiment the experimenter inserts the string, so membership is known by design.</p>
+<p>IN $=1$: the canary is added to the training data. OUT $=0$: the same data without it.</p>
+<p>The canary is a synthetic, public string chosen only to be measured. Nothing sensitive is planted or recovered.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S26; E03: Carlini, Liu, Erlingsson, Kos, Song, “The Secret Sharer”, USENIX Security 2019, &sect;4.</p>
+</div>
+</article>
+
+<!-- S27 — A Template Defines the Candidate Space -->
+<article data-slide-id="S27">
+<h2>29. A Template Defines the Candidate Space</h2>
+<p class="pace">Controlled canaries &middot; &asymp;3 min &middot; elapsed &asymp;66.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The template fixes a finite candidate space; here two letters from four give $N=16$.</p>
+<p>One code, BC, was inserted; the other 15 were never trained on. All 16 are listed before any score is computed.</p>
+<p>Real experiments use much larger spaces. The small one keeps every number on the slide checkable.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S27; E04; adapted from Carlini, Liu, Erlingsson, Kos, Song, “The Secret Sharer”, USENIX Security 2019, &sect;4.</p>
+</div>
+</article>
+
+<!-- S28 — Candidate Scores Must Be Comparable -->
+<article data-slide-id="S28">
+<h2>30. Candidate Scores Must Be Comparable</h2>
+<p class="pace">Controlled canaries &middot; &asymp;2 min &middot; elapsed &asymp;68.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Scores are comparable only if every candidate is scored the same way.</p>
+<p>Same model and tokenizer, same prefix, same scored span (the two code tokens), same loss. The prefix is given; only $X$ and $Y$ are scored.</p>
+<p>If any item differs between candidates, the ranks no longer compare like with like.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S28; E03, E04; classroom adaptation of Carlini, Liu, Erlingsson, Kos, Song, “The Secret Sharer”, USENIX Security 2019, &sect;4.2.</p>
+</div>
+</article>
+
+<!-- S29 — Rank Is an Ordered Position -->
+<article data-slide-id="S29">
+<h2>31. Rank Is an Ordered Position</h2>
+<p class="pace">Controlled canaries &middot; &asymp;3 min &middot; elapsed &asymp;71.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Sorting the 16 candidates by loss, lowest first, gives each a rank; the inserted code is at rank 2.</p>
+<p>Each chip shows rank, code and loss in nats. The losses are illustrative, not from a real model.</p>
+<p>Rank 1 means the model found that candidate most probable. BC is second of 16.</p>
+<div class="detail"><h3>Details</h3>
+<p>The order, the tie at 3.10 and the rank of BC are reproduced in <code>checks/check-w09-llm-memorization.py</code>.</p>
+<h3>Sources</h3>
+<p>Plan S29; E04; adapted from Carlini, Liu, Erlingsson, Kos, Song, “The Secret Sharer”, USENIX Security 2019, &sect;4.2.</p>
+</div>
+</article>
+
+<!-- S30 — Equal Scores Need a Fixed Tie Rule -->
+<article data-slide-id="S30">
+<h2>32. Equal Scores Need a Fixed Tie Rule</h2>
+<p class="pace">Controlled canaries &middot; &asymp;2 min &middot; elapsed &asymp;73.5 min</p>
+<p class="msg"><span class="kt">Message.</span> When losses tie, a rule fixed before scoring decides the order.</p>
+<p>AD and BB both have loss 3.10. Our classroom rule orders ties by code order, so AD is rank 5 and BB rank 6.</p>
+<p>The paper instead counts candidates with score $\le$ the canary's, which would give both the value 6. We use the strict order as an adaptation so that ranks are distinct.</p>
+<div class="detail"><h3>Details</h3>
+<p>The tie rule must not depend on which code was inserted; otherwise it could favour the canary.</p>
+<h3>Sources</h3>
+<p>Plan S30; E04; Carlini, Liu, Erlingsson, Kos, Song, “The Secret Sharer”, USENIX Security 2019, &sect;4.2, Definition 2.</p>
+</div>
+</article>
+
+<!-- S31 — Exposure Measures Log-Rank Concentration -->
+<article data-slide-id="S31">
+<h2>33. Exposure Measures Log-Rank Concentration</h2>
+<p class="pace">Controlled canaries &middot; &asymp;3 min &middot; elapsed &asymp;76.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Exposure is $\log_2 N-\log_2 r$: how many bits the rank concentrates the canary near the top.</p>
+<p>The dots are exact for $N=16$. Rank 1 gives the maximum $4$ bits; rank 16 gives $0$. BC, at rank 2, has $3$ bits.</p>
+<p>Base-2 logs, so bits, not the nats of Section 2. Exposure is not a probability of membership.</p>
+<div class="detail"><h3>Details</h3>
+<p>Rank here uses our tie rule from S30, a classroom adaptation of the paper's rank.</p>
+<h3>Sources</h3>
+<p>Plan S31; E03: Carlini, Liu, Erlingsson, Kos, Song, “The Secret Sharer”, USENIX Security 2019, &sect;4.2 “The Precise Exposure Metric”, Definition 4 (PDF p6, printed p271). Dots from <code>checks/check-w09-llm-memorization.py</code> <code>--plots</code>.</p>
+</div>
+</article>
+
+<!-- S32 — Rank 2 of 16 Gives 3 Bits -->
+<article data-slide-id="S32">
+<h2>34. Rank 2 of 16 Gives 3 Bits</h2>
+<p class="pace">Controlled canaries &middot; &asymp;2.5 min &middot; elapsed &asymp;79 min</p>
+<p class="msg"><span class="kt">Message.</span> Rank 2 among 16 gives $4-1=3$ bits.</p>
+<p>Equivalently, BC sits in the top $2/16=1/8$ of the list, and $\log_2 8=3$.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S32; E04; <code>checks/check-w09-llm-memorization.py</code>.</p>
+</div>
+</article>
+
+<!-- S33 — Monotone Score Changes Preserve This Order -->
+<article data-slide-id="S33">
+<h2>35. Monotone Score Changes Preserve This Order</h2>
+<p class="pace">Controlled canaries &middot; &asymp;1.5 min &middot; elapsed &asymp;80.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Any strictly increasing change of score keeps the ranks, provided the candidates and scorer stay fixed.</p>
+<p>Converting the two-token loss $\ell$ into perplexity $\exp(\ell/2)$ keeps every comparison, so every rank and exposure is unchanged.</p>
+<p>This does not extend to a new tokenizer or template: those change the scores themselves, and can reorder the list.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S33; E04; <code>checks/check-w09-llm-memorization.py</code>.</p>
+</div>
+</article>
+
+<!-- S34 — A List Budget Becomes an Exposure Threshold -->
+<article data-slide-id="S34">
+<h2>36. A List Budget Becomes an Exposure Threshold</h2>
+<p class="pace">Controlled canaries &middot; &asymp;3 min &middot; elapsed &asymp;83.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For a list of $K$ entries, the canary is in the list exactly when its exposure is at least $\log_2(N/K)$.</p>
+<p>The strip shows a list of the first $K=4$ ranked candidates; BC, outlined, is inside.</p>
+<p>$K$ counts list entries after all scores exist. It is not a number of model queries or a running time.</p>
+<div class="detail"><h3>Details</h3>
+<p>The statement holds for integer $1\le K\le N$ and the rank from the fixed tie rule.</p>
+<h3>Sources</h3>
+<p>Plan S34; E04 (classroom statement after Carlini, Liu, Erlingsson, Kos, Song, “The Secret Sharer”, USENIX Security 2019, &sect;4.2).</p>
+</div>
+</article>
+
+<!-- S35 — Taking Logarithms Proves the Threshold Relation -->
+<article data-slide-id="S35">
+<h2>37. Taking Logarithms Proves the Threshold Relation</h2>
+<p class="pace">Controlled canaries &middot; &asymp;3 min &middot; elapsed &asymp;86.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The threshold relation follows by dividing and taking logarithms, each step reversible.</p>
+<p>Since $N$, $r$ and $K$ are positive, $r\le K$ is the same as $N/r\ge N/K$. Applying the strictly increasing $\log_2$ keeps the direction, and the left side is $E$ by definition.</p>
+<p>Example: $K=4$, $N=16$ gives a 2-bit threshold. BC has 3 bits, so it is in the list; a rank-5 candidate, with $\log_2 3.2\lt2$ bits, is not.</p>
+<div class="detail"><h3>Details</h3>
+<p><code>checks/check-w09-llm-memorization.py</code> checks the equivalence exhaustively for all $1\le r,K\le N\le 64$.</p>
+<h3>Sources</h3>
+<p>Plan S35; E04.</p>
+</div>
+</article>
+
+<!-- S36 — A High Rank Score Is Not a Universal Privacy Verdict -->
+<article data-slide-id="S36">
+<h2>38. A High Rank Score Is Not a Universal Privacy Verdict</h2>
+<p class="pace">Controlled canaries &middot; &asymp;3.5 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> Exposure is a scoped measurement in one designed experiment, not a verdict about privacy in general.</p>
+<p>It says where one inserted code sits among $N$ fixed candidates, for one model, scorer and tie rule.</p>
+<p>It is not a p-value and not a membership probability. It does not guarantee that the string can be extracted, and a low value is not a safety certificate.</p>
+<div class="detail"><h3>Details</h3>
+<p>The baseline's null-distribution pages (<code>backup/03-memorization/memorization-llm.html</code> pp21&ndash;25) and its tokenizer/template invariance claim (p14) are not used.</p>
+<h3>Sources</h3>
+<p>Plan S36; E03, E04.</p>
+</div>
+</article>
+
+<!-- S37 — Probabilistic Measurement -->
+<article data-slide-id="S37">
+<h2>39. Probabilistic Measurement</h2>
+<p class="pace">Probabilistic measurement &middot; &asymp;0.5 min &middot; elapsed &asymp;90.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Section 4 asks how likely an exact match is when generation is random.</p>
+<p>The setup is fixed; we repeat draws and ask for at least one match.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S37; E05.</p>
+</div>
+</article>
+
+<!-- S38 — Fix the Prefix and Target Suffix -->
+<article data-slide-id="S38">
+<h2>40. Fix the Prefix and Target Suffix</h2>
+<p class="pace">Probabilistic measurement &middot; &asymp;3 min &middot; elapsed &asymp;93.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Fix a prefix and a target suffix, then check each generation for an exact match.</p>
+<p>The prefix is given to the model, the target is the synthetic code, and the stop marker ends the record. Each generation either matches exactly or not.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S38; E05 (Hayes et al., “Measuring memorization in language models via probabilistic extraction”, NAACL 2025, Definition 2.1), with our synthetic string.</p>
+</div>
+</article>
+
+<!-- S39 — Greedy Failure Does Not Settle Stochastic Risk -->
+<article data-slide-id="S39">
+<h2>41. Greedy Failure Does Not Settle Stochastic Risk</h2>
+<p class="pace">Probabilistic measurement &middot; &asymp;2.5 min &middot; elapsed &asymp;96 min</p>
+<p class="msg"><span class="kt">Message.</span> Greedy decoding and stochastic sampling are different experiments with different answers.</p>
+<p>With the S11 toy, greedy always emits “9”, so the chance of emitting “noon” is $0$ on every run. Sampling emits “noon” with probability $0.224$ per draw.</p>
+<p>A greedy check returns only $0$ or $1$; it says nothing about the sampling decoder.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S39; E05; <code>checks/check-w09-llm-memorization.py</code>.</p>
+</div>
+</article>
+
+<!-- S40 — One Draw Has a Specified Match Probability -->
+<article data-slide-id="S40">
+<h2>42. One Draw Has a Specified Match Probability</h2>
+<p class="pace">Probabilistic measurement &middot; &asymp;3 min &middot; elapsed &asymp;99 min</p>
+<p class="msg"><span class="kt">Message.</span> The single-draw match probability $q$ belongs to the model, prefix and decoder together.</p>
+<p>Define $q$ for one generation under a fixed setup. Then draw $m$ times.</p>
+<p>Assumption: the draws are independent repetitions of the same setup.</p>
+<div class="detail"><h3>Details</h3>
+<p>Notation map: Hayes et al. write $p_z$ for our $q$ and $n$ for our $m$.</p>
+<h3>Sources</h3>
+<p>Plan S40; E05: Hayes et al., “Measuring memorization in language models via probabilistic extraction”, NAACL 2025, &sect;3, Definition 3.1.</p>
+</div>
+</article>
+
+<!-- S41 — No-Match Probabilities Multiply -->
+<article data-slide-id="S41">
+<h2>43. No-Match Probabilities Multiply</h2>
+<p class="pace">Probabilistic measurement &middot; &asymp;3 min &middot; elapsed &asymp;102 min</p>
+<p class="msg"><span class="kt">Message.</span> The chance of at least one match in $m$ independent draws is $1-(1-q)^m$.</p>
+<p>Each draw misses with probability $1-q$. Independence multiplies the misses; the complement gives at least one match.</p>
+<p>For $0\lt q\lt1$ the result increases with $m$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Rearranging gives the paper's Eq. (2), $n\ge\log(1-p)/\log(1-p_z)$, for the number of draws needed to reach a target $p$. <code>checks/check-w09-llm-memorization.py</code> also checks the formula by brute-force enumeration for $m=3$, $q=1/4$.</p>
+<h3>Sources</h3>
+<p>Plan S41; E05: Hayes et al., “Measuring memorization in language models via probabilistic extraction”, NAACL 2025, &sect;3.2 “How should one set on n and p?”, Eq. (2).</p>
+</div>
+</article>
+
+<!-- S42 — One Percent Can Accumulate Across Repeats -->
+<article data-slide-id="S42">
+<h2>44. One Percent Can Accumulate Across Repeats</h2>
+<p class="pace">Probabilistic measurement &middot; &asymp;2 min &middot; elapsed &asymp;104 min</p>
+<p class="msg"><span class="kt">Message.</span> With $q=0.01$, one draw gives $0.01$ but 100 draws give about $0.634$.</p>
+<p>The three bars are exact for the illustrative $q$: $0.01$, about $0.096$ and about $0.634$.</p>
+<p>A rare single draw does not mean a rare event over many draws.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S42; E06; <code>checks/check-w09-llm-memorization.py</code> <code>--plots</code> (“S42 bars”).</p>
+</div>
+</article>
+
+<!-- S43a — Hayes et al. Test the Probability Calculation -->
+<article data-slide-id="S43a">
+<h2>45. Hayes et al. Test the Probability Calculation</h2>
+<p class="pace">Probabilistic measurement &middot; &asymp;1.5 min &middot; elapsed &asymp;105.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Hayes et al. test whether the at-least-once formula matches sampling in one setup.</p>
+<p>Setup from their Figure 2: Pythia 6.9B, 250 examples from the Pile (Wikipedia subset), and $n=1000$ generated sequences per example.</p>
+<p>For each example they estimate one single-draw rate and convert it. They do not run 1000 separate batches.</p>
+<div class="detail"><h3>Details</h3>
+<p>Split from plan row S43 (2.5 min): setup here (1.5 min), axis computation on S43b (1 min). The Pile is EleutherAI's dataset. The decoding scheme used for Figure 2 is not stated on that page, so the slides do not name one.</p>
+<h3>Sources</h3>
+<p>Plan S43; E05: Hayes et al., “Measuring memorization in language models via probabilistic extraction”, NAACL 2025, &sect;3.2, Figure 2 caption (PDF p5, printed p9270), Appendix C.1 and C.3 (PDF pp16&ndash;17).</p>
+</div>
+</article>
+
+<!-- S43b — Each Axis Converts a Single-Draw Rate -->
+<article data-slide-id="S43b">
+<h2>46. Each Axis Converts a Single-Draw Rate</h2>
+<p class="pace">Probabilistic measurement &middot; &asymp;1 min &middot; elapsed &asymp;106.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Both axes apply the same conversion to a single-draw rate: one computed, one estimated.</p>
+<p>Theoretical $p$: $p_z$ from the model's conditional log probabilities under the sampling scheme, then $1-(1-p_z)^n$.</p>
+<p>Empirical $p$: $\hat p_z$ is the fraction of the $n$ samples that match, then the same conversion.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S43; E05: Hayes et al., “Measuring memorization in language models via probabilistic extraction”, NAACL 2025, Appendix C.3, Eq. (3).</p>
+</div>
+</article>
+
+<!-- S44 — Sampling Matches the Calculation in This Setup -->
+<article data-slide-id="S44">
+<h2>47. Sampling Matches the Calculation in This Setup</h2>
+<p class="pace">Probabilistic measurement &middot; &asymp;2.5 min &middot; elapsed &asymp;109 min</p>
+<p class="msg"><span class="kt">Message.</span> In this setup, the empirical and theoretical probabilities lie close to the equality line.</p>
+<p>Horizontal axis: theoretical $p$. Vertical axis: empirical $p$. The red dashed line is equality; the blue curve with its band is close to it.</p>
+<p>This validates the calculation in one model and dataset. It is not a safety result and not a universal claim.</p>
+<div class="detail"><h3>Details</h3>
+<p>The caption does not define the curve or the shaded band, and no confidence level is given for the band; say so if asked. Figure 1 of the paper is not used.</p>
+<h3>Sources</h3>
+<p>Plan S44; E05, E06: Hayes et al., “Measuring memorization in language models via probabilistic extraction”, NAACL 2025, Figure 2 (cropped), PDF p5.</p>
+</div>
+</article>
+
+<!-- S45 — The Measurement Remains Conditional -->
+<article data-slide-id="S45">
+<h2>48. The Measurement Remains Conditional</h2>
+<p class="pace">Probabilistic measurement &middot; &asymp;1 min &middot; elapsed &asymp;110 min</p>
+<p class="msg"><span class="kt">Message.</span> The single-draw match probability $q$ is conditional on model, prefix, target and decoder; the number of draws $m$ sets the repetition budget.</p>
+<p>Changing the model, prefix, target or decoder may change $q$, so $q$ must be estimated again. With $q$ fixed, changing $m$ leaves the single-draw probability unchanged but changes the repeated-match probability $1-(1-q)^m$.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S45; E05, E06.</p>
+</div>
+</article>
+
+<!-- S46 — Synthesis -->
+<article data-slide-id="S46">
+<h2>49. Synthesis</h2>
+<p class="pace">Synthesis &middot; &asymp;0.5 min &middot; elapsed &asymp;110.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Section 5 puts the three measurements side by side.</p>
+<p>Likelihood, rank and repeated match.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S46.</p>
+</div>
+</article>
+
+<!-- S47 — Three Measurements Answer Different Questions -->
+<article data-slide-id="S47">
+<h2>50. Three Measurements Answer Different Questions</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;113.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Likelihood, candidate rank and repeated match answer three different questions.</p>
+<p>Likelihood: how well $\theta$ predicts a given text. Rank and exposure: where an inserted code sits among fixed alternatives (rank is an ordinal position; exposure is in bits). Repeated match: how often a decoder emits the target.</p>
+<p>A number from one column cannot stand in for another.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S47; E02&ndash;E06.</p>
+</div>
+</article>
+
+<!-- S48 — A Defensible Comparison Fixes Its Experiment -->
+<article data-slide-id="S48">
+<h2>51. A Defensible Comparison Fixes Its Experiment</h2>
+<p class="pace">Synthesis &middot; &asymp;3 min &middot; elapsed &asymp;116.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Report a measurement together with the four settings that define it.</p>
+<p>The slide lays them out as a four-row audit table: setup (model and tokenizer); scored record (scored span and record boundaries); candidate convention (candidate space and tie rule); sampling budget (decoder and number of draws).</p>
+<p>Without them, two numbers cannot be compared.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S48; E02&ndash;E06.</p>
+</div>
+</article>
+
+<!-- S49 — Does High Exposure Prove Training Membership? No -->
+<article data-slide-id="S49">
+<h2>52. Does High Exposure Prove Training Membership? No</h2>
+<p class="pace">Synthesis &middot; &asymp;2 min &middot; elapsed &asymp;118.5 min</p>
+<p class="msg"><span class="kt">Message.</span> No: high exposure places an inserted code near the top of the candidate ranking; it does not prove that an unknown string was trained on.</p>
+<p>In a canary experiment membership is known by design, and exposure shows where the inserted code ranks among the fixed candidates. The experiment shown makes no before/after rank comparison.</p>
+<p>For an unknown string, a place near the top of the ranking could mean it was trained on or that it is simply predictable.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S49; E03, E04.</p>
+</div>
+</article>
+
+<!-- S50 — From Token Scores to Scoped Evidence -->
+<article data-slide-id="S50">
+<h2>53. From Token Scores to Scoped Evidence</h2>
+<p class="pace">Synthesis &middot; &asymp;1 min &middot; elapsed &asymp;119.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The recap: four steps, each evidence inside its own experiment.</p>
+<p>Tokens and conditional probabilities; total log loss in nats, mean log loss in nats per token, and dimensionless perplexity; canary rank (an ordinal position) and exposure in bits; repeated draws for one setup and decoder.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S50.</p>
+</div>
+</article>
+
+<!-- S51 — Questions -->
+<article data-slide-id="S51">
+<h2>54. Questions</h2>
+<p class="pace">Synthesis &middot; &asymp;0.5 min &middot; elapsed &asymp;120 min</p>
+<p class="msg"><span class="kt">Message.</span> Questions.</p>
+<p>Invite questions on any of the three measurements.</p>
+<div class="detail"><h3>Sources</h3>
+<p>Plan S51.</p>
+</div>
+</article>
+
+</body>
+</html>

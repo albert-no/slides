@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Privacy &middot; Problem Session 14: NPO Gradient Weights &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 4px; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Problem Session 14 &middot; NPO Gradient Weights &mdash; Notes</h1>
+<p class="meta">Companion to <code>w14-problems.html</code> (36 slides, 60 minutes including student attempts). One archived exercise: Final 2026, Problem 3, parts (a)&ndash;(c), the gradient weight of Negative Preference Optimization (NPO). Rigorous mode: every step of the three derivations is on the slides; part (c) is one proof in four steps (slides 27&ndash;30) with a recap chain (slide 34).</p>
+<p class="meta"><strong>Timing.</strong> Total 60 minutes. Setup and softplus 20 (slides 1&ndash;13); Weighted gradient 20 (slides 14&ndash;22); Probability-gradient bound 15 (slides 23&ndash;32); Synthesis 5 (slides 33&ndash;36). Student attempts: slide 8 (4 min), slide 16 (4 min) and slide 26 (3 min), counted inside those section times. The attempt slides show no solution; their notes carry timed hints and the answer, and the following slides present it.</p>
+<p class="meta"><strong>Conventions.</strong> Course notation from the Week 13 lecture (S18&ndash;S27): for one forget pair $(x,y)$, $p_\theta=\pi_\theta(y\mid x)$ and $p_{\mathrm{ref}}=\pi_{\mathrm{ref}}(y\mid x)$, both in $(0,1]$; $p_{\mathrm{ref}}$ is fixed in $\theta$. $\mathcal F$ is the finite forget set and $\mathbb E_{\mathcal F}$ its average. $u=\beta\log(p_\theta/p_{\mathrm{ref}})$ with $\beta\gt0$; $\sigma(u)=1/(1+e^{-u})$ is the logistic sigmoid (the lecture wrote $\mathrm{sigmoid}$); $w=2\sigma(u)$ is the full per-example multiplier of the lecture. $\rho=(p_\theta/p_{\mathrm{ref}})^\beta=e^u$ follows the exam solution; the lecture's $r$ is the log ratio and is not reused for $\rho$. $g=\sigma(u)\nabla\log p_\theta$ is the exam's $g_{\mathrm{NPO}}$. $\nabla=\nabla_\theta$ throughout.</p>
+<p class="meta"><strong>Adaptation.</strong> Three repairs and one omission, each labelled on the slides. (1) The title becomes &ldquo;NPO Gradient Weights: Historical Problems&rdquo; (slide 4). (2) Part (b)'s &ldquo;uniform bound&rdquo; becomes a pointwise envelope (slides 15, 21). (3) The exam's $g_{\mathrm{NPO}}$ is kept but identified as half the loss term's gradient (slide 25). (4) Part (d) is omitted, not assigned and not solved (slides 4, 35). The part (c) bound is stated for every $p_\theta\gt0$, not only &ldquo;as $\pi_\theta\to0$&rdquo; (slide 24). Original wording is quoted only in these notes (slides 4, 15, 21, 24, 25, 35).</p>
+<p class="meta"><strong>Sources.</strong> <code>courses/privacy/exam/final26.tex</code>, Problem 3: title line 198, setup 199&ndash;204, parts (a) 206&ndash;211, (b) 213&ndash;214, (c) 216&ndash;221, (d) 223&ndash;224; solution 228&ndash;255, with (a) 232, (b) 234&ndash;242, (c) 244&ndash;251. Printed page 7 of <code>final26.pdf</code>. The archive is not edited. NPO recall: <code>05-data-removal/w13-llm-unlearning.html</code>, S18&ndash;S27. Job evidence E12, E13. The numbers $p_\theta=0.1$, $p_{\mathrm{ref}}=0.4$, $\beta=1$ and the toy scores on slide 22 are illustrative; every printed number is checked in <code>checks/check-w14-problems.py</code> (our calculation; exact rational arithmetic where possible).</p>
+
+<!-- S01 — NPO Gradient Weights: Historical Problems -->
+<article data-slide-id="S01">
+<h2>1. NPO Gradient Weights: Historical Problems</h2>
+<p class="pace">Setup and softplus &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One archived final-exam problem: derive the NPO gradient weight, then read its two upper bounds with their premises attached.</p>
+<p><span class="kt">Explanation.</span> This is a problem session, not a lecture. The NPO loss and its weight were introduced in the Week 13 lecture; today we prove the three historical parts carefully.</p>
+</article>
+
+<!-- S02 — Contents -->
+<article data-slide-id="S02">
+<h2>2. Contents</h2>
+<p class="pace">Setup and softplus &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Four sections: part (a), part (b), part (c), then a short synthesis.</p>
+<p><span class="kt">Explanation.</span> Section 1 takes 20 minutes with a 4-minute attempt; section 2 takes 20 minutes with a 4-minute attempt; section 3 takes 15 minutes with a 3-minute attempt; the synthesis takes 5 minutes.</p>
+</article>
+
+<!-- S03 — 01 · Setup and Softplus -->
+<article data-slide-id="S03">
+<h2>3. 01 &middot; Setup and Softplus</h2>
+<p class="pace">Setup and softplus &middot; &asymp;0.5 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Parts (a)&ndash;(c) of the historical problem are selected; we state the premises before any algebra.</p>
+<p><span class="kt">Explanation.</span> Every later identity uses two premises: both likelihoods are positive, and the reference does not move with $\theta$.</p>
+</article>
+
+<!-- S04 — The Historical Selection -->
+<article data-slide-id="S04">
+<h2>4. The Historical Selection</h2>
+<p class="pace">Setup and softplus &middot; &asymp;1 min &middot; elapsed &asymp;2.5 min</p>
+<p class="msg"><span class="kt">Message.</span> We use Final 2026, Problem 3(a)&ndash;(c) with two labelled headline wording repairs; part (d) is omitted.</p>
+<p><span class="kt">Explanation.</span> The original title asserts a universal stability conclusion that the calculation does not support, so the session uses a neutral title. Part (b) called its bound &ldquo;uniform&rdquo;; the right-hand side still depends on $\theta$, so we call it a pointwise envelope. Part (d) asked students to derive a divergence and a stability conclusion; slide 35 explains why we do not assign it. The archived exam file is unchanged.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Original title (line 198).</strong> &ldquo;Why NPO's Gradient Stays Bounded and GA's Does Not.&rdquo;</p>
+<p><strong>Original part (b) wording (line 213).</strong> &ldquo;&hellip; and conclude the uniform bound $\|\nabla_\theta\mathcal L_{\mathrm{NPO}}\|\le2\,\mathbb E[\|\nabla_\theta\log\pi_\theta\|]$.&rdquo; <strong>Original solution (line 242).</strong> &ldquo;This bound holds for every $\theta$ &mdash; it is uniform.&rdquo;</p>
+<p>Repairs follow job evidence E12. Two further clarifications appear later rather than on this slide: part (c)&rsquo;s inequality holds at every positive $p_\theta$, not only as a limit (slide 24); and the exam&rsquo;s $g_{\mathrm{NPO}}$ is half the loss term&rsquo;s gradient (slide 25).</p>
+</div>
+</article>
+
+<!-- S05 — Positive Likelihoods, Fixed Reference -->
+<article data-slide-id="S05">
+<h2>5. Positive Likelihoods, Fixed Reference</h2>
+<p class="pace">Setup and softplus &middot; &asymp;1.5 min &middot; elapsed &asymp;4 min</p>
+<p class="msg"><span class="kt">Message.</span> Four premises: positive smooth $p_\theta$, a positive reference fixed in $\theta$, $\beta\gt0$ with a finite forget set, and $\|\nabla p_\theta\|\le G$.</p>
+<p><span class="kt">Explanation.</span> Positivity makes $\log p_\theta$ and $\log p_{\mathrm{ref}}$ finite. The fixed reference is the frozen full-data reference of the Week 13 lecture; it is not a model retrained without the forget set. The finite forget set lets us differentiate an average term by term with no interchange theorem. Premise 4 bounds the gradient of the probability, not of its logarithm: $\|\nabla\log p_\theta\|=\|\nabla p_\theta\|/p_\theta$ may still be large when $p_\theta$ is small.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Setup lines 199&ndash;204 write $\pi_\theta(y\mid x)\in(0,1]$ smooth in $\theta$, $\pi_{\mathrm{ref}}(y\mid x)\in(0,1]$ &ldquo;a fixed reference&rdquo;, forget set $\mathcal D_F$, and allow differentiating &ldquo;sums and expectations term by term freely&rdquo;. We replace that licence by the finite average.</p>
+</div>
+</article>
+
+<!-- S06 — Recall the NPO Objective -->
+<article data-slide-id="S06">
+<h2>6. Recall the NPO Objective</h2>
+<p class="pace">Setup and softplus &middot; &asymp;2 min &middot; elapsed &asymp;6 min</p>
+<p class="msg"><span class="kt">Message.</span> The NPO loss is $\frac2\beta$ times a forget-set average of $\log(1+(p_\theta/p_{\mathrm{ref}})^\beta)$, and it is minimised.</p>
+<p><span class="kt">Explanation.</span> This is the Week 13 definition, recalled and not re-derived. The prefactor $2/\beta$ is kept because it cancels the $\beta$ from the chain rule in part (b). The exam's gradient-ascent loss $L_{\mathrm{GA}}=\mathbb E_{\mathcal F}[\log p_\theta]$ is also minimised, which pushes forget likelihoods down; we use it only as the unweighted comparison.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Zhang, Lin, Bai, Mei, &ldquo;Negative Preference Optimization,&rdquo; COLM 2024, &sect;3, Eq. 3 (arXiv 2404.05868v2, PDF p. 4; E19): the $2/\beta$ softplus form of the likelihood-ratio loss, written here in the course notation. The same loss is recalled in Week 13 lecture S18, &ldquo;The NPO Loss Is a Softplus&rdquo;. The exam states it on line 202.</p>
+</div>
+</article>
+
+<!-- S07 — Part (a): Rewrite and Differentiate -->
+<article data-slide-id="S07">
+<h2>7. Part (a): Rewrite and Differentiate</h2>
+<p class="pace">Setup and softplus &middot; &asymp;1 min &middot; elapsed &asymp;7 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (a) asks for three facts: the softplus form of the loss, the sigmoid derivative in $(0,1)$, and $\nabla u=\beta\nabla\log p_\theta$.</p>
+<p><span class="kt">Explanation.</span> Separate the two derivatives: (ii) is an ordinary derivative in the scalar $u$; (iii) is a gradient in the parameter $\theta$. Part (b) multiplies them.</p>
+</article>
+
+<!-- S08 — Attempt (a): Two Chain-Rule Pieces -->
+<article data-slide-id="S08">
+<h2>8. Attempt (a): Two Chain-Rule Pieces</h2>
+<p class="pace">Setup and softplus &middot; &asymp;4 min &middot; elapsed &asymp;11 min</p>
+<p class="msg"><span class="kt">Message.</span> Students fill three blanks in four minutes; the reference stays fixed.</p>
+<p><span class="kt">Explanation.</span> Hint at minute 1: write $x^\beta=\exp(\beta\log x)$ for $x\gt0$. Hint at minute 3: expand $u$ as a difference of two logarithms. Answers: $e^u$; $e^u/(1+e^u)=\sigma(u)$; $\beta\nabla\log p_\theta$.</p>
+</article>
+
+<!-- S09 — The Ratio Becomes an Exponential -->
+<article data-slide-id="S09">
+<h2>9. The Ratio Becomes an Exponential</h2>
+<p class="pace">Setup and softplus &middot; &asymp;1.5 min &middot; elapsed &asymp;12.5 min</p>
+<p class="msg"><span class="kt">Message.</span> $(p_\theta/p_{\mathrm{ref}})^\beta=e^u$ exactly, so the loss is $\frac2\beta\mathbb E_{\mathcal F}[\log(1+e^u)]$.</p>
+<p><span class="kt">Explanation.</span> The identity needs only that the ratio is positive, which holds because both likelihoods are positive. Nothing is approximated; this is a change of variable.</p>
+</article>
+
+<!-- S10 — Softplus Differentiates to Sigmoid -->
+<article data-slide-id="S10">
+<h2>10. Softplus Differentiates to Sigmoid</h2>
+<p class="pace">Setup and softplus &middot; &asymp;2 min &middot; elapsed &asymp;14.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The derivative of $\log(1+e^u)$ is $\sigma(u)$, strictly between 0 and 1 for every finite $u$.</p>
+<p><span class="kt">Explanation.</span> Divide numerator and denominator by $e^u$ to reach $1/(1+e^{-u})$. Strictness comes from $0\lt e^u\lt1+e^u$. The three chips show the limits and the midpoint; the strict bound $\sigma\lt1$ is what part (b) uses.</p>
+</article>
+
+<!-- S11 — The Reference Has Zero Gradient -->
+<article data-slide-id="S11">
+<h2>11. The Reference Has Zero Gradient</h2>
+<p class="pace">Setup and softplus &middot; &asymp;2 min &middot; elapsed &asymp;16.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Because $p_{\mathrm{ref}}$ is fixed in $\theta$, $\nabla u=\beta\nabla\log p_\theta$.</p>
+<p><span class="kt">Explanation.</span> Write $u$ as a difference of two logarithms and differentiate each. The second gradient is zero because the reference is a frozen model, not because it is small. The flow shows $\theta$ reaching $u$ only through $\log p_\theta$.</p>
+</article>
+
+<!-- S12 — Check the Reference Condition -->
+<article data-slide-id="S12">
+<h2>12. Check the Reference Condition</h2>
+<p class="pace">Setup and softplus &middot; &asymp;1 min &middot; elapsed &asymp;17.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Identity (iii) rests on the fixed-reference premise; a reference that moved with $\theta$ would add $-\beta\nabla\log p_{\mathrm{ref}}$.</p>
+<p><span class="kt">Explanation.</span> The dashed branch is shown only to locate the premise. It is not part of the question, and we do not analyse it.</p>
+</article>
+
+<!-- S13 — Check a Likelihood Ratio -->
+<article data-slide-id="S13">
+<h2>13. Check a Likelihood Ratio</h2>
+<p class="pace">Setup and softplus &middot; &asymp;2.5 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> With $p_\theta=0.1$, $p_{\mathrm{ref}}=0.4$ and $\beta=1$: $u=\log\frac14$, $\sigma(u)=\frac15$ and $w=2\sigma(u)=0.4$.</p>
+<p><span class="kt">Explanation.</span> With $\beta=1$, $e^u=1/4$ and $\sigma=\frac{1/4}{5/4}=\frac15$. The full multiplier $w=2\sigma$ matches the Week 13 lecture's example (S22). Below the reference, NPO scales this example's log-likelihood gradient by $0.4$, where GA uses weight $1$. These are classroom numbers, not probabilities from a trained model.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>Job evidence E13 gives $\beta=1$, $p=0.1$, $q=0.4$, $\sigma=0.2$, $w=0.4$. Checked with fractions in the check script.</p>
+</div>
+</article>
+
+<!-- S14 — 02 · Weighted Gradient -->
+<article data-slide-id="S14">
+<h2>14. 02 &middot; Weighted Gradient</h2>
+<p class="pace">Weighted gradient &middot; &asymp;0.5 min &middot; elapsed &asymp;20.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (b) carries the scalar weight $\sigma(u)$ through the finite average.</p>
+<p><span class="kt">Explanation.</span> One identity, then one inequality; keep the two apart.</p>
+</article>
+
+<!-- S15 — Part (b): Gradient and Envelope -->
+<article data-slide-id="S15">
+<h2>15. Part (b): Gradient and Envelope</h2>
+<p class="pace">Weighted gradient &middot; &asymp;1.5 min &middot; elapsed &asymp;22 min</p>
+<p class="msg"><span class="kt">Message.</span> Show the gradient identity, then the pointwise envelope $\|\nabla L_{\mathrm{NPO}}(\theta)\|\le2\mathbb E_{\mathcal F}\|\nabla\log p_\theta\|$.</p>
+<p><span class="kt">Explanation.</span> &ldquo;Pointwise&rdquo; means the inequality holds at each $\theta$ with a right-hand side evaluated at the same $\theta$. It is not one constant valid for all $\theta$.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Original wording (line 213).</strong> &ldquo;&hellip; show $\nabla_\theta\mathcal L_{\mathrm{NPO}}=2\,\mathbb E[\sigma(u)\nabla_\theta\log\pi_\theta]$, and conclude the uniform bound &hellip;&rdquo;. Repaired per E12.</p>
+</div>
+</article>
+
+<!-- S16 — Attempt (b): Chain Rule, Then Norms -->
+<article data-slide-id="S16">
+<h2>16. Attempt (b): Chain Rule, Then Norms</h2>
+<p class="pace">Weighted gradient &middot; &asymp;4 min &middot; elapsed &asymp;26 min</p>
+<p class="msg"><span class="kt">Message.</span> Students fill three blanks in four minutes: the chain rule, the triangle inequality, then $\sigma\lt1$.</p>
+<p><span class="kt">Explanation.</span> Hint at minute 1: differentiate $\frac2\beta\log(1+e^u)$ through $u$ with part (a). Hint at minute 3: the norm of an average is at most the average of norms. Answers: $2\mathbb E_{\mathcal F}[\sigma(u)\nabla\log p_\theta]$; $2\mathbb E_{\mathcal F}[\sigma(u)\|\nabla\log p_\theta\|]$; $2\mathbb E_{\mathcal F}\|\nabla\log p_\theta\|$.</p>
+</article>
+
+<!-- S17 — Cancel the Two Beta Factors -->
+<article data-slide-id="S17">
+<h2>17. Cancel the Two Beta Factors</h2>
+<p class="pace">Weighted gradient &middot; &asymp;2.5 min &middot; elapsed &asymp;28.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For one pair, the gradient of $\frac2\beta\log(1+e^u)$ is $2\sigma(u)\nabla\log p_\theta$.</p>
+<p><span class="kt">Explanation.</span> The outer derivative is $\sigma(u)$ from part (a)(ii); the inner gradient is $\beta\nabla\log p_\theta$ from (a)(iii). The prefactor $2/\beta$ cancels the $\beta$, leaving 2. $\beta$ has not disappeared: it still sets the weight through $u=\beta\log(p_\theta/p_{\mathrm{ref}})$.</p>
+</article>
+
+<!-- S18 — Differentiate the Finite Average -->
+<article data-slide-id="S18">
+<h2>18. Differentiate the Finite Average</h2>
+<p class="pace">Weighted gradient &middot; &asymp;2 min &middot; elapsed &asymp;30.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Averaging over the finite forget set gives $\nabla L_{\mathrm{NPO}}=2\mathbb E_{\mathcal F}[\sigma(u)\nabla\log p_\theta]$.</p>
+<p><span class="kt">Explanation.</span> The gradient of a finite sum is the sum of the gradients; no interchange theorem is needed. Each example carries its own weight $\sigma(u)$, because $u$ and $p_\theta$ depend on the pair. In the lecture's notation, the weight is $w=2\sigma(u)\in(0,2)$.</p>
+</article>
+
+<!-- S19 — Use the Triangle Inequality -->
+<article data-slide-id="S19">
+<h2>19. Use the Triangle Inequality</h2>
+<p class="pace">Weighted gradient &middot; &asymp;2.5 min &middot; elapsed &asymp;33 min</p>
+<p class="msg"><span class="kt">Message.</span> $\|\nabla L_{\mathrm{NPO}}\|\le2\mathbb E_{\mathcal F}[\sigma(u)\|\nabla\log p_\theta\|]$ by the triangle inequality.</p>
+<p><span class="kt">Explanation.</span> The triangle inequality for a finite average gives only an upper bound: vectors pointing in different directions can cancel, so the left side can be much smaller. Positive homogeneity gives $\|\sigma(u)v\|=\sigma(u)\|v\|$: the scalar moves outside the norm and still scales its size.</p>
+</article>
+
+<!-- S20 — Bound the Scalar Multiplier -->
+<article data-slide-id="S20">
+<h2>20. Bound the Scalar Multiplier</h2>
+<p class="pace">Weighted gradient &middot; &asymp;2 min &middot; elapsed &asymp;35 min</p>
+<p class="msg"><span class="kt">Message.</span> With $\sigma(u)\lt1$, $\|\nabla L_{\mathrm{NPO}}\|\le2\mathbb E_{\mathcal F}\|\nabla\log p_\theta\|$ at each $\theta$.</p>
+<p><span class="kt">Explanation.</span> The final inequality is written non-strict; it is an upper bound. The right side is an average of norms, not the norm $\|\nabla L_{\mathrm{GA}}\|=\|\mathbb E_{\mathcal F}\nabla\log p_\theta\|$, so no comparison with GA follows from it.</p>
+</article>
+
+<!-- S21 — Pointwise Is Not a Uniform Constant -->
+<article data-slide-id="S21">
+<h2>21. Pointwise Is Not a Uniform Constant</h2>
+<p class="pace">Weighted gradient &middot; &asymp;2 min &middot; elapsed &asymp;37 min</p>
+<p class="msg"><span class="kt">Message.</span> The envelope changes with $\theta$; a single constant $C$ would need a further uniform bound on $\|\nabla\log p_\theta\|$.</p>
+<p><span class="kt">Explanation.</span> The schematic shows an envelope that rises above any fixed level on one side. Its shape is illustrative and not computed from a model. If $\|\nabla\log p_\theta\|\le M$ for all $\theta$ and all pairs, the envelope would give the constant $2M$; the bound $\sigma\lt1$ cannot supply $M$. This matches Week 13 lecture S26.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Original solution (line 242).</strong> &ldquo;This bound holds for every $\theta$ &mdash; it is uniform.&rdquo; &ldquo;Holds for every $\theta$&rdquo; is correct; &ldquo;uniform&rdquo; is not, since the right side depends on $\theta$ (E12).</p>
+</div>
+</article>
+
+<!-- S22 — Cancellation Blocks a Norm Comparison -->
+<article data-slide-id="S22">
+<h2>22. Cancellation Blocks a Norm Comparison</h2>
+<p class="pace">Weighted gradient &middot; &asymp;3 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> Two one-dimensional scores $+1$ and $-1$: equal weights average to $0$; weights $1.5$ and $0.5$ average to $0.5$.</p>
+<p><span class="kt">Explanation.</span> Reweighting can undo cancellation, so a weighted average can have a larger norm than the unweighted one even though both weights stay below 2. Hence part (b) gives no ordering between $\|\nabla L_{\mathrm{NPO}}\|$ and $\|\nabla L_{\mathrm{GA}}\|$. This is an algebraic illustration, not a fitted language model; the weights $1.5$ and $0.5$ lie in $(0,2)$ as NPO weights must.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>E13: toy vectors $+1/-1$ with weights $1.5/0.5$ give weighted average $0.5$ against unweighted $0$, illustration only. Checked exactly in the check script.</p>
+</div>
+</article>
+
+<!-- S23 — 03 · Probability-Gradient Bound -->
+<article data-slide-id="S23">
+<h2>23. 03 &middot; Probability-Gradient Bound</h2>
+<p class="pace">Probability-gradient bound &middot; &asymp;0.5 min &middot; elapsed &asymp;40.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (c) studies one fixed example with positive likelihoods and the supplied bound $\|\nabla p_\theta\|\le G$.</p>
+<p><span class="kt">Explanation.</span> No forget-set average appears in this section; all quantities belong to one pair $(x,y)$.</p>
+</article>
+
+<!-- S24 — Part (c): Target and Route -->
+<article data-slide-id="S24">
+<h2>24. Part (c): Target and Route</h2>
+<p class="pace">Probability-gradient bound &middot; &asymp;1 min &middot; elapsed &asymp;41.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Target: $\|g\|\le Gp_\theta^{\beta-1}/p_{\mathrm{ref}}^\beta$ for every $p_\theta\gt0$, by four steps.</p>
+<p><span class="kt">Explanation.</span> The route: expand the log gradient, write $\sigma$ through the ratio power $\rho$, lower-bound a denominator by 1, insert $G$. The inequality holds at each positive $p_\theta$; it is not only a statement about a limit.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Original wording (line 220).</strong> &ldquo;and hence that as $\pi_\theta(y\mid x)\to0$, $\|g_{\mathrm{NPO}}\|\le\frac{G}{\pi_{\mathrm{ref}}^\beta}\pi_\theta^{\beta-1}$.&rdquo; The solution's derivation (lines 248&ndash;251) uses only $1+\rho\ge1$, which holds for every $\rho\gt0$, so the limit qualifier is not needed (E13).</p>
+</div>
+</article>
+
+<!-- S25 — The Exam Uses Half the Contribution -->
+<article data-slide-id="S25">
+<h2>25. The Exam Uses Half the Contribution</h2>
+<p class="pace">Probability-gradient bound &middot; &asymp;1 min &middot; elapsed &asymp;42.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The exam's $g=\sigma(u)\nabla\log p_\theta$ is half the gradient $2\sigma(u)\nabla\log p_\theta$ of one loss term.</p>
+<p><span class="kt">Explanation.</span> We keep the exam's definition so the target matches the archive. Any bound on $\|g\|$ therefore doubles for the loss term, whose multiplier is $w=2\sigma(u)$.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Original wording (line 216).</strong> &ldquo;Define the per-example NPO contribution $g_{\mathrm{NPO}}:=\sigma(u)\nabla_\theta\log\pi_\theta$.&rdquo; Part (b)'s identity on line 213 carries the factor 2; E13 records the half-contribution reading.</p>
+</div>
+</article>
+
+<!-- S26 — Attempt (c): Four Blanks -->
+<article data-slide-id="S26">
+<h2>26. Attempt (c): Four Blanks</h2>
+<p class="pace">Probability-gradient bound &middot; &asymp;3 min &middot; elapsed &asymp;45.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Students fill four blanks in three minutes, with the reference fixed and $\|\nabla p_\theta\|\le G$ supplied.</p>
+<p><span class="kt">Explanation.</span> Hint at minute 1: differentiate $\log p_\theta$ with the chain rule. Hint at minute 2: a fraction with a larger denominator is smaller. Answers: $\nabla p_\theta/p_\theta$; $\rho/(1+\rho)$; $\rho$; $Gp_\theta^{\beta-1}/p_{\mathrm{ref}}^\beta$.</p>
+</article>
+
+<!-- S27 — Proof — Expand the Log Gradient -->
+<article data-slide-id="S27">
+<h2>27. Proof &mdash; Expand the Log Gradient</h2>
+<p class="pace">Probability-gradient bound &middot; &asymp;1.5 min &middot; elapsed &asymp;47 min</p>
+<p class="msg"><span class="kt">Message.</span> Step 1: $\|g\|=\sigma(u)\|\nabla p_\theta\|/p_\theta$, an equality.</p>
+<p><span class="kt">Explanation.</span> $\nabla\log p_\theta=\nabla p_\theta/p_\theta$ needs $p_\theta\gt0$. Because $\sigma(u)\gt0$ and $p_\theta\gt0$, $\|(\sigma(u)/p_\theta)\nabla p_\theta\|=(\sigma(u)/p_\theta)\|\nabla p_\theta\|$.</p>
+</article>
+
+<!-- S28 — Proof — Express the Ratio Weight -->
+<article data-slide-id="S28">
+<h2>28. Proof &mdash; Express the Ratio Weight</h2>
+<p class="pace">Probability-gradient bound &middot; &asymp;1.5 min &middot; elapsed &asymp;48.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Step 2: with $\rho=(p_\theta/p_{\mathrm{ref}})^\beta=e^u$, $\sigma(u)=\rho/(1+\rho)$.</p>
+<p><span class="kt">Explanation.</span> This is part (a)'s identity read in the ratio variable. $\rho$ is the exam solution's symbol; we avoid $r$ because the lecture used $r$ for the log ratio.</p>
+</article>
+
+<!-- S29 — Proof — Lower-Bound the Denominator -->
+<article data-slide-id="S29">
+<h2>29. Proof &mdash; Lower-Bound the Denominator</h2>
+<p class="pace">Probability-gradient bound &middot; &asymp;1.5 min &middot; elapsed &asymp;50 min</p>
+<p class="msg"><span class="kt">Message.</span> Step 3: $1+\rho\ge1$ gives $\sigma(u)\le\rho=(p_\theta/p_{\mathrm{ref}})^\beta$.</p>
+<p><span class="kt">Explanation.</span> The numerator $\rho$ is positive, so enlarging the denominator from 1 to $1+\rho$ makes the fraction smaller. The bound is tight when $\rho$ is small and loose when $\rho$ is large.</p>
+</article>
+
+<!-- S30 — Proof — Insert the Gradient Bound -->
+<article data-slide-id="S30">
+<h2>30. Proof &mdash; Insert the Gradient Bound</h2>
+<p class="pace">Probability-gradient bound &middot; &asymp;1.5 min &middot; elapsed &asymp;51.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Step 4: with $\|\nabla p_\theta\|\le G$, $\|g\|\le Gp_\theta^{\beta-1}/p_{\mathrm{ref}}^\beta$.</p>
+<p><span class="kt">Explanation.</span> Multiply the bounds from steps 1 and 3, both of nonnegative quantities, and simplify $p_\theta^\beta/p_\theta=p_\theta^{\beta-1}$. The result holds for every $p_\theta\gt0$ with $p_{\mathrm{ref}}\gt0$ fixed. This closes the proof of part (c).</p>
+</article>
+
+<!-- S31 — Check the Bound at a Finite Probability -->
+<article data-slide-id="S31">
+<h2>31. Check the Bound at a Finite Probability</h2>
+<p class="pace">Probability-gradient bound &middot; &asymp;2 min &middot; elapsed &asymp;53.5 min</p>
+<p class="msg"><span class="kt">Message.</span> At $\beta=1$, $p_\theta=0.1$, $p_{\mathrm{ref}}=0.4$: exactly $\|g\|=2\|\nabla p_\theta\|\le2G$, while the envelope is $2.5G$.</p>
+<p><span class="kt">Explanation.</span> The exact coefficient is $\sigma/p_\theta=0.2/0.1=2$; the envelope coefficient is $1/p_{\mathrm{ref}}=2.5$ because $p_\theta^{0}=1$. The gap comes from step 3, which dropped the factor $1/(1+\rho)=0.8$. We do not assume $\|\nabla p_\theta\|=G$. For the loss term $2g$ both numbers double, to $4G$ and $5G$.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p>E13: exact coefficient on $\|\nabla p\|$ equal to 2, relaxed coefficient 2.5, no equality $\|\nabla p\|=G$ assumed. Checked with fractions.</p>
+</div>
+</article>
+
+<!-- S32 — Read the Scope, Not a Guarantee -->
+<article data-slide-id="S32">
+<h2>32. Read the Scope, Not a Guarantee</h2>
+<p class="pace">Probability-gradient bound &middot; &asymp;1.5 min &middot; elapsed &asymp;55 min</p>
+<p class="msg"><span class="kt">Message.</span> The bound covers one forget pair under the premises; it claims nothing about training stability, collapse or deletion.</p>
+<p><span class="kt">Explanation.</span> The exponent $\beta-1$ decides how the right side behaves as $p_\theta\to0$: for $\beta\gt1$ it tends to $0$, for $\beta=1$ it equals the constant $G/p_{\mathrm{ref}}$, and for $\beta\lt1$ (with $G\gt0$) it grows without bound, so it then gives no useful control. A growing upper bound does not show that the actual gradient diverges. In every case it is an upper bound for one example; it says nothing about the trajectory of an optimiser or whether information was removed.</p>
+</article>
+
+<!-- S33 — 04 · Synthesis -->
+<article data-slide-id="S33">
+<h2>33. 04 &middot; Synthesis</h2>
+<p class="pace">Synthesis &middot; &asymp;0.5 min &middot; elapsed &asymp;55.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Keep three things apart: the identity, the bound, and any interpretation.</p>
+<p><span class="kt">Explanation.</span> Identities hold exactly; bounds hold in one direction; interpretations need premises that the problem did not supply.</p>
+</article>
+
+<!-- S34 — The Bound, Reassembled -->
+<article data-slide-id="S34">
+<h2>34. The Bound, Reassembled</h2>
+<p class="pace">Synthesis &middot; &asymp;2.5 min &middot; elapsed &asymp;58 min</p>
+<p class="msg"><span class="kt">Message.</span> One labelled chain: two equalities, then two inequalities, from $\|g\|$ to $Gp_\theta^{\beta-1}/p_{\mathrm{ref}}^\beta$.</p>
+<p><span class="kt">Explanation.</span> Ask students which premise each label uses: (1) $p_\theta\gt0$; (2) the fixed positive reference; (3) $\rho\gt0$; (4) the supplied $G$. The loss term $2g$ has twice this bound.</p>
+</article>
+
+<!-- S35 — What the Calculation Does Not Prove -->
+<article data-slide-id="S35">
+<h2>35. What the Calculation Does Not Prove</h2>
+<p class="pace">Synthesis &middot; &asymp;1.5 min &middot; elapsed &asymp;59.5 min</p>
+<p class="msg"><span class="kt">Message.</span> An upper bound cannot prove divergence: a bounded $\|\nabla p_\theta\|$ alone does not force $\|\nabla p_\theta\|/p_\theta\to\infty$ as $p_\theta\to0$.</p>
+<p><span class="kt">Explanation.</span> This is why the historical part (d) is omitted. It asked students to conclude that the GA per-example gradient diverges and that NPO is therefore stable; neither follows from the stated premises. We give the reason; we do not assign a replacement part.</p>
+<div class="detail">
+<h3>Details and sources</h3>
+<p><strong>Original part (d) (line 223).</strong> &ldquo;Using part (c), show that as $\pi_\theta\to0$ the NPO per-example gradient $\|g_{\mathrm{NPO}}\|$ stays bounded for $\beta\ge1$, while the GA per-example gradient $\|\nabla_\theta\log\pi_\theta\|$ diverges. Why does this make NPO stable but GA collapse?&rdquo;</p>
+<p><strong>Counterexample (notes only, E13).</strong> Take a scalar parameter and $p(\theta)=\mathrm{sigmoid}(\theta)$. Then $|p'(\theta)|=p(1-p)\le\frac14$, so the premise holds with $G=\frac14$. But $(\log p)'=1-p\to1$ as $\theta\to-\infty$, where $p\to0$: the log gradient stays bounded and does not diverge.</p>
+</div>
+</article>
+
+<!-- S36 — Thank You -->
+<article data-slide-id="S36">
+<h2>36. Thank You</h2>
+<p class="pace">Synthesis &middot; &asymp;0.5 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> Close by asking which premise each of the three parts used.</p>
+<p><span class="kt">Explanation.</span> Expected answer: part (a) used positivity and the fixed reference; part (b) added the finite average and $\sigma\lt1$; part (c) added $\|\nabla p_\theta\|\le G$.</p>
+</article>
+
+</body>
+</html>

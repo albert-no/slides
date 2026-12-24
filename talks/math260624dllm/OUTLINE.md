@@ -84,4 +84,4 @@ Lab: Rainbow Padding (Kim, Jeon, Kim, Jeung, No — ICLR 2026); DAPD (Kim, Jeon,
 
 ### Companion content
 
-None. For deeper Gaussian diffusion theory (Fokker–Planck proof, Anderson proof, Vincent score-matching theorem), see `courses/privacy/lectures/02-generative/diffusion3-sde-score.html`.
+None. For deeper Gaussian diffusion theory (Fokker–Planck proof, Anderson proof, Vincent score-matching theorem), see `courses/privacy/lectures/backup/02-generative/diffusion3-sde-score.html`.

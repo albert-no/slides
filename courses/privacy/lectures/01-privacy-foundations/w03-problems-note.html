@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Data Privacy &middot; Problem Session 3: The Statistical Price of Local Privacy &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  table { border-collapse: collapse; margin: 14px 0; }
+  th, td { border: 1px solid var(--slate); padding: 6px 12px; font-size: 0.95rem; text-align: left; }
+  th { background: var(--light); color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 4px; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Problem Session 3 &middot; The Statistical Price of Local Privacy &mdash; Notes</h1>
+<p class="meta">Companion to <code>w03-problems.html</code> (27 slides, 60 minutes). One historical question in three parts: Data Privacy Midterm 2026 (April 16, 2026), Problem 1(a)&ndash;(c). Part (a) is the central Laplace estimate, part (b) the local randomized-response estimate, part (c) the sample sizes at which the two variances match. Prerequisites, recalled on the slides: the Laplace mechanism with $\Delta_1$, $\operatorname{Var}\mathrm{Lap}(b)=2b^2$, and binary randomized response.</p>
+<p class="meta"><strong>Timing.</strong> Total 60 minutes. Setup 5 (slides 1&ndash;3); Central estimate 15 (slides 4&ndash;9); Local estimate 20 (slides 10&ndash;17); Compare the costs 15 (slides 18&ndash;25); Check and close 5 (slides 26&ndash;27). The three student attempts take about 8.5, 8.5 and 7.3 minutes.</p>
+<p class="meta"><strong>Conventions.</strong> The dataset $D=(x_1,\dots,x_n)$, $x_i\in\{0,1\}$, is fixed and $n$ is public. Neighbours $D\simeq D'$ replace one record and keep $n$; add/remove neighbours are a different convention and are not used here. The exam&rsquo;s $p$ is our $\mu=\frac1n\sum_i x_i$, and its $\hat p_{\mathrm{central}},\hat p_{\mathrm{local}}$ are our $\hat\mu_{\mathrm{central}},\hat\mu_{\mathrm{local}}$. Every variance is the fixed-dataset variance $\operatorname{Var}(\cdot\mid D)$: only the mechanism&rsquo;s coins are random, with no population sampling. $\mathrm{Lap}(b)$ has density $\frac1{2b}e^{-|z|/b}$. $\rho=e^\varepsilon/(1+e^\varepsilon)$. In part (c), $n_{\mathrm c}=n_{\mathrm{central}}$ and $n_{\mathrm l}=n_{\mathrm{local}}$.</p>
+<p class="meta"><strong>Sources.</strong> Prompt from <code>courses/privacy/exam/midterm26.pdf</code> (solutions version), printed p.&nbsp;1: the stem and part (a) are adapted on slides 5&ndash;6 with the full original wording in their notes; parts (b) and (c) are quoted verbatim on slides 11&ndash;12 and 19&ndash;20. The original solution is on printed pp.&nbsp;1&ndash;2; course source <code>courses/privacy/overleaf/hw_exam/midterm26.tex</code>, Problem 1, prompt lines 57&ndash;84, solution lines 89&ndash;145. Job evidence E11 (this problem), with E05 (Laplace mechanism) and E04 (randomized response) for the recalls. Every number and identity below is checked in <code>checks/p6_check.py</code> (our calculation).</p>
+<p class="meta"><strong>Labels.</strong> <em>Leading-order approximation</em>: the original part (c) solution is a small-$\varepsilon$ calculation that keeps the central factor 2 and answers $n_{\mathrm{local}}=\frac12n_{\mathrm{central}}^2$ (slides 22&ndash;23). <em>Exact finite-$\varepsilon$ clarification</em>: our addition, equating the exact variances and taking the integer ceiling (slides 24&ndash;25); it completes the approximate answer and corrects nothing in it. <em>Illustrative</em>: $n_{\mathrm c}=1000$, the $\varepsilon$ values in the table on slide 25, and $n=1000,\ \varepsilon=1$ on slide 26 are our choices, not exam data.</p>
+
+
+<!-- S01 — The Statistical Price of Local Privacy -->
+<article data-slide-id="S01">
+<h2>1. The Statistical Price of Local Privacy</h2>
+<p class="pace">Setup &middot; &asymp;0.75 min &middot; elapsed &asymp;0.75 min</p>
+<p class="msg"><span class="kt">Message.</span> One mean, one $\varepsilon$: today we price the loss of a trusted curator in variance.</p>
+<p>Name the source: Midterm 2026, Problem 1, all three parts. Say that the solutions follow the original ones. Part (c) adds one clarification: the exam&rsquo;s answer is a small-$\varepsilon$ approximation, and we also give the exact finite-$\varepsilon$ comparison.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Problem title &ldquo;The Statistical Price of Local Privacy (20 pts)&rdquo;, <code>midterm26.tex</code> line 57; <code>midterm26.pdf</code> printed pp.&nbsp;1&ndash;2. E11.</p>
+</div>
+</article>
+
+<!-- S02 — Three Variance Calculations -->
+<article data-slide-id="S02">
+<h2>2. Three Variance Calculations</h2>
+<p class="pace">Setup &middot; &asymp;0.75 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Three sections, one per exam part: central, local, then the comparison.</p>
+<p>Each section opens with the prompt as printed, then a student attempt, then the solution. Parts (a) and (b) are exact; part (c) asks for an approximation, and we also give the exact answer.</p>
+</article>
+
+<!-- S03 — Fix the Dataset First -->
+<article data-slide-id="S03">
+<h2>3. Fix the Dataset First</h2>
+<p class="pace">Setup &middot; &asymp;3.5 min &middot; elapsed &asymp;5 min</p>
+<p class="msg"><span class="kt">Message.</span> The bits are fixed; only the mechanism&rsquo;s coins are random, so every variance today is conditional on $D$.</p>
+<p>Walk the two lanes. Central: the curator sees all raw bits, computes $\mu$ and adds one noise draw $Z$. Local: each user flips an own coin and sends only $Y_i$. The dashed boxes are the only sources of randomness.</p>
+<p>Stress the scope. We do not resample the population; a survey statistician would add a sampling term, and that term is not part of this exam question.</p>
+<div class="detail">
+<h3>Why condition on $D$</h3>
+<p>The privacy guarantee is a statement about the mechanism for each fixed input, so its cost is also measured for each fixed input. Both variances below turn out not to depend on $D$ at all, which is why the exam can write $\operatorname{Var}(\hat p)$ without a condition.</p>
+<p>The bit pattern on the slide is illustrative.</p>
+</div>
+</article>
+
+<!-- S04 — Central Estimate -->
+<article data-slide-id="S04">
+<h2>4. Central Estimate</h2>
+<p class="pace">Central estimate &middot; &asymp;0.5 min &middot; elapsed &asymp;5.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Section 1: a trusted curator sees every raw bit and adds noise once.</p>
+<p>Point at the dashed trust boundary: the users and the curator are inside it. The accuracy we will find is bought with that trust.</p>
+</article>
+
+<!-- S05a — Adapted Prompt: One Fraction, Two Trust Models -->
+<article data-slide-id="S05a">
+<h2>5. Adapted Prompt: One Fraction, Two Trust Models</h2>
+<p class="pace">Central estimate &middot; &asymp;1.5 min &middot; elapsed &asymp;7 min</p>
+<p class="msg"><span class="kt">Message.</span> One bit per person, one target fraction, one privacy level $\varepsilon$, and two places where the noise can be added.</p>
+<p>The slide is an adaptation of the exam stem, in three steps: what a bit means, what we estimate, and the two trust models. Point at the diagram: in the central model the dashed trust boundary contains all raw bits and the curator; in the local model it contains only user $i$ and their own coin, and the researcher is untrusted. The exam&rsquo;s $p$ is our dataset mean $\mu$, and the $n$ individuals form the fixed dataset $D$ with $n$ public. &ldquo;Variance of the error&rdquo; is the variance of the estimate around $\mu$, since both estimates turn out unbiased.</p>
+<div class="detail">
+<h3>Original wording</h3>
+<p>&ldquo;<strong>The Statistical Price of Local Privacy (20 pts)</strong> A medical researcher wishes to estimate the fraction $p = \frac{1}{n}\sum_{i=1}^n x_i$ of individuals in a population of size $n$ who carry a specific rare gene, where $x_i\in\{0,1\}$ represents the true status of individual $i$. The study must satisfy $\varepsilon$-Differential Privacy.&rdquo;</p>
+<p>&ldquo;We will analyze the statistical utility (measured by the variance of the error) in two different trust models: the <strong>Central Model</strong> and the <strong>Local Model</strong>.&rdquo;</p>
+<h3>Source</h3>
+<p>Midterm 2026, Problem 1 stem, <code>midterm26.pdf</code> printed p.&nbsp;1; <code>midterm26.tex</code> lines 57&ndash;60. Bold as in the original. The slide wording is our adaptation; the trust diagram is by the speaker.</p>
+</div>
+</article>
+
+<!-- S05b — Adapted Prompt (a): Central Setup, Two Tasks -->
+<article data-slide-id="S05b">
+<h2>6. Adapted Prompt (a): Central Setup, Two Tasks</h2>
+<p class="pace">Central estimate &middot; &asymp;1.5 min &middot; elapsed &asymp;8.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (a) asks for two separate things: the exact noise law, and the exact variance of the release.</p>
+<p>State the central setup: a trusted curator sees every bit, computes $\mu$ and releases $\hat\mu_{\mathrm{central}}$ (the exam&rsquo;s $\hat p_{\mathrm{central}}$) with the Laplace mechanism. Fix the neighbour convention before anyone calibrates: replace one record, $n$ public. This is the convention under which the exam&rsquo;s sensitivity $1/n$ is correct. Then point at the two task cards; students answer them in order.</p>
+<div class="detail">
+<h3>Original wording</h3>
+<p>&ldquo;(a) (5 pts) Assume there is a completely trusted curator who collects the true bits $x_1,\dots,x_n$, computes the exact fraction $p$, and uses the Laplace Mechanism to release a private estimate $\hat p_{\text{central}}$.</p>
+<p>1. State the exact distribution of the noise that should be added to $p$.</p>
+<p>2. Calculate the exact variance of $\hat p_{\text{central}}$.&rdquo;</p>
+<h3>Source</h3>
+<p>Midterm 2026, Problem 1(a), <code>midterm26.pdf</code> printed p.&nbsp;1; <code>midterm26.tex</code> lines 62&ndash;68. The slide wording is our adaptation; &ldquo;fixed dataset&rdquo; and the neighbour line are our conventions, not exam text.</p>
+</div>
+</article>
+
+<!-- S06 — Student Attempt: Calibrate Before Calculating -->
+<article data-slide-id="S06">
+<h2>7. Student Attempt: Calibrate Before Calculating</h2>
+<p class="pace">Central estimate &middot; &asymp;8.5 min &middot; elapsed &asymp;17 min</p>
+<p class="msg"><span class="kt">Message.</span> Two recalled facts are enough: the Laplace calibration $b=\Delta_1/\varepsilon$ and $\operatorname{Var}\mathrm{Lap}(b)=2b^2$.</p>
+<p>Give about 8 minutes. Students fill in the scale and the variance. Walk around and check that the scale is written as $b$, not as a standard deviation.</p>
+<div class="detail">
+<h3>Recall details</h3>
+<p>Laplace mechanism (E05): for a real query $f$ with $\Delta_1=\max_{D\simeq D'}|f(D)-f(D')|$, releasing $f(D)+Z$ with $Z\sim\mathrm{Lap}(\Delta_1/\varepsilon)$ is $\varepsilon$-DP, for $\varepsilon\gt0$.</p>
+<p>Laplace variance: $Z$ is symmetric, so $\mathbb E Z=0$, and $\mathbb E Z^2=2\int_0^\infty z^2\frac1{2b}e^{-z/b}\,dz=b^2\,\Gamma(3)=2b^2$.</p>
+<p>Sensitivity of the mean: replacing one bit changes $\sum_i x_i$ by at most 1, so $\mu$ moves by at most $1/n$; flipping a single bit attains it.</p>
+</div>
+</article>
+
+<!-- S07a — Solution (a1): The Noise Is Lap(1/(nε)) -->
+<article data-slide-id="S07a">
+<h2>8. Solution (a1): The Noise Is $\mathrm{Lap}(1/(n\varepsilon))$</h2>
+<p class="pace">Central estimate &middot; &asymp;1.5 min &middot; elapsed &asymp;18.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Sensitivity $1/n$ and budget $\varepsilon$ give scale $b=1/(n\varepsilon)$.</p>
+<p>Three steps: sensitivity, scale, release. Then write the density explicitly; that is what &ldquo;state the exact distribution&rdquo; asks for.</p>
+<div class="detail">
+<h3>Density</h3>
+<p>With $b=1/(n\varepsilon)$, $\frac1{2b}e^{-|z|/b}=\frac{n\varepsilon}2e^{-n\varepsilon|z|}$ for $z\in\mathbb R$.</p>
+<h3>Source</h3>
+<p>Matches the original solution, <code>midterm26.pdf</code> printed p.&nbsp;1; <code>midterm26.tex</code> lines 93&ndash;94.</p>
+</div>
+</article>
+
+<!-- S07b — Solution (a2): Variance 2/(n²ε²) -->
+<article data-slide-id="S07b">
+<h2>9. Solution (a2): Variance $2/(n^2\varepsilon^2)$</h2>
+<p class="pace">Central estimate &middot; &asymp;1.5 min &middot; elapsed &asymp;20 min</p>
+<p class="msg"><span class="kt">Message.</span> One noise draw on a fixed $\mu$: the variance is $2b^2=2/(n^2\varepsilon^2)$.</p>
+<p>Since $\mu$ is fixed, $\operatorname{Var}(\mu+Z)=\operatorname{Var}(Z)$. Substitute $b$. The variance falls like $n^{-2}$ because a single draw of noise of scale $1/n$ covers the whole dataset.</p>
+<p>Close with the warning box: the scale $b$ is not the standard deviation, which is $\sqrt2\,b$.</p>
+<div class="detail">
+<h3>Unbiasedness</h3>
+<p>$\mathbb E[\hat\mu_{\mathrm{central}}\mid D]=\mu+\mathbb EZ=\mu$, so the variance is the mean squared error.</p>
+<h3>Source</h3>
+<p>Matches the original solution, <code>midterm26.tex</code> lines 95&ndash;98.</p>
+</div>
+</article>
+
+<!-- S08 — Local Estimate -->
+<article data-slide-id="S08">
+<h2>10. Local Estimate</h2>
+<p class="pace">Local estimate &middot; &asymp;0.5 min &middot; elapsed &asymp;20.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Section 2: no curator is trusted; each user randomizes before anything leaves their device.</p>
+<p>Same bit and same $\varepsilon$ as before; only the trust boundary moves, so the comparison in Section 3 is fair.</p>
+</article>
+
+<!-- S09a — Historical Prompt (b): Each User Randomizes -->
+<article data-slide-id="S09a">
+<h2>11. Historical Prompt (b): Each User Randomizes</h2>
+<p class="pace">Local estimate &middot; &asymp;1.5 min &middot; elapsed &asymp;22 min</p>
+<p class="msg"><span class="kt">Message.</span> Each user reports the true bit with probability $\rho=e^\varepsilon/(1+e^\varepsilon)$, independently.</p>
+<p>Read the prompt as printed, including its wording &ldquo;They randomized their bit, and sending&rdquo;. Note that $\Pr[Y_i=1\mid x_i=0]=1/(1+e^\varepsilon)=1-\rho$: this is binary randomized response, which is $\varepsilon$-DP (E04).</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Verbatim, <code>midterm26.pdf</code> printed p.&nbsp;1; <code>midterm26.tex</code> lines 70&ndash;74.</p>
+</div>
+</article>
+
+<!-- S09b — Historical Prompt (b): The Debiased Estimator -->
+<article data-slide-id="S09b">
+<h2>12. Historical Prompt (b): The Debiased Estimator</h2>
+<p class="pace">Local estimate &middot; &asymp;1.5 min &middot; elapsed &asymp;23.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The exam supplies the estimator; the task is only its exact variance.</p>
+<p>Read the estimator formula as printed. Mention that it is unbiased given $D$, so again variance equals mean squared error; the detail below has the one-line check.</p>
+<div class="detail">
+<h3>Unbiasedness</h3>
+<p>$\mathbb E[Y_i\mid D]=\rho x_i+(1-\rho)(1-x_i)$, so $\mathbb E[S/n\mid D]=\rho\mu+(1-\rho)(1-\mu)=(2\rho-1)\mu+1-\rho$. With $2\rho-1=\frac{e^\varepsilon-1}{e^\varepsilon+1}$ and $1-\rho=\frac1{e^\varepsilon+1}$,</p>
+<p>$$\mathbb E[\hat\mu_{\mathrm{local}}\mid D]=\mu+\frac1{e^\varepsilon-1}-\frac1{e^\varepsilon-1}=\mu .$$</p>
+<p>The first term is $\frac{e^\varepsilon+1}{e^\varepsilon-1}\cdot\frac{e^\varepsilon-1}{e^\varepsilon+1}\mu=\mu$; the second is $\frac{e^\varepsilon+1}{e^\varepsilon-1}\cdot\frac1{e^\varepsilon+1}$.</p>
+<h3>Source</h3>
+<p>Verbatim, <code>midterm26.pdf</code> printed p.&nbsp;1; <code>midterm26.tex</code> lines 75&ndash;79.</p>
+</div>
+</article>
+
+<!-- S10 — Student Attempt: Does the Bit Change the Variance? -->
+<article data-slide-id="S10">
+<h2>13. Student Attempt: Does the Bit Change the Variance?</h2>
+<p class="pace">Local estimate &middot; &asymp;8.5 min &middot; elapsed &asymp;32 min</p>
+<p class="msg"><span class="kt">Message.</span> Compute one report&rsquo;s variance for each fixed bit, then carry it to $S$ and to $\hat\mu_{\mathrm{local}}$.</p>
+<p>Give about 8 minutes. The table fixes the bit, so no one treats $x_i$ as random. The title is the guiding question: does $x_i$ change the variance? Students fill the variance column, then carry the result to $S$ and to $\hat\mu_{\mathrm{local}}$.</p>
+<div class="detail">
+<h3>Hints if stuck</h3>
+<p>Hint 1: $\operatorname{Var}\mathrm{Bernoulli}(q)=q(1-q)$, which is symmetric in $q\leftrightarrow1-q$.</p>
+<p>Hint 2: write the estimator as $aS+c$ with constants $a,c$.</p>
+</div>
+</article>
+
+<!-- S11 — Solution: Both Bits Have Equal Variance -->
+<article data-slide-id="S11">
+<h2>14. Solution: Both Bits Have Equal Variance</h2>
+<p class="pace">Local estimate &middot; &asymp;2.75 min &middot; elapsed &asymp;34.75 min</p>
+<p class="msg"><span class="kt">Message.</span> $\operatorname{Var}(Y_i\mid D)=\rho(1-\rho)=e^\varepsilon/(1+e^\varepsilon)^2$ for either bit.</p>
+<p>Fill the two question marks. The means differ, $\rho$ against $1-\rho$, but the products agree. Hence the variance does not depend on the data.</p>
+<div class="detail">
+<h3>Algebra</h3>
+<p>$\rho(1-\rho)=\frac{e^\varepsilon}{1+e^\varepsilon}\cdot\frac1{1+e^\varepsilon}=\frac{e^\varepsilon}{(1+e^\varepsilon)^2}$.</p>
+<h3>Source</h3>
+<p>Matches the original solution, <code>midterm26.tex</code> lines 101&ndash;109.</p>
+</div>
+</article>
+
+<!-- S12 — Solution: Independent Variances Add -->
+<article data-slide-id="S12">
+<h2>15. Solution: Independent Variances Add</h2>
+<p class="pace">Local estimate &middot; &asymp;2.75 min &middot; elapsed &asymp;37.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The coins are independent across users, so $\operatorname{Var}(S\mid D)=n\,e^\varepsilon/(1+e^\varepsilon)^2$.</p>
+<p>Point at the $n$ boxes: one variance per user, added. Independence kills every covariance term. Contrast with $\operatorname{Var}(nY_1)=n^2\operatorname{Var}Y_1$: that would be one coin copied $n$ times, which is not this mechanism.</p>
+<div class="detail">
+<h3>Step</h3>
+<p>$\operatorname{Var}(\sum_iY_i)=\sum_i\operatorname{Var}Y_i+\sum_{i\ne j}\operatorname{Cov}(Y_i,Y_j)$, and each covariance is $0$ because given $D$ the reports use independent coins.</p>
+<h3>Source</h3>
+<p>Matches the original solution, <code>midterm26.tex</code> lines 110&ndash;113.</p>
+</div>
+</article>
+
+<!-- S13a — Solution: Write the Estimator as aS + c -->
+<article data-slide-id="S13a">
+<h2>16. Solution: Write the Estimator as $aS+c$</h2>
+<p class="pace">Local estimate &middot; &asymp;1.25 min &middot; elapsed &asymp;38.75 min</p>
+<p class="msg"><span class="kt">Message.</span> The estimator is affine in $S$, so only the slope $a$ affects the variance.</p>
+<p>Read off $a$ and $c$ from the printed formula. Both depend only on the public $n$ and $\varepsilon$. The offset $c$ moves the estimate but adds no variance.</p>
+</article>
+
+<!-- S13b — Solution: The Exact Local Variance -->
+<article data-slide-id="S13b">
+<h2>17. Solution: The Exact Local Variance</h2>
+<p class="pace">Local estimate &middot; &asymp;1.25 min &middot; elapsed &asymp;40 min</p>
+<p class="msg"><span class="kt">Message.</span> The $(e^\varepsilon+1)^2$ factors cancel: $\operatorname{Var}(\hat\mu_{\mathrm{local}}\mid D)=e^\varepsilon/[n(e^\varepsilon-1)^2]$.</p>
+<p>Point at the struck-through factors. The answer is exact for every $\varepsilon\gt0$ and falls like $n^{-1}$, against $n^{-2}$ for the central estimate.</p>
+<div class="detail">
+<h3>Algebra</h3>
+<p>$$a^2\operatorname{Var}(S\mid D)=\frac{(e^\varepsilon+1)^2}{n^2(e^\varepsilon-1)^2}\cdot\frac{n\,e^\varepsilon}{(1+e^\varepsilon)^2}$$</p>
+<p>$$=\frac{e^\varepsilon}{n(e^\varepsilon-1)^2}.$$</p>
+<h3>Source</h3>
+<p>Matches the original solution, <code>midterm26.pdf</code> printed p.&nbsp;2; <code>midterm26.tex</code> lines 114&ndash;125.</p>
+</div>
+</article>
+
+<!-- S14 — Compare the Costs -->
+<article data-slide-id="S14">
+<h2>18. Compare the Costs</h2>
+<p class="pace">Compare the costs &middot; &asymp;0.5 min &middot; elapsed &asymp;40.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Section 3: how many local reports buy the accuracy of one central release?</p>
+<p>The two boxes are the exact answers to (a) and (b). Keep them on screen in your head; part (c) compares them.</p>
+</article>
+
+<!-- S15a — Historical Prompt (c): Approximate Both Variances -->
+<article data-slide-id="S15a">
+<h2>19. Historical Prompt (c): Approximate Both Variances</h2>
+<p class="pace">Compare the costs &middot; &asymp;1.2 min &middot; elapsed &asymp;41.7 min</p>
+<p class="msg"><span class="kt">Message.</span> Part (c) asks for the small-$\varepsilon$ approximation, using $e^\varepsilon\approx1+\varepsilon$.</p>
+<p>Read the first sentence as printed. The table recalls the exact variances from (a) and (b), so the approximation has something precise to approximate.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Verbatim, <code>midterm26.pdf</code> printed p.&nbsp;1; <code>midterm26.tex</code> lines 82&ndash;83.</p>
+</div>
+</article>
+
+<!-- S15b — Historical Prompt (c): Match the Sample Sizes -->
+<article data-slide-id="S15b">
+<h2>20. Historical Prompt (c): Match the Sample Sizes</h2>
+<p class="pace">Compare the costs &middot; &asymp;1.2 min &middot; elapsed &asymp;42.9 min</p>
+<p class="msg"><span class="kt">Message.</span> The two estimators now use different dataset sizes, $n_{\mathrm c}$ and $n_{\mathrm l}$, at the same $\varepsilon$.</p>
+<p>Read the rest of the prompt. &ldquo;Exact same variance&rdquo; is italic in the original. Introduce the short names $n_{\mathrm c},n_{\mathrm l}$ before anyone writes an equation; mixing up the two $n$ is the usual error here.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Verbatim, <code>midterm26.pdf</code> printed p.&nbsp;1; <code>midterm26.tex</code> line 84.</p>
+</div>
+</article>
+
+<!-- S16 — Student Attempt: Keep the Factor Two -->
+<article data-slide-id="S16">
+<h2>21. Student Attempt: Keep the Factor Two</h2>
+<p class="pace">Compare the costs &middot; &asymp;7.3 min &middot; elapsed &asymp;50.2 min</p>
+<p class="msg"><span class="kt">Message.</span> Check the local leading term, set the variances equal, and solve for $n_{\mathrm l}$; the central factor 2 must survive.</p>
+<p>Give about 7 minutes. The central variance is already exact and needs no approximation. Only the local side uses $e^\varepsilon\approx1+\varepsilon$.</p>
+<div class="detail">
+<h3>Hint if stuck</h3>
+<p>Both sides carry $\varepsilon^2$ in the denominator, so it cancels.</p>
+</div>
+</article>
+
+<!-- S17a — Solution: The Local Leading Term -->
+<article data-slide-id="S17a">
+<h2>22. Solution: The Local Leading Term</h2>
+<p class="pace">Compare the costs &middot; &asymp;1.2 min &middot; elapsed &asymp;51.4 min</p>
+<p class="msg"><span class="kt">Message.</span> For small $\varepsilon$, $e^\varepsilon/[n(e^\varepsilon-1)^2]\approx1/(n\varepsilon^2)$; the central variance stays $2/(n^2\varepsilon^2)$.</p>
+<p>Derive the leading term: $e^\varepsilon\to1$ and $e^\varepsilon-1\approx\varepsilon$. Then read the card: <strong>Leading-order approximation.</strong> $1/(n\varepsilon^2)$ is the small-$\varepsilon$ leading term, not an exact formula at any finite $\varepsilon\gt0$. The central variance needs no approximation and keeps its factor 2.</p>
+<p>This is what the original solution does. It substitutes $e^\varepsilon\approx1+\varepsilon$, writes the local variance as $(1+\varepsilon)/(n\varepsilon^2)\approx1/(n\varepsilon^2)$, describes the central variance as $\mathcal O(1/(n^2\varepsilon^2))$, and keeps the factor 2 when it equates the variances. Big-O notation suppresses constants by design, and the factor 2 is restored in the equation. Both forms agree at leading order. The only point to add is that this is an approximation; the exact finite-$\varepsilon$ comparison follows on slides 24&ndash;25.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Original: <code>midterm26.pdf</code> printed p.&nbsp;2, part (c); <code>midterm26.tex</code> lines 130&ndash;143. Job evidence E15 (approximation versus exact comparison).</p>
+</div>
+</article>
+
+<!-- S17b — Solution: Quadratic Sample Growth -->
+<article data-slide-id="S17b">
+<h2>23. Solution: Quadratic Sample Growth</h2>
+<p class="pace">Compare the costs &middot; &asymp;1.2 min &middot; elapsed &asymp;52.6 min</p>
+<p class="msg"><span class="kt">Message.</span> In the small-$\varepsilon$ approximation, $n_{\mathrm l}\approx n_{\mathrm c}^2/2$.</p>
+<p>Equate $1/(n_{\mathrm l}\varepsilon^2)=2/(n_{\mathrm c}^2\varepsilon^2)$; $\varepsilon^2$ cancels. Illustrative: $n_{\mathrm c}=1000$ gives $n_{\mathrm l}\approx500{,}000$. Say the label aloud: this is the approximation the exam asked for, not an exact count at any fixed $\varepsilon$.</p>
+<div class="detail">
+<h3>Source</h3>
+<p>Matches the original final answer $n_{\mathrm{local}}=\frac12n_{\mathrm{central}}^2$, <code>midterm26.pdf</code> printed p.&nbsp;2; <code>midterm26.tex</code> lines 133&ndash;143. The original equates $1/(n_{\mathrm{local}}\varepsilon^2)=2/(n_{\mathrm{central}}^2\varepsilon^2)$, factor 2 included. The value $n_{\mathrm c}=1000$ is our illustrative choice.</p>
+</div>
+</article>
+
+<!-- S18a — Exact Equality Retains ε -->
+<article data-slide-id="S18a">
+<h2>24. Exact Equality Retains $\varepsilon$</h2>
+<p class="pace">Compare the costs &middot; &asymp;1.2 min &middot; elapsed &asymp;53.8 min</p>
+<p class="msg"><span class="kt">Message.</span> Equating the exact variances gives $n_{\mathrm l}=\kappa(\varepsilon)\,n_{\mathrm c}^2$ with $\kappa(\varepsilon)=\varepsilon^2e^\varepsilon/[2(e^\varepsilon-1)^2]$.</p>
+<p><strong>Exact finite-$\varepsilon$ clarification.</strong> No approximation is used. The factor $\kappa(\varepsilon)$ is below $\frac12$ for every $\varepsilon\gt0$ and tends to $\frac12$ as $\varepsilon\to0$, so the exam&rsquo;s answer is the limit of the exact one.</p>
+<div class="detail">
+<h3>Solving</h3>
+<p>$\dfrac{e^\varepsilon}{n_{\mathrm l}(e^\varepsilon-1)^2}=\dfrac2{n_{\mathrm c}^2\varepsilon^2}$; multiply both sides by $n_{\mathrm l}n_{\mathrm c}^2\varepsilon^2/2$.</p>
+<h3>Why $\kappa(\varepsilon)\lt\frac12$</h3>
+<p>Write $e^\varepsilon-1=e^{\varepsilon/2}(e^{\varepsilon/2}-e^{-\varepsilon/2})=2e^{\varepsilon/2}\sinh(\varepsilon/2)$. Then</p>
+<p>$$\frac{e^\varepsilon}{(e^\varepsilon-1)^2}=\frac{e^\varepsilon}{4e^\varepsilon\sinh^2(\varepsilon/2)}$$</p>
+<p>$$=\frac1{4\sinh^2(\varepsilon/2)},$$</p>
+<p>so</p>
+<p>$$2\kappa(\varepsilon)=\Big(\frac{\varepsilon/2}{\sinh(\varepsilon/2)}\Big)^2 .$$</p>
+<p>Since $\sinh u=u+u^3/3!+\dots\gt u$ for $u\gt0$, $2\kappa(\varepsilon)\lt1$, and it tends to 1 as $\varepsilon\to0$. The same quantity is $n\varepsilon^2\operatorname{Var}(\hat\mu_{\mathrm{local}}\mid D)$, so the exact local variance sits just below its leading term $1/(n\varepsilon^2)$.</p>
+<h3>Source</h3>
+<p>Our calculation, beyond the original solution; checked in <code>checks/p6_check.py</code>. E11, E15.</p>
+</div>
+</article>
+
+<!-- S18b — Exact Need Falls Just Below 500,000 -->
+<article data-slide-id="S18b">
+<h2>25. Exact Need Falls Just Below 500,000</h2>
+<p class="pace">Compare the costs &middot; &asymp;1.2 min &middot; elapsed &asymp;55 min</p>
+<p class="msg"><span class="kt">Message.</span> At $n_{\mathrm c}=1000$ the exact need is 499,584 at $\varepsilon=0.1$ and 460,337 at $\varepsilon=1$: close to, and below, 500,000.</p>
+<p>&ldquo;At least as accurate&rdquo; means $\operatorname{Var}_{\mathrm{local}}\le\operatorname{Var}_{\mathrm{central}}$, which is $n_{\mathrm l}\ge\kappa(\varepsilon)n_{\mathrm c}^2$; a sample size is an integer, so take the ceiling. The factor $\kappa(\varepsilon)$ approaches $\frac12$ as $\varepsilon\to0$.</p>
+<p>Compare with the approximation, as the title says: the small-$\varepsilon$ answer $n_{\mathrm c}^2/2=500{,}000$ slightly overstates the exact need at each finite $\varepsilon$ in the table. It is the $\varepsilon\to0$ limit of the exact answer; the exact calculation completes the approximate one rather than contradicting it.</p>
+<div class="detail">
+<h3>Values (illustrative $\varepsilon$)</h3>
+<table>
+<tr><th>$\varepsilon$</th><th>$\kappa(\varepsilon)$</th><th>$\kappa(\varepsilon)\cdot10^6$</th><th>smallest $n_{\mathrm l}$</th></tr>
+<tr><td>0.1</td><td>0.49958</td><td>499,583.54&hellip;</td><td>499,584</td></tr>
+<tr><td>0.5</td><td>0.48971</td><td>489,712.26&hellip;</td><td>489,713</td></tr>
+<tr><td>1</td><td>0.46034</td><td>460,336.79&hellip;</td><td>460,337</td></tr>
+</table>
+<p>Computed with 60-digit decimals in <code>checks/p6_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S19 — Less Trust Costs More Noise Here -->
+<article data-slide-id="S19">
+<h2>26. Less Trust Costs More Noise Here</h2>
+<p class="pace">Check and close &middot; &asymp;4.2 min &middot; elapsed &asymp;59.2 min</p>
+<p class="msg"><span class="kt">Message.</span> At the same $\varepsilon$ and fixed dataset, the central variance falls like $n^{-2}$ and the local one like $n^{-1}$.</p>
+<p>The central curator adds one noise draw of scale $1/(n\varepsilon)$. Locally, every one of the $n$ reports carries its own constant-size noise, which averaging reduces only like $1/n$. Illustrative: at $n=1000$, $\varepsilon=1$ the variances are $2\times10^{-6}$ and about $9.21\times10^{-4}$.</p>
+<p>State the scope: this compares these two mechanisms only. It is not a claim that every local protocol must lose this much.</p>
+<div class="detail">
+<h3>Check</h3>
+<p>$e/(1000(e-1)^2)=9.2067\ldots\times10^{-4}$, verified in <code>checks/p6_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S20 — Questions -->
+<article data-slide-id="S20">
+<h2>27. Questions</h2>
+<p class="pace">Check and close &middot; &asymp;0.8 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> Take questions; when you report a sample size, say whether it is the exact equality or the small-$\varepsilon$ approximation.</p>
+</article>
+
+</body>
+</html>

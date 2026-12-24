@@ -26,7 +26,7 @@ alone. Section numbering matches the HTML note it derives from. When a note chan
 **Cross-folder overlap** (this course is the *undergrad math-foundations* treatment —
 differentiate, don't duplicate): entropy/KL/MI/Fano have a grad-level treatment in
 `courses/infotheory/lectures/backup/01-entropy/`; differential entropy + MaxEnt Gaussian in
-`03-diffentropy/`; diffusion/DDPM rigor in `courses/privacy/lectures/02-generative/`
+`03-diffentropy/`; diffusion/DDPM rigor in `courses/privacy/lectures/backup/02-generative/`
 and `courses/infotheory/lectures/backup/07-diffusion/`.
 
 ## Deck plan (11 active decks + optimization backup collection — status)
@@ -441,7 +441,7 @@ credit line on the §02 section divider (prob08-gaussian/prob08-gaussian.html:22
 covering sections 02–08.** Lecture 8 — answers prob07's bridge (the Gaussian
 everywhere, linear E[X|Y]); recalls prob05 MGF + uniqueness, prob04 Markov/diffusion
 teaser, prob03 MaxEnt Gaussian, prob07 MMSE by name without re-proving; undergrad
-DDPM treatment (grad-level rigor lives in `courses/privacy/lectures/02-generative/`
+DDPM treatment (grad-level rigor lives in `courses/privacy/lectures/backup/02-generative/`
 and `courses/infotheory/lectures/backup/07-diffusion/` — this deck stops at the exact
 forward process + Gaussian reverse-step form, no variational objective); ends on a
 bridge to prob09 (integrals stop closing → Monte Carlo).

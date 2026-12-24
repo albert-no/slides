@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Problem Session 13 &mdash; Gaussian Unlearning Comparisons</title>
+
+<!-- Design system (canonical; all decks link to reference/). -->
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/deck.css">
+
+<!-- KaTeX for math rendering. -->
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+
+<style>
+/* --- gp- scoped CSS --- */
+/* Live view: the engine's fadeIn (fill both) replaces .cite's translateX(-50%), so the
+   cite starts at the slide centre and runs under the page counter. Keep the centring. */
+@keyframes gp-citeIn { from { opacity: 0; transform: translate(-50%, 12px); } to { transform: translate(-50%, 0); } }
+.slide.active > .cite { animation-name: gp-citeIn; }
+.gp-loc { color:var(--yonsei-blue); font-weight:700; }
+/* KaTeX cannot typeset inside SVG <text>; math labels are spans over the SVG.
+   Percent coordinates come from the viewBox: left = x/W, top = y/H. */
+.gp-fig { position:relative; width:100%; max-width:1000px; margin:6px auto 0; }
+.gp-fig > svg { display:block; width:100%; height:auto; }
+.gp-fig .fl { position:absolute; transform:translate(-50%,-50%); white-space:nowrap; font-weight:600; font-size:1.55rem; color:var(--charcoal); }
+.gp-fig .fl-l { transform:translate(0,-50%); }
+.gp-fig .fl-r { transform:translate(-100%,-50%); }
+.gp-fig .fl-blue { color:var(--yonsei-blue); }
+.gp-fig .fl-amber { color:#B45309; }
+.gp-fig .fl-grey { color:#5a6673; }
+.gp-flow { justify-content:center; flex-wrap:nowrap; margin:14px 0 8px; }
+.gp-flow .diagram-box { font-size:1.55rem; }
+.gp-flow .diagram-arrow { font-size:1.9rem; }
+.gp-flow .diagram-box.gp-off { border-style:dashed; border-color:#999; color:var(--gray-text); }
+.gp-flow .diagram-box.gp-ref { border-color:#5a6673; }
+/* comparison grids: one exhibit, cells at body size */
+.gp-grid { display:grid; border-top:2px solid var(--yonsei-blue); margin:8px 0 4px; font-size:1.55rem; }
+.gp-grid > div { padding:10px 18px; border-bottom:1px solid var(--slate); }
+.gp-grid .gp-h { color:var(--yonsei-blue); font-weight:600; }
+.gp-grid .gp-rh { color:var(--gray-text); }
+.gp-grid .gp-c { text-align:center; }
+.gp-grid .gp-b { background:rgba(245,158,11,0.13); }
+.gp-g2 { grid-template-columns:1.1fr 1fr; }
+.gp-g2w { grid-template-columns:0.6fr 1.4fr; }
+.gp-g3 { grid-template-columns:0.6fr 1.2fr 1.2fr; }
+.gp-g3w { grid-template-columns:0.45fr 1.35fr 1.2fr; }
+.gp-step { display:inline-block; min-width:1.7em; height:1.7em; line-height:1.7em; border-radius:50%;
+  background:var(--yonsei-blue); color:#fff; text-align:center; font-weight:700; margin-right:14px; }
+/* --- end gp- --- */
+</style>
+</head>
+<body data-brand-logo="../../../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- S01 — Gaussian Unlearning Comparisons -->
+<div class="slide title-slide active" data-slide-id="S01">
+  <img class="title-logo" src="../../../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Privacy &middot; Problem Session 13</div>
+  <h1>Gaussian Unlearning Comparisons</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Two noisy release laws, then two noise rates in $n$</p>
+  <p>Homework 4, Problem 5(b)&ndash;(c), 2026; reference and premises repaired</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;&middot;&nbsp; Yonsei University</p>
+</div>
+
+<!-- S02 — Two Laws, Then Two Rates -->
+<div class="slide" data-slide-id="S02">
+  <h2>Two Laws, Then Two Rates</h2>
+  <div class="divider"></div>
+  <div class="toc-list" style="display:grid;grid-template-rows:repeat(3,auto);gap:30px;margin-top:16px">
+    <div class="toc-item">
+      <div class="toc-num">01</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Compare Two Noisy Releases</div>
+        <div class="toc-sub">Part (b): one public noise scale, both event inequalities</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Read the Scaling</div>
+        <div class="toc-sub">Part (c): two supplied bounds, constants held fixed</div>
+      </div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div>
+      <div class="toc-rule"></div>
+      <div>
+        <div class="toc-label">Synthesis</div>
+        <div class="toc-sub">One check, one conditional chain</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- S03 — HW4 Q5(b–c), with a Repaired Reference -->
+<div class="slide" data-slide-id="S03">
+  <h2>HW4 Q5(b&ndash;c), with a Repaired Reference</h2>
+  <div class="divider"></div>
+  <p>Source: Homework 4, Problem 5(b)&ndash;(c), 2026 homework</p>
+  <div class="card">
+    <h3>Supplied premises (repairs, labelled).</h3>
+    <p><span class="gp-step">1</span>Noisy reference: $A_0(D\setminus\{z\})+N'$, same public $\sigma$</p>
+    <p><span class="gp-step">2</span>Uniform residual: $\rho\le K/n^2$, with $K$ given</p>
+    <p><span class="gp-step">3</span>Model-DP sensitivity $K_{DP}/n$: supplied for part (c)</p>
+  </div>
+  <p class="muted">Original wording: quoted in the notes only</p>
+  <div class="cite">Homework 4, Problem 5, <code>exam/hw4.tex</code> lines 296&ndash;343; repairs by the speaker</div>
+</div>
+
+<!-- S04 — Specify Both Procedures -->
+<div class="slide" data-slide-id="S04">
+  <h2>Specify Both Procedures</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow gp-flow">
+    <div class="diagram-box filled">deletion: $D$, $z$, stored $\theta_o$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$u(D,z)$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">$+\,N$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">release $\sim P$</div>
+  </div>
+  <div class="diagram-flow gp-flow">
+    <div class="diagram-box gp-ref">retrain from scratch on $D\setminus\{z\}$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box gp-ref">$A_0(D\setminus\{z\})$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box gp-ref">$+\,N'$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box gp-ref">reference $\sim Q$</div>
+  </div>
+  <p>$N,N'\sim\mathcal N(0,\sigma^2 I)$; &nbsp;$\sigma$ public, fixed before any data</p>
+  <div class="highlight">Same $\sigma$ on both rows: we compare two noisy laws</div>
+  <p class="muted">Covers the released output only: not $\theta_o$, internal state or earlier releases</p>
+  <div class="cite">Setup of Homework 4, Problem 5, repaired (noisy reference); diagram by the speaker</div>
+</div>
+
+<!-- S05 — Take the Valid Residual Bound as Given -->
+<div class="slide" data-slide-id="S05">
+  <h2>Take the Valid Residual Bound as Given</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <h3>Supplied premise (repair).</h3>
+    <div class="math-block">$$\big\|u(D,z)-A_0(D\setminus\{z\})\big\|\;\le\;\rho\;\le\;\frac{K}{n^2},\qquad K=\frac{C_2G^2}{\lambda^2}\ \text{given}$$</div>
+    <p>Uniform: one $K$ for every allowed $(D,z)$, $\;|D|=n\ge2$, $\;z\in D$</p>
+  </div>
+  <p class="muted">Not derived from Problem 4; not the retained-Newton bound $MG^2/(2\lambda^3n^2)$</p>
+  <p class="muted">$C_2,G,\lambda$: historical names only; no global Lipschitz and strong-convexity pair assumed</p>
+  <div class="cite">Hypothesis of Homework 4, Problem 5, <code>exam/hw4.tex</code> lines 301&ndash;305, restated as a supplied premise</div>
+</div>
+
+<!-- S06 — 01 · Compare Two Noisy Releases -->
+<div class="slide section-slide left" data-slide-id="S06">
+  <div class="section-num">01</div>
+  <h1>Compare Two Noisy Releases</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Historical part (b): a sufficient public noise scale</p>
+</div>
+
+<!-- S07 — Task (b): Choose a Sufficient Noise Scale -->
+<div class="slide" data-slide-id="S07">
+  <h2>Task (b): Choose a Sufficient Noise Scale</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <p><span class="gp-loc">Homework 4, Problem 5(b), repaired.</span> Two laws for each allowed $(D,z)$:</p>
+    <div class="math-block">$$\begin{aligned} P_{D,z}&=\text{law of } u(D,z)+N\\ Q_{D,z}&=\text{law of } A_0(D\setminus\{z\})+N',\qquad N,N'\sim\mathcal N(0,\sigma^2I) \end{aligned}$$</div>
+  </div>
+  <p><strong>Given:</strong> $0\lt\varepsilon\lt1$, $\;0\lt\delta\le\tfrac12$, $\;$uniform $\rho\le K/n^2$</p>
+  <p><strong>Find:</strong> one public $\sigma$ with $P(S)\le e^{\varepsilon}Q(S)+\delta$ and the reverse</p>
+  <p class="muted">For every allowed $(D,z)$ and every measurable event $S$</p>
+  <div class="cite">Homework 4, Problem 5(b), <code>exam/hw4.tex</code> lines 312&ndash;320; noisy reference and range repaired</div>
+</div>
+
+<!-- S08 — Attempt (b): Identify the Compared Means -->
+<div class="slide" data-slide-id="S08">
+  <h2>Attempt (b): Identify the Compared Means</h2>
+  <div class="divider"></div>
+  <p><strong>Task (7 min):</strong> fill every blank before invoking any theorem</p>
+  <div class="gp-grid gp-g2">
+    <div class="gp-rh">Mean of $P_{D,z}$</div><div class="gp-c gp-b">?</div>
+    <div class="gp-rh">Mean of $Q_{D,z}$</div><div class="gp-c gp-b">?</div>
+    <div class="gp-rh">Covariance of each law</div><div class="gp-c gp-b">?</div>
+    <div class="gp-rh">Distance between the means</div><div class="gp-c gp-b">$\le$ ?</div>
+  </div>
+  <div class="cite">Student attempt; blank table by the speaker</div>
+</div>
+
+<!-- S09 — Recall the Equal-Covariance Gaussian Bound -->
+<div class="slide" data-slide-id="S09">
+  <h2>Recall the Equal-Covariance Gaussian Bound</h2>
+  <div class="divider"></div>
+  <p><span class="gp-loc">Recall.</span> Means $a,b$ with $\|a-b\|\le\rho$, $\;\rho\gt0$; $\;0\lt\varepsilon\lt1$, $\;0\lt\delta\le\tfrac12$</p>
+  <div class="math-block">$$\begin{aligned} &\sigma\ge\frac{\rho\,c_\delta}{\varepsilon},\quad c_\delta=\sqrt{2\ln(1.25/\delta)}\ \Longrightarrow\ \text{for every measurable } S:\\ &\mathcal N(a,\sigma^2I)(S)\le e^{\varepsilon}\,\mathcal N(b,\sigma^2I)(S)+\delta\\ &\mathcal N(b,\sigma^2I)(S)\le e^{\varepsilon}\,\mathcal N(a,\sigma^2I)(S)+\delta \end{aligned}$$</div>
+  <div class="highlight">A sufficient scale on a stated range, not the smallest one</div>
+  <div class="cite">Dwork &amp; Roth 2014, Thm. A.1: Gaussian mechanism, two inputs, $\Delta_2=\|a-b\|$</div>
+</div>
+
+<!-- S10 — The Relevant Gap Is the Residual -->
+<div class="slide" data-slide-id="S10">
+  <h2>The Relevant Gap Is the Residual</h2>
+  <div class="divider"></div>
+  <!-- schematic parameter-space positions (not to scale): A0(D\{z}) at (600,230), u(D,z) at (720,150),
+       u(D,z') at (300,110). Solid blue = compared gap; dashed amber = deletion-choice gap. -->
+  <div class="gp-fig">
+    <svg viewBox="0 0 1080 320" aria-label="Three points: the deletion output u(D,z), the retraining output A0(D without z) close to it, and a farther point u(D,z prime); only the short gap to A0 is compared">
+      <line x1="720" y1="150" x2="600" y2="230" stroke="#003876" stroke-width="6"/>
+      <line x1="720" y1="150" x2="300" y2="110" stroke="#B45309" stroke-width="4" stroke-dasharray="12 9"/>
+      <circle cx="720" cy="150" r="13" fill="#003876"/>
+      <circle cx="600" cy="230" r="13" fill="#5a6673"/>
+      <circle cx="300" cy="110" r="13" fill="#fff" stroke="#B45309" stroke-width="4"/>
+    </svg>
+    <span class="fl fl-blue fl-l" style="left:69.4%;top:34.4%">$u(D,z)$: mean of $P$</span>
+    <span class="fl fl-grey" style="left:55.6%;top:86.0%">$A_0(D\setminus\{z\})$: mean of $Q$</span>
+    <span class="fl fl-blue fl-l" style="left:63.0%;top:62.5%">compared: $\le\rho$</span>
+    <span class="fl fl-amber" style="left:27.8%;top:20.0%">$u(D,z')$</span>
+    <span class="fl fl-amber" style="left:46.3%;top:20.0%">not compared</span>
+  </div>
+  <p>Key: points = the two means; schematic, not to scale</p>
+  <div class="highlight">The supplied $\rho$ bounds exactly the gap between the compared means</div>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S11 — Substitute the Supplied Uniform Bound -->
+<div class="slide" data-slide-id="S11">
+  <h2>Substitute the Supplied Uniform Bound</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \text{recall:}&\quad \sigma\ge\frac{\rho\,c_\delta}{\varepsilon}\quad\text{for any }\rho\gt0\text{ bounding the mean gap}\\ \text{supplied:}&\quad \rho=\frac{K}{n^2}\gt0\ \text{bounds it for every allowed }(D,z)\\ \Longrightarrow&\quad \sigma\ \ge\ \frac{K\,c_\delta}{n^2\,\varepsilon}\ \text{suffices} \end{aligned}$$</div>
+  <p>Historical reading $K=C_2G^2/\lambda^2$: &nbsp;$\sigma\ge C_2G^2c_\delta/(\lambda^2n^2\varepsilon)$</p>
+  <div class="highlight">Sufficient: the inequality runs one way; not an exact minimum</div>
+  <div class="cite">Solution to Homework 4, Problem 5(b), <code>exam/hw4.tex</code> lines 335&ndash;339, adapted</div>
+</div>
+
+<!-- S12 — Conclude Both Event Inequalities -->
+<div class="slide" data-slide-id="S12">
+  <h2>Conclude Both Event Inequalities</h2>
+  <div class="divider"></div>
+  <p>Fix public $\sigma\ge K c_\delta/(n^2\varepsilon)$ before any data</p>
+  <p>Apply the recall with $a=u(D,z)$, $\;b=A_0(D\setminus\{z\})$, $\;\rho=K/n^2$</p>
+  <div class="math-block">$$\begin{aligned} P_{D,z}(S)&\le e^{\varepsilon}\,Q_{D,z}(S)+\delta\\ Q_{D,z}(S)&\le e^{\varepsilon}\,P_{D,z}(S)+\delta \end{aligned}$$</div>
+  <p class="muted">For every allowed $(D,z)$ and every measurable $S\subseteq\mathbb R^d$</p>
+  <div class="highlight">One public $\sigma$ serves the whole declared class</div>
+  <div class="cite">Solution to Homework 4, Problem 5(b), adapted; both directions stated by the speaker</div>
+</div>
+
+<!-- S13 — Why the Noiseless Reference Was Repaired -->
+<div class="slide" data-slide-id="S13">
+  <h2>Why the Noiseless Reference Was Repaired</h2>
+  <div class="divider"></div>
+  <!-- exact geometry: P density = standard normal pdf centred at u = -0.5 (sigma = 1, illustrative);
+       X = 120 + 120 (x + 3.5), Y = 260 - 500 phi(x - u); point mass at r = 1.5 -> X = 720. -->
+  <div class="gp-fig">
+    <svg viewBox="0 0 1080 300" aria-label="A Gaussian density centred at u and a vertical spike of mass one at the retraining point r">
+      <line x1="100" y1="260" x2="980" y2="260" stroke="#333" stroke-width="2.5"/>
+      <path id="gp-dens" d="M120.0,257.8 L150.0,255.5 L180.0,251.2 L210.0,244.1 L240.0,233.0 L270.0,216.9 L300.0,195.2 L330.0,168.7 L360.0,139.0 L390.0,109.4 L420.0,84.0 L450.0,66.7 L480.0,60.5 L510.0,66.7 L540.0,84.0 L570.0,109.4 L600.0,139.0 L630.0,168.7 L660.0,195.2 L690.0,216.9 L720.0,233.0 L750.0,244.1 L780.0,251.2 L810.0,255.5 L840.0,257.8 L870.0,259.0 L900.0,259.6 L930.0,259.8 L960.0,259.9" fill="none" stroke="#003876" stroke-width="4"/>
+      <line x1="720" y1="260" x2="720" y2="40" stroke="#B45309" stroke-width="7"/>
+      <polygon points="720,22 708,46 732,46" fill="#B45309"/>
+      <line x1="480" y1="260" x2="480" y2="270" stroke="#333" stroke-width="2.5"/>
+      <line x1="720" y1="260" x2="720" y2="270" stroke="#333" stroke-width="2.5"/>
+    </svg>
+    <span class="fl fl-blue fl-r" style="left:38.0%;top:20.0%">$P$: density of $u(D,z)+N$</span>
+    <span class="fl fl-amber fl-l" style="left:68.5%;top:10.0%">$Q_0$: mass $1$ at $r=A_0(D\setminus\{z\})$</span>
+    <span class="fl" style="left:44.4%;top:96.0%">$u$</span>
+    <span class="fl fl-amber" style="left:66.7%;top:96.0%">$r$</span>
+  </div>
+  <div class="math-block">$$S=\{r\}:\qquad Q_0(S)=1\;\gt\;e^{\varepsilon}\,P(S)+\delta=0+\delta$$</div>
+  <p class="muted">This comparison fails for any $\sigma\gt0$: not a general impossibility of exact unlearning</p>
+  <div class="cite">Illustrative $\sigma=1$, $u=-0.5$, $r=1.5$; diagram by the speaker</div>
+</div>
+
+<!-- S14 — A Pairwise Proof Needs Uniform Premises -->
+<div class="slide" data-slide-id="S14">
+  <h2>A Pairwise Proof Needs Uniform Premises</h2>
+  <div class="divider"></div>
+  <div class="diagram-flow gp-flow">
+    <div class="diagram-box">every $(D,z)$: gap $\le K/n^2$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box filled">public $\sigma$</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box">both inequalities, all $(D,z)$</div>
+  </div>
+  <div class="diagram-flow gp-flow">
+    <div class="diagram-box gp-off">$\sigma$ tuned to this $D$'s realised gap</div>
+    <div class="diagram-arrow">&rarr;</div>
+    <div class="diagram-box gp-off">not covered: the choice itself depends on data</div>
+  </div>
+  <p>Same bound and same $\sigma$ for every input in the declared class</p>
+  <p class="muted">One post-deletion release: no claim about a joint history of releases</p>
+  <div class="cite">Diagram by the speaker</div>
+</div>
+
+<!-- S15 — Zero Residual Is a Separate Sanity Check -->
+<div class="slide" data-slide-id="S15">
+  <h2>Zero Residual Is a Separate Sanity Check</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} u(D,z)&=A_0(D\setminus\{z\})=:m\\ \Longrightarrow\quad u(D,z)+N\ &\text{and}\ A_0(D\setminus\{z\})+N'\ \text{both}\sim\mathcal N(m,\sigma^2I)\\ \sigma=0:\quad &\text{both outputs equal } m,\ \text{so } P=Q \end{aligned}$$</div>
+  <p>Equal laws: $P(S)=Q(S)$ for every $S$, so the comparison needs no noise</p>
+  <p class="muted">Do not divide by $\rho=0$; do not infer that positive $\sigma$ is always necessary</p>
+  <div class="cite">Sanity check by the speaker</div>
+</div>
+
+<!-- S16 — What Did the Certificate Compare? -->
+<div class="slide" data-slide-id="S16">
+  <h2>What Did the Certificate Compare?</h2>
+  <div class="divider"></div>
+  <div class="gp-grid gp-g3">
+    <div class="gp-h"></div><div class="gp-h gp-c">Compared here</div><div class="gp-h gp-c">Not compared here</div>
+    <div class="gp-rh">Left law</div><div class="gp-c gp-b">$u(D,z)+N$: noisy approximation</div><div class="gp-c">$A_0(D)+N$: original training</div>
+    <div class="gp-rh">Right law</div><div class="gp-c gp-b">$A_0(D\setminus\{z\})+N'$: noisy retraining</div><div class="gp-c">$A_0(D')+N$: neighbouring training</div>
+  </div>
+  <div class="highlight">Answer: noisy approximation versus noisy retraining, for one release</div>
+  <div class="cite">Comparison by the speaker</div>
+</div>
+
+<!-- S17 — 02 · Read the Scaling -->
+<div class="slide section-slide left" data-slide-id="S17">
+  <div class="section-num">02</div>
+  <h1>Read the Scaling</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Historical part (c): two supplied bounds, constants held fixed</p>
+</div>
+
+<!-- S18 — Task (c): Compare Two Supplied Bounds -->
+<div class="slide" data-slide-id="S18">
+  <h2>Task (c): Compare Two Supplied Bounds</h2>
+  <div class="divider"></div>
+  <div class="card">
+    <p><span class="gp-loc">Homework 4, Problem 5(c), repaired.</span> Two supplied gaps:</p>
+    <div class="math-block">$$\begin{aligned} \text{residual (premise 2):}&\quad \|u(D,z)-A_0(D\setminus\{z\})\|\le K/n^2\\ \text{model DP (premise 3):}&\quad \|A_0(D)-A_0(D')\|\le K_{DP}/n,\ \ D,D'\ \text{neighbouring} \end{aligned}$$</div>
+  </div>
+  <p><strong>Ask:</strong> how does each sufficient $\sigma$ depend on $n$? Their ratio?</p>
+  <p class="muted">Same $\varepsilon,\delta$; fixed $K,K_{DP}\gt0$; $K_{DP}/n$ supplied, not inferred</p>
+  <div class="cite">Homework 4, Problem 5(c), <code>exam/hw4.tex</code> line 322; model-DP premise supplied</div>
+</div>
+
+<!-- S19 — Attempt (c): Hold the Other Constants Fixed -->
+<div class="slide" data-slide-id="S19">
+  <h2>Attempt (c): Hold the Other Constants Fixed</h2>
+  <div class="divider"></div>
+  <p><strong>Task (6 min):</strong> fix $K,K_{DP},\varepsilon,\delta$; fill every blank</p>
+  <div class="gp-grid gp-g2">
+    <div class="gp-rh">$\sigma_U$ (residual-based) $\propto$</div><div class="gp-c gp-b">?</div>
+    <div class="gp-rh">$\sigma_{DP}$ (model DP) $\propto$</div><div class="gp-c gp-b">?</div>
+    <div class="gp-rh">Ratio $\sigma_U/\sigma_{DP}$</div><div class="gp-c gp-b">?</div>
+    <div class="gp-rh">$n\to2n$: each bound divided by</div><div class="gp-c gp-b">? &nbsp;and&nbsp; ?</div>
+  </div>
+  <div class="cite">Student attempt; blank table by the speaker</div>
+</div>
+
+<!-- S20 — The Two Sufficient Scales Differ by One Power -->
+<div class="slide" data-slide-id="S20">
+  <h2>The Two Sufficient Scales Differ by One Power</h2>
+  <div class="divider"></div>
+  <p>Same recall, each with its own supplied gap $\rho$</p>
+  <div class="math-block">$$\begin{aligned} \rho=\frac{K}{n^2}:&\quad \sigma_U=\frac{K\,c_\delta}{n^2\,\varepsilon}\\ \rho=\frac{K_{DP}}{n}:&\quad \sigma_{DP}=\frac{K_{DP}\,c_\delta}{n\,\varepsilon} \end{aligned}$$</div>
+  <div class="highlight">$\sigma_U\propto n^{-2}$ and $\sigma_{DP}\propto n^{-1}$, other constants fixed</div>
+  <p class="muted">Sufficient bounds with fixed positive constants: not an optimal-mechanism comparison</p>
+  <div class="cite">Solution to Homework 4, Problem 5(c), <code>exam/hw4.tex</code> line 341, adapted</div>
+</div>
+
+<!-- S21 — The Ratio States the Comparison Precisely -->
+<div class="slide" data-slide-id="S21">
+  <h2>The Ratio States the Comparison Precisely</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} \frac{\sigma_U}{\sigma_{DP}}&=\frac{K\,c_\delta/(n^2\varepsilon)}{K_{DP}\,c_\delta/(n\varepsilon)}=\frac{K}{K_{DP}\,n}\\ \sigma_U\lt\sigma_{DP}\ &\Longleftrightarrow\ n\gt K/K_{DP} \end{aligned}$$</div>
+  <p>Fixed constants: the ratio decreases in $n$</p>
+  <p class="muted">Illustrative $K=100\,K_{DP}$: then $\sigma_U\ge\sigma_{DP}$ for every $n\le100$</p>
+  <div class="highlight">A rate in $n$ is not a ranking at every finite $n$</div>
+  <div class="cite">Ratio and threshold by the speaker</div>
+</div>
+
+<!-- S22 — Compute One Fixed-Constant Example -->
+<div class="slide" data-slide-id="S22">
+  <h2>Compute One Fixed-Constant Example</h2>
+  <div class="divider"></div>
+  <p>Illustrative: $K=K_{DP}=1$, $\;\varepsilon=0.5$, $\;\delta=10^{-5}$, $\;n=20$</p>
+  <div class="math-block">$$\begin{aligned} c_\delta&=\sqrt{2\ln(125000)}\approx4.844805\\ \sigma_U&=\frac{c_\delta}{20^2\cdot0.5}=\frac{c_\delta}{200}\approx0.024224\\ \sigma_{DP}&=\frac{c_\delta}{20\cdot0.5}=\frac{c_\delta}{10}\approx0.484481 \end{aligned}$$</div>
+  <div class="highlight">Ratio $=1/20=K/(K_{DP}\,n)$</div>
+  <div class="cite">Illustrative arithmetic; checked in <code>checks/check-w13-problems.py</code></div>
+</div>
+
+<!-- S23 — Doubling n Divides the Bounds by Four and Two -->
+<div class="slide" data-slide-id="S23">
+  <h2>Doubling $n$ Divides the Bounds by Four and Two</h2>
+  <div class="divider"></div>
+  <!-- exact geometry: K = K_DP = 1, eps = 0.5, delta = 1e-5; sigma_U = c/(0.5 n^2), sigma_DP = c/(0.5 n),
+       n = 10 * 2^(k/6), k = 0..12.  X = 220 + 300 log2(n/10), Y = 50 + 120 (-log10 sigma). -->
+  <div class="gp-fig">
+    <svg viewBox="0 0 1080 390" aria-label="Log-log plot: two straight lines over n from 10 to 40; the residual-based bound falls twice as steeply as the DP bound">
+      <g stroke="#d8dde3" stroke-width="1.5"><line x1="160" y1="50" x2="900" y2="50"/><line x1="160" y1="170" x2="900" y2="170"/><line x1="160" y1="290" x2="900" y2="290"/></g>
+      <line x1="160" y1="340" x2="900" y2="340" stroke="#333" stroke-width="2.5"/>
+      <line x1="160" y1="340" x2="160" y2="30" stroke="#333" stroke-width="2.5"/>
+      <g stroke="#333" stroke-width="2"><line x1="220" y1="340" x2="220" y2="348"/><line x1="520" y1="340" x2="520" y2="348"/><line x1="820" y1="340" x2="820" y2="348"/><line x1="152" y1="50" x2="160" y2="50"/><line x1="152" y1="170" x2="160" y2="170"/><line x1="152" y1="290" x2="160" y2="290"/></g>
+      <g font-family="Yonsei, Noto Sans, Arial, sans-serif" font-size="26" fill="#333" text-anchor="middle"><text x="220" y="378">10</text><text x="520" y="378">20</text><text x="820" y="378">40</text></g>
+      <g font-family="Yonsei, Noto Sans, Arial, sans-serif" font-size="26" fill="#333" text-anchor="end"><text x="144" y="59">1</text><text x="144" y="179">0.1</text><text x="144" y="299">0.01</text></g>
+      <path id="gp-DP" d="M220.0,51.6 L270.0,57.7 L320.0,63.7 L370.0,69.7 L420.0,75.7 L470.0,81.7 L520.0,87.8 L570.0,93.8 L620.0,99.8 L670.0,105.8 L720.0,111.8 L770.0,117.9 L820.0,123.9" fill="none" stroke="#B45309" stroke-width="4" stroke-dasharray="14 9"/>
+      <path id="gp-U" d="M220.0,171.6 L270.0,183.7 L320.0,195.7 L370.0,207.8 L420.0,219.8 L470.0,231.8 L520.0,243.9 L570.0,255.9 L620.0,268.0 L670.0,280.0 L720.0,292.1 L770.0,304.1 L820.0,316.1" fill="none" stroke="#003876" stroke-width="4"/>
+      <g id="gp-ptsDP" fill="#B45309"><circle cx="220.0" cy="51.6" r="9"/><circle cx="520.0" cy="87.8" r="9"/><circle cx="820.0" cy="123.9" r="9"/></g>
+      <g id="gp-ptsU" fill="#003876"><circle cx="220.0" cy="171.6" r="9"/><circle cx="520.0" cy="243.9" r="9"/><circle cx="820.0" cy="316.1" r="9"/></g>
+    </svg>
+    <span class="fl fl-amber fl-l" style="left:78.7%;top:31.8%">$\sigma_{DP}$: $\div2$</span>
+    <span class="fl fl-blue fl-l" style="left:78.7%;top:81.1%">$\sigma_U$: $\div4$</span>
+    <span class="fl fl-amber" style="left:50.0%;top:15.4%">$0.484$</span>
+    <span class="fl fl-blue" style="left:43.5%;top:70.5%">$0.0242$</span>
+  </div>
+  <p>Key: $x$ = $n$ (log scale) &middot; $y$ = sufficient $\sigma$ bound (log scale) &middot; lower = less noise</p>
+  <p class="muted">Theoretical bounds at $K=K_{DP}=1$, $\varepsilon=0.5$, $\delta=10^{-5}$: not measured utility or speedup</p>
+  <div class="cite">Curves computed from the two formulas; checked in <code>checks/check-w13-problems.py</code></div>
+</div>
+
+<!-- S24 — Different Questions Explain Different Rates -->
+<div class="slide" data-slide-id="S24">
+  <h2>Different Questions Explain Different Rates</h2>
+  <div class="divider"></div>
+  <div class="gp-grid gp-g3w">
+    <div class="gp-h"></div><div class="gp-h gp-c">Certified deletion</div><div class="gp-h gp-c">Model DP</div>
+    <div class="gp-rh">Compares</div><div class="gp-c">$u(D,z)+N$ with $A_0(D\setminus\{z\})+N'$</div><div class="gp-c">$A_0(D)+N$ with $A_0(D')+N$</div>
+    <div class="gp-rh">Gap to hide</div><div class="gp-c gp-b">residual $\le K/n^2$</div><div class="gp-c gp-b">sensitivity $\le K_{DP}/n$</div>
+  </div>
+  <div class="highlight">Different targets, different gaps, so different rates</div>
+  <p class="muted">A certified release is not automatically DP, and not universally cheaper</p>
+  <div class="cite">Comparison by the speaker; solution to Homework 4, Problem 5(c) corrected</div>
+</div>
+
+<!-- S25 — 03 · Synthesis -->
+<div class="slide section-slide left" data-slide-id="S25">
+  <div class="section-num">03</div>
+  <h1>Synthesis</h1>
+  <div class="divider"></div>
+  <p class="subtitle">One check, then one conditional chain</p>
+</div>
+
+<!-- S26 — Check: Can We Use the Wrong Distance? -->
+<div class="slide" data-slide-id="S26">
+  <h2>Check: Can We Use the Wrong Distance?</h2>
+  <div class="divider"></div>
+  <p><strong>Question:</strong> set $\sigma$ from a bound on $\|u(D,z)-u(D,z')\|$?</p>
+  <div class="gp-grid gp-g2w">
+    <div class="gp-rh">Needed</div><div class="gp-b">$\|u(D,z)-A_0(D\setminus\{z\})\|$: gap between the compared means</div>
+    <div class="gp-rh">Offered</div><div>$\|u(D,z)-u(D,z')\|$: which record was deleted, fixed $D$</div>
+  </div>
+  <div class="highlight">No: that bound never touches the reference $A_0(D\setminus\{z\})$</div>
+  <div class="cite">Check by the speaker</div>
+</div>
+
+<!-- S27 — One Conditional Comparison Chain -->
+<div class="slide" data-slide-id="S27">
+  <h2>One Conditional Comparison Chain</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\begin{aligned} &\textbf{Given:}\ \ \|u(D,z)-A_0(D\setminus\{z\})\|\le K/n^2\quad\text{for every allowed }(D,z)\\ &\textbf{Choose:}\ \ \text{one common public } \sigma\ge K c_\delta/(n^2\varepsilon)\\ &\textbf{Then}\ \text{(Gaussian recall)}\text{:}\ \ P(S)\le e^{\varepsilon}Q(S)+\delta\ \text{ and the reverse} \end{aligned}$$</div>
+  <p>Scaling at fixed $K,K_{DP},\varepsilon,\delta$: &nbsp;$\sigma_U/\sigma_{DP}=K/(K_{DP}\,n)$</p>
+  <div class="highlight">Conditional: $\sigma$ is chosen to satisfy the bound; the residual alone forces nothing</div>
+  <div class="cite">Recap of Homework 4, Problem 5(b)&ndash;(c), as repaired in this session</div>
+</div>
+
+<!-- S28 — Questions -->
+<div class="slide end-slide no-footer" data-slide-id="S28">
+  <div class="big-word">Questions?</div>
+  <p class="big-word-sub">Which supplied premise did each conclusion use?</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 28</div>
+
+</div><!-- end deck -->
+<script src="../../../../reference/deck.js"></script>
+</body>
+</html>

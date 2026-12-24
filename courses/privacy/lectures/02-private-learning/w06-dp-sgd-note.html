@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Data Privacy &middot; Week 6: How DP-SGD Works &middot; Notes</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../../../reference/katex/katex.min.css">
+<script defer src="../../../../reference/katex/katex.min.js"></script>
+<script defer src="../../../../reference/katex/contrib/auto-render.min.js"
+  onload='renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false},{left:"\\(",right:"\\)",display:false},{left:"\\[",right:"\\]",display:true}]});'></script>
+<style>
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 2px 0; }
+  body { max-width: 760px; margin: 48px auto; padding: 0 24px 96px; color: var(--charcoal); background: var(--white); font-family: 'Yonsei', 'Noto Sans', Arial, sans-serif; font-weight: 300; line-height: 1.65; }
+  h1 { font-size: 2rem; color: var(--yonsei-blue); margin-bottom: 4px; }
+  h2 { font-size: 1.4rem; color: var(--yonsei-blue); margin-top: 40px; border-bottom: 1px solid var(--slate); padding-bottom: 6px; }
+  h3 { font-size: 1.1rem; color: var(--blue-light); margin-top: 24px; }
+  p, li { font-size: 1rem; }
+  .meta { color: var(--gray-text); font-size: 0.95rem; margin-bottom: 24px; }
+  code { background: var(--light); padding: 1px 6px; border-radius: 4px; font-size: 0.92em; }
+  strong { color: var(--yonsei-blue); font-weight: 600; }
+  article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+  article h2 { margin-top: 32px; border-bottom: none; padding-bottom: 0; margin-bottom: 6px; }
+  .kt { color: var(--yonsei-blue); font-weight: 700; }
+  p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+  .detail { margin: 16px 0 4px 14px; padding: 2px 0 2px 18px; border-left: 3px solid var(--slate); }
+  .detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 16px 0 6px; }
+  .detail code, a { overflow-wrap: anywhere; }
+  .pace { color: var(--gray-text); font-size: 0.92rem; margin: 0 0 6px; }
+</style>
+</head>
+<body>
+
+<h1>Data Privacy &middot; Week 6: How DP-SGD Works &mdash; Notes</h1>
+<p class="meta">Companion to <code>w06-dp-sgd.html</code> (57 slides, 120 minutes). Audience: master-level students who know $(\varepsilon,\delta)$-DP, the Gaussian mechanism and R&eacute;nyi DP at the level of the recall cards; no machine-learning background is assumed. Rigorous mode: the clipping and sensitivity proofs are on the slides; the sampled accountant is a published result used as a black box with its assumptions stated.</p>
+<p class="meta"><strong>How to use it.</strong> One article per slide, in slide order, headed by slide number and title. Each article gives the pace (section, minutes for the slide, elapsed time at its end), a one-sentence <em>Message</em>, the explanation to give in class, then <em>Details</em> and <em>Sources</em> (evidence IDs, papers and baseline pages).</p>
+<p class="meta"><strong>Conventions.</strong> Dataset $D$ of $n$ records; mechanism $M$; events $S$. The course default is replace-one ($D \simeq D^{\prime}$); from slide 22 on, DP-SGD uses add/remove neighbours, and every switch is labelled. Laws $P, Q$ with densities $p_D, p_{D^{\prime}}$; privacy loss $L(y) = \ln\frac{p_D(y)}{p_{D^{\prime}}(y)}$. Parameters $\theta_t$, gradient $g$, clipped gradient $\bar g$, threshold $C \gt 0$, noise multiplier $z \gt 0$ (noise SD $zC$), sampling rate $q$, public normalizer $B \gt 0$, steps $T$, step sizes $\eta_t$. Probabilities are over the sampling coins and the Gaussian noise; the dataset is fixed.</p>
+<p class="meta"><strong>Timing.</strong> Total 120 minutes. Sections: Learning task (slides 1&ndash;12) 25 min; Private update (slides 13&ndash;28) 35 min; Privacy accounting (slides 29&ndash;44) 30 min; Release boundary (slides 45&ndash;53) 20 min; Recap (slides 54&ndash;57) 10 min. If time is short, shorten the recaps and the exercise discussion, not the proofs on slides 17&ndash;22.</p>
+
+<!-- S01 — How DP-SGD Works -->
+<article data-slide-id="S01">
+<h2>1. How DP-SGD Works</h2>
+<p class="pace">Learning task &middot; &asymp;0.5 min &middot; elapsed &asymp;0.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A private model comes from a controlled training procedure: the guarantee is a property of how the weights were produced, not of the weights alone.</p>
+<p>Read the chain under the title from left to right: records, clipped gradients, noisy updates, an accounted model. Each arrow is one section of the lecture. The audience may never have trained a model, so the first section builds supervised learning and stochastic gradient descent from one record before any privacy appears.</p>
+<div class="detail"><h3>Details</h3>
+<p>Rigorous mode: the clipping lemma and the sensitivity bounds are proved on the slides; the sampled accountant is a published result used as a stated black box. No utility or convergence theorem is claimed.</p>
+<h3>Sources</h3>
+<p>Plan S01; E08&ndash;E10.</p>
+</div>
+</article>
+
+<!-- S02 — Contents -->
+<article data-slide-id="S02">
+<h2>2. Contents</h2>
+<p class="pace">Learning task &middot; &asymp;0.5 min &middot; elapsed &asymp;1 min</p>
+<p class="msg"><span class="kt">Message.</span> Four parts: the learning task, the private update, privacy accounting and the release boundary.</p>
+<p>Part 1 (25 min) defines loss, gradient and one SGD step. Part 2 (35 min) turns one step into a Gaussian release by clipping, sampling, adding noise and normalizing. Part 3 (30 min) adds the per-step costs and converts the total to $(\varepsilon,\delta)$. Part 4 (20 min) says what the final statement covers. A 10-minute recap and exercise close the lecture.</p>
+<div class="detail"><h3>Details</h3>
+<p>Plan S02 titles the slide &ldquo;From prediction to protection&rdquo;; the slide keeps the course-wide heading &ldquo;Contents&rdquo; with the four planned section names.</p>
+<h3>Sources</h3>
+<p>Plan S02.</p>
+</div>
+</article>
+
+<!-- S03 — Learning Task -->
+<article data-slide-id="S03">
+<h2>3. Learning Task</h2>
+<p class="pace">Learning task &middot; &asymp;0.5 min &middot; elapsed &asymp;1.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 1: predictions are fitted from labelled records, through a loss, its gradient and a parameter step.</p>
+<p>Section divider. The flow on the slide (records &rarr; loss &rarr; gradient &rarr; parameter step) is the whole section.</p>
+<div class="detail"><h3>Details</h3>
+<p>No new content.</p>
+<h3>Sources</h3>
+<p>Plan S03; E08.</p>
+</div>
+</article>
+
+<!-- S04 — Training Records Are Labelled Examples -->
+<article data-slide-id="S04">
+<h2>4. Training Records Are Labelled Examples</h2>
+<p class="pace">Learning task &middot; &asymp;3 min &middot; elapsed &asymp;4.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The data we protect are the training records $(x_i,y_i)$; later inputs sent to the model are a different question.</p>
+<p>Left panel: training. The records $(x_i, y_i)$, $i = 1,\dots,n$, go into a training algorithm that outputs fitted parameters $\theta$. Right panel: inference. A new input $x$ goes into the fitted model and a prediction $f_\theta(x)$ comes out.</p><p>Introduce the running example record: input $x = 2$, label $y = 1$. It is synthetic and is reused until slide 9. Stress the bottom line: the privacy statement built today is about each training record. Nothing in it protects the inputs that users later send for prediction.</p>
+<div class="detail"><h3>Details</h3>
+<p>The record is synthetic; no real person&rsquo;s data appear in the lecture. E10 explicitly does not establish query-input privacy, so the slide says the protected unit is the training record only.</p>
+<h3>Sources</h3>
+<p>E08 (supervised setup); E10 (does not establish query-input privacy); baseline <code>backup/01-dp/dp5-erm.html</code> p. 4.</p>
+</div>
+</article>
+
+<!-- S05 — A Model Is a Parameterized Map -->
+<article data-slide-id="S05">
+<h2>5. A Model Is a Parameterized Map</h2>
+<p class="pace">Learning task &middot; &asymp;2 min &middot; elapsed &asymp;6.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The parameters $\theta$ select one predictor from a family; learning means choosing $\theta$ from the records.</p>
+<p>The simplest family is $f_\theta(x) = \theta x$ with $\theta \in \mathbb R$: each real number $\theta$ is one straight line through the origin. A richer model has a vector $\theta \in \mathbb R^d$, for example all the weights of a neural network; the idea is the same.</p><p>Say explicitly that $\theta$ is learned. It is neither a label nor a privacy parameter; the privacy parameters of this lecture are $\varepsilon$, $\delta$ and, later, the public settings $q, C, z, B, T$.</p>
+<div class="detail"><h3>Details</h3>
+<p>From slide 11 on we work in $\mathbb R^d$ with the Euclidean norm $\|v\| = (\sum_j v_j^2)^{1/2}$; every definition is stated so that $d = 1$ is a special case.</p>
+<h3>Sources</h3>
+<p>E08; baseline <code>backup/01-dp/dp5-erm.html</code> pp. 4&ndash;6.</p>
+</div>
+</article>
+
+<!-- S06 — A Loss Scores One Prediction -->
+<article data-slide-id="S06">
+<h2>6. A Loss Scores One Prediction</h2>
+<p class="pace">Learning task &middot; &asymp;3 min &middot; elapsed &asymp;9.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The loss $\ell(\theta;x,y)$ measures how badly the predictor with parameter $\theta$ fits one record.</p>
+<p>Squared loss: $\ell(\theta;x,y) = \tfrac12(\theta x - y)^2 \ge 0$. It is zero exactly when the prediction equals the label.</p><p>Work the example aloud with $\theta = 0$ and $(x,y) = (2,1)$:</p><ul><li>prediction $\theta x = 0 \cdot 2 = 0$;</li><li>error $\theta x - y = 0 - 1 = -1$;</li><li>loss $\tfrac12 (-1)^2 = 0.5$.</li></ul>
+<div class="detail"><h3>Details</h3>
+<p>The factor $\tfrac12$ only makes the derivative on slide 8 cleaner; it does not change which $\theta$ fits best. The loss is a deterministic function: there is no randomness on this slide.</p>
+<h3>Sources</h3>
+<p>E08 (formula $\ell = (\theta x - y)^2/2$); baseline <code>backup/01-dp/dp5-erm.html</code> p. 5; values checked in <code>checks/w6l_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S07 — Training Minimizes the Average Loss -->
+<article data-slide-id="S07">
+<h2>7. Training Minimizes the Average Loss</h2>
+<p class="pace">Learning task &middot; &asymp;2 min &middot; elapsed &asymp;11.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Training chooses $\theta$ to make the empirical loss $L_D(\theta)$, the average over all $n$ records, small.</p>
+<p>$L_D(\theta) = \frac1n\sum_{i=1}^n \ell(\theta;x_i,y_i)$. The row of boxes shows that each record contributes one term. This is the point to make for privacy: every record enters the objective, so the fitted $\theta$ can depend on every record.</p><p>The population loss (the expected loss on new data) is the goal of learning but a separate object; we do not analyse it today.</p>
+<div class="detail"><h3>Details</h3>
+<p>The dataset $D = ((x_1,y_1),\dots,(x_n,y_n))$ is fixed; $L_D$ is a deterministic function of $\theta$. Minimizing $L_D$ is empirical risk minimization.</p>
+<h3>Sources</h3>
+<p>E08; baseline <code>backup/01-dp/dp5-erm.html</code> pp. 5&ndash;6.</p>
+</div>
+</article>
+
+<!-- S08 — The Gradient Points Uphill -->
+<article data-slide-id="S08">
+<h2>8. The Gradient Points Uphill</h2>
+<p class="pace">Learning task &middot; &asymp;3 min &middot; elapsed &asymp;14.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The derivative of the loss at the current $\theta$ says which way the loss increases; at $\theta = 0$ it is $-2$, so increasing $\theta$ lowers the loss.</p>
+<p>The curve is $\ell(\theta;2,1) = \tfrac12(2\theta - 1)^2$. By the chain rule, $\frac{\partial\ell}{\partial\theta} = (\theta x - y)\cdot x$. At $\theta = 0$: $(0 - 1)\cdot 2 = -2$. The red tangent has this slope.</p><p>In one dimension the sign tells the direction: a negative slope means the loss falls as $\theta$ grows. For $\theta \in \mathbb R^d$ the gradient $\nabla_\theta \ell$ is the vector of partial derivatives and points in the direction of steepest increase; we step against it.</p>
+<div class="detail"><h3>Details</h3>
+<p>Chain rule in full: $\ell = \tfrac12 e^2$ with $e = \theta x - y$, so $\partial\ell/\partial\theta = e \cdot \partial e/\partial\theta = (\theta x - y)\,x$.</p><p>Plotted points: $\ell(0) = 0.5$, $\ell(0.5) = 0$, $\ell(1) = 0.5$. The curve is drawn from the formula (axis mapping in <code>checks/w6l_check.py --plots</code>).</p>
+<h3>Sources</h3>
+<p>E08 (gradient $(\theta x - y)x$); baseline <code>backup/01-dp/dp5-erm.html</code> pp. 33&ndash;35.</p>
+</div>
+</article>
+
+<!-- S09 — One Gradient Step Lowers the Loss -->
+<article data-slide-id="S09">
+<h2>9. One Gradient Step Lowers the Loss</h2>
+<p class="pace">Learning task &middot; &asymp;3 min &middot; elapsed &asymp;17.5 min</p>
+<p class="msg"><span class="kt">Message.</span> One step $\theta_1 = \theta_0 - \eta g$ with $\eta = 0.1$ moves $\theta$ from $0$ to $0.2$ and lowers the loss from $0.5$ to $0.18$.</p>
+<p>Compute: $\theta_1 = 0 - 0.1\cdot(-2) = 0.2$. New loss: $\tfrac12(2\cdot 0.2 - 1)^2 = \tfrac12(-0.6)^2 = \tfrac12\cdot 0.36 = 0.18$. The minimum is where $2\theta - 1 = 0$, at $\theta = 0.5$, so one step moved us part of the way.</p><p>The step size $\eta$ is a public setting chosen before training. Repeating the step gives gradient descent.</p>
+<div class="detail"><h3>Details</h3>
+<p>No convergence theorem is stated; the archive&rsquo;s convergence result (dp5 p. 36) is not used. A step that is too large can overshoot the minimum; we do not quantify this.</p>
+<h3>Sources</h3>
+<p>E08; baseline <code>backup/01-dp/dp5-erm.html</code> pp. 33&ndash;35; all values checked in <code>checks/w6l_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S10 — SGD Uses One Random Record per Step -->
+<article data-slide-id="S10">
+<h2>10. SGD Uses One Random Record per Step</h2>
+<p class="pace">Learning task &middot; &asymp;3 min &middot; elapsed &asymp;20.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Stochastic gradient descent replaces the full gradient by the gradient of one random record; this is unbiased but is not privacy.</p>
+<p>Walk through the three steps: draw $I$ uniformly from $\{1,\dots,n\}$, compute $g_I$, update. Then the identity: given $\theta$, $\mathbb E[g_I\mid\theta] = \sum_{i=1}^n \Pr[I = i]\, g_i = \sum_i \tfrac1n g_i = \nabla L_D(\theta)$, because the gradient of an average is the average of the gradients.</p><p>Red line: random choice of a record does not hide the record. The update still contains one record&rsquo;s exact gradient, and the example on slide 14 shows that one gradient can be arbitrarily large.</p>
+<div class="detail"><h3>Details</h3>
+<p>Probability space: the dataset and $\theta$ are fixed; the only randomness is the index $I$, uniform on $\{1,\dots,n\}$. Linearity: $\nabla L_D = \nabla \frac1n\sum_i \ell_i = \frac1n\sum_i \nabla\ell_i$. E08 states that neither ordinary sampling noise nor clipping alone proves privacy.</p>
+<h3>Sources</h3>
+<p>E08; baseline <code>backup/01-dp/dp5-erm.html</code> pp. 37&ndash;38.</p>
+</div>
+</article>
+
+<!-- S11 — Neural Networks Fit the Same Template -->
+<article data-slide-id="S11">
+<h2>11. Neural Networks Fit the Same Template</h2>
+<p class="pace">Learning task &middot; &asymp;3 min &middot; elapsed &asymp;23.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For any differentiable model, each record yields one gradient vector $g_i \in \mathbb R^d$ at the current parameters.</p>
+<p>The pipeline is the same as for the scalar model: record, network $f_\theta$, loss, gradient. Backpropagation is just an efficient way to compute $g_i = \nabla_\theta \ell(\theta;x_i,y_i)$; we need no architecture details. What matters for privacy is the length $\|g_i\|$, defined for any $d$ by the Euclidean norm.</p>
+<div class="detail"><h3>Details</h3>
+<p>Caution from E08: this does not mean every differentiable model automatically fits the privacy analysis. The analysis needs each $g_i$ to depend on record $i$ only; slide 48 shows what breaks when a layer mixes records.</p>
+<h3>Sources</h3>
+<p>Abadi et al., &ldquo;Deep Learning with Differential Privacy&rdquo;, CCS 2016, arXiv 1607.00133v2, &sect;2.2; E08.</p>
+</div>
+</article>
+
+<!-- S12 — The Whole Training Run Is the Mechanism -->
+<article data-slide-id="S12">
+<h2>12. The Whole Training Run Is the Mechanism</h2>
+<p class="pace">Learning task &middot; &asymp;1.5 min &middot; elapsed &asymp;25 min</p>
+<p class="msg"><span class="kt">Message.</span> The mechanism is the full training run from $\theta_0$ to the released $\theta_T$, so the privacy argument must cover every step that touches $D$.</p>
+<p>Read the chain $\theta_0 \to \theta_1 \to \cdots \to \theta_T$. Each arrow reads the data. Two conditions are stated now and used later: $\theta_0$ is public or drawn independently of $D$, and the schedule ($T$ and the step sizes $\eta_t$) is fixed before training.</p>
+<div class="detail"><h3>Details</h3>
+<p>If $\theta_0$, $T$ or $\eta_t$ were chosen by looking at $D$, that choice would itself be a data access and would need its own accounting (slide 49).</p>
+<h3>Sources</h3>
+<p>Abadi et al., CCS 2016, Algorithm 1; E08 setup (public initialization, fixed schedule); baseline <code>backup/01-dp/dp5-erm.html</code> pp. 39&ndash;40 as context.</p>
+</div>
+</article>
+
+<!-- S13 — Private Update -->
+<article data-slide-id="S13">
+<h2>13. Private Update</h2>
+<p class="pace">Private update &middot; &asymp;0.5 min &middot; elapsed &asymp;25.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 2: turn one gradient step into a Gaussian release by clipping, sampling, adding noise and normalizing.</p>
+<p>Section divider. The four operations on the slide are the four ingredients built in this part, in the order the algorithm applies them.</p>
+<div class="detail"><h3>Details</h3>
+<p>No new content.</p>
+<h3>Sources</h3>
+<p>Plan S13; baseline <code>backup/01-dp/dp5-erm.html</code> p. 41.</p>
+</div>
+</article>
+
+<!-- S14 — One Record Can Move a Gradient Arbitrarily -->
+<article data-slide-id="S14">
+<h2>14. One Record Can Move a Gradient Arbitrarily</h2>
+<p class="pace">Private update &middot; &asymp;3 min &middot; elapsed &asymp;28.5 min</p>
+<p class="msg"><span class="kt">Message.</span> A raw gradient has unbounded sensitivity, so no fixed noise scale can hide one record.</p>
+<p>Same squared loss, $\theta = 0$, record $(K,1)$ with $K \gt 0$: $g = (0\cdot K - 1)\cdot K = -K$. With $K = 10$ the gradient is $-10$; with $K = 1000$ it is $-1000$.</p><p>The Gaussian mechanism needs a finite sensitivity to choose the noise SD. Since one record can make the gradient as large as we like, the sensitivity of the raw gradient is infinite and no finite noise level works. The fix is to force a bound.</p>
+<div class="detail"><h3>Details</h3>
+<p>The domain of $x$ is unbounded in this example. Even with bounded features, the bound on the gradient would depend on the model and the loss; clipping (slide 16) gives a bound that holds for any model.</p>
+<h3>Sources</h3>
+<p>E08; baseline <code>backup/01-dp/dp5-erm.html</code> p. 42; values in <code>checks/w6l_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S15 — Fix the State, Then Compare Datasets -->
+<article data-slide-id="S15">
+<h2>15. Fix the State, Then Compare Datasets</h2>
+<p class="pace">Private update &middot; &asymp;2 min &middot; elapsed &asymp;30.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With the current parameters $\theta_t$ held fixed, changing one record changes exactly one per-record gradient.</p>
+<p>$g_i = \nabla_\theta\ell(\theta_t;x_i,y_i)$ depends only on $\theta_t$ and record $i$. In the strip, $D$ and $D^{\prime}$ differ in record 4; with the same $\theta_t$, only $g_4$ becomes $g_4^{\prime}$ and the other seven gradients are identical.</p><p>Point at the bottom line: of course $\theta_t$ itself will differ between runs on $D$ and on $D^{\prime}$, because earlier steps used the data. We handle that later by conditioning on the history (slides 36&ndash;37): for a fixed history the state is fixed.</p>
+<div class="detail"><h3>Details</h3>
+<p>This per-step view is the &ldquo;conditional gradient map&rdquo; of E09: fixed transcript, fixed $\theta$, and a single record affects only its own gradient.</p>
+<h3>Sources</h3>
+<p>Abadi et al., CCS 2016, &sect;3.1; E09 setup; strip with $n = 8$ by the speaker.</p>
+</div>
+</article>
+
+<!-- S16 — Clipping Caps Each Gradient's Length -->
+<article data-slide-id="S16">
+<h2>16. Clipping Caps Each Gradient's Length</h2>
+<p class="pace">Private update &middot; &asymp;3 min &middot; elapsed &asymp;33.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Clipping at a public threshold $C$ leaves short gradients alone and rescales long ones to length $C$.</p>
+<p>Definition: $\mathrm{clip}_C(g) = g/\max(1,\|g\|/C)$ and $\bar g = \mathrm{clip}_C(g)$. Read the two cases: if $\|g\| \le C$, the denominator is $1$ and nothing changes; if $\|g\| \gt C$, the vector is rescaled to length $C$.</p><p>Note the safety detail: the denominator is always at least $1$, so the formula is well defined even for $g = 0$, which stays $0$.</p>
+<div class="detail"><h3>Details</h3>
+<p>$C \gt 0$ is chosen before training and is public. Choosing $C$ from the data would be another access (slide 49).</p>
+<h3>Sources</h3>
+<p>Abadi et al., CCS 2016, &sect;3.1 and Algorithm 1; E08 (definition, well-defined at $g = 0$).</p>
+</div>
+</article>
+
+<!-- S17 — Proof: Clipped Length Is the Smaller of the Two -->
+<article data-slide-id="S17">
+<h2>17. Proof: Clipped Length Is the Smaller of the Two</h2>
+<p class="pace">Private update &middot; &asymp;3 min &middot; elapsed &asymp;36.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Clipping keeps the direction of $g$ and gives $\|\bar g\| = \min(\|g\|, C)$; the price is a biased update.</p>
+<p>Two cases, both on the slide.</p><ul><li>$\|g\| \le C$: then $\|g\|/C \le 1$, so $\max(1,\|g\|/C) = 1$ and $\bar g = g$, $\|\bar g\| = \|g\| = \min(\|g\|,C)$.</li><li>$\|g\| \gt C$: then $\|g\|/C \gt 1$, so the maximum is $\|g\|/C$ and $\bar g = \frac{C}{\|g\|}g$. Its length is $\frac{C}{\|g\|}\|g\| = C = \min(\|g\|,C)$.</li></ul><p>Direction: in both cases $\bar g = g/m$ with $m \ge 1 \gt 0$, and dividing by a positive number does not change direction.</p><p>Cost: long gradients are shortened, so the average of clipped gradients is in general not the gradient of $L_D$. Clipping biases the update.</p>
+<div class="detail"><h3>Details</h3>
+<p>Consequence used on slides 19&ndash;22: $\|\bar g\| \le C$ for every input, whatever the model or record.</p>
+<h3>Sources</h3>
+<p>Our two-case derivation from the definition in Abadi et al., CCS 2016, &sect;3.1; E08 (clipping biases gradients).</p>
+</div>
+</article>
+
+<!-- S18 — Clipping in a Picture -->
+<article data-slide-id="S18">
+<h2>18. Clipping in a Picture</h2>
+<p class="pace">Private update &middot; &asymp;2 min &middot; elapsed &asymp;38.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Only the long gradient is shortened, and it is shortened along its own direction.</p>
+<p>The circle has radius $C = 2$. The vector $g = (3,4)$ has length $\sqrt{9 + 16} = 5 \gt 2$, so it is scaled by $2/5$: $\bar g = (1.2, 1.6)$. Check its length: $\sqrt{1.44 + 2.56} = \sqrt{4} = 2$. The vector $(0,1)$ has length $1 \le 2$ and is kept.</p>
+<div class="detail"><h3>Details</h3>
+<p>Drawn to scale at 50 px per unit; the vectors are the E08 illustration.</p>
+<h3>Sources</h3>
+<p>E08 (illustration $g = (3,4)$, $C = 2$); arithmetic checked in <code>checks/w6l_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S19 — Replace-One: The Clipped Sum Moves by at Most 2C -->
+<article data-slide-id="S19">
+<h2>19. Replace-One: The Clipped Sum Moves by at Most 2C</h2>
+<p class="pace">Private update &middot; &asymp;3 min &middot; elapsed &asymp;41.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Under replace-one neighbours, the sum of clipped gradients has $L_2$ sensitivity exactly $2C$.</p>
+<p>Fix $\theta_t$. Let $D \simeq D^{\prime}$ differ in record $i$ (replace-one, the course default). All other clipped gradients are equal, so they cancel in $S(D) - S(D^{\prime}) = \bar g_i - \bar g_i^{\prime}$. By the triangle inequality and slide 17, $\|\bar g_i - \bar g_i^{\prime}\| \le \|\bar g_i\| + \|\bar g_i^{\prime}\| \le C + C = 2C$.</p><p>Attainment: if the two versions of record $i$ have clipped gradients $Cu$ and $-Cu$ for a unit vector $u$, the difference has length $\|2Cu\| = 2C$. So $2C$ is the sensitivity of the clipped sum as a function of the clipped vectors; it cannot be improved without more assumptions on the model.</p>
+<div class="detail"><h3>Details</h3>
+<p>Whether a particular model and record domain produce gradients pointing in opposite directions is a property of that model; the bound $2C$ is what the analysis uses in general. The bound is in the Euclidean norm, which is what the Gaussian mechanism needs.</p>
+<h3>Sources</h3>
+<p>Our derivation (triangle inequality); E08 (2C under replace-one).</p>
+</div>
+</article>
+
+<!-- S20 — A Fixed-Size Average Has Sensitivity 2C/n -->
+<article data-slide-id="S20">
+<h2>20. A Fixed-Size Average Has Sensitivity 2C/n</h2>
+<p class="pace">Private update &middot; &asymp;2 min &middot; elapsed &asymp;43.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Dividing the clipped sum by a public, fixed $n$ divides its sensitivity by $n$: $2C/n$ under replace-one.</p>
+<p>Under replace-one, $D$ and $D^{\prime}$ have the same public size $n$. Then $\|\frac1n S(D) - \frac1n S(D^{\prime})\| = \frac1n\|S(D) - S(D^{\prime})\| \le 2C/n$ by slide 19.</p><p>Stress the second line: this works only because each record was clipped before summing. Slide 21 shows what happens otherwise.</p>
+<div class="detail"><h3>Details</h3>
+<p>Under add/remove (slide 22) the size changes by one between neighbours, so $n$ is no longer a public constant shared by both datasets; this is why the algorithm divides by a separate public constant $B$ instead (slide 26).</p>
+<h3>Sources</h3>
+<p>Our derivation; E08 (fixed-size average $2C/n$ under replace-one); E16.</p>
+</div>
+</article>
+
+<!-- S21 — Clip Each Record, Not the Average -->
+<article data-slide-id="S21">
+<h2>21. Clip Each Record, Not the Average</h2>
+<p class="pace">Private update &middot; &asymp;2 min &middot; elapsed &asymp;45.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Clipping only the average does not give sensitivity $2C/n$: one changed record can move the output by $2C$.</p>
+<p>Take scalar gradients, $n \ge 2$ and $K \ge nC$. In $D$ the gradients are $(K,0,\dots,0)$: the average is $K/n \ge C$, so clipping the average gives $C$. In $D^{\prime}$ only record 2 changes, to $-2K$: the sum is $K - 2K = -K$, the average $-K/n \le -C$, and the clipped average is $-C$. The outputs differ by $C - (-C) = 2C$.</p><p>Compare with slide 20: the bound $2C/n$ needs per-record clipping. Clipping the aggregate is a different mechanism with a different sensitivity.</p>
+<div class="detail"><h3>Details</h3>
+<p>For a scalar, $\mathrm{clip}_C(a) = a/\max(1,|a|/C)$ keeps the sign and gives magnitude $\min(|a|, C)$. E16 does not claim that aggregate clipping is never usable with some other analysis, only that it does not inherit $2C/n$.</p>
+<h3>Sources</h3>
+<p>E16 (counterexample, our calculation); E08; checked for $n = 2, 4, 10$ in <code>checks/w6l_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S22 — DP-SGD Switches to Add/Remove Neighbours -->
+<article data-slide-id="S22">
+<h2>22. DP-SGD Switches to Add/Remove Neighbours</h2>
+<p class="pace">Private update &middot; &asymp;2.5 min &middot; elapsed &asymp;48 min</p>
+<p class="msg"><span class="kt">Message.</span> From here on the neighbour relation is add/remove, and the clipped sum then has sensitivity $C$.</p>
+<p>Announce the switch clearly: the course default is replace-one, but the published DP-SGD accountant is proved for add/remove neighbours, where $D^{\prime}$ is $D$ with one record added or removed. Then the sums differ by the extra record&rsquo;s clipped gradient only: $\|S(D) - S(D^{\prime})\| = \|\bar g_{\text{extra}}\| \le C$.</p><p>The table records both conventions: $2C$ for replace-one, $C$ for add/remove. Every later slide that uses $C$ as the sensitivity carries the add/remove tag.</p>
+<div class="detail"><h3>Details</h3>
+<p>E09 does not establish that the guarantee transfers to replace-one adjacency; any statement under replace-one needs its own argument. Slide 33 shows the replace-one cost at $q = 1$ for comparison only.</p>
+<h3>Sources</h3>
+<p>Abadi et al., CCS 2016, &sect;3.1; Mironov, Talwar &amp; Zhang 2019, arXiv 1908.10530v1, Def. 3; E08; E09.</p>
+</div>
+</article>
+
+<!-- S23 — Poisson Sampling Includes Each Record Independently -->
+<article data-slide-id="S23">
+<h2>23. Poisson Sampling Includes Each Record Independently</h2>
+<p class="pace">Private update &middot; &asymp;2 min &middot; elapsed &asymp;50 min</p>
+<p class="msg"><span class="kt">Message.</span> Each step includes every record independently with public probability $q$, using fresh coins; the batch size is random and may be zero.</p>
+<p>The three illustrative rows show batches of size 3, 1 and 0 from the same eight records. Emphasize three things: the coins are fresh at every step; an empty batch is allowed and still gets noise (slide 26); and the identities of the chosen records are never released.</p>
+<div class="detail"><h3>Details</h3>
+<p>Probability space: for each step $t$ and record $i$, an indicator $B_{t,i} \sim \mathrm{Bernoulli}(q)$, all independent of each other and of the Gaussian noise; $\mathcal I_t = \{i : B_{t,i} = 1\}$. Consequently $|\mathcal I_t|$ is random (our remark: binomial with parameters $n$ and $q$). The accountant on slide 34 assumes exactly this sampler.</p>
+<h3>Sources</h3>
+<p>Abadi et al., CCS 2016, &sect;3.1; Mironov, Talwar &amp; Zhang 2019; E09 (fresh independent Bernoulli choices, membership not released).</p>
+</div>
+</article>
+
+<!-- S24a — Recall: The Gaussian Mechanism -->
+<article data-slide-id="S24a">
+<h2>24. Recall: The Gaussian Mechanism</h2>
+<p class="pace">Private update &middot; &asymp;1.5 min &middot; elapsed &asymp;51.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Gaussian noise with standard deviation proportional to the $L_2$ sensitivity gives $(\varepsilon,\delta)$-DP.</p>
+<p>Read the recall card: $M(D) = f(D) + Z$, $Z \sim \mathcal N(0,\sigma^2 I_d)$, and the classical sufficient scale $\sigma \ge \Delta_2\sqrt{2\ln(1.25/\delta)}/\varepsilon$ gives $(\varepsilon,\delta)$-DP when $0 \lt \varepsilon \lt 1$ and $0 \lt \delta \le 1/2$.</p><p>The message for today: noise SD scales with $\Delta_2$. We will not use this formula for DP-SGD; we account with R&eacute;nyi DP instead, which is tighter over many steps.</p>
+<div class="detail"><h3>Details</h3>
+<p>The scale is sufficient, not optimal (E03 setup). The probability is over $Z$ only; $D$ is fixed.</p>
+<h3>Sources</h3>
+<p>Dwork &amp; Roth 2014, Theorem 3.22 (E03).</p>
+</div>
+</article>
+
+<!-- S24b — Add Noise with SD zC to the Clipped Sum -->
+<article data-slide-id="S24b">
+<h2>25. Add Noise with SD zC to the Clipped Sum</h2>
+<p class="pace">Private update &middot; &asymp;1.5 min &middot; elapsed &asymp;53 min</p>
+<p class="msg"><span class="kt">Message.</span> DP-SGD adds fresh Gaussian noise with SD $zC$ to the clipped sum, so the noise-to-sensitivity ratio is the public multiplier $z$.</p>
+<p>$U_t = \sum_{i\in\mathcal I_t}\bar g_i + Z_t$ with $Z_t \sim \mathcal N(0, z^2C^2 I_d)$, drawn fresh at every step. Under add/remove the sensitivity is $C$, so the SD divided by the sensitivity is $zC/C = z$. That is why accounting depends on $z$ but not on $C$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Under replace-one the ratio would be $zC/(2C) = z/2$. Abadi et al. write the noise as $\mathcal N(0,\sigma^2C^2 I)$; our $z$ is their $\sigma$, renamed so that $\sigma$ can keep meaning a noise SD.</p>
+<h3>Sources</h3>
+<p>Abadi et al., CCS 2016, Algorithm 1; E09.</p>
+</div>
+</article>
+
+<!-- S25 — Divide by a Public B Only After the Noise -->
+<article data-slide-id="S25">
+<h2>26. Divide by a Public B Only After the Noise</h2>
+<p class="pace">Private update &middot; &asymp;2 min &middot; elapsed &asymp;55 min</p>
+<p class="msg"><span class="kt">Message.</span> Normalize the noisy sum by a public constant $B$ fixed before training; dividing by the realized batch size or by $n$ would use private information.</p>
+<p>$\tilde g_t = U_t/B$. Dividing by a constant chosen in advance is a fixed function of $U_t$, so it is post-processing and costs nothing. The realized batch size $|\mathcal I_t|$ depends on which records were sampled and how many there are, and $n$ itself differs between add/remove neighbours, so neither may replace $B$ silently.</p><p>Empty batch: the sum is $0$, so $U_t = Z_t$; noise is still added, as prescribed.</p>
+<div class="detail"><h3>Details</h3>
+<p>The value $B = 100$ is our illustrative choice; the source fixes only that $B \gt 0$ is public. A natural choice is around the expected batch size, but that choice must be made before seeing $D$.</p>
+<h3>Sources</h3>
+<p>E09 (public $B$, normalize after noise, empty sample); Mironov, Talwar &amp; Zhang 2019; Abadi et al., CCS 2016, Algorithm 1.</p>
+</div>
+</article>
+
+<!-- S26a — The DP-SGD Algorithm -->
+<article data-slide-id="S26a">
+<h2>27. The DP-SGD Algorithm</h2>
+<p class="pace">Private update &middot; &asymp;2.5 min &middot; elapsed &asymp;57.5 min</p>
+<p class="msg"><span class="kt">Message.</span> DP-SGD repeats sample, clip, sum plus noise, normalize and step, with all settings public; the accounting covers the noisy sums.</p>
+<p>Walk through the algorithm box line by line, pointing back to the slide where each line was justified: sampling (slide 23), clipping (slides 16&ndash;17), noise (slide 25), normalization (slide 26). The public list on the first line is part of the mechanism: $\theta_0$, $q$, $C$, $z$, $B$, $T$, $\eta_t$.</p><p>Last line: the output is $\theta_T$, but the analysis is about the noisy sums $U_0,\dots,U_{T-1}$; slide 43 shows why that suffices.</p>
+<div class="detail"><h3>Details</h3>
+<p>Adapted from Abadi et al., Algorithm 1: the sampler is the Poisson sampler and the normalizer is the public $B$, following the E09 setup on which the accountant is proved.</p>
+<h3>Sources</h3>
+<p>Abadi et al., CCS 2016, Algorithm 1; Mironov, Talwar &amp; Zhang 2019; E08; E09; baseline <code>backup/01-dp/dp5-erm.html</code> p. 44.</p>
+</div>
+</article>
+
+<!-- S26b — One Step with Numbers -->
+<article data-slide-id="S26b">
+<h2>28. One Step with Numbers</h2>
+<p class="pace">Private update &middot; &asymp;2.5 min &middot; elapsed &asymp;60 min</p>
+<p class="msg"><span class="kt">Message.</span> One concrete step: clip $(3,4)$ to $(1.2,1.6)$, add $(0,1)$, add a chosen noise value, divide by $B = 2$, and update $\theta$.</p>
+<p>Line by line:</p><ul><li>clip and sum: $(1.2,1.6) + (0,1) = (1.2, 2.6)$;</li><li>noise $(0.2,-0.6)$: $U_t = (1.4, 2.0)$;</li><li>divide by $B = 2$: $\tilde g_t = (0.7, 1.0)$;</li><li>update with $\eta = 0.1$: $(1,1) - (0.07, 0.10) = (0.93, 0.90)$.</li></ul><p>Say clearly that the noise is a chosen value for illustration, not a reported random draw, and that $B = 2$ here is a toy value.</p>
+<div class="detail"><h3>Details</h3>
+<p>The E08 illustration stops at $(0.7, 1.0)$; the update from $\theta_t = (1,1)$ is our added example.</p>
+<h3>Sources</h3>
+<p>E08 (illustration); <code>checks/w6l_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S27 — Privacy Accounting -->
+<article data-slide-id="S27">
+<h2>29. Privacy Accounting</h2>
+<p class="pace">Privacy accounting &middot; &asymp;0.5 min &middot; elapsed &asymp;60.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 3: bound the cost of one step, add the costs over $T$ steps, and convert once to $(\varepsilon,\delta)$.</p>
+<p>Section divider.</p>
+<div class="detail"><h3>Details</h3>
+<p>No new content.</p>
+<h3>Sources</h3>
+<p>Plan S27.</p>
+</div>
+</article>
+
+<!-- S28 — Each Step Is a Gaussian Release Given the State -->
+<article data-slide-id="S28">
+<h2>30. Each Step Is a Gaussian Release Given the State</h2>
+<p class="pace">Privacy accounting &middot; &asymp;3 min &middot; elapsed &asymp;63.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With $\theta_t$ fixed and the full batch ($q = 1$), one DP-SGD step is a Gaussian mechanism with sensitivity-to-noise ratio at most $1/z$.</p>
+<p>Fix $\theta_t$. Then $D \mapsto \sum_i \bar g_i$ is a fixed query with $\Delta_2 \le C$ under add/remove (slide 22). Adding $\mathcal N(0,z^2C^2 I_d)$ makes it a Gaussian mechanism with $\sigma = zC$, hence $\Delta_2/\sigma \le 1/z$.</p><p>Start with $q = 1$ because it needs nothing new. Sampling with $q \lt 1$ changes the output law into a mixture, and its bound is a separate published result (slide 34).</p>
+<div class="detail"><h3>Details</h3>
+<p>Probability space for one step: the dataset, $\theta_t$ and the public settings are fixed; the randomness is $Z_t$ (and, for $q \lt 1$, the sampling coins of step $t$).</p>
+<h3>Sources</h3>
+<p>E08 (sensitivity); E09 (interface, $q = 1$ case).</p>
+</div>
+</article>
+
+<!-- S29a — Recall: Rényi Differential Privacy -->
+<article data-slide-id="S29a">
+<h2>31. Recall: Rényi Differential Privacy</h2>
+<p class="pace">Privacy accounting &middot; &asymp;1 min &middot; elapsed &asymp;64.5 min</p>
+<p class="msg"><span class="kt">Message.</span> R&eacute;nyi DP of order $\alpha$ bounds an exponential moment of the privacy loss; $r(\alpha)$ is the bound we carry in the ledger.</p>
+<p>Read the recall card. $P$ and $Q$ are the laws of $M(D)$ and $M(D^{\prime})$ with densities $p_D$, $p_{D^{\prime}}$; $L(y) = \ln\frac{p_D(y)}{p_{D^{\prime}}(y)}$. The order-$\alpha$ divergence satisfies $e^{(\alpha-1)D_\alpha(P\|Q)} = \mathbb E_{Y\sim P}[e^{(\alpha-1)L(Y)}]$. A mechanism is $(\alpha, r(\alpha))$-RDP if this divergence is at most $r(\alpha)$ for every ordered neighbouring pair.</p>
+<div class="detail"><h3>Details</h3>
+<p>The expectation is over $Y \sim P$, the output on $D$. &ldquo;Ordered pair&rdquo;: both $(D,D^{\prime})$ and $(D^{\prime},D)$ must satisfy the bound.</p>
+<h3>Sources</h3>
+<p>Mironov, &ldquo;R&eacute;nyi Differential Privacy&rdquo;, CSF 2017, arXiv 1702.07476v3, &sect;III Def. 4 (E05).</p>
+</div>
+</article>
+
+<!-- S29b — Recall: Gaussian RDP -->
+<article data-slide-id="S29b">
+<h2>32. Recall: Gaussian RDP</h2>
+<p class="pace">Privacy accounting &middot; &asymp;1 min &middot; elapsed &asymp;65.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Two Gaussians with the same covariance $\sigma^2 I_d$ have $D_\alpha = \alpha\|u-v\|^2/(2\sigma^2)$, so a query with sensitivity $\Delta_2$ costs at most $\alpha\Delta_2^2/(2\sigma^2)$.</p>
+<p>The equality is for the pair of Gaussians. For a mechanism, the means are $f(D)$ and $f(D^{\prime})$ with $\|f(D) - f(D^{\prime})\| \le \Delta_2$, which gives the bound. The cost grows with the square of $\Delta_2/\sigma$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Equality for the pair does not mean every neighbouring pair attains the sensitivity (E06), so for a mechanism we write $\le$.</p>
+<h3>Sources</h3>
+<p>Mironov, CSF 2017, &sect;VI, Proposition 7 and Corollary 3; E06, E21.</p>
+</div>
+</article>
+
+<!-- S29c — A Full-Batch Step Costs α/(2z²) -->
+<article data-slide-id="S29c">
+<h2>33. A Full-Batch Step Costs α/(2z²)</h2>
+<p class="pace">Privacy accounting &middot; &asymp;1 min &middot; elapsed &asymp;66.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Substituting $\sigma = zC$ gives a per-step cost $\alpha/(2z^2)$ under add/remove; under replace-one it would be $2\alpha/z^2$.</p>
+<p>Add/remove: $\Delta_2 = C$, so $r(\alpha) \le \alpha C^2/(2z^2C^2) = \alpha/(2z^2)$. The $C$ cancels. Replace-one: $\Delta_2 = 2C$, so $r(\alpha) \le \alpha(2C)^2/(2z^2C^2) = 4\alpha/(2z^2) = 2\alpha/z^2$, four times larger.</p>
+<div class="detail"><h3>Details</h3>
+<p>The replace-one row is our substitution, shown only to make the convention visible; the accountant below is stated for add/remove.</p>
+<h3>Sources</h3>
+<p>E06 (Gaussian RDP); E09 ($q = 1$ reduction to $\alpha/(2z^2)$).</p>
+</div>
+</article>
+
+<!-- S30 — Sampled Steps Use a Published Accountant -->
+<article data-slide-id="S30">
+<h2>34. Sampled Steps Use a Published Accountant</h2>
+<p class="pace">Privacy accounting &middot; &asymp;3 min &middot; elapsed &asymp;69.5 min</p>
+<p class="msg"><span class="kt">Message.</span> For $q \lt 1$ we use a published sampled-Gaussian bound $r_\alpha(q,z)$ as a black box, valid only under its stated assumptions.</p>
+<p>The box takes $q$, $z$ and $\alpha$ and returns an upper bound $r_\alpha(q,z)$ on the R&eacute;nyi divergence of one sampled step. Read the four assumptions aloud: Poisson sampling with fresh coins; add/remove neighbours; clipped-sum sensitivity $C$; noise SD $zC$ with membership not released.</p><p>Consistency check: at $q = 1$ there is no sampling and $r_\alpha(1,z) = \alpha/(2z^2)$, the value from slide 33.</p>
+<div class="detail"><h3>Details</h3>
+<p>We do not state a closed form, give a numerical table or derive the bound; the computation is in the source (E09). Our course uses it only as an interface.</p>
+<h3>Sources</h3>
+<p>Mironov, Talwar &amp; Zhang, &ldquo;R&eacute;nyi Differential Privacy of the Sampled Gaussian Mechanism&rdquo;, arXiv 1908.10530v1 (2019), Def. 3, &sect;2 proof, &sect;&sect;3.1 and 3.3; E09.</p>
+</div>
+</article>
+
+<!-- S31 — A q² Slogan Is Not a Guarantee -->
+<article data-slide-id="S31">
+<h2>35. A q² Slogan Is Not a Guarantee</h2>
+<p class="pace">Privacy accounting &middot; &asymp;2 min &middot; elapsed &asymp;71.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Only a verified upper bound may enter the ledger; a rule of thumb such as &ldquo;cost is about $q^2$ times the full cost&rdquo; is not one.</p>
+<p>Allowed: the value computed by the published method, with its assumptions checked. Not allowed: a heuristic with no proof, however often it is quoted. A ledger entry is part of a proof, so it must be an upper bound.</p><p>Source caveat: in arXiv v1, Theorem 4 and the sentence after it print the inequality the wrong way round. The proof bounds the mechanism&rsquo;s divergence above, so a sufficient accountant must use a value at least the maximum stated there.</p>
+<div class="detail"><h3>Details</h3>
+<p>E09 explicitly does not establish $q^2\alpha/(2z^2)$ as an exact law; we therefore print no $q^2$ formula as a result.</p>
+<h3>Sources</h3>
+<p>Mironov, Talwar &amp; Zhang 2019, arXiv 1908.10530v1, Thm. 4 and its proof; E09.</p>
+</div>
+</article>
+
+<!-- S32a — Recall: Adaptive Composition -->
+<article data-slide-id="S32a">
+<h2>36. Recall: Adaptive Composition</h2>
+<p class="pace">Privacy accounting &middot; &asymp;1.5 min &middot; elapsed &asymp;73 min</p>
+<p class="msg"><span class="kt">Message.</span> If every step is $(\alpha,r_t)$-RDP for every fixed history, the whole run is RDP with the sum of the $r_t$ at the same order.</p>
+<p>Read the card. The key words are &ldquo;for every fixed history&rdquo;: step $t$ may depend on earlier outputs, and the steps need not be independent. Bounds add at the same order $\alpha$.</p>
+<div class="detail"><h3>Details</h3>
+<p>Proof idea (E06): factor the joint density of the transcript into conditional densities and bound the inner conditional moment uniformly over transcripts. The sum is an upper bound; the total is not claimed to equal it.</p>
+<h3>Sources</h3>
+<p>Mironov, CSF 2017, arXiv 1702.07476v3 (E06 lists Propositions 1, 3, 7 and Corollary 3 for the Gaussian, composition and conversion results).</p>
+</div>
+</article>
+
+<!-- S32b — DP-SGD Steps Are Adaptive -->
+<article data-slide-id="S32b">
+<h2>37. DP-SGD Steps Are Adaptive</h2>
+<p class="pace">Privacy accounting &middot; &asymp;1.5 min &middot; elapsed &asymp;74.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Each DP-SGD step uses the state built from earlier noisy sums, which is exactly the adaptive setting of the composition result.</p>
+<p>Read the chain: $U_0$ determines $\theta_1$, which shapes $U_1$, and so on. Given the history $U_0,\dots,U_{t-1}$, the state $\theta_t$ is a fixed public value (the schedule and $\theta_0$ are public), so step $t$ is a sampled Gaussian step on a fixed gradient map. Its cost is at most $r_\alpha(q,z)$ for every history.</p>
+<div class="detail"><h3>Details</h3>
+<p>This is where slide 15&rsquo;s &ldquo;later states differ too&rdquo; is resolved. Data-dependent schedules (choosing $q$, $z$ or $C$ from the data) are not covered (E09).</p>
+<h3>Sources</h3>
+<p>E06 (composition setup); E09; Abadi et al., CCS 2016, Algorithm 1.</p>
+</div>
+</article>
+
+<!-- S33 — Sum the Ledger at a Common Order -->
+<article data-slide-id="S33">
+<h2>38. Sum the Ledger at a Common Order</h2>
+<p class="pace">Privacy accounting &middot; &asymp;3 min &middot; elapsed &asymp;77.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The total RDP bound is the sum of the per-step bounds at the same order: $T\,r_\alpha(q,z)$ when $q$ and $z$ are fixed.</p>
+<p>$r_{\mathrm{total}}(\alpha) \le \sum_{t=0}^{T-1} r_\alpha(q_t,z_t)$, which equals $T\,r_\alpha(q,z)$ when the settings are constant. Add only at the same $\alpha$, and keep one such sum for each order on the list chosen in advance.</p><p>The result is an upper bound on the cost, not the exact cost.</p>
+<div class="detail"><h3>Details</h3>
+<p>Varying $q_t, z_t$ are allowed if they are public and fixed before training. Compose bounds after expressing every step at the target order $\alpha$. An available bound at $\beta \ge \alpha$ may be reused at $\alpha$; a lower-order bound does not generally certify a higher target order (E18).</p>
+<h3>Sources</h3>
+<p>Mironov, CSF 2017, composition (E06); Mironov, Talwar &amp; Zhang 2019 (E09).</p>
+</div>
+</article>
+
+<!-- S34a — Recall: From RDP to (ε, δ) -->
+<article data-slide-id="S34a">
+<h2>39. Recall: From RDP to (ε, δ)</h2>
+<p class="pace">Privacy accounting &middot; &asymp;1.5 min &middot; elapsed &asymp;79 min</p>
+<p class="msg"><span class="kt">Message.</span> An $(\alpha, r(\alpha))$-RDP mechanism is $(\varepsilon,\delta)$-DP with $\varepsilon = r(\alpha) + \ln(1/\delta)/(\alpha - 1)$.</p>
+<p>Read the card: $0 \lt \delta \lt 1$ is chosen by the analyst; each order $\alpha$ gives one valid $\varepsilon$. The value is sufficient, not the smallest $\varepsilon$ the mechanism satisfies.</p>
+<div class="detail"><h3>Details</h3>
+<p>Proof idea (E06): Markov&rsquo;s inequality on $e^{(\alpha-1)L}$ bounds the probability of a large privacy loss; split each event on that set.</p>
+<h3>Sources</h3>
+<p>Mironov, CSF 2017, arXiv 1702.07476v3, conversion to $(\varepsilon,\delta)$; E06.</p>
+</div>
+</article>
+
+<!-- S34b — Convert Once, over a Finite List of Orders -->
+<article data-slide-id="S34b">
+<h2>40. Convert Once, over a Finite List of Orders</h2>
+<p class="pace">Privacy accounting &middot; &asymp;1.5 min &middot; elapsed &asymp;80.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Keep a ledger for each order in a finite list chosen in advance, convert once after the last step, and take the smallest resulting $\varepsilon$.</p>
+<p>$\varepsilon(\delta) = \min_{\alpha\in\mathcal A}[r_{\mathrm{total}}(\alpha) + \ln(1/\delta)/(\alpha - 1)]$. Every order in $\mathcal A$ gives a valid $(\varepsilon,\delta)$ statement for the same mechanism, so the smallest of them is valid too.</p><p>Convert once: converting each step to $(\varepsilon,\delta)$ and adding those would be valid but much looser.</p>
+<div class="detail"><h3>Details</h3>
+<p>The continuous optimum over all real $\alpha \gt 1$ is $A + 2\sqrt{A\ln(1/\delta)}$ at $\alpha = 1 + \sqrt{\ln(1/\delta)/A}$ when $r_{\mathrm{total}}(\alpha) = \alpha A$ (E07). The finite grid gives a slightly larger value (slide 42).</p>
+<h3>Sources</h3>
+<p>E06 (conversion); E07 (finite-order grid, continuous optimum).</p>
+</div>
+</article>
+
+<!-- S35 — Full-Batch Example: The Ledger -->
+<article data-slide-id="S35">
+<h2>41. Full-Batch Example: The Ledger</h2>
+<p class="pace">Privacy accounting &middot; &asymp;2 min &middot; elapsed &asymp;82.5 min</p>
+<p class="msg"><span class="kt">Message.</span> With $q = 1$, $T = 100$, $z = 20$ and $\alpha = 10$, the per-step cost is $0.0125$ and the total is $1.25$.</p>
+<p>Per step: $\alpha/(2z^2) = 10/(2\cdot 400) = 10/800 = 0.0125$. Total: $100 \times 0.0125 = 1.25$. At $q = 1$ the threshold $C$ cancels, so the numbers do not depend on it.</p><p>No sampled ($q \lt 1$) number appears: those would come from the accountant, which we do not evaluate here.</p>
+<div class="detail"><h3>Details</h3>
+<p>In general $r_{\mathrm{total}}(\alpha) = T\alpha/(2z^2) = \alpha/8$ for these settings, which is the $\alpha A$ form of E07 with $A = T/(2z^2) = 100/800 = 0.125$ (E07 writes $\Delta = 1$, $\sigma = 20$, equivalent to $z = 20$ at $q = 1$).</p>
+<h3>Sources</h3>
+<p>E07 (no subsampling, optional $q = 1$ DP-SGD check); <code>checks/w6l_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S36 — Full-Batch Example: ε ≈ 2.529 at δ = 10⁻⁵ -->
+<article data-slide-id="S36">
+<h2>42. Full-Batch Example: ε ≈ 2.529 at δ = 10⁻⁵</h2>
+<p class="pace">Privacy accounting &middot; &asymp;2 min &middot; elapsed &asymp;84.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Converting at $\delta = 10^{-5}$ over the orders $5, 10, 20$ gives $\varepsilon \approx 2.529$, attained at order $10$.</p>
+<p>$\ln(1/\delta) = \ln(10^5) \approx 11.513$. Row by row:</p><ul><li>$\alpha = 5$: $0.625 + 11.513/4 \approx 0.625 + 2.878 = 3.503$;</li><li>$\alpha = 10$: $1.25 + 11.513/9 \approx 1.25 + 1.279 = 2.529$;</li><li>$\alpha = 20$: $2.5 + 11.513/19 \approx 2.5 + 0.606 = 3.106$.</li></ul><p>So the full-batch run is $(2.530, 10^{-5})$-DP for add/remove neighbours, at the record level. The exact bound is $1.25 + \ln(10^5)/9 = 2.52921\ldots$; a certified $\varepsilon$ is rounded up, never down, so the table value $2.529$ is an approximation, not the reported pair (E19). Small orders pay a large conversion term; large orders pay a large ledger.</p>
+<div class="detail"><h3>Details</h3>
+<p>$\alpha = 2$ gives $0.25 + 11.513 \approx 11.763$, shown only in the source line. The continuous optimum is about $2.524$ at $\alpha \approx 10.597$ (E07, E16), slightly below the grid value.</p>
+<h3>Sources</h3>
+<p>E07 (values); E16 (consistency); <code>checks/w6l_check.py</code>.</p>
+</div>
+</article>
+
+<!-- S37 — The Released Model Is Post-Processing -->
+<article data-slide-id="S37">
+<h2>43. The Released Model Is Post-Processing</h2>
+<p class="pace">Privacy accounting &middot; &asymp;2.5 min &middot; elapsed &asymp;87 min</p>
+<p class="msg"><span class="kt">Message.</span> The final parameters and every prediction from them are functions of the accounted noisy sums, so they keep the same $(\varepsilon,\delta)$.</p>
+<p>$\theta_T = F(\theta_0, U_0,\dots,U_{T-1};\ \text{public schedule})$: each update uses only the previous state, the public settings and one noisy sum. Predictions $f_{\theta_T}(x)$ are a further function. Post-processing by a map that does not read $D$ (possibly with fresh independent randomness) cannot increase the privacy cost.</p><p>Red line: anything that reads the training records again is not post-processing and must be accounted.</p>
+<div class="detail"><h3>Details</h3>
+<p>Formally the accounting is for the transcript $(U_0,\dots,U_{T-1})$; $F$ is data-independent because $\theta_0$, $\eta_t$, $B$ are public.</p>
+<h3>Sources</h3>
+<p>E06 (post-processing); E10 (model boundary).</p>
+</div>
+</article>
+
+<!-- S38 — Change the Sampler, Change the Proof -->
+<article data-slide-id="S38">
+<h2>44. Change the Sampler, Change the Proof</h2>
+<p class="pace">Privacy accounting &middot; &asymp;3 min &middot; elapsed &asymp;90 min</p>
+<p class="msg"><span class="kt">Message.</span> The bound $r_\alpha(q,z)$ covers only the sampler it was proved for: Poisson sampling at rate $q$, or the full batch.</p>
+<p>Read the table. Poisson sampling with fresh coins: covered, under the stated assumptions. Full batch: covered, cost $\alpha/(2z^2)$. Shuffling or fixed-size batches: not covered; they need their own analysis.</p>
+<div class="detail"><h3>Details</h3>
+<p>The fixed-size hidden-sampling pure-DP theorem from the earlier course material (E01) is about a different mechanism and is not imported here. E09 does not establish interchangeability with shuffled or fixed-size batches.</p>
+<h3>Sources</h3>
+<p>E09 (scope); E01.</p>
+</div>
+</article>
+
+<!-- S39 — Release Boundary -->
+<article data-slide-id="S39">
+<h2>45. Release Boundary</h2>
+<p class="pace">Release boundary &middot; &asymp;0.5 min &middot; elapsed &asymp;90.5 min</p>
+<p class="msg"><span class="kt">Message.</span> Part 4: what the guarantee covers: who sees raw data, which unit is protected, and which data accesses count.</p>
+<p>Section divider.</p>
+<div class="detail"><h3>Details</h3>
+<p>No new content.</p>
+<h3>Sources</h3>
+<p>Plan S39.</p>
+</div>
+</article>
+
+<!-- S40 — DP-SGD Trusts the Trainer -->
+<article data-slide-id="S40">
+<h2>46. DP-SGD Trusts the Trainer</h2>
+<p class="pace">Release boundary &middot; &asymp;3 min &middot; elapsed &asymp;93.5 min</p>
+<p class="msg"><span class="kt">Message.</span> DP-SGD is central DP: it protects what is released, not the training process from whoever runs it.</p>
+<p>Follow the diagram. The trainer sees raw records and raw gradients; only the noisy sums and $\theta_T$ are covered by the guarantee. Users of $\theta_T$ see only accounted output.</p><p>Bottom line: computing gradients on users&rsquo; devices (federated placement) does not by itself give a DP guarantee; the guarantee comes from clipping, noise and accounting.</p>
+<div class="detail"><h3>Details</h3>
+<p>Protection against the trainer would need a different trust model, not covered today.</p>
+<h3>Sources</h3>
+<p>E10; baseline <code>backup/01-dp/dp7-ml-paradigms.html</code> pp. 16&ndash;21.</p>
+</div>
+</article>
+
+<!-- S41 — A Record Is Not a Person -->
+<article data-slide-id="S41">
+<h2>47. A Record Is Not a Person</h2>
+<p class="pace">Release boundary &middot; &asymp;3 min &middot; elapsed &asymp;96.5 min</p>
+<p class="msg"><span class="kt">Message.</span> The guarantee protects the neighbour unit, here one record; a person with several records is not covered by the same statement.</p>
+<p>Left: record level, adding or removing one record, gets the stated $(\varepsilon,\delta)$. Right: a person who contributes $k$ records changes $k$ records at once, which is not a neighbouring pair under the stated relation.</p><p>For person-level protection, redo the analysis with the person as the unit (for example, clipping each person&rsquo;s total contribution).</p>
+<div class="detail"><h3>Details</h3>
+<p>We give no formula for groups of $k$ records here; the point is only that the stated budget does not automatically apply (E10).</p>
+<h3>Sources</h3>
+<p>E10 (record versus person).</p>
+</div>
+</article>
+
+<!-- S42 — Mixing Records Breaks the One-Gradient Argument -->
+<article data-slide-id="S42">
+<h2>48. Mixing Records Breaks the One-Gradient Argument</h2>
+<p class="pace">Release boundary &middot; &asymp;2.5 min &middot; elapsed &asymp;99 min</p>
+<p class="msg"><span class="kt">Message.</span> The sensitivity bound $C$ requires each gradient to depend on one record only; operations that mix records in a batch break that proof.</p>
+<p>Left: per-record computation, $g_i$ uses $\theta_t$ and record $i$, so one record moves one clipped gradient. Right: if a layer normalizes with batch statistics, $g_i$ depends on other records too, and one record can move many $g_j$. Then the $C$ bound is no longer proved, and the analysis must be redone.</p>
+<div class="detail"><h3>Details</h3>
+<p>E08 does not establish that every layer keeps per-record sensitivity; cross-record operations need care. We make no claim about any specific architecture.</p>
+<h3>Sources</h3>
+<p>E08.</p>
+</div>
+</article>
+
+<!-- S43 — Tuning on Private Data Spends Budget -->
+<article data-slide-id="S43">
+<h2>49. Tuning on Private Data Spends Budget</h2>
+<p class="pace">Release boundary &middot; &asymp;3 min &middot; elapsed &asymp;102 min</p>
+<p class="msg"><span class="kt">Message.</span> Every access to the private data counts: tuning runs and private validation must enter the ledger; predictions and public validation do not.</p>
+<p>Go through the four rows. Predicting with the released $\theta_T$: post-processing, no cost. Tuning $C$, $\eta_t$ or retrying runs on $D$: each run is another mechanism on $D$ and must be accounted. Evaluating on a private validation set: another access. Validating on public data: no protected access.</p>
+<div class="detail"><h3>Details</h3>
+<p>E09 does not cover data-dependent choices of the schedule or clipping threshold; such choices need their own accounting.</p>
+<h3>Sources</h3>
+<p>E10 (validation, tuning and restarts); E09.</p>
+</div>
+</article>
+
+<!-- S44 — Pretraining Is Outside the Guarantee -->
+<article data-slide-id="S44">
+<h2>50. Pretraining Is Outside the Guarantee</h2>
+<p class="pace">Release boundary &middot; &asymp;3 min &middot; elapsed &asymp;105 min</p>
+<p class="msg"><span class="kt">Message.</span> The $(\varepsilon,\delta)$ protects only the records of the private fine-tuning set; it says nothing about the pretraining data.</p>
+<p>Pipeline: public pretraining data give $\theta_0$; DP-SGD on the private $D$ gives $\theta_T$. The guarantee covers the private $D$ only. If the pretraining data contained sensitive records, nothing here protects them.</p><p>Also, $\theta_0$ must not be built from $D$ itself, or the starting point is an unaccounted access (slide 12).</p>
+<div class="detail"><h3>Details</h3>
+<p>E10 does not establish privacy of arbitrary pretrained data.</p>
+<h3>Sources</h3>
+<p>E10; baseline <code>backup/01-dp/dp5-erm.html</code> p. 58.</p>
+</div>
+</article>
+
+<!-- S45 — Choosing C Trades Bias Against Noise -->
+<article data-slide-id="S45">
+<h2>51. Choosing C Trades Bias Against Noise</h2>
+<p class="pace">Release boundary &middot; &asymp;3 min &middot; elapsed &asymp;108 min</p>
+<p class="msg"><span class="kt">Message.</span> Privacy holds for any public $C$; accuracy depends on $C$, and we prove no utility theorem.</p>
+<p>Small $C$: more gradients are clipped, so the update is more biased (slide 17). Large $C$: the noise SD $zC$ grows, so updates are noisier. The privacy proof is unaffected either way, since the accounting depends on $z$ and not on $C$ (slide 25).</p>
+<div class="detail"><h3>Details</h3>
+<p>The archive&rsquo;s utility theorem (dp5 pp. 53&ndash;57) is not used. E08 does not establish a convergence rate or optimality. Choosing $C$ from private data costs budget (slide 49).</p>
+<h3>Sources</h3>
+<p>E08 (clipping bias, no convergence claim).</p>
+</div>
+</article>
+
+<!-- S46a — A Guarantee Statement Names Its Fields (1/2) -->
+<article data-slide-id="S46a">
+<h2>52. A Guarantee Statement Names Its Fields (1/2)</h2>
+<p class="pace">Release boundary &middot; &asymp;1 min &middot; elapsed &asymp;109 min</p>
+<p class="msg"><span class="kt">Message.</span> An $\varepsilon$ is checkable only with its fields: protected unit, sampler, noise and clipping settings.</p>
+<p>Read the three rows: unit is one record under add/remove; sampler is Poisson at public rate $q$; noise and clipping are the public $z$ and $C$, with $T$ steps.</p>
+<div class="detail"><h3>Details</h3>
+<p>Each field is an assumption of the accountant (E09) or a boundary choice (E10).</p>
+<h3>Sources</h3>
+<p>E09 (assumptions); E10 (boundary).</p>
+</div>
+</article>
+
+<!-- S46b — A Guarantee Statement Names Its Fields (2/2) -->
+<article data-slide-id="S46b">
+<h2>53. A Guarantee Statement Names Its Fields (2/2)</h2>
+<p class="pace">Release boundary &middot; &asymp;1 min &middot; elapsed &asymp;110 min</p>
+<p class="msg"><span class="kt">Message.</span> The remaining fields say how $\varepsilon$ was computed and what was released or excluded.</p>
+<p>Accountant: $r_\alpha(q,z)$ over the finite order set $\mathcal A$. Conversion: once, at the stated $\delta$. Released: $\theta_T$; excluded and accounted: the tuning runs, listed.</p>
+<div class="detail"><h3>Details</h3>
+<p>With these fields a reader can check the claim against slides 34&ndash;42.</p>
+<h3>Sources</h3>
+<p>E06 (conversion); E09 (accountant); E10 (boundary).</p>
+</div>
+</article>
+
+<!-- S47 — Recap: The DP-SGD Pipeline -->
+<article data-slide-id="S47">
+<h2>54. Recap: The DP-SGD Pipeline</h2>
+<p class="pace">Recap &middot; &asymp;4 min &middot; elapsed &asymp;114 min</p>
+<p class="msg"><span class="kt">Message.</span> Each step samples, clips, adds noise and normalizes; the ledger adds per-step costs and converts once.</p>
+<p>Top row: Poisson rate $q$, clip at $C$, sum plus $\mathcal N(0,z^2C^2 I_d)$, divide by $B$ and step. Bottom row: $r_\alpha(q,z)$ per step, times $T$, convert once to $(\varepsilon,\delta)$. Ask students to name the slide that justifies each arrow.</p>
+<div class="detail"><h3>Details</h3>
+<p>Every guarantee in the lecture is add/remove, record level, for the stated sampler.</p>
+<h3>Sources</h3>
+<p>Summary of this lecture.</p>
+</div>
+</article>
+
+<!-- S48a — Exercise: Two Release Decisions -->
+<article data-slide-id="S48a">
+<h2>55. Exercise: Two Release Decisions</h2>
+<p class="pace">Recap &middot; &asymp;2 min &middot; elapsed &asymp;116 min</p>
+<p class="msg"><span class="kt">Message.</span> Decide whether the reported $(\varepsilon,\delta)$ still holds in two release scenarios.</p>
+<p>Case 1: 20 runs on $D$ with different $C$, reporting only the best run&rsquo;s $\varepsilon$. Case 2: one accounted run, releasing every $\theta_t$. Give the room about two minutes, in pairs.</p>
+<div class="detail"><h3>Details</h3>
+<p>Likely mistakes: thinking only the released model matters (Case 1), or thinking more released files means more cost (Case 2).</p>
+<h3>Sources</h3>
+<p>Exercise by the speaker; settings illustrative.</p>
+</div>
+</article>
+
+<!-- S48b — Exercise: Answers -->
+<article data-slide-id="S48b">
+<h2>56. Exercise: Answers</h2>
+<p class="pace">Recap &middot; &asymp;3 min &middot; elapsed &asymp;119 min</p>
+<p class="msg"><span class="kt">Message.</span> Count accesses to the data, not released files: 20 tuning runs cost budget; releasing every $\theta_t$ of one accounted run does not.</p>
+<p>Case 1, not valid: all 20 runs read $D$, and choosing the best depends on all of them. Each run enters the ledger, so the honest statement composes the 20 runs (sum their ledgers at each order before converting).</p><p>Case 2, valid: each $\theta_t$ is a function of $\theta_0, U_0,\dots,U_{t-1}$ and the public schedule. The ledger already covers all $U_t$, so releasing every intermediate state is post-processing of the accounted transcript.</p>
+<div class="detail"><h3>Details</h3>
+<p>If the best run in Case 1 were chosen with a private validation set, that evaluation is another access too (slide 49).</p>
+<h3>Sources</h3>
+<p>E06 (post-processing and composition); E10 (boundary).</p>
+</div>
+</article>
+
+<!-- S49 — Questions? -->
+<article data-slide-id="S49">
+<h2>57. Questions?</h2>
+<p class="pace">Recap &middot; &asymp;1 min &middot; elapsed &asymp;120 min</p>
+<p class="msg"><span class="kt">Message.</span> Clip, sample, add noise, account.</p>
+<p>Closing slide; take questions.</p>
+<div class="detail"><h3>Details</h3>
+<p>No new content.</p>
+<h3>Sources</h3>
+<p>Plan S49.</p>
+</div>
+</article>
+
+</body>
+</html>

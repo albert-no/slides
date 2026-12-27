@@ -4,10 +4,10 @@ deck: courses/trustworthy-ai/lec04-memorization.html; courses/trustworthy-ai/lec
 audience / mode / duration: mixed-background graduate working students / concept-first engineering / 80 minutes
 baseline: f781750171f2b76f57b30e35db03f61e558236ec
 id commit: 946e52c0d4539b5785a28148dc8a20dc59fe62d5 (separate tech ID-only commit, verified)
-branch: 2026-12-27-trustworthy-ai-lec04-memorization (work-r1 head 3c1750fd9abb1de8204e1b2740341e1b23ea28f7)
+branch: 2026-12-27-trustworthy-ai-lec04-memorization (work-r2 head 174334b13a13c3fb927ece477c14c7c132bb93ad)
 pr: none; part of final parent course PR
 state: in-work
-round: 1 of 3
+round: 2 of 3
 albert decisions:
 - C24,2026-12-27 16:32KST: all remaining lecture workstreams may proceed without additional outline approval; use available runtime parallelism, preserve independent review and named-PR merge gate.
 - C23,2026-12-27 14:22KST: “go ahead” approves the L03/L04/L05 stages1–3 proposals together; complete full stage4 work orders without a duplicate approval question.
@@ -21,7 +21,7 @@ Large: substantial audience/pacing restructure and bounded literature refresh. S
 Reviewer/subagent writes only this reviewer working folder. Slides owns all teaching sources, notes, assets, scripts, tracked records and git operations. Parent owns shared outlines and integration. Read only the exact frozen baseline.
 
 ## Current gate
-Round-1 verdict **revise** at exact `3c1750fd9abb1de8204e1b2740341e1b23ea28f7`. Owner-finalized `review-r1.md` and bounded `plan-v3.md` release correction work on the existing child branch when their pointers are delivered. Required findings: **F01–F06**; F07 nonblocking. Keep80.0minutes and the approved argument. Next gate is exact-head **work-r2.md**, reviewed as round2of3 on changed slides/neighbours and affected local-style instances. No parent integration/PR.
+Round2 verdict **revise** at exact `174334b13a13c3fb927ece477c14c7c132bb93ad`. All prior F01–F07 pass; only F08, the two newly split optional-tech table frames’ explicit element budget, remains. Owner releases review-r2/plan-v4 for a bounded final correction. Next exact work-r3 receives round3of3 changed-tech/neighbour review. Main56/note56/80minutes accepted and unchanged; no integration/PR.
 
 ## Planning decisions
 - Correct filename confirmed at frozen baseline.
@@ -65,3 +65,13 @@ C23 authorizes the presented L03/L04/L05 scopes; source/figure/tech specificatio
 - Required: F01–F06; F07 nonblocking. Source clarifications appended as E21/E22; original evidence and frozen v1/v2 unchanged. Bounded v3 inherits all unaffected scope, slide specifications, original-ID migration and80-minute timing. Counts remain targets; meaningful readability splits may divide existing time.
 - Copy review-r1/plan-v3 unchanged and refresh only this child's living records at the authorized correction push. All parent/sibling records and shared surfaces stay held; original archive unchanged. No new outline approval, integration, PR, merge or quota-limit claim.
 - Released-file hashes: review-r1 `27bddc44c3cd732af0f6f8de5f3d6747a74263598cf9607fd04b0969be5959ac`; plan-v3 `b505a83ede75eb2305533770e655a1b96b5595be915169f3e3fdb4396ca1de78`.
+
+## Round-2 work received — 2026-12-27
+- Exact review head `174334b13a13c3fb927ece477c14c7c132bb93ad`; report `work-r2.md`. State in-review, round2of3. Review limited to changed slides, neighbours and all affected local-style instances; previous approval is not assumed. Parent integration and PR remain held.
+
+## Round2 correction release — 2026-12-27
+- Independent exact-head/source/render/code/record review complete. Main56/80min and all previous findings pass. New F08 only: two optional-tech tables exceed the structural body-element budget; remove redundant framing rather than shrink. Tech16, no main rewrite.
+- E23 independently verifies the correct note-only book title, resolving work-r2’s factual query. No new source survey or source-data changes.
+- Copy new review/plan and latest child-only living records at correction push; parent/siblings/shared surfaces and backup remain untouched. Next round3of3, no fourth round.
+- `review-r2.md` SHA256 `5caf9b441ee739b5a3b884ff09464db6eda4a7a533667495ca46732c7ad47cab`.
+- `plan-v4.md` SHA256 `f747af1890ab4e530ce06665feae83fb12c5ba3797d6c53a988c4470d77f4422`.

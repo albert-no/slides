@@ -83,7 +83,7 @@ Toolchain: pdftoppm (poppler) 22.12.0, Python 3 stdlib. Box = `x0,y0,x1,y1` in P
 
 ## fixtures.json
 
-sha256 `88c438f68f2bb3388276dffc93b2037d03d9cdffecdb2f24880def7b5e93ad74`. Synthetic, fictional teaching fixtures from plan evidence E10 (router audit, detector screening,
+sha256 `0ad30153d311c787dac6811ad4e7d4a8b53abb8f58c0abb50b873203157c2896`. Synthetic, fictional teaching fixtures from plan evidence E10 (router audit, detector screening,
 count-versus-rate example) and E11 (supplier case). No model was run; no real vendor, record, trigger or domain.
 The rebuild's target-route count is deliberately `null`: the fixture records 18/20 correct routes, not which wrong
 route the two errors took.

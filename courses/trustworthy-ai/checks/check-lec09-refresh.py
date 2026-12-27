@@ -64,7 +64,7 @@ SEQUENCE = [
     ("S79", "A trusted digest detects changed bytes", F("1.5"), "P3"),
     ("S112", "Unchanged poison still matches", F(1), "P3"),
     ("S59", "Training and retrieval are separate doors", F("1.5"), "P3"),
-    ("S62", "The 2025 study tested degraded text", F(2), "P3"),
+    ("S62", "This 2025 result tested degraded text", F(2), "P3"),
     ("S63", "Count and fraction can tell different stories", F(2), "P3"),
     ("S64", "Similar counts worked across tested scales", F(2), "P3"),
     ("S65", "The scope is smaller than the headline", F("1.5"), "P3"),
@@ -93,7 +93,9 @@ SEQUENCE = [
     ("S90", "Check the source and the condition", F("0.5"), "P6"),
 ]
 BLOCK_MINUTES = {"P1": F(14), "P2": F("13.5"), "P3": F("18.5"), "P4": F(14), "P5": F("9.5"), "P6": F("10.5")}
-TECH_SEQUENCE = ["S92", "S93", "S95", "S100", "S102", "S103", "S104", "S108", "S125", "S126", "S127", "S109"]
+# r2 (F10, F14): tech S103 -> S103a + S103b and S127 -> S127a + S127b (alias trail, no renumbering).
+TECH_SEQUENCE = ["S92", "S93", "S95", "S100", "S102", "S103a", "S103b", "S104", "S108", "S125", "S126",
+                 "S127a", "S127b", "S109"]
 
 # Accepted readability splits: plan ID -> ordered suffixed IDs. The integrator records them here; minutes of the
 # pieces must sum to the plan minutes and every piece keeps heading parity with its note article.

@@ -292,7 +292,7 @@ SEQ = [
     ("S90", "An empty denominator is not fairness", "1"), ("S54a", "Fix the target before celebrating parity", "1"),
     ("S54b", "A simulation changed who was selected", "1.5"), ("S91", "Forty seats require an explicit goal", "1.5"),
     ("S92", "The missed-opportunity gap is measurable here", "1.5"),
-    ("S93", "The chosen constraint changes the winner", "2.5"), ("S94", "Pilot parity did not equal completion", "2"),
+    ("S93", "The chosen constraint changes the winner", "2.5"), ("S94", "Equal allocations, unequal completion", "2"),
     ("S95", "Hold rollout until the evidence fits the goal", "1"), ("S56", "Choose the goal.", "0.5"),
 ]
 

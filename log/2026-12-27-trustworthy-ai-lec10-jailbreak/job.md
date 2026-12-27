@@ -6,9 +6,9 @@ baseline: f781750171f2b76f57b30e35db03f61e558236ec
 id commit: 6a9367069d77a9ff5e0be797a0078a5350d978cf (tech only; main/note IDs pre-existed)
 branch: 2026-12-27-trustworthy-ai-lec10-jailbreak
 pr: none; part of final parent course PR
-state: in-work
-round: 1 of 3
-current gate: Round 1 revise at 198b06a6a6d73ebf00ac4172482270b4609e9e7d. Complete review-r1 and plan-v2 release bounded corrections; await exact pushed work-r2. 50 main/paired notes, 80 minutes, 9 tech retained; parent remains held.
+state: approved
+round: 2 of 3
+current gate: Approved at exact a118506fd86101bf009143300c924d2da831c39a (content 0b00df9e62e523a66692693824a0bd2c763f4252), round2of3. review-r2 complete; await child-log-only closeout SHA and verification. Parent f781750 remains frozen; no shared integration or PR authorized. Earlier body checkpoints are historical.
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -55,3 +55,15 @@ Unannounced plan-v1 now covers all four stages:50target main/note IDs,80minutes,
 ## Executor progress receipt — 2026-12-27 21:42 KST
 - Slides message42 reports F01–F19 edits applied and executor lint clean. Render-check, commit and work-r2 are still pending; these claims have not been independently verified.
 - No new exact SHA received. State remains in-work, round1 of3; await the pushed work-r2 pointer before correction review. No approval, parent integration or new work order.
+
+
+## Round 2 exact receipt — 2026-12-27 21:46 KST
+- Slides message44 names head a118506fd86101bf009143300c924d2da831c39a; content0b00df9e62e523a66692693824a0bd2c763f4252; records77458401a92462bcf2a4b02767f5473443d66b66. GitHub REST HTTP200 confirms exact child head and unchanged parentf781750.
+- State in-review, round2of3. Review only changed content and neighbors, plus shared header/style and final mapping impacts. S68 streaming consistency extension is included in review. No verdict yet.
+
+
+## Round 2 approval and closeout order — 2026-12-27 21:55 KST
+- Exact a118506fd86101bf009143300c924d2da831c39a approved; F01–F19 closed. Content/source/all-changed-note, focused visual and complete semantic-handoff checks finished. No new blockers; no third correction round. S68 streaming consistency extension accepted.
+- 50main/50notes/9tech,80.0minutes. Visual scope33main/3tech/32complete narrow notes plus header and6PDF confirmations; original crops/fixtures preserved, lint and offline arithmetic pass. Exact teaching and render bytes checked; original archive/siblings/shared files unchanged. Three reviewer lanes completed; isolated render services stopped.
+- review-r2 SHA256 `d58fcda8d2d6abc17d6489731f0b6578950e224bc9304cf157f35bd99747b6b2`. Copy unchanged with this child's living records, commit/push only `log/2026-12-27-trustworthy-ai-lec10-jailbreak/`, and return exact closeout SHA. No later closeout is verified yet. Do not copy reviewer scratch or refresh parent records.
+- Parent f781750 remains frozen until a separate owner integration order after eligible approvals and closeout verification. L03–L05 approved closeouts unchanged; other released builds/corrections continue. No child PR, merge, routine outline hold or quota/reset claim.

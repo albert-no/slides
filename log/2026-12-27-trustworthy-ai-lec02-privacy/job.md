@@ -23,7 +23,7 @@ Parent review-r1 verifies L01 integration at this exact baseline, with the appro
 Reviewer writes only this job's reviewer-owned records and scratch evidence. Slides owns all teaching edits, technical consistency fixes, assets, scripts, branches and commits. Implementation is released by complete plan-v3; source/commit ownership remains with slides. No PR, main merge, force push or branch deletion authorized. Preserve other lectures and shared reference/design files.
 
 ## Next gate
-Approved at exact head d852ee87cff90b01f337710d73dc13d515baecde (content c45a077484368c0af9291f5cee1188575dcb36e2), round3of3. review-r3 closes F12/F13; all earlier findings remain closed/accepted. Await child-log-only closeout copying review-r3 unchanged and current child living files, with its exact pushed SHA. Parent records remain held for the separate integration order after closeout verification. No teaching edits, parent integration, L03 build or PR authorized by this closeout order.
+Approved at exact head d852ee87cff90b01f337710d73dc13d515baecde (content c45a077484368c0af9291f5cee1188575dcb36e2), round3of3. Child-log-only closeout c0c45b9c13bf12607fa4b23c345494df71dc2782 is verified, including the pushed branch and unchanged reviewer-record copies. Parent plan-v6 now authorizes the separate fast-forward integration and held record refresh; await its exact work-r2 checkpoint. Child remains approved. No teaching edits, L03 build, PR or merge authorized.
 
 ## Planning checkpoint — 2026-12-27
 - Main/note inventory verified: 69/69 IDs; optional tech 23 frames without IDs. Source/body inspection identified structural repetition and companion correction gates, confirming large sizing.
@@ -87,3 +87,8 @@ Approved at exact head d852ee87cff90b01f337710d73dc13d515baecde (content c45a077
 ## Round 3 approval — 2026-12-27
 - Reviewed exact head d852ee87cff90b01f337710d73dc13d515baecde; content c45a077484368c0af9291f5cee1188575dcb36e2. F12 probability wording and F13 visible report-yes key are fixed. p31/p32/p33 render cleanly; paired note checked at430px.58/58 IDs and normalized titles match,80.0 minutes; lint and59 outline-anchor checks pass.
 - State approved, round3of3 complete. No open blockers or escalation. review-r3 authorizes child-log-only closeout; no new plan version or content work. Archive/shared assets/later lectures unchanged. Parent integration and L03 planning follow only after the next exact closeout verification.
+
+## Closeout verification — 2026-12-27, after13:52 KST handoff
+- Verified closeout c0c45b9c13bf12607fa4b23c345494df71dc2782 descends from approved d852ee87cff90b01f337710d73dc13d515baecde and frozen baseline831222472a93aeaa8d46bee4ca6206fda6c49b3f. Exactly one post-review commit changes only this child's job.md and review-r3.md. No content delta.
+- All four plans, all three reviews, requests/evidence and then-current job record matched working originals byte-for-byte. GitHub REST confirmed the pushed child atc0c45b9 and parent still8312224.
+- Parent plan-v6 releases administrative integration/record refresh. Copy this living child update only at that parent checkpoint; no separate child commit requested. Approval remains pinned to d852ee8; final contentc45a077.

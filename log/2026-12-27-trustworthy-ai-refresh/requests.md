@@ -71,3 +71,31 @@ keep the previous slides in the backup folder.
 
 ## Preservation interpretation (not an additional user quotation)
 Preserve the pre-refresh lecture decks and their paired notes/technical companions in the repository's backup folder, not only in git history. Use the frozen course baseline so edits already in progress cannot replace the originals. This is additive archival work; the active lecture order, duration and review gates do not change.
+
+
+# Albert's Lecture 02 amendments — 2026-12-27, 12:15 KST, #claw-slides-review
+
+## C17
+I want to have more slides rather than having compact single slide.
+
+## C18
+I want to have some interactive html pages to explain recovering “p” problem.
+
+## C19
+I think the binary case can be the part of the lecture.
+
+## Amendment interpretation (not additional user quotations)
+- C17 favors more incremental, uncluttered frames over compressed single frames. Apply this pacing preference to the remaining course; it does not request reopening already approved L01. Slide counts remain targets, not caps or quotas.
+- C18/C19 add lecturer-operated interactive HTML teaching pages for binary randomized response and recovery of the underlying yes fraction p, integrated into the L02 core rather than optional-only material.
+- Keep the 80-minute total: time spent on interaction is included, not appended. Use fictional/simulated data, not a live collection of students' sensitive answers. No compulsory student activity or coding task is implied.
+- The existing dense three-panel simulator may supply reusable logic, but the requested explanation needs separate, focused views and static slide fallbacks. Archive contents remain unchanged.
+- These are requested changes to the pending proposal. They do not explicitly approve its remaining stages 1–3 or authorize a build before the revised full work order.
+
+
+# Albert’s revised Lecture 02 approval — 2026-12-27, 12:22 KST, #claw-slides-review
+
+## C20
+yes go ahead
+
+## Approval interpretation (not an additional user quotation)
+Approves the revised Lecture 02 stages 1–3 presented in child plan-v2: target 57 incremental frames / 80 minutes, including the core binary case and three interactive HTML pages. Complete and release the full stage4 work order without another approval request. This does not approve an unseen implementation, release Lecture03, authorize a PR merge or reopen Lecture01.

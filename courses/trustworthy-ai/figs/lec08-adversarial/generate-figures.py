@@ -40,7 +40,7 @@ def svg_open(w, h, label):
     ]
 
 
-def y_axis(out, x0, x1, base, px_per_unit, ticks, title, title_x):
+def y_axis(out, x0, x1, base, px_per_unit, ticks, title, title_x, title_size):
     for t in ticks:
         y = base - t * px_per_unit
         out.append(f'<line x1="{x0}" y1="{fmt(y)}" x2="{x1}" y2="{fmt(y)}" stroke="{GRID}" stroke-width="2"/>')
@@ -48,7 +48,7 @@ def y_axis(out, x0, x1, base, px_per_unit, ticks, title, title_x):
     out.append(f'<line x1="{x0}" y1="{base}" x2="{x1}" y2="{base}" stroke="{INK}" stroke-width="3"/>')
     mid = base - (ticks[-1] * px_per_unit) / 2
     out.append(
-        f'<text x="{title_x}" y="{fmt(mid)}" font-size="24" fill="{GRAY}" text-anchor="middle" '
+        f'<text x="{title_x}" y="{fmt(mid)}" font-size="{title_size}" fill="{GRAY}" text-anchor="middle" '
         f'transform="rotate(-90 {title_x} {fmt(mid)})">{title}</text>'
     )
 
@@ -75,7 +75,7 @@ def v2(rec):
         "Redrawn from Burgert et al. 2025, Table 3: relative accuracy, percent of original accuracy. "
         "Humans: local shape 76.3, texture 97.9. ResNet50-standard: local shape 27.6, texture 79.5.",
     )
-    y_axis(out, 120, 940, base, ppu, [0, 25, 50, 75, 100], "% of original accuracy", 34)
+    y_axis(out, 120, 940, base, ppu, [0, 25, 50, 75, 100], "% of original accuracy", 34, 27)  # shown at 900 px: 27 * 900/960 = 25.3 px
     bw, gap = 150, 20
     group_x = [190, 580]
     for gx, row in zip(group_x, rows):
@@ -84,7 +84,7 @@ def v2(rec):
             x = gx + i * (bw + gap)
             bar(out, x, bw, pct, base, ppu, fill, f"{pct:.1f}")
             out.append(
-                f'<text x="{fmt(x + bw / 2)}" y="{base + 34}" font-size="24" fill="{INK}" '
+                f'<text x="{fmt(x + bw / 2)}" y="{base + 34}" font-size="27" fill="{INK}" '
                 f'text-anchor="middle">{short}</text>'
             )
         cx = gx + bw + gap / 2
@@ -107,18 +107,18 @@ def v5(rec):
         "Redrawn from Cohen et al. 2019, Table 1: approximate certified accuracy on 500 ImageNet test "
         "examples, same sigma 0.50. L2 radius 1.0: 37 percent. L2 radius 2.0: 19 percent.",
     )
-    y_axis(out, 120, 940, base, ppu, [0, 20, 40, 60, 80, 100], "certified accuracy (%)", 34)
+    y_axis(out, 120, 940, base, ppu, [0, 20, 40, 60, 80, 100], "certified accuracy (%)", 34, 30)  # shown at 800 px: 30 * 800/960 = 25 px
     bw = 220
     xs = [250, 610]
     for x, c in zip(xs, cells):
         v = c["cert_acc_percent"]
         bar(out, x, bw, v, base, ppu, BLUE, f"{v}%")
         out.append(
-            f'<text x="{fmt(x + bw / 2)}" y="{base + 40}" font-size="28" font-weight="700" fill="{INK}" '
+            f'<text x="{fmt(x + bw / 2)}" y="{base + 40}" font-size="30" font-weight="700" fill="{INK}" '
             f'text-anchor="middle">L2 radius {c["l2_radius"]:.1f}</text>'
         )
     out.append(
-        f'<text x="530" y="{base + 84}" font-size="24" fill="{GRAY}" text-anchor="middle">'
+        f'<text x="530" y="{base + 84}" font-size="30" fill="{GRAY}" text-anchor="middle">'
         f"both bars: same smoothed model, sigma {cells[0]['sigma']:.2f}</text>"
     )
     out.append("</svg>")

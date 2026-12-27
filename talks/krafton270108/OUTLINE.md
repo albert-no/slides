@@ -19,7 +19,7 @@ visual-first deck (detail moved to the notes) by `2026-12-22-krafton270108-visua
 Related decks: `talks/postech260821/` (earlier SafePath and benign-DPO slides,
 content reference only; this deck re-sources every number from the papers),
 `talks/261202YonseifutureAI/` (executive framing context only; the Hugging Face case is sourced from the primary OpenAI/METR reports, not from that deck),
-`courses/trustworthy-ai/lec10-jailbreak.html` and `lec14-agentic-threats.html`.
+`courses/trustworthy-ai/lec10-jailbreak.html` and `courses/trustworthy-ai/lec14-agentic-threats.html`.
 
 ## Files
 

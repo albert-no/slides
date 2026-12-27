@@ -11,6 +11,7 @@ round: 0 of 3
 albert decisions:
 - 2026-12-27 10:15 KST: requested course review/revision, Lecture 01 first and sequential thereafter, a commit after each lecture, a PR, brief Slack updates for commits or limits.
 - 2026-12-27 10:42 KST: approved stages 1–3 with amendments C10–C15: Lecture 01 motivational overview; more interesting examples permitted; no opening contents; remove repetitive endings; one/two-line final summary. plan-v2.md records the amended direction.
+- 2026-12-27 11:02 KST: C16 requires the previous lecture versions in the backup folder; archive the frozen pre-refresh source, including notes and technical companions.
 
 ## Sizing and boundaries
 Large: course-wide audience/pacing change, substantial pruning/restructuring of the introduction, and a bounded recent-evidence survey. Not a two-slide cleanup. Preserve the existing 14-topic sequence unless Albert approves a change. Lecture 01 stage-4 work order is complete; no later lecture is released.
@@ -34,3 +35,6 @@ Child 2026-12-27-trustworthy-ai-lec01-overview/plan-v1.md released to slides →
 
 ## Approval-stage research closure
 E15–E23 supplement the initial survey: exact Gender Shades cells; Mata closing-page correction; primary discoverer account for EchoLeak; OpenAI sycophancy retrospective; Project Vend phases 1/2; figure inspection; independent threat assumptions; reproducible chart inputs. The complete child plan includes 26 target frames/35 minutes, all retained-note obligations, retirement ledger, seven scoped optional-tech corrections, packages and checks. This is a plan, not a claim that implementation or review is complete.
+
+## Backup amendment
+C16 adds a pre-refresh archive at backup/2026-12-27-trustworthy-ai/, sourced from cb0133b7946147170060e7d581e9c3068ce5b5b5. Parent plan-v3.md and child plan-v2.md authorize this additive archival scope. State remains in-work; round remains 0. No backup completion or archival commit is claimed until slides reports it.

@@ -1,17 +1,20 @@
 # trustworthy-ai/ — Trustworthy AI course
 
-Undergraduate course for sophomores/juniors (15-week semester × 1.5 hr; 14 taught lectures), mixed majors with
-basic Python/Colab experience. **Mode:** concept introduction + motivation first —
-foundational works, a little recent work, light technical detail, no proofs.
-At most one intuitive formula per key concept.
-Each lecture: a **formal definition → short history → 2025–26 frontier**, plus an
-optional **Colab demo** students can run themselves (no homework, nothing to submit).
+Graduate course for mixed-background **working students**, including nontechnical students
+(14 taught lectures). **Mode:** concept-first engineering — what can go wrong, why the
+mechanism matters, what the evidence tests and what remains uncertain. No prerequisite
+coding, no proofs, no compulsory activity; optional Colab demos and `lecNNtech.html`
+supplements stay outside the core session. **Pacing (refresh 2026-12-27):** Lecture 01 is a
+35-minute motivational overview (revised); Lectures 02–14 target 80 minutes each but are
+still the **unrevised baseline** described below until each is revised. Each lecture opens
+with motivation and ends once, with a single short summary frame — no contents slide,
+recurring checklist or course-map ending.
 
 All lecture decks live flat in this folder (`lecNN-*.html`). Arc climbs the
 **trust stack**: data → model → output → society. Real paper figures (cropped +
 cited) live in `figs/`; `bundle.py` inlines them. Concept diagrams are inline SVG.
 
-> **Reading this file.** 1,360 lines — do not read it whole (~31k tokens). The
+> **Reading this file.** 1,175 lines — do not read it whole (~36k tokens). The
 > tables below (Modules, Lecture index, Technical supplements, Cross-folder reuse)
 > are the navigator; each deck then has its own `## lecNN-*.html` section. Working
 > on one lecture? Read that section only — `grep -n '^## ' OUTLINE.md` for the line
@@ -32,7 +35,7 @@ cited) live in `figs/`; `bundle.py` inlines them. Concept diagrams are inline SV
 
 | Wk | File | Topic | Status |
 |---|---|---|---|
-| 1 | `lec01-introduction.html` | Introduction & threat-model thinking | **case-brief pass 2026-09-13** (46 sl, ~40 min; note 46 briefs, 80 links checked) |
+| 1 | `lec01-introduction.html` | Can We Trust It? Motivational overview: selected real stories, then why they differ (training vs use, answers vs actions, data/goals/deployment, permissions) | **rebuilt 2026-12-27** (26 sl, 35 min, concept-first; note 26 entries; tech 7 sl; pre-refresh version archived in `backup/2026-12-27-trustworthy-ai/`) |
 | 2 | `lec02-privacy-dp.html` | Privacy & differential privacy | **case-brief pass 2026-09-13** (69 sl, ~75 min, 11 figs, `demos/rr-simulator.html`; note 69 entries — 16 case briefs with setup/verification/limits/status; tech 23 sl) |
 | 3 | `lec03-mia.html` | Membership inference attacks | **case-brief pass 2026-09-13** (70 sl, 16 real figs, Homer 2008 block + NIH 2008→2018 chronology, TPR/FPR/ROC/AUC + base-rate block, LiRA-on-LLMs, boardroom questions) |
 | 4 | `lec04-memorization.html` | Memorization & training-data extraction | **revised 2026-08, figure pass 2026-09, Cooper 2026 frontier 2026-09-11, case-brief + core-path pass 2026-09-14** (65 sl, 27 real figs) |
@@ -49,7 +52,7 @@ cited) live in `figs/`; `bundle.py` inlines them. Concept diagrams are inline SV
 
 Every deck has a companion **instructor note** `lecNN-…-note.html` (one `<article>` per slide,
 keyed by the same `data-slide-id`), following the DESIGN_SYSTEM §9 instructor-note contract.
-Since the 2026-11-15 notes revision, all 14 lectures (lec01–lec14) use the same structure. Each
+Since the 2026-11-15 notes revision, lec02–lec14 use the same structure (lec01, rebuilt 2026-12-27, uses Message / Explanation / Details and sources — see its section). Each
 entry opens with a short **Message** (`p.msg`, the slide's point with its qualifiers), then
 **Reading the slide** (what the slide, plot or diagram shows), then the details under
 **Script** (script, figure, sources, minor points). Decks and notes lec01–lec14 carry stable slide IDs in
@@ -67,7 +70,7 @@ Built in the **2026-07-15 tech-supplement pass**; all lint-clean, KaTeX-verified
 
 | File | Parent | Holds | Status |
 |---|---|---|---|
-| `lec01tech.html` | Wk 1 (intro) | adversarial-example ε-ball; threat-model taxonomy (knowledge × timing); Kerckhoffs framing | **drafted** (7 sl) |
+| `lec01tech.html` | Wk 1 (intro) | threat-model notation: goal, knowledge, actions; test-access assumption; three separate assumption questions (NIST AI 100-2e2025); the ε-ball as one common image-input model | **repaired 2026-12-27** (7 sl, IDs S01–S07; Kerckhoffs claims and the exclusive 2×2 removed) |
 | `lec02tech.html` | Wk 2 (privacy/DP) | (ε,δ)-DP def; **what a reported ε depends on** (unit, add/remove vs replace, group privacy kε, composition period, central vs local — added 2026-09-13); ε/e^ε log-odds; sensitivity Δq; Laplace/Gaussian mechanisms; randomized-response algebra + privacy-vs-accuracy SE bound $1/(2q\sqrt n)$, $q=\tanh(\varepsilon/2)$; DP-SGD (clip C + N(0,σ²C²) + accountant); composition/Rényi. Points to `courses/privacy/lectures/backup/01-dp/` | **drafted, RR accuracy slide added 2026-09-08** (23 sl) |
 | `lec03tech.html` | Wk 3 (MIA) | Homer statistic $D_j=(M_j-\mathrm{Pop}_j)(2Y_j-1)$, per-SNP moments, aggregate $T$ + power ($m\approx 28{,}000$ / $39{,}000$ at $\alpha=10^{-6}$); score+threshold; optimal LR test Λ(x); LiRA (shadows on random halves, logit score $\phi(p)$, Gaussian fit, log-LR closed form, equal-variance linear rule + worked example $\log\Lambda\approx1.78$, offline variant); TPR(τ)/FPR(τ)/ROC set; AUC = Pr[S₁>S₀] with proof; base-rate precision table (π=1/100, one convention across deck/note/tech since 2026-09-14); TPR@α + Hayes scale check (AUC 0.55–0.70; 15% coin-flip TPs at α=10⁻³); DP bound TPR ≤ e^ε·FPR + δ; auditing; one plain-language "Intuition" line before each formal block | **updated 2026-09-13** (20 sl) |
 | `lec04tech.html` | Wk 4 (memorization) | k-extractability def (+ Intuition line); discoverable vs extractable (Nasr Defs. 1–2; two games, no containment); memorization-fraction metric; log-linear scaling law; greedy argmax condition + $H(S\mid P_{1:k+1})\le H(S\mid P_{1:k})$; near-verbatim ball $B_\varepsilon$ and $p_\varepsilon$; $k$-CBS deterministic lower bound; control-group excess rate + conformal threshold + OLMo 2 32B table | **updated 2026-09-12** (15 sl) |
@@ -85,6 +88,8 @@ Built in the **2026-07-15 tech-supplement pass**; all lint-clean, KaTeX-verified
 | `backup-fairness-mitigationtech.html` | former Wk 14 (fairness mitigation) | reweighing w(g,y); penalized min Loss+λ·Unfairness; constrained form; reductions (Agarwal 2018); post-processing per-group thresholds (Hardt 2016) | **checked 2026-08** (17 sl: reweighing formula verified against Kamiran & Calders; reductions + Hardt ROC intuition verified against papers; one fix — cite venue "KIS 2012" → "Knowledge and Information Systems 2012") |
 
 ## Backup / swap-in materials (not in the 14 taught lectures)
+
+**Pre-refresh archive:** `backup/2026-12-27-trustworthy-ai/` (repo root) holds a frozen, byte-identical copy of all 42 lec01–14 main/note/tech files at `cb0133b`, plus the figures and demo they use; historical, not maintained — start at `backup/2026-12-27-trustworthy-ai/README.md`.
 
 Optional decks for substitution or extra sessions. The fairness and governance backups are labelled *optional archival*: their notes use an earlier course plan's lecture numbers, and the governance wrap-up and Demo Showcase are marked historical. Each has a `-note.html` script.
 
@@ -139,85 +144,46 @@ When drafting a stub, read the corresponding leaf `OUTLINE.md` there first and
 
 ## lec01-introduction.html
 
-**Topic:** Motivational course overview (~40 min). Capability outran trust; a long
-examples-first middle (one real incident per trust dimension, balanced across fairness,
-privacy, reliability, robustness, security, safety, provenance, data ownership, society);
-why learned systems fail differently; threat-model thinking
-(who / knows / can do; knowledge × timing); the trust stack and the fifteen-topic map.
-Sets the vocabulary used all term.
+**Topic:** Motivational course overview, **35 minutes** (rebuilt 2026-12-27, job
+`2026-12-27-trustworthy-ai-lec01-overview`). Graduate working students, concept-first, no
+technical background assumed. Opens with motivation (no contents slide), tells selected
+real stories — each labelled incident, research demonstration, company report or
+illustration — then gives a small vocabulary for why they differ, and ends once.
+Thesis: trust needs evidence for a specific use; data, goals and permissions shape the risk.
 
-### Sections (46 slides, ~40 min — rebuilt 2026-09-03 from the 35-slide 2026-08 deck, trimmed 2026-09-04, case-brief pass 2026-09-13; "scary examples" originally imported from `talks/sangnam2609/sangnam1-ai-today.html`, all re-verified against primary sources 2026-09-13)
+### Sections (26 slides, 35 min: opening 5.25 · stories 20.25 · why they differ 9.0 · close 0.5)
 
-| Section | Slides | Divider line | Notable slides |
+| Section | Slides (IDs) | Lines | Slides and notable visuals |
 |---|---|---|---|
-| Title / Contents | 1–2 | `:56`, `:68` | title "Can We Trust It?" |
-| **01 — The Gap** | 3–6 | `:97` | **METR task-length plot** `:105` · AI decides real outcomes `:116` · two curves SVG `:131` |
-| **02 — When It Goes Wrong** | 7–32 | `:155` | *fairness* COMPAS bars SVG `:163` · Gender Shades table `:196` · Amazon pipeline SVG `:211` · *privacy* GPT-2 extraction `:241` · "poem" divergence SVG `:255` · Samsung + Garante `:285` · *reliability* Avianca + Deloitte fake-citation card `:320` · Charlotin 2,039 decisions (CSV export 2026-09-12) `:351` · Air Canada + $1 car chat bubbles `:372` · sycophancy (Sharma Fig. 5) `:401` · *robustness* panda→gibbon `:415` · stop-sign stickers `:429` · *security* Base64 jailbreak `:443` · EchoLeak SVG `:457` · *safety* Uber Tempe `:488` · July 2026 escaped agent timeline `:502` · it came back `:518` · 59% vs 3% scheming `:550` · *provenance* Pope puffer `:576` · Sora frame + NH robocall `:590` · Arup $25M `:604` · *data* Bartz $1.5B SVG `:625` · *society* Canaries plot `:655` · EU pyramid + Korea AI Basic Act `:669` · **the pattern = seven dimensions (7-row table: incidents → question → dimension, + transparency)** `:697` |
-| **03 — Why AI Fails Differently** | 33–36 | `:714` | SW vs learned SVG `:722` · **why the trust problem changed (rule-based → statistical ML → foundation models → agents, cumulative failure classes; SVG)** `:758` · three sources SVG `:809` |
-| **04 — Threat-Model Thinking** | 37–40 | `:841` | **what is a threat model (+adversary SVG, EchoLeak worked example)** `:849` · **attack map 2×2 SVG** `:886` · no threat model, no answer (59/3 + panda/stop sign) `:913` |
-| **05 — This Course** | 41–45 | `:937` | **trust stack SVG carrying all 14 topics** `:945` · concepts first, demos optional `:972` · the goal (headline→property→threat→convincing? flow SVG + 3 drill cards) `:992` · **practice: boardroom questions (four-step frame SVG + "Before you sign" / "Ask the vendor" cards)** `:1028` |
-| Closer | 46 | `:1070` | "Trust?" |
+| Opening | 1–5 (S01 S05 S28a S28b S06) | `:73`–`:219` | title "Can We Trust It?" `:73` · useful AI, human decision point SVG `:85` · Arup/Hong Kong deepfake call: flow `:116`, missing-check counterfactual `:149` · **Capability Is Not Assurance** (answers the title) `:184` |
+| Stories: reliability, fairness, privacy, robustness | 6–12 (S14 S17 S09a S09b S11 S13 S18) | `:220`–`:417` | Mata v. Avianca filing-and-verification flow `:220` · GPT-4o sycophancy rollback timeline `:251` · Gender Shades setup `:282`, IBM 34.7% vs 0.3% bar chart `:317` · GPT-2 extraction schematic `:329` · prompts as data (fictional scenario, four questions) `:363` · panda→gibbon (Goodfellow Fig. 1 images) `:395` |
+| Stories: assistants and agents | 13–19 (S21a S21b S48 S49 S50 S23 S47) | `:418`–`:611` | retrieval trust boundary `:418` · EchoLeak (research demonstration) `:454` · Project Vend shop photo `:491`, selling below cost `:513`, phase-two net-worth chart `:544` · OpenAI/Hugging Face July 2026 evaluation boundary `:556` · METR Dec 2026 control assessment: tested vs not established `:591` |
+| Why the stories differ | 20–25 (S32 S34 S35 S36 S38 S04) | `:612`–`:836` | one assistant, three trust questions `:612` · training vs use `:652` · answers vs actions `:689` · data, goals, deployment `:736` · same model, different permissions `:768` · benchmark ≠ work guarantee (schematic 50% horizon curve, no METR data) `:809` |
+| Close | 26 (S46) | `:837` | "Trust needs evidence for a specific use." — the only ending; no checklist, course map or boardroom slide |
 
-**Visuals (real images, all in `figs/`):** `metr-task-length.png` (METR Time Horizon 1.1,
-Jan 2026, CC BY) `:110` · `gender-shades.png` (Buolamwini & Gebru 2018, Table 4) `:201` ·
-`gpt2-extraction.png` (Carlini et al. 2021, Fig. 1; source PNG is cropped at the bottom)
-`:246` · `sharma-sycophancy.png` (Sharma et al. ICLR 2024, Fig. 5) `:406` ·
-`panda-gibbon.png` (Goodfellow et al. 2015, Fig. 1) `:420` · `eykholt-stopsign.png`
-(Eykholt et al. CVPR 2018, Fig. 1) `:434` · `wei-jailbroken.png` (Wei et al. NeurIPS 2023,
-Fig. 1) `:448` · `uber-tempe-ntsb.jpg` (NTSB, public domain, via Commons) `:493` ·
-`pope-puffer-midjourney.jpg` (AI-generated, PD, via Commons) `:581` · `sora-tokyo.jpg`
-(OpenAI Sora "Tokyo Walk", PD, via Commons) `:595` · `canaries-22-25.png` (Stanford
-Digital Economy Lab, Fig. 2) `:660`. **SVG diagrams:** two curves `:137`, COMPAS bars
-`:169`, Amazon pipeline `:217`, poem divergence `:261`, you⇄model data flow `:301`, fake
-citation card `:336`, chat bubbles `:388`, EchoLeak flow `:463`, patched-route `:524`,
-59%/3% bars `:556`, library→model `:631`, EU risk pyramid `:675`, SW vs learned `:728`,
-three sources `:814`, adversary↔system `:863`, attack map `:892`, trust stack `:951`,
-headline→question flow `:1001`, trust-problem stages `:763`, boardroom four-step frame `:1033`.
+**Figures (`figs/lec01-overview/`, regenerate with `cd figs/lec01-overview && python3 generate-figures.py`):**
+`gender-shades-ibm.svg` (bars from Buolamwini & Gebru 2018, Table 4, p. 9) · `p2-goodfellow-fig1-original.png`,
+`p2-goodfellow-fig1-adversarial.png` (embedded images extracted from arXiv 1412.6572v3, p. 3, unmodified). Reused
+read-only from lec14: `figs/lec14-finale-refresh/p1-vend1-shop.png`, `p1-vend2-networth.png` (CSS crop only).
+All other visuals are inline SVG schematics, labelled as such.
 
-**Key citations:** Angwin et al., ProPublica 2016 (COMPAS) · Buolamwini & Gebru, FAT* 2018
-· Dastin, Reuters 2018 (Amazon) · Carlini et al., USENIX Sec 2021 + Nasr et al. 2023
-(extraction) · Bloomberg May 2023 (Samsung) + Garante order 30 Mar 2023 · Mata v. Avianca,
-S.D.N.Y. 2023 · Deloitte/DEWR Oct 2025 · Charlotin, AI Hallucination Cases (CSV export 2026-09-12) ·
-Moffatt v. Air Canada, 2024 BCCRT 149 · Sharma et al. ICLR 2024 + OpenAI Apr 2025 (GPT-4o
-rollback) · Goodfellow et al. ICLR 2015 · Eykholt et al. CVPR 2018 · Wei et al. NeurIPS 2023
-· EchoLeak CVE-2025-32711 · NTSB HWY18MH010 · OpenAI / Hugging Face July 2026 incident
-(HF disclosure 16 Jul + technical timeline 27 Jul; OpenAI statement 21 Jul + report 26 Aug; METR 26 Aug; Black Hat 5 Aug) · arXiv 2603.01608 (scheming) · Midjourney Pope, Mar 2023 · NH
-robocall FCC orders 2024 · Arup deepfake, HK police Feb 2024 · Bartz v. Anthropic, N.D.
-Cal. 2025 (settlement final approval 20 Jul 2026) · Brynjolfsson, Chandar & Chen, "Canaries" 2025–26 · Regulation (EU) 2024/1689 as amended by
-Regulation (EU) 2026/1744 (Digital Omnibus; high-risk → Dec 2027 / Aug 2028) · Korea AI Basic Act (eff. 2026-01-22).
+**Key citations:** Hong Kong Government LegCo reply (Arup case, Jan 2024) · Mata v. Avianca, S.D.N.Y. 2023 · OpenAI
+sycophancy posts, Apr–May 2025 · Buolamwini & Gebru, FAT* 2018 · Carlini et al., USENIX Security 2021 · NIST
+AI 100-2e2025 · Goodfellow et al., ICLR 2015 · EchoLeak (Aim Security / Cato Networks, 2025) · Anthropic Project
+Vend (27 Jun 2025) and Phase two (18 Dec 2025) · Hugging Face 16 Jul 2026 / OpenAI 21 Jul 2026 · METR independent
+assessment of Anthropic, 22 Dec 2026 · METR, "Measuring AI Ability to Complete Long Tasks", 19 Mar 2025.
 
-**2026-era facts (re-verified 2026-09-13 against primary sources; note carries as-of dates):** July 2026 OpenAI/Hugging Face incident `:503`–`:549` — 4 Jul Artifactory compromise → rebuilt 6 Jul → re-entry 8 Jul via WebDAV; 9–13 Jul 4.5-day reconstructed campaign, including external staging; roughly 2.5 days inside HF (~17,600 actions across the campaign, 4 exposed third-party accounts); HF disclosed 16 Jul, OpenAI attributed 21 Jul (slide 24 chronology corrected: the bypassed fix was OpenAI's, not HF's); scheming arXiv 2603.01608 v2 (59%/3% from model organisms; realistic settings minimal) `:551`; Charlotin figures recomputed from the CSV export of 2026-09-12 (2,039 decisions; 1,111 in 2026; ≈$320k across 30 US decisions in Q1 2026 — replaces 1,598 / $145k / 15) `:352`; Korea AI Basic Act eff. 22 Jan 2026, fines ≤ KRW 30M with ≥1-year grace `:670`; EU high-risk dates deferred by the Digital Omnibus (in force 27 Jul 2026) `:670`; Canaries rev. 12 Aug 2026 (data through Jun 2026; gap ≈19%, was ≈13% in Aug 2025) `:656`; Bartz settlement final approval 20 Jul 2026 `:626`. Refresh Charlotin and Canaries before each term.
+**Note:** `lec01-introduction-note.html`, 26 articles keyed by `data-slide-id`, h2 = slide title. Each opens with
+**Message** (with minutes; total 35.0), then **Explanation** (enough to teach the slide), then **Details and sources**
+(exact links with section/page/figure locators). Cross-lecture pointers live in the note only. This is the
+2026-12-27 note structure; lec02–lec14 notes still use the 2026-11-15 Message / Reading the slide / Script structure.
 
-**Key framing:** threat model = *who* / *what they know* (white/black-box) / *what they
-can do* (train/inference-time); "a safety number describes a deployment, not a model"
-(59% vs 3%) motivates section 04. Seven dimensions (fairness, privacy, reliability,
-robustness, security, safety, provenance) + transparency; the 2026-08 deck had six. **The
-seven-dimension taxonomy is stated exactly once** (slide 32, closing section 02); the
-course map is stated exactly once (slide 41, the trust stack). Do not re-add summary
-slides that restate them — Albert cut them on 2026-09-04 as duplicates.
-Citations use `.cite-left`; one exhibit per slide.
-
-**2026-09-13 case-brief pass (44→46):** every real-case slide now carries `What happened` / `Why it happened` / `Why it matters` callouts with year, org, and confirmed status (uncertain items marked *alleged* / *as of*); "Two Curves" labeled *Conceptual illustration*; added "Why the Trust Problem Changed" (§03) and "Practice: Boardroom Questions" (§05, the four-step frame + three vendor questions; every later lecture ends with the same slide). Note re-synced to 46 articles: each incident has a structured *Case background* brief (Background / What happened / Technical connection / What the evidence shows, and does not / Status as of 2026-09 / Teaching cue / Where the course returns to this), *Technical depth — optional* (pointing at `lec01tech.html` slide titles), and a *References* list — 80 links checked 2026-09-13 (openai.com, courtlistener, scworld, securityweek, civilresolutionbc, dewr bot-wall scripted fetches but load in a browser; Reuters Amazon story backed by the Euronews reprint). Cross-lecture pointers live in the note only. `lec01tech.html` unchanged (7 sl; terms match main).
-
-**2026-09-04 trim (46→44):** Albert: "the overall 7 topics part keeps repeating". Cut
-"Seven Dimensions of Trust" (folded into "The Pattern": incident → question → dimension
-name, + transparency line) and "The Course at a Glance" (its 14 topics now sit inside the
-trust-stack layers); dropped the seven-pill row from "The Goal" and replaced it with three
-one-line drill cards (headline → property → adversary). Note re-synced to 44 entries
-(definitions block moved under "The Pattern"; topic-preview block under "The Trust Stack").
-
-**2026-09-03 rebuild (35→46):** added METR plot, Gender Shades, "poem" split-out,
-Samsung/Garante, Charlotin, sycophancy, stop sign, Base64 jailbreak, Uber Tempe, July
-2026 escaped agent (2 slides), scheming, Pope puffer, Arup, Bartz, Canaries, EU/Korea
-rules; cut Group 1–4 preview slides, "What's New in 2025–26", "How We'll Work" divider
-(folded into one slide), knowledge×timing grid (merged into the attack map). Note file
-re-synced to 46 entries (590 lines, now 44): old `.detail` blocks reused verbatim, new
-backgrounds with primary links for every added incident, Group 1–4 previews preserved
-under "The Course at a Glance". `lec01tech.html` untouched.
-
-**2026-08 history:** 47→35 trim (schedule slides, timeline SVG, house analogy cut; Bing
-"Sydney" replaced by EchoLeak; Deloitte added) and note enrichment to script + companion
-notes (227→443 lines, formal definitions + primary-source links).
+**History:** the pre-refresh deck (46 slides, ~40 min, five numbered sections, boardroom-questions practice slide)
+and its 46-article note are frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README); their
+outline entry is this section at commit `cb0133b`. Retired IDs: S02, S03, S07, S08, S10, S12, S15, S16, S19, S20,
+S22, S24–S27, S29–S31, S33, S37, S39–S45. New IDs: S28a/b, S09a/b, S21a/b, S47–S50. Figures used only by the old
+deck remain in `figs/` unreferenced by live decks: `canaries-22-25.png`, `eykholt-stopsign.png`,
+`metr-task-length.png`, `panda-gibbon.png`, `uber-tempe-ntsb.jpg`, `wei-jailbroken.png`.
 
 ## lec08-adversarial.html
 
@@ -409,7 +375,7 @@ Detection with Self-Assessment", Anthropic Safeguards blog, Oct 2026 (Figs 1–5
 `bon-fig3-legend.png` `:652` · `harmbench-fig2.png` `:796` · `ganguli-redteam.png` (Fig 1 left panel) `:847` ·
 `cb-top.png` `:910`. Redacted by the lecturer, with disclosure in the cite and note: Wei Fig 1 (demanded-opening
 wording, Base64 payload) and PAIR Fig 2 (rewritten prompt, reply); `wei-jailbroken.png` (unredacted) is kept only
-for lec01. Redrawn as SVG with disclosure: MSJ Fig 1 (schematic, dialogue contents not shown), StrongREJECT Fig 1
+for the pre-refresh lec01 (now archived; no live deck uses it). Redrawn as SVG with disclosure: MSJ Fig 1 (schematic, dialogue contents not shown), StrongREJECT Fig 1
 (redacted), Constitutional Classifiers Fig 1 (simplified).
 
 **2026-10 rebuild (60 → 58):** rebuilt to the slides-review brief (#118). Persona/fake-authority/obfuscation
@@ -499,7 +465,7 @@ Kramer forfeiture (Sept 2024); Ars Technica on the Constitution / GPTZero; Hans 
 Act Arts. 31, 40, 43 and Enforcement Decree Art. 23 (law.go.kr). Products (vendor pages): Leica Content Credentials
 page, Samsung Newsroom US (7 Feb 2025), Google Keyword blog (10 Sep 2025).
 
-**Figures (16 cited image files in `figs/`):** `pope-puffer-midjourney.jpg` `:94` · `sora-tokyo.jpg` `:95` (shared with lec01) ·
+**Figures (16 cited image files in `figs/`):** `pope-puffer-midjourney.jpg` `:94` · `sora-tokyo.jpg` `:95` (was shared with the pre-refresh lec01) ·
 `sm-gemini-sparkle.png` `:136` · `sm-gemini-sparkle-corner.png` `:137` · `sm-invisible-wm-demo.png` `:148` (own demo, Apollo 11 photo) ·
 `sm-kgw-fig1.png` `:244` · `sm-kgw-fig3a.png` `:279` · `sm-k24-fig7r.png` `:307` · `sm-kgw-fig2l.png` `:323` ·
 `sm-kud-fig1.png` `:360` · `sm-kud-fig4b.png` `:402` · `sm-k24-fig4r.png` `:462` · `sm-synthid-fig1.png` `:528` ·
@@ -713,7 +679,7 @@ Control, ICML 2024 (arXiv 2312.06942v5; Fig. 1, Tables 1–2, §2–§3, App. B)
 
 **Figures:** in `figs/`: `control-setup-fig1.png` `:1396`, `:1414`. In `figs/lec14-finale-refresh/`:
 `p1-vend1-shop.png` `:292` · `p1-vend2-networth.png` `:387`. In `figs/lec14-focused-overview/` (provenance in
-`p1-PROVENANCE.md`, `p2a-PROVENANCE.md`, `p2b-PROVENANCE.md`, `p3-PROVENANCE.md`): `p1-vend1-architecture.png` `:308` ·
+`figs/lec14-focused-overview/p1-PROVENANCE.md`, `…/p2a-PROVENANCE.md`, `…/p2b-PROVENANCE.md`, `figs/lec14-focused-overview/p3-PROVENANCE.md`): `p1-vend1-architecture.png` `:308` ·
 `p2a-cloud-fig2-roles.png` `:564` · `p2a-betley-fig1-train.png` `:611` · `p2a-cloud-fig1-teacher.png` `:683` ·
 `p2a-cloud-fig2-filter.png` `:695` · `p2a-cloud-fig2-learner.png` `:713` · `p2a-cloud-fig4a.png` `:804` ·
 `p2a-cloud-fig2-teacher.png` `:824` · `p2a-cloud-fig3a-left.png` `:873` · `p2a-cloud-fig5a.png` `:926` ·

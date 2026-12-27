@@ -63,3 +63,11 @@ go ahead
 - C12/C13 replace repeated ending sequences with one brief final summary frame, one or two lines. No separate boardroom checklist, course-map recap and second closer.
 - C10/C11 favor an example-led introduction over a miniature threat-model course. Retain a light technical bridge; do not add more cases merely to increase the count.
 - Deliberately retired case topics need not survive as entire duplicate essays. Preserve necessary explanations for retained material in paired notes; record exclusions and retain their original version in the frozen baseline.
+
+# Albert's preservation request — 2026-12-27, 11:02 KST, #claw-slides-review
+
+## C16
+keep the previous slides in the backup folder.
+
+## Preservation interpretation (not an additional user quotation)
+Preserve the pre-refresh lecture decks and their paired notes/technical companions in the repository's backup folder, not only in git history. Use the frozen course baseline so edits already in progress cannot replace the originals. This is additive archival work; the active lecture order, duration and review gates do not change.

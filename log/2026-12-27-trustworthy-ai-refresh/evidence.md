@@ -144,3 +144,9 @@ Append-only. Initial research cutoff/access date: 2026-12-27 KST. Entries suppor
 - Generated empirical chart authorized: Gender Shades Table 4 IBM selected-group errors, inputs {darker female: 34.7, lighter male: 0.3}, unit percent, linear axis starting at zero; no inferred data, smoothing or error bars. Regeneration code to be created by slides at courses/trustworthy-ai/figs/lec01-overview/generate-figures.py, output gender-shades-ibm.svg. Cite Table 4, selected groups, redrawn. Other two IBM cells belong in the note.
 - No new calculation of model rankings, growth trends, incident prevalence or event counts authorized. If a different empirical figure is needed, request an appended evidence entry before building it.
 - Label: illustrative example / published input visualization. Code path is planned, not claimed to exist yet.
+
+## E24 — pre-refresh archive location and source
+- Source: git tree at cb0133b7946147170060e7d581e9c3068ce5b5b5, repository root backup/ and courses/trustworthy-ai/.
+- Observation: root backup/ already exists. The 14 active English main decks, paired notes and lec01tech.html through lec14tech.html exist at this baseline (42 core HTML files). Their relative shared-reference paths use ../../reference/; backup/2026-12-27-trustworthy-ai/ has the same directory depth as courses/trustworthy-ai/.
+- Setup/limits: filename and HTML src/href inspection, not a complete recursive asset or render validation. Slides must verify dependency closure and report any pre-existing broken links. Shared reference/ is reused, not duplicated. Archiving historical material does not reverify its claims.
+- Label: repository inventory.

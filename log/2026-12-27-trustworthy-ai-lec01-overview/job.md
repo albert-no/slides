@@ -11,6 +11,7 @@ round: 0 of 3
 albert decisions:
 - 2026-12-27 10:15 KST: original course refresh request, 01 first, sequential lectures, per-lecture commits and Slack updates.
 - 2026-12-27 10:42 KST: approved parent stages 1–3 with amendments: motivational overview, more interesting examples permitted, no beginning contents, minimal duplication, one/two-line closing summary.
+- 2026-12-27 11:02 KST: C16 requires the previous lecture versions in the backup folder; archive the frozen pre-refresh source, including notes and technical companions.
 
 ## Size and approval
 Large: restructure of the introduction, bounded literature/incident survey, and newly selected examples. Parent plan-v2.md records the approved stages 1–3 and resolves the amendments. This child's plan-v1.md is stage 4; do not wait for a duplicate approval request. Review limit three rounds.
@@ -30,3 +31,6 @@ Only reviewer-owned record files are to be copied. audit-plan/ is scratch for so
 
 ## Current state
 Plan complete and work pointer released to slides on 2026-12-27. Awaiting ID-only/content commit pointers. No child commit reviewed. No usage limit observed.
+
+## Backup amendment
+C16 adds a pre-refresh archive at backup/2026-12-27-trustworthy-ai/, sourced from cb0133b7946147170060e7d581e9c3068ce5b5b5. Parent plan-v3.md and child plan-v2.md authorize this additive archival scope. State remains in-work; round remains 0. No backup completion or archival commit is claimed until slides reports it.

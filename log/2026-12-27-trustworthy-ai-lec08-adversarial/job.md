@@ -6,9 +6,9 @@ baseline: f781750171f2b76f57b30e35db03f61e558236ec
 id commit: 5ea0bcc7463e02c88e1e4f3e4199aedddbd4dc3e (tech only)
 branch: 2026-12-27-trustworthy-ai-lec08-adversarial
 pr: none; part of final parent course PR
-state: in-work
-round: 2 of 3
-current gate: review-r2 revise / plan-v3 final narrow correction pass: F18 primary hyperlink and F19 new-report inequality erratum. Await exact work-r3; final review3of3, no redesign.
+state: approved
+round: 3 of 3
+current gate: Final R3 approved at f48a7d45fcb96a35968d7bbebcc6673d55d80f6b; release review-r3. Await own-log-only closeout; hold for separate parent integration.
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -57,3 +57,13 @@ Complete evidence.md and unannounced plan-v1.md covering audience/objectives/exc
 - **revise**, only F18 new Cohen hyperlink in noteS90 and F19 correction to reversed alpha wording in frozenwork-r2 via a new work-r3 erratum. Actual teaching bound is alreadycorrect. F16 and incidentalF20remainnonblocking; F17closed.
 - Exactboundary/remote/frozenrecords,3lints, lecturechecker,22techpointers and unchangedsourceassets pass. Focused36main/10tech/21narrowchangednotes plus fullwidthgeometry checked.
 - Frozenreview-r2 SHA256 `b2fba0a594f520b6887578631c09c40d624f0e96af2a4e90e3cf67f4f19e5f18`; plan-v3 SHA256 `4bc617cc25cb0b8f87027569868a80034c3981683dc59b2a269b1df163d36cf4`. Nextreview3of3 is final; no roundreset or fourthround. Complete acceptedwork-r2AppendixA retained with parentL09wholeleafprecedence clarified. No shared/archive edits, coursePR/integration/merge yet.
+
+## Round3 owner decision — 2026-12-27
+- Final R3 approved at f48a7d45fcb96a35968d7bbebcc6673d55d80f6b; review-r3 complete, pointer pending consolidated release. Log-only closeout then hold for parent integration.
+- Frozen-on-release review-r3.md SHA256 `3c1dcfc841361b8fae3568542d891789b73ca7627aadd3ec070c617c5c64b210`.
+- Exact boundary/remote/frozen copies and focused checks pass. No parent integration, child PR or merge.
+
+## Owner release checkpoint — 2026-12-27T14:21:33.763568+00:00
+- Final R3 approved at f48a7d45fcb96a35968d7bbebcc6673d55d80f6b; release review-r3. Await own-log-only closeout; hold for separate parent integration.
+- review-r3.md SHA256 `3c1dcfc841361b8fae3568542d891789b73ca7627aadd3ec070c617c5c64b210`.
+- All required specialist/root checks complete; no shared-file edit, child PR, integration or merge authorized.

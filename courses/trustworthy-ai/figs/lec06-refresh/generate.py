@@ -124,8 +124,8 @@ def main(argv):
         sf = json.load(f)
     files = {
         "simpleqa.svg": simpleqa(sq),
-        "scifact-ofs.svg": scifact(sf, "ofs", "Score 0 to 1, higher = more supported"),
-        "scifact-veriscore.svg": scifact(sf, "veriscore", "F1@K (K = 19), higher = more supported"),
+        "scifact-ofs.svg": scifact(sf, "ofs", "Penalized support precision, 0 to 1"),
+        "scifact-veriscore.svg": scifact(sf, "veriscore", "F1@K (K = 19), 0 to 1"),
     }
     assert tuple(sorted(files)) == tuple(sorted(OUTPUTS))
     for name in OUTPUTS:

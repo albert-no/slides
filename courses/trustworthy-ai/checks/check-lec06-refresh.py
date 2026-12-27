@@ -35,17 +35,21 @@ JOB = "2026-12-27-trustworthy-ai-lec06-hallucination"
 GENERATED = ("simpleqa.svg", "scifact-ofs.svg", "scifact-veriscore.svg")
 ALLOWED_FIGS = {"SOURCES.md", "simpleqa.json", "simpleqa.svg",
                 "guo-fig1-bottom.png", "semantic-fig1a.png",
-                "rag-fig1-core.png", "factscore-fig1-top.png",
+                "rag-fig1-core.png", "factscore-fig1-prompt.png",
+                "factscore-fig1-paragraph.png", "factscore-fig1-facts.png",
                 "scifact-pair.json", "scifact-ofs.svg",
                 "scifact-veriscore.svg", "fixtures.json", "generate.py"}
 ALLOWED = {"courses/trustworthy-ai/figs/lec06-refresh/" + f for f in ALLOWED_FIGS}
+# Retired in round 2 (F10 split): tracked in r1, deleted in r2; its deletion is an allowed change.
+RETIRED_FIGS = {"factscore-fig1-top.png"}
+ALLOWED |= {"courses/trustworthy-ai/figs/lec06-refresh/" + f for f in RETIRED_FIGS}
 ALLOWED |= {"courses/trustworthy-ai/checks/check-lec06-refresh.py",
             "courses/trustworthy-ai/lec06-hallucination.html",
             "courses/trustworthy-ai/lec06-hallucination-note.html",
             "courses/trustworthy-ai/lec06tech.html"}
 ALLOWED_PREFIX = ("log/%s/" % JOB,)
 
-# Plan Stage 3: (ID, heading, minutes, package), pages 1..53 in order.
+# Plan Stage 3: (ID, heading, minutes, package), pages 1..54 in order.
 STAGE3 = [
     ("S01", "Reliable answers need evidence", 0.5, "P1"),
     ("S03", "A fluent answer can mislead", 1.5, "P1"),
@@ -88,7 +92,8 @@ STAGE3 = [
     ("S58", "Retrieve evidence before writing", 1.5, "P4"),
     ("S59", "Version matters as much as access", 1, "P4"),
     ("S60", "Correct retrieval can still fail", 1.5, "P4"),
-    ("S72", "Count supported claims separately", 2, "P4"),
+    ("S72a", "A paragraph bundles many claims", 1, "P4"),
+    ("S72b", "Count supported claims separately", 1, "P4"),
     ("S99", "A claim ledger finds different failures", 1.5, "P4"),
     ("S100", "Resolve the claim before sending", 2, "P4"),
     ("S101", "A 2026 audit tests more than tone", 1.5, "P5"),
@@ -328,8 +333,8 @@ main_t, note_t = read(MAIN), read(NOTE)
 mf = frames(main_t, r'<div class="slide[^"]*" data-slide-id="([^"]+)"')
 nf = frames(note_t, r'<article data-slide-id="([^"]+)"')
 ids = [x[0] for x in STAGE3]
-check([x[0] for x in mf] == ids, "main IDs/order differ from Stage 3 (%d frames found, 53 expected)" % len(mf))
-check([x[0] for x in nf] == ids, "note IDs/order differ from Stage 3 (%d articles found, 53 expected)" % len(nf))
+check([x[0] for x in mf] == ids, "main IDs/order differ from Stage 3 (%d frames found, 54 expected)" % len(mf))
+check([x[0] for x in nf] == ids, "note IDs/order differ from Stage 3 (%d articles found, 54 expected)" % len(nf))
 stage = {x[0]: x for x in STAGE3}
 for sid, body in mf:
     if sid in stage:
@@ -353,7 +358,7 @@ for pkg, want_m in PKG_MIN.items():
     check(close(got_m, want_m), "%s minutes %s, plan %s" % (pkg, got_m, want_m))
 check(close(sum(x[2] for x in STAGE3), 80), "embedded Stage 3 table does not sum to 80")
 nums = re.findall(r'class="slide-num"[^>]*>\s*1\s*/\s*(\d+)', main_t)
-check(nums == ["53"], "slide-num total %r, expected 1 / 53" % nums)
+check(nums == ["54"], "slide-num total %r, expected 1 / 54" % nums)
 check(main_t.count(' active"') + main_t.count(' active ') == 1 and 'data-slide-id="S01"' in main_t
       and re.search(r'class="slide[^"]*active[^"]*" data-slide-id="S01"', main_t), "S01 must be the only active slide")
 if os.path.exists(TECH):

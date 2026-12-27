@@ -35,8 +35,8 @@ horizontal bars, units on the axis, no error bars (none displayed in the sources
 
 | Output | Values (unit) | Source locator | SHA-256 |
 |---|---|---|---|
-| `gender-overall.svg` | Microsoft all faces 6.3 (% error) | gendershades Table 4, PDF p.9, MSFT row | `1069cf010f48ae01a70c71111bf61a10865a711cac4479cb6580d065827fb288` |
-| `gender-subgroups.svg` | DF 20.8, DM 6.0, LF 1.7, LM 0.0 (% error) | same row | `85f9fbf086e5255f95ae8d2a39c99581f3dc01346369289cbf23e2852cff4418` |
+| `gender-overall.svg` | Microsoft all faces 6.3 (% error) | gendershades Table 4, PDF p.9, MSFT row | `5e937e55076d8eb1c797c77c1072dc4fffa734095cf7b336099c33bdf3267741` |
+| `gender-subgroups.svg` | DF 20.8, DM 6.0, LF 1.7, LM 0.0 (% error) | same row | `823c79b455510318a7e0ce242614c40ebdb037e05d5d8bb6103daece122c7bd6` |
 | `fico-profit.svg` | 99.3 / 92.8 / 80.2 / 69.8 (% of max modeled profit, 82% break-even) | hardt §7 text on Figure 11, PDF p.18 | `43c072da633f0c3877392b3e758b2b58c92b0dbf61e604ccf6a9899374357462` |
 | `fairstress-gap.svg` | D2 +6.9, D3 +9.3 (percentage points, conditional mean over 15 models, 19 shared domains) | fairstress Appendix C Table 17, PDF p.25 | `f19faef6f6dc0ae7544325747f9be27fac6c5745ff02898c96219410489adffa` |
 | `care-simulation.svg` | observed 17.7, simulated 46.5 (% Black among auto-identified at 97th pct.) | obermeyer PDF p.3 text on Figure 1B | `094abb11ccf75c3c791dfd0c300aa8a26877ee243b6b56c2e1be71e818518455` |

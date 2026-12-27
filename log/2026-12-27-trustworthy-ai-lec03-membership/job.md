@@ -4,10 +4,10 @@ deck: courses/trustworthy-ai/lec03-mia.html, paired instructor notes and scoped 
 audience / mode / duration: mixed-background graduate working students / concept-first engineering / 80 minutes
 baseline: f781750171f2b76f57b30e35db03f61e558236ec
 id commit: 344cbd47fb3d3dc7ca57152fff41e5d721c94126 (separate tech ID-only commit, verified)
-branch: 2026-12-27-trustworthy-ai-lec03-membership (work-r1 head aa9537401736860ea358c23f4038d91a5444f6b3)
+branch: 2026-12-27-trustworthy-ai-lec03-membership (reviewed work-r2 head 7fa5b2b2d1c284615be129234857a205993412f1)
 pr: none; part of final parent course PR
-state: in-work
-round: 1 of 3
+state: approved
+round: 2 of 3
 albert decisions:
 - C24,2026-12-27 16:32KST: all remaining lecture workstreams may proceed without additional outline approval; use available runtime parallelism, preserve independent review and named-PR merge gate.
 - C23,2026-12-27 14:22KST: “go ahead” approves the L03/L04/L05 stages1–3 proposals together; complete full stage4 work orders without a duplicate approval question.
@@ -21,7 +21,7 @@ Large: substantial audience/pacing restructure and bounded literature refresh. S
 Reviewer/subagent writes only this reviewer working folder. Slides owns all teaching sources, notes, assets, scripts, tracked records and git operations. Parent owns shared outlines and integration. Read only the exact frozen baseline.
 
 ## Current gate
-Round-1 verdict **revise** at exact `aa9537401736860ea358c23f4038d91a5444f6b3`. Owner-finalized `review-r1.md` and bounded `plan-v3.md` release correction work on the existing child branch when their pointers are delivered. Required findings: **F01–F06**; F07 optional; F08 shared-handoff correction. Keep80.0minutes and the approved argument. Next gate is exact-head **work-r2.md**, reviewed as round2of3 on changed slides/neighbours and affected local-style instances. No parent integration/PR.
+Approved at exact `7fa5b2b2d1c284615be129234857a205993412f1`, round2of3. F01–F08 closed; F09 nonblocking future polish, no teaching edit authorized. Only own-log closeout copy/push allowed; owner verifies its exact head before later separately authorized parent integration. Parent held atf781750; no child PR/merge.
 
 ## Draft proposal checkpoint — 2026-12-27
 - Exact baseline inventory verified:70 main frames,70 paired note articles,20 un-IDed tech frames.
@@ -67,3 +67,11 @@ C23 authorizes the presented L03/L04/L05 scopes; source/figure/tech specificatio
 - Required: F01–F06; F07 optional; F08 shared-handoff correction. Source clarifications appended as E26/E27; original evidence and frozen v1/v2 unchanged. Bounded v3 inherits all unaffected scope, slide specifications, original-ID migration and80-minute timing. Counts remain targets; meaningful readability splits may divide existing time.
 - Copy review-r1/plan-v3 unchanged and refresh only this child's living records at the authorized correction push. All parent/sibling records and shared surfaces stay held; original archive unchanged. No new outline approval, integration, PR, merge or quota-limit claim.
 - Released-file hashes: review-r1 `16e7aee2208587b743d5201d3803dea82eb0c0b210b6668cd35681d2558edf37`; plan-v3 `0f72f440393b6ab737433ff47098ec70244448f930563f3b11e5a9db9c9f5458`.
+
+## Round-2 work received — 2026-12-27
+- Exact review head `7fa5b2b2d1c284615be129234857a205993412f1`; report `work-r2.md`. State in-review, round2of3. Review limited to changed slides, neighbours and all affected local-style instances; previous approval is not assumed. Parent integration and PR remain held.
+
+## Round2 approval — 2026-12-27
+- Reviewed7fa5b2b2; content854b40c5;57main/57notes/80.0minutes/15tech. Independent changed+neighbour/full affected-key rendering, every changed note layer, checker/lint and root exact-boundary checks pass.
+- Existing E13 resolves S50 DP source query; no new plan/evidence required. F01–F08 closed; F09 optional wrap polish does not reopen work.
+- Approved review-r2 SHA256 `ebec96ad7b75d620c9c36162bdbbd214b3494f2772271029d8ad2cd9da1956c8`. Await own-log-only closeout; no parent integration or PR yet.

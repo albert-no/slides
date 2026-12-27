@@ -8,7 +8,7 @@ branch: 2026-12-27-trustworthy-ai-lec14-agentic-threats (exact pushed head verif
 pr: none; part of final parent course PR
 state: in-work
 round: 2 of 3
-current gate: Focused R2 revise atf68b184b1e91c13a5cb398a36db497843279d215; review-r2/plan-v3 complete for release. OnlyF12native math,F13newS16cweight,F14S71density; optionalF15. NextFINALR3of3, no routineapprovalhold.
+current gate: Focused R2 revise atf68b184b1e91c13a5cb398a36db497843279d215; review-r2/plan-v3 delivered129. OnlyF12native math,F13newS16cweight,F14S71density; optionalF15. NextFINALR3of3, no routineapprovalhold.
 review head: f68b184b1e91c13a5cb398a36db497843279d215
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.

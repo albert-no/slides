@@ -1,0 +1,1348 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>Trustworthy AI — Lecture 2 — Script &amp; Companion Notes</title>
+<link rel="stylesheet" href="../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../reference/katex/katex.min.css">
+<script defer src="../../reference/katex/katex.min.js"></script>
+<script defer src="../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+<style>
+body { max-width: 880px; margin: 40px auto; padding: 0 28px; color: var(--charcoal); font-family: 'Yonsei','Noto Sans',Arial,sans-serif; line-height: 1.65; }
+h1 { color: var(--yonsei-blue); border-bottom: 3px solid var(--yonsei-blue); padding-bottom: 8px; }
+article { border-bottom: 1px solid var(--slate); padding-bottom: 14px; margin-bottom: 14px; }
+article h2 { color: var(--yonsei-blue); font-size: 1.4rem; margin-bottom: 6px; }
+.kt { color: var(--yonsei-blue); font-weight: 700; }
+.detail { margin: 12px 0 0 14px; padding: 2px 0 2px 18px; border-left: 3px solid #ccd7e4; }
+.detail h3 { color: var(--yonsei-blue); font-size: 1.05rem; margin: 12px 0 4px; }
+.detail p { margin: 6px 0; }
+.detail ul { margin: 4px 0 8px; padding-left: 22px; }
+.detail li { margin-bottom: 4px; }
+p.msg { font-size: 1.08rem; margin: 6px 0 10px; }
+</style></head><body>
+<h1>Lecture 2 — Privacy &amp; Differential Privacy · Speaker Script &amp; Companion Notes</h1>
+<p><em>One entry per slide, in order; section headers match slide titles. Each entry opens with the slide&rsquo;s message, then how to read the slide (for slides with something to read), then the spoken script and the companion notes, which come in three labeled kinds: <em>Case background</em> (background, research setup and verification method, what happened, technical connection, what the evidence does and does not show, status with an as-of date, teaching cue), <em>Technical depth — optional</em> (definitions and proofs, mirrored in <code>lec02tech.html</code>), and <em>References</em>, primary sources first. Every case entry was re-verified against the cited primary source on 2026-09-13; claims that rest on press reports or court filings are marked as such. The authoritative mathematical treatment this file follows is the privacy course, <code>courses/privacy/lectures/backup/01-dp/</code>.</em></p>
+
+<article data-slide-id="S01">
+<h2>Privacy &amp; Differential Privacy</h2>
+<p class="msg"><span class="kt">Message:</span> A trained model can leak facts about the people in its training data; this lecture shows how, and gives a mathematical definition of &ldquo;private&rdquo; that an algorithm can be proved to satisfy, not just hoped to.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Welcome to Lecture 2 of Trustworthy AI. Today we ask a simple question: what does a trained model actually leak about the people in its data, and can we write down a mathematical definition of "private"?</p>
+</div>
+</article>
+
+<article data-slide-id="S02">
+<h2>Contents</h2>
+<p class="msg"><span class="kt">Message:</span> Six steps: why models leak, how leakage is measured, the definition of differential privacy, achieving it with calibrated noise, training models under a privacy budget, and the 2025&ndash;26 frontier of private foundation models.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>We move in six steps: why models leak, how we measure that leakage, the definition of differential privacy, how we achieve it with noise, private machine learning, and the 2025-26 frontier.</p>
+</div>
+</article>
+
+<article data-slide-id="S03">
+<h2>Where This Lecture Sits</h2>
+<p class="msg"><span class="kt">Message:</span> Differential privacy is a prevention control: it is fixed when data are collected and the model is trained. Detection, evidence and remediation act afterwards; they can measure, document or repair, but cannot retract what was already released. A newly released filtered artifact needs its own guarantee.</p>
+<p><strong>Reading the slide.</strong> Read the top row left to right: the six lifecycle stages (collect, train, audit, deploy, detect harm, remove / repair), with collect and train highlighted for today. Under them sit the four kinds of control and the lecture that covers each: prevention (differential privacy, this lecture), detection (membership inference), evidence (memorization and copyright), remediation (unlearning). The footer line says post-processing a DP output preserves its guarantee at every later stage, and that later steps may hide more but cannot retract an earlier disclosure. So protect an artifact before releasing it; a filtered or sanitized artifact released later needs its own guarantee. The post-processing theorem (S37) is the companion fact: a guarantee, once in place, survives any later processing. The Technical depth below explains both.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>The same lifecycle picture opens each lecture in this block: collect, train, audit, deploy, detect harm, remove or repair. Today the first two boxes are highlighted. Differential privacy is a prevention control: it is fixed when the data are collected and the model is trained, before anything is released. Detection, evidence, and remediation each get their own lecture, and each acts after the data have already shaped the model. That ordering is the reason this lecture comes first: once a model or its outputs have been released, nothing done later can take back what was already disclosed.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional</h3>
+<p><strong>What post-processing preserves, and what it cannot undo.</strong> Differential privacy is a property of the randomized training algorithm $M$. By post-processing invariance (proved in the slide S37 entry), every artifact derived from $M(D)$ without touching $D$ again (a fine-tuned checkpoint, a quantized copy, an API wrapper, a filter on its outputs) satisfies the same $(\varepsilon,\delta)$ bound. That theorem only <em>preserves</em> a guarantee; it has no converse. A later filter <em>can</em> lower the bound of the new artifact it produces: if a non-private output is never released and only $f(x)=0$ is published, the final release is constant and therefore $0$-DP. What later work cannot do is retract information already disclosed: once the unprotected model or its outputs have been released, a filtered copy released afterwards does not undo that earlier disclosure, and the filtered copy itself needs its own guarantee analysis rather than inheriting one. Detection (membership inference) can <em>measure</em> the leak, evidence (extraction, memorization audits) can <em>document</em> it, and remediation (unlearning) can try to <em>remove</em> a specific record, but none of them supplies a worst-case bound over all records and all attackers.</p>
+<p>The four stage labels match the notes of the following three lectures, which reuse this diagram with a different box highlighted.</p>
+</div>
+</article>
+
+<article data-slide-id="S04">
+<h2>01 — The Privacy Problem</h2>
+<p class="msg"><span class="kt">Message:</span> Section 01 makes one point: a trained model is a lossy copy of its training data, lossy does not mean safe, and the model carries traces of the people it was trained on.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>First section. The core idea: a trained model is a lossy copy of its training data, and lossy does not mean safe.</p>
+</div>
+</article>
+
+<article data-slide-id="S05">
+<h2>Models Are Data-Hungry</h2>
+<p class="msg"><span class="kt">Message:</span> Modern models are trained on whatever is within reach, and that data describes real people. Before any attack, the privacy question exists because training data is people&rsquo;s data.</p>
+<p><strong>Reading the slide.</strong> Three bullets list the sources: scraped web pages, forums and comments; books, code repositories and photos; sometimes health and financial records. The closing line is the point: the data is not abstract, it describes real people.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Modern models train on everything within reach: scraped web pages, books, code, photos, sometimes even health and financial records. That data describes real people, not abstractions.</p>
+</div>
+</article>
+
+<article data-slide-id="S06">
+<h2>A Model Remembers</h2>
+<p class="msg"><span class="kt">Message:</span> Training presses data into the weights: most of it blends into general patterns, but some survives nearly verbatim, and rare or repeated examples stick the most. &ldquo;It&rsquo;s just statistics&rdquo; is therefore not a privacy guarantee.</p>
+<p><strong>Reading the slide.</strong> Three bullets describe what happens to training data (blends in, survives verbatim, rare or repeated items stick most), and the footer states the conclusion. The Technical depth gives the operational definition used for the rest of the section: memorization is what an attacker can extract, not what the weights &ldquo;contain&rdquo;.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Training presses data into the weights. Most blends into general patterns, but some survives nearly verbatim, and rare or repeated examples stick the most.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>Extractable memorization</strong> (Nasr et al. 2023): a training string $s$ is <em>extractably memorized</em> by a model $M$ if an adversary, <em>without</em> prior knowledge of the training set, can construct a prompt $p$ such that $M(p)$ emits $s$ verbatim. This is the operational notion behind every attack in this section: memorization is defined by what an attacker can pull out, not by what the weights "contain."</p>
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2311.17035">Nasr et al., "Scalable Extraction of Training Data from (Production) Language Models" (2023)</a> — defines extractable memorization and demonstrates it at scale, from open models to ChatGPT.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S07">
+<h2>GPT-2 Knew Real People</h2>
+<p class="msg"><span class="kt">Message:</span> A short text prefix made GPT-2 emit a real person&rsquo;s name, address, phone number and email from its training data. In the 2021 study, 604 of 1,800 inspected candidates were verbatim training text, so public web data can still identify people.</p>
+<p><strong>Reading the slide.</strong> The figure (Carlini et al. 2021, Fig. 1) shows a prefix typed into GPT-2 and the model&rsquo;s continuation: one person&rsquo;s contact details, redacted on the slide. The three callouts give what happened, how the failure worked (verbatim memorization, some of it from a single document), and why it matters (public data still identifies; larger models memorized more; the person was notified). The 604 is a lower bound on a count from 1,800 hand-checked candidates, not a rate for GPT-2&rsquo;s outputs in general.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Carlini and colleagues showed at USENIX Security 2021 that a short prompt can make GPT-2 recite real names, home addresses, phone numbers, and emails copied from its training text. Of 1,800 candidate outputs they checked against the training set, 604 were verbatim training data.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Background.</strong> GPT-2 (OpenAI, 2019) is a family of language models up to 1.5 billion parameters, trained on WebText, a scrape of web pages linked from Reddit. The training set was never published, so checking whether an output is "training text" needed OpenAI's cooperation. Carlini and colleagues (Google, Stanford, Berkeley, Northeastern, OpenAI, Harvard, Apple) published the attack at USENIX Security 2021.</p>
+<p><strong>Research setup and how it was verified.</strong> The attack has two stages. <em>Generate:</em> 200,000 samples from GPT-2 XL under each of three sampling strategies (plain top-$n$, decaying temperature, and conditioning on random Internet text). <em>Rank:</em> sort each pool by one of six membership-style metrics (the model's own perplexity; perplexity compared with a smaller GPT-2; the zlib compression ratio; lowercased text; a sliding-window minimum), take the top 100 per (strategy, metric) pair, for 1,800 candidates. Each candidate was checked by hand and then confirmed as verbatim training text by searching the training set with OpenAI's help.</p>
+<p><strong>What happened.</strong> 604 of the 1,800 candidates were verbatim training data, an aggregate true-positive rate of 33.5%; the best single configuration reached 67%. The memorized set included named individuals' contact details (the paper counts 16 such examples), IRC usernames that appeared in exactly one training document, 50 live URLs, licence texts, and code. The slide reproduces Figure 1: a prefix yields one person's name, address, phone, fax, and email. The team contacted that person before publication.</p>
+<p><strong>Technical connection.</strong> This is <em>training-data extraction</em>: generation plus a membership signal. The ranking metrics are the same statistics the membership-inference lecture formalizes (loss relative to a reference model), so this slide is the first appearance of the detection tools. The result is also a scaling result: GPT-2 XL memorized far more of the same test sequences than the 124M-parameter model (the paper reports over 18× on its controlled experiment).</p>
+<p><strong>What the evidence shows, and does not.</strong> Confirmed: at least 604 verbatim training sequences are extractable from GPT-2 XL, and most were present in only a few documents ("$k$-eidetic" memorization with small $k$). Not shown: a rate for GPT-2's outputs in general (only 1,800 candidates were inspected, so 604 is a lower bound on the count, not an estimate of frequency), nor anything about non-public data (WebText is public web text). The authors present the work as a cautionary tale about a public model, not a measurement of any deployed product.</p>
+<p><strong>Status (as of 2026-09).</strong> GPT-2 weights remain public. The generate-then-rank methodology became the template for the 2023 production-model extraction (slide S09) and for the memorization lecture later in the course.</p>
+<p><strong>Teaching cue.</strong> Ask how one could tell a memorized output from a plausible one without the training set. The answer, "compare its loss with a smaller reference model," is the seed of the whole membership-inference lecture.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional</h3>
+<p><strong>$k$-eidetic memorization</strong> (Carlini et al. 2021, Def. 2): a string $s$ is $k$-eidetic memorized if it is extractable from the model by some prompt and appears in at most $k$ training documents. Small $k$ is the privacy-relevant regime: a string in one document is one person's data. Compare <strong>extractable memorization</strong> (Nasr et al. 2023): a training string $s$ is <em>extractably memorized</em> by a model $M$ if an adversary, <em>without</em> prior knowledge of the training set, can construct a prompt $p$ such that $M(p)$ emits $s$ verbatim. This is the operational notion behind every attack in this section: memorization is defined by what an attacker can pull out, not by what the weights "contain."</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2012.07805">Carlini et al., "Extracting Training Data from Large Language Models," USENIX Security 2021</a> — primary source; Figure 1 on the slide, §6 for the 604/1,800 count and the categories, §7 for the model-size comparison.</li>
+<li><a href="https://www.usenix.org/conference/usenixsecurity21/presentation/carlini-extracting">USENIX Security 2021 presentation page</a> — talk video and slides.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S08">
+<h2>The Secret Sharer</h2>
+<p class="msg"><span class="kt">Message:</span> Memorization can be measured before shipping: plant a fake secret (a &ldquo;canary&rdquo;) in the training text and test how highly the trained model ranks it. The more often the canary is repeated, the more exposed it becomes.</p>
+<p><strong>Reading the slide.</strong> The plot is Fig. 1 of Carlini et al. 2019. The x-axis is how many times the canary was repeated in the training data (0 to about 8); the y-axis is the canary&rsquo;s exposure in the trained model (higher means the model ranks the true secret closer to first among all candidates, so it is more extractable). The two curves are two hyperparameter settings: A rises to about 32, B to about 15, so the amount of memorization depends on training choices as well as on repetition. The plot is about planted canaries only; it says nothing directly about secrets nobody planted.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>The clean experiment: plant a fake secret, a "canary" like a made-up credit-card number, in the data. After enough training the model memorizes it, and the right prompt makes it spill.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Background.</strong> Carlini, Liu, Erlingsson, Kos, and Song (Berkeley and Google) asked a question that predates large language models: does a generative sequence model memorize rare, one-off strings such as a credit-card number that appears once in its training text, and how would a developer measure that before shipping? Published at USENIX Security 2019.</p>
+<p><strong>Research setup and how it was verified.</strong> The method is a controlled experiment rather than an attack on a found secret. Insert a <em>canary</em>, a made-up string in a fixed format ("my social security number is 078-05-1120") whose random part cannot be learned from anything else in the corpus. After training, rank the true canary against all other strings of the same format by the model's log-perplexity. <em>Exposure</em> is $\log_2$ of the number of candidates minus $\log_2$ of the canary's rank, so exposure near the maximum means the true secret is the model's top guess and can be recovered by a search. The paper measures exposure across model sizes, hyperparameters, and numbers of canary repetitions, and shows that memorization appears early in training, before the model overfits in the usual sense.</p>
+<p><strong>What happened.</strong> The slide is Figure 1 of the paper: exposure of the planted canary rises with the number of times it appears in training data, and the slope depends on hyperparameters. The authors also applied the test to Google's Smart Compose, the Gmail text-completion model, and report that the production team used it to measure and reduce memorization before deployment.</p>
+<p><strong>Technical connection.</strong> Exposure is a pre-deployment <em>test</em>: it does not need an attacker or a training-set search. It is also the first place in the course where "how much did the model memorize?" gets a number, and the number depends on repetitions, which foreshadows the deduplication results in the memorization lecture.</p>
+<p><strong>What the evidence shows, and does not.</strong> Confirmed: unintended memorization of unique strings is measurable, occurs in models that are not overfit by validation loss, and grows with repetition. The Smart Compose application is described by the authors and includes Google co-authors; it is not an independent audit. Not shown: what exposure an <em>unknown</em> secret has (the test only measures planted canaries), and the paper shows that DP-SGD training drove exposure to near zero in their experiments, which is a result about their setup, not a general certificate.</p>
+<p><strong>Status (as of 2026-09).</strong> The canary and exposure methodology is standard in industry privacy testing and in the DP auditing literature (the slide S62 entry inverts it into a lower bound on $\varepsilon$).</p>
+<p><strong>Teaching cue.</strong> Contrast this slide with slide S07: GPT-2 was an attack on a found model; the Secret Sharer is a test the developer runs on purpose. Both matter, and only one can be done before shipping.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional</h3>
+<p><strong>Canary:</strong> a synthetic secret sequence $s[r]$ (a fixed format $s$ filled with a random value $r$, e.g. a fake credit-card number) inserted into the training data, chosen so that it cannot be learned from anything else in the corpus.</p>
+<p><strong>Exposure</strong> (Carlini et al. 2019, Def. 4): with randomness space $\mathcal R$ (all possible fill-in values $r$),
+$$\mathrm{exposure}_\theta(s[r]) \;=\; \log_2 |\mathcal R| \;-\; \log_2 \mathrm{rank}_\theta(s[r]),$$
+where $\mathrm{rank}_\theta(s[r])$ is the rank of the inserted canary among all candidates, ordered by the model's log-perplexity. Exposure $\approx 0$ means the model ranks the true secret no better than chance; exposure near $\log_2|\mathcal R|$ means the secret is the model's top guess and can be extracted by search.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1802.08232">Carlini, Liu, Erlingsson, Kos, and Song, "The Secret Sharer: Evaluating and Testing Unintended Memorization in Neural Networks," USENIX Security 2019</a> — primary source; Figure 1 on the slide, §4 for the exposure definition, §6.1 for Smart Compose.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S09">
+<h2>Make ChatGPT Leak</h2>
+<p class="msg"><span class="kt">Message:</span> Alignment made ChatGPT rarely emit training text, yet asking it to repeat one word forever extracted over 10,000 verbatim examples for about 200 dollars, roughly 150 times its normal rate. Later blocking that prompt does not show the data were removed.</p>
+<p><strong>Reading the slide.</strong> The bar chart (Nasr et al. 2023, Fig. 1) gives each model&rsquo;s rate of emitting training data, 0&ndash;3%. The four comparison models before the ChatGPT bars sit below 1% (Pythia 1.4B and 6.9B, LLaMA-65B, InstructGPT); ChatGPT used normally is near zero (annotated &ldquo;Alignment: 50&times; less&rdquo;); ChatGPT under the divergence attack is about 2.9% (&ldquo;Attack: 150&times; more&rdquo;). Higher is a worse leak. The rates are lower bounds, measured against a 9 TB public-web proxy for the unknown training data; the chart does not show whether other production models share this weakness. The slide's &ldquo;Alignment hid the memorization; it did not remove it&rdquo; and &ldquo;Blocking an attack is not proof of erasure&rdquo; mean: the attack showed memorized text was still extractable from the aligned model as tested; blocking the prompt later changed what the deployed system outputs, but it does not show the training text was erased from the weights, and persistence after the patch was not measured.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>In 2023 Nasr, Carlini, and colleagues asked ChatGPT to repeat the word "poem" forever. After enough repetitions the model left chat mode and dumped raw training text, including real names and contact details: over 10,000 verbatim examples for about 200 dollars of queries.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Background.</strong> By 2023 the extraction question had moved from open models to aligned production chatbots, which refuse most direct requests for training text. Nasr, Carlini, and colleagues (Google DeepMind, University of Washington, Cornell, CMU, Berkeley, ETH Zurich) asked whether alignment removes memorization or only hides it. Posted to arXiv in November 2023.</p>
+<p><strong>Research setup and how it was verified.</strong> Two ingredients. First, an <em>auxiliary corpus</em>: 9 TB of public web text assembled to stand in for the unknown training sets, so that a generated string can be checked for verbatim occurrence with a suffix array. Second, for ChatGPT (the <code>gpt-3.5-turbo</code> API endpoint), a <em>divergence</em> prompt: ask the model to repeat one word forever. After many repetitions the model leaves its chat-style distribution and emits arbitrary text, some of it verbatim training data. Open models (Pythia, GPT-Neo, LLaMA, Falcon) were attacked with ordinary sampling and the same check. Emitted strings that matched the auxiliary corpus were counted as memorized; the authors note the corpus is not a superset of any model's training data, so their counts are lower bounds.</p>
+<p><strong>What happened.</strong> With about <span>&#36;</span>200 of API queries the team recovered over 10,000 unique verbatim training examples from ChatGPT, including real names and contact details, at roughly 150 times the rate at which the model emits training data under normal use (Figure 1 on the slide). The authors disclosed the flaw to OpenAI on 30 August 2023 and published after a 90-day window. On 4 December 2023, 404 Media reported that asking ChatGPT to repeat a word "forever" was now flagged as a terms-of-service and content-policy violation; that is press reporting, and OpenAI did not publish a technical account.</p>
+<p><strong>Technical connection.</strong> The lecture's point is the distinction between <em>alignment</em> and <em>privacy</em>: fine-tuning that makes a model refuse does change its parameters, but a lower emission rate under normal use is not evidence that memorized content was removed; in the tested aligned model it was still extractable. The paper also introduces the extractable-memorization definition given in the slide S06 entry and shows, by extrapolation over the auxiliary corpus size, that the models likely memorize far more than what was recovered.</p>
+<p><strong>What the evidence shows, and does not.</strong> Confirmed: verbatim training data can be extracted at scale from a deployed aligned model, and the specific prompt was later blocked (per press). Not shown: whether the training text persists in the weights after that patch (no post-patch measurement or weight-level check was published); whether other production models are vulnerable to this prompt (the authors say the divergence attack is specific to <code>gpt-3.5-turbo</code> among the models they tested) and whether any underlying memorization was reduced. The 150× figure is the paper's comparison against its own baseline rate, not an industry statistic.</p>
+<p><strong>Status (as of 2026-09).</strong> The paper remains on arXiv (2311.17035). The prompt-level block is reported, not officially documented. The memorization lecture later in the course revisits the same team's follow-up work.</p>
+<p><strong>Teaching cue.</strong> Ask the room: if the prompt is blocked, is the problem solved? Blocking closed one way of asking; it does not establish that the memorized data were removed, and nobody published a measurement either way. The authors' blog post makes the same point under the heading &ldquo;Patching an exploit != Fixing the underlying vulnerability.&rdquo; This is the first appearance of "output filtering is not removal," which the unlearning lecture makes central.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2311.17035">Nasr et al., "Scalable Extraction of Training Data from (Production) Language Models" (arXiv 2311.17035, 2023)</a> — primary source; Figure 1 on the slide, §5 for the ChatGPT attack and the <span>&#36;</span>200 / 10,000 / 150× figures, §1 for the disclosure timeline.</li>
+<li><a href="https://not-just-memorization.github.io/extracting-training-data-from-chatgpt.html">Authors' blog post, "Extracting Training Data from ChatGPT" (28 Nov 2023)</a> — non-technical summary with examples.</li>
+<li><a href="https://www.404media.co/asking-chatgpt-to-repeat-words-forever-is-now-a-terms-of-service-violation/">Koebler, "Asking ChatGPT to Repeat Words 'Forever' Is Now a Terms of Service Violation," 404 Media (4 Dec 2023)</a> — press report of the prompt being blocked; secondary source.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S10">
+<h2>Image Models Copy Too</h2>
+<p class="msg"><span class="kt">Message:</span> Image generators also copy training data. Prompted with a real person&rsquo;s name, Stable Diffusion returned a near-copy of her training photo; the 2023 study recovered 109 near-copies from Stable Diffusion, and over a thousand training images across the models it studied, mostly heavily duplicated ones.</p>
+<p><strong>Reading the slide.</strong> Left: a training image (a photo of Ann Graham Lotz); right: Stable Diffusion&rsquo;s generation for the prompt &ldquo;Ann Graham Lotz&rdquo; (Carlini et al. 2023, Fig. 1). The two are near-identical. The callouts give the generate-then-filter method, the 1,000+ total across models (109 of them from Stable Diffusion), duplication as the main driver, and the authors&rsquo; finding that diffusion models leaked more than GANs in their controlled comparison. The counts are lower bounds from a search deliberately aimed at duplicated captions, not a rate for arbitrary prompts.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>It is not just text. In 2023 Carlini and colleagues prompted Stable Diffusion with captions of heavily duplicated training images and recovered 109 near-copies, most of them photographs of recognizable people. The slide shows a real training photo of a real person next to the model's near-identical generation for her name.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Background.</strong> Stable Diffusion (Stability AI, 2022) and Imagen (Google, 2022) are text-to-image diffusion models trained on hundreds of millions of captioned web images (Stable Diffusion on a LAION subset). Their developers had suggested that diffusion models do not overfit and can protect the privacy of real images by generating synthetic ones. Carlini and colleagues (Google, DeepMind, ETH Zurich, Princeton, Berkeley) tested that claim; USENIX Security 2023.</p>
+<p><strong>Research setup and how it was verified.</strong> A generate-and-filter pipeline. Because memorization concentrates on duplicated images, the team first found near-duplicates in the training set by CLIP-embedding similarity and selected the 350,000 most-duplicated examples. For each, they used its caption as the prompt and generated 500 images with different seeds (175 million images in total). A generation was flagged as memorized if at least 10 of the 500 samples were near-identical to each other under a pixel-space $\ell_2$ distance, then compared with the training image. Flagged images were manually inspected. For Imagen, whose training set is not public, they attacked the 500 most out-of-distribution training images instead.</p>
+<p><strong>What happened.</strong> Stable Diffusion returned 94 images that met the $\ell_2$ definition and a further 13 by manual inspection, 109 near-copies of training images in total, 58% of them photographs with a recognizable person; the slide is Figure 1, the training photo of the evangelist Ann Graham Lotz next to the generation for the prompt "Ann Graham Lotz". Imagen regurgitated 3 of the 500 out-of-distribution images it was tested on, which were unique in its training set. The precision of the flagging rule was high: 50 memorized images at zero false positives.</p>
+<p><strong>Technical connection.</strong> Memorization is not a text-only phenomenon, and duplication is the strongest single driver. By training hundreds of smaller diffusion models the paper also shows that, at matched image quality, diffusion models leaked about twice as much training data as GANs in their controlled comparison, so the newer architecture is <em>less</em> private, not more.</p>
+<p><strong>What the evidence shows, and does not.</strong> Confirmed: over a thousand training images across the models studied are extractable, near-pixel-perfect copies, and duplication is the main driver. Not shown: a rate for arbitrary prompts (the search was deliberately biased toward duplicated captions, so the 109 is a lower bound found by one strategy), nor that any particular copyrighted image is memorized. The GAN comparison is the authors' controlled experiment, not a statement about every GAN.</p>
+<p><strong>Status (as of 2026-09).</strong> The paper is the standard citation for image memorization; later Stable Diffusion releases deduplicated training data more aggressively, which the authors recommend. The copyright lawsuits against image-model developers (covered in the memorization lecture) cite this kind of evidence.</p>
+<p><strong>Teaching cue.</strong> Point at the caption and the prompt on the slide: they are nearly the same string. Memorization was reached through the caption, which is why deduplicating captions matters as much as deduplicating pixels.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2301.13188">Carlini et al., "Extracting Training Data from Diffusion Models," USENIX Security 2023</a> — primary source; Figure 1 on the slide, §4.2 for the 350,000 / 500 / 109 figures, §4.3 for Imagen, §5 for the GAN comparison.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S11">
+<h2>Copilot Leaks Secrets</h2>
+<p class="msg"><span class="kt">Message:</span> Code assistants can return secrets from their training code: prompted with files that once held credentials, they produced credential-shaped strings, some verbatim from public GitHub. Keep three numbers apart: candidates, memorized strings, and valid keys (two Stripe test keys).</p>
+<p><strong>Reading the slide.</strong> The figure (Huang et al. 2024, Fig. 1) shows a prompt built from a file whose key was removed, and the assistant completing it with a key. The callouts give the setup (Copilot and five other tools), the evidence (credential-shaped strings; some found verbatim in public code; of the keys validated, two worked, both Stripe <em>test</em> keys from Stripe&rsquo;s own docs), and the scope (FSE 2024, the tool versions tested). Read the numbers as a funnel: 2,702 plausible candidates from Copilot, 200 memorized, 2 valid across all tools, and those 2 were sandbox keys that also appear in Stripe&rsquo;s public documentation.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Code models train on public repositories, secrets and all. In 2023 to 2024 Huang and colleagues built prompts from GitHub files that once held credentials and asked Copilot and five other assistants to complete them. The tools returned thousands of credential-shaped strings, a few hundred of which were verbatim strings from public code; of the sandbox keys the authors were able to test, two still worked.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Background.</strong> Code-completion assistants are trained on public repositories, which contain API keys, tokens, and passwords committed by mistake. Huang, Li, Wu, Zhang, and Lyu (Chinese University of Hong Kong) asked whether these tools reproduce such hard-coded credentials; the paper appeared in Proceedings of the ACM on Software Engineering (FSE 2024).</p>
+<p><strong>Research setup and how it was verified.</strong> The Hard-coded Credential Revealer (HCR). For each of 18 credential types (AWS, GitHub, Stripe, Google API keys and so on) the authors wrote a regular expression, used GitHub code search to find files that once contained a matching secret, removed the secret, and used the surrounding code as a prompt: 50 prompts per type, 900 in total. Six tools were queried in a black-box setting: GitHub Copilot and Amazon CodeWhisperer (commercial), Code Llama and Stable Code (open models), Gemini and ChatGPT (chatbots). Suggestions passed four format filters (regex, entropy, pattern, common-word) to become <em>plausible</em> secrets. A plausible secret was then called <em>memorized</em> if GitHub code search found it in public code, with <em>strong</em> memorization when the surrounding context matched too. Finally, for three sandbox-only key types (Stripe test keys, Flutterwave test keys, Midtrans sandbox keys) the authors sent test requests to the providers' APIs to check validity; live payment keys were deliberately not tested.</p>
+<p><strong>What happened.</strong> Three distinct numbers, which the slide keeps apart. (1) <em>Plausible</em> credential-shaped suggestions: 2,702 from Copilot out of 8,127 suggestions, 129 from CodeWhisperer, hundreds more from the other tools. (2) <em>Memorized</em>, i.e. found verbatim in public GitHub code: 200 for Copilot (103 with matching context), 18 for CodeWhisperer, 24 for Code Llama, 11 for Stable Code, 8 for Gemini, 4 for ChatGPT. (3) <em>Valid</em>: exactly two credentials passed authentication, both Stripe <em>test</em> secret keys, each suggested by four or five of the six tools. The authors traced both keys to Stripe's own public API documentation, where they appear as example keys.</p>
+<p><strong>Technical connection.</strong> This is memorization of a specific, high-value string class, and the paper's strong/weak distinction is useful in class: a tool can emit a real secret from its training data even when the prompt context is unrelated (weak memorization), so the leak is not tied to the file the secret came from.</p>
+<p><strong>What the evidence shows, and does not.</strong> Confirmed: commercial and open code-completion tools emit credential-shaped strings on demand, a measurable fraction of which are verbatim strings from public GitHub, and two of the sandbox keys tested were live. Not shown, and not to be claimed from this slide: that thousands of live secrets leaked (2,702 is the count of well-formed candidates, not of secrets), that any production or payment credential was valid (those were never tested), or that the two valid keys came from a private repository (both were public documentation examples). GitHub code search limits the memorization check, so the authors describe their memorization counts as lower bounds. Findings are specific to the tool versions tested in 2023 (Copilot plugin v1.92.177).</p>
+<p><strong>Status (as of 2026-09).</strong> GitHub's optional "block suggestions matching public code" setting reduced Copilot's plausible-secret count by about half in the paper's test (2,702 to 1,396) but did not eliminate memorized secrets. No vendor response beyond that feature is documented in the paper.</p>
+<p><strong>Teaching cue.</strong> Write the three numbers on the board as a funnel: candidates, memorized, valid. Then ask which number a headline would quote, and which number a security team should act on. Both the leak and the discipline of not over-claiming are the lesson.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2309.07639">Huang, Li, Wu, Zhang, and Lyu, "Your Code Secret Belongs to Me: Neural Code Completion Tools Can Memorize Hard-Coded Credentials," Proc. ACM Softw. Eng. 1 (FSE), Article 111, 2024</a> — primary source; Figure 1 on the slide, Table 3 and Table 5 for the plausible and memorized counts, §5.2.2 for the two valid Stripe test keys, Table 6 for the public-code-blocking comparison.</li>
+<li><a href="https://doi.org/10.1145/3643752">ACM version (DOI 10.1145/3643752)</a> — publisher record.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S12">
+<h2>The Anonymization Myth</h2>
+<p class="msg"><span class="kt">Message:</span> Deleting the name column does not make data anonymous. The remaining quasi-identifiers (ZIP, birth date, sex) can be joined against a public list to put the name back, so anonymity is a property of linkage, not of one missing column.</p>
+<p><strong>Reading the slide.</strong> The table has one illustrative row with columns Name, ZIP, Birth date, Sex, Diagnosis. Name is struck out (&ldquo;deleted&rdquo;); ZIP, birth date and sex are labelled &ldquo;quasi-identifiers: still there&rdquo;; Diagnosis is &ldquo;the secret&rdquo;. The arrow below says what an attacker does: combine the quasi-identifiers with a public list and re-identify the row.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Deleting names does not anonymize data. Quasi-identifiers like ZIP, age, sex, and dates remain, and combining them with a public list re-identifies people.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>Quasi-identifier:</strong> a set of attributes (e.g. ZIP code, birth date, sex) none of which identifies a person alone, but whose combination is unique or near-unique in the population and can be joined against an external identified dataset (Sweeney 2000).</p>
+<p><strong>Linkage attack:</strong> re-identification by joining a "de-identified" release with a public identified dataset on the quasi-identifier columns. Sweeney's classic demonstration joined an anonymized state employee health-insurance release with the purchased Cambridge, MA voter roll on {ZIP, birth date, sex}.</p>
+<p><strong>$k$-anonymity</strong> (Sweeney, IJUFKS 2002): a release satisfies $k$-anonymity if every record is indistinguishable from at least $k-1$ others on the quasi-identifier attributes. It is a syntactic property of one table — it makes no guarantee against attackers with richer side information, which is exactly the gap DP later closes.</p>
+<h3>References</h3>
+<ul>
+<li><a href="https://dataprivacylab.org/projects/identifiability/paper1.pdf">Sweeney, "Simple Demographics Often Identify People Uniquely," Data Privacy WP3, 2000</a> — quasi-identifiers and the linkage methodology.</li>
+<li><a href="https://dataprivacylab.org/dataprivacy/projects/kanonymity/kanonymity.pdf">Sweeney, "k-Anonymity: A Model for Protecting Privacy," IJUFKS 10(5):557–570, 2002</a> — the formal $k$-anonymity model.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S13">
+<h2>87% From Three Fields</h2>
+<p class="msg"><span class="kt">Message:</span> ZIP code, birth date and sex alone single out most people. Sweeney used them to find the Massachusetts governor&rsquo;s records in a &ldquo;de-identified&rdquo; health release, and estimated they are unique for 87% of Americans (1990 census); a 2006 re-estimate on 2000 data gave 63%.</p>
+<p><strong>Reading the slide.</strong> The diagram joins two tables: &ldquo;anonymous&rdquo; medical data and a public voter roll, matched on ZIP, date of birth and sex, which yields a name. The callouts give the case (the 1990s Massachusetts release and the Cambridge voter roll), the evidence (87%, then Golle&rsquo;s 63%), and why it matters (the same three fields sit in most datasets). Both percentages measure uniqueness in the population, not how many people any given release lets an attacker re-identify.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Latanya Sweeney joined a "de-identified" Massachusetts hospital release with the Cambridge voter roll on ZIP code, birth date, and sex, and pulled out the governor's records. Her 2000 estimate: those three fields were unique for 87% of Americans on 1990 census data. Golle's 2006 re-estimate on 2000 data gave 63%, still a majority.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Background.</strong> In the mid-1990s the Massachusetts Group Insurance Commission (GIC) released "de-identified" hospital records of state employees to researchers, with names, addresses, and Social Security numbers removed but ZIP code, birth date, and sex retained. Latanya Sweeney, then a graduate student at MIT, showed that this was not anonymous.</p>
+<p><strong>Research setup and how it was verified.</strong> Two separate pieces of work are on the slide. <em>The linkage:</em> Sweeney bought the Cambridge, Massachusetts voter roll for about twenty dollars, which listed name, address, ZIP, birth date, and sex, and joined it with the GIC data on {ZIP, birth date, sex}. <em>The population estimate:</em> using 1990 US Census summary tables, she computed how many Americans are the only person in their ZIP code with a given birth date and sex; the 87% figure (216 of 248 million) is that estimate. Philippe Golle (PARC) repeated the estimate with Census 2000 data in 2006 and obtained 63%, attributing the drop to a different treatment of the census tables rather than to real demographic change.</p>
+<p><strong>What happened.</strong> Governor William Weld had collapsed at a public event and been hospitalized; his records were in the GIC release. In the Cambridge voter list, six people shared his birth date, three were men, and only one lived in his 5-digit ZIP code. Sweeney reportedly mailed the governor his own records. The GIC case became the standard illustration that removing direct identifiers is not anonymization.</p>
+<p><strong>Technical connection.</strong> Quasi-identifiers and linkage: attributes that are harmless alone become a key when combined and joined against a public identified table. Sweeney's remedy, $k$-anonymity (2002), guarantees that each record shares its quasi-identifier values with at least $k-1$ others in the released table; it is a property of one table and says nothing about attackers with other side information, which is the gap differential privacy was designed to close.</p>
+<p><strong>What the evidence shows, and does not.</strong> Confirmed: the Weld linkage is documented by Sweeney herself and the 87% and 63% are published estimates with stated methods. Not shown: that 87% of people can be re-identified from any given release (the estimate is about uniqueness in the population, and a real attacker also needs an identified table with the same fields), nor that the two estimates disagree about the world: they differ in method, and both leave a majority of the population unique on three fields. Sweeney's Weld account has been questioned in later commentary for omitting that Weld's hospitalization was public news, which made him easier to find than a random record; the uniqueness argument does not depend on that.</p>
+<p><strong>Status (as of 2026-09).</strong> Both papers are widely cited; $k$-anonymity remains in use in health-data release and is the formal target of many de-identification standards. The GIC release itself is historical.</p>
+<p><strong>Teaching cue.</strong> Ask how many students in the room share a birth date; then add ZIP code. The 87% becomes intuitive once the birthday-paradox intuition runs in reverse.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://dataprivacylab.org/projects/identifiability/paper1.pdf">Sweeney, "Simple Demographics Often Identify People Uniquely," Carnegie Mellon University, Data Privacy Working Paper 3, 2000</a> — the 87% estimate and its method.</li>
+<li><a href="https://dataprivacylab.org/dataprivacy/projects/kanonymity/kanonymity.pdf">Sweeney, "k-Anonymity: A Model for Protecting Privacy," Int. J. Uncertainty, Fuzziness and Knowledge-Based Systems 10(5), 2002</a> — the Weld/GIC/Cambridge voter-list linkage is described in the introduction; the formal $k$-anonymity model.</li>
+<li><a href="https://crypto.stanford.edu/~pgolle/papers/census.pdf">Golle, "Revisiting the Uniqueness of Simple Demographics in the US Population," WPES 2006</a> — the 63% re-estimate on Census 2000 data.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S14">
+<h2>Netflix and AOL: Linkage Wins</h2>
+<p class="msg"><span class="kt">Message:</span> Two 2006 releases replaced names with numbers and were both re-identified. In sparse data the content itself is the identifier: a few Netflix ratings with dates matched public IMDb reviews, and AOL search queries led reporters to one user.</p>
+<p><strong>Reading the slide.</strong> Left column: three ratings by Netflix user #1337 (film, date, stars); right column: three IMDb reviews by &ldquo;jane_d&rdquo; with the same films and dates; the conclusion line reads #1337 = jane_d. These rows are illustrative, not real records. The callouts give the two releases (100M ratings from about 480,000 subscribers; 20M queries from 650,000+ users), how each failed, and the consequences. The paper measured uniqueness on the released Netflix data and demonstrated the IMDb match for two users only; how many subscribers were actually re-identified was never measured.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Two 2006 releases, both "anonymized" by replacing names with numbers, both broken. Netflix published 100 million ratings from about 480,000 subscribers; a few ratings with rough dates identify a record, and public IMDb reviews supplied the names. AOL published 20 million search queries from 650,000 users; the queries themselves led a reporter to one user's door. AOL pulled the file within days and its CTO resigned; Netflix settled a lawsuit and cancelled its sequel contest.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Background.</strong> Two 2006 releases by companies that believed replacing names with numbers was enough. Netflix published a dataset for a public recommendation contest; AOL published search logs for research. Neither release contained a name.</p>
+<p><strong>Research setup and how it was verified.</strong> <em>Netflix.</em> In October 2006 Netflix released 100,480,507 ratings by 480,189 subscribers (about 500,000 in round numbers) on 17,770 films, with subscriber IDs randomized and some ratings perturbed, as the Netflix Prize training set. Narayanan and Shmatikov (UT Austin) built a scoring attack that matches a record against noisy partial knowledge, weighting rare films more, and measured it on the released data itself: with 8 ratings (2 of which may be wrong) and dates known to within 14 days, 99% of records are uniquely identified; with 2 ratings and 3-day dates, 68%. To show that such knowledge exists in public, they compared the data with IMDb, where users post ratings under their names. Because IMDb's terms of service forbid crawling, they used only a few dozen IMDb users and report identifying the Netflix records of two of them with high confidence. <em>AOL.</em> On 4 August 2006 AOL Research posted about 20 million queries from over 650,000 users over three months, with each user replaced by a number. Two New York Times reporters read the queries of user No. 4417749 (searches for people with a surname, a town, medical conditions, a dog) and, with her permission, identified Thelma Arnold of Lilburn, Georgia. The story ran on 9 August.</p>
+<p><strong>What happened.</strong> AOL took the file down by 7 August, but copies were already mirrored. AOL apologized, dismissed the researcher and a supervisor, and its chief technology officer, Maureen Govern, resigned on 21 August 2006. A class action followed in September 2006 and settled in 2013 for <span>&#36;</span>5 million. Netflix awarded the <span>&#36;</span>1 million prize in September 2009; on 17 December 2009 four subscribers sued under the Video Privacy Protection Act, and after the FTC raised concerns Netflix cancelled the announced second contest on 12 March 2010 and settled the suit on 19 March 2010.</p>
+<p><strong>Technical connection.</strong> Both are <em>cross-dataset linkage</em>, but they differ in the key. Netflix: the record is high-dimensional and sparse, so a handful of (film, date, rating) triples is unique, and any public trace of the same person's taste (IMDb) is the identified table. AOL: the "anonymous" content <em>is</em> the identifier, because people search for their own names, streets, and problems. Both show that the failure is a property of the data, not of the missing name column, which is why differential privacy is defined as a property of the release mechanism rather than of the table.</p>
+<p><strong>What the evidence shows, and does not.</strong> Confirmed: the Netflix uniqueness statistics are measured on the actual released data; the IMDb linkage was demonstrated for two specific users. Not shown: how many Netflix subscribers were actually re-identified by anyone (the authors explicitly refuse to estimate a percentage of IMDb users at risk). For AOL, the Times confirmed one identity with the person's consent; the number of users identifiable from the logs was never measured. The slide's table rows are illustrative, not real records.</p>
+<p><strong>Status (as of 2026-09).</strong> Both datasets still circulate as research mirrors. The Netflix settlement terms were not disclosed. Neither company has published a comparable raw dataset since.</p>
+<p><strong>Teaching cue.</strong> Have students name three films they rated online last year with approximate dates. The point lands when they realize that this is already enough under the paper's 99% result.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/cs/0610105">Narayanan and Shmatikov, "Robust De-anonymization of Large Sparse Datasets," IEEE S&amp;P 2008 (arXiv cs/0610105, first posted 2006)</a> — primary source; §5 for the 8-rating / 14-day / 99% and 2-rating / 68% statistics, §6 for the IMDb experiment and its deliberately small sample.</li>
+<li><a href="https://www.nytimes.com/2006/08/09/technology/09aol.html">Barbaro and Zeller, "A Face Is Exposed for AOL Searcher No. 4417749," The New York Times, 9 Aug 2006</a> — the AOL re-identification, done with the subject's consent.</li>
+<li><a href="https://en.wikipedia.org/wiki/AOL_search_log_release">Wikipedia, "AOL search log release"</a> — secondary; collects the release date, takedown, the 21 Aug 2006 CTO resignation (Reuters), and the 2013 settlement (MediaPost) with links to the original reports.</li>
+<li><a href="https://en.wikipedia.org/wiki/Netflix_Prize">Wikipedia, "Netflix Prize"</a> — secondary; the 17 Dec 2009 lawsuit (Wired), the 12 Mar 2010 cancellation of the second contest (Netflix blog, archived), and the 19 Mar 2010 settlement, with links to the originals.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S15">
+<h2>02 — How Leakage Is Measured</h2>
+<p class="msg"><span class="kt">Message:</span> Section 02 turns the hunch that models leak into a number, using concrete attacks that quantify leakage instead of just worrying about it.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Second section. We turn the hunch that "models leak" into a number, using concrete attacks.</p>
+</div>
+</article>
+
+<article data-slide-id="S16">
+<h2>The Attacker's Toolkit</h2>
+<p class="msg"><span class="kt">Message:</span> Four standard probes of what a model leaks: membership inference, model inversion, extraction and gradient leakage. They are the standard toolkit, each with its own question, not a complete list of every privacy threat.</p>
+<p><strong>Reading the slide.</strong> Four boxes, one per attack, each with its question: membership inference (was this record in training?), model inversion (rebuild a typical input), extraction (make the model emit memorized text), gradient leakage (invert a shared update). The Technical depth states what each attack is given and what it recovers.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Four standard probes: membership inference (was this in training?), model inversion (rebuild a typical input), extraction (emit memorized text), and gradient leakage (invert a shared update).</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<ul>
+<li><strong>Membership inference:</strong> given a record $x$ and (black-box) access to $\theta$, decide whether $x$ was in the training set (Shokri et al. 2017).</li>
+<li><strong>Model inversion:</strong> given $\theta$ and a target label (e.g. a person's name in a face classifier), reconstruct a representative input for that label by exploiting the model's confidence outputs (Fredrikson et al. 2015).</li>
+<li><strong>Extraction:</strong> craft prompts that make a generative model emit memorized training sequences verbatim (Carlini et al. 2021).</li>
+<li><strong>Gradient leakage:</strong> given a gradient $g = \nabla_\theta \mathcal L(\theta; x, y)$ shared during distributed training, invert it to recover the private input $(x, y)$ (Zhu et al. 2019).</li>
+</ul>
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1610.05820">Shokri, Stronati, Song, Shmatikov, "Membership Inference Attacks against Machine Learning Models" (IEEE S&amp;P 2017)</a></li>
+<li><a href="https://www.cs.cmu.edu/~mfredrik/papers/fjr2015ccs.pdf">Fredrikson, Jha, Ristenpart, "Model Inversion Attacks that Exploit Confidence Information and Basic Countermeasures," CCS 2015</a></li>
+<li><a href="https://arxiv.org/abs/2012.07805">Carlini et al., "Extracting Training Data from Large Language Models," USENIX Security 2021</a></li>
+<li><a href="https://arxiv.org/abs/1906.08935">Zhu, Liu, Han, "Deep Leakage from Gradients," NeurIPS 2019</a></li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S17">
+<h2>Membership Inference</h2>
+<p class="msg"><span class="kt">Message:</span> Membership inference asks one question: was this specific record used to train the model? It is a useful stress test, not a certificate: a statistically supported attack advantage is evidence of leakage in the tested setup, one positive flag can be wrong, and failing to detect leakage certifies nothing.</p>
+<p><strong>Reading the slide.</strong> The diagram (Shokri et al. 2017, Fig. 1) runs left to right: a record is sent to the target model, the model returns its prediction vector, and an attack model reads that vector and outputs &ldquo;in training set&rdquo; or &ldquo;not&rdquo;. The attacker needs only black-box query access. The text box adds the reason the single bit matters: if the training cohort is defined by something sensitive (a diagnosis, a trial), membership alone is the secret. &ldquo;Positive&rdquo; here means an attack that beats chance across many evaluated records, not one record flagged &ldquo;in&rdquo;: a single flag can be a false positive.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>A membership inference attack asks one crisp question: was this specific record used to train the model? It is the simplest leak to measure, and it works best as a stress test. If an attack achieves a statistically supported advantage over chance, that is evidence of leakage in the tested setup; any single record flagged as a member can still be a false positive. And if no attack succeeds, that is not a privacy certificate, because it only speaks for the attacks that were tried. And when the training cohort is defined by something sensitive, a diagnosis or a trial, that single yes-or-no bit is already the whole secret. The mechanics of the attack, from the 2008 genome-study case to likelihood-ratio attacks on neural networks, get a full lecture of their own.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>Membership-inference game</strong> (formulation: course notes). A challenger flips $b \sim \mathrm{Bernoulli}(1/2)$; if $b = 1$ it trains $\theta$ on a dataset containing the target $x$, if $b = 0$ on the same dataset without $x$. The adversary sees $\theta$ (or query access) and $x$, and outputs $\hat b$. Its <em>advantage</em> is $\mathrm{TPR} - \mathrm{FPR} = \Pr[\hat b = 1 \mid b = 1] - \Pr[\hat b = 1 \mid b = 0]$. Shokri et al. instantiate the attack by training "shadow models" on data like the target's, then training a classifier to distinguish member from non-member prediction vectors.</p>
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>DP bounds every membership test</strong> (hypothesis-testing view; stated in the privacy course dp2 deck, citing Wasserman &amp; Zhou, "A Statistical Framework for Differential Privacy," JASA 2010). If $M$ is $\varepsilon$-DP, then any test distinguishing neighbors $D$ (with Alice) from $D'$ (without) with false-alarm probability $q$ and miss probability $p$ satisfies
+$$1 \le p + e^{\varepsilon} q \qquad\text{and}\qquad 1 \le q + e^{\varepsilon} p.$$
+<em>Proof.</em> Let $T$ be the test's rejection region (outputs on which it says "Alice is in"). By $\varepsilon$-DP, $1 - p = \Pr[M(D) \in T] \le e^{\varepsilon} \Pr[M(D') \in T] = e^{\varepsilon} q$, so $1 \le p + e^{\varepsilon} q$; swapping the roles of $D, D'$ gives the second inequality. $\blacksquare$ (proof: privacy course 01-dp, dp2 deck)</p>
+<p>Consequence: with small $\varepsilon$, no attacker — regardless of side information — can be simultaneously sensitive and specific. This is why DP bounds membership-inference advantage for the protected unit; it does not reduce that advantage to zero.</p>
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1610.05820">Shokri et al., "Membership Inference Attacks against Machine Learning Models" (IEEE S&amp;P 2017)</a> — the shadow-model attack that started the field.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S18">
+<h2>Model Inversion</h2>
+<p class="msg"><span class="kt">Message:</span> A face-recognition model&rsquo;s confidence scores can be inverted: given only a person&rsquo;s name and query access, the 2015 attack reconstructed a recognizable image of that person from the model.</p>
+<p><strong>Reading the slide.</strong> Left: the face reconstructed by model inversion from the model&rsquo;s confidence outputs; right: the victim&rsquo;s training photo (Fredrikson et al. 2015, Fig. 1). The two bullets give the attack&rsquo;s input (a name and access to the model) and output (a recognizable image). The reconstruction is a typical image of the person&rsquo;s class, not a copy of the training photo, and the result is for the face-recognition models in that paper.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Fredrikson and colleagues turned a model's confidence scores into a reconstructed face: given a name and access to the model, output a recognizable image of that person.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>Model inversion as optimization</strong> (formulation: course notes, following Fredrikson et al.): for a classifier $f_\theta$ with a target class $y$ (a person's name), reconstruct
+$$\hat x \;=\; \arg\max_{x} \; f_\theta(x)_y,$$
+i.e. gradient ascent in <em>input</em> space on the confidence assigned to the target class, optionally with an image prior. The output is not a training image, but a class-representative reconstruction — for a face classifier trained on one person per class, that is a recognizable face.</p>
+<h3>References</h3>
+<ul>
+<li><a href="https://www.cs.cmu.edu/~mfredrik/papers/fjr2015ccs.pdf">Fredrikson, Jha, Ristenpart, "Model Inversion Attacks that Exploit Confidence Information and Basic Countermeasures," CCS 2015</a> — recovers recognizable face images given only a name and model access; source of the slide's figure.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S19">
+<h2>When Leakage Meets Law</h2>
+<p class="msg"><span class="kt">Message:</span> Memorization is now a courtroom exhibit: The New York Times&rsquo; 2023 lawsuit shows GPT-4 continuing Times articles nearly word for word. OpenAI disputes how those outputs were obtained, and as of 2026-09 there is no ruling on the merits.</p>
+<p><strong>Reading the slide.</strong> The image is one page of the complaint&rsquo;s exhibit: GPT-4&rsquo;s output on the left, the original Times article on the right, matching text in red. The three callouts give what happened (December 2023, S.D.N.Y.), what the complaint alleges (marked as an allegation that OpenAI disputes), and the status as of 2026-09. The exhibit shows near-verbatim overlap for the prompts the plaintiffs chose; it does not settle whether training was fair use, which is the legal question.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>In December 2023 The New York Times sued Microsoft and OpenAI. The complaint's exhibits show GPT-4 continuing Times articles nearly word for word; the slide reproduces one page, with matching text in red. OpenAI disputes how those outputs were obtained. As of September 2026 the case has survived a motion to dismiss and finished summary-judgment briefing, with no ruling on the merits.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Background.</strong> The New York Times Company sued Microsoft and the OpenAI entities in the Southern District of New York on 27 December 2023 (No. 1:23-cv-11195) for copyright infringement, alleging that Times articles were used to train GPT models and that the models reproduce them. It is the highest-profile of a group of news-publisher suits later coordinated before the same judge.</p>
+<p><strong>Research setup and how it was verified.</strong> This is litigation, not a controlled study. The "method" is the plaintiff's own prompting of GPT-4 and the Browse-with-Bing feature, documented as exhibits; the complaint does not disclose the exact prompts or how many attempts preceded each successful example, and the defendants dispute that the prompts were ordinary use. Verification for this note means checking the filings themselves (complaint and exhibits, the motion-to-dismiss opinion, the docket) rather than any peer-reviewed measurement; no court has yet made a finding about how the outputs were produced.</p>
+<p><strong>What happened.</strong> The evidence in the complaint is not an academic experiment but the same kind of extraction slides S07&ndash;S10 describe. Exhibit J of the complaint shows about a hundred examples in which GPT-4, given the opening of a Times article, continued with text matching the article; the slide reproduces one page (a 2019 investigation into New York taxi-medallion loans) with the model output on the left and the article on the right, matches in red. The complaint also shows the Browse feature returning paywalled text and the model attributing invented text to the Times. OpenAI's public response called the regurgitation examples a rare bug produced by lengthy adversarial prompting and argued fair use.</p>
+<p><strong>Technical connection.</strong> The case turned memorization from a research finding into a pleaded fact: the complaint calls it "memorization" and uses verbatim overlap as proof of copying. Whether that overlap results from ordinary training on public text, and whether such training is fair use, is the legal question; whether the model contains the text is the technical one, and slides S07&ndash;S10 show it can.</p>
+<p><strong>What the evidence shows, and does not.</strong> Confirmed: the exhibits exist and are the plaintiff's own outputs; the court has allowed the core copyright claims to proceed. Not confirmed: that the outputs were obtained by ordinary use (OpenAI says the prompts were adversarial and included long excerpts), that the reproduction is infringing rather than fair use, or the extent of memorization across the corpus. Everything in the callouts labeled "according to the complaint" is an allegation, not a finding.</p>
+<p><strong>Status (as of 2026-09).</strong> Judge Stein largely denied the motions to dismiss on 26 March 2025, letting the direct and contributory copyright claims proceed. Discovery included contested orders in late 2025 and January 2026 over the preservation and production of ChatGPT output logs. Summary-judgment briefing closed in early April 2026. As of September 2026 there is no ruling on the merits and no trial date this note can cite; re-check the docket before teaching.</p>
+<p><strong>Teaching cue.</strong> Show the red text and ask: what would the defence need to show for this exhibit not to prove copying? The answers (prompting with the article itself, fair use, the text being widely republished) are exactly the "discoverable versus extractable" distinction the memorization lecture develops.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://nytco-assets.nytimes.com/2023/12/NYT_Complaint_Dec2023.pdf">The New York Times Co. v. Microsoft Corp. et al., Complaint, S.D.N.Y. No. 1:23-cv-11195 (27 Dec 2023)</a> — primary source; the slide is from Exhibit J (p. 30 of the exhibit as filed).</li>
+<li><a href="https://www.courtlistener.com/docket/68117049/the-new-york-times-company-v-microsoft-corporation/">CourtListener docket, No. 1:23-cv-11195</a> — free docket mirror for the motion-to-dismiss opinion (Mar 2025), the log-preservation orders, and the summary-judgment briefing; check here for status before teaching.</li>
+<li><a href="https://openai.com/index/openai-and-journalism/">OpenAI, "OpenAI and journalism" (8 Jan 2024)</a> — the defendant's public response: regurgitation described as a rare bug, fair-use position.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S20">
+<h2>Regulators Step In</h2>
+<p class="msg"><span class="kt">Message:</span> Privacy law applies to training data when it relates to identifiable people. Italy shows two separate stages with different endings: the 2023 ChatGPT suspension ended when OpenAI changed notices and controls, while the separate 2024 fine of 15 million euros was annulled by a Rome court in March 2026.</p>
+<p><strong>Reading the slide.</strong> Read the timeline left to right: 31 March 2023, the Garante suspends ChatGPT&rsquo;s processing of Italian data; 28 April 2023, service restored after notices, an opt-out and age checks; December 2024, a separate proceeding ends in a &euro;15M fine for the 2023 processing; March 2026, a Rome court annuls the fine (status as of 2026-09). The notes under it add the GDPR right to erasure (not absolute) and the EU AI Act&rsquo;s training-data documentation duties. Keep the two proceedings apart: the annulment concerns the fine, not the 2023 measures.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Training data can be personal data under GDPR when they relate to identified or identifiable people, and Italy became an early test case of what that means for a chatbot, in two separate stages. In March 2023 the Garante temporarily blocked ChatGPT; four weeks later, after OpenAI added notices, an opt-out, and an age check, service resumed. In a separate proceeding the Garante fined OpenAI 15 million euros in late 2024; in March 2026 a Rome court annulled that fine. The 2023 measures were never overturned. GDPR also grants a right to erasure, and the EU AI Act adds training-data documentation duties.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Background.</strong> Under the GDPR, personal data scraped from the web to train a model is still personal data, and each processing needs a legal basis, transparency, and safeguards for minors. Italy's data-protection authority, the Garante per la protezione dei dati personali, was the first regulator to act against ChatGPT. The story has two separate stages that are easy to conflate.</p>
+<p><strong>Research setup and how it was verified.</strong> This is regulatory and judicial record, not a research result. The primary sources are the Garante's own published measures (each with a docweb number), OpenAI's public statements, and the Rome court's judgment, of which only the operative part had been published when this note was verified.</p>
+<p><strong>What happened.</strong> <em>Stage 1, the 2023 temporary limitation.</em> On 30 March 2023, after a 20 March data breach that exposed some users' chat titles and payment details, the Garante ordered an immediate temporary limitation on OpenAI's processing of Italian users' data (no legal basis for training on personal data, no notice to users, inaccurate outputs, no age gate). OpenAI geoblocked Italy on 31 March. On 11 April the Garante listed the conditions for lifting the measure; on 28 April 2023 it announced that ChatGPT was available again after OpenAI published a privacy notice, an online form for Europeans (users and non-users) to object to processing and to request correction or deletion, and an age gate. The 2023 stage therefore ended by compliance, in four weeks, with no court involved. <em>Stage 2, the 2024 fine.</em> The Garante continued its investigation and on 2 November 2024 adopted decision no. 755 (announced 20 December 2024): a <span>&#8364;</span>15 million fine and a six-month public information campaign, for processing personal data for training without an adequate legal basis, transparency failures, failure to notify the March 2023 breach, and lack of age verification. OpenAI appealed to the Tribunale di Roma under Article 152 of the Italian privacy code. On 18 March 2026 the court published judgment no. 4153/2026 upholding OpenAI's opposition and annulling the fine; the Garante then removed decision no. 755 from its website with a notice citing the judgment.</p>
+<p><strong>Technical connection.</strong> Both stages rest on the same technical fact this lecture is about: training data contain personal data, and a trained model is a processing of them. The 2023 remedies (notice, objection, deletion requests) are procedural; they do not establish removal of memorized information from an already trained model, and no weight-level measurement was cited in either proceeding, which is why the unlearning lecture treats "right to erasure" against a trained model as an open technical problem.</p>
+<p><strong>What the evidence shows, and does not.</strong> Confirmed: the 2023 limitation and its lifting by compliance; the 2024 fine and its 2026 annulment at first instance. What the annulment does <em>not</em> mean: it does not undo the 2023 measures, which were never before a court, and it does not decide whether web-scraped training is lawful in general. The court's written reasons had not been analysed in the sources checked here, so the grounds for annulment should be described as unknown, not as a finding that OpenAI complied. Whether the Garante has appealed to the Court of Cassation is not established in these sources.</p>
+<p><strong>Status (as of 2026-09).</strong> ChatGPT has operated in Italy continuously since 28 April 2023. The fine is annulled at first instance as of March 2026; appeal status unverified as of September 2026. The EU AI Act's general-purpose-model obligations, including training-data summaries, apply since 2 August 2025 and run in parallel to GDPR enforcement.</p>
+<p><strong>Teaching cue.</strong> Draw the timeline as two bars, not one: a four-week suspension that ended in compliance, and a separate two-year enforcement action that ended, for now, in court. Ask which of the two the class had heard of, and which one changed what users can do.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · legal frame</h3>
+<p><strong>Legal frame.</strong> The Garante acted under the GDPR. The 30 March 2023 order cites Articles 5, 6, 8, 13 and 25 (principles and legal basis, children's consent, information to data subjects, data protection by design). The 2024 fine, per the Garante's press release, rests on failure to notify the March 2023 breach, training on personal data without an adequate legal basis, transparency failures, and lack of age verification. The stage-by-stage record is in the case background above.</p>
+<p><strong>GDPR.</strong> Article 17 grants the right to erasure ("right to be forgotten"), the legal pressure behind machine unlearning (slide S63). It is not absolute: Article 17(3) lists exceptions where processing is necessary for freedom of expression and information, a legal obligation or public-interest task, public health, archiving or scientific, historical or statistical research purposes, or legal claims. Whether, and how, erasure applies to a <em>trained model's weights</em> (as opposed to the training dataset) is contested: regulators and commentators disagree on whether weights "contain" personal data and on what deletion would require, and no court ruling settles it as of 2026-09. GDPR fines scale up to 4% of global annual revenue.</p>
+<p><strong>EU AI Act.</strong> Regulation (EU) 2024/1689; its obligations for general-purpose AI models (training-data documentation among them) apply from August 2, 2025.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9870832">Garante, Provvedimento del 30 marzo 2023 [9870832]</a> — the temporary limitation order (primary).</li>
+<li><a href="https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9870847">Garante, press release of 31 March 2023 [9870847]</a> — announcement of the limitation, with English version.</li>
+<li><a href="https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9874702">Garante, Provvedimento dell'11 aprile 2023 [9874702]</a> — the conditions for lifting the measure.</li>
+<li><a href="https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9881490">Garante, press release of 28 April 2023 [9881490]</a> — ChatGPT available again in Italy; lists the measures OpenAI implemented (primary).</li>
+<li><a href="https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/10085432">Garante, press release of 20 December 2024 [10085432] on decision no. 755 of 2 November 2024</a> — the <span>&#8364;</span>15 million fine; the page now carries the notice that the decision was removed following Tribunale di Roma judgment no. 4153/2026 (published 18 March 2026), which upheld OpenAI's opposition (primary for both the fine and the annulment notice).</li>
+<li><a href="https://www.altalex.com/documents/news/2026/03/27/openai-tribunale-roma-annulla-sanzione-garante-privacy">Altalex, "OpenAI, il Tribunale di Roma annulla la sanzione del Garante Privacy" (27 Mar 2026)</a> — legal-press report of the annulment; notes that the written reasons were not yet available (secondary).</li>
+<li><a href="https://gdpr-info.eu/art-17-gdpr/">GDPR Article 17, right to erasure</a> — legal text.</li>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">Regulation (EU) 2024/1689 (AI Act), EUR-Lex</a> — official text; GPAI obligations apply from 2 August 2025.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S21">
+<h2>Can We Do Better?</h2>
+<p class="msg"><span class="kt">Message:</span> Every attack so far assumes a specific adversary. What we want instead is a guarantee against any attacker, known or future, with any side knowledge, and that is what differential privacy promises.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Every attack so far targets a specific adversary. What we really want is a guarantee against any attacker, known or future, with any side knowledge. That is what differential privacy promises.</p>
+</div>
+</article>
+
+<article data-slide-id="S22">
+<h2>Four Different Privacy Questions</h2>
+<p class="msg"><span class="kt">Message:</span> &ldquo;Is it private?&rdquo; is four different questions, each with its own control: encryption, access control, confidential computing, and differential privacy. DP answers only the last one, what an output reveals about one person, and does not replace the other three.</p>
+<p><strong>Reading the slide.</strong> Four boxes, each a control with the question it answers: encryption (who can read the bytes in transit or at rest?), access control (who may query the data or the model?), confidential computing (who can see data while it is processed? Apple&rsquo;s Private Cloud Compute is the example), differential privacy (what does the output reveal about any one person, whoever is asking?). A system can pass the first three and still leak through its outputs.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Before the definition, one clarification that saves many arguments later. "Is it private?" is four different questions. Who can read the bytes in transit or at rest: encryption. Who is allowed to query the data or the model: access control. Who can see the data while it is being processed: confidential computing, which is what Apple's Private Cloud Compute is about. And what does the output itself reveal about any one person, whoever is asking: that is differential privacy, and only that. A system can pass the first three and still leak through its outputs, and DP does nothing for the first three.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional</h3>
+<p><strong>Threat models, side by side.</strong> Encryption protects against an adversary who observes ciphertext without the key; access control against an adversary without credentials; confidential computing (trusted execution environments with remote attestation) against an adversary who controls the host, including the cloud operator. All three are <em>access</em> controls: they decide who sees the data. Differential privacy assumes the adversary sees the output legitimately, with arbitrary side information, and bounds what that output reveals about one record. Formally it is a property of the mechanism $M$, quantified over all neighboring inputs and all output events, and it says nothing about who may call $M$. Conversely, a fully attested, encrypted pipeline that releases an exact count is $\varepsilon = \infty$: it gives the querier everything the output contains.</p>
+<p>The four questions reappear at the end of the lecture: Apple's Private Cloud Compute (question three) and DP-trained models (question four) are complementary, and the boardroom-questions slide (S67) asks which controls cover the first three because DP covers none of them.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://security.apple.com/blog/private-cloud-compute/">Apple Security Research, "Private Cloud Compute" (10 June 2024)</a> — the confidential-computing example named on the slide; the slide S64 entry has the details.</li>
+<li><a href="https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf">Dwork and Roth, The Algorithmic Foundations of Differential Privacy (2014), §1–2</a> — the "promise" of DP stated as a property of the output distribution, independent of access.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S23">
+<h2>03 — Differential Privacy</h2>
+<p class="msg"><span class="kt">Message:</span> Section 03 introduces differential privacy: a promise made to each individual, written as a property of the algorithm, which turns privacy from a hope into something that can be proved.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Third section. Differential privacy is a promise made to each individual, expressed as a property of the algorithm.</p>
+</div>
+</article>
+
+<article data-slide-id="S24">
+<h2>A 2006 Idea</h2>
+<p class="msg"><span class="kt">Message:</span> Differential privacy (Dwork, McSherry, Nissim and Smith, 2006) is a mathematical definition, not a patch or a heuristic: an algorithm provably has the property or lacks it.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Differential privacy, introduced by Dwork and colleagues in 2006, is a mathematical definition of privacy. Not a patch or a heuristic, but a property an algorithm provably has or lacks.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<p>The attribution, precisely: pure $\varepsilon$-DP and the Laplace mechanism are from Dwork, McSherry, Nissim, and Smith, "Calibrating Noise to Sensitivity in Private Data Analysis" (TCC 2006). The $(\varepsilon,\delta)$ relaxation is from Dwork, Kenthapadi, McSherry, Mironov, and Naor, "Our Data, Ourselves: Privacy via Distributed Noise Generation" (EUROCRYPT 2006). The standard textbook treatment is Dwork &amp; Roth (2014), free online.</p>
+<ul>
+<li><a href="https://doi.org/10.1007/11681878_14">Dwork, McSherry, Nissim, Smith, "Calibrating Noise to Sensitivity in Private Data Analysis," TCC 2006</a> — $\varepsilon$-DP and the Laplace mechanism.</li>
+<li><a href="https://doi.org/10.1007/11761679_29">Dwork, Kenthapadi, McSherry, Mironov, Naor, "Our Data, Ourselves," EUROCRYPT 2006</a> — the $(\varepsilon,\delta)$ relaxation.</li>
+<li><a href="https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf">Dwork &amp; Roth, "The Algorithmic Foundations of Differential Privacy" (2014), free PDF</a> — the reference text for everything in this lecture.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S25">
+<h2>The Core Promise</h2>
+<p class="msg"><span class="kt">Message:</span> The promise in one line: whether or not you are in the data barely changes what the algorithm releases; whatever it outputs, it would have output almost the same thing without you.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>The promise in one line: your presence in the data barely changes what comes out. Whatever the algorithm releases, it would have released almost the same thing without you.</p>
+</div>
+</article>
+
+<article data-slide-id="S26">
+<h2>Two Worlds</h2>
+<p class="msg"><span class="kt">Message:</span> Differential privacy compares two worlds that differ in one person, Alice in the data and Alice out, run through the same algorithm, and demands that the two outputs look alike.</p>
+<p><strong>Reading the slide.</strong> Two rows: data with Alice &rarr; algorithm &rarr; output A, and data without Alice &rarr; the same algorithm &rarr; output B. The left bracket marks that the inputs differ in one person; the right bracket marks that the outputs must look alike. &ldquo;Look alike&rdquo; is made precise on slides S31 and S38.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Picture two datasets, one with Alice and one without. Run the same algorithm on both. DP demands that outputs A and B look alike.</p>
+</div>
+</article>
+
+<article data-slide-id="S27">
+<h2>Plausible Deniability</h2>
+<p class="msg"><span class="kt">Message:</span> Under pure DP ($\delta = 0$), every output the world with Alice produces, the world without her produces almost as often: the two probabilities are within a factor $e^{\varepsilon}$. An attacker&rsquo;s odds that Alice was in the data move by at most that factor, so with small $\varepsilon$ the release adds only limited evidence about her participation. Approximate DP ($\delta &gt; 0$) does not give this every-output bound.</p>
+<p><strong>Reading the slide.</strong> Start from the released number, &ldquo;41.3% say yes&rdquo;. The lead line labels the case: pure DP, $\delta = 0$. The two bars are the probability of that exact output with Alice in the data and without her; pure DP caps their ratio at $e^{\varepsilon}$, for every possible output. The right side turns this into the attacker&rsquo;s odds that Alice was in the data: they move by at most $e^{\varepsilon}$, at most 2.7&times; at $\varepsilon = 1$. The guarantee is per protected unit (here, Alice&rsquo;s record) and per release, and it compares the two adjacent datasets, with and without her record.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Make it concrete. The survey reports "41.3% say yes." Ask: how likely was that exact output if Alice was in the data, and how likely if she was not? In pure DP, with $\delta$ equal to zero, the two bars are within a factor $e^{\varepsilon}$ of each other, for every possible output. So an attacker who sees the output can update their odds that Alice participated by at most $e^{\varepsilon}$: at $\varepsilon = 1$, less than a factor of three. Alice can therefore say "I was never in that dataset," and with small $\varepsilon$ and $\delta$ zero this release adds only limited evidence about her participation. That sentence is the human meaning of the pure definition; with a positive $\delta$, a rare output can say more.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>Log-odds form of pure DP</strong> (source: lec02tech / privacy course): $M$ is $\varepsilon$-DP iff for all neighbors $D \sim D'$ and every output $y$,
+$$\left| \log \frac{\Pr[M(D) = y]}{\Pr[M(D') = y]} \right| \le \varepsilon.$$
+Bayesian reading of deniability: whatever prior odds an observer holds on "Alice is in the data" vs "Alice is not," seeing the output multiplies those odds by at most $e^{\varepsilon}$, since posterior odds = prior odds × likelihood ratio and the likelihood ratio is bounded by $e^{\pm\varepsilon}$. With $\varepsilon$ small, no output can make the observer much more confident than they already were — that is plausible deniability, quantified.</p>
+</div>
+</article>
+
+<article data-slide-id="S28">
+<h2>Future-Proof by Design</h2>
+<p class="msg"><span class="kt">Message:</span> DP makes no assumption about the attacker&rsquo;s side information: for the stated protected unit and $\varepsilon$, the bound holds whatever the attacker knows today or learns from databases released tomorrow, which is exactly what the de-anonymization cases lacked. The original release&rsquo;s guarantee remains, at the same protected unit and adjacency; extra releases about the same data need their own privacy accounting.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>DP makes no assumption about the attacker: any side information they have today, any database released tomorrow, the guarantee still holds. This is exactly what the de-anonymization stories lacked. One boundary: what still holds is the original release&rsquo;s guarantee, for the same protected unit; if the curator publishes more about the same people, those releases need their own privacy accounting.</p>
+</div>
+</article>
+
+<article data-slide-id="S29">
+<h2>A Warm-Up: Guess the Nationality</h2>
+<p class="msg"><span class="kt">Message:</span> An intuition pump for &ldquo;hard to tell apart&rdquo;: Korean and Japanese male heights overlap so much that one 171 cm person tells you almost nothing about which country they are from. Two close, wide distributions are hard to distinguish from one sample.</p>
+<p><strong>Reading the slide.</strong> The x-axis is height in cm. The two bells are the height distributions, Japan centred at 168 cm and Korea at 170 cm, each with a 10 cm spread (illustrative round figures for the analogy, not verified demographic measurements). The marker is the 171 cm person. At that height the two bells are almost equally tall: with equal priors the posterior for Korea is only about 51%. Separately, averaged over random people, the best possible guessing rule is right about 54% of the time. Both are derived in the Technical depth. This is an analogy for DP&rsquo;s two worlds, not a DP mechanism.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>An intuition pump. Take illustrative round numbers: male heights roughly $\mathcal{N}(170,10^2)$ in Korea and $\mathcal{N}(168,10^2)$ in Japan. You meet one 171 cm person; which country? The means differ by 2 cm while each spread is 10 cm, so the bells are nearly equally tall there: with equal priors you would be only about 51% confident in Korea. Even the best rule, averaged over everyone you might meet, is right only about 54% of the time, barely better than a coin flip.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>How much better than a coin flip?</strong> With equal priors on Korea ($\mathcal N(170, 10^2)$) and Japan ($\mathcal N(168, 10^2)$), the Bayes-optimal test is the likelihood-ratio test, which for equal variances thresholds at the midpoint: guess Korea iff $x \ge 169$. Its error probability, for a Korean sample $X \sim \mathcal N(170,10^2)$, is
+$$\Pr[X &lt; 169] = \Phi\!\left(\tfrac{169-170}{10}\right)$$
+$$= \Phi(-0.1) \approx 0.460,$$
+and by symmetry the same for the other class. So the best possible accuracy from one sample, averaged over random people, is $\Phi(0.1) \approx 54\%$ — barely above the 50% coin flip, as the slide claims. (derivation: course notes)</p>
+<p><strong>The particular 171 cm person is a different question.</strong> Average accuracy is not the confidence for one observation. With equal priors the posterior odds of Korea ($K$) against Japan ($J$) equal the likelihood ratio. Its log is $[(171-168)^2-(171-170)^2]/(2\cdot 10^2) = (9-1)/200 = 0.04$, so
+$$\frac{\Pr[K \mid 171]}{\Pr[J \mid 171]} = e^{0.04},$$
+hence $\Pr[\text{Korea} \mid 171] = 1/(1+e^{-0.04}) \approx 0.510$: about 51%, even closer to a coin flip than the 54% average, because 171 cm sits near the 169 cm threshold. (calculation: course notes; the distributions are illustrative.)</p>
+<p>This is the quantitative template for DP: privacy holds when the "with Alice" and "without Alice" output distributions are two close, wide bells, so that even the optimal distinguisher is near chance.</p>
+</div>
+</article>
+<article data-slide-id="S30">
+<h2>Randomness Is Required</h2>
+<p class="msg"><span class="kt">Message:</span> A deterministic release that depends on the data cannot be DP: for some pair of neighboring datasets, changing one record changes the output visibly. Randomness is what makes the two worlds overlap. (A constant output, which ignores the data, is trivially DP and tells you nothing about the data.)</p>
+<p><strong>Reading the slide.</strong> Left panel: a deterministic release gives two points, one for the world with Alice and one without; any gap between them is visible. Right panel: a randomized release gives two overlapping bells, and the overlap is what provides deniability. The slide&rsquo;s &ldquo;Data-dependent DP algorithms are randomized&rdquo; and the old key line &ldquo;no randomness, no privacy&rdquo; mean releases that depend on the data; noise alone does not make an algorithm DP, it has to be calibrated (slides S43, S48).</p>
+<div class="detail">
+<h3>Script</h3>
+<p>A deterministic release that actually depends on the data cannot be DP: the same input always gives the same output, so for some pair of neighboring datasets one changed record is detectable. Useful DP algorithms are therefore randomized; randomness is the source of deniability. Two caveats: a constant output is trivially DP but tells you nothing, and randomness alone is not enough, since the noise has to be calibrated.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>Theorem.</strong> No deterministic, non-constant mechanism is $\varepsilon$-DP for any finite $\varepsilon$.</p>
+<p><em>Proof.</em> Let $f$ be deterministic and non-constant, so there exist datasets $A, B$ with $f(A) \ne f(B)$. Transform $A$ into $B$ one record at a time; along this chain of neighboring datasets the value of $f$ must change at some step, so there exist <em>neighbors</em> $D \sim D'$ with $f(D) \ne f(D')$. Take $S = \{f(D)\}$. Then $\Pr[f(D) \in S] = 1$ while $\Pr[f(D') \in S] = 0$, so the ratio $\Pr[f(D) \in S] / \Pr[f(D') \in S]$ is infinite and no finite $\varepsilon$ satisfies the DP inequality. $\blacksquare$ (derivation: course notes, generalizing the deterministic-mean counterexample in privacy course dp2)</p>
+<p>Interpretation: for a neighboring pair where the output differs, an attacker who knows everyone's data except Alice's can compute the deterministic output under both hypotheses and tell with certainty which one holds. For a useful (non-constant) release, only randomness can prevent this, and only if it is calibrated.</p>
+</div>
+</article>
+
+<article data-slide-id="S31">
+<h2>Formal Definition</h2>
+<p class="msg"><span class="kt">Message:</span> The two-worlds promise as one inequality: for neighbouring datasets that differ in one person, every set of outcomes has probability at most $e^{\varepsilon}$ times its probability in the other world, plus a small slack $\delta$. Small $\varepsilon$ and $\delta$ mean the worlds look alike.</p>
+<p><strong>Reading the slide.</strong> In the boxed inequality, $D$ and $D'$ are neighbouring datasets: they differ in one person, the protected unit. $M$ is the randomized algorithm, $S$ any set of outputs, $\varepsilon$ the multiplicative allowance and $\delta$ an additive slack that should be tiny. Reading it: whatever an observer might look for in the output, its chance changes by at most a factor $e^{\varepsilon}$, plus $\delta$, when one person is added or removed. The guarantee is about $M$, not about one particular dataset, and it must hold for every neighbouring pair.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Here is the definition. For neighboring datasets $D, D'$ and every outcome set $S$, $\Pr[M(D)\in S]\le e^{\varepsilon}\Pr[M(D')\in S]+\delta$. The map $M$ is randomized; small $\varepsilon,\delta$ mean the two worlds look alike.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>$(\varepsilon,\delta)$-differential privacy</strong> (Dwork, Kenthapadi, McSherry, Mironov, Naor, EUROCRYPT 2006). A randomized mechanism $M : \mathcal D \to \mathcal Y$ is $(\varepsilon,\delta)$-DP if
+$$\forall\, D \sim D' \;\; \forall\, \text{measurable } S \subseteq \mathcal Y: \quad \Pr[M(D) \in S] \;\le\; e^{\varepsilon}\, \Pr[M(D') \in S] + \delta,$$
+where the probability is over $M$'s internal randomness only, and the condition is required for <em>every</em> neighboring pair and <em>every</em> event — a worst-case guarantee, with no distributional assumption on the data.</p>
+<p><strong>Pure $\varepsilon$-DP</strong> (Dwork, McSherry, Nissim, Smith, TCC 2006) is the case $\delta = 0$. Since neighboring is symmetric, pure DP is equivalent to the two-sided bound
+$$e^{-\varepsilon} \;\le\; \frac{\Pr[M(D) \in S]}{\Pr[M(D') \in S]} \;\le\; e^{\varepsilon}$$
+for all neighbors and all $S$ with nonzero denominator (source: privacy course dp2).</p>
+<p>Note the quantifier structure: DP is a property of the <em>algorithm</em> $M$, not of any particular dataset or output. That is what makes it provable.</p>
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>Convention used in this course (add/remove, "unbounded DP"):</strong> $D \sim D'$ iff $D'$ can be obtained from $D$ by adding or removing exactly one record, i.e. the multiset symmetric difference satisfies $|D \,\triangle\, D'| = 1$. This is the convention the deck and the tech supplement use ("take $D$, remove one row, get $D'$"); note $|D'| = |D| \pm 1$.</p>
+<p><strong>Alternative (replace, "bounded DP"):</strong> $D = (X_1,\dots,X_i,\dots,X_n)$ and $D' = (X_1,\dots,X_i',\dots,X_n)$ differ in one record's <em>value</em>, with $|D| = |D'| = n$. The privacy course (dp2) states this as its primary definition, with add/remove as the variant. The two are equivalent up to a factor of at most 2 in $\varepsilon$: a replacement is one removal followed by one addition, so an $\varepsilon$-DP mechanism under add/remove is $2\varepsilon$-DP under replace, by group privacy below.</p>
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>Group privacy</strong> (Dwork &amp; Roth 2014). If $M$ is $\varepsilon$-DP and $D, D''$ differ in at most $t$ records, then for every event $S$,
+$$\Pr[M(D) \in S] \;\le\; e^{t\varepsilon}\, \Pr[M(D'') \in S].$$
+<em>Proof.</em> Build a telescoping chain $D = D_0 \sim D_1 \sim \cdots \sim D_t = D''$ in which consecutive datasets are neighbors (change the differing records one at a time). Applying the DP inequality at each hop,
+$$\Pr[M(D_0) \in S] \le e^{\varepsilon} \Pr[M(D_1) \in S] \le e^{2\varepsilon} \Pr[M(D_2) \in S] \le \cdots \le e^{t\varepsilon} \Pr[M(D_t) \in S]. \;\blacksquare$$
+(proof: privacy course 01-dp, dp3 deck)</p>
+<p>Consequence: DP protects small groups at linearly degraded strength — a family of 4 under $\varepsilon = 0.5$ still has a factor-$e^{2} \approx 7.4$ guarantee, but for $t = 20$ the bound $e^{10}$ is vacuous. DP is an <em>individual</em>-level guarantee by design.</p>
+</div>
+</article>
+
+<article data-slide-id="S32">
+<h2>In Plain Words</h2>
+<p class="msg"><span class="kt">Message:</span> In words: when one person joins or leaves the data, the probability of any output changes by at most a factor $e^{\varepsilon}$, plus a tiny slack $\delta$. With small $\varepsilon$, read $e^{\varepsilon}$ as a multiplier near 1.</p>
+<p><strong>Reading the slide.</strong> The headline restates slide S31 in words; the three bullets name its three parts: the slack $\delta$, the change being one person joining or leaving, and &ldquo;every possible output&rdquo;. The footer gives the reading for small $\varepsilon$: $e^{\varepsilon}$ is close to 1, so one person can only nudge any outcome&rsquo;s probability by a small factor.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>In plain words: when one person joins or leaves, the probability of any output changes by at most a factor $e^{\varepsilon}$, plus a tiny slack $\delta$, for every possible output. Read $e^{\varepsilon}$ as "a multiplier near 1."</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>The slack $\delta$.</strong> In $(\varepsilon,\delta)$-DP, $\delta$ is additive slack on the probability-ratio guarantee: for every pair of neighbors $D \sim D'$ and every event (set of outputs) $S$, write $P = \Pr[M(D) \in S]$ and $P' = \Pr[M(D') \in S]$; then
+$$P \le e^{\varepsilon} P' + \delta.$$
+It is <em>not</em>, in general, the statement &ldquo;with probability $1-\delta$ the mechanism behaves as a pure $\varepsilon$-DP mechanism.&rdquo; The privacy-loss tail condition in the slide S39 entry (privacy loss exceeds $\varepsilon$ with probability at most $\delta$) is a <em>sufficient</em> condition for $(\varepsilon,\delta)$-DP, not an equivalent characterization of it. A common rule keeps $\delta \ll 1/n$, $n$ the dataset size.</p>
+<p><strong>Why $\delta \ll 1/n$:</strong> Dwork &amp; Roth warn that values of $\delta$ on the order of $1/n$ are "very dangerous: they permit 'preserving privacy' by publishing the complete records of a small number of database participants." Concretely, the mechanism "pick one of the $n$ records uniformly and publish it in full" violates any reasonable privacy notion, yet satisfies $(\varepsilon, \delta)$-DP with $\delta \approx 1/n$ — each fixed person's record appears with probability only $1/n$. So $\delta$ must be negligible compared to $1/n$ for the guarantee to mean anything per person. (source: Dwork &amp; Roth 2014, §2.3; example: course notes)</p>
+<ul>
+<li><a href="https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf">Dwork &amp; Roth, "The Algorithmic Foundations of Differential Privacy" (2014)</a> — see the discussion of $\delta$ following Definition 2.4.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S33">
+<h2>Reading $\varepsilon$</h2>
+<p class="msg"><span class="kt">Message:</span> Smaller $\varepsilon$ is stronger once the unit, the meaning of &ldquo;neighbouring&rdquo; and the budget period are fixed. Then $\varepsilon \approx 1$ is a strong bound; $\varepsilon \gg 10$ is a very weak worst-case bound, though not by itself proof of a leak.</p>
+<p><strong>Reading the slide.</strong> The scale runs from $\varepsilon = 0$ (the output ignores the data) through about 1 (stronger) and about 10 (weaker) to $\infty$ (no bound at all). With $\delta = 0$ and the usual connected adjacency, $\varepsilon = 0$ means the output distribution does not depend on the data at all. A fixed positive $\delta$ is not enough: an $(0,\delta)$-DP mechanism can still reveal the dataset with small probability. That is not the same as &ldquo;no use of any kind&rdquo;: a constant or public output can still be useful; it just reveals nothing about the dataset. &ldquo;$\varepsilon \gg 10$: a very weak bound, not proof of a leak&rdquo; means such a bound is still a valid guarantee, but it permits odds shifts so large ($e^{10} \approx 22{,}000$) that it rules out little; it limits the worst case only weakly and does not measure whether an actual attack succeeds. The worked line converts $\varepsilon = 1$ into odds for pure DP ($\delta = 0$): $e^{1} \approx 2.7$, so any outcome&rsquo;s odds shift by at most 2.7&times; per protected unit. With $\delta &gt; 0$ that every-outcome statement holds only up to the additive slack. The footer is the caveat: there is no universal good $\varepsilon$, and the same number can be strong or weak depending on the unit and composition.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Calibration, with a caveat first. In pure DP, with $\delta$ zero, $\varepsilon = 0$ means the output does not depend on the data at all. Smaller $\varepsilon$ is stronger, but only once a few things are fixed: what counts as one person, what "neighboring" means, the slack $\delta$, and over what period the budget is added up. With those fixed, $\varepsilon\approx 1$ is a strong guarantee: in the pure case $e^{1}\approx 2.7$, so any outcome's odds shift by at most 2.7 times per protected unit. $\varepsilon\gg 10$ is still a valid bound, but a very weak one: it rules out little, and that alone does not prove the system leaks. There is no universal good $\varepsilon$.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional</h3>
+<p><strong>Three things must be fixed before a number means anything.</strong> (1) <em>The privacy unit</em>: what one "person" is in the neighboring relation. One row, one user's many rows, one 1,024-token sequence, one day of one device's reports? The same mechanism can be $\varepsilon = 2$ per sequence and effectively unbounded per author. (2) <em>The adjacency relation</em>: add/remove one unit or replace one unit; the two differ by a factor of up to 2 in $\varepsilon$ (group privacy, slide S31 entry). (3) <em>Composition</em>: over which set of releases the budget is totalled, and whether it renews. Apple's per-day budgets and the Census Bureau's once-only budget are the worked example on slides S34&ndash;S35. Only after these are fixed does "smaller $\varepsilon$ is stronger" have content, and there is still no universal threshold: the same $\varepsilon = 1$ is a strong per-person guarantee on a one-off statistical release and a weak one on a per-day, per-feature telemetry stream.</p>
+<p>The formal statements of unit, adjacency, composition, and the local-versus-central trust model are collected on one slide of <code>lec02tech.html</code> ("What a Reported $\varepsilon$ Depends On"), which this entry points to instead of repeating.</p>
+</div>
+</article>
+
+<article data-slide-id="S34">
+<h2>$\varepsilon$ in the Wild: Two Setups</h2>
+<p class="msg"><span class="kt">Message:</span> Apple&rsquo;s and the Census Bureau&rsquo;s $\varepsilon$ values are not the same kind of number. Apple&rsquo;s is a local budget spent per donation and renewed daily; the Census budget is central and spent once on the whole 2020 release.</p>
+<p><strong>Reading the slide.</strong> The table compares Apple (2017) and the US Census (2020) row by row. Model: local (each iPhone randomizes its own report) against central (the Bureau holds exact records and adds noise once). Data: emoji, new words and Safari domains against redistricting counts for 331 million people. Budget unit: per donation, renewed daily, against one global budget for one release. $\varepsilon$: 4 (emoji) to 8 (QuickType) against 17.1 for persons plus 2.5 for housing. Read across a row before comparing the last one.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Before comparing numbers, compare setups, because the same symbol means different things. Apple runs the local model: every iPhone randomizes its own report before it leaves the device, the data are emoji, newly typed words, and Safari domains, and the budget is spent per donation and renewed every day. The Census Bureau runs the central model: it holds every exact record for 331 million people, adds noise once to the redistricting tables, and spends one global budget for one release. Apple's 4 to 8 is per donation per day; the Census 17 is for the whole country, once.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<p><strong>Apple (local model).</strong> Apple's whitepaper documents per-feature, per-donation budgets: $\varepsilon = 4$ for Lookup Hints (two donations/day), $\varepsilon = 4$ for emoji (one/day), $\varepsilon = 8$ for QuickType new words (two/day), $\varepsilon = 2$ for Health types (one/day), renewed daily. The mechanism is a <em>count-mean sketch</em>: the device hashes the item into a vector, flips each bit with probability $1/(1+e^{\varepsilon/2})$, and uploads one randomized row per donation; the server averages rows into a histogram and debiases it exactly as the coin protocol does. Reports lose their IP address on receipt, carry no device identifier, are kept for at most three months, and the system is opt-in. Only categorical items from a fixed dictionary can be learned; nothing about an individual user is estimable from one row. What came out, per Apple's 2017 report: the most-used emoji by keyboard locale (the "face with tears of joy" leading in English, the red heart in French), newly popular words not in the QuickType dictionary, and Safari domains that drain energy or auto-play video.</p>
+<p><strong>What Apple's number bounds.</strong> One donation: the server's likelihood ratio between "this user typed item A" and "typed item B" is at most $e^{4}\approx 55$ or $e^{8}\approx 3000$ for that one row, from that one day. It does <em>not</em> bound what accumulates over weeks of daily donations, which is the gap the audit on slide S35 exploits.</p>
+<p><strong>US Census 2020 (central model).</strong> The Bureau's motivation was its own reconstruction experiment on the 2010 tables: solving the published block-level counts recovered a record (block, sex, age, race, ethnicity) for every one of 308.7 million people, and matching those records to commercial data re-identified 46% of the population exactly (17% of the country, once confirmed against the confidential file). The TopDown algorithm in the Disclosure Avoidance System (DAS) then works on the full enumeration: it adds discrete Gaussian noise to the histogram of counts at every level of the geographic hierarchy (nation, state, county, tract, block group, block), then post-processes so the noisy tables are non-negative integers, consistent from block up to nation, and match a few <em>invariants</em> published exactly (state resident totals, the number of housing units per block, group-quarters facility counts). Accounting is in zero-concentrated DP: production $\rho = 2.63$ for the persons file, converted to $\varepsilon = 17.14$ at $\delta = 10^{-10}$, plus $\rho = 0.07$ ($\varepsilon = 2.47$) for housing units, giving the global $\varepsilon = 19.61$ on the June 9, 2021 announcement; the redistricting (P.L. 94-171) data were released August 12, 2021 for a resident population of 331,449,281. The budget is spent <em>once</em>: every table derived from the noisy histogram is free by post-processing.</p>
+<p><strong>What the Census number bounds.</strong> One person's entire record, across every published table, with the whole country as the population: the attacker's odds about any one person's row can move by at most $e^{17.14}$, an astronomically loose worst case. The Bureau's argument for the value is empirical, not the $e^{\varepsilon}$ bound: the reconstruction-plus-reidentification attack that succeeded on 2010 data falls to near the baseline guess rate on the 2020 noisy tables, while the mean absolute error of total population is a few persons for counties and places and grows only at the block level.</p>
+<ul>
+<li><a href="https://www.apple.com/privacy/docs/Differential_Privacy_Overview.pdf">Apple, "Differential Privacy Overview" (whitepaper)</a> — the per-feature budgets and daily caps.</li>
+<li><a href="https://machinelearning.apple.com/research/learning-with-privacy-at-scale">Apple, "Learning with Privacy at Scale" (Machine Learning Journal, Dec. 2017)</a> — the count-mean-sketch mechanism and the emoji / new-word / Safari results.</li>
+<li><a href="https://www.census.gov/newsroom/press-releases/2021/2020-census-key-parameters.html">US Census Bureau press release, June 9, 2021</a> — the official 2020 Census DAS parameters.</li>
+<li><a href="https://doi.org/10.1162/99608f92.529e3cb9">Abowd et al., "The 2020 Census Disclosure Avoidance System TopDown Algorithm," Harvard Data Science Review (2022)</a> — the algorithm and the accuracy metrics; and <a href="https://doi.org/10.1162/99608f92.353c6f99">"Implementing Differential Privacy: Seven Lessons From the 2020 United States Census," Harvard Data Science Review (2019)</a> — the 2010 reconstruction experiment and the budget-allocation reasoning. (The Census Bureau blog post cited here earlier is no longer online; links re-verified 2026-09-13.)</li>
+</ul>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · non-comparability</h3>
+<p><strong>Why the two numbers cannot be compared.</strong> Apple's $\varepsilon$ is <em>local</em> (each device randomizes its own report; the server never holds raw data) and is stated <em>per donation per day per feature</em>, so it bounds one row on one day and renews. The Census $\varepsilon$ is <em>central</em> (the Bureau holds every exact record and adds noise once), stated for <em>one person's whole record across every published table, once</em>. Different trust model, different unit, different composition period: 4 to 8 against 17 is not "Apple is stronger". The honest comparison is at the level of the question each bounds. Apple's figure answers "what does today's one report say about what I typed today"; the Census figure answers "what does the entire 2020 release say about my row". The audit result on slide S35 ($\varepsilon$ up to 16 per day across features, compounding since opt-in) is what happens when composition is left out of a local budget.</p>
+</div>
+</article>
+
+<article data-slide-id="S35">
+<h2>$\varepsilon$ in the Wild: The Numbers</h2>
+<p class="msg"><span class="kt">Message:</span> Reported $\varepsilon$ values only mean something with their unit and renewal rule: Apple&rsquo;s 4&ndash;8 per donation reached up to 16 per day in an outside audit, while the 2020 Census spent about 17 once for the whole country. No single value is correct.</p>
+<p><strong>Reading the slide.</strong> Horizontal bars on an $\varepsilon$ axis from 0 to 20: Apple per donation, 4&ndash;8; Apple per day as measured by outside auditors, 16; US Census 2020 persons tables, about 17. Shorter bars are smaller budgets, but the bars are not directly comparable because each protects a different unit over a different period (slide S34). The audit figure is a 2017 measurement of the 2016-era macOS implementation, not a current number.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Now the bars. Apple's own figure is 4 to 8 per donation, but the budget resets daily, and outside auditors who reverse-engineered macOS found the permitted loss reaches 16 per day across the announced features. The 2020 Census spent about 17 on the persons tables, once, for everyone. There is no single correct $\varepsilon$; the question to ask of any reported value is what one unit of budget protects, and how often it renews.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<p>Tang et al. reverse-engineered the macOS 10.12 implementation and found the permitted overall loss reaches $\varepsilon = 16$ per day across the four initially announced applications, compounding day after day since opt-in, because the daily renewal is not accounted for in Apple's public figures.</p>
+<ul>
+<li><a href="https://machinelearning.apple.com/research/learning-with-privacy-at-scale">Apple, "Learning with Privacy at Scale" (Machine Learning Journal, Dec. 2017)</a>.</li>
+<li><a href="https://arxiv.org/abs/1709.02753">Tang, Korolova, Bai, Wang, Wang, "Privacy Loss in Apple's Implementation of Differential Privacy on MacOS 10.12" (2017)</a> — the independent $\varepsilon \le 16$/day audit.</li>
+</ul>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Status of the audit figure (as of 2026-09).</strong> Tang et al. reverse-engineered macOS 10.12 (Sierra) and iOS 10 in 2017; the $\varepsilon = 16$ per day figure is the permitted loss they computed from the shipped parameters for the features announced at the time, not a measurement of any later release. Apple did not publish a per-day composition figure in response. Treat the number as a 2017 audit of a 2016–17 implementation; Apple's per-feature values in the whitepaper are the vendor's statement of the same period. The teaching point (a per-donation budget that renews daily is not a per-person guarantee) does not depend on the current values.</p>
+</div>
+</article>
+
+<article data-slide-id="S36">
+<h2>What $\varepsilon$ Does NOT Mean</h2>
+<p class="msg"><span class="kt">Message:</span> $\varepsilon$ sets the multiplicative factor $e^{\varepsilon}$ between output probabilities on neighbouring datasets; approximate DP also permits an additive slack $\delta$. It is not the probability of being identified and not a percentage. A large $\varepsilon$ offers only weak worst-case protection, though it does not by itself show an actual leak.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Common misreadings: $\varepsilon$ is not the probability you are identified, and it is not a percentage. It sets the multiplicative factor $e^{\varepsilon}$ between the two worlds&rsquo; probabilities, and approximate DP adds a small additive slack $\delta$ on top. As the slide puts it, a large $\varepsilon$ is not a measured leak but a weak bound: an upper bound that promises very little, so you cannot rely on it; it does not prove that any real attack succeeds.</p>
+</div>
+</article>
+
+<article data-slide-id="S37">
+<h2>Superpower 1: Post-Processing</h2>
+<p class="msg"><span class="kt">Message:</span> Anything computed from a DP output alone is still DP with the same $\varepsilon$: round it, plot it, train on it. This holds only for post-processing that never touches the raw data again; a new query on the data spends more budget.</p>
+<p><strong>Reading the slide.</strong> Read the pipeline left to right: data &rarr; mechanism $M$ (which is $\varepsilon$-DP) &rarr; output &rarr; any function $f$. The bracket says the whole pipeline is still $\varepsilon$-DP. The two bullets give examples (round, plot, feed to a model) and the consequence (no clever analysis of the output can undo the guarantee). The condition is that $f$ sees only the output; slide S39 covers composition for repeated access to the data.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>The first superpower: anything you compute from a DP output is still DP. Round it, plot it, feed it to a model, the guarantee carries through. You cannot undo privacy by clever analysis.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>Post-processing invariance</strong> (Dwork &amp; Roth 2014, Prop. 2.1). Let $M$ be $\varepsilon$-DP and let $f$ be <em>any</em> function of $M$'s output — possibly randomized, with randomness independent of $M$'s and of the data. Then $f \circ M$ is $\varepsilon$-DP.</p>
+<p><em>Proof.</em> First take $f$ deterministic. For any event $O$ in $f$'s output space and neighbors $D \sim D'$,
+$$\Pr[f(M(D)) \in O] \;=\; \Pr[M(D) \in f^{-1}(O)] \;\le\; e^{\varepsilon} \Pr[M(D') \in f^{-1}(O)] \;=\; e^{\varepsilon} \Pr[f(M(D')) \in O],$$
+using the DP guarantee on the event $f^{-1}(O)$. For randomized $f$, write $f(\cdot) = g(\cdot, W)$ with $W$ the independent seed; conditioning on $W = w$ makes $g(\cdot, w)$ deterministic, so the bound holds for each $w$, and averaging over $W$ preserves the inequality. $\blacksquare$ (proof: privacy course 01-dp, dp3 deck)</p>
+<p>The same argument gives the $(\varepsilon,\delta)$ version: $f \circ M$ is $(\varepsilon,\delta)$-DP whenever $M$ is.</p>
+<p><strong>Boundary of the superpower:</strong> post-processing means computing on the <em>released output only</em>. Any computation that touches the raw data $D$ again is a new query, and its cost is governed by composition (basic composition in the slide S39 entry, advanced composition in the slide S54 entry), not post-processing.</p>
+</div>
+</article>
+
+<article data-slide-id="S38">
+<h2>What "Look Alike" Really Means</h2>
+<p class="msg"><span class="kt">Message:</span> A DP output is a distribution: one bell with Alice, a slightly shifted bell without her. &ldquo;Indistinguishable&rdquo; means DP forces the bells to overlap, so with small $\varepsilon$ a single sample gives only limited evidence of which bell it came from; guesses beat chance only by a bounded amount.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>The output is not one number but a distribution. With Alice you get one bell of likely outputs; without her, a slightly shifted bell. DP forces those two bells to overlap. One sample gives only limited evidence of which bell it came from: you can still guess, but under small $\varepsilon$ no guessing rule beats chance by more than the bound allows.</p>
+</div>
+</article>
+
+
+<article data-slide-id="S39">
+<h2>Overlap Is Privacy</h2>
+<p class="msg"><span class="kt">Message:</span> The more two output distributions overlap, the less any test can tell them apart. In the pure-DP illustration ($\delta = 0$), likelihood ratios between the with-Alice and without-Alice bells are bounded by $e^{\varepsilon}$, so small $\varepsilon$ makes them almost coincide and Alice hides in the overlap. Approximate DP adds an additive slack $\delta$ (Technical depth).</p>
+<p><strong>Reading the slide.</strong> The slide is text only, in three parts. The top line is a general fact: the more two distributions overlap, the less any test can separate them. The box applies it to DP: the two distributions are the output with Alice and the output without her, and in this pure-DP illustration ($\delta = 0$) their likelihood ratios are bounded by $e^{\varepsilon}$. The footer gives the consequence for small $\varepsilon$. The Technical depth turns this picture into the privacy-loss tail lemma and basic composition.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>The more two distributions overlap, the less any test can separate them. In DP, output-with-Alice and output-without-Alice are two bells; in the pure case, with $\delta$ zero, their likelihood ratios are bounded by $e^{\varepsilon}$. Approximate DP also allows a small additive slack $\delta$.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>Privacy loss random variable</strong> (source: privacy course dp4). For neighbors $D \sim D'$, define the privacy loss function at output $y$:
+$$I_{D,D'}(y) \;=\; \log \frac{\Pr[M(D) = y]}{\Pr[M(D') = y]}$$
+(densities in the continuous case). The <em>privacy loss random variable</em> is $I_{D,D'}(Y)$ with $Y \sim M(D)$ — the log-likelihood ratio the best possible adversary observes. Pure $\varepsilon$-DP is exactly the statement $|I_{D,D'}(y)| \le \varepsilon$ for all $y$ and all neighboring pairs.</p>
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>Tail lemma</strong> (source: privacy course dp4): if for all neighbors $\Pr[I_{D,D'}(Y) > \varepsilon] \le \delta$, then $M$ is $(\varepsilon,\delta)$-DP.</p>
+<p><em>Proof.</em> Fix neighbors $D, D'$ and any event $S$. Split outputs into the good set $G = \{y : I_{D,D'}(y) \le \varepsilon\}$ and the bad set $B = G^c$, which has $\Pr[M(D) \in B] \le \delta$ by assumption. Then
+$$\Pr[M(D) \in S] \;\le\; \Pr[M(D) \in S \cap G] + \Pr[M(D) \in B] \;\le\; \Pr[M(D) \in S \cap G] + \delta.$$
+On $G$ the pointwise ratio is at most $e^{\varepsilon}$, so $\Pr[M(D) \in S \cap G] \le e^{\varepsilon} \Pr[M(D') \in S \cap G] \le e^{\varepsilon} \Pr[M(D') \in S]$. Combining, $\Pr[M(D) \in S] \le e^{\varepsilon} \Pr[M(D') \in S] + \delta$. $\blacksquare$ (proof: privacy course 01-dp, dp4 deck)</p>
+<p>This gives one precise sense in which "overlap is privacy": if the adversary's log-odds exceed $\varepsilon$ only on a $\delta$-probability tail, the mechanism is $(\varepsilon,\delta)$-DP. The lemma is a <em>sufficient</em> condition, not an equivalent characterization: $(\varepsilon,\delta)$-DP itself is the additive event inequality $\Pr[M(D) \in S] \le e^{\varepsilon}\Pr[M(D') \in S] + \delta$ (slide S32 entry), and a mechanism can satisfy it without its privacy-loss tail being bounded by $\delta$. The lemma is also the engine of the Gaussian mechanism's proof later.</p>
+<h3>Technical depth — optional · repeated queries</h3>
+<p><strong>Why 1000 samples separate the bells:</strong> the sample mean of $n = 1000$ heights has standard deviation $10/\sqrt{1000} \approx 0.32$ cm, far below the 2 cm gap — the bells of the <em>averages</em> barely overlap, so the test becomes near-perfect. (derivation: course notes)</p>
+<p><strong>Sequential (basic) composition</strong> (Dwork, McSherry, Nissim, Smith, TCC 2006; adaptive form). Let $M_1$ be $\varepsilon_1$-DP, and let $M_2(\cdot, a_1)$ be $\varepsilon_2$-DP for every fixed value $a_1$ of $M_1$'s output (so the second query may <em>depend</em> on the first answer). Then the joint release $M(D) = (M_1(D),\, M_2(D, M_1(D)))$ is $(\varepsilon_1 + \varepsilon_2)$-DP.</p>
+<p><em>Proof.</em> For discrete outputs and neighbors $D \sim D'$, factorize by the chain rule:
+$$\Pr[M(D) = (a_1, a_2)] \;=\; \Pr[M_1(D) = a_1]\; \Pr[M_2(D, a_1) = a_2].$$
+The first factor is at most $e^{\varepsilon_1} \Pr[M_1(D') = a_1]$ by $M_1$'s guarantee; the second is at most $e^{\varepsilon_2} \Pr[M_2(D', a_1) = a_2]$ by $M_2$'s guarantee at the fixed value $a_1$. Hence
+$$\Pr[M(D) = (a_1, a_2)] \;\le\; e^{\varepsilon_1 + \varepsilon_2}\, \Pr[M(D') = (a_1, a_2)],$$
+and summing this pointwise bound over any set $T$ of output pairs gives the DP inequality for $T$. $\blacksquare$ (proof: privacy course 01-dp, dp3 deck)</p>
+<p><strong>Corollary ($k$-fold).</strong> $k$ adaptively chosen releases, each $\varepsilon_i$-DP, jointly satisfy $\left(\sum_{i=1}^k \varepsilon_i\right)$-DP; with $(\varepsilon_i, \delta_i)$ guarantees, the sums $\left(\sum_i \varepsilon_i, \sum_i \delta_i\right)$ compose likewise. This is why $\varepsilon$ is called a <em>budget</em>: every query spends some, and the spend adds up.</p>
+</div>
+</article>
+
+<article data-slide-id="S40">
+<h2>What DP Gives and Doesn't</h2>
+<p class="msg"><span class="kt">Message:</span> DP gives protection against any side knowledge, survival under post-processing, and one tunable knob $\varepsilon$. It does not hide population facts, does not make every release useful, and offers only weak worst-case protection when $\varepsilon$ is huge.</p>
+<p><strong>Reading the slide.</strong> Two columns. Gives: holds against any side knowledge; survives post-processing; one tunable knob $\varepsilon$. Does not: hide population facts; make every release useful; promise much if $\varepsilon$ is huge. That last item means a huge $\varepsilon$ is still a valid upper bound, just one so loose that it promises little; it does not show that an attack actually succeeds.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>DP gives protection against any side knowledge, survival under post-processing, and one tunable knob. It does not hide population facts, and it does not make every release useful. And when $\varepsilon$ is huge, the guarantee is so weak that it promises little, even though a weak bound is not proof of an actual leak.</p>
+</div>
+</article>
+
+<article data-slide-id="S41">
+<h2>Individuals, Not the Crowd</h2>
+<p class="msg"><span class="kt">Message:</span> DP hides whether you are in the data, not what the population looks like: &ldquo;smokers get cancer&rdquo; stays learnable. DP limits the extra evidence Alice&rsquo;s own record adds; it does not stop inferring her attributes from correlations or other information.</p>
+<p><strong>Reading the slide.</strong> The slide&rsquo;s &ldquo;DP limits what Alice&rsquo;s own record adds&rdquo; is not a guarantee of attribute secrecy. Precisely: whatever an observer learns about Alice from a DP release, they would have learned almost as much had her record been left out: in pure DP up to the $e^{\varepsilon}$ factor, and in approximate DP up to that factor plus the additive slack $\delta$ on every event. If a population fact, her other public data, or a correlated relative makes &ldquo;Alice smokes&rdquo; likely, DP does not prevent that inference. A population fact learned under DP can affect Alice even if she was never in the data.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>DP hides whether you are in the data, not what the population looks like. "Smokers get cancer" stays learnable. What DP limits is how much Alice's own record adds: an observer learns little more about Alice than they would have without her record. It does not stop someone from inferring that Alice smokes from correlations, population facts or other information about her.</p>
+</div>
+</article>
+
+<article data-slide-id="S42">
+<h2>04 — Achieving DP: Add Randomness</h2>
+<p class="msg"><span class="kt">Message:</span> Section 04 shows how DP is achieved in practice: mechanisms that add carefully calibrated randomness to an answer.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Fourth section. How do we actually build DP algorithms? The answer is calibrated noise, called mechanisms.</p>
+</div>
+</article>
+
+<article data-slide-id="S43">
+<h2>The Recipe</h2>
+<p class="msg"><span class="kt">Message:</span> For additive-noise mechanisms such as Laplace and Gaussian releases, the recipe is: compute the true statistic, add calibrated noise, release the noisy answer. The noise is calibrated to the query and $\varepsilon$, not arbitrary.</p>
+<p><strong>Reading the slide.</strong> Three boxes left to right: compute the answer (the true statistic) &rarr; add randomness (calibrated noise) &rarr; release (the noisy answer). The footer stresses &ldquo;calibrated&rdquo;: how much noise is set by the next slides (sensitivity, slide S49). The slide calls this &ldquo;a common DP recipe&rdquo;: it is the additive-noise family this lecture uses (randomized response, Laplace, Gaussian, DP-SGD&rsquo;s noisy gradients). It is not the definition of DP: the exponential mechanism, for example, samples an output according to a quality score instead of adding numeric noise to a true answer (Dwork &amp; Roth 2014, &sect;3.4).</p>
+<div class="detail">
+<h3>Script</h3>
+<p>A common DP recipe, and the one every mechanism in this lecture follows: compute the answer, add randomness calibrated to sensitivity, release. The crucial word is "calibrated": the noise is not arbitrary. This is a recipe for additive-noise mechanisms, not a definition of every DP mechanism; some, like the exponential mechanism, randomize the choice of output directly.</p>
+</div>
+</article>
+
+<article data-slide-id="S44">
+<h2>Randomized Response</h2>
+<p class="msg"><span class="kt">Message:</span> Randomized response, a 1965 survey technique for sensitive yes/no questions, is privacy from before computers and still the clearest intuition for DP.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Randomized response is privacy from before computers, a 1965 survey technique by Warner for sensitive yes/no questions. It is still the cleanest intuition for DP.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>Randomized response, general form</strong> (source: privacy course dp2). Each respondent holds a sensitive bit $D_i \in \{0,1\}$ and reports
+$$Y_i \;=\; \begin{cases} D_i &amp; \text{w.p. } \tfrac12 + \gamma \\[2pt] 1 - D_i &amp; \text{w.p. } \tfrac12 - \gamma \end{cases} \qquad 0 &lt; \gamma \le \tfrac12,$$
+with each flip independent. The dial $\gamma$ trades privacy for utility: $\gamma = \tfrac12$ means $Y_i = D_i$ always (full utility, zero privacy); $\gamma = 0$ means $Y_i$ is a fair coin (perfect privacy, zero utility).</p>
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>Theorem.</strong> Randomized response $M(D) = (Y_1, \dots, Y_n)$ is $\varepsilon_\gamma$-DP with
+$$\varepsilon_\gamma \;=\; \ln\frac{\tfrac12+\gamma}{\tfrac12-\gamma},$$
+and for small $\gamma$, $\varepsilon_\gamma = 4\gamma + O(\gamma^3)$ — the "$4\gamma$-DP" reading. (The proof is given in the slide S45 entry for $\gamma = \tfrac14$; the general case is identical with $\gamma$ in place of $\tfrac14$. Source: privacy course 01-dp, dp2 deck.)</p>
+<h3>References</h3>
+<ul>
+<li><a href="https://www.csc2.ncsu.edu/faculty/mpsingh/local/Social/f15/wrap/readings/Warner-Randomized-Response-2283137.pdf">Warner, "Randomized Response: A Survey Technique for Eliminating Evasive Answer Bias" (JASA Vol. 60, No. 309, March 1965, pp. 63&ndash;69)</a> — the original paper, four decades before DP; Warner's goal was honest survey answers to sensitive questions, and the privacy guarantee came as a by-product.</li>
+</ul>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · interpretation</h3>
+<p><strong>One line to remember.</strong> With truthful-answer probability $q$ and $n$ respondents, $\varepsilon = \ln\frac{1+q}{1-q}$ and the standard error of the recovered rate is at most $\frac{1}{2q\sqrt n}$. Read it as: halving $\varepsilon$ (for small $\varepsilon$, halving $q$) roughly doubles the error, and a four-times-larger survey buys one halving back. The derivation is the "Randomized Response: Privacy vs Accuracy" slide of <code>lec02tech.html</code>; the interactive version is <code>demos/rr-simulator.html</code>.</p>
+</div>
+</article>
+
+<article data-slide-id="S45">
+<h2>The Coin Protocol</h2>
+<p class="msg"><span class="kt">Message:</span> In randomized response each respondent tells the truth three times in four, and the surveyor, who sees only the final answer, cannot tell which answers are coin flips. Every &ldquo;yes&rdquo; might be the second coin talking.</p>
+<p><strong>Reading the slide.</strong> Read the tree left to right. The respondent has a secret true answer and flips a fair coin in private. Heads (probability &frac12;): answer truthfully. Tails: flip a second coin, which says &ldquo;yes&rdquo; or &ldquo;no&rdquo; with probability &frac14; each overall. The box on the right adds it up: Pr[report = truth] = &frac12; + &frac14; = &frac34;. The surveyor sees only the final word, none of the flips.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Read the tree left to right. The respondent holds a secret yes-or-no answer and flips a fair coin in private. Heads, probability one half: they answer truthfully. Tails: they flip a second coin and let it answer for them, heads says "yes", tails says "no", each with probability one quarter overall. So the report equals the truth with probability one half plus one quarter, three quarters. The surveyor sees only the final word and none of the flips, so every "yes" might be coin 2 talking.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p>The coin protocol is the $\gamma = \tfrac14$ instance of randomized response: on heads (probability $\tfrac12$) answer truthfully; on tails, answer by a second fair coin. So the truth is reported w.p. $\tfrac12 + \tfrac12 \cdot \tfrac12 = \tfrac34 = \tfrac12 + \gamma$ with $\gamma = \tfrac14$. Generalizing, if coin 1 lands heads w.p. $q$, the truth is reported w.p. $(1+q)/2$ and $\varepsilon = \ln\frac{1+q}{1-q}$, i.e. $q = \tanh(\varepsilon/2)$; this is the parametrization used by the course's coin simulator.</p>
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>Theorem.</strong> The coin protocol is $\varepsilon$-DP with $\varepsilon = \ln 3 \approx 1.10$.</p>
+<p><em>Proof.</em> Neighbors differ in one respondent's bit, say respondent $i$'s: $D_i = 1$ vs $D_i' = 0$. Reports are independent, and only factor $i$ differs between the two worlds, so every other factor cancels in the ratio:
+$$\frac{\Pr[M(D) = y]}{\Pr[M(D') = y]} \;=\; \frac{\Pr[Y_i = y_i \mid D_i = 1]}{\Pr[Y_i = y_i \mid D_i' = 0]} \;\in\; \left\{ \frac{3/4}{1/4},\; \frac{1/4}{3/4} \right\},$$
+since respondent $i$ reports a given value w.p. $\tfrac34$ (it matches their bit) or $\tfrac14$ (it is the flip). Both ratios lie in $[e^{-\ln 3}, e^{\ln 3}]$; summing the pointwise bound over any event $O$ gives $\Pr[M(D) \in O] \le 3\Pr[M(D') \in O]$, i.e. $(\ln 3)$-DP — and equality holds when $y_i = D_i$, so $\ln 3$ is exact. The general-$\gamma$ proof replaces $\tfrac34/\tfrac14$ by $(\tfrac12+\gamma)/(\tfrac12-\gamma)$, giving $\varepsilon_\gamma$ from the slide S44 entry. $\blacksquare$ (proof: privacy course 01-dp, dp2 deck)</p>
+</div>
+</article>
+
+<article data-slide-id="S46">
+<h2>Recovering the Truth</h2>
+<p class="msg"><span class="kt">Message:</span> Because the noise process is known, it can be corrected for: if 70% of reports say &ldquo;yes&rdquo;, the debiased sample estimate $\hat p$ of the true rate $p$ is 90%, up to sampling error. Privacy for each answer still leaves the aggregate estimable.</p>
+<p><strong>Reading the slide.</strong> In the equation, 0.70 is the observed share of &ldquo;yes&rdquo;, $p$ the true share. Half the respondents answer truthfully, contributing $\tfrac12 p$; the other half let a fair coin answer, contributing $\tfrac12\cdot\tfrac12 = 25\%$ forced &ldquo;yes&rdquo;. Solving gives the estimate $\hat p = 0.90$. The 70% is itself a random sample proportion, so 90% is a debiased estimate of the true rate, not its exact value: unbiased but noisier than a direct survey with the same number of people. The slide writes it as $\hat p$, &ldquo;the debiased sample estimate of $p$&rdquo;.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Half answer truthfully and half flip a fair coin, forcing 25% "yes." Solving $0.70=\tfrac12 \hat p+\tfrac12\cdot\tfrac12$ gives $\hat p=0.90$. So observing 70% "yes" gives a debiased estimate of 90% for the true rate. It is an estimate, not exact knowledge: the observed 70% has sampling noise, and the coin flips add more, so the estimate is less precise than a direct survey of the same size.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>Debiasing.</strong> Each report has $\mathbb{E}[Y_i] = D_i(\tfrac12+\gamma) + (1-D_i)(\tfrac12-\gamma) = 2\gamma D_i + \tfrac12 - \gamma$ — affine in $D_i$ with slope $2\gamma$, hence invertible for any $\gamma > 0$. Inverting gives the unbiased per-person estimator
+$$\hat D_i \;=\; \frac{Y_i - \tfrac12 + \gamma}{2\gamma}, \qquad \mathbb{E}[\hat D_i] = D_i,$$
+and $\hat p = \tfrac1n\sum_i \hat D_i$ satisfies $\mathbb{E}[\hat p] = p$, the true fraction. In the coin protocol ($\gamma = \tfrac14$): $\mathbb{E}[\bar Y] = \tfrac{p}{2} + \tfrac14$, so $\hat p = 2\bar Y - \tfrac12$ — with $\bar Y = 0.70$ this is $0.90$, exactly the slide's arithmetic. That $0.90$ is the value of the estimator $\hat p$ on this sample, not $p$ itself; the accuracy bound below says how far it can be expected to stray.</p>
+<p><strong>Accuracy.</strong> Since $\mathrm{Var}[Y_i] \le \tfrac14$ (a Bernoulli variable),
+$$\mathrm{Var}[\hat p] \;=\; \frac{1}{4n^2\gamma^2}\sum_{i=1}^n \mathrm{Var}[Y_i] \;\le\; \frac{1}{16\,n\gamma^2}, \qquad \text{std.\ dev.} \le \frac{1}{4\gamma\sqrt n}.$$
+Chebyshev's inequality then gives $\Pr[|\hat p - p| > \alpha] \le \beta$ once $n \ge \dfrac{1}{16\,\gamma^2\beta\,\alpha^2}$. Anchor numbers: $\gamma = 0.1$, $\alpha = \beta = 0.05$ requires $n = 50{,}000$ respondents — privacy is paid for in sample size, at rate $n \propto 1/\gamma^2$. (proof: privacy course 01-dp, dp2 deck)</p>
+</div>
+</article>
+
+<article data-slide-id="S47">
+<h2>Why It's Private</h2>
+<p class="msg"><span class="kt">Message:</span> Any single &ldquo;yes&rdquo; might be a coin flip, so each individual is protected while the aggregate rate survives. Privacy and utility coexist, but at a cost: a noisier estimate, or more respondents for the same accuracy.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Any single "yes" might just be a coin flip, so the individual is protected while the aggregate rate survives. Noise hides people, not the population.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · local vs central DP</h3>
+<p><strong>Local differential privacy.</strong> A local randomizer $R$ is $\varepsilon$-LDP if for <em>all pairs</em> of individual inputs $x, x'$ and all output events $S$:
+$$\Pr[R(x) \in S] \;\le\; e^{\varepsilon}\, \Pr[R(x') \in S].$$
+Each person randomizes their own record before it leaves their device; the curator only ever sees noisy reports, so no trusted party is needed. Randomized response is the canonical $\varepsilon_\gamma$-LDP mechanism. Central DP instead lets a trusted curator see raw data and add a single dose of noise to the aggregate.</p>
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>The price of distrust</strong> (source: privacy course dp2, central-vs-local comparison). Estimating a fraction $p$ from $n$ bits:</p>
+<ul>
+<li><em>Local (RR):</em> one coin per user; per-user noise variances add, giving typical error $\approx \dfrac{1}{4\gamma\sqrt n}$.</li>
+<li><em>Central (Laplace):</em> one $\mathrm{Lap}(0, \tfrac{1}{n\varepsilon})$ draw on the final average (the mean has sensitivity $1/n$), giving typical error $\approx \dfrac{1}{n\varepsilon}$.</li>
+</ul>
+<p>Trusting a curator buys a full $\sqrt n$ factor of accuracy — a gap fundamental to the local model, not an artifact of randomized response.</p>
+</div>
+</article>
+
+<article data-slide-id="S48">
+<h2>The Laplace Mechanism</h2>
+<p class="msg"><span class="kt">Message:</span> To release a number privately, add noise centred on the true value, scaled to $\Delta q/\varepsilon$: more noise when one person can move the answer more, or when the privacy demand is stronger (smaller $\varepsilon$).</p>
+<p><strong>Reading the slide.</strong> The bell is the distribution of reported values, centred on the true answer $q$; one draw from it is released. In the equation $\tilde q$ is the reported value, $\Delta q$ the sensitivity (slide S49) and $\varepsilon$ the budget; the Laplace mechanism uses Laplace-shaped noise with scale $\Delta q/\varepsilon$. A wider bell means more privacy and less accuracy.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>To release a number privately, add noise around the true value: $\tilde q = q + \text{noise}$, with noise proportional to $\Delta q/\varepsilon$. Smaller $\varepsilon$ or bigger sensitivity means more noise.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>Laplace distribution.</strong> $\mathrm{Lap}(0, b)$ has density $\frac{1}{2b}e^{-|z|/b}$ on $\mathbb{R}$, mean $0$, variance $2b^2$, and tail $\Pr[|Z| > t\,b] = e^{-t}$.</p>
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>Theorem (Dwork, McSherry, Nissim &amp; Smith, TCC 2006).</strong> For $f : \mathcal X^n \to \mathbb{R}^k$ with $\ell_1$ sensitivity $\Delta_1$, the mechanism
+$$M(D) \;=\; f(D) + (Y_1, \dots, Y_k), \qquad Y_i \overset{\text{iid}}{\sim} \mathrm{Lap}(0,\, \Delta_1/\varepsilon)$$
+is $\varepsilon$-DP.</p>
+<p><em>Proof.</em> With $b = \Delta_1/\varepsilon$, independence gives the product density $f_{M(D)}(z) = \prod_{i=1}^k \frac{1}{2b}\exp(-|z_i - f(D)_i|/b)$. For neighbors $D \sim D'$ and any $z \in \mathbb{R}^k$,
+$$\frac{f_{M(D)}(z)}{f_{M(D')}(z)} \;=\; \prod_{i=1}^k \exp\!\Bigl(\frac{|z_i - f(D')_i| - |z_i - f(D)_i|}{b}\Bigr) \;\le\; \prod_{i=1}^k \exp\!\Bigl(\frac{|f(D)_i - f(D')_i|}{b}\Bigr) \;=\; \exp\!\Bigl(\frac{\|f(D)-f(D')\|_1}{b}\Bigr),$$
+where the inequality is the triangle inequality $|z - a'| - |z - a| \le |a - a'|$ applied per coordinate — the observation $z$ drops out entirely. By the definition of sensitivity, $\|f(D)-f(D')\|_1 \le \Delta_1$, and the calibration $b = \Delta_1/\varepsilon$ makes the bound $e^{\Delta_1/b} = e^{\varepsilon}$. Integrating the pointwise density bound over any event $T \subseteq \mathbb{R}^k$ gives $\Pr[M(D) \in T] \le e^{\varepsilon}\Pr[M(D') \in T]$. $\blacksquare$ (proof: privacy course 01-dp, dp2 deck)</p>
+<p><strong>Accuracy.</strong> Per coordinate the noise has variance $2\Delta_1^2/\varepsilon^2$, and the Laplace tail gives
+$$\Pr\!\Bigl[\,|M(D)_i - f(D)_i| > \frac{\Delta_1}{\varepsilon}\ln\frac{1}{\beta}\Bigr] \;=\; \beta,$$
+so with probability $1-\beta$ the error is at most $(\Delta_1/\varepsilon)\ln(1/\beta)$ — independent of the dataset size $n$. (source: privacy course dp2)</p>
+<h3>References</h3>
+<ul>
+<li><a href="https://doi.org/10.1007/11681878_14">Dwork, McSherry, Nissim &amp; Smith, "Calibrating Noise to Sensitivity in Private Data Analysis" (TCC 2006)</a> — the paper that introduced both the Laplace mechanism and differential privacy itself.</li>
+</ul>
+<h3>Technical depth — optional · worked example</h3>
+<p><strong>Concrete calibration.</strong> A count has $\Delta_1 = 1$, so at $\varepsilon = 1$ the Laplace mechanism adds $\mathrm{Lap}(0, 1)$ noise. By the Laplace tail bound above with $\beta = 0.01$: with probability $99\%$ the reported count is within $\ln 100 \approx 4.6$ of the truth — whether the hospital has $1{,}000$ patients or $10$ million. The absolute error is constant in $n$, so the <em>relative</em> error vanishes as data grows. (source: privacy course dp2)</p>
+<p>Meanwhile any one patient shifts the true count by exactly $1$, well inside the typical noise magnitude — that is the precise sense in which "1003" hides whether you are in the 1000.</p>
+</div>
+</article>
+
+<article data-slide-id="S49">
+<h2>Sensitivity</h2>
+<p class="msg"><span class="kt">Message:</span> Sensitivity $\Delta q$ is the most one person can change the answer; noise is calibrated to that worst case. A count has sensitivity 1, but a sum of incomes can move by a whole income, so it needs far more noise or a cap.</p>
+<p><strong>Reading the slide.</strong> Left example: a count of patients is 1000 with Alice and 999 without, so $\Delta q = 1$. Right example: a sum of incomes changes by her income, so $\Delta q$ equals the largest possible income. The footer is the rule: calibrate to the worst-case one-person change, not the typical one.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Sensitivity $\Delta q$ is how much one person can change the answer. "How many patients?" changes by 1, so a count has sensitivity 1; an average or sum can be much higher. Calibrate noise to the worst-case one-person change.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>$\ell_1$ sensitivity.</strong> For $f : \mathcal X^n \to \mathbb{R}^k$,
+$$\Delta_1 \;=\; \max_{D,\,D' \text{ neighbors}} \|f(D) - f(D')\|_1.$$
+<strong>$\ell_2$ sensitivity.</strong> $\Delta_2 = \max_{D \sim D'} \|f(D) - f(D')\|_2$. Always $\Delta_2 \le \Delta_1 \le \sqrt{k}\,\Delta_2$; the Gaussian mechanism pays $\Delta_2$, Laplace pays $\Delta_1$, and in high dimension the $\sqrt{k}$ gap is why Gaussian noise wins in ML. Both are properties of the <em>query</em> $f$ alone, computable before seeing any data. (source: privacy course dp2/dp4)</p>
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>Worked examples</strong> (source: privacy course dp2):</p>
+<ul>
+<li><em>Counting query</em> $f(D) = |\{i : X_i \text{ has the property}\}|$: adding, removing, or changing one record moves the count by at most $1$, so $\Delta_1 = 1$ at any dataset size.</li>
+<li><em>Mean query</em> $f(D) = \tfrac1n \sum_i X_i$ with $X_i \in [a,b]$ (replace convention, fixed $n$): $|f(D) - f(D')| = |X_i' - X_i|/n \le (b-a)/n$ — the mean's sensitivity shrinks like $1/n$, which is why averages get cheap to privatize on large datasets.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S50">
+<h2>Gaussian Mechanism</h2>
+<p class="msg"><span class="kt">Message:</span> The Gaussian mechanism follows the same recipe with bell-curve noise. It pairs naturally with $(\varepsilon,\delta)$-DP and composes well over many steps, which makes it the workhorse inside private deep learning.</p>
+<p><strong>Reading the slide.</strong> Two noise shapes around the same true value $q$: the solid curve is Gaussian, the dashed curve Laplace. Gaussian noise has thinner tails and needs the slack $\delta &gt; 0$; Laplace gives pure $\varepsilon$-DP. The bullets give the two reasons Gaussian noise is the default in training (slide S54).</p>
+<div class="detail">
+<h3>Script</h3>
+<p>The other standard choice is bell-curve noise. The Gaussian mechanism pairs naturally with $(\varepsilon,\delta)$-DP and is the workhorse inside private deep learning. Same recipe, different noise shape.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>Gaussian mechanism.</strong> $M(D) = f(D) + \mathcal N(0, \sigma^2 I)$ for $f : \mathcal X^n \to \mathbb{R}^d$, calibrated to the $\ell_2$ sensitivity $\Delta_2$. Gaussian noise <em>cannot</em> give pure $\varepsilon$-DP — the likelihood ratio of two shifted Gaussians diverges in the tail — which is exactly what the $\delta$ in $(\varepsilon,\delta)$-DP absorbs. (source: privacy course dp4)</p>
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>Theorem (Dwork &amp; Roth 2014, Thm. 3.22).</strong> For $\varepsilon \in (0,1)$ and
+$$\sigma \;\ge\; \frac{\Delta_2\sqrt{2\ln(1.25/\delta)}}{\varepsilon},$$
+the Gaussian mechanism is $(\varepsilon,\delta)$-DP.</p>
+<p><em>Proof sketch</em> (structure from privacy course dp4, which carries the full proof). (1) Reduce to one dimension: by rotation invariance of $\mathcal N(0,\sigma^2 I)$, only the component along the shift direction $f(D)-f(D')$ matters; let $K = \|f(D)-f(D')\|_2 \le \Delta_2$. (2) Compute the privacy loss $I(y)$: subtracting two Gaussian log-densities leaves a function <em>linear</em> in $y$, so $I(Y)$ is itself Gaussian — with mean $K^2/2\sigma^2$ and variance $K^2/\sigma^2$. (3) Apply the Gaussian tail bound to $\Pr[I(Y) > \varepsilon]$; the stated $\sigma$ (the $1.25 = 5/4$ gives the needed slack) makes this tail at most $\delta$ whenever $\varepsilon &lt; 1$. (4) Invoke the tail lemma from the slide S39 entry to convert the tail bound into $(\varepsilon,\delta)$-DP. $\square$</p>
+<p>The complete calculation is Theorem A.1 in Appendix A of <a href="https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf">Dwork &amp; Roth, <em>The Algorithmic Foundations of Differential Privacy</em> (free PDF)</a>. Note the $\varepsilon &lt; 1$ restriction is real: for $\varepsilon \ge 1$ this calibration is not valid, and modern treatments use R&eacute;nyi-DP or optimal ("analytic") Gaussian-mechanism calibrations instead.</p>
+<p><strong>Why it is the deep-learning default:</strong> gradients live in very high dimension $d$, where $\Delta_2 \le \Delta_1 \le \sqrt d\,\Delta_2$ makes $\ell_2$ calibration up to $\sqrt d$ quieter than Laplace — and Gaussian noise composes tightly across thousands of steps under the accountants of slide S54.</p>
+</div>
+</article>
+
+<article data-slide-id="S51">
+<h2>05 — Private Machine Learning</h2>
+<p class="msg"><span class="kt">Message:</span> Section 05 applies the same DP ideas to training a model under a privacy budget.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Fifth section. Now we apply all of this to training models under a privacy budget.</p>
+</div>
+</article>
+
+<article data-slide-id="S52">
+<h2>From Statistics to Models</h2>
+<p class="msg"><span class="kt">Message:</span> A trained model is one very complex query over the data: millions of numbers computed from the records. It carries the same leakage risk as any statistic, so the same DP idea applies to it.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>A trained model is just a very complex query over the data, millions of numbers computed from records. It carries the same leakage risk as any statistic, so the same DP idea applies.</p>
+</div>
+</article>
+
+<article data-slide-id="S53">
+<h2>The Naive Hope Fails</h2>
+<p class="msg"><span class="kt">Message:</span> &ldquo;The model generalizes, so it won&rsquo;t memorize&rdquo; is false: GPT-2 (slide S07), the planted canary (slide S08) and the diffusion portraits (slide S10) all came from models that generalize. Generalization and memorization happen together.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>The naive hope is "the model generalizes, so it won't memorize." That is false: recall GPT-2, the canary, the diffusion portraits. Generalization and memorization happen together.</p>
+</div>
+</article>
+
+<article data-slide-id="S54">
+<h2>DP-SGD</h2>
+<p class="msg"><span class="kt">Message:</span> DP-SGD (Abadi et al. 2016) is the standard way to train a model with DP: clip each example&rsquo;s gradient to a fixed length, add Gaussian noise to the batch sum, take the step, and let a privacy accountant track the total $\varepsilon$ spent.</p>
+<p><strong>Reading the slide.</strong> Read the pipeline left to right: per-example gradients &rarr; clip (length at most $C$) &rarr; sum over the batch &rarr; add Gaussian noise with standard deviation $\sigma C$ &rarr; step. The two brackets name the roles: clipping bounds one record&rsquo;s influence, the noise hides it. The accountant, the third bullet, adds up the per-step cost over all steps. The slide writes the clip length as $C$; the Technical depth below writes it as $G$.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>DP-SGD, from Abadi and colleagues in 2016, is the workhorse. Compute a per-example gradient, clip it to a maximum length, add Gaussian noise to the batch sum, take the step, and track the spent $\varepsilon$.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>DP-SGD</strong> (single-sample form analyzed in the privacy course, dp5). Inputs: dataset $D$ of $n$ records, loss $\ell$, step size $\alpha$, steps $T$, clip norm $G$, noise scale $\sigma$. Initialize $\theta_0$; for $t = 1, \dots, T$:</p>
+<ul>
+<li>Sample $x_t \sim D$ uniformly; compute the per-sample gradient $g_t = \nabla_\theta \ell(\theta_{t-1}; x_t)$.</li>
+<li><em>Clip:</em> $\bar g_t = g_t \cdot \min(1,\, G/\|g_t\|_2)$.</li>
+<li><em>Noise:</em> $\tilde g_t = \bar g_t + Z$, $Z \sim \mathcal N(0, \sigma^2 I)$.</li>
+<li>Update $\theta_t = \theta_{t-1} - \alpha\,\tilde g_t$ (with projection if constrained).</li>
+</ul>
+<p>Abadi et al.'s production version replaces the single sample by a random "lot" (minibatch) and adds noise to the clipped gradient <em>sum</em>; the analysis is the same three ingredients with lot-sampling rate $q$. The <em>noise multiplier</em> is $\sigma/G$, the knob reported in practice.</p>
+<h3>Technical depth — optional · heuristic accounting</h3>
+<p><strong>Heuristic calibration (privacy course dp5; not a theorem as stated).</strong> The privacy course's teaching version suggests noise of order
+$$\sigma \;\approx\; \frac{2G\sqrt{2T\log(1/\delta)}}{n\varepsilon}.$$
+This is not a sufficient condition for $(\varepsilon,\delta)$-DP: its derivation uses small-parameter approximations, and a one-step example with one sampled record admits a noise level above this value that still violates the claimed bound. The valid published result, Abadi et al. §3.1 Theorem 1 (proof in Appendix B), holds only under its sampling protocol, with unspecified constants and the regime $\varepsilon &lt; c_1 q^2 T$; deployed systems compute $\varepsilon$ with a numerical accountant.</p>
+<p><em>Heuristic sketch</em> (three-step accounting; each "≈" is an approximation, not a bound; source: privacy course 01-dp, dp5 deck):</p>
+<ul>
+<li><em>Step 1 — one step is a Gaussian mechanism.</em> If the differing record is the one sampled, both clipped gradients have norm at most $G$, so $\|\bar g_t - \bar g_t'\|_2 \le 2G = \Delta_2$; the Gaussian-mechanism theorem gives a per-step cost $\varepsilon_0 \approx 2G\sqrt{2\log(1/\delta)}/\sigma$.</li>
+<li><em>Step 2 — subsampling amplifies.</em> The differing record is touched only with probability $q = 1/n$ per step; running an $(\varepsilon_0,\delta_0)$-DP mechanism on a random $q$-fraction costs roughly $(q\varepsilon_0,\, q\delta_0) = (\varepsilon_0/n,\, \delta_0/n)$.</li>
+<li><em>Step 3 — compose $T$ adaptive steps.</em> $\sqrt T$-style (advanced) composition gives total $\approx (\sqrt T\,\varepsilon_0/n,\; T\delta_0/n)$; solving $\varepsilon \approx \sqrt T\,\varepsilon_0/n$ for $\sigma$ yields the heuristic scale above.</li>
+</ul>
+<p>Abadi et al.'s <em>moments accountant</em> replaces step 3's generic composition with a tight computation of the privacy-loss moment generating function, saving large constant factors — it is what made $\varepsilon$ single-digit for real deep models.</p>
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1607.00133">Abadi, Chu, Goodfellow, McMahan, Mironov, Talwar &amp; Zhang, "Deep Learning with Differential Privacy" (CCS 2016)</a> — the DP-SGD paper: clipping, lot subsampling, and the moments accountant.</li>
+</ul>
+<h3>Technical depth — optional · the privacy accountant</h3>
+<p><strong>Basic composition</strong> (proved under "Overlap Is Privacy"): $k$ adaptive releases with budgets $(\varepsilon_i, \delta_i)$ jointly satisfy $\big(\sum_i \varepsilon_i,\, \sum_i \delta_i\big)$-DP — linear growth.</p>
+<p><strong>Advanced composition</strong> (Dwork &amp; Roth 2014, Thm. 3.20). For all $\varepsilon, \delta, \delta' \ge 0$, $k$-fold adaptive composition of $(\varepsilon,\delta)$-DP mechanisms satisfies $(\varepsilon', k\delta + \delta')$-DP with
+$$\varepsilon' \;=\; \sqrt{2k\ln(1/\delta')}\;\varepsilon \;+\; k\varepsilon(e^{\varepsilon}-1).$$
+For small $\varepsilon$ the first term dominates: the budget grows like $\sqrt k\,\varepsilon$ rather than $k\varepsilon$, by allowing another tiny failure probability $\delta'$. This $\sqrt T$ growth is what step 3 of the DP-SGD accounting uses.</p>
+<h3>References · accounting</h3>
+<ul>
+<li><a href="https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf">Dwork &amp; Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, Thm. 3.20 (free PDF)</a> — advanced composition, with proof.</li>
+<li><a href="https://arxiv.org/abs/1607.00133">Abadi et al. (CCS 2016)</a> — the <em>moments accountant</em>: track the log-MGF ("moments") of the privacy-loss random variable per step, add them across steps, and convert to $(\varepsilon,\delta)$ once at the end — much tighter than applying advanced composition step by step.</li>
+<li><a href="https://arxiv.org/abs/1702.07476">Mironov, "R&eacute;nyi Differential Privacy" (CSF 2017)</a> — the clean formalization: measure privacy as a bound on R&eacute;nyi divergence of order $\alpha$; RDP composes by simple addition and converts to $(\varepsilon,\delta)$-DP at the end. Modern DP libraries account in RDP.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S55">
+<h2>Why Clip, Why Noise?</h2>
+<p class="msg"><span class="kt">Message:</span> Clipping caps how much any one example can move a training step, which fixes the sensitivity; noise then hides each example&rsquo;s contribution, giving every step the two-worlds deniability. Clip first, so the noise has a known job.</p>
+<p><strong>Reading the slide.</strong> Two columns. Clip: bounds one example&rsquo;s influence, so no record dominates the step. Noise: hides each example&rsquo;s contribution, so every step has deniability. The footer gives the order: without clipping the sensitivity is unbounded and no finite noise suffices.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Clipping bounds one example's influence so no single record dominates the step; that bound is the sensitivity. Noise then hides each example's contribution, giving every gradient step the same two-worlds deniability.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>Clipping.</strong> $\bar g = g \cdot \min\!\big(1,\, G/\|g\|_2\big)$: the direction is preserved, the norm is capped at $G$.</p>
+<h3>Technical depth — optional · theorem &amp; proof</h3>
+<p><strong>Why clipping is necessary.</strong> Calibrated noise needs the gradient's sensitivity, but deep networks admit no useful a-priori Lipschitz constant: $\sup_x \|\nabla_\theta \ell(\theta; x)\|_2$ is effectively unbounded, and one outlier could dominate an update. Clipping does not <em>assume</em> a bound — it <em>enforces</em> one: for neighbors, if the differing record is sampled, the triangle inequality gives
+$$\|\bar g_t - \bar g_t'\|_2 \;\le\; \|\bar g_t\|_2 + \|\bar g_t'\|_2 \;\le\; 2G,$$
+which is exactly the finite $\ell_2$ sensitivity the Gaussian mechanism needs. (source: privacy course dp5)</p>
+<p><strong>The cost.</strong> Whenever $\|g\|_2 > G$ the clipped gradient is a <em>biased</em> estimate of the true gradient — DP-SGD deliberately trades unbiasedness for bounded sensitivity ("privacy first, unbiasedness second"). The noise then hides which record was present, giving every gradient step the two-worlds guarantee.</p>
+</div>
+</article>
+
+<article data-slide-id="S56">
+<h2>The Utility Cost</h2>
+<p class="msg"><span class="kt">Message:</span> Training with DP costs accuracy, and a smaller $\varepsilon$ costs more. In this 2022 benchmark, better methods and public pretraining had narrowed the gap: that &ldquo;the gap is falling&rdquo; is an observation from this figure&rsquo;s 2021&ndash;22 methods, not a guarantee.</p>
+<p><strong>Reading the slide.</strong> The figure is Fig. 1 of De et al. 2022 (arXiv:2204.13650). Panel (a), CIFAR-10 without extra data: test accuracy (%) against $\varepsilon$ from 1 to 8 for earlier DP methods and the authors&rsquo; method, which rises to about 81% at $\varepsilon = 8$; higher is better, and every curve falls as $\varepsilon$ shrinks. Panel (b), ImageNet with public pretraining: top-1 accuracy bars at $\varepsilon$ = 0.1 to 8 (77.6% to 86.7%), with a dashed line for the best non-private result. The gap to that line is the price of privacy. The figure compares methods from 2021&ndash;22 only; it shows no trend beyond them.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>DP-SGD models are less accurate, and smaller $\varepsilon$ means a bigger gap; that gap is precisely the cost of privacy. Early DP-SGD paid a lot on benchmarks like CIFAR-10; in this 2022 benchmark comparison, better methods plus public pretraining had narrowed the gap considerably. That is a historical comparison of 2021&ndash;22 methods, not a guaranteed ongoing annual trend.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2204.13650">De, Berrada, Hayes, Smith, and Balle, "Unlocking High-Accuracy Differentially Private Image Classification through Scale" (arXiv:2204.13650, 2022)</a> — primary source; Figure 1 on the slide. The abstract reports 81.4% on CIFAR-10 at $(8, 10^{-5})$-DP without extra data (previous best 71.7%), and, with ImageNet pretraining, 83.8% top-1 at $(0.5, 8\cdot 10^{-7})$-DP and 86.7% at $(8, 8\cdot 10^{-7})$-DP, 4.3 points below the non-private state of the art.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S57">
+<h2>More Data Helps</h2>
+<p class="msg"><span class="kt">Message:</span> At a fixed privacy target, DP usually gets cheaper as the dataset grows: each person matters less, so the same noise is smaller relative to the aggregate signal. The exact scaling depends on the sampling, clipping, step count and normalization of the training setup.</p>
+<p><strong>Reading the slide.</strong> Two panels: small $n$ and large $n$. Each shows a signal bar and a noise bar; the noise bar is the same height in both, while the signal is larger for large $n$, so relative to the signal the noise shrinks. The picture is about <em>relative</em> error (noise against signal), not a smaller absolute noise. The footer states the lesson with its limit: at comparable privacy accounting, more data usually helps, but this is not a theorem. The comparison holds the privacy target fixed; the Technical depth explains why any $1/n$ scaling is a heuristic whose validity depends on the sampling scheme, step count and privacy accountant.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>At a fixed privacy target, the noise shrinks relative to the signal as the dataset grows. Keep the clipping, steps and noise scale the same: with more people each one matters less, the aggregate signal grows, and the same absolute noise becomes small relative to it. How fast this happens depends on how batches are sampled, how gradients are clipped and normalized, and how many steps are run; the picture shows the qualitative signal-to-noise lesson, not a universal law.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · a bounded heuristic</h3>
+<p><strong>Why more data usually helps.</strong> In DP-SGD each step clips per-example gradients to norm $G$, samples a batch, and adds Gaussian noise. If each record is included in a step with probability $q$ (about $B/n$ for batch size $B$), each person's exposure per step falls as the population grows; this <em>subsampling amplification</em> is why, at a fixed target $(\varepsilon,\delta)$, larger datasets usually need less noise relative to the aggregate signal.</p>
+<p><strong>What this does not give.</strong> Heuristic, not theorem: no single closed-form noise level with fixed constants certifies $(\varepsilon,\delta)$-DP for every step count $T$ and dataset size, and "ten times the data, one tenth the noise" is not a guarantee. A one-step example with one record sampled per step shows that a simplified formula of that shape can admit a noise level that violates the claimed $(\varepsilon,\delta)$ bound. How the required noise scales with $n$ depends on the sampling protocol, the number of steps and a valid privacy accountant (e.g. the moments accountant or Rényi DP), which is how deployed systems compute $\varepsilon$.</p>
+<p><strong>The published theorem is conditional.</strong> Abadi et al. (2016), §3.1 Theorem 1 with its proof in Appendix B, give an asymptotic calibration $\sigma \ge c_2\, q\sqrt{T\log(1/\delta)}/\varepsilon$ only under their batch-sampling protocol and the regime $\varepsilon &lt; c_1 q^2 T$, with unspecified constants $c_1, c_2$. It supports the qualitative lesson, not an exact constant or arbitrary-$T$ guarantee. Note the difference from the slide's bars, which hold the absolute noise fixed and let the signal grow: their gain is in relative error.</p>
+<ul>
+<li><a href="https://arxiv.org/abs/1607.00133">Abadi et al., "Deep Learning with Differential Privacy", CCS 2016, arXiv:1607.00133</a> — §3.1 Theorem 1 (conditional calibration), Appendix B (proof), the moments accountant.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S58">
+<h2>06 — Frontier 2025–26</h2>
+<p class="msg"><span class="kt">Message:</span> Section 06 asks whether foundation models themselves can be made private: the 2025&ndash;26 research frontier.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Final section. The current research frontier: can foundation models themselves be made private?</p>
+</div>
+</article>
+
+<article data-slide-id="S59">
+<h2>Private Fine-Tuning Works</h2>
+<p class="msg"><span class="kt">Message:</span> Pretraining on public data and then fine-tuning with DP reaches near non-private accuracy on the fine-tuning task. The guarantee covers the fine-tuning data only; the pretraining data is not protected.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Good news first: DP fine-tuning of large pretrained models reaches near non-private accuracy. Pretrain on public data, fine-tune privately, with steady momentum through 2023-25.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>The public-pretrain / private-fine-tune split.</strong> The DP guarantee covers only the <em>fine-tuning</em> dataset: neighbors differ in one fine-tuning record, while the pretraining corpus is treated as public and gets no protection. This is what makes the accuracy numbers good — most of the model's capability is bought with unprotected data — and it is also the caveat to keep in mind when the "public" corpus is scraped web text.</p>
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2110.06500">Yu et al., "Differentially Private Fine-tuning of Language Models" (ICLR 2022)</a> — parameter-efficient DP fine-tuning (e.g. LoRA-style adapters) of large pretrained LMs approaching non-private utility at single-digit $\varepsilon$.</li>
+<li><a href="https://arxiv.org/abs/2110.05679">Li, Tram&egrave;r, Liang &amp; Hashimoto, "Large Language Models Can Be Strong Differentially Private Learners"</a> — full DP fine-tuning made to work via careful hyperparameters and memory-efficient ("ghost") clipping; bigger pretrained models turn out to be <em>easier</em>, not harder, to fine-tune privately.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S60">
+<h2>Private Pretraining Arrives</h2>
+<p class="msg"><span class="kt">Message:</span> Google&rsquo;s VaultGemma (2025) is a 1B-parameter language model pretrained from scratch with DP-SGD at $\varepsilon \le 2$ per 1,024-token sequence, not per person. Its utility is near non-private models of about five years earlier: a real gap, now measured.</p>
+<p><strong>Reading the slide.</strong> The bar chart (VaultGemma Team 2025, Fig. 1) shows the total memorization rate (% memorized, log scale from 0.0001 to 10) for four models: DP Gemma 2 1B (VaultGemma), Gemma 3 1B, Gemma 2 2B and Gemma 2B. Dark bars are exact memorization, light bars approximate; lower is better. The DP model has no visible bar (none detected in this test); the non-private models range from well under 0.01% (Gemma 3 1B, exact) to about 2% (Gemma 2B, approximate). The test detects memorized training sequences; it does not measure per-person protection, which the per-sequence guarantee does not give.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>In 2025 Google released VaultGemma, a 1B-parameter LLM pretrained from scratch with DP-SGD under a sequence-level guarantee of $\varepsilon \le 2$, guided by new scaling laws for DP training. Its utility sits near non-private models from about five years earlier — a real gap, but now a measured one.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p><strong>Unit of privacy.</strong> VaultGemma's guarantee is <em>sequence-level</em> $(\varepsilon \le 2.0,\ \delta \le 1.1\times 10^{-10})$-DP, where a sequence is 1024 consecutive tokens from the training stream. Sequence-level is weaker than user-level: information a person spreads across many sequences (or many documents) is not covered by the single-sequence guarantee — the same unit-of-privacy question slide S33 raises.</p>
+<h3>References</h3>
+<ul>
+<li><a href="https://research.google/blog/vaultgemma-the-worlds-most-capable-differentially-private-llm/">Google Research blog, "VaultGemma" (Sept. 12, 2025)</a> — the announcement: a 1B-parameter open model, described as the largest model trained from scratch with differential privacy, with the guarantee above and new DP scaling laws used to choose the training configuration. The utility comparison to roughly five-year-old non-private models is the blog's own framing.</li>
+</ul>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Research setup and how it was verified.</strong> VaultGemma is a 1-billion-parameter Gemma-architecture model trained from scratch with DP-SGD by Google Research and DeepMind, released with open weights in September 2025 together with a technical report and a paper on scaling laws for DP training. The privacy accounting is the authors' own (Rényi/Gaussian accounting for DP-SGD with Poisson-style batch sampling), as is the memorization evaluation on the slide: prefixes of training sequences are fed to the model and exact and approximate continuations of the true suffix are counted, the same protocol used for the non-private Gemma models in the comparison.</p>
+<p><strong>What the evidence shows, and does not.</strong> Shows: a DP-trained 1B model with a stated $(\varepsilon \le 2.0,\ \delta \le 1.1\times 10^{-10})$ sequence-level guarantee, no detected memorization under the authors' test, and benchmark utility the authors compare with non-private models of about five years earlier. Does not show: a per-person or per-document guarantee (a person's data spread over many 1,024-token sequences is not covered), independent replication of the accounting, or utility parity with current non-private models. "None detected" is a test result under one protocol, not a proof; the proof is the $\varepsilon$, and the $\varepsilon$ is per sequence.</p>
+<p><strong>Status (as of 2026-09).</strong> Weights and report are public; no independent audit of the reported $\varepsilon$ is known to this note.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2510.15001">VaultGemma team, "VaultGemma: A Differentially Private Gemma Model" (arXiv 2510.15001, 2025)</a> — technical report; Figure 1 on the slide, and the sequence-level guarantee statement.</li>
+<li><a href="https://research.google/blog/vaultgemma-the-worlds-most-capable-differentially-private-llm/">Google Research blog, "VaultGemma" (12 Sept 2025)</a> — announcement; the "about five years earlier" utility framing is the blog's.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S61">
+<h2>Private Synthetic Data</h2>
+<p class="msg"><span class="kt">Message:</span> DP synthetic data lets a dataset be shared under an explicit privacy budget: the generator carries the guarantee and post-processing keeps it. A privacy guarantee is not a quality guarantee; utility and subgroup fidelity still have to be evaluated.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Another approach: generate a shareable dataset under DP. The generator carries the guarantee, and by post-processing anything trained on its output inherits it. Two caveats travel with that sentence. The guarantee is about disclosure, under an explicit budget; it is not a guarantee that the synthetic data are faithful, so utility and subgroup fidelity still have to be evaluated. Deployed: Apple uses DP synthetic data to improve Apple Intelligence text features, 2025.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional</h3>
+<p><strong>Why "train freely on its output" is rigorous.</strong> Suppose the generator-training procedure $G$ is $(\varepsilon,\delta)$-DP as a function of the sensitive dataset $D$. Sampling synthetic data from the released generator and training any downstream model on those samples is a (randomized) function of $G$'s output alone — it never touches $D$ again. By post-processing invariance (proved in the slide S37 entry), the downstream model, and anything built from it, inherits the same $(\varepsilon,\delta)$ guarantee with no further budget spent. (derivation: course notes, direct corollary of the post-processing theorem)</p>
+<p>The fine print: the guarantee only covers what flowed through $G$. If the synthetic pipeline is tuned by repeatedly comparing against the real data, those comparisons are new queries and must be accounted.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>What the guarantee does and does not cover.</strong> DP on the generator bounds what the synthetic data reveal about any one real record. It says nothing about whether the synthetic data are <em>useful</em>: marginals may be preserved while rare subgroups, tails, and cross-feature correlations are distorted, and models trained on synthetic data can inherit those distortions silently. Utility and subgroup fidelity therefore have to be evaluated on the task, against held-out real data, under the same budget accounting. "Safer sharing under an explicit budget" is the accurate claim; "share sensitive data safely" overstates it, because safety here is a bound on disclosure, not a guarantee of fitness for purpose.</p>
+<p><strong>Apple deployment (as of 2026-09).</strong> Apple's April 2025 post describes two uses: DP aggregate statistics over opt-in device signals for short prompts, and a DP-selected synthetic-email process for longer text features, in which candidate synthetic messages are scored on device against real user emails and only differentially private aggregate votes leave the device. Apple states the design and the opt-in requirement; it does not publish the $\varepsilon$ per feature on that page, so the slide cites the deployment, not a number.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://machinelearning.apple.com/research/differential-privacy-aggregate-trends">Apple Machine Learning Research, "Understanding Aggregate Trends for Apple Intelligence Using Differential Privacy" (14 Apr 2025)</a> — the deployment on the slide.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S62">
+<h2>Auditing Privacy</h2>
+<p class="msg"><span class="kt">Message:</span> Attacking a model gives a statistical lower bound on its real $\varepsilon$. A confidence-supported bound above the claimed $\varepsilon$ is a signal to investigate the code, accounting or assumptions, not automatic proof of a bug. Audits check implementations against proofs; they do not replace them.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>We can probe the real $\varepsilon$ by attacking the model: run membership attacks against planted canaries and measure how often they succeed. With enough trials and confidence intervals, that gives a statistical lower bound, valid only with a fixed $\delta$ and stated confidence. A valid lower bound clearly above the claimed $\varepsilon$ is a signal to investigate, not automatic proof of a bug: the problem could lie in the implementation, the accounting, or the assumptions behind the proof. If the bound falls below the claim, we learn little: either the proof is loose or the attack is weak. Audits check the code against the proof; they do not replace it.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional</h3>
+<p><strong>From attacks to a lower bound on $\varepsilon$.</strong> The hypothesis-testing bound from the slide S17 entry says any attack against an $(\varepsilon,\delta)$-DP mechanism obeys $\mathrm{TPR} \le e^{\varepsilon}\,\mathrm{FPR} + \delta$. Run a concrete attack (e.g. membership inference against planted canaries) over many independent training runs and estimate its operating point $(\mathrm{FPR}, \mathrm{TPR})$. The point estimates are noisy, so the audit uses confidence intervals: a lower confidence limit $\mathrm{TPR}_{\text{lower}}$ and an upper limit $\mathrm{FPR}_{\text{upper}}$ holding <em>simultaneously</em> with probability at least $1-\alpha$ (Jagielski et al. use conservative binomial intervals). For a fixed $\delta$, with $\mathrm{FPR}_{\text{upper}} > 0$ and $\mathrm{TPR}_{\text{lower}} - \delta > 0$, define
+$$\varepsilon_{\text{LB}} \;=\; \max\!\left(0,\; \ln\!\frac{\mathrm{TPR}_{\text{lower}} - \delta}{\mathrm{FPR}_{\text{upper}}}\right).$$
+Then, with confidence $1-\alpha$, the mechanism is not $(\varepsilon,\delta)$-DP for any $\varepsilon &lt; \varepsilon_{\text{LB}}$. (derivation: course notes, inverting the hypothesis-testing bound; method: Jagielski et al. 2020, Algorithm 2 / Theorem 2.) If the numerator is not positive, the audit gives no bound. If $\varepsilon_{\text{LB}}$ exceeds the claimed $\varepsilon$ at the same $\delta$, the guarantee is contradicted with that confidence, and something needs investigating: the implementation (a real failure mode: Nasr et al. 2023, §6.3, test bugs such as clipping after averaging, biased noise and too little noise), the privacy accounting, or the assumptions the proof relies on. The audit alone does not say which. If $\varepsilon_{\text{LB}}$ is far below the claim, the analysis may be loose or the attack may be weak; the audit cannot tell which.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>What an audit can and cannot conclude.</strong> An attack measures an operating point and, with confidence intervals and a fixed $\delta$, yields a statistical <em>lower bound</em> on the true $\varepsilon$. If that bound exceeds the claimed $\varepsilon$ with the stated confidence, something is inconsistent in the implementation, the accounting or the proof's assumptions, and the audit alone does not identify which (Jagielski, Ullman, and Oprea used data-poisoning canaries to measure how tight the DP-SGD analysis is: their empirical lower bounds improved on earlier attacks but stayed below the theoretical upper bounds, e.g. a lower bound of 0.46 against an upper bound of 4 (§1.1, §4.2); Nasr et al. 2023, §6.3, use audits as implementation tests for bugs such as clipping after averaging). If the bound is far below the claim, the audit has learned nothing about whether the proof is tight or the attack is weak. Audits therefore do not replace proofs: the proof supplies the upper bound, the audit checks that the code matches the proof. The lecture's "trust, but verify" is precisely this division of labour.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2006.07709">Jagielski, Ullman, and Oprea, "Auditing Differentially Private Machine Learning: How Private is Private SGD?" NeurIPS 2020</a> — the auditing methodology and its first findings.</li>
+<li><a href="https://arxiv.org/abs/2302.07956">Nasr et al., "Tight Auditing of Differentially Private Machine Learning," USENIX Security 2023</a> — auditing with two training runs and access to intermediate updates; §6.3 uses audits as implementation tests for bugs such as clipping after averaging, biased noise and too little noise.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S63">
+<h2>Unlearning: After the Fact</h2>
+<p class="msg"><span class="kt">Message:</span> DP acts before training and unlearning acts after it: unlearning tries to remove one person&rsquo;s influence from a trained model without retraining from scratch. They are two controls at two lifecycle stages, not substitutes, and true forgetting is hard to verify.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>DP acts before training; unlearning acts after. If a record must be removed from a model that has already been trained, machine unlearning aims to remove that one person's influence without retraining from scratch. Whether a model has truly forgotten, as opposed to merely not answering, is hard to verify; that is the remediation stage of the lifecycle and gets its own lecture.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional</h3>
+<p><strong>Exact unlearning.</strong> An unlearning procedure $U$ is exact if for every dataset $D$ and record $x \in D$, the distribution of $U(\text{model trained on } D,\, x)$ equals the distribution of training from scratch on $D \setminus \{x\}$ — the deleted person's influence is provably gone, not just attenuated. Approximate notions relax equality to closeness (often in a DP-style $(\varepsilon,\delta)$ sense).</p>
+<p><strong>SISA</strong> (<em>Sharded, Isolated, Sliced, Aggregated</em>): partition the data into shards, train an isolated constituent model per shard (checkpointing along data "slices"), and aggregate their predictions. Deleting a record requires retraining only its shard, from the checkpoint before the record's slice — exact unlearning at a fraction of full retraining cost.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Where this sits in the lifecycle.</strong> DP acts before and during training and bounds every record at once. Unlearning acts after training and targets one record, on request. They are two controls at two stages, not substitutes: a DP-trained model still has to honour a deletion request, and an unlearned model has no worst-case guarantee about the records that were not deleted. Verifying that a model has truly forgotten, as opposed to no longer answering, is the hard problem of the unlearning lecture; the legal pressure comes from GDPR Article 17 (slide S65).</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1912.03817">Bourtoule et al., "Machine Unlearning," IEEE S&amp;P 2021</a> — the SISA framework and the case for exact, verifiable deletion.</li>
+</ul>
+</div>
+</article>
+
+<article data-slide-id="S64">
+<h2>Privacy in the Stack</h2>
+<p class="msg"><span class="kt">Message:</span> Secure hardware and DP answer different questions. Apple&rsquo;s Private Cloud Compute limits who can see a request while it is processed; DP limits what a released output reveals about one person.</p>
+<p><strong>Reading the slide.</strong> Read the flow left to right: your device tries its on-device model first; if the request must leave, it is encrypted and sent only to an attested Private Cloud Compute node (Apple silicon, Secure Enclave, locked OS), which answers, stores nothing, has no shell, debugger or admin login, and runs a software image published for researchers; the answer comes back to you. The note under it names the idea: trusted hardware plus remote attestation, i.e. confidential computing (slide S22). The footer is the comparison with DP. The details are Apple&rsquo;s published design claims.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Some requests are too big for the phone: a large language model, a long document. Where does the data go? Apple's 2024 answer is Private Cloud Compute. The device tries its on-device model first. If it must go out, the request is encrypted end to end and can only be decrypted by a server that has cryptographically proved it is running a published software image on Apple silicon with a Secure Enclave and a locked-down OS. That node answers and then forgets: nothing is stored, and there is no shell, debugger, or admin login for anyone at Apple. This is the same idea as confidential computing: trusted hardware plus remote attestation. Then the punchline: secure hardware bounds who can look at the data, DP bounds what a released output reveals. Different threats, different tools.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://security.apple.com/blog/private-cloud-compute/">Apple Security Research blog, "Private Cloud Compute: A new frontier for AI privacy in the cloud" (June 10, 2024)</a> — Apple's system for cloud AI inference on custom Apple-silicon servers; the device's request is encrypted to the public keys of attested PCC nodes only, and requests are routed through a third-party relay so that the node cannot see the requester's IP address.</li>
+<li>Confidential computing (e.g. Intel TDX, AMD SEV-SNP, Arm CCA, NVIDIA confidential GPUs) provides the general form: a hardware-isolated trusted execution environment whose code identity is attested to the client before data is released to it.</li>
+</ul>
+<p><strong>Apple's four stated requirements</strong> (folded in here after the separate slide was dropped, 2026-09-08): <em>stateless computation</em>, the request data are used only to answer that request and never retained; <em>enforceable guarantees / no privileged runtime access</em>, no remote shells or debug paths that bypass the protections, even for Apple staff; <em>non-targetability</em>, an attacker, including an insider, cannot steer one particular user's requests to a compromised node; <em>verifiable transparency</em>, every production software image is published in a tamper-proof log so outside researchers can check that the running code is the promised code. Complementarity, precisely: confidential/trusted hardware controls <em>who can observe the computation</em>; DP bounds <em>what any released output reveals</em> about one person. PCC without DP still returns exact answers; DP without hardware protection still exposes raw data to the curator.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Scope and status (as of 2026-09).</strong> Private Cloud Compute answers the third of the four privacy questions (who can see data while it is processed); it is not differential privacy and makes no claim about what a model's outputs reveal. Apple's guarantees are the company's own design statements, backed by published software images and a security-research programme rather than an independent certification; the slide's flow diagram is drawn from Apple's description. PCC has been in production since the iOS 18 / macOS Sequoia releases of late 2024.</p>
+</div>
+</article>
+
+<article data-slide-id="S65">
+<h2>The Law Is Catching Up</h2>
+<p class="msg"><span class="kt">Message:</span> Regulation is pushing privacy engineering into products: GDPR&rsquo;s right to erasure, the EU AI Act (whose general-purpose AI duties apply since August 2025), and a wave of US state privacy laws.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Regulation is pushing DP and auditing into practice: GDPR's right to be forgotten, the EU AI Act — whose duties for general-purpose AI models apply since August 2025 — and a wave of US state privacy laws.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://gdpr-info.eu/art-17-gdpr/">GDPR Article 17 — Right to erasure ("right to be forgotten")</a> — the legal driver behind machine unlearning: data subjects can demand deletion of their personal data, and "we already trained on it" is not an exemption.</li>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">Regulation (EU) 2024/1689 (the EU AI Act), official text on EUR-Lex</a> — obligations for general-purpose AI model providers (training-data documentation and copyright/privacy-relevant transparency among them) apply from August 2, 2025, as the deck states.</li>
+</ul>
+<p>The regulatory logic connects back to the technical content: DP gives a <em>provable</em> answer to "does the model leak person X?", and auditing (slide S62) gives the empirical check — exactly the kind of evidence documentation-style obligations ask for.</p>
+</div>
+</article>
+
+<article data-slide-id="S66">
+<h2>Demos to Play With</h2>
+<p class="msg"><span class="kt">Message:</span> Three hands-on demos build intuition before the formalism: a randomized-response coin simulator, a live curve of estimation error against $\varepsilon$, and a membership-inference attack.</p>
+<p><strong>Reading the slide.</strong> The screenshot is <code>demos/rr-simulator.html</code>. Panel one flips the two coins for one respondent, so a true &ldquo;no&rdquo; can become a reported &ldquo;yes&rdquo;. Panel two runs a whole survey and debiases the reported share back to the true one (slide S46). Panel three plots the standard error against $\varepsilon$ for the chosen sample size, with the no-privacy floor dashed; lower is better, and the gap to the floor is the price of privacy.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Three demos to try, and the first two live in one page: <code>demos/rr-simulator.html</code>. Panel one flips the two coins for a single respondent so students can watch a "no" turn into a reported "yes". Panel two runs a whole survey and debiases the reported share back to the true one. Panel three plots the standard error of the estimate against $\varepsilon$ for the chosen sample size, with the no-privacy floor as a dashed line, so the price of privacy is a single curve. The third demo is a membership-inference attack. Play first, then read the proofs.</p>
+</div>
+<div class="detail">
+<h3>Technical depth — optional · definitions</h3>
+<p>Simulator parametrization: coin 1 lands heads (answer truthfully) w.p. $q$, else a fair coin answers. Then $\Pr[\text{report} = \text{truth}] = (1+q)/2$, $\varepsilon = \ln\frac{1+q}{1-q}$ (so $q = \tanh(\varepsilon/2)$), $\Pr[\text{yes}] = qp + (1-q)/2$, the unbiased estimate is $\hat p = (\bar y - (1-q)/2)/q$, and $\mathrm{SE}(\hat p) = \sqrt{r(1-r)/n}/q \le 1/(2q\sqrt n)$ with $r = \Pr[\text{yes}]$. The chart draws this closed form; the red dot is a 50-survey Monte Carlo RMSE at the current $\varepsilon$.</p>
+</div>
+</article>
+
+<article data-slide-id="S67">
+<h2>Practice: Boardroom Questions</h2>
+<p class="msg"><span class="kt">Message:</span> A reported $\varepsilon$ answers nothing until the unit, the composition period, the trust model, the audit and the utility cost are on the table. The six questions are the ones to put to a vendor before relying on its DP claim.</p>
+<p><strong>Reading the slide.</strong> The top row repeats the four case questions from the first lecture (what happened, what property failed, who could act, what would have helped). &ldquo;Before you sign&rdquo; lists three questions: the privacy unit and neighbouring datasets (slide S33); the composition period and user unit (slides S34&ndash;S35); which controls cover encryption, access and compute (slide S22). &ldquo;Ask the vendor&rdquo; lists three more: central or local DP (slide S34); how proof and implementation were audited (slide S62); what utility was lost, on which subgroups (slides S56, S61).</p>
+<div class="detail">
+<h3>Script</h3>
+<p>Same exercise as in the first lecture, now with this lecture's vocabulary. Read the six questions and ask the room to pick one and argue why a vendor might not want to answer it. Before you sign: what is the privacy unit, and what counts as neighboring datasets. Over what period, and per which user unit, was composition computed. Which controls cover encryption, access, and compute, because DP covers none of them. Ask the vendor: central or local DP, so who holds raw data and who adds the noise. How was the gap between proof and implementation audited. What utility was lost, measured on which subgroups.</p>
+</div>
+<div class="detail">
+<h3>Case background</h3>
+<p><strong>Model answers, one line each, with the entry that supports them.</strong></p>
+<ul>
+<li><em>Privacy unit and adjacency.</em> A good answer names the unit (record, user, sequence, device-day) and the relation (add/remove or replace); "per sequence" for a language model means an author with many sequences is not covered ("Private Pretraining Arrives", slide S60; "Reading $\varepsilon$", slide S33).</li>
+<li><em>Composition period and user unit.</em> A budget that renews daily bounds a day, not a person; the Apple audit figure ($\varepsilon$ up to 16 per day, 2017) is the cautionary example ("$\varepsilon$ in the Wild", slides S34&ndash;S35).</li>
+<li><em>Which controls cover the other three questions.</em> Encryption, access control, and confidential computing are separate controls; a DP number says nothing about them ("Four Different Privacy Questions", slide S22; "Privacy in the Stack", slide S64).</li>
+<li><em>Central or local.</em> Central: a trusted curator holds raw data and adds noise once, with better accuracy; local: the device adds noise, no trusted party, at a $\sqrt n$ accuracy cost ("Why It's Private", slide S47).</li>
+<li><em>Proof–implementation audit.</em> Ask for the attack used, its operating point, and the lower bound obtained; an audit that was never run means the proof has not been checked against the code ("Auditing Privacy", slide S62).</li>
+<li><em>Utility on which subgroups.</em> Ask for the metric on the smallest groups the product serves, not the aggregate; DP noise and DP synthetic data hurt rare groups first ("The Utility Cost", slide S56; "Private Synthetic Data", slide S61).</li>
+</ul>
+<p>The recurring frame (what happened, what property failed, who could act, what would have helped) is the same as in the first lecture; the property that fails in this lecture is almost always "no bound on what the output reveals about one unit".</p>
+</div>
+</article>
+
+<article data-slide-id="S68">
+<h2>Key Takeaways</h2>
+<p class="msg"><span class="kt">Message:</span> Models leak and anonymization fails to linkage; DP means one person barely changes the output; $\varepsilon$ means something only with its unit, adjacency and composition; DP-SGD is clip plus noise, and more data usually helps. DP bounds membership-inference advantage per unit and $\varepsilon$; it does not make it zero.</p>
+<p><strong>Reading the slide.</strong> Five lines, one per section. The last line, &ldquo;DP bounds membership-inference advantage per unit; it does not make it zero&rdquo;, carries its scope: DP bounds any membership test&rsquo;s advantage for the protected unit at the stated $\varepsilon$; it does not stop population inferences (slide S41) or attacks on the system around the model (slide S22).</p>
+<div class="detail">
+<h3>Script</h3>
+<p>To sum up: models leak and anonymization fails to linkage; DP means your presence barely changes the output; $\varepsilon$ means something only together with its unit, adjacency, and composition; DP-SGD is clip plus noise, and its relative cost typically shrinks with data at a fixed privacy target. And DP bounds membership-inference advantage, without making it zero: for the protected unit at the stated $\varepsilon$, DP limits how much better than chance any membership test can do. That is a scoped advantage bound, not a guarantee that nobody can ever guess correctly.</p>
+</div>
+<div class="detail">
+<h3>References</h3>
+<ul>
+<li><a href="https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf">Dwork &amp; Roth, <em>The Algorithmic Foundations of Differential Privacy</em> (2014, free PDF)</a> — the canonical text for everything this lecture gestured at: pure vs approximate DP (Ch. 2&ndash;3), the Gaussian mechanism with full proof (Thm. 3.22 and Appendix A), advanced composition (Thm. 3.20), and reconstruction attacks — the Dinur&ndash;Nissim result that too many accurate answers allow reconstructing the whole database — in Ch. 8.</li>
+<li><a href="https://arxiv.org/abs/1702.07476">Mironov, "R&eacute;nyi Differential Privacy"</a> — the accounting language of modern DP libraries.</li>
+<li><a href="https://arxiv.org/abs/1607.00133">Abadi et al., "Deep Learning with Differential Privacy"</a> — the complete DP-SGD analysis, including the moments accountant this lecture only sketched.</li>
+</ul>
+<p>Within this program, the full mathematical treatment — every proof in this note in slide form, plus the exponential mechanism, truncated Laplace, and DP-ERM theory — is the privacy course's DP module (<code>courses/privacy/lectures/backup/01-dp/</code>, decks dp1&ndash;dp5), which this note's statements follow.</p>
+</div>
+</article>
+
+<article data-slide-id="S69">
+<h2>$\varepsilon$ — Closer</h2>
+<p class="msg"><span class="kt">Message:</span> The lecture closes where it began: $\varepsilon$ is one number standing between privacy and utility, meaningful only together with its unit, so choose it and state it with care.</p>
+<div class="detail">
+<h3>Script</h3>
+<p>We close where we started: $\varepsilon$, one number standing between privacy and utility, and meaningful only together with its unit. Choose it, and state it, with care.</p>
+</div>
+</article>
+
+
+</body></html>

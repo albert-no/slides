@@ -78,5 +78,6 @@ their invariants; text labels are HTML overlays in the deck.
 
 The watermark mechanism and its z-test are taught formally in
 `courses/privacy/lectures/backup/06-watermark/watermark.html:246-593` and conceptually in
-`courses/trustworthy-ai/` lec11 (S15–S20). This talk reuses only the idea
+`courses/trustworthy-ai/` lec11 (S15–S20) as of commit `95df062f8f980c686f0ef45974ebd3f626ff79d2` — historical reuse,
+not a prerequisite promise about the refreshed lec11 (its slide IDs and scope changed). This talk reuses only the idea
 (sampling → grouping → counting) with its own lunch and coin examples.

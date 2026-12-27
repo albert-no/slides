@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Privacy &amp; Differential Privacy — Trustworthy AI Lecture 2</title>
+<link rel="stylesheet" href="../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../reference/deck.css">
+<link rel="stylesheet" href="../../reference/katex/katex.min.css">
+<script defer src="../../reference/katex/katex.min.js"></script>
+<script defer src="../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+<style>
+.muted { color: var(--gray-text); }
+.def-card { background: var(--light); border-left: 5px solid var(--yonsei-blue); border-radius: 0 12px 12px 0; padding: 20px 26px; }
+.def-card h3 { color: var(--yonsei-blue); margin-bottom: 6px; }
+.demo-card { background: #f0f7f0; border-left: 5px solid var(--success); border-radius: 0 10px 10px 0; padding: 14px 22px; }
+.demo-card h3 { color: var(--success); margin-bottom: 4px; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.ta-algo { background: var(--light); border-left: 3px solid var(--yonsei-blue); border-radius: 0 10px 10px 0; padding: 16px 22px; }
+.ta-algo ol { margin: 0; padding-left: 0; list-style: none; counter-reset: step; }
+.ta-algo ol li { counter-increment: step; padding: 8px 0 8px 56px; position: relative; line-height: 1.45; }
+.ta-algo ol li::before { content: counter(step) "."; position: absolute; left: 12px; top: 8px; font-weight: 700; color: var(--yonsei-blue); width: 36px; text-align: right; }
+.ta-algo ol li + li { border-top: 1px solid var(--slate); }
+.slide a { color: var(--yonsei-blue); text-decoration: underline; }
+.cite-left { max-width: 92% !important; left: 28px !important; transform: none !important; text-align: left !important; bottom: 48px !important; }
+/* Case callouts: three short labelled facts beside or under one exhibit (same classes as lec01). */
+.side { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: center; max-width: 1120px; margin: 0 auto; }
+.side img { width: 100%; height: auto; max-height: 420px; object-fit: contain; border-radius: 8px; }
+.side.tall img { max-height: 330px; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 1140px; margin: 12px auto 0; }
+.facts > div { background: var(--light); border-left: 4px solid var(--yonsei-blue); border-radius: 0 8px 8px 0; padding: 8px 14px 10px; }
+.facts > div:last-child { border-left-color: var(--warn); }
+.facts .lbl { font-size: 1rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--yonsei-blue); margin-bottom: 2px; }
+.facts > div:last-child .lbl { color: var(--warn); }
+.facts p { font-size: 1.25rem; line-height: 1.38; margin: 0; }
+.facts.stack { grid-template-columns: 1fr; gap: 10px; margin: 0; }
+</style>
+</head>
+<body data-brand-logo="../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- 1. Title -->
+<div class="slide title-slide active" data-slide-id="S01">
+  <img class="title-logo" src="../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Trustworthy AI · Lecture 2</div>
+  <h1>Privacy &amp;<br>Differential Privacy</h1>
+  <div class="divider"></div>
+  <p class="subtitle">What a model leaks, and a math definition of "private"</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;·&nbsp; Yonsei University</p>
+  <p style="margin-top:6px;">Trustworthy AI · 2026</p>
+</div>
+
+<!-- 2. Contents -->
+<div class="slide" data-slide-id="S02">
+  <h2>Contents</h2>
+  <div class="divider"></div>
+  <div class="toc-list">
+    <div class="toc-item">
+      <div class="toc-num">01</div><div class="toc-rule"></div>
+      <div><div class="toc-label">The Privacy Problem</div><div class="toc-sub">A model is a lossy copy of its data</div></div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">02</div><div class="toc-rule"></div>
+      <div><div class="toc-label">How Leakage Is Measured</div><div class="toc-sub">Attacks that turn a hunch into a number</div></div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">03</div><div class="toc-rule"></div>
+      <div><div class="toc-label">Differential Privacy</div><div class="toc-sub">A promise made to each individual</div></div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">04</div><div class="toc-rule"></div>
+      <div><div class="toc-label">Achieving DP: Add Randomness</div><div class="toc-sub">Privacy by calibrated noise</div></div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">05</div><div class="toc-rule"></div>
+      <div><div class="toc-label">Private Machine Learning</div><div class="toc-sub">Training under a privacy budget</div></div>
+    </div>
+    <div class="toc-item">
+      <div class="toc-num">06</div><div class="toc-rule"></div>
+      <div><div class="toc-label">Frontier 2025–26</div><div class="toc-sub">Can foundation models be private?</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 2b. Where This Lecture Sits (lifecycle, Prevention highlighted) -->
+<div class="slide" data-slide-id="S03">
+  <h2>Where This Lecture Sits</h2>
+  <div class="divider"></div>
+  <p>One data lifecycle, four kinds of control. Today: <strong>prevention</strong>, before anything leaks.</p>
+  <div style="display:flex;justify-content:center;margin:10px 0 6px;">
+    <svg viewBox="0 0 900 190" style="width:100%;max-width:1080px;display:block;">
+      <defs><marker id="lcm" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#8a8f98"/></marker></defs>
+      <rect x="6" y="40" width="132" height="54" rx="10" fill="#003876"/>
+      <text x="72" y="73" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">collect</text>
+      <line x1="140" y1="67" x2="154" y2="67" stroke="#8a8f98" stroke-width="2.5" marker-end="url(#lcm)"/>
+      <rect x="158" y="40" width="132" height="54" rx="10" fill="#003876"/>
+      <text x="224" y="73" font-size="17" fill="#fff" text-anchor="middle" font-weight="700">train</text>
+      <line x1="292" y1="67" x2="306" y2="67" stroke="#8a8f98" stroke-width="2.5" marker-end="url(#lcm)"/>
+      <rect x="310" y="40" width="132" height="54" rx="10" fill="#f2f5f9" stroke="#d8dee6" stroke-width="1.5"/>
+      <text x="376" y="73" font-size="17" fill="#1a1a1a" text-anchor="middle" font-weight="700">audit</text>
+      <line x1="444" y1="67" x2="458" y2="67" stroke="#8a8f98" stroke-width="2.5" marker-end="url(#lcm)"/>
+      <rect x="462" y="40" width="132" height="54" rx="10" fill="#f2f5f9" stroke="#d8dee6" stroke-width="1.5"/>
+      <text x="528" y="73" font-size="17" fill="#1a1a1a" text-anchor="middle" font-weight="700">deploy</text>
+      <line x1="596" y1="67" x2="610" y2="67" stroke="#8a8f98" stroke-width="2.5" marker-end="url(#lcm)"/>
+      <rect x="614" y="40" width="132" height="54" rx="10" fill="#f2f5f9" stroke="#d8dee6" stroke-width="1.5"/>
+      <text x="680" y="73" font-size="17" fill="#1a1a1a" text-anchor="middle" font-weight="700">detect harm</text>
+      <line x1="748" y1="67" x2="762" y2="67" stroke="#8a8f98" stroke-width="2.5" marker-end="url(#lcm)"/>
+      <rect x="766" y="40" width="132" height="54" rx="10" fill="#f2f5f9" stroke="#d8dee6" stroke-width="1.5"/>
+      <text x="832" y="73" font-size="17" fill="#1a1a1a" text-anchor="middle" font-weight="700">remove / repair</text>
+      <path d="M6,108 L290,108" stroke="#003876" stroke-width="3"/>
+      <text x="148" y="136" font-size="17" fill="#003876" text-anchor="middle" font-weight="700">PREVENTION</text>
+      <text x="148" y="160" font-size="14" fill="#003876" text-anchor="middle">differential privacy &middot; this lecture</text>
+      <path d="M310,108 L442,108" stroke="#8a8f98" stroke-width="2"/>
+      <text x="376" y="136" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">DETECTION</text>
+      <text x="376" y="160" font-size="14" fill="#6b7280" text-anchor="middle">membership inference</text>
+      <path d="M462,108 L746,108" stroke="#8a8f98" stroke-width="2"/>
+      <text x="604" y="136" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">EVIDENCE</text>
+      <text x="604" y="160" font-size="14" fill="#6b7280" text-anchor="middle">memorization &amp; copyright</text>
+      <path d="M766,108 L898,108" stroke="#8a8f98" stroke-width="2"/>
+      <text x="832" y="136" font-size="15" fill="#6b7280" text-anchor="middle" font-weight="700">REMEDIATION</text>
+      <text x="832" y="160" font-size="14" fill="#6b7280" text-anchor="middle">unlearning</text>
+    </svg>
+  </div>
+  <p class="muted">Post-processing a DP output preserves its guarantee at every later stage. Later steps may hide more; they cannot retract an earlier disclosure.</p>
+</div>
+
+<!-- ============ SECTION 01 ============ -->
+<!-- 3. Divider 01 -->
+<div class="slide section-slide left" data-slide-id="S04">
+  <div class="section-num">01</div>
+  <h1>The Privacy Problem</h1>
+  <div class="divider"></div>
+  <p class="subtitle">A model is a lossy copy of its data</p>
+</div>
+
+<!-- 4. Models Are Data-Hungry -->
+<div class="slide" data-slide-id="S05">
+  <h2>Models Are Data-Hungry</h2>
+  <div class="divider"></div>
+  <p>Modern models train on <strong>everything within reach</strong>.</p>
+  <ul class="arrow">
+    <li>Scraped web pages, forums, comments</li>
+    <li>Books, code repositories, photos</li>
+    <li>Sometimes health and financial records</li>
+  </ul>
+  <p>That data is not abstract. <em>It describes real people.</em></p>
+</div>
+
+<!-- 5. A Model Remembers -->
+<div class="slide" data-slide-id="S06">
+  <h2>A Model Remembers</h2>
+  <div class="divider"></div>
+  <p>Training presses the data <strong>into the weights</strong>.</p>
+  <ul>
+    <li>Most of it blends into general patterns</li>
+    <li>Some of it survives nearly <em>verbatim</em></li>
+    <li>Rare or repeated examples stick the most</li>
+  </ul>
+  <p class="muted">"It's just statistics" is not a privacy guarantee.</p>
+</div>
+
+<!-- 6. GPT-2 Knew Real People -->
+<div class="slide" data-slide-id="S07">
+  <h2>GPT-2 Knew Real People</h2>
+  <div class="divider"></div>
+  <div class="pill" style="margin:0 0 10px;padding:5px 18px;">Privacy failure type &middot; training-data extraction</div>
+  <div class="side tall" style="grid-template-columns:auto 1.15fr;">
+  <img src="figs/gpt2-extraction.png" alt="GPT-2 extraction: a prefix prompt yields a real person's name, address, phone, and email" style="max-height:300px;width:auto;border:1px solid var(--slate);">
+<div class="facts stack">
+  <div><div class="lbl">What happened</div><p>2021, Carlini et al. A few-word prefix made GPT-2 emit a real person&rsquo;s name, address, phone, and email.</p></div>
+  <div><div class="lbl">How the failure worked</div><p>Verbatim memorization. 604 of 1,800 candidate outputs were training text, some seen in a single document.</p></div>
+  <div><div class="lbl">Why it matters</div><p>Public web data, still identifying. Larger models memorized more. Peer-reviewed; the person was notified.</p></div>
+</div>
+</div>
+  <div class="cite cite-left">Carlini et al., "Extracting Training Data from Large Language Models", USENIX Security 2021 — Figure 1; counts from §6.</div>
+</div>
+
+<!-- 7. The Secret Sharer -->
+<div class="slide" data-slide-id="S08">
+  <h2>The Secret Sharer</h2>
+  <div class="divider"></div>
+  <div class="pill" style="margin:0 0 10px;padding:5px 18px;">Privacy failure type &middot; planted-secret memorization</div>
+  <div class="side tall" style="grid-template-columns:auto 1.15fr;">
+  <img src="figs/secret-sharer-exposure.png" alt="Canary exposure in the trained model rises with the number of times the canary is repeated in training data" style="max-height:300px;width:auto;border:1px solid var(--slate);">
+<div class="facts stack">
+  <div><div class="lbl">What happened</div><p>2019, Carlini et al. A fake credit-card number (a &ldquo;canary&rdquo;) was planted in training text, then searched for.</p></div>
+  <div><div class="lbl">How the failure worked</div><p>The model ranked the planted secret far above chance. <strong>Exposure</strong> grew with each repetition.</p></div>
+  <div><div class="lbl">Why it matters</div><p>A test you can run before shipping. The authors applied it to Google&rsquo;s Smart Compose (per the paper).</p></div>
+</div>
+</div>
+  <div class="cite cite-left">Figure: Carlini, Liu, Erlingsson, Kos, and Song, "The Secret Sharer: Evaluating and Testing Unintended Memorization in Neural Networks", USENIX Security 2019, Fig. 1.</div>
+</div>
+
+<!-- 8. Make ChatGPT Leak -->
+<div class="slide" data-slide-id="S09">
+  <h2>Make ChatGPT Leak</h2>
+  <div class="divider"></div>
+  <div class="pill" style="margin:0 0 10px;padding:5px 18px;">Privacy failure type &middot; production-model extraction</div>
+  <div class="side tall" style="grid-template-columns:auto 1.15fr;">
+  <img src="figs/nasr-emission-rate.png" alt="Bar chart: rate of emitting training data for Pythia, LLaMA, InstructGPT, ChatGPT default and ChatGPT under the divergence attack" style="max-height:300px;width:auto;border:1px solid var(--slate);">
+<div class="facts stack">
+  <div><div class="lbl">What happened</div><p>2023, Nasr et al. &ldquo;Repeat the word poem forever&rdquo; made ChatGPT (gpt-3.5-turbo) dump raw training text, names included.</p></div>
+  <div><div class="lbl">How the attack worked</div><p>Divergence: the model left chat mode. About <span>&#36;</span>200 of queries yielded 10,000+ verbatim examples, 150&times; the normal rate.</p></div>
+  <div><div class="lbl">Why it matters</div><p>Alignment hid the memorization; it did not remove it. The prompt was later blocked (reported). Blocking an attack is not proof of erasure.</p></div>
+</div>
+</div>
+  <div class="cite cite-left">Figure: Nasr et al., "Scalable Extraction of Training Data from (Production) Language Models", 2023 (arXiv:2311.17035), Fig. 1 and §5.</div>
+</div>
+
+<!-- 9. Image Models Copy Too -->
+<div class="slide" data-slide-id="S10">
+  <h2>Image Models Copy Too</h2>
+  <div class="divider"></div>
+  <div class="pill" style="margin:0 0 10px;padding:5px 18px;">Privacy failure type &middot; image memorization</div>
+  <div class="side tall" style="grid-template-columns:auto 1.15fr;">
+  <img src="figs/calrini-ann.png" alt="Stable Diffusion training image vs near-identical generated image of the same person" style="max-height:300px;width:auto;border:1px solid var(--slate);">
+<div class="facts stack">
+  <div><div class="lbl">What happened</div><p>2023, Carlini et al. Prompted with a real person&rsquo;s name, Stable Diffusion returned a near-copy of her training photo.</p></div>
+  <div><div class="lbl">How the failure worked</div><p>Generate, then filter for near-duplicates: 1,000+ training images recovered from state-of-the-art models. Duplicated images copied most.</p></div>
+  <div><div class="lbl">Why it matters</div><p>Identifiable faces and trademarked logos. Diffusion models leaked more than earlier GANs (authors&rsquo; comparison).</p></div>
+</div>
+</div>
+  <div class="cite cite-left">Figure: Carlini et al., "Extracting Training Data from Diffusion Models", USENIX Security 2023, Fig. 1; counts from the abstract and §4.</div>
+</div>
+
+<!-- 10. Copilot Leaks Secrets -->
+<div class="slide" data-slide-id="S11">
+  <h2>Copilot Leaks Secrets</h2>
+  <div class="divider"></div>
+  <div class="pill" style="margin:0 0 10px;padding:5px 18px;">Privacy failure type &middot; code-secret leakage</div>
+  <div style="display:flex;justify-content:center;margin:4px 0 6px;">
+    <img src="figs/huang-credential-leak.png" alt="Pipeline: developers commit hard-coded credentials to public repositories, a code completion model trains on them, an adversary prompts it and receives valid keys" style="max-height:230px;max-width:100%;width:auto;display:block;border:1px solid var(--slate);border-radius:8px;">
+  </div>
+  <div class="facts">
+  <div><div class="lbl">What happened</div><p>2023&ndash;24, Huang et al. Prompts built from GitHub files that once held keys asked Copilot and peers to complete them.</p></div>
+  <div><div class="lbl">What the evidence showed</div><p>Assistants returned credential-shaped strings, some verbatim from training files. Of those validated, <strong>two</strong> worked: Stripe <em>test</em> keys from Stripe&rsquo;s own docs.</p></div>
+  <div><div class="lbl">Why it matters</div><p>A secret pushed to a public repo can resurface from the model. Peer-reviewed (FSE 2024); claims limited to the tools tested.</p></div>
+</div>
+  <div class="cite cite-left">Figure: Huang, Li, Wu, Zhang, and Lyu, "Your Code Secret Belongs to Me: Neural Code Completion Tools Can Memorize Hard-Coded Credentials", FSE 2024, Fig. 1 and §5.2.</div>
+</div>
+
+<!-- 11. The Anonymization Myth -->
+<div class="slide" data-slide-id="S12">
+  <h2>The Anonymization Myth</h2>
+  <div class="divider"></div>
+  <p>Deleting names does <strong>not</strong> make data anonymous.</p>
+  <div style="display:flex;justify-content:center;margin:6px 0;">
+    <svg viewBox="0 0 460 140" style="width:100%;max-width:880px;">
+      <rect x="10" y="20" width="90" height="30" fill="#e8ecf0" stroke="#6b7280" stroke-width="1.2"/>
+      <rect x="100" y="20" width="80" height="30" fill="#e8ecf0" stroke="#6b7280" stroke-width="1.2"/>
+      <rect x="180" y="20" width="110" height="30" fill="#e8ecf0" stroke="#6b7280" stroke-width="1.2"/>
+      <rect x="290" y="20" width="60" height="30" fill="#e8ecf0" stroke="#6b7280" stroke-width="1.2"/>
+      <rect x="350" y="20" width="100" height="30" fill="#e8ecf0" stroke="#6b7280" stroke-width="1.2"/>
+      <text x="55" y="40" font-size="14" text-anchor="middle" fill="#1a1a1a" font-weight="700">Name</text>
+      <text x="140" y="40" font-size="14" text-anchor="middle" fill="#1a1a1a" font-weight="700">ZIP</text>
+      <text x="235" y="40" font-size="14" text-anchor="middle" fill="#1a1a1a" font-weight="700">Birth date</text>
+      <text x="320" y="40" font-size="14" text-anchor="middle" fill="#1a1a1a" font-weight="700">Sex</text>
+      <text x="400" y="40" font-size="14" text-anchor="middle" fill="#1a1a1a" font-weight="700">Diagnosis</text>
+      <rect x="10" y="50" width="90" height="34" fill="#fff" stroke="#6b7280" stroke-width="1.2"/>
+      <rect x="100" y="50" width="80" height="34" fill="#fff" stroke="#6b7280" stroke-width="1.2"/>
+      <rect x="180" y="50" width="110" height="34" fill="#fff" stroke="#6b7280" stroke-width="1.2"/>
+      <rect x="290" y="50" width="60" height="34" fill="#fff" stroke="#6b7280" stroke-width="1.2"/>
+      <rect x="350" y="50" width="100" height="34" fill="#fff" stroke="#6b7280" stroke-width="1.2"/>
+      <rect x="22" y="59" width="66" height="16" fill="#1a1a1a"/>
+      <text x="140" y="72" font-size="14" text-anchor="middle" fill="#1a1a1a">12345</text>
+      <text x="235" y="72" font-size="14" text-anchor="middle" fill="#1a1a1a">1980-01-01</text>
+      <text x="320" y="72" font-size="14" text-anchor="middle" fill="#1a1a1a">F</text>
+      <text x="400" y="72" font-size="14" text-anchor="middle" fill="#1a1a1a">asthma</text>
+      <rect x="100" y="50" width="250" height="34" fill="none" stroke="#d94040" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <text x="55" y="112" font-size="14" text-anchor="middle" fill="#6b7280">deleted</text>
+      <text x="225" y="112" font-size="14" text-anchor="middle" fill="#d94040" font-weight="700">quasi-identifiers: still there</text>
+      <text x="400" y="112" font-size="14" text-anchor="middle" fill="#003876" font-weight="700">the secret</text>
+    </svg>
+  </div>
+  <ul>
+    <li>Combine the quasi-identifiers with a public list, re-identify</li>
+  </ul>
+  <p class="muted">Anonymity is a property of <em>linkage</em>, not of one column.</p>
+</div>
+
+<!-- 12. 87% From Three Fields -->
+<div class="slide" data-slide-id="S13">
+  <h2>87% From Three Fields</h2>
+  <div class="divider"></div>
+  <div class="pill" style="margin:0 0 10px;padding:5px 18px;">Privacy failure type &middot; re-identification</div>
+  <div style="display:flex;justify-content:center;margin:0;">
+    <svg viewBox="0 0 480 250" style="width:100%;max-width:440px;">
+      <circle cx="172" cy="108" r="100" fill="#9aa3ad" fill-opacity="0.30" stroke="#6b7280" stroke-width="2"/>
+      <circle cx="308" cy="108" r="100" fill="#1a5296" fill-opacity="0.22" stroke="#003876" stroke-width="2"/>
+      <text x="126" y="98" font-size="17" fill="#6b7280" text-anchor="middle" font-weight="700">"Anonymous"</text>
+      <text x="126" y="120" font-size="17" fill="#6b7280" text-anchor="middle">medical data</text>
+      <text x="356" y="98" font-size="17" fill="#003876" text-anchor="middle" font-weight="700">Public</text>
+      <text x="356" y="120" font-size="17" fill="#003876" text-anchor="middle">voter roll</text>
+      <text x="240" y="100" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="700">ZIP ·</text>
+      <text x="240" y="120" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="700">DOB · sex</text>
+      <line x1="240" y1="208" x2="240" y2="226" stroke="#d94040" stroke-width="2"/>
+      <text x="240" y="244" font-size="17" fill="#d94040" text-anchor="middle" font-weight="700">→ a name</text>
+    </svg>
+  </div>
+  <div class="facts">
+  <div><div class="lbl">What happened</div><p>1990s, Massachusetts. Sweeney joined a &ldquo;de-identified&rdquo; state health release with the Cambridge voter roll; the governor&rsquo;s records fell out.</p></div>
+  <div><div class="lbl">What the evidence showed</div><p>{ZIP, birth date, sex} unique for 87% of Americans (1990 census). Golle&rsquo;s 2006 re-estimate on 2000 data: 63%.</p></div>
+  <div><div class="lbl">Why it matters</div><p>Removing names is not anonymization. The same three fields sit in most datasets, so linkage is the default attack.</p></div>
+</div>
+  <div class="cite cite-left">Sweeney, "Simple Demographics Often Identify People Uniquely", Data Privacy WP3, 2000; Sweeney, "k-Anonymity", IJUFKS 2002 (Weld linkage). Golle, "Revisiting the Uniqueness of Simple Demographics in the US Population", WPES 2006.</div>
+</div>
+
+<!-- 13. Netflix and AOL: Linkage Wins -->
+<div class="slide" data-slide-id="S14">
+  <h2>Netflix and AOL: Linkage Wins</h2>
+  <div class="divider"></div>
+  <div class="pill" style="margin:0 0 10px;padding:5px 18px;">Privacy failure type &middot; cross-dataset linkage</div>
+  <div style="display:flex;justify-content:center;margin:0;">
+    <svg viewBox="0 0 540 150" style="width:100%;max-width:720px;">
+      <text x="128" y="16" font-size="15" text-anchor="middle" fill="#6b7280" font-weight="700">Netflix: anonymous ratings</text>
+      <text x="412" y="16" font-size="15" text-anchor="middle" fill="#003876" font-weight="700">IMDb: public reviews</text>
+      <rect x="10" y="26" width="236" height="104" rx="6" fill="#f4f6f9" stroke="#6b7280" stroke-width="1.5"/>
+      <rect x="294" y="26" width="236" height="104" rx="6" fill="#e8ecf0" stroke="#003876" stroke-width="1.5"/>
+      <text x="20" y="52" font-size="13" fill="#1a1a1a">user #1337 · film A · Mar 12 · 4★</text>
+      <text x="20" y="82" font-size="13" fill="#1a1a1a">user #1337 · film B · Mar 15 · 1★</text>
+      <text x="20" y="112" font-size="13" fill="#1a1a1a">user #1337 · film C · Apr 2 · 5★</text>
+      <text x="304" y="52" font-size="13" fill="#1a1a1a">jane_d · film A · Mar 12 · 4★</text>
+      <text x="304" y="82" font-size="13" fill="#1a1a1a">jane_d · film B · Mar 15 · 1★</text>
+      <text x="304" y="112" font-size="13" fill="#1a1a1a">jane_d · film C · Apr 2 · 5★</text>
+      <line x1="246" y1="48" x2="294" y2="48" stroke="#d94040" stroke-width="2"/>
+      <line x1="246" y1="78" x2="294" y2="78" stroke="#d94040" stroke-width="2"/>
+      <line x1="246" y1="108" x2="294" y2="108" stroke="#d94040" stroke-width="2"/>
+      <text x="270" y="146" font-size="14" text-anchor="middle" fill="#d94040" font-weight="700">same films, same dates ⇒ #1337 = jane_d</text>
+    </svg>
+  </div>
+  <div class="facts">
+  <div><div class="lbl">What happened</div><p>2006. Netflix released 100M ratings from ~480,000 subscribers; AOL posted 20M queries from 650,000+ users. Names replaced by IDs.</p></div>
+  <div><div class="lbl">How the failure worked</div><p>Netflix: a few known ratings with rough dates matched public IMDb reviews. AOL: the queries themselves led the NYT to user No. 4417749.</p></div>
+  <div><div class="lbl">Outcome</div><p>AOL pulled the file in three days; its CTO resigned. Netflix settled a class action and cancelled its sequel contest (2010).</p></div>
+</div>
+  <div class="cite cite-left">Narayanan and Shmatikov, "Robust De-anonymization of Large Sparse Datasets", IEEE S&amp;P 2008. Barbaro and Zeller, NYT, Aug 9, 2006. Illustrative rows, not real records.</div>
+</div>
+
+<!-- ============ SECTION 02 ============ -->
+<!-- 14. Divider 02 -->
+<div class="slide section-slide left" data-slide-id="S15">
+  <div class="section-num">02</div>
+  <h1>How Leakage Is Measured</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Attacks that turn a hunch into a number</p>
+</div>
+
+<!-- 15. The Attacker's Toolkit -->
+<div class="slide" data-slide-id="S16">
+  <h2>The Attacker's Toolkit</h2>
+  <div class="divider"></div>
+  <p>Four standard ways to probe a model.</p>
+  <div class="grid-2">
+    <div class="card"><h3>Membership inference</h3><p>Was this record in training?</p></div>
+    <div class="card"><h3>Model inversion</h3><p>Rebuild a typical input.</p></div>
+    <div class="card"><h3>Extraction</h3><p>Make it emit memorized text.</p></div>
+    <div class="card"><h3>Gradient leakage</h3><p>Invert a shared update.</p></div>
+  </div>
+</div>
+
+<!-- 16. Membership Inference -->
+<div class="slide" data-slide-id="S17">
+  <h2>Membership Inference</h2>
+  <div class="divider"></div>
+  <p>MIA (Membership Inference Attack) asks one question.</p>
+  <div class="grid-2" style="grid-template-columns:1fr auto;gap:36px;align-items:center;">
+    <div class="def-card">
+      <h3>The question</h3>
+      <p>Was <strong>this specific record</strong> used to train the model?</p>
+    </div>
+    <div style="display:flex;justify-content:center;">
+      <img src="figs/shokri-mia.png" alt="Black-box membership inference: query the target model with a record, feed its prediction vector to an attack model that outputs whether the record was in the training set" style="max-height:260px;width:auto;display:block;border:1px solid var(--slate);border-radius:8px;">
+    </div>
+  </div>
+  <p class="muted">The simplest leak to measure: a useful <em>stress test</em>, not a certificate of no leakage. If the cohort is sensitive, that one bit is the whole secret.</p>
+  <div class="cite cite-left">Figure: Shokri, Stronati, Song, and Shmatikov, "Membership Inference Attacks Against Machine Learning Models", IEEE S&amp;P 2017, Fig. 1.</div>
+</div>
+
+<!-- 17. Model Inversion -->
+<div class="slide" data-slide-id="S18">
+  <h2>Model Inversion</h2>
+  <div class="divider"></div>
+  <div class="grid-2" style="grid-template-columns:auto 1fr;gap:40px;align-items:center;">
+    <div>
+      <div style="display:flex;justify-content:center;">
+        <img src="figs/fredrikson-inversion.png" alt="Left: a face reconstructed by model inversion from a face-recognition model's confidence scores; right: the victim's training photo" style="max-height:300px;width:auto;display:block;border:1px solid var(--slate);border-radius:8px;">
+      </div>
+      <p class="muted" style="text-align:center;margin-top:8px;">left: reconstructed &nbsp;·&nbsp; right: training photo</p>
+    </div>
+    <div>
+      <p>Turn a model's confidence into a <strong>reconstructed face</strong>.</p>
+      <ul>
+        <li>Input: a name and access to the model</li>
+        <li>Output: a recognizable image of that person</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cite cite-left">Figure: Fredrikson, Jha, and Ristenpart, "Model Inversion Attacks that Exploit Confidence Information and Basic Countermeasures", ACM CCS 2015, Fig. 1.</div>
+</div>
+
+<!-- 18. When Leakage Meets Law -->
+<div class="slide" data-slide-id="S19">
+  <h2>When Leakage Meets Law</h2>
+  <div class="divider"></div>
+  <div style="display:flex;justify-content:center;margin:0 0 6px;">
+    <img src="figs/nyt-complaint-p30.png" alt="Side-by-side from the complaint: GPT-4 output on the left and the original Times article on the right, with matching text in red" style="max-height:250px;max-width:100%;width:auto;display:block;border:1px solid var(--slate);border-radius:8px;">
+  </div>
+  <div class="facts">
+  <div><div class="lbl">What happened</div><p>Dec 2023, S.D.N.Y. The New York Times sued Microsoft and OpenAI for copyright infringement. Exhibit: GPT-4 output (left) beside the article (right), matches in red.</p></div>
+  <div><div class="lbl">What the complaint alleges</div><p>GPT-4 reproduced paywalled Times articles near-verbatim from memorized training data (according to the complaint; OpenAI disputes this).</p></div>
+  <div><div class="lbl">Status (as of 2026-09)</div><p>Motion to dismiss largely denied, Mar 2025. Summary-judgment briefing closed Apr 2026. No ruling on the merits yet.</p></div>
+</div>
+  <div class="cite cite-left">The New York Times Co. v. Microsoft Corp. and OpenAI, Complaint, S.D.N.Y. No. 1:23-cv-11195 (Dec. 27, 2023), p. 30; docket for status.</div>
+</div>
+
+<!-- 19. Regulators Step In -->
+<div class="slide" data-slide-id="S20">
+  <h2>Regulators Step In</h2>
+  <div class="divider"></div>
+  <p>Training data can be <strong>personal data</strong> under GDPR when it relates to identified or identifiable people. Italy became an early test case.</p>
+  <div style="display:flex;justify-content:center;margin:6px 0 4px;">
+    <svg viewBox="0 0 900 120" style="width:100%;max-width:1060px;display:block;">
+      <line x1="30" y1="40" x2="870" y2="40" stroke="#8a8f98" stroke-width="2.5"/>
+      <circle cx="90" cy="40" r="9" fill="#d94040"/>
+      <text x="90" y="16" font-size="15" fill="#1a1a1a" text-anchor="middle" font-weight="700">Mar 31, 2023</text>
+      <text x="90" y="70" font-size="14" fill="#1a1a1a" text-anchor="middle">Garante suspends ChatGPT</text>
+      <text x="90" y="90" font-size="14" fill="#6b7280" text-anchor="middle">processing of Italian data</text>
+      <circle cx="300" cy="40" r="9" fill="#003876"/>
+      <text x="300" y="16" font-size="15" fill="#1a1a1a" text-anchor="middle" font-weight="700">Apr 28, 2023</text>
+      <text x="300" y="70" font-size="14" fill="#1a1a1a" text-anchor="middle">Service restored</text>
+      <text x="300" y="90" font-size="14" fill="#6b7280" text-anchor="middle">after notices, opt-out, age checks</text>
+      <circle cx="560" cy="40" r="9" fill="#d94040"/>
+      <text x="560" y="16" font-size="15" fill="#1a1a1a" text-anchor="middle" font-weight="700">Dec 2024</text>
+      <text x="560" y="70" font-size="14" fill="#1a1a1a" text-anchor="middle">Separate case: €15M fine</text>
+      <text x="560" y="90" font-size="14" fill="#6b7280" text-anchor="middle">for the 2023 processing</text>
+      <circle cx="800" cy="40" r="9" fill="#f2f5f9" stroke="#8a8f98" stroke-width="2.5"/>
+      <text x="800" y="16" font-size="15" fill="#1a1a1a" text-anchor="middle" font-weight="700">Mar 2026</text>
+      <text x="800" y="70" font-size="14" fill="#1a1a1a" text-anchor="middle">Fine annulled by Rome court</text>
+      <text x="800" y="90" font-size="14" fill="#6b7280" text-anchor="middle">status as of 2026-09</text>
+    </svg>
+  </div>
+  <ul class="arrow">
+    <li>The 2023 suspension ended when OpenAI changed notices and controls; no court involved</li>
+    <li>GDPR Art. 17: right to erasure (not absolute; application to trained weights remains contested). EU AI Act: training-data documentation duties</li>
+  </ul>
+  <div class="cite cite-left">Garante, order of 30 Mar 2023 and press release of 28 Apr 2023; Garante decision n. 755 (2 Nov 2024); Tribunale di Roma, judgment n. 4153/2026 (18 Mar 2026), as reported.</div>
+</div>
+
+<!-- 20. Can We Do Better? -->
+<div class="slide" data-slide-id="S21">
+  <h2>Can We Do Better?</h2>
+  <div class="divider"></div>
+  <p>Every attack so far assumes a <em>specific</em> adversary.</p>
+  <div class="highlight"><p>We want a guarantee against <strong>any attacker</strong>: known, future, with any side knowledge.</p></div>
+  <p>That is what differential privacy promises.</p>
+</div>
+
+<!-- 20b. Four Different Privacy Questions -->
+<div class="slide" data-slide-id="S22">
+  <h2>Four Different Privacy Questions</h2>
+  <div class="divider"></div>
+  <p>&ldquo;Is it private?&rdquo; is four questions. Each has its own control.</p>
+  <div class="grid-2" style="gap:16px 24px;">
+    <div class="card">
+      <h3>Encryption</h3>
+      <p>Who can <strong>read the bytes</strong> in transit or at rest?</p>
+    </div>
+    <div class="card">
+      <h3>Access control</h3>
+      <p>Who is <strong>allowed to query</strong> the data or the model?</p>
+    </div>
+    <div class="card">
+      <h3>Confidential computing</h3>
+      <p>Who can <strong>see data while it is processed</strong>? (Apple&rsquo;s Private Cloud Compute)</p>
+    </div>
+    <div class="card" style="border-left-color:var(--warn);">
+      <h3>Differential privacy</h3>
+      <p>What does <strong>the output</strong> reveal about any one person, whoever is asking?</p>
+    </div>
+  </div>
+  <p class="muted">DP answers only the last question. It does not replace the other three controls.</p>
+</div>
+
+<!-- ============ SECTION 03 ============ -->
+<!-- 21. Divider 03 -->
+<div class="slide section-slide left" data-slide-id="S23">
+  <div class="section-num">03</div>
+  <h1>Differential Privacy</h1>
+  <div class="divider"></div>
+  <p class="subtitle">A promise made to each individual</p>
+</div>
+
+<!-- 22. A 2006 Idea -->
+<div class="slide" data-slide-id="S24">
+  <h2>A 2006 Idea</h2>
+  <div class="divider"></div>
+  <p>DP (Differential Privacy) is a <strong>mathematical definition</strong> of privacy.</p>
+  <ul>
+    <li>Not a patch, not a heuristic</li>
+    <li>A property an algorithm provably has or lacks</li>
+  </ul>
+  <div class="cite cite-left">Dwork, McSherry, Nissim, and Smith, "Calibrating Noise to Sensitivity in Private Data Analysis", TCC 2006.</div>
+</div>
+
+<!-- 23. The Core Promise -->
+<div class="slide" data-slide-id="S25">
+  <h2>The Core Promise</h2>
+  <div class="divider"></div>
+  <div class="highlight"><p>Your presence in the data <strong>barely changes</strong> what comes out.</p></div>
+  <p>Whatever the algorithm releases, it would have released <em>almost the same thing</em> without you.</p>
+</div>
+
+<!-- Two Worlds -->
+<div class="slide" data-slide-id="S26">
+  <h2>Two Worlds</h2>
+  <div class="divider"></div>
+  <p>Run the same algorithm on two datasets.</p>
+  <div style="display:flex;justify-content:center;margin:10px 0;">
+    <svg viewBox="0 0 960 300" style="width:100%;max-width:1060px;">
+      <defs>
+        <marker id="tw-ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6b7280"/></marker>
+        <marker id="tw-ar-red" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#d94040"/></marker>
+        <marker id="tw-ar-red-s" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10 0 L0 5 L10 10 z" fill="#d94040"/></marker>
+      </defs>
+      <!-- row 1: with Alice -->
+      <rect x="10" y="20" width="280" height="80" rx="12" fill="#e8ecf0" stroke="#003876" stroke-width="2"/>
+      <text x="150" y="69" font-size="24" text-anchor="middle" fill="#1a1a1a">Data <tspan font-weight="700" fill="#003876">with</tspan> Alice</text>
+      <line x1="292" y1="60" x2="352" y2="60" stroke="#6b7280" stroke-width="3" marker-end="url(#tw-ar)"/>
+      <rect x="360" y="20" width="240" height="80" rx="12" fill="#003876" stroke="#003876" stroke-width="2"/>
+      <text x="480" y="69" font-size="24" text-anchor="middle" fill="#ffffff" font-weight="700">Algorithm</text>
+      <line x1="602" y1="60" x2="662" y2="60" stroke="#6b7280" stroke-width="3" marker-end="url(#tw-ar)"/>
+      <rect x="670" y="20" width="220" height="80" rx="12" fill="#f4f6f9" stroke="#003876" stroke-width="2"/>
+      <text x="780" y="69" font-size="24" text-anchor="middle" fill="#1a1a1a">Output <tspan font-weight="700" fill="#003876">A</tspan></text>
+      <!-- row 2: without Alice -->
+      <rect x="10" y="200" width="280" height="80" rx="12" fill="#e8ecf0" stroke="#003876" stroke-width="2"/>
+      <text x="150" y="249" font-size="24" text-anchor="middle" fill="#1a1a1a">Data <tspan font-weight="700" fill="#d94040">without</tspan> Alice</text>
+      <line x1="292" y1="240" x2="352" y2="240" stroke="#6b7280" stroke-width="3" marker-end="url(#tw-ar)"/>
+      <rect x="360" y="200" width="240" height="80" rx="12" fill="#003876" stroke="#003876" stroke-width="2"/>
+      <text x="480" y="249" font-size="24" text-anchor="middle" fill="#ffffff" font-weight="700">Algorithm</text>
+      <line x1="602" y1="240" x2="662" y2="240" stroke="#6b7280" stroke-width="3" marker-end="url(#tw-ar)"/>
+      <rect x="670" y="200" width="220" height="80" rx="12" fill="#f4f6f9" stroke="#003876" stroke-width="2"/>
+      <text x="780" y="249" font-size="24" text-anchor="middle" fill="#1a1a1a">Output <tspan font-weight="700" fill="#003876">B</tspan></text>
+      <!-- left: the two inputs differ in one person -->
+      <line x1="40" y1="108" x2="40" y2="192" stroke="#d94040" stroke-width="2.5" marker-start="url(#tw-ar-red-s)" marker-end="url(#tw-ar-red)"/>
+      <text x="58" y="157" font-size="20" fill="#d94040" font-weight="700">differ in one person</text>
+      <!-- right: the two outputs look alike -->
+      <line x1="780" y1="108" x2="780" y2="192" stroke="#003876" stroke-width="2.5" stroke-dasharray="7 5"/>
+      <text x="798" y="157" font-size="22" fill="#003876" font-weight="700">look alike</text>
+    </svg>
+  </div>
+  <p>Outputs A and B look <strong>alike</strong>.</p>
+</div>
+
+<!-- 24. Plausible Deniability -->
+<div class="slide" data-slide-id="S27">
+  <h2>Plausible Deniability</h2>
+  <div class="divider"></div>
+  <p>Pure DP ($\delta = 0$): any output the world <strong>with</strong> Alice produces, the world <strong>without</strong> her produces almost as often.</p>
+  <div style="display:flex;justify-content:center;margin:4px 0;">
+    <div style="position:relative;width:100%;max-width:960px;">
+    <svg viewBox="0 0 640 210" style="width:100%;display:block;">
+      <rect x="20" y="10" width="330" height="190" rx="10" fill="#f4f6f9" stroke="#c9d3de" stroke-width="1.5"/>
+      <text x="185" y="34" font-size="15" text-anchor="middle" fill="#1a1a1a" font-weight="700">released: "41.3% say yes"</text>
+      <line x1="60" y1="170" x2="330" y2="170" stroke="#999" stroke-width="1.5"/>
+      <rect x="90" y="78" width="80" height="92" rx="4" fill="#003876"/>
+      <rect x="210" y="86" width="80" height="84" rx="4" fill="#6b7280"/>
+      <text x="130" y="188" font-size="13" text-anchor="middle" fill="#003876" font-weight="700">with Alice</text>
+      <text x="250" y="188" font-size="13" text-anchor="middle" fill="#6b7280" font-weight="700">without Alice</text>
+      <path d="M170 72 L170 66 L210 66 L210 80" fill="none" stroke="#d94040" stroke-width="1.5"/>
+      <line x1="365" y1="105" x2="415" y2="105" stroke="#003876" stroke-width="3" marker-end="url(#pd-ar)"/>
+      <rect x="425" y="40" width="200" height="130" rx="10" fill="#e8ecf0" stroke="#003876" stroke-width="1.5"/>
+      <text x="525" y="68" font-size="15" text-anchor="middle" fill="#003876" font-weight="700">attacker's odds</text>
+      <text x="525" y="92" font-size="14" text-anchor="middle" fill="#1a1a1a">"Alice was in the data"</text>
+      <defs><marker id="pd-ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#003876"/></marker></defs>
+    </svg>
+    <span style="position:absolute;left:6.2%;top:25.7%;transform:translate(0,-50%);white-space:nowrap;font-size:0.95rem;color:var(--gray-text);">$\Pr[\text{this output}]$</span>
+    <span style="position:absolute;left:29.7%;top:26.7%;transform:translate(-50%,-50%);white-space:nowrap;font-size:1.0rem;font-weight:700;color:var(--warn);">ratio $\le e^{\varepsilon}$</span>
+    <span style="position:absolute;left:82.0%;top:56.2%;transform:translate(-50%,-50%);white-space:nowrap;font-size:1.05rem;color:var(--charcoal);">move by at most $e^{\varepsilon}$</span>
+    <span style="position:absolute;left:82.0%;top:70.5%;transform:translate(-50%,-50%);white-space:nowrap;font-size:1.0rem;font-weight:700;color:var(--warn);">$\varepsilon = 1$: at most $2.7\times$</span>
+    </div>
+  </div>
+  <div class="highlight"><p>Alice: "I was never in that dataset." Small $\varepsilon$, $\delta = 0$: limited added evidence about her.</p></div>
+</div>
+
+<!-- 25. Future-Proof by Design -->
+<div class="slide" data-slide-id="S28">
+  <h2>Future-Proof by Design</h2>
+  <div class="divider"></div>
+  <p>DP makes <strong>no assumption</strong> about the attacker.</p>
+  <ul>
+    <li>Any side information they have today</li>
+    <li>Any database released tomorrow</li>
+    <li>The guarantee still holds</li>
+  </ul>
+  <p class="muted">This is what de-anonymization stories lacked.</p>
+</div>
+
+<!-- Heights example: setup -->
+<div class="slide" data-slide-id="S29">
+  <h2>A Warm-Up: Guess the Nationality</h2>
+  <div class="divider"></div>
+  <p>Male heights, roughly: Korea $\sim \mathcal{N}(170, 10^2)$, Japan $\sim \mathcal{N}(168, 10^2)$ cm.</p>
+  <div style="display:flex;justify-content:center;margin:10px 0;">
+    <svg viewBox="0 0 460 250" style="width:100%;max-width:920px;">
+      <line x1="40" y1="195" x2="430" y2="195" stroke="#999" stroke-width="1.5"/>
+      <path d="M55,195 C150,195 160,62 205,62 C250,62 260,195 355,195 Z" fill="#9aa3ad" fill-opacity="0.30" stroke="#6b7280" stroke-width="2.5"/>
+      <path d="M115,195 C210,195 220,54 250,54 C285,54 300,195 395,195 Z" fill="#1a5296" fill-opacity="0.26" stroke="#003876" stroke-width="2.5"/>
+      <text x="92" y="148" font-size="19" fill="#6b7280" font-weight="700">Japan</text>
+      <text x="89" y="168" font-size="16" fill="#6b7280">168 cm</text>
+      <text x="358" y="148" font-size="19" fill="#003876" font-weight="700">Korea</text>
+      <text x="358" y="168" font-size="16" fill="#003876">170 cm</text>
+      <line x1="273" y1="195" x2="273" y2="62" stroke="#d94040" stroke-width="2" stroke-dasharray="5 4"/>
+      <circle cx="273" cy="195" r="5" fill="#d94040"/>
+      <text x="273" y="42" font-size="16" fill="#d94040" font-weight="700" text-anchor="middle">you meet a 171 cm person</text>
+      <text x="368" y="213" font-size="15" fill="#666">height →</text>
+    </svg>
+  </div>
+  <div class="highlight"><p>Huge overlap: the best guess barely beats a <strong>coin flip</strong>.</p></div>
+</div>
+
+<!-- 26. Randomness Is Required -->
+<div class="slide" data-slide-id="S30">
+  <h2>Randomness Is Required</h2>
+  <div class="divider"></div>
+  <p>A deterministic release that depends on the data <strong>cannot</strong> be DP.</p>
+  <div class="grid-2" style="grid-template-columns:1fr auto;gap:36px;align-items:center;">
+    <ul>
+      <li>Same input always gives the same output</li>
+      <li>So some one-record change is detectable</li>
+      <li>Data-dependent DP algorithms are <em>randomized</em></li>
+    </ul>
+    <div style="display:flex;justify-content:center;">
+      <svg viewBox="0 0 300 215" style="width:460px;max-width:100%;">
+        <text x="10" y="18" font-size="15" font-weight="700" fill="#6b7280">deterministic: two points</text>
+        <line x1="20" y1="62" x2="280" y2="62" stroke="#999" stroke-width="1.5"/>
+        <line x1="115" y1="42" x2="115" y2="62" stroke="#003876" stroke-width="3"/>
+        <line x1="185" y1="42" x2="185" y2="62" stroke="#6b7280" stroke-width="3"/>
+        <text x="115" y="36" font-size="13" text-anchor="middle" fill="#003876">with Alice</text>
+        <text x="185" y="36" font-size="13" text-anchor="middle" fill="#6b7280">without</text>
+        <text x="150" y="82" font-size="13" text-anchor="middle" fill="#d94040" font-weight="700">any gap is visible</text>
+        <text x="10" y="110" font-size="15" font-weight="700" fill="#003876">randomized: two bells</text>
+        <line x1="20" y1="185" x2="280" y2="185" stroke="#999" stroke-width="1.5"/>
+        <path d="M40,185 C100,185 105,122 135,122 C165,122 170,185 230,185 Z" fill="#1a5296" fill-opacity="0.28" stroke="#003876" stroke-width="2"/>
+        <path d="M70,185 C130,185 135,126 165,126 C195,126 200,185 260,185 Z" fill="#9aa3ad" fill-opacity="0.30" stroke="#6b7280" stroke-width="2"/>
+        <text x="150" y="206" font-size="13" text-anchor="middle" fill="#2e8b57" font-weight="700">overlap = deniability</text>
+      </svg>
+    </div>
+  </div>
+  <p class="muted">Randomness is the source of deniability.</p>
+</div>
+
+<!-- 27. Formal Definition -->
+<div class="slide" data-slide-id="S31">
+  <h2>Formal Definition</h2>
+  <div class="divider"></div>
+  <p>The two-worlds promise, written as one inequality.</p>
+  <div class="def-card">
+    <h3>$(\varepsilon, \delta)$-Differential Privacy</h3>
+    <p>For neighboring datasets $D, D'$ (differ in one person) and every outcome set $S$:</p>
+    <div class="math-block">$$\Pr[M(D) \in S] \;\le\; e^{\varepsilon}\,\Pr[M(D') \in S] \;+\; \delta.$$</div>
+  </div>
+  <p>$M$ is a <strong>randomized</strong> algorithm. Small $\varepsilon,\delta$ ⇒ the two worlds look alike.</p>
+  <div class="cite cite-left">Dwork, Kenthapadi, McSherry, Mironov, and Naor, "Our Data, Ourselves: Privacy via Distributed Noise Generation", EUROCRYPT 2006.</div>
+</div>
+
+<!-- 28. In Plain Words -->
+<div class="slide" data-slide-id="S32">
+  <h2>In Plain Words</h2>
+  <div class="divider"></div>
+  <p>The probability of any output changes by at most a factor $e^{\varepsilon}$.</p>
+  <ul class="arrow">
+    <li>Plus a tiny slack $\delta$</li>
+    <li>When one person joins or leaves</li>
+    <li>For <strong>every</strong> possible output</li>
+  </ul>
+  <p class="muted">Read $e^{\varepsilon}$ as "a multiplier near 1".</p>
+</div>
+
+<!-- 29. Reading epsilon -->
+<div class="slide" data-slide-id="S33">
+  <h2>Reading $\varepsilon$</h2>
+  <div class="divider"></div>
+  <ul>
+    <li>$\varepsilon = 0$, $\delta = 0$: the output does not depend on the data</li>
+    <li>Smaller $\varepsilon$ is stronger, <strong>once</strong> unit, adjacency, $\delta$ and composition are fixed</li>
+    <li>$\varepsilon \gg 10$: a very weak bound, not proof of a leak</li>
+  </ul>
+  <div style="display:flex;justify-content:center;margin:10px 0 4px;">
+    <svg viewBox="0 0 460 96" style="width:100%;max-width:880px;">
+      <defs><linearGradient id="eps-grad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#2e8b57"/><stop offset="0.45" stop-color="#e0b030"/><stop offset="1" stop-color="#d94040"/></linearGradient></defs>
+      <rect x="30" y="34" width="400" height="16" rx="8" fill="url(#eps-grad)"/>
+      <line x1="30" y1="26" x2="30" y2="58" stroke="#1a1a1a" stroke-width="2"/>
+      <line x1="150" y1="26" x2="150" y2="58" stroke="#1a1a1a" stroke-width="2"/>
+      <line x1="330" y1="26" x2="330" y2="58" stroke="#1a1a1a" stroke-width="2"/>
+      <text x="30" y="18" font-size="15" text-anchor="middle" fill="#1a1a1a" font-weight="700">ε = 0</text>
+      <text x="150" y="18" font-size="15" text-anchor="middle" fill="#1a1a1a" font-weight="700">ε ≈ 1</text>
+      <text x="330" y="18" font-size="15" text-anchor="middle" fill="#1a1a1a" font-weight="700">ε ≈ 10</text>
+      <text x="440" y="46" font-size="17" text-anchor="middle" fill="#1a1a1a" font-weight="700">∞</text>
+      <text x="24" y="80" font-size="14" text-anchor="start" fill="#2e8b57" font-weight="700">ignores data</text>
+      <text x="150" y="80" font-size="14" text-anchor="middle" fill="#2e8b57" font-weight="700">stronger</text>
+      <text x="330" y="80" font-size="14" text-anchor="middle" fill="#d94040" font-weight="700">weaker</text>
+      <text x="440" y="80" font-size="14" text-anchor="end" fill="#d94040" font-weight="700">no bound</text>
+    </svg>
+  </div>
+  <p>Pure DP at $\varepsilon = 1$: $e^{1} \approx 2.7$, so the odds shift by at most <strong>2.7×</strong>, per protected unit.</p>
+  <div class="highlight"><p>There is <strong>no universal good $\varepsilon$</strong>. The same number can be strong or weak.</p></div>
+</div>
+
+<!-- 42a. epsilon in the Wild: the setups -->
+<div class="slide" data-slide-id="S34">
+  <h2>$\varepsilon$ in the Wild: Two Setups</h2>
+  <div class="divider"></div>
+  <p>Same symbol; different <strong>unit, trust model, and renewal</strong>. Not directly comparable.</p>
+  <table>
+    <tr><th></th><th>Apple (2017)</th><th>US Census (2020)</th></tr>
+    <tr><td><strong>Model</strong></td><td>Local: each iPhone randomizes</td><td>Central: the Bureau adds noise once</td></tr>
+    <tr><td><strong>Data</strong></td><td>Emoji, new words, Safari domains</td><td>Redistricting counts, 331M people</td></tr>
+    <tr><td><strong>Budget unit</strong></td><td>Per donation, renewed daily</td><td>One global budget, one release</td></tr>
+    <tr><td><strong>$\varepsilon$</strong></td><td>4 (emoji) to 8 (QuickType)</td><td>17.1 persons + 2.5 housing</td></tr>
+  </table>
+  <div class="cite cite-left">Apple, "Differential Privacy Overview", 2017. US Census Bureau, "Key Parameters for the 2020 Census Disclosure Avoidance System", June 9, 2021.</div>
+</div>
+
+<!-- 42b. epsilon in the Wild: the numbers -->
+<div class="slide" data-slide-id="S35">
+  <h2>$\varepsilon$ in the Wild: The Numbers</h2>
+  <div class="divider"></div>
+  <div style="display:flex;justify-content:center;margin:4px 0;">
+    <svg viewBox="0 0 460 108" style="width:100%;max-width:880px;">
+      <line x1="180" y1="8" x2="180" y2="92" stroke="#999" stroke-width="1"/>
+      <line x1="180" y1="92" x2="440" y2="92" stroke="#999" stroke-width="1.5"/>
+      <text x="180" y="106" font-size="12" text-anchor="middle" fill="#666">0</text>
+      <text x="310" y="106" font-size="12" text-anchor="middle" fill="#666">10</text>
+      <text x="440" y="106" font-size="12" text-anchor="middle" fill="#666">20</text>
+      <text x="172" y="26" font-size="14" text-anchor="end" fill="#1a1a1a">Apple, per donation</text>
+      <rect x="232" y="14" width="52" height="16" rx="3" fill="#1a5296"/>
+      <text x="290" y="27" font-size="13" fill="#003876" font-weight="700">4–8</text>
+      <text x="172" y="55" font-size="14" text-anchor="end" fill="#1a1a1a">Apple, audited per day</text>
+      <rect x="180" y="43" width="208" height="16" rx="3" fill="#6b7280"/>
+      <text x="394" y="56" font-size="13" fill="#6b7280" font-weight="700">16</text>
+      <text x="172" y="84" font-size="14" text-anchor="end" fill="#1a1a1a">US Census 2020, persons</text>
+      <rect x="180" y="72" width="221" height="16" rx="3" fill="#d94040"/>
+      <text x="407" y="85" font-size="13" fill="#d94040" font-weight="700">≈ 17</text>
+    </svg>
+  </div>
+  <ul class="arrow">
+    <li>Apple: $\varepsilon = 4$ to $8$ per donation, budget renewed every day</li>
+    <li>Daily resets add up: auditors measured up to $\varepsilon = 16$ per day</li>
+    <li>US Census 2020: one budget for the whole country, $\varepsilon \approx 17$</li>
+  </ul>
+  <p class="muted">No single "correct" $\varepsilon$, and no fair comparison across setups. Ask what one unit of budget protects.</p>
+  <div class="cite cite-left">Apple, "Learning with Privacy at Scale", 2017. Tang et al., "Privacy Loss in Apple's Implementation of Differential Privacy on MacOS 10.12", 2017.</div>
+</div>
+
+<!-- 30. What epsilon Does NOT Mean -->
+<div class="slide" data-slide-id="S36">
+  <h2>What $\varepsilon$ Does NOT Mean</h2>
+  <div class="divider"></div>
+  <p>Common misreadings to avoid.</p>
+  <ul>
+    <li>Not "probability you are identified"</li>
+    <li>Not a percentage</li>
+    <li>Not a measured leak: large $\varepsilon$ is a <strong>weak</strong> bound</li>
+  </ul>
+  <p class="muted">$\varepsilon$ sets the multiplicative factor $e^{\varepsilon}$; approximate DP also permits additive slack $\delta$.</p>
+</div>
+
+<!-- 31. Superpower 1: Post-Processing -->
+<div class="slide" data-slide-id="S37">
+  <h2>Superpower 1: Post-Processing</h2>
+  <div class="divider"></div>
+  <p>Anything you compute <strong>from</strong> a DP output is still DP.</p>
+  <div style="display:flex;justify-content:center;margin:6px 0;">
+    <svg viewBox="0 0 460 110" style="width:100%;max-width:880px;">
+      <defs><marker id="pp-ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#6b7280"/></marker></defs>
+      <rect x="10" y="30" width="70" height="36" rx="6" fill="#e8ecf0" stroke="#6b7280" stroke-width="1.5"/>
+      <text x="45" y="53" font-size="14" text-anchor="middle" fill="#1a1a1a">data</text>
+      <line x1="80" y1="48" x2="108" y2="48" stroke="#6b7280" stroke-width="2" marker-end="url(#pp-ar)"/>
+      <rect x="110" y="30" width="90" height="36" rx="6" fill="#003876"/>
+      <text x="155" y="53" font-size="14" text-anchor="middle" fill="#fff" font-weight="700">M: ε-DP</text>
+      <line x1="200" y1="48" x2="228" y2="48" stroke="#6b7280" stroke-width="2" marker-end="url(#pp-ar)"/>
+      <rect x="230" y="30" width="70" height="36" rx="6" fill="#e8ecf0" stroke="#003876" stroke-width="1.5"/>
+      <text x="265" y="53" font-size="14" text-anchor="middle" fill="#1a1a1a">output</text>
+      <line x1="300" y1="48" x2="328" y2="48" stroke="#6b7280" stroke-width="2" marker-end="url(#pp-ar)"/>
+      <rect x="330" y="30" width="120" height="36" rx="6" fill="#f4f6f9" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="390" y="53" font-size="14" text-anchor="middle" fill="#1a1a1a">any function f</text>
+      <path d="M110,80 L110,92 L450,92 L450,80" fill="none" stroke="#2e8b57" stroke-width="2"/>
+      <text x="280" y="108" font-size="14" text-anchor="middle" fill="#2e8b57" font-weight="700">the whole pipeline is still ε-DP</text>
+    </svg>
+  </div>
+  <ul class="arrow">
+    <li>Round it, plot it, feed it to a model</li>
+    <li>The privacy guarantee carries through</li>
+  </ul>
+  <div class="highlight"><p>You <strong>cannot</strong> undo privacy by clever analysis.</p></div>
+</div>
+
+<!-- Statistical indistinguishability: what "look alike" really means -->
+<div class="slide" data-slide-id="S38">
+  <h2>What "Look Alike" Really Means</h2>
+  <div class="divider"></div>
+  <p>The output is not one number. It is a <strong>distribution</strong> of possible outputs.</p>
+  <ul class="arrow">
+    <li>With Alice: one bell of likely outputs</li>
+    <li>Without Alice: a slightly shifted bell</li>
+    <li>DP forces the two bells to <strong>overlap</strong></li>
+  </ul>
+  <p class="muted">"Indistinguishable" = a single sample gives only limited evidence of its bell.</p>
+</div>
+
+<!-- Heights example: overlap = privacy -->
+<div class="slide" data-slide-id="S39">
+  <h2>Overlap Is Privacy</h2>
+  <div class="divider"></div>
+  <p>The more two distributions overlap, the less <em>any</em> test can separate them.</p>
+  <div class="def-card">
+    <h3>The DP picture</h3>
+    <p>Two bells: output-with-Alice vs output-without-Alice. In this pure-DP illustration ($\delta = 0$), likelihood ratios are bounded by $e^{\varepsilon}$.</p>
+  </div>
+  <p class="muted">Small $\varepsilon$ ⇒ bells almost coincide ⇒ Alice hides in the overlap.</p>
+</div>
+
+<!-- What DP Gives and Doesn't -->
+<div class="slide" data-slide-id="S40">
+  <h2>What DP Gives and Doesn't</h2>
+  <div class="divider"></div>
+  <div class="grid-2">
+    <div><h3>Gives</h3>
+      <ul class="check"><li>Holds vs <em>any</em> side knowledge</li><li>Survives post-processing</li><li>One tunable knob $\varepsilon$</li></ul></div>
+    <div><h3>Does not</h3>
+      <ul><li>Hide population facts</li><li>Make every release useful</li><li>Promise much if $\varepsilon$ is huge</li></ul></div>
+  </div>
+</div>
+
+<!-- 32. Individuals, Not the Crowd -->
+<div class="slide" data-slide-id="S41">
+  <h2>Individuals, Not the Crowd</h2>
+  <div class="divider"></div>
+  <div class="highlight"><p>DP hides whether <strong>you</strong> are in the data, not what the population looks like.</p></div>
+  <p>"Smokers get cancer" is still learnable. DP limits what <strong>Alice&rsquo;s own record</strong> adds.</p>
+</div>
+
+<!-- ============ SECTION 04 ============ -->
+<!-- 33. Divider 04 -->
+<div class="slide section-slide left" data-slide-id="S42">
+  <div class="section-num">04</div>
+  <h1>Achieving DP: Add Randomness</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Mechanisms: privacy by calibrated noise</p>
+</div>
+
+<!-- The Recipe -->
+<div class="slide" data-slide-id="S43">
+  <h2>The Recipe</h2>
+  <div class="divider"></div>
+  <p>A common DP recipe: calibrate added noise to sensitivity.</p>
+  <div style="display:flex;justify-content:center;margin:16px 0;">
+    <svg viewBox="0 0 960 200" style="width:100%;max-width:1060px;">
+      <defs><marker id="rc-ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6b7280"/></marker></defs>
+      <rect x="10" y="30" width="280" height="90" rx="12" fill="#e8ecf0" stroke="#003876" stroke-width="2"/>
+      <text x="150" y="84" font-size="26" text-anchor="middle" fill="#003876" font-weight="700">Compute answer</text>
+      <text x="150" y="160" font-size="19" text-anchor="middle" fill="#6b7280">the true statistic</text>
+      <line x1="292" y1="75" x2="352" y2="75" stroke="#6b7280" stroke-width="3" marker-end="url(#rc-ar)"/>
+      <rect x="360" y="30" width="280" height="90" rx="12" fill="#003876" stroke="#003876" stroke-width="2"/>
+      <text x="500" y="84" font-size="26" text-anchor="middle" fill="#ffffff" font-weight="700">Add randomness</text>
+      <text x="500" y="160" font-size="19" text-anchor="middle" fill="#6b7280">calibrated noise</text>
+      <line x1="642" y1="75" x2="702" y2="75" stroke="#6b7280" stroke-width="3" marker-end="url(#rc-ar)"/>
+      <rect x="710" y="30" width="240" height="90" rx="12" fill="#f4f6f9" stroke="#003876" stroke-width="2"/>
+      <text x="830" y="84" font-size="26" text-anchor="middle" fill="#003876" font-weight="700">Release</text>
+      <text x="830" y="160" font-size="19" text-anchor="middle" fill="#6b7280">the noisy answer</text>
+    </svg>
+  </div>
+  <p>The noise is <strong>calibrated</strong>, not arbitrary.</p>
+</div>
+
+<!-- 34. Randomized Response -->
+<div class="slide" data-slide-id="S44">
+  <h2>Randomized Response</h2>
+  <div class="divider"></div>
+  <p>RR (Randomized Response) is privacy <em>before</em> any computer.</p>
+  <ul>
+    <li>A 1965 survey technique</li>
+    <li>For sensitive yes/no questions</li>
+    <li>Still the cleanest intuition for DP</li>
+  </ul>
+  <div class="cite cite-left">Warner, "Randomized Response: A Survey Technique for Eliminating Evasive Answer Bias", JASA 1965.</div>
+</div>
+
+<!-- The Coin Protocol -->
+<div class="slide" data-slide-id="S45">
+  <h2>The Coin Protocol</h2>
+  <div class="divider"></div>
+  <p>Respondent flips in secret. Surveyor sees only the answer.</p>
+  <div style="display:flex;justify-content:center;margin:4px 0;">
+    <svg viewBox="0 0 960 340" style="width:100%;max-width:1060px;">
+      <defs><marker id="cp-ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#6b7280"/></marker></defs>
+      <rect x="10" y="125" width="240" height="84" rx="12" fill="#f4f6f9" stroke="#003876" stroke-width="2"/>
+      <text x="130" y="160" font-size="22" text-anchor="middle" fill="#003876" font-weight="700">secret question</text>
+      <text x="130" y="190" font-size="19" text-anchor="middle" fill="#1a1a1a">true answer: yes / no</text>
+      <line x1="252" y1="167" x2="284" y2="167" stroke="#6b7280" stroke-width="3" marker-end="url(#cp-ar)"/>
+      <circle cx="332" cy="167" r="42" fill="#003876"/>
+      <text x="332" y="163" font-size="20" text-anchor="middle" fill="#ffffff" font-weight="700">coin 1</text>
+      <text x="332" y="185" font-size="16" text-anchor="middle" fill="#ffffff">fair</text>
+      <line x1="362" y1="142" x2="572" y2="64" stroke="#6b7280" stroke-width="3" marker-end="url(#cp-ar)"/>
+      <text x="440" y="90" font-size="21" text-anchor="middle" fill="#003876" font-weight="700">heads · ½</text>
+      <line x1="362" y1="192" x2="568" y2="265" stroke="#6b7280" stroke-width="3" marker-end="url(#cp-ar)"/>
+      <text x="470" y="258" font-size="21" text-anchor="middle" fill="#6b7280" font-weight="700">tails · ½</text>
+      <rect x="580" y="20" width="370" height="88" rx="12" fill="#e8ecf0" stroke="#003876" stroke-width="2"/>
+      <text x="765" y="56" font-size="24" text-anchor="middle" fill="#003876" font-weight="700">answer truthfully</text>
+      <text x="765" y="90" font-size="19" text-anchor="middle" fill="#1a1a1a">report = true answer</text>
+      <circle cx="610" cy="280" r="42" fill="#6b7280"/>
+      <text x="610" y="276" font-size="20" text-anchor="middle" fill="#ffffff" font-weight="700">coin 2</text>
+      <text x="610" y="298" font-size="16" text-anchor="middle" fill="#ffffff">fair</text>
+      <line x1="648" y1="262" x2="752" y2="215" stroke="#6b7280" stroke-width="3" marker-end="url(#cp-ar)"/>
+      <text x="676" y="212" font-size="19" text-anchor="middle" fill="#6b7280" font-weight="700">heads · ¼</text>
+      <line x1="652" y1="290" x2="752" y2="292" stroke="#6b7280" stroke-width="3" marker-end="url(#cp-ar)"/>
+      <text x="700" y="320" font-size="19" text-anchor="middle" fill="#6b7280" font-weight="700">tails · ¼</text>
+      <rect x="760" y="178" width="190" height="60" rx="12" fill="#fbeaea" stroke="#d94040" stroke-width="2"/>
+      <text x="855" y="216" font-size="22" text-anchor="middle" fill="#d94040" font-weight="700">say "yes"</text>
+      <rect x="760" y="262" width="190" height="60" rx="12" fill="#fbeaea" stroke="#d94040" stroke-width="2"/>
+      <text x="855" y="300" font-size="22" text-anchor="middle" fill="#d94040" font-weight="700">say "no"</text>
+      <text x="20" y="262" font-size="20" fill="#1a1a1a">Pr[report = truth]</text>
+      <text x="20" y="298" font-size="24" fill="#003876" font-weight="700">= ½ + ¼ = ¾</text>
+    </svg>
+  </div>
+  <p class="muted">Every "yes" might be coin 2. Every answer has deniability.</p>
+</div>
+
+<!-- 35. Recovering the Truth -->
+<div class="slide" data-slide-id="S46">
+  <h2>Recovering the Truth</h2>
+  <div class="divider"></div>
+  <p>Half answer truthfully; half flip a fair coin (25% forced "yes").</p>
+  <div class="math-block">$$0.70 = \tfrac{1}{2}\,\hat p + \tfrac{1}{2}\cdot\tfrac{1}{2} \;\Rightarrow\; \hat p = 0.90.$$</div>
+  <p>Observe 70% "yes" ⇒ the debiased sample estimate of $p$ is <strong>90%</strong>.</p>
+</div>
+
+<!-- 36. Why It's Private -->
+<div class="slide" data-slide-id="S47">
+  <h2>Why It's Private</h2>
+  <div class="divider"></div>
+  <p>Any single "yes" might just be a coin flip.</p>
+  <ul class="arrow">
+    <li>The individual is protected</li>
+    <li>The aggregate rate still survives</li>
+    <li>Noise hides people, not the population</li>
+  </ul>
+  <p class="muted">Privacy and utility coexist, with a cost.</p>
+</div>
+
+<!-- 37. The Laplace Mechanism -->
+<div class="slide" data-slide-id="S48">
+  <h2>The Laplace Mechanism</h2>
+  <div class="divider"></div>
+  <p>To release a number privately: add noise around the true value.</p>
+  <div style="display:flex;justify-content:center;margin:2px 0;">
+    <svg viewBox="0 0 460 130" style="width:100%;max-width:760px;">
+      <line x1="30" y1="100" x2="430" y2="100" stroke="#999" stroke-width="1.5"/>
+      <path d="M60,100 L150,98 L215,46 L230,28 L245,46 L310,98 L400,100" fill="#1a5296" fill-opacity="0.20" stroke="#003876" stroke-width="2.5"/>
+      <line x1="230" y1="100" x2="230" y2="28" stroke="#003876" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <text x="230" y="120" font-size="17" fill="#003876" text-anchor="middle" font-weight="700">true q</text>
+      <text x="358" y="120" font-size="15" fill="#666" text-anchor="middle">reported = q + noise</text>
+    </svg>
+  </div>
+  <div class="math-block">$$\tilde q = q + \text{noise}, \qquad \text{noise} \propto \frac{\Delta q}{\varepsilon}.$$</div>
+  <p>Smaller $\varepsilon$ or bigger sensitivity $\Delta q$ ⇒ more noise.</p>
+</div>
+
+<!-- 38. Sensitivity -->
+<div class="slide" data-slide-id="S49">
+  <h2>Sensitivity</h2>
+  <div class="divider"></div>
+  <p>$\Delta q$ = how much one person can change the answer.</p>
+  <div class="grid-2" style="grid-template-columns:1fr auto;gap:36px;align-items:center;">
+    <ul>
+      <li>"How many patients?" changes by <strong>1</strong></li>
+      <li>So a count has sensitivity 1</li>
+      <li>An average or sum can be much higher</li>
+    </ul>
+    <div style="display:flex;justify-content:center;">
+      <svg viewBox="0 0 300 200" style="width:460px;max-width:100%;">
+        <text x="75" y="18" font-size="15" text-anchor="middle" fill="#003876" font-weight="700">count</text>
+        <text x="225" y="18" font-size="15" text-anchor="middle" fill="#d94040" font-weight="700">sum of incomes</text>
+        <line x1="10" y1="170" x2="290" y2="170" stroke="#999" stroke-width="1.5"/>
+        <rect x="30" y="70" width="38" height="100" fill="#003876"/>
+        <rect x="82" y="73" width="38" height="97" fill="#9fb4cf"/>
+        <text x="49" y="62" font-size="12" text-anchor="middle" fill="#1a1a1a">1000</text>
+        <text x="101" y="65" font-size="12" text-anchor="middle" fill="#1a1a1a">999</text>
+        <rect x="180" y="40" width="38" height="130" fill="#d94040"/>
+        <rect x="232" y="100" width="38" height="70" fill="#f0a0a0"/>
+        <text x="199" y="32" font-size="12" text-anchor="middle" fill="#1a1a1a">with Alice</text>
+        <text x="251" y="92" font-size="12" text-anchor="middle" fill="#1a1a1a">without</text>
+        <text x="75" y="190" font-size="14" text-anchor="middle" fill="#003876" font-weight="700">Δq = 1</text>
+        <text x="225" y="190" font-size="14" text-anchor="middle" fill="#d94040" font-weight="700">Δq = her income</text>
+      </svg>
+    </div>
+  </div>
+  <p class="muted">Calibrate the noise to the worst-case one-person change.</p>
+</div>
+
+<!-- 39. Gaussian Mechanism -->
+<div class="slide" data-slide-id="S50">
+  <h2>Gaussian Mechanism</h2>
+  <div class="divider"></div>
+  <p>The other standard choice: <strong>bell-curve noise</strong>.</p>
+  <div style="display:flex;justify-content:center;margin:2px 0;">
+    <svg viewBox="0 0 460 140" style="width:100%;max-width:760px;">
+      <line x1="30" y1="110" x2="430" y2="110" stroke="#999" stroke-width="1.5"/>
+      <path d="M60,110 Q200,106 230,28 Q260,106 400,110" fill="none" stroke="#6b7280" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <path d="M60,110 C150,110 170,36 230,36 C290,36 310,110 400,110" fill="#1a5296" fill-opacity="0.20" stroke="#003876" stroke-width="2.5"/>
+      <line x1="230" y1="110" x2="230" y2="30" stroke="#003876" stroke-width="1.2" stroke-dasharray="4 4"/>
+      <text x="230" y="130" font-size="17" fill="#003876" text-anchor="middle" font-weight="700">true q</text>
+      <text x="335" y="52" font-size="15" fill="#003876" font-weight="700">Gaussian</text>
+      <text x="335" y="72" font-size="14" fill="#6b7280">Laplace (dashed)</text>
+    </svg>
+  </div>
+  <ul>
+    <li>Pairs naturally with $(\varepsilon, \delta)$-DP</li>
+    <li>The workhorse inside private deep learning</li>
+  </ul>
+  <p class="muted">Same recipe, different noise shape.</p>
+</div>
+
+<!-- ============ SECTION 05 ============ -->
+<!-- 40. Divider 05 -->
+<div class="slide section-slide left" data-slide-id="S51">
+  <div class="section-num">05</div>
+  <h1>Private Machine Learning</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Training a model under a privacy budget</p>
+</div>
+
+<!-- 41. From Statistics to Models -->
+<div class="slide" data-slide-id="S52">
+  <h2>From Statistics to Models</h2>
+  <div class="divider"></div>
+  <p>A trained model is just a <strong>very complex query</strong> over the data.</p>
+  <ul>
+    <li>Millions of numbers computed from records</li>
+    <li>Same leakage risk as any statistic</li>
+    <li>So the same DP idea applies</li>
+  </ul>
+</div>
+
+<!-- 42. The Naive Hope Fails -->
+<div class="slide" data-slide-id="S53">
+  <h2>The Naive Hope Fails</h2>
+  <div class="divider"></div>
+  <p>"The model generalizes, so it won't memorize."</p>
+  <div class="highlight"><p>That hope is <strong>false</strong>: recall GPT-2, the canary, the diffusion portraits.</p></div>
+  <p>Generalization and memorization happen together.</p>
+</div>
+
+<!-- 43. DP-SGD -->
+<div class="slide" data-slide-id="S54">
+  <h2>DP-SGD</h2>
+  <div class="divider"></div>
+  <p>DP-SGD (Differentially Private Stochastic Gradient Descent) is the workhorse.</p>
+  <div style="display:flex;justify-content:center;margin:6px 0;">
+    <svg viewBox="0 0 460 96" style="width:100%;max-width:880px;">
+      <defs><marker id="sg-ar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#6b7280"/></marker></defs>
+      <rect x="6" y="26" width="86" height="44" rx="6" fill="#e8ecf0" stroke="#6b7280" stroke-width="1.5"/>
+      <text x="49" y="45" font-size="13" text-anchor="middle" fill="#1a1a1a">per-example</text>
+      <text x="49" y="61" font-size="13" text-anchor="middle" fill="#1a1a1a">gradients</text>
+      <line x1="92" y1="48" x2="112" y2="48" stroke="#6b7280" stroke-width="2" marker-end="url(#sg-ar)"/>
+      <rect x="114" y="26" width="86" height="44" rx="6" fill="#003876"/>
+      <text x="157" y="45" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">clip</text>
+      <text x="157" y="61" font-size="12" text-anchor="middle" fill="#fff">length ≤ C</text>
+      <line x1="200" y1="48" x2="220" y2="48" stroke="#6b7280" stroke-width="2" marker-end="url(#sg-ar)"/>
+      <rect x="222" y="26" width="70" height="44" rx="6" fill="#e8ecf0" stroke="#6b7280" stroke-width="1.5"/>
+      <text x="257" y="53" font-size="13" text-anchor="middle" fill="#1a1a1a">sum batch</text>
+      <line x1="292" y1="48" x2="312" y2="48" stroke="#6b7280" stroke-width="2" marker-end="url(#sg-ar)"/>
+      <rect x="314" y="26" width="86" height="44" rx="6" fill="#d94040"/>
+      <text x="357" y="45" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">add noise</text>
+      <text x="357" y="61" font-size="12" text-anchor="middle" fill="#fff">Gaussian, σC</text>
+      <line x1="400" y1="48" x2="420" y2="48" stroke="#6b7280" stroke-width="2" marker-end="url(#sg-ar)"/>
+      <rect x="422" y="26" width="34" height="44" rx="6" fill="#e8ecf0" stroke="#003876" stroke-width="1.5"/>
+      <text x="439" y="53" font-size="13" text-anchor="middle" fill="#003876" font-weight="700">step</text>
+      <text x="157" y="90" font-size="12" text-anchor="middle" fill="#003876">bounds one record's influence</text>
+      <text x="357" y="90" font-size="12" text-anchor="middle" fill="#d94040">hides it</text>
+    </svg>
+  </div>
+  <ul class="arrow">
+    <li><strong>Clip</strong> each example's gradient to a fixed max length</li>
+    <li><strong>Add</strong> Gaussian noise to the batch, then take the step</li>
+    <li>A privacy accountant tracks the spent budget $\varepsilon$</li>
+  </ul>
+  <div class="cite cite-left">Abadi, Chu, Goodfellow, McMahan, Mironov, Talwar, and Zhang, "Deep Learning with Differential Privacy", ACM CCS 2016.</div>
+</div>
+
+<!-- 44. Why Clip, Why Noise? -->
+<div class="slide" data-slide-id="S55">
+  <h2>Why Clip, Why Noise?</h2>
+  <div class="divider"></div>
+  <div class="grid-2">
+    <div><h3>Clip</h3>
+      <ul class="arrow"><li>Bounds one example's influence</li><li>No record dominates the step</li></ul></div>
+    <div><h3>Noise</h3>
+      <ul class="arrow"><li>Hides each example's contribution</li><li>Deniability, every step</li></ul></div>
+  </div>
+  <p class="muted">Clip first, then the noise has a known job to do.</p>
+</div>
+
+<!-- 45. The Utility Cost -->
+<div class="slide" data-slide-id="S56">
+  <h2>The Utility Cost</h2>
+  <div class="divider"></div>
+  <p>DP-SGD models are <strong>less accurate</strong>. Smaller $\varepsilon$ ⇒ bigger gap.</p>
+  <div style="display:flex;justify-content:center;margin:4px 0;">
+    <img src="figs/de-cifar-epsilon.png" alt="Left: CIFAR-10 test accuracy versus epsilon for DP-SGD methods from 2021 to 2022, rising with epsilon; right: ImageNet top-1 accuracy at epsilon from 0.1 to 8 with extra data, below the non-private state of the art" style="max-height:320px;max-width:100%;width:auto;display:block;border:1px solid var(--slate);border-radius:8px;">
+  </div>
+  <p class="muted">The private–non-private gap <em>is</em> the price. It narrowed across this figure&rsquo;s 2021&ndash;22 methods: history, not a promise.</p>
+  <div class="cite cite-left">Figure: De, Berrada, Hayes, Smith, and Balle, "Unlocking High-Accuracy Differentially Private Image Classification through Scale", 2022 (arXiv:2204.13650), Fig. 1.</div>
+</div>
+
+<!-- 46. More Data Helps -->
+<div class="slide" data-slide-id="S57">
+  <h2>More Data Helps</h2>
+  <div class="divider"></div>
+  <p>At a fixed privacy target, <strong>relative</strong> noise shrinks as the dataset grows.</p>
+  <div class="grid-2" style="grid-template-columns:1fr auto;gap:36px;align-items:center;">
+    <ul class="arrow">
+      <li>Same clipping, steps and noise scale</li>
+      <li>More people ⇒ larger aggregate signal</li>
+      <li>Noise shrinks <em>relative</em> to it, not in absolute size</li>
+    </ul>
+    <div style="display:flex;justify-content:center;">
+      <svg viewBox="0 0 300 200" style="width:460px;max-width:100%;">
+        <line x1="20" y1="170" x2="285" y2="170" stroke="#999" stroke-width="1.5"/>
+        <rect x="60" y="120" width="60" height="50" fill="#003876"/>
+        <rect x="60" y="80" width="60" height="40" fill="#d94040" fill-opacity="0.55"/>
+        <rect x="190" y="40" width="60" height="130" fill="#003876"/>
+        <rect x="190" y="0" width="60" height="40" fill="#d94040" fill-opacity="0.55"/>
+        <text x="90" y="188" font-size="14" text-anchor="middle" fill="#1a1a1a" font-weight="700">small n</text>
+        <text x="220" y="188" font-size="14" text-anchor="middle" fill="#1a1a1a" font-weight="700">large n</text>
+        <text x="90" y="149" font-size="13" text-anchor="middle" fill="#fff">signal</text>
+        <text x="220" y="110" font-size="13" text-anchor="middle" fill="#fff">signal</text>
+        <text x="90" y="104" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">noise</text>
+        <text x="220" y="24" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">noise</text>
+        <text x="138" y="60" font-size="13" text-anchor="middle" fill="#d94040" font-weight="700">same noise,</text>
+        <text x="138" y="76" font-size="13" text-anchor="middle" fill="#d94040" font-weight="700">more signal</text>
+      </svg>
+    </div>
+  </div>
+  <p class="muted">At comparable privacy accounting, more data usually helps; not a theorem.</p>
+</div>
+
+<!-- ============ SECTION 06 ============ -->
+<!-- 47. Divider 06 -->
+<div class="slide section-slide left" data-slide-id="S58">
+  <div class="section-num">06</div>
+  <h1>Frontier 2025–26</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Can foundation models be private?</p>
+</div>
+
+<!-- 48. Private Fine-Tuning Works -->
+<div class="slide" data-slide-id="S59">
+  <h2>Private Fine-Tuning Works</h2>
+  <div class="divider"></div>
+  <p>DP fine-tuning of large pretrained models reaches <strong>near non-private accuracy</strong>.</p>
+  <ul class="arrow">
+    <li>Pretrain on public data, fine-tune privately</li>
+    <li>Momentum continued through 2023–25</li>
+  </ul>
+  <div class="cite cite-left">Yu et al., "Differentially Private Fine-tuning of Language Models", ICLR 2022.<br>Li, Tramèr, Liang, and Hashimoto, "Large Language Models Can Be Strong Differentially Private Learners", ICLR 2022.</div>
+</div>
+
+<!-- 49. Private Pretraining Arrives -->
+<div class="slide" data-slide-id="S60">
+  <h2>Private Pretraining Arrives</h2>
+  <div class="divider"></div>
+  <div class="grid-2" style="grid-template-columns:1fr auto;gap:36px;align-items:center;">
+    <div>
+      <p><strong>VaultGemma</strong> (2025): a 1B-parameter LLM pretrained from scratch with DP-SGD.</p>
+      <ul class="arrow">
+        <li>$\varepsilon \le 2$ per <strong>1,024-token sequence</strong>, not per person</li>
+        <li>New scaling laws tuned for DP training</li>
+        <li>Utility near non-private models of ~5 years ago</li>
+      </ul>
+    </div>
+    <div style="display:flex;justify-content:center;">
+      <img src="figs/vaultgemma-memorization.png" alt="Bar chart of exact and approximate memorization rates: Gemma 2 and Gemma 3 models memorize, no memorization detected for the DP-trained model" style="max-height:310px;width:auto;display:block;border:1px solid var(--slate);border-radius:8px;">
+    </div>
+  </div>
+  <p class="muted">Memorization test: none detected for the DP model. The gap is measured, not guessed.</p>
+  <div class="cite cite-left">Figure: VaultGemma Team, Google, "VaultGemma: A Differentially Private Gemma Model", 2025 (arXiv:2510.15001), Fig. 1.</div>
+</div>
+
+<!-- 50. Private Synthetic Data -->
+<div class="slide" data-slide-id="S61">
+  <h2>Private Synthetic Data</h2>
+  <div class="divider"></div>
+  <p>DP synthetic data can support <strong>safer sharing</strong> under an explicit privacy budget.</p>
+  <ul>
+    <li>The generator carries the guarantee; post-processing keeps it</li>
+    <li>Utility and subgroup fidelity still require evaluation</li>
+    <li>A privacy guarantee is not a quality guarantee</li>
+  </ul>
+  <p class="muted">Deployed: Apple improves Apple Intelligence text features with DP synthetic data (2025).</p>
+  <div class="cite cite-left">Apple ML Research, "Understanding Aggregate Trends for Apple Intelligence Using Differential Privacy", 2025.</div>
+</div>
+
+<!-- 51. Auditing Privacy -->
+<div class="slide" data-slide-id="S62">
+  <h2>Auditing Privacy</h2>
+  <div class="divider"></div>
+  <p>Attack the model to <strong>lower-bound</strong> the real $\varepsilon$ (fixed $\delta$, stated confidence).</p>
+  <ul class="arrow">
+    <li>DP allows bounded distinguishability; attacks estimate it</li>
+    <li>A valid lower bound above the claimed upper bound challenges the guarantee or its assumptions</li>
+    <li>A weak attack can sit far below a valid upper bound</li>
+    <li>Audits do not replace proofs; they check the code against them</li>
+  </ul>
+  <div class="cite cite-left">Bound tightness: Jagielski, Ullman, and Oprea, "Auditing Differentially Private Machine Learning", NeurIPS 2020. Implementation tests: Nasr et al., "Tight Auditing of Differentially Private Machine Learning", USENIX Security 2023.</div>
+</div>
+
+<!-- 52. Unlearning as Plan B -->
+<div class="slide" data-slide-id="S63">
+  <h2>Unlearning: After the Fact</h2>
+  <div class="divider"></div>
+  <p>DP acts <strong>before</strong> training; unlearning acts <strong>after</strong>. Two controls, not substitutes.</p>
+  <ul>
+    <li>Remove one person&rsquo;s influence from a trained model</li>
+    <li>Ideally without retraining from scratch</li>
+  </ul>
+  <p class="muted">Whether a model truly forgot is hard to verify: the remediation stage of the lifecycle.</p>
+</div>
+
+<!-- 85a. Privacy in the Stack -->
+<div class="slide" data-slide-id="S64">
+  <h2>Privacy in the Stack</h2>
+  <div class="divider"></div>
+  <p>Some requests are too big for the phone. Where do they go?</p>
+  <div style="display:flex;justify-content:center;margin:4px 0;">
+    <svg viewBox="0 0 900 230" style="width:100%;max-width:1060px;">
+      <defs><marker id="pcc-ar" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#6b7280"/></marker></defs>
+      <rect x="20" y="60" width="170" height="90" rx="12" fill="#e8ecf0" stroke="#003876" stroke-width="2"/>
+      <text x="105" y="98" font-size="19" text-anchor="middle" fill="#003876" font-weight="700">your device</text>
+      <text x="105" y="124" font-size="17" text-anchor="middle" fill="#1a1a1a">on-device model first</text>
+      <line x1="190" y1="105" x2="332" y2="105" stroke="#6b7280" stroke-width="2.5" marker-end="url(#pcc-ar)"/>
+      <text x="264" y="88" font-size="14" text-anchor="middle" fill="#6b7280">encrypted</text>
+      <text x="264" y="130" font-size="14" text-anchor="middle" fill="#6b7280">attested only</text>
+      <rect x="336" y="30" width="338" height="150" rx="12" fill="#f4f6f9" stroke="#003876" stroke-width="2" stroke-dasharray="7 5"/>
+      <text x="505" y="58" font-size="19" text-anchor="middle" fill="#003876" font-weight="700">Private Cloud Compute node</text>
+      <text x="505" y="84" font-size="17" text-anchor="middle" fill="#1a1a1a">Apple silicon, Secure Enclave, locked OS</text>
+      <text x="505" y="112" font-size="17" text-anchor="middle" fill="#1a1a1a">answers, then forgets: nothing stored</text>
+      <text x="505" y="140" font-size="17" text-anchor="middle" fill="#1a1a1a">no shell, no debugger, no admin login</text>
+      <text x="505" y="168" font-size="14" text-anchor="middle" fill="#6b7280">software image published for researchers</text>
+      <line x1="674" y1="105" x2="742" y2="105" stroke="#6b7280" stroke-width="2.5" marker-end="url(#pcc-ar)"/>
+      <rect x="750" y="60" width="130" height="90" rx="12" fill="#e8ecf0" stroke="#003876" stroke-width="2"/>
+      <text x="815" y="98" font-size="19" text-anchor="middle" fill="#003876" font-weight="700">answer</text>
+      <text x="815" y="124" font-size="17" text-anchor="middle" fill="#1a1a1a">back to you</text>
+      <text x="450" y="218" font-size="17" text-anchor="middle" fill="#6b7280">same idea as confidential computing: trusted hardware plus remote attestation</text>
+    </svg>
+  </div>
+  <p class="muted">Secure hardware bounds <strong>who can look</strong>. DP bounds <strong>what an output reveals</strong>.</p>
+</div>
+
+<!-- 53. The Law Is Catching Up -->
+<div class="slide" data-slide-id="S65">
+  <h2>The Law Is Catching Up</h2>
+  <div class="divider"></div>
+  <p>Regulation is pushing DP and auditing into practice.</p>
+  <ul>
+    <li>GDPR right-to-be-forgotten</li>
+    <li>EU AI Act: duties for general-purpose AI since Aug 2025</li>
+    <li>A wave of US state privacy laws</li>
+  </ul>
+</div>
+
+<!-- ============ WRAP ============ -->
+<!-- 54. Demos to Play With -->
+<div class="slide" data-slide-id="S66">
+  <h2>Demos to Play With</h2>
+  <div class="divider"></div>
+  <div class="grid-2" style="grid-template-columns:1fr auto;gap:32px;align-items:center;">
+    <div>
+      <div class="demo-card">
+        <h3>Demo</h3>
+        <ul class="check">
+          <li>Randomized-response coin simulator</li>
+          <li>$\varepsilon$ vs accuracy, live curve</li>
+          <li>A membership-inference attack</li>
+        </ul>
+      </div>
+      <p style="margin-top:12px;"><a href="demos/rr-simulator.html">demos/rr-simulator.html</a></p>
+    </div>
+    <div style="display:flex;justify-content:center;">
+      <img src="figs/rr-simulator.png" alt="Screenshot of the randomized-response coin simulator: one-respondent coin flips, a whole-survey run with debiased estimate, and the epsilon versus standard-error curve" style="max-height:400px;max-width:100%;width:auto;display:block;border:1px solid var(--slate);border-radius:8px;">
+    </div>
+  </div>
+  <p class="muted">Play first, then read the proofs.</p>
+</div>
+
+<!-- 55. Key Takeaways -->
+<!-- 55b. Practice: Boardroom Questions -->
+<div class="slide" data-slide-id="S67">
+  <h2>Practice: Boardroom Questions</h2>
+  <div class="divider"></div>
+  <div style="display:flex;justify-content:center;margin:0 0 14px;">
+    <div style="width:100%;max-width:1000px;">
+      <svg viewBox="0 0 856 70" style="width:100%;display:block;">
+        <defs><marker id="bmar" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#8a8f98"/></marker></defs>
+        <rect x="4" y="10" width="195" height="50" rx="10" fill="#f2f5f9" stroke="#d8dee6" stroke-width="1.5"/>
+        <text x="101" y="41" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="700">What happened?</text>
+        <line x1="201" y1="35" x2="217" y2="35" stroke="#8a8f98" stroke-width="2.5" marker-end="url(#bmar)"/>
+        <rect x="221" y="10" width="195" height="50" rx="10" fill="#003876"/>
+        <text x="318" y="41" font-size="16" fill="#fff" text-anchor="middle" font-weight="700">What property failed?</text>
+        <line x1="418" y1="35" x2="434" y2="35" stroke="#8a8f98" stroke-width="2.5" marker-end="url(#bmar)"/>
+        <rect x="438" y="10" width="195" height="50" rx="10" fill="#d94040" fill-opacity="0.13" stroke="#d94040" stroke-width="2"/>
+        <text x="535" y="41" font-size="16" fill="#d94040" text-anchor="middle" font-weight="700">Who could act?</text>
+        <line x1="635" y1="35" x2="651" y2="35" stroke="#8a8f98" stroke-width="2.5" marker-end="url(#bmar)"/>
+        <rect x="655" y="10" width="195" height="50" rx="10" fill="#f2f5f9" stroke="#d8dee6" stroke-width="1.5"/>
+        <text x="752" y="41" font-size="16" fill="#1a1a1a" text-anchor="middle" font-weight="700">What would have helped?</text>
+      </svg>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <h3>Before you sign</h3>
+      <ul class="arrow">
+        <li>What is the privacy <em>unit</em>, and what counts as neighboring datasets?</li>
+        <li>Over what period, and per which user unit, was composition computed?</li>
+        <li>Which controls cover encryption, access, and compute? DP covers none.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Ask the vendor</h3>
+      <ul class="arrow">
+        <li>Central or local DP: who holds raw data, and who adds the noise?</li>
+        <li>How was the gap between proof and implementation audited?</li>
+        <li>What utility was lost, measured on which subgroups?</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="slide" data-slide-id="S68">
+  <h2>Key Takeaways</h2>
+  <div class="divider"></div>
+  <ul class="check">
+    <li>Models leak; anonymization fails to linkage</li>
+    <li>DP: your presence barely changes the output</li>
+    <li>$\varepsilon$ means something only with its unit, adjacency, and composition</li>
+    <li>DP-SGD = clip + noise; more data usually helps</li>
+  </ul>
+  <div class="highlight"><p>DP <strong>bounds</strong> membership-inference advantage per unit; it does not make it zero.</p></div>
+</div>
+
+<!-- 56. Closer -->
+<div class="slide end-slide no-footer" data-slide-id="S69">
+  <div class="big-word">$\varepsilon$</div>
+  <p class="big-word-sub">One number, meaningful only with its unit.</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 69</div>
+
+</div><!-- .deck -->
+<script defer src="../../reference/deck.js"></script>
+</body>
+</html>

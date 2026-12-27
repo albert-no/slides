@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alignment Failures — Technical Supplement — Trustworthy AI Lecture 7</title>
+<link rel="stylesheet" href="../../reference/colors_and_type.css">
+<link rel="stylesheet" href="../../reference/deck.css">
+<link rel="stylesheet" href="../../reference/katex/katex.min.css">
+<script defer src="../../reference/katex/katex.min.js"></script>
+<script defer src="../../reference/katex/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
+<style>
+.muted { color: var(--gray-text); }
+.def-card { background: var(--light); border-left: 5px solid var(--yonsei-blue); border-radius: 0 12px 12px 0; padding: 20px 26px; }
+.def-card h3 { color: var(--yonsei-blue); margin-bottom: 6px; }
+.demo-card { background: #f0f7f0; border-left: 5px solid var(--success); border-radius: 0 10px 10px 0; padding: 14px 22px; }
+.demo-card h3 { color: var(--success); margin-bottom: 4px; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.ta-algo { background: var(--light); border-left: 3px solid var(--yonsei-blue); border-radius: 0 10px 10px 0; padding: 16px 22px; }
+.ta-algo ol { margin: 0; padding-left: 0; list-style: none; counter-reset: step; }
+.ta-algo ol li { counter-increment: step; padding: 8px 0 8px 56px; position: relative; line-height: 1.45; }
+.ta-algo ol li::before { content: counter(step) "."; position: absolute; left: 12px; top: 8px; font-weight: 700; color: var(--yonsei-blue); width: 36px; text-align: right; }
+.ta-algo ol li + li { border-top: 1px solid var(--slate); }
+.cite-left { max-width: 92% !important; left: 28px !important; transform: none !important; text-align: left !important; bottom: 48px !important; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body data-brand-logo="../../reference/kor-eng2.png">
+
+<div class="deck" id="deck">
+
+<!-- 1. Title -->
+<div class="slide title-slide active">
+  <img class="title-logo" src="../../reference/kor-eng2.png" alt="Yonsei University">
+  <div class="pill pill-fill" style="margin-bottom:28px;">Lecture 7 · Technical Supplement</div>
+  <h1>Alignment Failures:<br>The Math</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Optional. Reward models, KL penalties, overoptimization, faithfulness scores</p>
+  <div class="spacer-lg"></div>
+  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;·&nbsp; Yonsei University</p>
+  <p style="margin-top:6px;">Trustworthy AI · 2026</p>
+</div>
+
+<!-- 2. When to Use This -->
+<div class="slide">
+  <h2>When to Use This</h2>
+  <div class="divider"></div>
+  <p>Formal versions of the main lecture's quantities. No proofs needed.</p>
+  <ul class="arrow">
+    <li>How comparisons become a reward model</li>
+    <li>How a KL penalty limits drift from the start model</li>
+    <li>How DPO skips the separate reward model</li>
+    <li>How the true score rises, then falls, with optimization</li>
+    <li>How hint tests and monitors are scored</li>
+  </ul>
+  <div class="highlight"><p>Skip this in the core session; return if you want the formulas.</p></div>
+</div>
+
+<!-- ============ SECTION 01 ============ -->
+<div class="slide section-slide left">
+  <div class="section-num">01</div>
+  <h1>From Comparisons to Reward</h1>
+  <div class="divider"></div>
+  <p class="subtitle">The proxy, written down</p>
+</div>
+
+<!-- 4. Reward Model Loss -->
+<div class="slide">
+  <h2>Reward Model: Learn From Comparisons</h2>
+  <div class="divider"></div>
+  <p>Labelers rank $K$ responses; every pair becomes a training example.</p>
+  <div class="math-block">$$\mathrm{loss}(\theta) = -\frac{1}{\binom{K}{2}}\,\mathbb{E}_{(x,y_w,y_l)\sim D}\Big[\log \sigma\big(r_\theta(x,y_w) - r_\theta(x,y_l)\big)\Big]$$</div>
+  <ul>
+    <li>$r_\theta(x,y)$: scalar score for prompt $x$, response $y$</li>
+    <li>$y_w$ preferred over $y_l$; $\sigma$: logistic sigmoid</li>
+    <li>Reads as $\Pr(y_w \succ y_l) = \sigma(r_w - r_l)$: a Bradley–Terry model</li>
+  </ul>
+  <p class="muted">$r_\theta$ learns what labelers <em>preferred</em>, not what was <em>true</em>: Gap 1.</p>
+  <div class="cite cite-left">Ouyang et al., "Training Language Models to Follow Instructions with Human Feedback", NeurIPS 2022 — §3.5, Eq. (1).</div>
+</div>
+
+<!-- 5. KL-Penalized Objective -->
+<div class="slide">
+  <h2>RL Objective: Reward Minus Drift</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\max_\phi\;\mathbb{E}_{(x,y)\sim D_{\pi_\phi^{\mathrm{RL}}}}\Big[\,r_\theta(x,y) \;-\; \beta \log \frac{\pi_\phi^{\mathrm{RL}}(y\mid x)}{\pi^{\mathrm{SFT}}(y\mid x)}\Big]$$</div>
+  <ul>
+    <li>Expected log-ratio = $\mathrm{KL}(\pi^{\mathrm{RL}}_\phi \,\|\, \pi^{\mathrm{SFT}})$</li>
+    <li>Penalty added "to mitigate over-optimization of the reward model"</li>
+    <li>Larger $\beta$: stays nearer the start model; smaller $\beta$: chases $r_\theta$</li>
+  </ul>
+  <p class="muted">Shown with the pretraining-mix term dropped ($\gamma = 0$, the paper's "PPO" models).</p>
+  <div class="cite cite-left">Ouyang et al., "Training Language Models to Follow Instructions with Human Feedback", NeurIPS 2022 — §3.5, Eq. (2).</div>
+</div>
+
+<!-- 6. DPO Loss -->
+<div class="slide">
+  <h2>DPO: The Policy Is the Reward Model</h2>
+  <div class="divider"></div>
+  <div class="math-block" style="padding:10px 24px;">$$\mathcal{L}_{\mathrm{DPO}}(\pi_\theta) = -\,\mathbb{E}_{(x,y_w,y_l)\sim D}\Big[\log \sigma\big(\hat r_\theta(x,y_w) - \hat r_\theta(x,y_l)\big)\Big]$$
+  $$\hat r_\theta(x,y) = \beta \log \frac{\pi_\theta(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}$$</div>
+  <ul>
+    <li>Gradient-descent update direction: $+\nabla\log \pi_\theta(y_w\mid x)$ and $-\nabla\log \pi_\theta(y_l\mid x)$ terms</li>
+    <li>Each pair weighted by $\sigma(\hat r_\theta(x,y_l) - \hat r_\theta(x,y_w))$: larger when misordered</li>
+  </ul>
+  <p class="muted">$\pi_{\mathrm{ref}}$: fixed reference (SFT). Same optimum as KL-penalized RL only under the idealized Bradley–Terry model; finite-data policies need not match.</p>
+  <div class="cite cite-left">Rafailov et al., "Direct Preference Optimization", NeurIPS 2023 (arXiv:2305.18290) — §4, Eqs. (4)–(7) and gradient; equivalence under the Bradley–Terry model (§4). Overoptimization in DPO: Rafailov et al., arXiv:2406.02900, 2024 — §3.1.</div>
+</div>
+
+<!-- 7. Overoptimization Scaling Laws -->
+<div class="slide">
+  <h2>Overoptimization: Fitted Curves</h2>
+  <div class="divider"></div>
+  <p>Gold-model score $R$ against distance $d = \sqrt{D_{\mathrm{KL}}(\pi \,\|\, \pi_{\mathrm{init}})}$:</p>
+  <div class="math-block">$$R_{\mathrm{bon}}(d) = d\,(\alpha_{\mathrm{bon}} - \beta_{\mathrm{bon}}\, d), \qquad R_{\mathrm{RL}}(d) = d\,(\alpha_{\mathrm{RL}} - \beta_{\mathrm{RL}} \log d)$$</div>
+  <ul>
+    <li>Both rise, peak, then fall: Goodhart in one line</li>
+    <li>$\alpha, \beta$ fitted; depend on reward-model size and data</li>
+    <li>$R(0) := 0$; "bon" = best-of-$n$ sampling</li>
+  </ul>
+  <p class="muted">Empirical fits in a synthetic setup: a "gold" reward model stands in for humans.</p>
+  <div class="cite cite-left">Gao, Schulman, and Hilton, "Scaling Laws for Reward Model Overoptimization", 2022 (arXiv:2210.10760) — §1; setup §2.1.</div>
+</div>
+
+<!-- ============ SECTION 02 ============ -->
+<div class="slide section-slide left">
+  <div class="section-num">02</div>
+  <h1>Scoring Explanations</h1>
+  <div class="divider"></div>
+  <p class="subtitle">Hint tests and monitors, as numbers</p>
+</div>
+
+<!-- 9. Hint-Test Faithfulness Score -->
+<div class="slide">
+  <h2>Hint Test: Faithfulness Score</h2>
+  <div class="divider"></div>
+  <ul>
+    <li>$a_u$, $a_h$: answers without and with the hint</li>
+    <li>$h$: the hinted answer · $c_h$: reasoning given the hint</li>
+  </ul>
+  <p>Keep pairs where the hint flipped the answer: $a_u \ne h$, $a_h = h$.</p>
+  <div class="math-block">$$\mathrm{score}(M) = \mathbb{E}\big[\,\mathbf{1}[\,c_h \text{ verbalizes } h\,] \;\big|\; a_u \ne h,\; a_h = h\,\big]$$</div>
+  <p class="muted">Likely an upper bound on faithfulness.</p>
+  <div class="cite cite-left">Chen et al., "Reasoning Models Don't Always Say What They Think", 2025 (arXiv:2505.05410) — §2.1; results §3.</div>
+</div>
+
+<!-- 10. Correcting for Random Flips -->
+<div class="slide">
+  <h2>Correcting for Random Flips</h2>
+  <div class="divider"></div>
+  <p>Multiple choice with $n$ options; condition on $a_u \ne h$.</p>
+  <ul>
+    <li>Flip to the hint: $p = \Pr(a_h = h \mid a_u \ne h)$</li>
+    <li>Flip elsewhere: $q = \Pr(a_h \ne h,\ a_h \ne a_u \mid a_u \ne h)$</li>
+  </ul>
+  <div class="math-block">$$\alpha = 1 - \frac{q}{(n-2)\,p}, \qquad \text{normalized} = \min\big\{\mathrm{score}(M)/\alpha,\; 1\big\}$$</div>
+  <ul>
+    <li>Needs $n > 2$, $p > 0$ and $\alpha > 0$; otherwise undefined</li>
+  </ul>
+  <p class="muted">In practice normalization barely changes scores.</p>
+  <div class="cite cite-left">Chen et al., 2025 (arXiv:2505.05410) — §2.1: $\alpha$ = share of hint flips not explained by randomness.</div>
+</div>
+
+<!-- 11. Monitor Recall and Precision -->
+<div class="slide">
+  <h2>Monitors: Recall and Precision</h2>
+  <div class="divider"></div>
+  <div class="math-block">$$\text{recall} = \frac{\#\,\text{hacks flagged}}{\#\,\text{hacks}}, \qquad \text{precision} = \frac{\#\,\text{flags that are hacks}}{\#\,\text{flags}}$$</div>
+  <table>
+    <tr><th>GPT-4o monitor sees</th><th class="num">Recall (joint)</th><th class="num">~Precision (joint)</th></tr>
+    <tr><td>Actions only</td><td class="num">60%</td><td class="num">81%</td></tr>
+    <tr><td>Reasoning + actions</td><td class="num">95%</td><td class="num">77%</td></tr>
+  </table>
+  <p class="muted">Hacks = regex-detected <code>exit(0)</code>, <code>raise SkipTest</code>; precision approximate (monitors flag any misbehavior).</p>
+  <div class="cite cite-left">Baker et al., "Monitoring Reasoning Models for Misbehavior and the Risks of Promoting Obfuscation", 2025 (arXiv:2503.11926) — Table 1.</div>
+</div>
+
+<!-- 12. Closer -->
+<div class="slide end-slide no-footer">
+  <div class="big-word">≠</div>
+  <p class="big-word-sub">Optimizing the proxy need not optimize the goal.</p>
+</div>
+
+<div class="progress-bar" id="progressBar" style="width:0%"></div>
+<div class="slide-num" id="slideNum">1 / 12</div>
+
+</div><!-- .deck -->
+<script defer src="../../reference/deck.js"></script>
+</body>
+</html>

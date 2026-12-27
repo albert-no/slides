@@ -23,257 +23,381 @@
 .ta-algo ol li + li { border-top: 1px solid var(--slate); }
 .cite-left { max-width: 92% !important; left: 28px !important; transform: none !important; text-align: left !important; bottom: 48px !important; }
 </style>
+<style data-pkg="m6c">
+/* L06 tech (prefix m6c-): inline SVG exhibits; viewBox width 1080 = rendered width, so <text> units are px. */
+.m6c-fig { width: 100%; max-width: 1080px; margin: 6px auto 4px; }
+.m6c-fig svg { width: 100%; height: auto; display: block; }
+.m6c-fig + p { margin-top: 10px; }
+.m6c-tight { margin: 6px 0 !important; padding: 10px 28px !important; }
+</style>
 </head>
 <body data-brand-logo="../../reference/kor-eng2.png">
 
 <div class="deck" id="deck">
 
-<!-- 1. Title -->
-<div class="slide title-slide active">
+
+<!-- S76. Title -->
+<div class="slide title-slide active" data-slide-id="S76">
   <img class="title-logo" src="../../reference/kor-eng2.png" alt="Yonsei University">
   <div class="pill pill-fill" style="margin-bottom:28px;">Lecture 6 · Technical Supplement</div>
-  <h1>Hallucination &amp;<br>Calibration: The Math</h1>
+  <h1>Calibration and coverage:<br>optional detail</h1>
   <div class="divider"></div>
-  <p class="subtitle">Optional. Forced errors, ECE, temperature, and the coverage proof</p>
-  <div class="spacer-lg"></div>
-  <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;·&nbsp; Yonsei University</p>
+  <p class="subtitle">Calibration error, temperature, conformal sets, semantic entropy</p>
+  <p>Albert No &nbsp;·&nbsp; Yonsei University</p>
   <p style="margin-top:6px;">Trustworthy AI · 2026</p>
 </div>
 
-<!-- 2. When to Use This -->
-<div class="slide">
-  <h2>When to Use This</h2>
+<!-- S77. A confidence score needs an audit -->
+<div class="slide" data-slide-id="S77">
+  <h2>A confidence score needs an audit</h2>
   <div class="divider"></div>
-  <p>Formal statements and short derivations behind the main lecture.</p>
-  <ul class="arrow">
-    <li>Why a weak model family is forced to err</li>
-    <li>How ECE turns a reliability diagram into one number</li>
-    <li>How temperature rescales confidence</li>
-    <li>How a threshold buys a coverage guarantee</li>
-  </ul>
-  <div class="highlight"><p>Skip this in the core session; return if you want the formal version.</p></div>
-</div>
-
-<!-- ============ SECTION 01 ============ -->
-<!-- Divider 01 -->
-<div class="slide section-slide left">
-  <div class="section-num">01</div>
-  <h1>Forced Errors</h1>
-  <div class="divider"></div>
-  <p class="subtitle">When a weak model family must hallucinate</p>
-</div>
-<!-- 15. Poor Model ⇒ Errors, Precisely -->
-<div class="slide">
-  <h2>Poor Model ⇒ Errors, Precisely</h2>
-  <div class="divider"></div>
-  <div class="card">
-    <h3>Theorem (Kalai et al., 2025, §3.3.2).</h3>
-    <div class="math-block" style="margin:0;padding:4px 0;background:none;">$$\mathrm{err} \;\ge\; 2\,\mathrm{opt}(\mathcal{G}) \;-\; \frac{\max_c |\mathcal{V}_c|}{\min_c |\mathcal{E}_c|} \;-\; \delta.$$</div>
-  </div>
-  <ul>
-    <li>$\mathrm{err}$: probability the model generates an error response</li>
-    <li>$\mathrm{opt}(\mathcal{G}) = \min_{g\in\mathcal{G}} \Pr_{x\sim D}[\,g(x) \ne f(x)\,]$: best error of any thresholded model in the family</li>
-    <li>$\mathcal{V}_c, \mathcal{E}_c$: valid / error responses to prompt $c$; $\delta$: the model's miscalibration</li>
-  </ul>
-  <p class="muted">Errors are forced when $2\,\mathrm{opt}(\mathcal{G}) > \max_c|\mathcal{V}_c| / \min_c|\mathcal{E}_c| + \delta$. V3's failures alone do not show this.</p>
-  <div class="cite cite-left">Kalai, Nachum, Vempala, and Zhang, "Why Language Models Hallucinate", 2025 — §3.3.2 (from Theorem 1).</div>
-</div>
-<!-- 16. A Proven Case: Trigram Models -->
-<div class="slide">
-  <h2>A Proven Case: Trigram Models</h2>
-  <div class="divider"></div>
-  <div style="display:flex;justify-content:center;margin:4px 0;"><svg viewBox="0 0 900 200" style="width:100%;max-width:1000px;"><text x="10" y="50" font-size="20" fill="#1a1a1a" font-weight="700">c<tspan baseline-shift="sub" font-size="14">1</tspan></text><text x="50" y="50" font-size="20" fill="#1a1a1a">She lost it and was completely</text><rect x="345" y="24" width="96" height="36" rx="5" fill="#e8ecf0" stroke="#003876" stroke-width="2"/><text x="393" y="50" font-size="20" fill="#003876" text-anchor="middle" font-weight="700">out of</text><text x="460" y="50" font-size="20" fill="#1a1a1a">…</text><text x="500" y="50" font-size="20" fill="#2e8b57" font-weight="700">→ her mind</text><text x="10" y="120" font-size="20" fill="#1a1a1a" font-weight="700">c<tspan baseline-shift="sub" font-size="14">2</tspan></text><text x="50" y="120" font-size="20" fill="#1a1a1a">He lost it and was completely</text><rect x="345" y="94" width="96" height="36" rx="5" fill="#e8ecf0" stroke="#003876" stroke-width="2"/><text x="393" y="120" font-size="20" fill="#003876" text-anchor="middle" font-weight="700">out of</text><text x="460" y="120" font-size="20" fill="#1a1a1a">…</text><text x="500" y="120" font-size="20" fill="#2e8b57" font-weight="700">→ his mind</text><text x="660" y="88" font-size="19" fill="#d94040" font-weight="700">same 2-word window</text><text x="660" y="112" font-size="19" fill="#d94040" font-weight="700">⇒ same prediction</text><text x="450" y="180" font-size="18" fill="#6b7280" text-anchor="middle">a trigram model sees only the last two words: it cannot tell the two prompts apart</text></svg></div>
-  <p style="text-align:center;margin:0 0 8px;"><strong>Two-option task:</strong> choose “her mind” or “his mind”; no abstention.</p>
-  <div class="card">
-    <h3>Theorem 3 → Corollary 2 (Kalai et al., 2025).</h3>
-    <p>If $|\mathcal{V}_c| = 1$ and $C = \min_c |\mathcal{E}_c| + 1$: $\;\mathrm{err} \ge 2\,(1 - 1/C)\,\mathrm{opt}(\mathcal{G})$.</p>
-    <p>Prompts $c_1, c_2$ equally likely ⇒ $C = 2$, $\mathrm{opt}(\mathcal{G}) = 1/2$ ⇒ <strong>any</strong> trigram model has $\mathrm{err} \ge 1/2$.</p>
-  </div>
-  <div class="cite cite-left">Kalai, Nachum, Vempala, and Zhang, "Why Language Models Hallucinate", 2025 — §3.3.2, Theorem 3 and Corollary 2.</div>
-</div>
-
-<!-- ============ SECTION 02 ============ -->
-<!-- 3. Divider 02 -->
-<div class="slide section-slide left">
-  <div class="section-num">02</div>
-  <h1>Calibration Error</h1>
-  <div class="divider"></div>
-  <p class="subtitle">From the diagram to one number</p>
-</div>
-
-<!-- 4. The Reliability Diagram -->
-<div class="slide">
-  <h2>The Reliability Diagram</h2>
-  <div class="divider"></div>
-  <p>Bin predictions by confidence; plot accuracy against confidence per bin.</p>
-  <div style="display:flex;justify-content:center;margin:4px 0;">
-    <svg viewBox="0 0 300 230" style="width:100%;max-width:560px;">
-      <line x1="46" y1="190" x2="270" y2="190" stroke="#999" stroke-width="1.5"/>
-      <line x1="46" y1="190" x2="46" y2="20" stroke="#999" stroke-width="1.5"/>
-      <line x1="46" y1="190" x2="258" y2="22" stroke="#6b7280" stroke-width="2" stroke-dasharray="5 4"/>
-      <text x="232" y="48" font-size="13" fill="#6b7280" font-weight="700">perfect</text>
-      <rect x="62"  y="150" width="24" height="40" fill="#1a5296" fill-opacity="0.55" stroke="#003876"/>
-      <rect x="108" y="120" width="24" height="70" fill="#1a5296" fill-opacity="0.55" stroke="#003876"/>
-      <rect x="154" y="108" width="24" height="82" fill="#1a5296" fill-opacity="0.55" stroke="#003876"/>
-      <rect x="200" y="96"  width="24" height="94" fill="#1a5296" fill-opacity="0.55" stroke="#003876"/>
-      <text x="158" y="214" font-size="14" fill="#666" text-anchor="middle">confidence →</text>
-      <text x="30" y="105" font-size="14" fill="#666" text-anchor="middle" transform="rotate(-90 30 105)">accuracy →</text>
+  <p>Optional, outside the 80-minute session. Illustrative audit: 20 synthetic answers, each stated at 90%.</p>
+  <div class="m6c-fig">
+    <svg viewBox="0 0 1080 230" role="img" aria-label="Illustrative audit. Twenty synthetic answers, each stated at 90 percent confidence: 14 correct, shown as ticks, and 6 wrong, shown as crosses. Bars compare stated confidence 90 percent with observed accuracy 14 of 20, 70 percent.">
+      <defs>
+        <g id="m6c-ok"><rect x="0" y="0" width="40" height="40" rx="6" fill="#eef3f9" stroke="#003876" stroke-width="2.5"/><path d="M10 21 L17 29 L31 12" fill="none" stroke="#003876" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+        <g id="m6c-no"><rect x="0" y="0" width="40" height="40" rx="6" fill="#ffffff" stroke="#d94040" stroke-width="2.5"/><path d="M12 12 L28 28 M28 12 L12 28" fill="none" stroke="#d94040" stroke-width="4" stroke-linecap="round"/></g>
+      </defs>
+      <text x="270" y="30" font-size="25" font-weight="700" fill="#003876" text-anchor="middle">20 answers, each stated at 90%</text>
+      <use href="#m6c-ok" x="30" y="56"/><use href="#m6c-ok" x="78" y="56"/><use href="#m6c-ok" x="126" y="56"/><use href="#m6c-ok" x="174" y="56"/><use href="#m6c-ok" x="222" y="56"/><use href="#m6c-ok" x="270" y="56"/><use href="#m6c-ok" x="318" y="56"/><use href="#m6c-no" x="366" y="56"/><use href="#m6c-ok" x="414" y="56"/><use href="#m6c-no" x="462" y="56"/>
+      <use href="#m6c-ok" x="30" y="106"/><use href="#m6c-no" x="78" y="106"/><use href="#m6c-ok" x="126" y="106"/><use href="#m6c-ok" x="174" y="106"/><use href="#m6c-no" x="222" y="106"/><use href="#m6c-ok" x="270" y="106"/><use href="#m6c-ok" x="318" y="106"/><use href="#m6c-no" x="366" y="106"/><use href="#m6c-ok" x="414" y="106"/><use href="#m6c-no" x="462" y="106"/>
+      <text x="270" y="194" font-size="25" fill="#1a1a1a" text-anchor="middle">14 correct · 6 wrong</text>
+      <line x1="514" y1="20" x2="514" y2="210" stroke="#d8dee6" stroke-width="2"/>
+      <text x="750" y="88" font-size="25" fill="#1a1a1a" text-anchor="end">stated confidence</text>
+      <rect x="770" y="60" width="240" height="38" rx="4" fill="#f4f6f9"/>
+      <rect x="770" y="60" width="216" height="38" rx="4" fill="#8a8f98"/>
+      <text x="1020" y="88" font-size="25" font-weight="700" fill="#4a5a6a">90%</text>
+      <text x="750" y="158" font-size="25" fill="#1a1a1a" text-anchor="end">observed accuracy</text>
+      <rect x="770" y="130" width="240" height="38" rx="4" fill="#f4f6f9"/>
+      <rect x="770" y="130" width="168" height="38" rx="4" fill="#003876"/>
+      <text x="1020" y="158" font-size="25" font-weight="700" fill="#003876">70%</text>
+      <text x="890" y="206" font-size="25" fill="#6b7280" text-anchor="middle">bar track = 100%</text>
     </svg>
   </div>
-  <p class="muted">Each bar's height gap from the diagonal is that bin's miscalibration.</p>
+  <p class="muted">A 20-point gap motivates measurement; one small synthetic sample establishes nothing about a real model.</p>
+  <div class="cite cite-left">Illustrative fixture: fictional counts, our calculation. Calibration as accuracy given stated confidence: Guo, Pleiss, Sun and Weinberger, ICML 2017, §2.</div>
 </div>
 
-<!-- 5. Expected Calibration Error -->
-<div class="slide">
-  <h2>Expected Calibration Error</h2>
+<!-- S82. Bins summarize observed outcomes -->
+<div class="slide" data-slide-id="S82">
+  <h2>Bins summarize observed outcomes</h2>
   <div class="divider"></div>
-  <p>Average the per-bin gaps, weighted by how many points land in each bin.</p>
-  <div class="math-block">$$\text{ECE} \;=\; \sum_b \frac{n_b}{n}\,\bigl|\,\text{acc}_b - \text{conf}_b\,\bigr|.$$</div>
-  <p class="muted">$n_b$ = points in bin $b$; $\text{acc}_b, \text{conf}_b$ = its accuracy and mean confidence.</p>
-  <div class="cite cite-left">Guo, Pleiss, Sun, and Weinberger, "On Calibration of Modern Neural Networks", ICML 2017.</div>
-</div>
-
-<!-- 6. Reading ECE -->
-<div class="slide">
-  <h2>Reading ECE</h2>
-  <div class="divider"></div>
-  <p>Each term compares a bin's two numbers.</p>
-  <ul class="arrow">
-    <li>$\text{acc}_b$: fraction of the bin that is correct</li>
-    <li>$\text{conf}_b$: the bin's average stated confidence</li>
-    <li>$n_b / n$: the bin's share of all predictions</li>
-  </ul>
-  <p class="muted">$\text{ECE} = 0$ means every bar sits on the diagonal.</p>
-</div>
-
-<!-- 7. Temperature Scaling -->
-<div class="slide">
-  <h2>Temperature Scaling</h2>
-  <div class="divider"></div>
-  <p>Divide the logits by one number $T$ before the softmax.</p>
-  <div class="math-block">$$p_i \;=\; \frac{\exp(z_i / T)}{\sum_j \exp(z_j / T)}.$$</div>
-  <p class="muted">$z_i$ = logits; fit $T$ on held-out data to minimize calibration error.</p>
-  <div class="cite cite-left">Guo, Pleiss, Sun, and Weinberger, "On Calibration of Modern Neural Networks", ICML 2017.</div>
-</div>
-
-<!-- 8. What Temperature Does -->
-<div class="slide">
-  <h2>What Temperature Does</h2>
-  <div class="divider"></div>
-  <p>One knob softens or sharpens, without changing which class wins.</p>
-  <ul class="arrow">
-    <li>$T &gt; 1$: flatter probabilities, humbler confidence</li>
-    <li>$T &lt; 1$: sharper probabilities, bolder confidence</li>
-    <li>$T = 1$: leaves the model untouched</li>
-  </ul>
-  <p class="muted">The argmax is fixed, so accuracy never changes.</p>
-</div>
-
-<!-- ============ SECTION 03 ============ -->
-<!-- 9. Divider 03 -->
-<div class="slide section-slide left">
-  <div class="section-num">03</div>
-  <h1>Conformal Coverage</h1>
-  <div class="divider"></div>
-  <p class="subtitle">A threshold that comes with a proof</p>
-</div>
-
-<!-- 10. The Coverage Guarantee -->
-<div class="slide">
-  <h2>The Coverage Guarantee</h2>
-  <div class="divider"></div>
-  <p>The prediction set $C(x)$ should contain the true answer with high probability.</p>
-  <div class="math-block">$$\Pr[\,y \in C(x)\,] \;\ge\; 1 - \alpha.$$</div>
-  <p class="muted">Choose the miss rate $\alpha$; e.g. $\alpha = 0.10$ gives 90% coverage.</p>
-  <div class="cite cite-left">Angelopoulos and Bates, "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification", 2021.</div>
-</div>
-
-<!-- 11. Calibrating the Threshold -->
-<div class="slide">
-  <h2>Calibrating the Threshold</h2>
-  <div class="divider"></div>
-  <p>Score each held-out point by how "surprised" the model is at its true label.</p>
-  <div class="ta-algo" style="max-width:940px; margin:14px auto;">
-    <ol>
-      <li>On $n$ calibration points, compute nonconformity scores $s_1, \dots, s_n$.</li>
-      <li>Set $k = \lceil (n{+}1)(1{-}\alpha) \rceil$ and $\hat q = s_{(k)}$, the $k$-th smallest score; $\hat q = \infty$ if $k = n{+}1$.</li>
-      <li>At test time, keep every label whose score is at most $\hat q$.</li>
-    </ol>
+  <p>Event: the answer is correct. Confidence: the score stated before checking.</p>
+  <div class="m6c-fig">
+    <svg viewBox="0 0 1080 304" role="img" aria-label="Reliability plot for 40 illustrative held-out cases in two bins. Bin at confidence .60: 12 of 20 correct, accuracy .60, on the diagonal. Bin at confidence .90: 14 of 20 correct, accuracy .70, a gap of .20 below the diagonal.">
+      <line x1="200" y1="240" x2="700" y2="240" stroke="#8a8f98" stroke-width="2"/>
+      <line x1="200" y1="240" x2="200" y2="40" stroke="#8a8f98" stroke-width="2"/>
+      <line x1="200" y1="240" x2="700" y2="40" stroke="#6b7280" stroke-width="2" stroke-dasharray="7 5"/>
+      <text x="590" y="56" font-size="25" fill="#6b7280" text-anchor="end">perfect calibration</text>
+      <rect x="470" y="120" width="60" height="120" fill="#003876" fill-opacity="0.75"/>
+      <rect x="620" y="100" width="60" height="140" fill="#003876" fill-opacity="0.75"/>
+      <rect x="620" y="60" width="60" height="40" fill="#ffffff" stroke="#d94040" stroke-width="2.5" stroke-dasharray="5 4"/>
+      <text x="200" y="266" font-size="22" fill="#4a5a6a" text-anchor="middle">0</text>
+      <text x="450" y="266" font-size="22" fill="#4a5a6a" text-anchor="middle">.5</text>
+      <text x="700" y="266" font-size="22" fill="#4a5a6a" text-anchor="middle">1</text>
+      <text x="186" y="248" font-size="22" fill="#4a5a6a" text-anchor="end">0</text>
+      <text x="186" y="148" font-size="22" fill="#4a5a6a" text-anchor="end">.5</text>
+      <text x="186" y="48" font-size="22" fill="#4a5a6a" text-anchor="end">1</text>
+      <text x="450" y="296" font-size="25" fill="#4a5a6a" text-anchor="middle">stated confidence</text>
+      <text x="130" y="140" font-size="25" fill="#4a5a6a" text-anchor="middle" transform="rotate(-90 130 140)">observed accuracy</text>
+      <text x="740" y="84" font-size="25" font-weight="700" fill="#1a1a1a">conf .90: 14 / 20 = .70</text>
+      <text x="740" y="116" font-size="25" font-weight="700" fill="#d94040">gap .20 below the diagonal</text>
+      <text x="740" y="176" font-size="25" font-weight="700" fill="#1a1a1a">conf .60: 12 / 20 = .60</text>
+      <text x="740" y="208" font-size="25" fill="#4a5a6a">on the diagonal</text>
+    </svg>
   </div>
-  <p class="muted">Distinct scores: test rank uniform on $\{1,\dots,n{+}1\}$. With ties (random tie-breaking), only the lower bound survives.</p>
-  <div class="cite cite-left">Angelopoulos and Bates, "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification", 2021.</div>
+  <p class="muted">40 illustrative held-out cases, not used for fitting; two bins only approximate a continuous curve.</p>
+  <div class="cite cite-left">Illustrative fixture: fictional counts, our calculation. Reliability diagrams and bin accuracy: Guo, Pleiss, Sun and Weinberger, ICML 2017, §2.</div>
 </div>
 
-<!-- 12. Why It Holds -->
-<div class="slide">
-  <h2>Why It Holds</h2>
+<!-- S83. ECE weights absolute gaps -->
+<div class="slide" data-slide-id="S83">
+  <h2>ECE weights absolute gaps</h2>
   <div class="divider"></div>
-  <p>Exchangeable data (A1) + score fixed before calibration (A2) ⇒ the $n{+}1$ scores are exchangeable. A fixed score alone is not enough.</p>
-  <div class="math-block">$$\Pr[\,s_{\text{test}} \le \hat q\,] \;\ge\; 1 - \alpha.$$</div>
-  <p class="muted">Across joint draws of calibration and test data, the test rank is uniform (distinct scores). Marginal: averaged over data, not per input.</p>
-  <div class="cite cite-left">Angelopoulos and Bates, "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification", 2021.</div>
+  <p>$n \gt 0$ held-out cases; bin $B_m$ holds the cases whose confidence $\hat p_i$ falls in interval $m$.</p>
+  <div class="math-block">$$\begin{gathered}\mathrm{ECE} \;=\; \sum_{m=1}^{M} \frac{|B_m|}{n}\,\bigl|\,\mathrm{acc}(B_m) - \mathrm{conf}(B_m)\,\bigr| \\[4pt] \mathrm{acc}(B_m) = \frac{1}{|B_m|}\sum_{i \in B_m} \mathbf{1}(\hat y_i = y_i), \qquad \mathrm{conf}(B_m) = \frac{1}{|B_m|}\sum_{i \in B_m} \hat p_i\end{gathered}$$</div>
+  <p>$\hat y_i$: prediction; $y_i$: true label. An empty bin has weight $|B_m|/n = 0$ and is skipped.</p>
+  <p class="muted">A finite-sample, binned estimate: other bins or another sample give another number.</p>
+  <div class="cite cite-left">Guo, Pleiss, Sun and Weinberger, “On Calibration of Modern Neural Networks”, ICML 2017 (PMLR 70), §2, Eq. 3.</div>
 </div>
-<!-- 45. Proof: Setup -->
-<div class="slide">
-  <h2>Proof: Setup</h2>
+
+<!-- S84. The declared bins give .10 -->
+<div class="slide" data-slide-id="S84">
+  <h2>The declared bins give .10</h2>
   <div class="divider"></div>
-  <ul>
-    <li>$s_i = s(X_i, Y_i)$ for $i = 1,\dots,n+1$; $s_{n+1}$ is the test score</li>
-    <li>$s_{(1)} \le \dots \le s_{(n)}$: sorted calibration scores; $\hat q = s_{(k)}$</li>
-    <li><strong>Outline</strong>: covered $\iff$ test score ranks $\le k$; exchangeable ⇒ rank uniform</li>
-  </ul>
-  <div style="display:flex;justify-content:center;margin:6px 0;"><svg viewBox="0 0 760 150" style="width:100%;max-width:960px;"><line x1="30" y1="70" x2="730" y2="70" stroke="#999" stroke-width="1.5"/><circle cx="70" cy="70" r="11" fill="#1a5296" stroke="#003876" stroke-width="2"/><circle cx="170" cy="70" r="11" fill="#1a5296" stroke="#003876" stroke-width="2"/><circle cx="270" cy="70" r="11" fill="#1a5296" stroke="#003876" stroke-width="2"/><circle cx="370" cy="70" r="11" fill="#1a5296" stroke="#003876" stroke-width="2"/><circle cx="470" cy="70" r="11" fill="#1a5296" stroke="#003876" stroke-width="2"/><circle cx="570" cy="70" r="11" fill="#1a5296" stroke="#003876" stroke-width="2"/><circle cx="670" cy="70" r="11" fill="#1a5296" stroke="#003876" stroke-width="2"/><g fill="none" stroke="#d94040" stroke-width="2" stroke-dasharray="4 3"><circle cx="20" cy="70" r="9"/><circle cx="120" cy="70" r="9"/><circle cx="220" cy="70" r="9"/><circle cx="320" cy="70" r="9"/><circle cx="420" cy="70" r="9"/><circle cx="520" cy="70" r="9"/><circle cx="620" cy="70" r="9"/><circle cx="720" cy="70" r="9"/></g><text x="370" y="32" font-size="19" fill="#003876" text-anchor="middle" font-weight="700">n = 7 calibration scores (blue)</text><text x="370" y="112" font-size="19" fill="#d94040" text-anchor="middle" font-weight="700">across joint draws of calibration and test scores, test rank is uniform</text><text x="370" y="142" font-size="18" fill="#6b7280" text-anchor="middle">(distinct scores assumed) ⇒ Pr[rank ≤ k] = k / (n + 1)</text></svg></div>
-  <div class="cite cite-left">Angelopoulos and Bates, "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification", 2021 — Appendix D.</div>
+  <p>Two declared bins, 20 illustrative cases each: $n = 40$.</p>
+  <div class="math-block">$$\begin{aligned}\mathrm{ECE} &amp;= \tfrac{20}{40}\,\bigl|.60 - .60\bigr| \;+\; \tfrac{20}{40}\,\bigl|.70 - .90\bigr| \\ &amp;= .5 \times 0 \;+\; .5 \times .20 \;=\; .10\end{aligned}$$</div>
+  <p>Pooled accuracy $26/40 = .65$; mean confidence $.75$.</p>
+  <p class="muted">Describes this sample with these bins only; it does not show how a model behaves on new data.</p>
+  <div class="cite cite-left">Illustrative fixture: fictional counts, our calculation with the ECE of Guo, Pleiss, Sun and Weinberger, ICML 2017, §2, Eq. 3.</div>
 </div>
-<!-- 46. Proof: The Rank Step -->
-<div class="slide">
-  <h2>Proof: The Rank Step</h2>
+
+<!-- S85. Fit temperature on held-out likelihood -->
+<div class="slide" data-slide-id="S85">
+  <h2>Fit temperature on held-out likelihood</h2>
   <div class="divider"></div>
-  <p>Assume distinct scores and $k \le n$.</p>
-  <div class="math-block" style="margin:2px 0;padding:10px 28px;">$$\begin{aligned}
-\Pr\bigl[Y_{n+1} \in C(X_{n+1})\bigr] &\stackrel{(1)}{=} \Pr\bigl[s_{n+1} \le s_{(k)}\bigr] \stackrel{(2)}{=} \Pr\bigl[\operatorname{rank}(s_{n+1}) \le k\bigr] \\
-&\stackrel{(3)}{=} \frac{k}{n+1} \;\stackrel{(4)}{\ge}\; 1-\alpha.
+  <p>One scalar $T \gt 0$ divides every logit $z_j$ ($K$ classes) before the softmax.</p>
+  <div class="math-block m6c-tight">$$p_j \;=\; \frac{\exp(z_j / T)}{\sum_{l=1}^{K} \exp(z_l / T)}, \qquad T = 1 \text{ gives the original softmax}$$</div>
+  <div class="m6c-fig">
+    <svg viewBox="0 0 1080 130" role="img" aria-label="Fitting flow. Held-out labelled set, separate from training; then choose T to minimize negative log-likelihood of the true labels; then keep T fixed for test inputs.">
+      <rect x="10" y="10" width="300" height="110" rx="12" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/>
+      <text x="160" y="56" font-size="25" font-weight="700" fill="#1a1a1a" text-anchor="middle">held-out labelled set</text>
+      <text x="160" y="90" font-size="25" fill="#4a5a6a" text-anchor="middle">not used in training</text>
+      <line x1="318" y1="65" x2="376" y2="65" stroke="#8a8f98" stroke-width="3"/><polygon points="374,57 390,65 374,73" fill="#8a8f98"/>
+      <rect x="398" y="10" width="340" height="110" rx="12" fill="#eef3f9" stroke="#003876" stroke-width="3"/>
+      <text x="568" y="56" font-size="25" font-weight="700" fill="#003876" text-anchor="middle">choose T: minimize NLL</text>
+      <text x="568" y="90" font-size="25" fill="#1a1a1a" text-anchor="middle">on the true labels</text>
+      <line x1="746" y1="65" x2="804" y2="65" stroke="#8a8f98" stroke-width="3"/><polygon points="802,57 818,65 802,73" fill="#8a8f98"/>
+      <rect x="826" y="10" width="244" height="110" rx="12" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/>
+      <text x="948" y="56" font-size="25" font-weight="700" fill="#1a1a1a" text-anchor="middle">fixed T</text>
+      <text x="948" y="90" font-size="25" fill="#4a5a6a" text-anchor="middle">for test inputs</text>
+    </svg>
+  </div>
+  <p class="muted">The source fits $T$ by held-out negative log-likelihood, not by minimizing ECE directly.</p>
+  <div class="cite cite-left">Guo, Pleiss, Sun and Weinberger, “On Calibration of Modern Neural Networks”, ICML 2017 (PMLR 70), §4.2, temperature scaling.</div>
+</div>
+
+<!-- S86. Positive scaling preserves argmax -->
+<div class="slide" data-slide-id="S86">
+  <h2>Positive scaling preserves argmax</h2>
+  <div class="divider"></div>
+  <p>Fixed classifier: $\hat y = \arg\max_j z_j$, ties broken by one fixed rule.</p>
+  <div class="m6c-fig">
+    <svg viewBox="0 0 1080 300" role="img" aria-label="Softmax probabilities from illustrative logits 2, 1, 0 for classes A, B, C at three temperatures, drawn on one common 0 to 1 probability scale with a dashed full-scale line at 1. T equals 0.5, sharper: A has probability .87. T equals 1, original: A .67. T equals 2, softer: A .51. Class A is the largest at every temperature.">
+      <text x="180" y="28" font-size="25" font-weight="700" fill="#003876" text-anchor="middle">T = 0.5: sharper</text>
+      <line x1="40" y1="60" x2="320" y2="60" stroke="#8a8f98" stroke-width="2" stroke-dasharray="7 6"/>
+      <line x1="40" y1="240" x2="320" y2="240" stroke="#8a8f98" stroke-width="2"/>
+      <text x="32" y="67" font-size="22" fill="#4a5a6a" text-anchor="end">1</text><text x="32" y="247" font-size="22" fill="#4a5a6a" text-anchor="end">0</text>
+      <rect x="60" y="84" width="70" height="156" fill="#003876"/><rect x="145" y="219" width="70" height="21" fill="#b8c2cf"/><rect x="230" y="237" width="70" height="3" fill="#b8c2cf"/>
+      <text x="95" y="116" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle">.87</text>
+      <text x="95" y="270" font-size="25" fill="#1a1a1a" text-anchor="middle">A</text><text x="180" y="270" font-size="25" fill="#1a1a1a" text-anchor="middle">B</text><text x="265" y="270" font-size="25" fill="#1a1a1a" text-anchor="middle">C</text>
+      <text x="540" y="28" font-size="25" font-weight="700" fill="#1a1a1a" text-anchor="middle">T = 1: original</text>
+      <line x1="400" y1="60" x2="680" y2="60" stroke="#8a8f98" stroke-width="2" stroke-dasharray="7 6"/>
+      <line x1="400" y1="240" x2="680" y2="240" stroke="#8a8f98" stroke-width="2"/>
+      <text x="392" y="67" font-size="22" fill="#4a5a6a" text-anchor="end">1</text><text x="392" y="247" font-size="22" fill="#4a5a6a" text-anchor="end">0</text>
+      <rect x="420" y="120" width="70" height="120" fill="#003876"/><rect x="505" y="196" width="70" height="44" fill="#b8c2cf"/><rect x="590" y="224" width="70" height="16" fill="#b8c2cf"/>
+      <text x="455" y="152" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle">.67</text>
+      <text x="455" y="270" font-size="25" fill="#1a1a1a" text-anchor="middle">A</text><text x="540" y="270" font-size="25" fill="#1a1a1a" text-anchor="middle">B</text><text x="625" y="270" font-size="25" fill="#1a1a1a" text-anchor="middle">C</text>
+      <text x="900" y="28" font-size="25" font-weight="700" fill="#003876" text-anchor="middle">T = 2: softer</text>
+      <line x1="760" y1="60" x2="1040" y2="60" stroke="#8a8f98" stroke-width="2" stroke-dasharray="7 6"/>
+      <line x1="760" y1="240" x2="1040" y2="240" stroke="#8a8f98" stroke-width="2"/>
+      <text x="752" y="67" font-size="22" fill="#4a5a6a" text-anchor="end">1</text><text x="752" y="247" font-size="22" fill="#4a5a6a" text-anchor="end">0</text>
+      <rect x="780" y="149" width="70" height="91" fill="#003876"/><rect x="865" y="185" width="70" height="55" fill="#b8c2cf"/><rect x="950" y="206" width="70" height="34" fill="#b8c2cf"/>
+      <text x="815" y="181" font-size="25" font-weight="700" fill="#ffffff" text-anchor="middle">.51</text>
+      <text x="815" y="270" font-size="25" fill="#1a1a1a" text-anchor="middle">A</text><text x="900" y="270" font-size="25" fill="#1a1a1a" text-anchor="middle">B</text><text x="985" y="270" font-size="25" fill="#1a1a1a" text-anchor="middle">C</text>
+    </svg>
+  </div>
+  <p>Order of the logits, hence $\hat y$ and accuracy, is unchanged for every $T \gt 0$.</p>
+  <p class="muted">Bars: probabilities on one 0&ndash;1 scale (dashed line = 1), from illustrative logits $z = (2, 1, 0)$. No claim about sampled text or calibration under shift.</p>
+  <div class="cite cite-left">Guo, Pleiss, Sun and Weinberger, ICML 2017, §4.2 (temperature does not change the maximum). Bars: softmax probabilities from illustrative logits; our calculation.</div>
+</div>
+
+<!-- S88. Marginal coverage needs conditions -->
+<div class="slide" data-slide-id="S88">
+  <h2>Marginal coverage needs conditions</h2>
+  <div class="divider"></div>
+  <div class="def-card">
+    <h3>Theorem (split conformal coverage)</h3>
+    <p>(A1) The score $s(x, y)$ is fixed independently of the calibration data.</p>
+    <p>(A2) The $n$ labelled calibration pairs and the test pair are exchangeable (i.i.d. suffices).</p>
+    <div class="math-block" style="margin: 8px 0 0;">$$\text{Then}\quad P\bigl(Y_{\text{test}} \in C(X_{\text{test}})\bigr) \;\ge\; 1 - \alpha.$$</div>
+  </div>
+  <p class="muted">Probability over the joint draw of calibration and test data: averaged, not per input.</p>
+  <p>No guarantee for one input, one subgroup, or only the cases whose set came out a singleton.</p>
+  <div class="cite cite-left">Angelopoulos and Bates, “A Gentle Introduction to Conformal Prediction…”, arXiv 2107.07511v6, §1.1 Theorem 1 (pp. 5–6); App. D (exchangeability remark).</div>
+</div>
+
+<!-- S89. The finite-sample index matters -->
+<div class="slide" data-slide-id="S89">
+  <h2>The finite-sample index matters</h2>
+  <div class="divider"></div>
+  <p>Calibration scores $s_1, \dots, s_n$; larger score means worse fit; miss rate $\alpha$.</p>
+  <div class="math-block">$$\begin{gathered} k = \bigl\lceil (n+1)(1-\alpha) \bigr\rceil \\[4pt] \hat q = \begin{cases} s_{(k)}, \ \text{the } k\text{-th smallest calibration score} &amp; k \le n \\ \infty &amp; k = n+1 \end{cases} \\[4pt] C(x) = \{\, y : s(x, y) \le \hat q \,\} \end{gathered}$$</div>
+  <p class="muted">$(n+1)$, not $n$: the index leaves room for the test score. “$\le$” keeps ties inside the set.</p>
+  <div class="cite cite-left">Angelopoulos and Bates, arXiv 2107.07511v6, §1.1 “Instructions for Conformal Prediction”, steps 3–4, Eq. 2 (p. 5); App. D.</div>
+</div>
+
+<!-- S89b. Nine scores put the cutoff at .50 -->
+<div class="slide" data-slide-id="S89b">
+  <h2>Nine scores put the cutoff at .50</h2>
+  <div class="divider"></div>
+  <p>Illustrative: $n = 9$, $\alpha = .20$, so $k = \lceil 10 \times .80 \rceil = 8$ and the cutoff $\hat q$ is the 8th smallest score.</p>
+  <div class="m6c-fig">
+    <svg viewBox="0 0 1080 250" role="img" aria-label="Number line of nine illustrative calibration scores: .05, .10, .15, .20, .25, .30, .40, .50, .70. The 8th smallest, .50, is the cutoff q-hat. Candidate labels for a test input: A .10 and B .35 are kept; C .65 and D .90 are dropped. Set: A, B.">
+      <text x="80" y="34" font-size="25" font-weight="700" fill="#003876">9 calibration scores</text>
+      <rect x="80" y="70" width="460" height="40" fill="#eef3f9"/>
+      <line x1="80" y1="90" x2="1000" y2="90" stroke="#8a8f98" stroke-width="2"/>
+      <g fill="#003876"><circle cx="126" cy="90" r="10"/><circle cx="172" cy="90" r="10"/><circle cx="218" cy="90" r="10"/><circle cx="264" cy="90" r="10"/><circle cx="310" cy="90" r="10"/><circle cx="356" cy="90" r="10"/><circle cx="448" cy="90" r="10"/><circle cx="724" cy="90" r="10"/></g>
+      <circle cx="540" cy="90" r="13" fill="#ffffff" stroke="#003876" stroke-width="4"/>
+      <line x1="540" y1="48" x2="540" y2="200" stroke="#003876" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <text x="552" y="40" font-size="25" font-weight="700" fill="#003876">cutoff = .50 (8th of 9)</text>
+      <text x="80" y="130" font-size="22" fill="#4a5a6a" text-anchor="middle">0</text>
+      <text x="1000" y="130" font-size="22" fill="#4a5a6a" text-anchor="middle">1</text>
+      <text x="724" y="130" font-size="22" fill="#4a5a6a" text-anchor="middle">.70</text>
+      <rect x="127" y="148" width="90" height="40" rx="6" fill="#eef3f9" stroke="#003876" stroke-width="2.5"/><text x="172" y="176" font-size="25" font-weight="700" fill="#003876" text-anchor="middle">A .10</text>
+      <rect x="357" y="148" width="90" height="40" rx="6" fill="#eef3f9" stroke="#003876" stroke-width="2.5"/><text x="402" y="176" font-size="25" font-weight="700" fill="#003876" text-anchor="middle">B .35</text>
+      <rect x="633" y="148" width="90" height="40" rx="6" fill="#ffffff" stroke="#8a8f98" stroke-width="2" stroke-dasharray="6 4"/><text x="678" y="176" font-size="25" fill="#6b7280" text-anchor="middle">C .65</text>
+      <rect x="863" y="148" width="90" height="40" rx="6" fill="#ffffff" stroke="#8a8f98" stroke-width="2" stroke-dasharray="6 4"/><text x="908" y="176" font-size="25" fill="#6b7280" text-anchor="middle">D .90</text>
+      <text x="80" y="236" font-size="25" font-weight="700" fill="#003876">kept: C(x) = {A, B}</text>
+      <text x="1000" y="236" font-size="25" fill="#6b7280" text-anchor="end">dropped: C, D</text>
+    </svg>
+  </div>
+  <p class="muted">Arbitrary fixed nonconformity scores, not 1 − probability. 8 of 10 ranks are covered across joint draws; this one draw guarantees nothing alone.</p>
+  <div class="cite cite-left">Illustrative fixture: fictional scores, our calculation under Angelopoulos and Bates, arXiv 2107.07511v6, §1.1 steps 3–4.</div>
+</div>
+
+<!-- S90. Apply one score to every case -->
+<div class="slide" data-slide-id="S90">
+  <h2>Apply one score to every case</h2>
+  <div class="divider"></div>
+  <p>Three disjoint data roles; the same score $s$ is applied to calibration and test.</p>
+  <div class="m6c-fig">
+    <svg viewBox="0 0 1080 220" role="img" aria-label="Three disjoint data roles. Training data: fit the model and fix the score s. Calibration data, n labelled pairs: compute s_1 to s_n, then q-hat. Test input: compute s of x and y for each candidate y and keep those at most q-hat. The same s is used in the last two.">
+      <rect x="10" y="20" width="320" height="150" rx="14" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/>
+      <text x="170" y="62" font-size="25" font-weight="700" fill="#4a5a6a" text-anchor="middle" letter-spacing="1">TRAINING DATA</text>
+      <text x="170" y="104" font-size="25" fill="#1a1a1a" text-anchor="middle">fit the model,</text>
+      <text x="170" y="138" font-size="25" fill="#1a1a1a" text-anchor="middle">then fix score s</text>
+      <line x1="338" y1="95" x2="364" y2="95" stroke="#8a8f98" stroke-width="3"/><polygon points="362,87 378,95 362,103" fill="#8a8f98"/>
+      <rect x="380" y="20" width="320" height="150" rx="14" fill="#eef3f9" stroke="#003876" stroke-width="3"/>
+      <text x="540" y="62" font-size="25" font-weight="700" fill="#003876" text-anchor="middle" letter-spacing="1">CALIBRATION (n)</text>
+      <text x="540" y="104" font-size="25" fill="#1a1a1a" text-anchor="middle">s(X<tspan baseline-shift="sub" font-size="18">i</tspan>, Y<tspan baseline-shift="sub" font-size="18">i</tspan>) for each pair</text>
+      <text x="540" y="138" font-size="25" fill="#1a1a1a" text-anchor="middle">→ one cutoff</text>
+      <line x1="708" y1="95" x2="734" y2="95" stroke="#8a8f98" stroke-width="3"/><polygon points="732,87 748,95 732,103" fill="#8a8f98"/>
+      <rect x="750" y="20" width="320" height="150" rx="14" fill="#eef3f9" stroke="#003876" stroke-width="3"/>
+      <text x="910" y="62" font-size="25" font-weight="700" fill="#003876" text-anchor="middle" letter-spacing="1">TEST INPUT x</text>
+      <text x="910" y="104" font-size="25" fill="#1a1a1a" text-anchor="middle">s(x, y) per candidate y;</text>
+      <text x="910" y="138" font-size="25" fill="#1a1a1a" text-anchor="middle">keep if ≤ cutoff</text>
+      <text x="725" y="206" font-size="25" fill="#003876" text-anchor="middle">same fixed s in both boxes</text>
+    </svg>
+  </div>
+  <p>Refit $s$ on calibration data and the $n+1$ scores need not be exchangeable.</p>
+  <p class="muted">A weak score keeps coverage but can give large, uninformative sets.</p>
+  <div class="cite cite-left">Angelopoulos and Bates, arXiv 2107.07511v6, §1.1 Theorem 1 and “Choice of score function” (pp. 5–6).</div>
+</div>
+
+<!-- S91. The test score joins the ranking -->
+<div class="slide" data-slide-id="S91">
+  <h2>The test score joins the ranking</h2>
+  <div class="divider"></div>
+  <p>$s_{(1)} \lt \dots \lt s_{(n)}$: calibration scores sorted. $R$: rank of the test score $s_{n+1}$ among all $n+1$.</p>
+  <div class="m6c-fig">
+    <svg viewBox="0 0 1080 210" role="img" aria-label="Rank setup for n equals 9. Nine sorted calibration scores leave ten gaps. The test score falls into one gap; its rank R is between 1 and 10. Gaps 1 to 8, at or below s(8), mean R at most k equals 8: covered. Gaps 9 and 10 mean not covered.">
+      <text x="540" y="30" font-size="25" font-weight="700" fill="#1a1a1a" text-anchor="middle">9 sorted calibration scores leave n + 1 = 10 gaps for the test score</text>
+      <line x1="30" y1="96" x2="1050" y2="96" stroke="#8a8f98" stroke-width="2"/>
+      <g fill="#003876"><circle cx="110" cy="96" r="11"/><circle cx="210" cy="96" r="11"/><circle cx="310" cy="96" r="11"/><circle cx="410" cy="96" r="11"/><circle cx="510" cy="96" r="11"/><circle cx="610" cy="96" r="11"/><circle cx="710" cy="96" r="11"/><circle cx="810" cy="96" r="11"/><circle cx="910" cy="96" r="11"/></g>
+      <g fill="none" stroke="#2e8b57" stroke-width="2.5" stroke-dasharray="4 3"><circle cx="60" cy="96" r="9"/><circle cx="160" cy="96" r="9"/><circle cx="260" cy="96" r="9"/><circle cx="360" cy="96" r="9"/><circle cx="460" cy="96" r="9"/><circle cx="560" cy="96" r="9"/><circle cx="660" cy="96" r="9"/><circle cx="760" cy="96" r="9"/></g>
+      <g fill="none" stroke="#d94040" stroke-width="2.5" stroke-dasharray="4 3"><circle cx="860" cy="96" r="9"/><circle cx="960" cy="96" r="9"/></g>
+      <text x="110" y="140" font-size="25" fill="#003876" text-anchor="middle">s<tspan baseline-shift="sub" font-size="18">(1)</tspan></text>
+      <text x="836" y="140" font-size="25" font-weight="700" fill="#003876" text-anchor="end">s<tspan baseline-shift="sub" font-size="18">(8)</tspan> = cutoff</text>
+      <text x="910" y="140" font-size="25" fill="#003876" text-anchor="middle">s<tspan baseline-shift="sub" font-size="18">(9)</tspan></text>
+      <text x="410" y="190" font-size="25" font-weight="700" fill="#2e8b57" text-anchor="middle">R = 1, …, 8: covered</text>
+      <text x="910" y="190" font-size="25" font-weight="700" fill="#d94040" text-anchor="middle">R = 9, 10: missed</text>
+    </svg>
+  </div>
+  <div class="math-block m6c-tight">$$R \;=\; 1 + \#\{\, i \le n : s_i \lt s_{n+1} \,\}, \qquad \text{scores assumed distinct}$$</div>
+  <div class="cite cite-left">Angelopoulos and Bates, arXiv 2107.07511v6, App. D, proof of Theorem D.1 (distinct scores). Picture: $n = 9$, $\alpha = .20$, illustrative.</div>
+</div>
+
+<!-- S92. Uniform rank yields the bound -->
+<div class="slide" data-slide-id="S92">
+  <h2>Uniform rank yields the bound</h2>
+  <div class="divider"></div>
+  <p>Assume distinct scores and $k \le n$, so $\hat q = s_{(k)}$.</p>
+  <div class="math-block">$$\begin{aligned}
+P\bigl(Y_{n+1} \in C(X_{n+1})\bigr) &amp;= P\bigl(s_{n+1} \le s_{(k)}\bigr) &amp;&amp; \text{definition of } C \\
+&amp;= P(R \le k) &amp;&amp; \text{distinct scores: same event} \\
+&amp;= \tfrac{k}{n+1} &amp;&amp; R \text{ uniform on } \{1, \dots, n+1\} \\
+&amp;\ge 1 - \alpha &amp;&amp; k \ge (n+1)(1-\alpha)
 \end{aligned}$$</div>
-  <ul>
-    <li>(1) definition: $y \in C(x) \iff s(x,y) \le \hat q = s_{(k)}$</li>
-    <li>(2) rank among all $n+1$ scores; distinct ⇒ events equal</li>
-    <li>(3) (A1) + (A2) ⇒ $(s_1,\dots,s_{n+1})$ exchangeable ⇒ rank uniform on $\{1,\dots,n+1\}$</li>
-    <li>(4) $k \ge (n+1)(1-\alpha)$ by the ceiling</li>
-  </ul>
-  <div class="cite cite-left">Angelopoulos and Bates, "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification", 2021 — Appendix D.</div>
-</div>
-<!-- 47. Proof (continued): Ties and Edge Cases -->
-<div class="slide">
-  <h2>Proof (continued): Ties and Edge Cases</h2>
-  <div class="divider"></div>
-  <ul>
-    <li><strong>Upper</strong>: $k < (n+1)(1-\alpha) + 1$ ⇒ $\frac{k}{n+1} < 1-\alpha+\frac{1}{n+1}$</li>
-    <li><strong>Ties</strong>: break at random; rank $\le k$ still ⇒ $s_{n+1} \le s_{(k)}$, so $\Pr \ge \frac{k}{n+1}$; upper bound may fail</li>
-    <li>$k = n+1$ (only when $\alpha < \frac{1}{n+1}$): $\hat q = \infty$, $C = \mathcal{Y}$, coverage $1$</li>
-    <li><strong>(A2) matters</strong>: a score fit on calibration data can break the exchangeability in (3)</li>
-  </ul>
-  <div class="highlight"><p>$\blacksquare$ Coverage $\ge 1-\alpha$: any model, any distribution, any finite $n$.</p></div>
-  <div class="cite cite-left">Angelopoulos and Bates, "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification", 2021 — Appendix D (Theorem D.2 for the upper bound).</div>
+  <p class="muted">Uniform $R$ needs (A1) and (A2): fixed score, exchangeable data. Probability over all $n+1$ points jointly.</p>
+  <div class="cite cite-left">Angelopoulos and Bates, arXiv 2107.07511v6, App. D, Theorem D.1 and its proof (pp. 50–51).</div>
 </div>
 
-<!-- 13. Semantic Entropy -->
-<div class="slide">
-  <h2>Semantic Entropy</h2>
+<!-- S93. Ties can only enlarge inclusive sets -->
+<div class="slide" data-slide-id="S93">
+  <h2>Ties can only enlarge inclusive sets</h2>
   <div class="divider"></div>
-  <p>Sample answers, cluster by meaning, take entropy over meaning clusters.</p>
-  <div class="math-block">$$\text{SE} \;=\; -\sum_{c} p(c)\,\log p(c), \qquad p(c) = \sum_{a \in c} p(a).$$</div>
-  <p class="muted">$c$ = a cluster of same-meaning answers; high SE flags likely hallucination.</p>
-  <div class="cite cite-left">Farquhar et al., "Detecting Hallucinations in LLMs Using Semantic Entropy", Nature 2024.</div>
+  <p>Proof device: order tied scores at random. The randomized rank $R'$ is uniform again.</p>
+  <div class="m6c-fig">
+    <svg viewBox="0 0 1080 170" role="img" aria-label="Illustrative tie. Test score .50 equals the cutoff s(8) = .50. If the random order puts the test score 8th, R prime is 8, at most k: kept. If it puts it 9th, R prime is 9, above k, but .50 is at most q-hat .50, so the inclusive rule still keeps it.">
+      <text x="20" y="34" font-size="25" font-weight="700" fill="#1a1a1a">Illustrative tie: test score .50 = cutoff s<tspan baseline-shift="sub" font-size="18">(8)</tspan> = .50, k = 8</text>
+      <rect x="20" y="58" width="500" height="100" rx="12" fill="#eef3f9" stroke="#003876" stroke-width="2.5"/>
+      <text x="270" y="98" font-size="25" fill="#1a1a1a" text-anchor="middle">random order puts it 8th</text>
+      <text x="270" y="136" font-size="25" font-weight="700" fill="#2e8b57" text-anchor="middle">R′ = 8 ≤ k: kept</text>
+      <rect x="560" y="58" width="500" height="100" rx="12" fill="#eef3f9" stroke="#003876" stroke-width="2.5"/>
+      <text x="810" y="98" font-size="25" fill="#1a1a1a" text-anchor="middle">random order puts it 9th</text>
+      <text x="810" y="136" font-size="25" font-weight="700" fill="#2e8b57" text-anchor="middle">R′ = 9 &gt; k, yet .50 ≤ cutoff: kept</text>
+    </svg>
+  </div>
+  <div class="math-block m6c-tight">$$R' \le k \;\Rightarrow\; s_{n+1} \le s_{(k)}, \quad\text{so}\quad P(\text{covered}) \;\ge\; P(R' \le k) = \tfrac{k}{n+1} \;\ge\; 1-\alpha$$</div>
+  <p class="muted">The inequality can be strict: with ties, coverage can exceed $k/(n+1)$.</p>
+  <div class="cite cite-left">Angelopoulos and Bates, arXiv 2107.07511v6, §1.1 footnote 1 and App. D (general case with ties cited there). Tie example: illustrative.</div>
 </div>
 
-<!-- 14. Closer -->
-<div class="slide end-slide no-footer">
-  <div class="big-word">$1 - \alpha$</div>
-  <p class="big-word-sub">A guarantee you can actually prove.</p>
+<!-- S93b. Too few scores give the full set -->
+<div class="slide" data-slide-id="S93b">
+  <h2>Too few scores give the full set</h2>
+  <div class="divider"></div>
+  <p>Illustrative: $n = 9$, $\alpha = .05$, so $k = \lceil 10 \times .95 \rceil = 10 = n + 1$ and $\hat q = \infty$.</p>
+  <div class="m6c-fig">
+    <svg viewBox="0 0 1080 150" role="img" aria-label="With q-hat infinite, every candidate is kept: A .10, B .35, C .65, D .90 all in the set. Coverage is 1 but the set says nothing.">
+      <rect x="90" y="20" width="180" height="60" rx="8" fill="#eef3f9" stroke="#003876" stroke-width="2.5"/><text x="180" y="59" font-size="25" font-weight="700" fill="#003876" text-anchor="middle">A .10</text>
+      <rect x="330" y="20" width="180" height="60" rx="8" fill="#eef3f9" stroke="#003876" stroke-width="2.5"/><text x="420" y="59" font-size="25" font-weight="700" fill="#003876" text-anchor="middle">B .35</text>
+      <rect x="570" y="20" width="180" height="60" rx="8" fill="#eef3f9" stroke="#003876" stroke-width="2.5"/><text x="660" y="59" font-size="25" font-weight="700" fill="#003876" text-anchor="middle">C .65</text>
+      <rect x="810" y="20" width="180" height="60" rx="8" fill="#eef3f9" stroke="#003876" stroke-width="2.5"/><text x="900" y="59" font-size="25" font-weight="700" fill="#003876" text-anchor="middle">D .90</text>
+      <text x="540" y="128" font-size="25" fill="#1a1a1a" text-anchor="middle">every score is ≤ ∞: C(x) = {A, B, C, D}, the full candidate set</text>
+    </svg>
+  </div>
+  <p>Coverage is 1, valid but uninformative. $k \le n$ needs $\alpha \ge 1/(n+1)$.</p>
+  <p class="muted">The guarantee holds; the set is useless. Validity says nothing about size.</p>
+  <div class="cite cite-left">Angelopoulos and Bates, arXiv 2107.07511v6, App. D, proof of Theorem D.1 ($\hat q = \infty$ when $\alpha \lt 1/(n+1)$). Example: illustrative, our calculation.</div>
+</div>
+
+<!-- S93c. The upper bound needs distinct scores -->
+<div class="slide" data-slide-id="S93c">
+  <h2>The upper bound needs distinct scores</h2>
+  <div class="divider"></div>
+  <p>If the scores have a continuous joint distribution (no ties):</p>
+  <div class="math-block">$$1 - \alpha \;\le\; P\bigl(Y_{\text{test}} \in C(X_{\text{test}})\bigr) \;\le\; 1 - \alpha + \frac{1}{n+1}$$</div>
+  <p>Illustrative $n = 9$, $\alpha = .20$: coverage $k/(n+1) = .80$, inside $[.80, .90]$.</p>
+  <p class="muted">With ties only the lower bound is kept. Both bounds are marginal: cases selected afterwards (singletons, one subgroup) are not covered.</p>
+  <div class="cite cite-left">Angelopoulos and Bates, arXiv 2107.07511v6, App. D, Theorem D.2 (p. 51); §1.1 footnote 1 (tie-breaking for the upper bound).</div>
+</div>
+
+<!-- S94. Entropy counts meaning uncertainty -->
+<div class="slide" data-slide-id="S94">
+  <h2>Entropy counts meaning uncertainty</h2>
+  <div class="divider"></div>
+  <p>Meaning class $c$: answers that entail each other. $P(c \mid x)$ sums their probabilities.</p>
+  <div class="math-block m6c-tight">$$\mathrm{SE}(x) = -\sum_{c} P(c \mid x)\,\log P(c \mid x) \qquad \text{discrete: } P(c \mid x) \approx \tfrac{\#\text{ samples in } c}{M}$$</div>
+  <div class="m6c-fig">
+    <svg viewBox="0 0 1080 150" role="img" aria-label="Discrete estimator, base 2, four fictional samples. Meaning counts 3 and 1 give .811 bits. Counts 2 and 2 give 1 bit. Four identical wrong answers give 0 bits, low entropy but false.">
+      <rect x="10" y="10" width="330" height="130" rx="12" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/>
+      <text x="175" y="50" font-size="25" font-weight="700" fill="#1a1a1a" text-anchor="middle">counts [3, 1] of 4</text>
+      <text x="175" y="90" font-size="25" fill="#1a1a1a" text-anchor="middle">.811 bits</text>
+      <text x="175" y="124" font-size="25" fill="#4a5a6a" text-anchor="middle">(3/4, 1/4)</text>
+      <rect x="375" y="10" width="330" height="130" rx="12" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/>
+      <text x="540" y="50" font-size="25" font-weight="700" fill="#1a1a1a" text-anchor="middle">counts [2, 2] of 4</text>
+      <text x="540" y="90" font-size="25" fill="#1a1a1a" text-anchor="middle">1 bit</text>
+      <text x="540" y="124" font-size="25" fill="#4a5a6a" text-anchor="middle">(1/2, 1/2)</text>
+      <rect x="740" y="10" width="330" height="130" rx="12" fill="#ffffff" stroke="#d94040" stroke-width="2.5"/>
+      <text x="905" y="50" font-size="25" font-weight="700" fill="#d94040" text-anchor="middle">[4] identical, wrong</text>
+      <text x="905" y="90" font-size="25" fill="#1a1a1a" text-anchor="middle">0 bits</text>
+      <text x="905" y="124" font-size="25" fill="#4a5a6a" text-anchor="middle">low entropy, still false</text>
+    </svg>
+  </div>
+  <p class="muted">Fictional samples, base 2, discrete estimator. Clustering by entailment can itself err.</p>
+  <div class="cite cite-left">Farquhar, Kossen, Kuhn and Gal, Nature 630 (2024), Methods “Computing the semantic entropy”, Eqs. 2–3, 5; discrete variant. Counts: illustrative, our calculation.</div>
+</div>
+
+<!-- S95. Conditions are part of the guarantee -->
+<div class="slide end-slide no-footer" data-slide-id="S95">
+  <div class="big-word">if …, then …</div>
+  <p class="big-word-sub">Conditions are part of the guarantee.</p>
 </div>
 
 <div class="progress-bar" id="progressBar" style="width:0%"></div>
-<div class="slide-num" id="slideNum">1 / 20</div>
+<div class="slide-num" id="slideNum">1 / 18</div>
 
 </div><!-- .deck -->
 <script defer src="../../reference/deck.js"></script>

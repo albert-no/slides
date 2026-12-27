@@ -38,7 +38,7 @@ cited) live in `figs/`; `bundle.py` inlines them. Concept diagrams are inline SV
 | Wk | File | Topic | Status |
 |---|---|---|---|
 | 1 | `lec01-introduction.html` | Can We Trust It? Motivational overview: selected real stories, then why they differ (training vs use, answers vs actions, data/goals/deployment, permissions) | **rebuilt 2026-12-27** (26 sl, 35 min, concept-first; note 26 entries; tech 7 sl; pre-refresh version archived in `backup/2026-12-27-trustworthy-ai/`) |
-| 2 | `lec02-privacy-dp.html` | Privacy & differential privacy: useful aggregates vs individual records, randomized response worked through, then ε as a bound, deployment choices, DP-SGD and what tests show | **rebuilt 2026-12-27** (57 sl, 80 min, concept-first; note 57 entries; 3 core demos `demos/rr-recovery/`; tech 22 sl; old `demos/rr-simulator.html` kept, unlinked, optional) |
+| 2 | `lec02-privacy-dp.html` | Privacy & differential privacy: useful aggregates vs individual records, randomized response worked through, then ε as a bound, deployment choices, DP-SGD and what tests show | **rebuilt 2026-12-27** (58 sl, 80 min, concept-first; note 58 entries; 3 core demos `demos/rr-recovery/`; tech 22 sl; old `demos/rr-simulator.html` kept, unlinked, optional) |
 | 3 | `lec03-mia.html` | Membership inference attacks | **case-brief pass 2026-09-13** (70 sl, 16 real figs, Homer 2008 block + NIH 2008→2018 chronology, TPR/FPR/ROC/AUC + base-rate block, LiRA-on-LLMs, boardroom questions) |
 | 4 | `lec04-memorization.html` | Memorization & training-data extraction | **revised 2026-08, figure pass 2026-09, Cooper 2026 frontier 2026-09-11, case-brief + core-path pass 2026-09-14** (65 sl, 27 real figs) |
 | 5 | `lec05-unlearning.html` | Machine unlearning | **figures 2026-09, case-brief + core-path pass 2026-09-14, page edits 2026-09-30** (68 sl, ~97 min; 90-min core path in the note only; taxonomy + category badges; note 68 entries, 13 uniform briefs + legal brief; tech 12 sl) |
@@ -73,7 +73,7 @@ Built in the **2026-07-15 tech-supplement pass**; all lint-clean, KaTeX-verified
 | File | Parent | Holds | Status |
 |---|---|---|---|
 | `lec01tech.html` | Wk 1 (intro) | threat-model notation: goal, knowledge, actions; test-access assumption; three separate assumption questions (NIST AI 100-2e2025); the ε-ball as one common image-input model | **repaired 2026-12-27** (7 sl, IDs S01–S07; Kerckhoffs claims and the exclusive 2×2 removed) |
-| `lec02tech.html` | Wk 2 (privacy/DP) | when to use the supplement; neighbor relations (add/remove vs replace); what a reported ε depends on (unit, adjacency, trust model, accounting scope); (ε,δ)-DP def; reading $e^\varepsilon$; reading δ; post-processing; sensitivity; Laplace mechanism + proof; Gaussian mechanism (NIST A.1); randomized response ε = ln 3; .70 → .90 recovery; general truthful-branch chance $q$; sampling SE $\le 1/(2q\sqrt n)$; DP-SGD setup and step; clipping sensitivity; composition; accountant | **rebuilt 2026-12-27** (22 sl; IDs S01, S02, S04–S09, S11–S14, S15a/b, S16a/b, S18a/b, S19–S21, S23; S03, S10, S17, S22 retired) |
+| `lec02tech.html` | Wk 2 (privacy/DP) | when to use the supplement; neighbor relations (add/remove vs replace); what a reported ε depends on (unit, adjacency, trust model, accounting scope); (ε,δ)-DP def; reading $e^\varepsilon$; reading δ; post-processing; sensitivity; Laplace mechanism + proof; Gaussian mechanism (Dwork–Roth Thm A.1); randomized response ε = ln 3; .70 → .90 recovery; general truthful-branch chance $q$; sampling SE $\le 1/(2q\sqrt n)$; DP-SGD setup and step; clipping sensitivity; composition; accountant | **rebuilt 2026-12-27** (22 sl; IDs S01, S02, S04–S09, S11–S14, S15a/b, S16a/b, S18a/b, S19–S21, S23; S03, S10, S17, S22 retired) |
 | `lec03tech.html` | Wk 3 (MIA) | Homer statistic $D_j=(M_j-\mathrm{Pop}_j)(2Y_j-1)$, per-SNP moments, aggregate $T$ + power ($m\approx 28{,}000$ / $39{,}000$ at $\alpha=10^{-6}$); score+threshold; optimal LR test Λ(x); LiRA (shadows on random halves, logit score $\phi(p)$, Gaussian fit, log-LR closed form, equal-variance linear rule + worked example $\log\Lambda\approx1.78$, offline variant); TPR(τ)/FPR(τ)/ROC set; AUC = Pr[S₁>S₀] with proof; base-rate precision table (π=1/100, one convention across deck/note/tech since 2026-09-14); TPR@α + Hayes scale check (AUC 0.55–0.70; 15% coin-flip TPs at α=10⁻³); DP bound TPR ≤ e^ε·FPR + δ; auditing; one plain-language "Intuition" line before each formal block | **updated 2026-09-13** (20 sl) |
 | `lec04tech.html` | Wk 4 (memorization) | k-extractability def (+ Intuition line); discoverable vs extractable (Nasr Defs. 1–2; two games, no containment); memorization-fraction metric; log-linear scaling law; greedy argmax condition + $H(S\mid P_{1:k+1})\le H(S\mid P_{1:k})$; near-verbatim ball $B_\varepsilon$ and $p_\varepsilon$; $k$-CBS deterministic lower bound; control-group excess rate + conformal threshold + OLMo 2 32B table | **updated 2026-09-12** (15 sl) |
 | `lec05tech.html` | Wk 5 (unlearning) | **Formal Goals, Separated (data removal has a retrained reference; suppression/filtering/revocation do not — added 2026-09-14)**; exact vs approx; (ε,δ) unlearning inequality (Guo Eq. 1/§2, two-sided); influence function θ₋ₓ ≈ θ̂ + (1/n)H⁻¹∇ℓ + Hessian infeasibility; gradient ascent; SISA cost E[cost] = n(R+1)(2R+1)/(6SR), full/E = 3R/(2R+1) ↗ 3/2 (S shards, R slices, matching the note); every slide carries the main deck's category badge | **updated 2026-09-14** (12 sl) |
@@ -200,19 +200,20 @@ DP-SGD (clip, noise, account); VaultGemma's scoped guarantee, memorization test 
 Apple's aggregate trends; audits. Ends once. Notation: $p$ true share, $r=p/2+1/4$ expected
 reported share, $\hat r$ observed, $\hat p=2(\hat r-0.25)$ estimate; $q$ only in tech/notes.
 
-### Sections (57 slides, 80 min: motivation 8 · randomized response 24 · what DP promises 16 · deployment and training 15 · evidence 16 · close 1)
+### Sections (58 slides, 80 min: motivation 8 · randomized response 24 · what DP promises 16 · deployment and training 15 · evidence 16 · close 1)
 
 | Section | Slides (IDs) | Lines | Slides and notable visuals |
 |---|---|---|---|
-| Motivation | 1–8 (S01 S05a S05b S07a S07b S12 S14 S21) | `:106`–`:367` | title `:106` · useful trends, private records `:117` · output is a release `:162` · GPT-2 extraction setup `:197`, training text reappeared `:228` · names are not the identity `:265` · Netflix linkage `:300` · a guarantee needs a mechanism `:336` |
-| Randomized response | 9–24 (S44a S44b S45a S45b S45c S73 S74 S46a S46b S46c S46d S75 S47a S76 S47b S41) | `:368`–`:863` | unknown fraction `:368` · coin protocol `:427`–`:487` · two sources of yes `:523` · p → reported yes + **Demo 1** `:548` · observe 70% `:597` · subtract baseline `:618` · undo half strength `:643` · estimate ≠ certainty `:666` · recover p + **Demo 2** `:695` · another survey `:736` · larger samples (generated histogram) + **Demo 3** `:773` · privacy costs precision `:783` · patterns stay visible `:808` |
-| What DP promises | 25–36 (S25 S26a S26b S38a S38b S33a S33b S36 S70 S71 S37 S40) | `:864`–`:1258` | limit one contribution `:864` · protected unit `:900` · neighboring datasets `:933` · output distributions `:968`, `:1005` · ε bound `:1047`, `:1069` · (ε,δ) with key line `:1084` · not a leak percentage `:1108` · record ≠ person `:1146` · combined budget `:1189` · post-processing `:1228` |
-| Deployment and training | 37–46 (S22 S72a S72b S49 S43 S52 S54a S54b S54c S59) | `:1259`–`:1608` | different controls `:1259` · central vs local `:1290`, `:1327` · bound then match noise `:1366`, `:1399` · DP-SGD: aggregates, clip, noise, accounting `:1433`–`:1542` · private fine-tuning boundary `:1579` |
-| Evidence | 47–56 (S60a S60b S60c S60d S56a S56b S61a S61b S62a S62b) | `:1609`–`:1883` | VaultGemma DP pretraining `:1609` · sequence ≠ person `:1640` · memorization test `:1680`, Figure 1 crop `:1716` · utility task `:1733`, BoolQ bars `:1764` · Apple aggregate trends (Figure 1 crop) `:1776` · synthetic data still needs protection `:1807` · audits `:1819`, `:1857` |
-| Close | 57 (S69) | `:1884` | "Useful patterns, limited individual influence." |
+| Motivation | 1–7 (S01 S05a S05b S07a S07b S12 S14) | `:109`–`:338` | title `:109` · useful trends, private records `:120` · output is a release `:165` · GPT-2 extraction setup `:200`, training text reappeared `:231` · names are not the identity `:268` · Netflix linkage `:303` |
+| Randomized response | 8–24 (S21 S44a S44b S45a S45b S45c S73 S74 S46a S46b S46c S46d S75 S47a S76 S47b S41) | `:339`–`:866` | a guarantee needs a mechanism `:339` · unknown fraction `:371` · coin protocol `:430`–`:490` · two sources of yes `:526` · p → reported yes + **Demo 1** `:551` · observe 70% `:600` · subtract baseline `:621` · undo half strength `:646` · estimate ≠ certainty `:669` · recover p + **Demo 2** `:698` · another survey `:739` · larger samples (generated histogram) + **Demo 3** `:776` · privacy costs precision `:786` · patterns stay visible `:811` |
+| What DP promises | 25–37 (S25 S26a S26b S38a S38b S33a S33b S36a S36b S70 S71 S37 S40) | `:867`–`:1284` | limit one contribution `:867` · protected unit `:903` · neighboring datasets `:936` · output distributions `:971`, `:1008` · ε bound `:1050`, `:1072` · not a leak percentage `:1087` · approximate DP: δ alongside ε `:1118` · record ≠ person `:1133` · combined budget `:1171` · post-processing `:1214` · prior knowledge not erased `:1254` |
+| Deployment and training | 38–47 (S22 S72a S72b S49 S43 S52 S54a S54b S54c S59) | `:1285`–`:1634` | different controls `:1285` · central vs local `:1316`, `:1353` · bound then match noise `:1392`, `:1425` · DP-SGD: aggregates, clip, noise, accounting `:1459`–`:1568` · private fine-tuning boundary `:1605` |
+| Evidence | 48–57 (S60a S60b S60c S60d S56a S56b S61a S61b S62a S62b) | `:1635`–`:1909` | VaultGemma DP pretraining `:1635` · sequence ≠ person `:1666` · memorization test `:1706`, Figure 1 crop `:1742` · utility task `:1759`, BoolQ bars `:1790` · Apple aggregate trends `:1802` · synthetic data still needs protection (Apple Figure 1 crop) `:1833` · audits `:1845`, `:1883` |
+| Close | 58 (S69) | `:1910` | "Useful patterns, limited individual influence." |
 
 **Demos (`demos/rr-recovery/`):** `01-mixing.html`, `02-recovery.html`, `03-uncertainty.html` (shared `rr-math.js`,
-`rr-plot.js`, `rr-pages.css`; each returns to its slide 15 / 20 / 22). Check with `node verify-math.js`;
+`rr-plot.js`, `rr-pages.css`). The deck opens each in a new tab from slide 15 / 20 / 22; closing the tab returns to
+the deck on that slide. Each page's back link loads the deck at its title slide. Check with `node verify-math.js`;
 regenerate `generated/uncertainty-comparison.svg` and its data with `node generate-figures.js` (deterministic;
 inputs and outputs listed in its README). The old `demos/rr-simulator.html` is kept but no longer linked.
 
@@ -227,7 +228,7 @@ Differential Privacy* (2014) · Carlini et al., USENIX Security 2021 · Narayana
 Abadi et al., CCS 2016 · VaultGemma Team, arXiv 2510.15001v1 (2025) · Clark et al., BoolQ, NAACL 2019 · Apple ML
 Research, "Understanding Aggregate Trends for Apple Intelligence Using Differential Privacy" (2025, updated 2026).
 
-**Note:** `lec02-privacy-dp-note.html`, 57 articles keyed by `data-slide-id`, h2 = slide title, Message (minutes,
+**Note:** `lec02-privacy-dp-note.html`, 58 articles keyed by `data-slide-id`, h2 = slide title, Message (minutes,
 total 80.0) / Explanation / Details and sources, as in lec01.
 
 **Tech:** `lec02tech.html`, 22 slides; see the Technical supplements table.
@@ -235,7 +236,7 @@ total 80.0) / Explanation / Details and sources, as in lec01.
 **History:** the pre-rebuild deck (69 slides, IDs S01–S69) is this section's predecessor at commit `8312224`.
 Retired IDs: S02–S04, S06, S08–S11, S13, S15–S20, S23, S24, S27–S32, S34, S35, S39, S42, S48, S50, S51, S53,
 S55, S57, S58, S63–S68. Kept or split: S01, S05, S07, S12, S14, S21, S22, S25, S26, S33, S36–S38, S40, S41,
-S43–S47, S49, S52, S54, S56, S59–S62, S69. New IDs: S70–S76.
+S43–S47, S49, S52, S54, S56, S59–S62, S69 (S36 split into S36a/S36b in review round 1). New IDs: S70–S76.
 
 ## lec08-adversarial.html
 

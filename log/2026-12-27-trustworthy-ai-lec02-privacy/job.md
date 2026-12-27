@@ -7,7 +7,7 @@ id commit: e295853e912325d9aa76826a9b59cf9c76674610 (verified tech S01–S23 ID-
 branch: 2026-12-27-trustworthy-ai-lec02-privacy (created from frozen baseline; setup checkpoint b6f1c5ec239e3eeeafd21f98588c6f9a21c59525)
 pr: none; child integrates into the single final course PR
 state: in-work
-round: 0 of 3
+round: 1 of 3
 albert decisions:
 - 2026-12-27 12:22 KST: C20 “yes go ahead” approves revised plan-v2 stages 1–3; complete stage 4 plan-v3 now releases implementation without another approval request.
 - 2026-12-27: inherited C01–C16 and approved parent course scaffold. The separate lecture approval was subsequently granted as C20.
@@ -23,7 +23,7 @@ Parent review-r1 verifies L01 integration at this exact baseline, with the appro
 Reviewer writes only this job's reviewer-owned records and scratch evidence. Slides owns all teaching edits, technical consistency fixes, assets, scripts, branches and commits. Implementation is released by complete plan-v3; source/commit ownership remains with slides. No PR, main merge, force push or branch deletion authorized. Preserve other lectures and shared reference/design files.
 
 ## Next gate
-Albert approved revised stages 1–3 in C20 at 12:22 KST. Complete plan-v3 releases L02 only: 57 target incremental main frames /80 minutes, including three focused HTML teaching pages. E01–E21 and C01–C20 are recorded. Await slides' exact work-r1 head and ID-only/content SHAs, then move to in-review. No L03 work, parent integration or PR/merge yet. Parent records stay deferred to the separate post-approval integration checkpoint.
+Round 1 reviewed exact head6208899fa6d3f8a6c8177f56134c325a8183c0f9: revise. plan-v4 and review-r1 release the bounded correction pass (F01–F09 blocking; F10/F11 optional), with a58-target-frame /80-minute main path after splitting S36. Await work-r2 exact content/head SHAs; recheck changed frames and neighbours. No parent integration, L03 or PR yet. Parent records remain deferred to the separate post-approval integration checkpoint.
 
 ## Planning checkpoint — 2026-12-27
 - Main/note inventory verified: 69/69 IDs; optional tech 23 frames without IDs. Source/body inspection identified structural repetition and companion correction gates, confirming large sizing.
@@ -61,3 +61,14 @@ Albert approved revised stages 1–3 in C20 at 12:22 KST. Complete plan-v3 relea
 - Slides reports the main render audit complete (57/57), with S36 underbrace-label sizing being corrected; tech/demo checks remain pending. This is an executor status report, not an independent review finding or approval.
 - Continue plan-v3. The next required handoff is the committed work-r1 with exact SHAs after all checks; no further interim progress messages are needed unless a blocker, plan issue or actual limit requires a decision. State remains in-work, round0of3.
 - Copy this living update at the next normal push, without a separate administrative commit.
+
+
+## Round1 handoff — 2026-12-27, 13:12 KST
+- Review pinned to head6208899fa6d3f8a6c8177f56134c325a8183c0f9; content 111ed9e748ef65f11e04e0490a93d9f150da8ad8. Work report received; state in-review, round1of3.
+- Executor reports57 main frames,22 tech frames and80 minutes. Full independent source, note, visual and demo review is pending; no approval inferred from lint/render reports.
+
+## Round 1 review completed — 2026-12-27
+- Exact reviewed head6208899fa6d3f8a6c8177f56134c325a8183c0f9; content111ed9e748ef65f11e04e0490a93d9f150da8ad8. Full57 main/22 tech visual pass, note/source audit and direct-open browser demo tests complete. IDs/titles57/57,80.0 authored minutes;66 arithmetic tests and46 browser assertions pass; both generators reproduced.
+- Verdict revise,9 blocking findings plus2 optional refinements. Principal fixes: expected-versus-observed wording; source-count/test-span and fine-tuning-scope precision; split epsilon/delta frame; expose the full live histogram; local glyph/calibration/outline repairs. Sources/plan issues resolved in E22–E25 and plan-v4. No new main topic or teaching time.
+- Plan target becomes58/80 after S36a/b; optional tech22 currently. State in-work, round1of3 completed; next exact handoff work-r2. No round-limit or service-limit reached.
+- Copy only child records at the correction push. Parent records, incoming L14 page pointers, global design examples and legacy backup-deck pointers remain deferred. No source edits or commits by reviewer; archive/reference/shared scripts/later lectures unchanged.

@@ -191,9 +191,9 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | dgMARK (diffusion-LLM watermarking, ICML 2026) | `talks/kics260521dllm/kics260521dllm.html:707` |
 | Reversal curse in MDMs | `talks/kics260521dllm/kics260521dllm.html:720` |
 | Threat-model notation (goal, knowledge, actions), one test vs several trust questions | `courses/trustworthy-ai/lec01tech.html:55` · `courses/trustworthy-ai/lec01-introduction.html:612` |
-| $(\varepsilon,\delta)$-DP intuition (concept-first) / formal | `courses/trustworthy-ai/lec02-privacy-dp.html:1047` · formal in `courses/trustworthy-ai/lec02tech.html` |
-| Randomized response worked through (70% observed → 90% estimate, browser demos) | `courses/trustworthy-ai/lec02-privacy-dp.html:523` · demos `courses/trustworthy-ai/demos/rr-recovery/` |
-| DP-SGD intuition (clip + noise) / formal algorithm | `courses/trustworthy-ai/lec02-privacy-dp.html:1433` · formal in `courses/trustworthy-ai/lec02tech.html` |
+| $(\varepsilon,\delta)$-DP intuition (concept-first) / formal | `courses/trustworthy-ai/lec02-privacy-dp.html:1050`, δ `:1118` · formal in `courses/trustworthy-ai/lec02tech.html` |
+| Randomized response worked through (70% observed → 90% estimate, browser demos) | `courses/trustworthy-ai/lec02-privacy-dp.html:526` · demos `courses/trustworthy-ai/demos/rr-recovery/` |
+| DP-SGD intuition (clip + noise) / formal algorithm | `courses/trustworthy-ai/lec02-privacy-dp.html:1459` · formal in `courses/trustworthy-ai/lec02tech.html` |
 | Formal math per lecture (definitions, derivations, algorithms) | `courses/trustworthy-ai/lecNNtech.html` (15 supplements) |
 | AI governance & regulation (EU AI Act + Omnibus timeline, US EOs, Korea AI Basic Act, NIST RMF/GenAI Profile, frontier-lab safety frameworks, summits/AISIs) | `courses/trustworthy-ai/backup-governance.html` (optional backup, former Wk 15; see leaf OUTLINE §03–04) |
 

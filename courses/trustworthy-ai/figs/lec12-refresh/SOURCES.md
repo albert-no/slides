@@ -24,6 +24,8 @@ legends are outside the crop and must be restated in the slide key. Citation lin
 | `compas-decile.png` | chouldechova, PDF p.6, Figure 1(a) upper-left "Calibration assessment" (observed recidivism share vs COMPAS decile score, original intervals). Sub-caption outside crop. | `pdftoppm -f 6 -l 6 -r 300 -x 300 -y 570 -W 930 -H 820 -png -singlefile chouldechova.pdf compas-decile` | 930×820 | `f21c0f46120db0a7adf7b48cbc4e2b5d0d8b216c52fab7795a1cb613b5ee09ac` |
 | `hardt-eo-region.png` | hardt, PDF p.9, Figure 2 middle panel only (equalized-odds attainable region: per-group ROC regions and shared optimum). Sub-caption outside crop. | `pdftoppm -f 9 -l 9 -r 400 -x 1300 -y 500 -W 800 -H 880 -png -singlefile hardt.pdf hardt-eo-region` | 800×880 | `ec85d524ee1e57c9d9b240cdb6051147d54251d429e4c10164f9fccf60463088` |
 
+Render environment (F15): the executor environment has poppler `pdftoppm` 22.12.0 with fontconfig resolving Helvetica to Nimbus Sans. Chouldechova PDF p.6 uses unembedded Helvetica; the owner's review re-ran the two COMPAS commands and got different text-raster bytes (`da22e35b…`, `b46b4e08…`) while bars, intervals and axes matched. The COMPAS hashes above therefore identify these committed files, not a cross-environment byte guarantee. The review reproduced the Obermeyer and Hardt crops byte-exactly.
+
 Visual check notes: the Obermeyer crop contains one tiny stray mark near the top margin (source pixel, harmless). In the
 Hardt middle panel the shared optimum marker is a **red star**, not black as worded in evidence E03 — slide keys must say
 "red star" (reported to the integrator as an evidence-wording issue).

@@ -6,9 +6,10 @@ baseline: f781750171f2b76f57b30e35db03f61e558236ec
 id commit: 78f610661442f7e20b58e0233f7fa2b6c83516b7 (18 tech IDs only; independently verified)
 branch: 2026-12-27-trustworthy-ai-lec09-poisoning
 pr: none; part of final parent course PR
-state: in-work
-round: 2 of 3
-current gate: Focused R2 revise at de315d614c42918b9dc38f9aa78730d4e14abd7f; only F20 new primary-label prose weight remains. release review-r2/plan-v3; next exact review final R3of3.
+state: approved
+round: 3 of 3
+current gate: FINALR3 approved at981ca8960717e4b993b59238173c4c7fdfb8394a; review-r3 complete for release. Await exact own-log-only closeout; no teaching edits, childPR or parentintegration.
+review head: 981ca8960717e4b993b59238173c4c7fdfb8394a
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.

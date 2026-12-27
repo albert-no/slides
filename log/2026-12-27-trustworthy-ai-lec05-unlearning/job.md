@@ -4,10 +4,10 @@ deck: courses/trustworthy-ai/lec05-unlearning.html, paired instructor notes and 
 audience / mode / duration: mixed-background graduate working students / concept-first engineering / 80 minutes
 baseline: f781750171f2b76f57b30e35db03f61e558236ec
 id commit: 6d29d735999538d64a28a18287dd1e0ec5aa2e1e (separate tech ID-only commit, verified)
-branch: 2026-12-27-trustworthy-ai-lec05-unlearning (work-r1 head 2ccb0e5687890319c97e06eaa0d28b8c5e1853a4)
+branch: 2026-12-27-trustworthy-ai-lec05-unlearning (reviewed work-r2 head 079fee75b57c3e41a2a4fed5d9918caa19cf2e90)
 pr: none; part of final parent course PR
-state: in-work
-round: 1 of 3
+state: approved
+round: 2 of 3
 albert decisions:
 - C24,2026-12-27 16:32KST: all remaining lecture workstreams may proceed without additional outline approval; use available runtime parallelism, preserve independent review and named-PR merge gate.
 - C23,2026-12-27 14:22KST: “go ahead” approves the L03/L04/L05 stages1–3 proposals together; complete full stage4 work orders without a duplicate approval question.
@@ -21,7 +21,7 @@ Large: substantial audience/pacing restructure and bounded literature refresh. S
 Reviewer/subagent writes only this reviewer working folder. Slides owns all teaching sources, notes, assets, scripts, tracked records and git operations. Parent owns shared outlines and integration. Read only the exact frozen baseline.
 
 ## Current gate
-Round-1 verdict **revise** at exact `2ccb0e5687890319c97e06eaa0d28b8c5e1853a4`. Owner-finalized `review-r1.md` and bounded `plan-v3.md` release correction work on the existing child branch when their pointers are delivered. Required findings: **F01–F06 and F08**; F07 nonblocking. Keep80.0minutes and the approved argument. Next gate is exact-head **work-r2.md**, reviewed as round2of3 on changed slides/neighbours and affected local-style instances. No parent integration/PR.
+Approved at exact `079fee75b57c3e41a2a4fed5d9918caa19cf2e90`, round2of3. F01–F08 closed; F09 reporting omission resolved in the owner-derived review-r2 appendix. Only own-log closeout copy/push is authorized; no further teaching edits. Parent staysf781750 until separate integration order.
 
 ## Draft planning decisions — 27 December 2026
 - Read exact baseline main/note/tech and course outline scope: 68 main frames, 68 notes and 12 technical frames. Existing notes carry a ~97-minute full path / 90-minute core; replace with a complete 80-minute authored path.
@@ -71,3 +71,11 @@ C23 authorizes the presented L03/L04/L05 scopes; source/figure/tech specificatio
 - Required: F01–F06 and F08; F07 nonblocking. Source clarifications appended as E15/E16; original evidence and frozen v1/v2 unchanged. Bounded v3 inherits all unaffected scope, slide specifications, original-ID migration and80-minute timing. Counts remain targets; meaningful readability splits may divide existing time.
 - Copy review-r1/plan-v3 unchanged and refresh only this child's living records at the authorized correction push. All parent/sibling records and shared surfaces stay held; original archive unchanged. No new outline approval, integration, PR, merge or quota-limit claim.
 - Released-file hashes: review-r1 `558eab0de05673830701f1c1747307acada5c3bf24363049d96f6800a29f8fb9`; plan-v3 `6b0e763c06638afdd4589802a136b1568a27f19a881e70a2b966f5cb25a1d1a3`.
+
+## Round-2 work received — 2026-12-27
+- Exact review head `079fee75b57c3e41a2a4fed5d9918caa19cf2e90`; report `work-r2.md`. State in-review, round2of3. Independent changed-slide/neighbour/local-style review queued with laneC after remaining planning. Parent integration/PR held.
+
+## Round2 approval — 2026-12-27
+- Reviewed079fee75; content1622d179;51main/51notes/80.0minutes/9optionaltech. Full visual regression, changed-note layers, math, deterministicgenerator, source hashes and negative actual-title checker test pass. Root exact remote/ancestry/record/path checks pass.
+- F09 handoff-format omission administratively completed in review-r2 (full51-rowmap and explicit note-status replacement); no report rewrite or teaching round required.
+- Approved review-r2 SHA256 `a8d4169e53ea03f20213bfb70b9c0cfb9b35e6f789a3e6c4951b0aa0d9fe647b`. Await child-log-only closeout; no parent integration/PR/merge.

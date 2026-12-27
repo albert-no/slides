@@ -41,3 +41,17 @@ Unannounced plan-v1 now covers all four stages:50target main/note IDs,80minutes,
 ## Exact round-1 receipt — 2026-12-27 18:04 KST
 - Reviewed head: `198b06a6a6d73ebf00ac4172482270b4609e9e7d`; initial content `a37617d7409771502868ebb21e39681a1060530b`, final teaching/design commit `7f53fd158f1520fae57a85bb65c215c7840a6501`. Review covers final teaching bytes, not the initial content alone.
 - Later executor error notification did not withdraw the named work pointer; verify independently against the pinned report and remote.
+
+
+## Round 1 decision and correction release — 2026-12-27 21:39 KST
+- Exact198b06a review completed from the finished source/all-note/fullvisual audits and independent owner verification. GitHub REST again confirms the same pushed child head; original frozen records and extracted teaching bytes match. 50 main/50 notes/9 tech,80.0minutes; crop/fixture/boundary/ID checks pass. No full audit restarted.
+- review-r1 verdict **revise**: F01–F15 block (measurement/source consistency, known fictional protocol, layered notes/novice bridge, localized design, complete semantic handoff); F16–F19 are nonblocking. Keep the existing argument, exact crops and numerical fixtures.
+- plan-v2 resolves all four work-r1 plan issues and inherited plan errors; complete parent proposal includes the missed Korean1322 pointer, metadata57–62 and historical figure-summary120. Active L14 references use final accepted L14 disposition; historical talk citations remain fixed. No shared-file edits authorized.
+- Complete-file pointers sent together to slides (message37). Slides acknowledged at21:38KST (message38): round2 corrections F01–F19/F15 handoff in progress from198b06a. No revised implementation or pushed work-r2 has yet been reviewed.
+- State in-review → revise → in-work; round remains1of3 until the next exact work pointer. plan-v2 SHA256 `d3f9b6f32e75ce322969c12e495280a54a2e9d7a605195be40bc3862b8a16577`; review-r1 SHA256 `2428fd14c2ae8dc93a033d7e7817f50018d00e07c71f17eef0b11b32e38dd7f3`. These files are now frozen. Evidence E12–E15 is appended; refresh child living records at the correction push, not parent records.
+- Parent staysf781750. No quota/reset reported; generic earlier executor errors are not a quota finding. No child PR, integration or merge authorization.
+
+
+## Executor progress receipt — 2026-12-27 21:42 KST
+- Slides message42 reports F01–F19 edits applied and executor lint clean. Render-check, commit and work-r2 are still pending; these claims have not been independently verified.
+- No new exact SHA received. State remains in-work, round1 of3; await the pushed work-r2 pointer before correction review. No approval, parent integration or new work order.

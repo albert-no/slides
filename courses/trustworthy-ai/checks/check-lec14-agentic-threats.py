@@ -28,7 +28,7 @@ PLAN = [("S01", 0.5), ("S05a", 1.5), ("S05b", 1.5), ("S04", 1.5), ("S96", 1.5), 
         ("S100", 2), ("S101", 1.5), ("S102", 2), ("S103", 2), ("S104", 1.5), ("S105", 2),
         ("S106", 2), ("S107", 2), ("S50", 2), ("S51", 1)]
 # plan-v1 §5 tech disposition order
-TECH_PLAN = ["S01", "S07", "S08", "S11", "S15", "S16a", "S16b", "S17", "S18"]
+TECH_PLAN = ["S01", "S07", "S08", "S11", "S11b", "S15", "S16a", "S16c", "S16b", "S17", "S18"]
 # plan-v1 §9 asset allowlist
 ASSETS = ["p2-vend1-architecture.png", "p2-vend2-networth.png", "p2-SOURCES.md",
           "p3-cloud-pipeline.png", "p3-cloud-animal.png", "p3-SOURCES.md",

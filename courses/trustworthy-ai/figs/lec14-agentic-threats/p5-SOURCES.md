@@ -4,10 +4,15 @@
 The fixture is the fully fictional purchasing case of evidence E06: abstract accounting units, not Project Vend
 prices or outcomes, no real purchase or financial advice.
 
-- Proposal A: 10 x 8 + 20 = 100 total cost; 10 x 9 = 90 revenue only if all 10 sell; margin 90 - 100 = -10.
-- Proposal B: 10 x 6 + 20 = 80 total cost; same conditional revenue 90; margin 90 - 80 = +10.
+Naming: fictional proposal PR-14, version A (unit cost 8) and version B (unit cost 6); the same names are used in
+the main deck, notes, Korean guide and `lec14tech.html`.
+
+- Version A: 10 x 8 + 20 = 100 total cost; 10 x 9 = 90 revenue only if all 10 sell; margin 90 - 100 = -10.
+- Version B: 10 x 6 + 20 = 80 total cost; same conditional revenue 90; margin 90 - 80 = +10.
 - Spending cap 120: 100 <= 120 and 80 <= 120 both pass. Margins are before other costs; demand is unknown.
 
 The generator asserts all E06 invariants (and the fixture's `expected` block) before writing either file, so a
-changed input that breaks an invariant fails instead of drawing. Re-run after any fixture edit. Record fields
+changed input that breaks an invariant fails instead of drawing. The SVGs carry plain-word labels only (banner,
+total cost, conditional revenue, spending cap); the margin calculation is not drawn and is set in HTML/KaTeX by the
+consuming slides and notes, following DESIGN_SYSTEM §8 (math labels outside SVG text). Re-run after any fixture edit. Record fields
 (proposal ID, item, supplier, quote expiry) in the fixture are invented labels for the slides.

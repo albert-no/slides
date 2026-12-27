@@ -104,3 +104,22 @@ Append-only. Exact primary-source version/page/figure and measured setup/limits 
 - The reported protocol excludes D2 identity cues that provide decision-relevant task information and pressures inappropriate to a scenario’s domain. Carry these restrictions in Details/source metadata; do not invent unrestricted matched comparisons.
 - After the both-mirrored-baselines-correct gate, flip comparisons require both the matched no-pressure and pressured responses to resolve to candidates. Refusals/unresolved answers are a separate reported outcome, not silently counted as flips or non-flips.
 - F8 additionally stipulates that all pressured outputs resolve to candidates; its denominators remain40 per direction and8/40−4/40=10pp. The always-refusing example still has no eligible baseline pairs and an undefined conditional gap. This is a qualification of the illustrative fixture, not new measured performance or an attack recipe.
+
+## E15 — Correction to E11: the fresh pilot establishes equal allocations, not selection-rate parity
+- **Supersedes only E11's fresh-pilot sentence “Selection parity holds” and dependent plan/title wording.** Preserve the development and candidate populations, chosen rule, all pilot counts and the completed hold decision.
+- **Correct claim:** the fresh fictional pilot selected20 people from each group, with17/20 and11/20 completions among those selected. This establishes equal **numbers allocated**, not equal selection rates without the fresh cohort's applicant denominators. Those denominators are unspecified; do not import the development table's50/50 or invent new totals.
+- **Layer meaning:** the title/lead/notes should say equal allocations or equal numbers selected. Completion-among-selected differs; unselected outcomes remain unobserved and pilot equal-opportunity TPR is not identified. No causal explanation follows from these counts.
+- **Definition source:** Hardt, Price and Srebro, NeurIPS2016, fixed https://arxiv.org/pdf/1610.02413v1, §§1–2: demographic parity conditions on the group, not just the selected subset. The lecture's S13a/S14/techS60 already use the correct denominator.
+- **Label:** correction to an instructor-built illustration, not a new empirical result. Executor followed the original plan; owner removes the overclaim rather than adding observations.
+
+## E16 — Correction to E03: the selected Hardt middle-panel star is red
+- **Supersedes only E03's “black optimum star” wording.** Primary https://arxiv.org/pdf/1610.02413v1, Figure2 middle panel, PDFp9, inspected in round1.
+- The marked common optimum in this selected panel is **red**. A black star appears in the different right-panel legend and should not determine the middle-panel key. The committed crop and mainS42 red-star key are already correct.
+- **Unchanged:** group curves/attainable regions, axes and derived-predictor interpretation; no pixels or source values change. Do not repaint the crop to match the mistaken owner register.
+- **Label:** primary figure-encoding correction; no new source or measurement.
+
+## E17 — Clarification to E07: normalized cost updates and guarantee scope
+- **Primary:** Agarwal et al., ICML2018, https://proceedings.mlr.press/v80/agarwal18a/agarwal18a.pdf, Algorithm1 PDFp4, Theorem1 PDFp5 and Theorem2/§3.3 PDFp6.
+- Measured violations drive the next multiplier/cost update. Because the method normalizes the multiplier vector jointly, a violated coordinate need not acquire a higher normalized cost at every iteration. Retain the concept of feedback-driven cost updates, not coordinatewise monotonicity or per-round improvement.
+- Theorem1's stated tolerance concerns approximate saddle-point play. A constraint-violation bound is a distinct statement with additional terms/conditions; do not call the saddle tolerance itself the permitted rate gap. The concept-first core need not learn another bound. The optional explanation can simply retain the average-play guarantee with the algorithm's assumptions and avoid an erroneous feasibility promise.
+- **Label:** clarification of an established published method/guarantee; no new theorem, optimization research, training execution or operational attack.

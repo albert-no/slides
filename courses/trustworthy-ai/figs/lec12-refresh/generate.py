@@ -29,8 +29,12 @@ def fmt(v, unit):
     return f"{v:.1f}%"
 
 
-def hbars(title, rows, axis_max, step, unit, axis_label, label_w=330):
-    """rows: list of (label, value, color). Horizontal zero-origin bars."""
+def hbars(title, rows, axis_max, step, unit, axis_label, label_w=330, axis_size=26):
+    """rows: list of (label, value, color). Horizontal zero-origin bars.
+
+    axis_size: font size of the metric/unit caption in viewBox units. The gender charts are
+    shown at 900 px (scale 0.9), so they pass 28 to render at 25.2 px, above the 24.8 px body floor.
+    """
     W = 1000
     x0, x1 = label_w + 20, W - 120
     rowh, top = 78, 16
@@ -59,7 +63,7 @@ def hbars(title, rows, axis_max, step, unit, axis_label, label_w=330):
                    f'fill="{color}">{esc(fmt(v, unit))}</text>')
     out.append(f'<line x1="{x0}" y1="{top - 6}" x2="{x0}" y2="{ybase}" stroke="#222" stroke-width="3"/>')
     out.append(f'<line x1="{x0}" y1="{ybase}" x2="{x1}" y2="{ybase}" stroke="#222" stroke-width="2"/>')
-    out.append(f'<text x="{(x0 + x1) / 2:.1f}" y="{ybase + 76}" font-size="26" fill="{GRAY}" '
+    out.append(f'<text x="{(x0 + x1) / 2:.1f}" y="{ybase + 76}" font-size="{axis_size}" fill="{GRAY}" '
                f'text-anchor="middle">{esc(axis_label)}</text>')
     out.append('</svg>')
     return "\n".join(out) + "\n"
@@ -78,13 +82,13 @@ def main():
     figs = {
         "gender-overall.svg": hbars(
             "Microsoft gender classifier error, all PPB faces: 6.3%",
-            [("All faces", g["overall"], BLUE)], 25, 5, "%", gaxis),
+            [("All faces", g["overall"], BLUE)], 25, 5, "%", gaxis, axis_size=28),
         "gender-subgroups.svg": hbars(
             "Microsoft gender classifier error by subgroup",
             [("Darker female", g["darker_female"], WARN),
              ("Darker male", g["darker_male"], BLUE),
              ("Lighter female", g["lighter_female"], BLUE),
-             ("Lighter male", g["lighter_male"], BLUE)], 25, 5, "%", gaxis),
+             ("Lighter male", g["lighter_male"], BLUE)], 25, 5, "%", gaxis, axis_size=28),
         "fico-profit.svg": hbars(
             "FICO case: modeled profit by decision rule",
             [("Single threshold", fico["single_threshold"], BLUE),

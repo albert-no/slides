@@ -3,12 +3,13 @@ size: large
 deck: courses/trustworthy-ai/lec13-prompt-injection.html, courses/trustworthy-ai/lec13-prompt-injection-note.html, courses/trustworthy-ai/lec13tech.html
 audience / mode / duration: mixed-background graduate working students, including nontechnical students / concept-first engineering / 80 minutes
 baseline: f781750171f2b76f57b30e35db03f61e558236ec
-id commit: main/note IDs exist; tech ID-only commit required before content, SHA pending
-branch: 2026-12-27-trustworthy-ai-lec13-prompt-injection (executor creation/ID-only SHA pending)
+id commit: d42078790b46a7bcb2b70cf3cbee6c5fc051786f (tech only)
+branch: 2026-12-27-trustworthy-ai-lec13-prompt-injection
 pr: none; part of final parent course PR
 state: in-work
-round: 0 of 3
-current gate: Full plan-v1 released/in-work; await executor work-r1 and exact pushed head. Earlier planning checkpoints below are historical, not an approval hold.
+round: 1 of 3
+current gate: Round1 revise; review-r1 and plan-v2 released for bounded corrections. Await exact work-r2. Reviewed head9a31166091e347e1f27cd21255f65944efca7ffd; 80 minutes fixed. Parent integration remains held.
+review head: 9a31166091e347e1f27cd21255f65944efca7ffd
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -38,3 +39,9 @@ Unannounced plan-v1 now covers all four stages: 49 target main/note frames, exac
 - Owner verified all four stages,49main/note targets,80.0minutes,9optionaltech; E01–E09, selected sources/figures/fixtures/maps/paths. C24 waives routine outline approval; no new human stop.
 - In-work/round0of3 from exactf781750; separate tech ID-only first. Child-log copy only, parent/shared/sibling paths held.
 - Announcedplan-v1 SHA256 `46387a894762af986fd462d61c30d027075b4d3a0d063a1d7b84e9af40febad4`. Implementation not yet reviewed.
+
+## Owner round-1 correction release — 2026-12-27
+- Exact full review at `9a31166091e347e1f27cd21255f65944efca7ffd`: all49 main/all49 full notes/10tech,59 presentation renders and49 narrow-note views. Primary sources, remote/boundary/ID-only,3exact source crops,2exact generated charts,48fixture checks and lint verified.
+- Verdict **revise**, F01–F12 required; bounded source/fixture interpretation, novice context, visual compliance and complete semantic handoff. E10/E11 append corrections/context. Accepted10tech and existing meaningful splits;80minutes unchanged.
+- Frozen review-r1 SHA256 `42fc6ff7b9ea9338a5454d77e89f4b07851f73b0f451b824369568421de84b40`; plan-v2 SHA256 `292b048cdfd7e0967247cf849de6bad1b197ff6e6698f576f04b7b9429945f94`. Next review round2of3, not a reset.
+- No child PR, shared-file edit, parent integration or merge authorized.

@@ -3,12 +3,13 @@ size: large
 deck: courses/trustworthy-ai/lec06-hallucination.html, courses/trustworthy-ai/lec06-hallucination-note.html, courses/trustworthy-ai/lec06tech.html
 audience / mode / duration: mixed-background graduate working students, including nontechnical students / concept-first engineering / 80 minutes
 baseline: f781750171f2b76f57b30e35db03f61e558236ec
-id commit: main/note IDs exist; tech ID-only commit required before content, SHA pending
-branch: 2026-12-27-trustworthy-ai-lec06-hallucination (executor creation/ID-only SHA pending)
+id commit: cccd587c4e8f746cf7afc3a2b801271fe993ccf8 (tech S76–S95 only)
+branch: 2026-12-27-trustworthy-ai-lec06-hallucination
 pr: none; part of final parent course PR
 state: in-work
-round: 0 of 3
-current gate: Full plan-v1 released/in-work; await executor work-r1 and exact pushed head. Earlier planning checkpoints below are historical, not an approval hold.
+round: 1 of 3
+current gate: Round1 verdict revise at exactaa9fc067; plan-v2/review-r1 authorize F01–F14 bounded repairs; await exact work-r2. Earlier checkpoints historical.
+review head: aa9fc0674d573ba53454ee8e1247f1a28f6f8ecb
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -42,3 +43,9 @@ Await executor branch/ID-only/content commit SHAs and work-r1. Plan-v1 is frozen
 - State in-work, round0of3; branch from exactf781750. Separate tech ID-only SHA still pending from executor. No teaching/result/render approval.
 - Only child records copied at the initial push; parent/shared/sibling paths held. Return exact work-r1 pointer and complete shared-surface handoff.
 - Announcedplan-v1 SHA256 `a2a2143e27ca5e158dfdb7e4fa75b24e0f62b37a7522a7c73c516d2d2b31a724`.
+
+## Round1 review and correction release — 2026-12-27
+- Full53main/53notes/18tech review, all71visual renders and430px note checks complete. Verdict revise; F01–F14 source/quick-layer/link/context, math glyph/diagram/source-reading and handoff repairs. E18 appended; no new study or numerical fixture.
+- State in-work; round1of3 consumed. Plan-v2 permits incremental splits at fixed80minutes and preserves all archive/path ownership. No integration or PR approval.
+- Frozen plan-v2.md SHA256 `132da9ed146f341fb37c9ec19a2f70eff4581c79bd77811893548ce16e9bc4e5`.
+- Frozen review-r1.md SHA256 `1989c5f2620316fec3e54013710619bab49691a0b1a772f3449bca562ba8fedb`.

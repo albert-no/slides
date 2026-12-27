@@ -6,8 +6,8 @@ baseline: 831222472a93aeaa8d46bee4ca6206fda6c49b3f
 id commit: e295853e912325d9aa76826a9b59cf9c76674610 (verified tech S01–S23 ID-only; main/note S01–S69 already present)
 branch: 2026-12-27-trustworthy-ai-lec02-privacy (created from frozen baseline; setup checkpoint b6f1c5ec239e3eeeafd21f98588c6f9a21c59525)
 pr: none; child integrates into the single final course PR
-state: in-work
-round: 2 of 3
+state: approved
+round: 3 of 3
 albert decisions:
 - 2026-12-27 12:22 KST: C20 “yes go ahead” approves revised plan-v2 stages 1–3; complete stage 4 plan-v3 now releases implementation without another approval request.
 - 2026-12-27: inherited C01–C16 and approved parent course scaffold. The separate lecture approval was subsequently granted as C20.
@@ -23,7 +23,7 @@ Parent review-r1 verifies L01 integration at this exact baseline, with the appro
 Reviewer writes only this job's reviewer-owned records and scratch evidence. Slides owns all teaching edits, technical consistency fixes, assets, scripts, branches and commits. Implementation is released by complete plan-v3; source/commit ownership remains with slides. No PR, main merge, force push or branch deletion authorized. Preserve other lectures and shared reference/design files.
 
 ## Next gate
-Round 2 reviewed exact head683163c845e1ffe537bae659bf0901bfe06078f6, content2f5587961b6ca913061a4bf98a6610884070f84f: revise. Earlier findings are closed; review-r2 releases only F12/F13 on new S36a (probability wording and visible report-yes key), under unchanged plan-v4. Keep58 main/paired-note entries and80.0 minutes. Await work-r3 exact content/head SHAs; recheck S36a and neighbours/paired note. This is the final available review round. No parent integration, L03 or PR yet; parent records remain deferred to the separate post-approval checkpoint.
+Approved at exact head d852ee87cff90b01f337710d73dc13d515baecde (content c45a077484368c0af9291f5cee1188575dcb36e2), round3of3. review-r3 closes F12/F13; all earlier findings remain closed/accepted. Await child-log-only closeout copying review-r3 unchanged and current child living files, with its exact pushed SHA. Parent records remain held for the separate integration order after closeout verification. No teaching edits, parent integration, L03 build or PR authorized by this closeout order.
 
 ## Planning checkpoint — 2026-12-27
 - Main/note inventory verified: 69/69 IDs; optional tech 23 frames without IDs. Source/body inspection identified structural repetition and companion correction gates, confirming large sizing.
@@ -80,3 +80,10 @@ Round 2 reviewed exact head683163c845e1ffe537bae659bf0901bfe06078f6, content2f55
 - Exact head683163c845e1ffe537bae659bf0901bfe06078f6; content2f5587961b6ca913061a4bf98a6610884070f84f. Independent changed-frame/neighbour review complete (29 main,10 tech), with58/58 note parity,80.0 minutes,66 arithmetic checks and46 browser assertions passing. Full desktop chart and adaptive narrow-screen hint/keyboard scroll verified.
 - Previous findings closed/accepted; two small blocking findings remain on new S36a: F12 probability-versus-odds wording, F13 missing visible report-yes event key. E26 records the elementary distinction. No new argument/time/scope and no new plan version.
 - State in-work, round2of3 complete. review-r2 releases the final bounded correction; next handoff work-r3. No round-limit or service-limit reached. All protected sources/archive unchanged; copy child records only at the correction push.
+
+## Round 3 handoff — 2026-12-27, 13:49 KST
+- Work-r3 received at exact head d852ee87cff90b01f337710d73dc13d515baecde, content c45a077484368c0af9291f5cee1188575dcb36e2. State in-review, round3of3. Bounded F12/F13 verification pending; no approval inferred from the report.
+
+## Round 3 approval — 2026-12-27
+- Reviewed exact head d852ee87cff90b01f337710d73dc13d515baecde; content c45a077484368c0af9291f5cee1188575dcb36e2. F12 probability wording and F13 visible report-yes key are fixed. p31/p32/p33 render cleanly; paired note checked at430px.58/58 IDs and normalized titles match,80.0 minutes; lint and59 outline-anchor checks pass.
+- State approved, round3of3 complete. No open blockers or escalation. review-r3 authorizes child-log-only closeout; no new plan version or content work. Archive/shared assets/later lectures unchanged. Parent integration and L03 planning follow only after the next exact closeout verification.

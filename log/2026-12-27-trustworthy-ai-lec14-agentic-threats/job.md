@@ -7,9 +7,9 @@ id commit: e725175bd2153128dab767a89f21e129492877b2 (tech ID-only verified; main
 branch: 2026-12-27-trustworthy-ai-lec14-agentic-threats (exact pushed head verified)
 pr: none; part of final parent course PR
 state: in-work
-round: 1 of 3
-current gate: R1 revise at exact70526310efcbb9b3649cc4a9326908b6a0b866fa. Complete review-r1/plan-v2 releases F01–F09 corrections; F10 handoff owner-resolved in Appendix A, F11 optional. Next exactreview R2of3. Full Korean companions and both immutable archives preserved; parentf781750 frozen.
-review head: 70526310efcbb9b3649cc4a9326908b6a0b866fa
+round: 2 of 3
+current gate: Focused R2 revise atf68b184b1e91c13a5cb398a36db497843279d215; review-r2/plan-v3 complete for release. OnlyF12native math,F13newS16cweight,F14S71density; optionalF15. NextFINALR3of3, no routineapprovalhold.
+review head: f68b184b1e91c13a5cb398a36db497843279d215
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.

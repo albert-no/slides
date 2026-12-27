@@ -53,9 +53,9 @@ cited) live in `figs/`; `bundle.py` inlines them. Concept diagrams are inline SV
 
 Every deck has a companion **instructor note** `lecNN-…-note.html` (one `<article>` per slide,
 keyed by the same `data-slide-id`), following the DESIGN_SYSTEM §9 instructor-note contract.
-**Current structure (2026-12-27 refresh, lec01–lec14):** each entry opens with **Message** (the
-slide's point with its qualifiers, and its minutes; the minutes sum to the lecture length), then
-**Explanation** (enough to teach the slide), then **Details and sources** (exact section, page,
+**Current structure (2026-12-27 refresh, lec01–lec14):** each entry carries its minute budget (the
+budgets sum to the lecture length) and opens with **Message** (the slide's point with its qualifiers),
+then **Explanation** (enough to teach the slide), then **Details and sources** (exact section, page,
 table or figure locators; published results, our calculations and fictional or illustrative
 examples labelled). Slide IDs are stable across the refresh: retained slides keep their baseline
 ID, splits take letters (e.g. `S07a/S07b`), new slides take new numbers, and retired IDs are listed
@@ -193,9 +193,9 @@ Vend (27 Jun 2025) and Phase two (18 Dec 2025) · Hugging Face 16 Jul 2026 / Ope
 assessment of Anthropic, 22 Dec 2026 · METR, "Measuring AI Ability to Complete Long Software Tasks", 19 Mar 2025.
 
 **Note:** `lec01-introduction-note.html`, 26 articles keyed by `data-slide-id`, h2 = slide title. Each opens with
-**Message** (with minutes; total 35.0), then **Explanation** (enough to teach the slide), then **Details and sources**
-(exact links with section/page/figure locators). Cross-lecture pointers live in the note only. This is the
-2026-12-27 note structure, shared with all current lectures (lec01–lec14).
+**Message**, then **Explanation** (enough to teach the slide), then **Details and sources** (exact links with
+section/page/figure locators). Each entry carries a minute budget (in Explanation for S32, S34–S36, S38, S04); the 26
+budgets total 35.0 minutes. Cross-lecture pointers live in the note only. Same note structure as all current lectures.
 
 **History:** the pre-refresh deck (46 slides, ~40 min, five numbered sections, boardroom-questions practice slide)
 and its 46-article note are frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README); their
@@ -905,7 +905,7 @@ stores the exact published cells and labelled fictional inputs separately.
 `figs/lec11-synthetic-media/generate-figures.py` produces only the four named numerical SVGs.
 `figs/lec11-synthetic-media/SOURCES.md` records exact primary versions/locators, source handling and reproducibility.
 `courses/trustworthy-ai/checks/check-lec11-synthetic-media.py` independently checks source cells, category totals,
-denominators, threshold ties, headings, IDs, clock and allowed paths. Original in-file conceptual diagrams are
+denominators, threshold ties, headings, IDs, minute budgets, local linked-file existence, required figure use and retired-content scope. Original in-file conceptual diagrams are
 illustrative, not source figures or fitted empirical curves.
 
 **Notes:** `lec11-synthetic-media-note.html` has 49 articles in main-ID/title/order parity (S01 `:38` … S73 `:470`),
@@ -1023,7 +1023,7 @@ Paired note section starts: `lec13-prompt-injection-note.html:39` (S01) · `:169
 
 **Tech:** `lec13tech.html`, 12 optional frames, 0 additional core minutes. Map (page ID `line`): p1 S01 "Prompt Injection: Optional Boundaries" `:57` · p2 S02 zero attacks can hide zero usefulness `:68` · p3 S04 who controls what `:80` · p4 S06 allowed influence is per field `:92` · p5 S08 authority and least privilege (Allow(a)) `:104` · p6 S09 labels: every value carries its origin `:118` · p7 S11 what the guarantee says `:133` · p8 S13a three metrics, written out `:144` · p9 S13b the fictional case, computed `:158` · p10 S13ca failure is not attacker success `:172` · p11 S13cb same zero, different useful work `:186` · p12 S15 closer "A guarantee protects its stated boundary" `:203`. Tech IDs added in ID-only commit `d420787`.
 
-**Topic destinations** (ID / page): third-party data vs jailbreak S05a/S05b pp3–4 · source authority S06 p5 · authority and permissions S11 p8, S16 p13 · loop S12 p9 · confused deputy S14 p11 · CVE scope S20 p14, S21a p15, S21b p16, cross-case S27 p17 · escaping/labels S30–S32 pp19–22 · three measurements S34a–S34c pp23–25 · AgentDojo S36–S37 pp27–28 · adaptive evaluation S40a–S41b pp32–35 · CaMeL S42–S46 pp36–43 · least privilege / approval S47b–S48 pp44–46 · replay S50–S51 pp47–48 · ending S52 p49.
+**Topic destinations** (ID / page): fictional authorized task versus attempted task change S05a/S05b pp3–4 · jailbreak/prompt-injection source-authority distinction S06 p5 · authority and permissions S11 p8, S16 p13 · loop S12 p9 · confused deputy S14 p11 · CVE scope S20 p14, S21a p15, S21b p16, cross-case S27 p17 · escaping/labels S30–S32 pp19–22 · three measurements S34a–S34c pp23–25 · AgentDojo S36–S37 pp27–28 · adaptive evaluation S40a–S41b pp32–35 · CaMeL S42–S46 pp36–43 · least privilege / approval S47b–S48 pp44–46 · replay S50–S51 pp47–48 · ending S52 p49.
 
 **History:** the pre-refresh deck (65 slides, 90 min; note 65 entries; tech 15 frames) and its companions are frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README); their outline entry is this section at commit `cb0133b`. Baseline IDs are retained, not renumbered; ID order is not page order (S54 at p31 between S39 and S40a).
 - Split: S34 → S34a/b/c; S41 → S41a/b; S43 → S43a/b; S45 → S45a/b. Merged: S07a into S06; S47a into S43a.

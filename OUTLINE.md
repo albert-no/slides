@@ -211,7 +211,7 @@ Each topic folder has its own `OUTLINE.md`. Leaf subfolders have detailed per-de
 | Synthetic-media detectors: historical population and generator evaluation | `courses/trustworthy-ai/lec11-synthetic-media.html` S52a p. 25 `:770`, S52b1 p. 26 `:797`, S52b2 p. 27 `:811`, S80 p. 28 `:825`, S81 p. 29 `:859` |
 | C2PA record validation versus trust and context | `courses/trustworthy-ai/lec11-synthetic-media.html` S61a p. 33 `:971`, S61b p. 34 `:986`, S63a p. 36 `:1059`, S63b p. 37 `:1090`; `courses/trustworthy-ai/lec11tech.html` S17 p. 7 `:186` |
 | Synthetic media: completed editorial evidence-to-decision case | `courses/trustworthy-ai/lec11-synthetic-media.html` S85 p. 44 `:1306` through S89 p. 48 `:1422`; sole ending S73 p. 49 `:1452` |
-| Optional technical supplements per lecture (definitions, measurement checks and derivations within each lecture's stated scope) | `courses/trustworthy-ai/lec01tech.html`–`lec14tech.html` (14 active supplements; historical backup supplements are listed separately in the course OUTLINE) |
+| Optional technical supplements per lecture (definitions, measurement checks and derivations within each lecture's stated scope) | `courses/trustworthy-ai/lec01tech.html`–`courses/trustworthy-ai/lec14tech.html` (14 active supplements; historical backup supplements are listed separately in the course OUTLINE) |
 | AI governance & regulation (EU AI Act + Omnibus timeline, US EOs, Korea AI Basic Act, NIST RMF/GenAI Profile, frontier-lab safety frameworks, summits/AISIs) | `courses/trustworthy-ai/backup-governance.html` (optional archival backup, former Wk 15, last revised 2026-08/09; dated, not current legal guidance; see leaf OUTLINE §03–04) |
 
 ## Cross-references

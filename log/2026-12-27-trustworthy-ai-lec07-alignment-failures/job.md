@@ -7,9 +7,9 @@ id commit: d83a9e3fd9c1c4f454f2d2e94ec3630aa36b04ed (tech only)
 branch: 2026-12-27-trustworthy-ai-lec07-alignment-failures
 pr: none; part of final parent course PR
 state: in-work
-round: 1 of 3
-current gate: Round1 verdict revise at exact67561763; plan-v2/review-r1 authorize bounded F01–F14 repairs. Await exact work-r2. Earlier checkpoints below are historical.
-review head: 67561763ed443527d533c74feed68466372887aa
+round: 2 of 3
+current gate: Round2 revise at exact e3ec277fd7d6617158b877e334852b23f9b3994c; complete review-r2/plan-v3 authorize final bounded F08/F11/F14 repairs, F15 optional. Await exact work-r3, which consumes final round3of3. No parent integration; earlier checkpoints historical.
+review head: e3ec277fd7d6617158b877e334852b23f9b3994c
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -46,3 +46,13 @@ Unannounced plan-v1 contains all four stages,48target main/note IDs and80minutes
 - State in-work; round1of3 consumed. Plan-v2 permits incremental splits at fixed80minutes and preserves all ownership/archive boundaries. No integration or PR approval.
 - Frozen plan-v2.md SHA256 `9e886c2c952be1a18e2a48447e44bd452076b72faa92d7286e0aea64669e65bd`.
 - Frozen review-r1.md SHA256 `52f0aa24264abf345c1ca0817055c694935a9a1ef8e5016e49e16ee3a41031e8`.
+
+## Round2 exact receipt — 2026-12-27 22:00 KST
+- Slides pointer56 names e3ec277fd7d6617158b877e334852b23f9b3994c. RemoteHTTP200 confirms this child and unchanged parentf781750. Content5678856 plus alias732c760, prior recordsf199e39; resolve full hashes in audit.49main/notes and9tech reported; not yet independently approved.
+- This continuation session owns focused R2 source/note/visual/handoff review; no duplicate build or full R1 audit. Other work resumes under plan-v10 independently.
+
+## Round2 decision / final correction release — 2026-12-27 22:14 KST
+- Exact e3ec277 fully reviewed in the bounded R2 scope. F01–F07/F09/F10/F12/F13 closed; F08 residual keys8/9/8 lines on pp14/31/35, F11 minimal scale/hatch cue on newp32, F14 complete tech/historical handoff remain blocking. New F15 note cleanup is optional. No remaining source/content blocker.
+- Verified49main/49notes/9tech,80.0minutes.42main/9tech/32complete narrow notes plus header and7PDF confirmations; source/crop preservation,34fixtures,3lints, exact boundary/record checks pass. All reviewer lanes finished and isolated render services stopped.
+- review-r2 SHA256 `25230b3b5a7c8f0915ba8557f83007a0c1712025c068c832598c3327aba35c87`; plan-v3 SHA256 `ed21b37e40a9d8b0067d40118c17ecc51cccc563ac89492fd1a8cb7ed151a719`. E14 appends precise historical/mapping applicability. These complete files authorize only bounded R3 corrections and this child's record refresh; preserve original/additive archives, historical notices/S44 alias, sibling/shared files and source values.
+- State in-review→revise→in-work; round2 consumed. Next exact work-r3 is final round3of3. If blocking findings remain then, escalate; C24/C25 do not extend the ceiling. Parentf781750 frozen; L03–L05/L10 verified approvals unchanged; other existing workers proceed independently. No PR, integration or merge.

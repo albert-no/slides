@@ -3,8 +3,8 @@ size: large
 deck: courses/trustworthy-ai/lec02-privacy-dp.html; paired instructor notes; scoped lec02tech.html and outline entries; new demos/rr-recovery/ teaching pages
 audience / mode / duration: mixed-background graduate working students, including nontechnical students / concept-first engineering / 80 minutes
 baseline: 831222472a93aeaa8d46bee4ca6206fda6c49b3f
-id commit: main/note S01–S69 already present; tech has 23 frames without IDs, ID-only commit required before content work
-branch: 2026-12-27-trustworthy-ai-lec02-privacy (work order released; creation/SHA awaits slides report)
+id commit: e295853e912325d9aa76826a9b59cf9c76674610 (verified tech S01–S23 ID-only; main/note S01–S69 already present)
+branch: 2026-12-27-trustworthy-ai-lec02-privacy (created from frozen baseline; setup checkpoint b6f1c5ec239e3eeeafd21f98588c6f9a21c59525)
 pr: none; child integrates into the single final course PR
 state: in-work
 round: 0 of 3
@@ -43,3 +43,21 @@ Albert approved revised stages 1–3 in C20 at 12:22 KST. Complete plan-v3 relea
 - Independently checked block totals:8+24+16+15+16+1=80 minutes. E18–E21 add BoolQ task/selected table inputs, direct figure inspection and Apple figure-description correction, formal companion checks, and exact scoped regeneration/test paths.
 - Parent remote reverified at 831222472a93aeaa8d46bee4ca6206fda6c49b3f. Child creation and ID-only/content commits are executor actions, not completed facts. No reviewer teaching edits, commits or browser-completion claim.
 - State in-work, round 0 of 3. Copy only child records during this build; parent review-r1/plan-v5/living copies remain for the next separately authorized parent checkpoint. No later lecture, deployment, PR or merge released.
+
+
+## Build-start checkpoint — 2026-12-27, 12:39 KST
+- Slides reports P1–P6 starting; this is status only, not a work-r1 handoff. State remains in-work, round0of3. No content review initiated.
+- Verified exact baseline → e295853e912325d9aa76826a9b59cf9c76674610 → b6f1c5ec239e3eeeafd21f98588c6f9a21c59525 ancestry. First commit adds only the23 tech slide-ID attributes; second touches only this child’s tracked records. All six copied reviewer files matched the working records byte-for-byte at verification.
+- Await complete work-r1 with content/head SHAs. This living job update is for the next normal push; no new work order or immediate administrative commit requested.
+
+
+## Assembly checkpoint — 2026-12-27, 13:04 KST
+- Slides reports P1–P6 assembled at57 main frames /80 minutes and structural/lint checks passing. These are executor-reported results, not independently reviewed content.
+- Render, demo/generator and outline validation remain in progress; content commit and work-r1 are pending. No content SHA is available for review. State remains in-work, round0of3; review begins only on the exact committed work-r1 handoff.
+- No scope change or additional work order. Refresh this living record at the next normal push; no immediate administrative commit requested.
+
+
+## Validation checkpoint — 2026-12-27, 13:04 KST
+- Slides reports the main render audit complete (57/57), with S36 underbrace-label sizing being corrected; tech/demo checks remain pending. This is an executor status report, not an independent review finding or approval.
+- Continue plan-v3. The next required handoff is the committed work-r1 with exact SHAs after all checks; no further interim progress messages are needed unless a blocker, plan issue or actual limit requires a decision. State remains in-work, round0of3.
+- Copy this living update at the next normal push, without a separate administrative commit.

@@ -7,8 +7,8 @@ id commit: 78f610661442f7e20b58e0233f7fa2b6c83516b7 (18 tech IDs only; independe
 branch: 2026-12-27-trustworthy-ai-lec09-poisoning
 pr: none; part of final parent course PR
 state: in-work
-round: 1 of 3
-current gate: Complete review-r1/plan-v2 released for F01–F16 corrections; optional F17–F19. Await exact pushed work-r2, next review2of3. No approval or parent integration.
+round: 2 of 3
+current gate: Focused R2 revise at de315d614c42918b9dc38f9aa78730d4e14abd7f; only F20 new primary-label prose weight remains. release review-r2/plan-v3; next exact review final R3of3.
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -51,3 +51,16 @@ Complete evidence.md and unannounced plan-v1.md covering audience/objectives/exc
 - Three lints, five archive-safe checker groups, exact independent git allowlist, ID-only reversibility, all5PNG/2SVG reproductions and4PDF source hashes pass. Archive checker git-worktree group cannot run without.git; independently verified exactSHA boundary substitutes only for that environment-dependent group.
 - Frozen review-r1 SHA256 `b2b97cc3b722f09de89621c8bcb2c3b0901e8119156959127f76162210c6e6c1`; plan-v2 SHA256 `ff99393b7ad1b237b367d0e84c82ff9065f12b30c475e956a0eaa5c27b01423c`. Next exact review is round2of3, changed slides/neighbours only. Counts are targets; meaningful splits allowed at same80minutes.
 - Complete parent-only replacement/historical ledger is AppendixA. One final parentPR later; no shared/archive edits, integration or merge authorization.
+
+## Exact second work receipt — 2026-12-27 23:04 KST
+- Pushed head `de315d614c42918b9dc38f9aa78730d4e14abd7f` named in work-r2 pointer; review2of3 starts. No approval or integration.
+
+## Round2 owner decision — 2026-12-27
+- Focused R2 complete at de315d614c42918b9dc38f9aa78730d4e14abd7f; only new F20 primary-label weight remains. review-r2/plan-v3 complete; pointer pending consolidated release. Next review final R3of3.
+- Frozen-on-release review-r2.md SHA256 `5b71d2d0f3c259ce9c7cf6d54c876c16951982c12b2e9483e391532d01706162`. plan-v3.md SHA256 `c05eec9aa14c7c00858c6a13f33d76f5ee82db364f1dddde54b6a6d6820cf662`.
+- Exact boundary/remote/frozen copies and focused checks pass. No parent integration, child PR or merge.
+
+## Owner release checkpoint — 2026-12-27T14:21:33.763568+00:00
+- Focused R2 revise at de315d614c42918b9dc38f9aa78730d4e14abd7f; only F20 new primary-label prose weight remains. release review-r2/plan-v3; next exact review final R3of3.
+- review-r2.md SHA256 `5b71d2d0f3c259ce9c7cf6d54c876c16951982c12b2e9483e391532d01706162`. plan-v3.md SHA256 `c05eec9aa14c7c00858c6a13f33d76f5ee82db364f1dddde54b6a6d6820cf662`.
+- All required specialist/root checks complete; no shared-file edit, child PR, integration or merge authorized.

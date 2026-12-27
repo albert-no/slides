@@ -175,9 +175,9 @@ retired = ["S02", "S03", "S04", "S11", "S17", "S18", "S20", "S21", "S22", "S24",
            "S56", "S60", "S61", "S62", "S63", "S64"]
 check(not set(retired) & set(ids), "retired main IDs reused")
 tech_ids = re.findall(r'data-slide-id="([^"]+)"', tech)
-check(tech_ids == ["S01", "S02", "S03", "S05", "S06", "S16", "S17", "S11a", "S11b", "S12", "S13a", "S13b",
+check(tech_ids == ["S01", "S02", "S03", "S05", "S06", "S16", "S17", "S11a", "S11b", "S12", "S12b", "S12c", "S13a", "S13b",
                    "S14", "S15"], "tech ID sequence")
-check("1 / 14" in tech, "tech slide-num 1 / 14")
+check("1 / 16" in tech, "tech slide-num 1 / 16")
 
 # 5. Required distinctions ---------------------------------------------------------
 for label, text, needles in [

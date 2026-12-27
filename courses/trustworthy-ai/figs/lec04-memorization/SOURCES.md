@@ -61,9 +61,9 @@ Each crop is a frame-only `pdftoppm` render of a vector PDF page. No pixels are 
 - Measure: the percentage of generated tokens that lie inside an exact training substring of at least 50 tokens. Samples are 100,000 unprompted sequences of up to 512 tokens each.
 - Chart design: a shared zero origin on a linear 0–2.0% axis. No uncertainty bars are invented, and there is no multiplier headline.
 - Two consecutive final runs on 2026-12-27 gave identical output.
-  - `generate-charts.py` sha256: 3d4b81b1eb023e7145d5e30e23c6905ae8519b15803416c5cb51c619d3096927
+  - `generate-charts.py` sha256: a0db80fd310a1903358e3ce82e4de655e82ee1f3b957a8cb705287990afa6700
   - `chart-data.json` sha256: 9e389ceecc539a64287497c1ab081cee56a4d65feb2ed56175a6b5fd3623db68
-  - `dedup-one-epoch.svg` sha256: 7e2dbac632db023ee185d0f29961f7c273736e09f1506444072068b1c7eab275
+  - `dedup-one-epoch.svg` sha256: 0fca63090e3aea576081415e692c2a5e8f216e161f58c3531128fe51369bebfa
 
 ## chart-data.json
 - Source constants for the chart and for `checks/check-lec04-memorization.py`:

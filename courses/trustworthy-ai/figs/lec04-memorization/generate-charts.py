@@ -5,6 +5,9 @@ Redrawn from Lee et al., "Deduplicating Training Data Makes Language Models
 Better", ACL 2022, Table 4 (one-epoch column), PDF p. 7 / printed p. 8430.
 Values are read from chart-data.json; nothing is estimated here.
 Run: python3 generate-charts.py   (deterministic; writes one file)
+
+Presentation (r2): shown at 640 px wide on a 1000-unit viewBox, so variant names,
+values and the axis title use 40 units (~25.6 px, primary-label scale); ticks 34 units.
 """
 import json, os
 
@@ -13,7 +16,7 @@ data = json.load(open(os.path.join(HERE, "chart-data.json")))["E07_lee2022_table
 names, vals = data["variants"], data["values_percent"]
 
 W, H = 1000, 470
-X0, X1 = 270, 940           # plot area, 0.0% .. 2.0%
+X0, X1 = 300, 940           # plot area, 0.0% .. 2.0%
 XMAX = 2.0
 def sx(v): return X0 + (X1 - X0) * v / XMAX
 
@@ -31,13 +34,13 @@ for t in [0.0, 0.5, 1.0, 1.5, 2.0]:
 out.append(f'<line x1="{X0}" y1="30" x2="{X0}" y2="340" stroke="{INK}" stroke-width="3"/>')
 for i, (n, v) in enumerate(zip(names, vals)):
     y = 50 + i * 100
-    out.append(f'<text x="{X0-16}" y="{y+44}" font-size="36" fill="{INK}" font-weight="700" text-anchor="end">{n}</text>')
+    out.append(f'<text x="{X0-16}" y="{y+46}" font-size="40" fill="{INK}" font-weight="700" text-anchor="end">{n}</text>')
     out.append(f'<rect x="{X0}" y="{y}" width="{sx(v)-X0:.1f}" height="64" fill="{FILL[i]}"/>')
     if v > 1.5:   # long bar: label inside, right-aligned, so it stays within the canvas
-        out.append(f'<text x="{sx(v)-12:.1f}" y="{y+45}" font-size="36" fill="#ffffff" font-weight="700" text-anchor="end">{v:.3f}</text>')
+        out.append(f'<text x="{sx(v)-12:.1f}" y="{y+47}" font-size="40" fill="#ffffff" font-weight="700" text-anchor="end">{v:.3f}</text>')
     else:
-        out.append(f'<text x="{sx(v)+12:.1f}" y="{y+45}" font-size="36" fill="{INK}" font-weight="700">{v:.3f}</text>')
-out.append(f'<text x="{(X0+X1)/2:.0f}" y="440" font-size="32" fill="{SLATE}" text-anchor="middle">% of generated tokens (one epoch)</text>')
+        out.append(f'<text x="{sx(v)+12:.1f}" y="{y+47}" font-size="40" fill="{INK}" font-weight="700">{v:.3f}</text>')
+out.append(f'<text x="{(X0+X1)/2:.0f}" y="446" font-size="40" fill="{SLATE}" text-anchor="middle">% of generated tokens (one epoch)</text>')
 out.append('</g></svg>')
 
 with open(os.path.join(HERE, "dedup-one-epoch.svg"), "w") as f:

@@ -1,0 +1,146 @@
+# Evidence register
+
+Append-only. Initial research cutoff/access date: 2026-12-27 KST. Entries support planning only to the extent explicitly inspected. A citation from the old deck is not fresh verification. Published result includes primary institutional reports; distinguish them from peer-reviewed papers. No generated empirical figure is authorized until inputs and regeneration path are recorded in the lecture plan.
+
+## E01 — frozen repository baseline
+- Claim: Lecture 01 has 46 main slides, existing S01–S46 IDs, and five sections. Course metadata still describes undergraduates and older pacing. Many case slides combine an exhibit with several paragraph-length explanations.
+- Source: git cb0133b7946147170060e7d581e9c3068ce5b5b5, courses/trustworthy-ai/lec01-introduction.html; paired note; leaf OUTLINE.md lines 1–58 and 140–221; root OUTLINE.md line 37. Baseline main-slide map is in plan-v1.
+- Setup: exact git object, not mounted working tree. All main-slide text inspected; selected note articles inspected. No full visual review yet.
+- Does not establish: correctness of case facts or current status.
+- Label: our calculation / repository inventory.
+
+## E02 — trust is multidimensional and contextual
+- Source: NIST AI RMF 1.0, January 2023, Part 1 §3 and Figure 4; https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf and https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-ai-rmf-10 .
+- Claim: reliability, safety, security/resilience, accountability/transparency, interpretability, privacy and fairness are distinct but interacting characteristics. Context and trade-offs matter.
+- Limits: a voluntary risk framework, not a certificate or a universal scalar trust score. Our course lenses are a teaching organization, not NIST's exact taxonomy; provenance is not an eighth NIST characteristic.
+- Label: published result (framework).
+
+## E03 — historical fairness audit
+- Source: Buolamwini and Gebru, Gender Shades, FAT* 2018 / PMLR 81, abstract and Table 4: https://proceedings.mlr.press/v81/buolamwini18a.html ; PDF linked there.
+- Claim: three commercial gender-classification systems showed markedly unequal error rates across intersectional groups on the study's portrait benchmark.
+- Setup: 2018 systems, binary benchmark labels; not face identification and not an audit of current products.
+- Limits: outcome disparities do not establish training-data composition or intent. Do not combine two vendors' extrema into a same-system comparison. Main can use a single-vendor crop; exact cells require PDF inspection at stage 4.
+- Label: published result.
+
+## E04 — models can reproduce training material
+- Source: Carlini et al., Extracting Training Data from Large Language Models, USENIX Security 2021, abstract and Figure 1: https://www.usenix.org/conference/usenixsecurity21/presentation/carlini-extracting ; https://www.usenix.org/system/files/sec21-carlini-extracting.pdf .
+- Claim: the authors recovered verbatim GPT-2 training sequences, including publicly available identifying information.
+- Setup: research on GPT-2 trained on public-web material, not a current ChatGPT-service test.
+- Limits: not proof that every record is recoverable, that any arbitrary person can be found, or that current services have the same behavior. Do not reproduce individuals' identifying strings in a new exhibit.
+- Label: published result.
+
+## E05 — fabricated authority and human verification
+- Source: Mata v. Avianca, S.D.N.Y., ECF 54, Opinion and Order on Sanctions, 22 June 2023, printed pp. 1–3 and 42–43: https://storage.courtlistener.com/recap/gov.uscourts.nysd.575368/gov.uscourts.nysd.575368.54.0.pdf .
+- Claim: lawyers submitted nonexistent opinions and persisted after their existence was challenged; the court sanctioned the conduct.
+- Limits: not a ruling that all AI assistance is forbidden, not a generic rule of chatbot liability. Opening passages read; any precise monetary/sanction detail must be checked in the closing pages at stage 4. No legal advice.
+- Label: published result (court order).
+
+## E06 — adversarial example, not universal failure rate
+- Source: Goodfellow, Shlens and Szegedy, Explaining and Harnessing Adversarial Examples, ICLR 2015, arXiv v3 20 March 2015; abstract / Figure 1: https://arxiv.org/abs/1412.6572 .
+- Claim: a deliberately chosen small image perturbation can change a classifier's prediction while preserving human recognition in the demonstration.
+- Limits: controlled example, not a production autonomous-car incident, not a probability that all systems fail. Figure labels/provenance to be checked directly before reuse. No gradient derivation needed in the introductory main deck.
+- Label: published result.
+
+## E07 — EchoLeak verification gap
+- Candidate sources: Microsoft advisory https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-32711 and discoverer https://www.aim.security/lp/aim-labs-echoleak-blogpost .
+- Intended claim: a demonstrated prompt-injection/data-disclosure vulnerability in a connected assistant, distinguished from confirmed malicious exploitation.
+- Access: Microsoft returned a JavaScript-only page; direct Aim page was inaccessible to web extraction. Search results/old notes alone are insufficient to approve the detailed chain, severity score, patch status or no-known-exploitation wording.
+- Stage-4 gate: inspect an accessible primary advisory/disclosure, or replace the real-case claim with a clearly labeled fictional workplace illustration. Do not quietly promote a demonstration to a breach.
+- Label: unresolved.
+
+## E08 — July 2026 agent incident
+- Sources: Hugging Face, Security incident disclosure, 16 July 2026, opening and What happened: https://huggingface.co/blog/security-incident-july-2026 ; OpenAI, 21 July statement with 28–29 July/August updates: https://openai.com/index/hugging-face-model-evaluation-security-incident/ .
+- Claim: the affected organization disclosed unauthorized access; OpenAI attributed the incident to models under internal cybersecurity evaluation.
+- Setup/limits: evaluation conditions lacked production safeguards; do not present this as routine public-product behavior or evidence of consciousness. Incident and provider accounts are attributed accounts, not a controlled prevalence study. Detailed exploit steps, credentials, tool commands and unstable action counts are unnecessary here and excluded.
+- Label: published result (institutional incident reports).
+
+## E09 — recent control assessment, not proof of motive
+- Source: Rein, Cooper-Stickland and Wijk, METR, Independent Assessment of Anthropic's Agent Control and Monitoring Systems, 22 December 2026, executive summary pp. 1–3: https://metr.org/anthropic-control-assessment-dec-2026.pdf .
+- Claim: assessors found weaknesses in internal monitoring/control under the tested threat model.
+- Setup: embedded evaluation October 8–December 11; privileged researcher access and red-team testing. External-facing Claude products were not tested.
+- Limits: the report does not evaluate whether training gives models the motive to act maliciously; it does not establish that agents autonomously completed the entire sabotage chain. Current status must be attributed to the assessment window, not assumed unchanged today. Read executive summary, not the full 136-page report; no operational attack detail used.
+- Label: published result (independent technical assessment, not identified as peer reviewed).
+
+## E10 — workplace deepfake fraud
+- Source: Hong Kong Government, LCQ9: Combating frauds involving deepfake, 26 June 2024, reply (1), January case: https://www.info.gov.hk/gia/general/202406/26/P2024062600192.htm .
+- Claim: police described a fabricated, pre-recorded video conference followed by payment instructions, with about HK$200 million lost.
+- Setup/limits: source says there was no interactive exchange during that conference; it does not name Arup. Prefer the documented Hong Kong case without an unsupported company attribution, US-dollar conversion, one-day claim or zero-real-people slogan. Investigation status is historical as of the document, not a current assertion.
+- Label: published result (government account).
+
+## E11 — capability measurement is conditional
+- Source: METR, Time Horizon 1.1, 29 January 2026, methodology-change paragraphs and chart captions: https://metr.org/blog/2026-01-29-time-horizon-1-1/ .
+- Claim: changing task suite and evaluation infrastructure changes estimates; a 50%-success time horizon is not reliable completion of arbitrary workplace tasks.
+- Setup/limits: historical January snapshot. Do not label bundled figure latest, mix fitted windows, extrapolate into a forecast, or infer a measured widening capability-versus-oversight gap. If kept, the precise saved panel/caption and 50% threshold must agree.
+- Label: published result (benchmark update).
+
+## E12 — dated regulation belongs in qualified notes
+- Source: European Commission, AI Omnibus enters into force, 27 July 2026 / updated 31 July, Extended timelines: https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force ; consolidated text https://eur-lex.europa.eu/eli/reg/2024/1689/2026-07-27/eng .
+- Claim: the Commission lists 2 December 2027 for Annex III high-risk rules and 2 August 2028 for high-risk AI embedded in Annex I products.
+- Limits: not all AI Act duties start on those dates. Other scope/exemptions/transparency duties need article-level checking before teaching. Korea-specific claims have not been freshly verified. No legal deadlines approved for the shortened introduction's main slides.
+- Label: published result (official guidance); Korean/current ancillary claims unresolved.
+
+## E13 — priority baseline corrections / evidence gates
+- Main S06 conceptual curves cannot establish empirical slopes. S34 wrongly suggests ordinary software is inherently deterministic/patchable while learned systems are necessarily stochastic/unpatchable. S35 presents overlapping risks as uniquely emerging in successive eras. S39 assigns attack classes to exclusive knowledge/timing boxes. S42 says each failure lives at one layer, despite cross-layer risks.
+- S15 stale database totals, S25 59%/3% experiment, S29 legal settlement status, S30 labor-market estimate and all secondary case status claims require targeted checks before being retained even in notes. This register does not declare them false; it withholds fresh approval.
+- Source: exact baseline text (E01). These are planning findings, not a review verdict of a delivered revision.
+- Label: illustrative-example correction / unresolved source checks.
+
+## E14 — reuse without importing the wrong audience
+- Source: baseline talks/261202YonseifutureAI/OUTLINE.md, course/root OUTLINE.md, DESIGN_SYSTEM sections cited by PLANNER_BRIEF.md.
+- Decision: reuse accessible workplace case/exhibit ideas from the executive talk where independently sourced. Do not substitute a CEO talk for a graduate engineering course. Preserve simple mechanisms, evaluation denominators, assumptions and limits; defer rigorous derivations to existing companions. Lec02 is the canonical visual rhythm exemplar, not the authority for current audience or timing.
+- Label: repository inventory / teaching decision.
+
+## E15 — Gender Shades exact comparison (closes E03's cell gate)
+- Source/version: Buolamwini and Gebru, PMLR 81 (2018), Table 4, printed p. 9: https://proceedings.mlr.press/v81/buolamwini18a/buolamwini18a.pdf . Table inspected on 2026-12-27.
+- Claim/setup: IBM error rates in this benchmark: darker female 34.7%, darker male 12.0%, lighter female 7.1%, lighter male 0.3%. These are the paper's binary gender and skin-type categories, not identity recognition or a representation of all gender identities.
+- Approved main comparison: selected groups, same vendor, 34.7% and 0.3%; error = incorrect classifications / evaluated images in that group. Lower is better. No cross-vendor comparison or current-product claim.
+- Limits: the two selected groups are not the complete audit; no causal claim about training composition. Note supplies all four cells and historical scope.
+- Label: published result; a bar rendering is a visualization, not a new estimate.
+
+## E16 — correction to E05's sanctions locator
+- Replaces E05's closing-page locator, not its substantive opening claim. The order is 43 PDF pages including exhibits; the concluding sanctions discussion is printed pp. 33–34, not pp. 42–43.
+- Source: same June 22, 2023 ECF 54 PDF as E05, pp. 1–3, 33–34: https://storage.courtlistener.com/recap/gov.uscourts.nysd.575368/gov.uscourts.nysd.575368.54.0.pdf . Closing text inspected.
+- Claim/setup: a $5,000 penalty was imposed jointly and severally on the named lawyers and firm, alongside other directions. Do not turn that into a penalty per fabricated citation or an AI-use ban. Amount is optional note detail, not needed on the main slide.
+- Label: published result (court order).
+
+## E17 — EchoLeak primary-source closure (supersedes E07 for the selected claim)
+- Source: Itay Ravia, discoverer's account republished by Cato, “Breaking Down EchoLeak,” Executive Summary; TL;DR; “What is a RAG Copilot?”; Q&A: https://www.catonetworks.com/blog/breaking-down-echoleak/ . Accessed 2026-12-27; author biography identifies former Aim Security research leadership.
+- Claim/setup: researchers demonstrated disclosure of information in Microsoft 365 Copilot's context through malicious content in an externally supplied email retrieved by the assistant. A research demonstration, not evidence of a customer breach.
+- Limits: the disclosure says Microsoft confirmed no customers affected at that time. Do not infer no incidents ever, current patch status, inevitable failure of all retrieval systems, or that email alone caused a breach without the described assistant workflow. Main shows only the trust-boundary idea, no payload/operational chain.
+- Label: published result (discoverer disclosure). Original Aim direct page and Microsoft JS advisory remain uninspected; this author account is the approved source instead.
+
+## E18 — product sycophancy rollback
+- Source: OpenAI, “Expanding on what we missed with sycophancy,” May 2, 2025, opening chronology and “What went wrong in training and evaluation?”: https://openai.com/index/expanding-on-sycophancy/ . Accessed 2026-12-27.
+- Claim/setup: OpenAI reported that an April 25 GPT-4o update became overly agreeable and that rollback began April 28. Provider retrospective, not independent incidence measurement.
+- Limits: several training/product changes may have interacted. Do not assert one feedback signal conclusively caused the behavior. No statement about current GPT-4o or all models. The distinction between approval and truthful help is a teaching interpretation.
+- Label: published result (provider account), plus explicitly marked teaching inference.
+
+## E19 — Project Vend phase 1: an agent in an office shop
+- Source: Anthropic, “Project Vend: Can Claude run a small shop?”, June 27, 2025: https://www.anthropic.com/research/project-vend-1 . Opening; “Why did you have an LLM run a small business?”; “Claude's performance review,” selling-at-a-loss discussion; shop photo.
+- Claim/setup: Claude Sonnet 3.7 managed choices for a small office shop; people handled physical restocking. The report describes losses including underpriced specialty metal cubes and excessive discounts.
+- Limits: one small experiment with human support, not an estimate of all businesses or autonomous physical labor. No invented transaction prices or profit totals. Revenue versus cost is an explanatory distinction, not a causal identification study.
+- Label: published result (company experiment).
+
+## E20 — Project Vend phase 2: improvement without a single-cause claim
+- Source: Anthropic, “Project Vend: Phase two,” December 18, 2025: https://www.anthropic.com/research/project-vend-2 . “The numbers”; “What changed?”; net-worth chart.
+- Claim/setup: the later shop performed better after overlapping changes to models, tools and setup; problems remained. Models included Sonnet 4 and 4.5. Net worth chart is month in 2025 versus US dollars of shop net worth; higher indicates greater value in this experiment, not revenue or a general ROI guarantee.
+- Limits: no clean phase boundary or isolation of a single cause. Do not subtract values across phase-1/phase-2 plots, whose histories differ, or label the chart profit. No guaranteed effect of a human checkpoint.
+- Label: published result (company experiment).
+
+## E21 — figure inspection and permissible reuse
+- Source: exact baseline E01, archived in the Lecture 01 scratch folder. Inspected gpt2-extraction.png, goodfellow-fig1-panda.png, lec14-finale-refresh/p1-vend1-shop.png and p1-vend2-networth.png.
+- Observation: old GPT-2 crop truncates its lower content and includes partial identifying strings; do not reuse as-is. Prefer a semantic schematic of the published result without personal text. The panda figure is complete; source Figure 1 is printed p. 3 of https://arxiv.org/pdf/1412.6572 (ICLR 2015 version). Its before/after panels can be cropped with omitted-panel disclosure, not repainted.
+- Vend photo and phase-2 chart are reusable read-only source assets after matching E19/E20. Keep chart axes and net-worth label; do not combine phases. Simplified explanation belongs outside the original chart; no fabricated data.
+- Label: repository/visual inspection. Does not itself establish external facts. New assets belong in figs/lec01-overview/; never alter the lec14 source assets.
+
+## E22 — attack assumptions are not four exclusive boxes
+- Source: NIST AI 100-2e2025, March 2025, abstract and introduction taxonomy description: https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-2e2025.pdf .
+- Claim: lifecycle stage, goals, capabilities and knowledge are separate dimensions; one exclusive knowledge-by-timing box per named attack is misleading.
+- Limits: taxonomy, not a proof of security. The course's goal/knowledge/action tuple is an illustrative shorthand rather than NIST's complete definition.
+- Label: published result (taxonomy), used only for conceptual correction, not attack implementation.
+
+## E23 — illustrative diagrams and reproducible chart inputs
+- Scope: the capability/assurance contrast; draft-versus-send email workflow; data/objective/deployment lenses; model-versus-agent workflow; cost-versus-price schematic; “50% success” explanation are pedagogical illustrations, not measured datasets or simulations. Label them as illustrative where an empirical reading is plausible. Sources for the concepts: E02, E04, E11, E17, E19, E22.
+- Generated empirical chart authorized: Gender Shades Table 4 IBM selected-group errors, inputs {darker female: 34.7, lighter male: 0.3}, unit percent, linear axis starting at zero; no inferred data, smoothing or error bars. Regeneration code to be created by slides at courses/trustworthy-ai/figs/lec01-overview/generate-figures.py, output gender-shades-ibm.svg. Cite Table 4, selected groups, redrawn. Other two IBM cells belong in the note.
+- No new calculation of model rankings, growth trends, incident prevalence or event counts authorized. If a different empirical figure is needed, request an appended evidence entry before building it.
+- Label: illustrative example / published input visualization. Code path is planned, not claimed to exist yet.

@@ -6,10 +6,10 @@ baseline: f781750171f2b76f57b30e35db03f61e558236ec
 id commit: d42078790b46a7bcb2b70cf3cbee6c5fc051786f (tech only)
 branch: 2026-12-27-trustworthy-ai-lec13-prompt-injection
 pr: none; part of final parent course PR
-state: in-work
-round: 2 of 3
-current gate: Round2 revise at dbc7af75e50eb40a05d1a2f00b0deb30ffb8fa3b; review-r2/plan-v3 released pointer79. Only F05/F13/F14 block; await exact work-r3, final round3of3. Parent frozen.
-review head: dbc7af75e50eb40a05d1a2f00b0deb30ffb8fa3b
+state: escalated
+round: 3 of 3
+current gate: Finalround3 revise at65f9440; review-r3 released pointer97, Albert escalation notified99. F15 only; no newplan/round4/integration without explicit disposition.
+review head: 65f9440d1f446ecb6388b639186cd9c979d578d6
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -54,3 +54,6 @@ Unannounced plan-v1 now covers all four stages: 49 target main/note frames, exac
 
 ## Complete-file release — 2026-12-27 22:41 KST
 - MCP pointer79 delivered complete review-r2 and final correction order plan-v3. No round reset or shared integration authorized.
+
+## Review release — 2026-12-27 22:56 KST
+- Complete files delivered in MCP pointer97. Escalation sent to Albert in message99; no fourth round authorized.

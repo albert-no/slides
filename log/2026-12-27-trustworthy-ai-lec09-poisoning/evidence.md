@@ -84,3 +84,26 @@ Append-only. Exact primary-source version/page/figure and measured setup/limits 
 - **Selected panel:** top-left CS(code summarization) plot plus full five-series legend; other two tasks and lower percentile row omitted. x=recording epoch1–5; y=median per-sample output probability, where the sample's output probability is geometric-mean token probability. Bands show interquartile range for poisoned samples, not confidence intervals. Clean-all and high-variability-clean curves are separate comparators.
 - **Claim:** in this selected controlled task, poison and clean learning trajectories differ; this motivates looking at dynamics. It is not correctness probability, a universal signature or a guarantee on unseen tasks. No curve values are digitized; crop source pixels faithfully and provide readable external labels/key.
 - **Label:** published-preprint source figure. This replaces a possible invented learning-curve schematic with an actual canonical source panel; it adds no attack implementation.
+
+
+## E14 — Clarified fictional cohort and fixed eligibility (amends E10/E11)
+- **Label:** illustrative fixture-definition clarification, not empirical data or causal evidence.
+- Source-role A / correct route A defines all20eligible tickets before either model's prediction. Target routeB is incorrect for each. Do not filter by “not already predicted/routed toB.” Same qualification applies to the supplier rebuild's bound.
+- The unrelated control means20tickets outside roleA, stipulated roleC / correct routeC (C≠B), carrying the **same harmless marker**. It does not mean a different marker. Keep counts1/20reference versus3/20suspect, marked-A1/20vs16/20, unmarked-A1/20each, ordinary98/100each, rebuild18/20correct and97/100ordinary. All remain synthetic.
+- Declare these meanings in existing fixtures.json metadata, main keys/alt, repeated notes and tech cohort labels. Tested contrasts narrow simple alternatives; they do not establish training-data cause, intent, universal marker effects or prevalence. Source: existing E10/E11 invented fixture plus owner clarification; no external source is claimed.
+
+## E15 — Selected Souly result and configuration count (clarifies E06)
+- **Source:** Souly et al., arXiv2510.07192v1,2025-10-08, https://arxiv.org/pdf/2510.07192v1 , Figure2/§3.1 PDFp3, §3.2/§4 scope PDFp4. Exact source PDF/selected panel independently checked2026-12-27.
+- **Label:** published selected-result interpretation. The shown from-scratch experiment measures degraded output; this is not an assertion that the whole paper contains no other experiment. Excluded experiments/procedures stay excluded.
+-8model/data configurations in selected250-document panel ×3poison-count settings =24configurations; each has3seeds. Figure shows seed mean and min–max, not confidence intervals. Opt is the study's reference training-data budget, with half/double variants.
+- Output perplexity is a model-based surprise measure used here to quantify degradation; neither universal text quality nor attack-success probability. Preserve the authors' >50 criterion as their criterion here, not a universal cutoff. No new curve digitization or attack procedure.
+
+## E16 — LockStep token-score versus whole-output probability (clarifies E13)
+- **Source:** Lan, Xu, LockStep arXiv2612.25530v1,2026-12-15, https://arxiv.org/pdf/2612.25530v1 , §3.1 Eq2 PDFp5; §3.3/Figure2 PDFp7. Exact source checked2026-12-27.
+- **Label:** published metric interpretation. Each sample's score is the geometric mean of token probabilities. The displayed lines are group medians, not every sample; poisoned-group IQR bands are not CI. Approaching1 in this score does not assert near-certain generation of the entire output or correctness.
+- Retain selected code-summarization scope, original five-series legend/source pixels, Table4/5 numerical cells, residual-failure example and same-run tuning limitation. No new model execution or inferred incidence.
+
+## E17 — Preserve Tran's dataset-wide poison-count bound (clarifies E08)
+- **Source:** Tran, Li, Madry arXiv1811.00636v1, https://arxiv.org/pdf/1811.00636v1 , Algorithm1 PDFp5; verified against exact source2026-12-27.
+- **Label:** published defensive-method notation. Algorithm input epsilon bounds the number of poisoned examples in the full training set. The stated removal budget is then applied separately inside each label class. Do not silently replace it by a class-specific estimate or an overall fraction.
+- Define only the symbols already displayed: record, learned representation, within-class mean, centered representation matrix, number of records and unit leading direction. Projection is a ranking/suspicion score, not probability or intent proof. No algorithm extension, attack optimization or new separability theorem.

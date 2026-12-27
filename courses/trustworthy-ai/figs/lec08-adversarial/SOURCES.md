@@ -8,13 +8,14 @@ listed in `source-data.json`, through `generate-figures.py` (stdlib only, determ
 - Source: Geirhos, Rubisch, Michaelis, Bethge, Wichmann, Brendel, "ImageNet-trained CNNs are biased
   towards texture; increasing shape bias improves accuracy and robustness", ICLR 2019, arXiv v3.
   PDF: https://arxiv.org/pdf/1811.12231v3 (sha256 758c0fa11cbba89947e69e3ba4963961e1483a5013916b0b6afbe6f6ff2b56b8).
-- Locator: §3.2, Figure 4 (shape vs texture biases, cue-conflict stimuli), PDF page 6.
+- Locator: §3.1 "Texture vs shape bias in humans and ImageNet-trained CNNs", PDF page 5; Figure 4 (shape vs texture biases, cue-conflict stimuli), PDF page 6. (Earlier records said §3.2; corrected per owner evidence E11.)
 - Kept: the main plot with both axes ("Fraction of 'texture' decisions" / "Fraction of 'shape' decisions"),
   the category icons, the "Shape categories" label, all markers and the vertical mean lines.
 - Omitted: the caption text and the right-hand side bar plots. The slide adds an external key.
 - Tool: pdftoppm 22.12.0 (poppler). Command:
   `pdftoppm -f 6 -l 6 -r 200 -x 725 -y 207 -W 617 -H 826 -png -singlefile geirhos-1811.12231v3.pdf p1-geirhos-fig4`
 - Output sha256: 41409ee59d942a946da11a4eee3c5283e31b2bf01bc6caeb105b5ea749d8146e
+- Reproducibility: this hash is for the authoring environment only. PDF p. 6 uses unembedded ZapfDingbats/Helvetica, so marker pixels depend on the local font substitution (authoring check: fontconfig maps them to D050000L and Nimbus Sans); another environment with the same PDF, poppler version and command produced a different hash with the same data and encodings. Byte-identical reproduction across environments is not claimed.
 
 ## p1-suppression-relative.svg — redrawn (generated)
 - Source: Burgert, Stoll, Rota, Demir, "ImageNet-trained CNNs are not biased towards texture: Revisiting

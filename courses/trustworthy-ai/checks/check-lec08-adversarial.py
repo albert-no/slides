@@ -81,7 +81,7 @@ PLAN = [
     ("S90", "Ordinary Shifts Need Their Own Tests", 1.5, "P4"),
     ("S97", "Language Changes Need Validity Checks", 1, "P4"),
     ("S104", "The Router Failed a Declared Test", 2, "P5"),
-    ("S105", "Route Uncertain Cases for Review", 2, "P5"),
+    ("S105", "Route Low-Contrast Cases for Review", 2, "P5"),
     ("S106", "A Changed Pipeline Needs Rechecking", 2, "P5"),
     ("S107", "Evidence Supports a Bounded Pilot", 2, "P5"),
     ("S100", "Trust the Stated Test, Not the Adjective", 1, "P5"),

@@ -3,12 +3,13 @@ size: large
 deck: courses/trustworthy-ai/lec07-alignment-failures.html, courses/trustworthy-ai/lec07-alignment-failures-note.html, courses/trustworthy-ai/lec07tech.html
 audience / mode / duration: mixed-background graduate working students, including nontechnical students / concept-first engineering / 80 minutes
 baseline: f781750171f2b76f57b30e35db03f61e558236ec
-id commit: main/note IDs exist; tech ID-only commit required before content, SHA pending
-branch: 2026-12-27-trustworthy-ai-lec07-alignment-failures (executor creation/ID-only SHA pending)
+id commit: d83a9e3fd9c1c4f454f2d2e94ec3630aa36b04ed (tech only)
+branch: 2026-12-27-trustworthy-ai-lec07-alignment-failures
 pr: none; part of final parent course PR
 state: in-work
-round: 0 of 3
-current gate: Full plan-v1 released/in-work; await executor work-r1 and exact pushed head. Earlier planning checkpoints below are historical, not an approval hold.
+round: 1 of 3
+current gate: Round1 verdict revise at exact67561763; plan-v2/review-r1 authorize bounded F01–F14 repairs. Await exact work-r2. Earlier checkpoints below are historical.
+review head: 67561763ed443527d533c74feed68466372887aa
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -39,3 +40,9 @@ Unannounced plan-v1 contains all four stages,48target main/note IDs and80minutes
 - P5 two historical-handout additive originals expressly authorized; no existing backup mutation. Main/tech motivation-first, one ending, source qualifiers/denominators preserved. No teaching result/render approval is claimed.
 - State in-work,round0of3. Branch from exactf781750; tech separate ID-only first. Child-record copy only, parent/sibling/shared paths held. Return exactwork-r1.
 - Announcedplan-v1 SHA256 `01ed0afa03cbd82518f550ae3c4a3b913a3d8e1cc533e6b8de1db43b301c0812`.
+
+## Round1 review and correction release — 2026-12-27
+- Full48main/48notes/9tech review and renders completed at67561763. Verdict revise; F01–F14 factual, audience, typography/rhythm and handoff repairs; E12/E13 append-only corrections. No new study or fixture.
+- State in-work; round1of3 consumed. Plan-v2 permits incremental splits at fixed80minutes and preserves all ownership/archive boundaries. No integration or PR approval.
+- Frozen plan-v2.md SHA256 `9e886c2c952be1a18e2a48447e44bd452076b72faa92d7286e0aea64669e65bd`.
+- Frozen review-r1.md SHA256 `52f0aa24264abf345c1ca0817055c694935a9a1ef8e5016e49e16ee3a41031e8`.

@@ -8,6 +8,7 @@ branch: 2026-12-27-trustworthy-ai-lec12-fairness (authorized from frozen baselin
 pr: none; part of final parent course PR
 state: in-work
 round: 0 of 3
+current gate: Full plan-v1 plus bounded plan-v2 S56 heading clarification released/in-work. Keep “Choose the goal.” and align actual note/checker/report references; await work-r1 with exact pushed head. No review verdict yet.
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -40,3 +41,8 @@ Complete evidence.md and unannounced plan-v1.md covering audience/objectives/exc
 ## Owner release — 2026-12-27
 - Plan-v1 stages1–4 verified/released under C24:58main/pairednotes,80minutes,18optionaltech. Existing tech IDs retained; no ID-only commit. E14 and peer/owner corrections complete.
 - Plan SHA256 `470536f83d75cfa48dc9b419c5269a77f76abcc7cfd71278159f62f9aaf6a31b`. Await exact content/work-r1 SHA; original archive/historical companions/sibling/shared files unchanged; no parent integration or merge authorization.
+
+## Owner S56 clarification — 2026-12-27 22:06 KST
+- Executor correctly identified a contradiction in frozen plan-v1: table/section title versus explicit closing text. Plan-v2 resolves it in favor of **“Choose the goal.”**, retaining the denominator/tradeoff support line. No source, fixture, timing or scope expansion.
+- Update the already-authorized checker expectation without disabling actual main/note heading parity or other checks; report the rerun and actual mapping. Local design commitcaa9d23 is status-only, not a pushed work pointer or reviewed artifact.
+- Frozen plan-v2 SHA256 `79156a509e9037994c8bf4268a22fcc1d551267ef675d2049fd5763dd671d7cc`. Round remains0of3, in-work; first exact review still pending. Parent/shared/original boundaries unchanged.

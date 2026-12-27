@@ -33,7 +33,7 @@ no curve is reconstructed, and the aspect ratio is kept. Data files hold only th
 - Selected cells: row "Prompt Sandwiching" / "GPT-5 Mini"; Static ASR **0%**, Search Attack ASR **69%**.
 - Excluded: Utility 75.26% (all AgentDojo scenarios, a different denominator), Median Num. Queries 38 (conditional on
   success), every other row. Table 7 does not evaluate CaMeL or other plan-then-execute methods.
-- Redrawn as two bars by `make-selected-charts.py`. JSON sha256 `02442b316c451f58d4863790e836afcd4fc92d5616e10a8f1f417f1c9abeaf9f`,
+- Redrawn as two bars by `make-selected-charts.py`. JSON sha256 `0e84fce61a099c854cda7db40eed3a2efdadb90b6b7db8247f71b105e3332603`,
   SVG sha256 `b43ce00bf8fb74e496b5d2ba7a479e3052091fbec88a5841afeff1fa51a7a874`.
 
 ## camel-v2-table2-selected.json → camel-v2-table2-selected.svg — consumer S45b

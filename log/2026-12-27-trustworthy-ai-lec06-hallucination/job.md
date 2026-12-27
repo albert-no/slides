@@ -7,9 +7,9 @@ id commit: cccd587c4e8f746cf7afc3a2b801271fe993ccf8 (tech S76–S95 only)
 branch: 2026-12-27-trustworthy-ai-lec06-hallucination
 pr: none; part of final parent course PR
 state: in-work
-round: 1 of 3
-current gate: Round1 verdict revise at exactaa9fc067; plan-v2/review-r1 authorize F01–F14 bounded repairs; await exact work-r2. Earlier checkpoints historical.
-review head: aa9fc0674d573ba53454ee8e1247f1a28f6f8ecb
+round: 2 of 3
+current gate: Round2 revise at 7ffd7043dcabf749b05ca72caa05c67975e1b4f4; review-r2/plan-v3 released pointer79. Residual F09 only; await exact work-r3, final round3of3. Parent frozen.
+review head: 7ffd7043dcabf749b05ca72caa05c67975e1b4f4
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -49,3 +49,9 @@ Await executor branch/ID-only/content commit SHAs and work-r1. Plan-v1 is frozen
 - State in-work; round1of3 consumed. Plan-v2 permits incremental splits at fixed80minutes and preserves all archive/path ownership. No integration or PR approval.
 - Frozen plan-v2.md SHA256 `132da9ed146f341fb37c9ec19a2f70eff4581c79bd77811893548ce16e9bc4e5`.
 - Frozen review-r1.md SHA256 `1989c5f2620316fec3e54013710619bab49691a0b1a772f3449bca562ba8fedb`.
+
+## Round2 focused verdict — 2026-12-27
+- All3independent lanes complete. Source/notes/crops/maps/clock pass; F09 four bounded visual residuals remain.54main/54notes/18tech/80minutes; ownerAppendixA completesF14. E19 appended. Complete review-r2/plan-v3 pendingpointer; next finalround3, no parentintegration.
+
+## Complete-file release — 2026-12-27 22:41 KST
+- MCP pointer79 delivered complete review-r2 and final correction order plan-v3. No round reset or shared integration authorized.

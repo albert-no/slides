@@ -7,8 +7,8 @@ Stdlib only, no network, no model, no detector or watermarking code.
   python3 check-lec11-synthetic-media.py --course DIR    # check another copy (e.g. a scratch mutation)
 
 Checks, each reported PASS/FAIL (exit 1 on any FAIL):
-  structure   unique IDs; main order == plan-v1 Stage 3 (48 IDs); note order == main; one active frame
-              (the first); .slide-num totals (main 48, tech 8); tech ID order == plan tech contract
+  structure   unique IDs; main order == plan-v1 Stage 3 with the r2 S52b split (49 IDs); note order == main; one active frame
+              (the first); .slide-num totals (main 49, tech 8); tech ID order == plan tech contract
   titles      main h1/h2 text == paired note h2 text, for every ID
   time        Message minutes per ID == plan; block sums P1..P5 == 12/14/24/20/10; total 80.0
   fixtures    E08 arithmetic: category sums, rates, flags, precision; threshold toy counts under rule >=,
@@ -40,7 +40,7 @@ PLAN = [
     ("S08", 1.5, "P2"), ("S09", 2, "P2"), ("S15", 1.5, "P2"), ("S18", 2, "P2"), ("S20", 2, "P2"),
     ("S21", 1.5, "P2"), ("S39", 1.5, "P2"), ("S44", 2, "P2"),
     ("S49", 1.5, "P3"), ("S77", 1.5, "P3"), ("S50a", 2, "P3"), ("S50b", 1.5, "P3"), ("S50c", 2, "P3"),
-    ("S51", 2, "P3"), ("S78", 2, "P3"), ("S79", 1.5, "P3"), ("S52a", 2, "P3"), ("S52b", 2, "P3"),
+    ("S51", 2, "P3"), ("S78", 2, "P3"), ("S79", 1.5, "P3"), ("S52a", 2, "P3"), ("S52b1", 1, "P3"), ("S52b2", 1, "P3"),
     ("S80", 1.5, "P3"), ("S81", 2, "P3"), ("S58", 1, "P3"), ("S82", 1.5, "P3"),
     ("S60", 1.5, "P4"), ("S61a", 2, "P4"), ("S61b", 1.5, "P4"), ("S62", 2, "P4"), ("S63a", 1.5, "P4"),
     ("S63b", 1.5, "P4"), ("S64", 1.5, "P4"), ("S47", 1.5, "P4"), ("S83", 2, "P4"), ("S66", 1.5, "P4"),
@@ -129,15 +129,15 @@ def check_structure(main, note, tech):
         extra = [i for i in mids if i not in plan_ids]
         missing = [i for i in plan_ids if i not in mids]
         first = next((k for k, (a, b) in enumerate(zip(mids, plan_ids)) if a != b), min(len(mids), len(plan_ids)))
-        msgs.append(f"main order != plan Stage 3 ({len(mids)} frames vs 48): first difference at page {first + 1}; "
+        msgs.append(f"main order != plan Stage 3 ({len(mids)} frames vs 49): first difference at page {first + 1}; "
                     f"not in plan {extra[:12]}{' ...' if len(extra) > 12 else ''}; missing {missing}")
     if nids != mids:
         msgs.append(f"note order != main order ({len(nids)} articles vs {len(mids)} frames)")
     act = [f[0] for f in fr if re.search(r"\bactive\b", f[1])]
     if act != (mids[:1] if mids else []):
         msgs.append(f"active frames {act}; expected only the first frame")
-    if slide_num(main) != 48 or len(mids) != 48:
-        msgs.append(f"main .slide-num total {slide_num(main)}, frames {len(mids)}; expected 48 / 48")
+    if slide_num(main) != 49 or len(mids) != 49:
+        msgs.append(f"main .slide-num total {slide_num(main)}, frames {len(mids)}; expected 49 / 49")
     if tids != TECH_IDS:
         msgs.append(f"tech IDs {tids} != plan {TECH_IDS}")
     if slide_num(tech) != len(TECH_IDS):

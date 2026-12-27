@@ -2,9 +2,10 @@
 
 Folder: `courses/trustworthy-ai/figs/lec11-synthetic-media/`. The four `p3-*.svg` data figures are
 **generated** by `generate-figures.py` (Python stdlib, arithmetic and SVG text only; no network, no model, no
-detector or watermarking code) from `source-data.json`; they are redrawn, not cropped. Two further files are
-unchanged source copies: `p3-liang-fig1a.png` (a crop of one published figure panel) and
-`p4-c2pa-manifest.svg` (a byte-identical copy of a specification figure); see the last two sections.
+detector or watermarking code) from `source-data.json`; they are redrawn, not cropped. Further files are
+unchanged source copies: `p3-liang-fig1a.png` (a crop of one published figure panel), its two row crops
+`p3-liang-fig1a-top.png` and `p3-liang-fig1a-bottom.png`, and `p4-c2pa-manifest.svg` (a byte-identical copy of
+a specification figure); see the last sections.
 
 ```
 python3 generate-figures.py          # rewrite the four SVGs
@@ -41,7 +42,9 @@ second one is fictional (evidence E11).
   false-positive rate 1%: TP 80, FN 20, FP 99, TN 9,801, 179 flags (precision 80 / 179 = 44.7%).
 - `p3-base-rate-b.svg`: fixture B, same total and assumed rates, 2,000 generated / 8,000 human:
   TP 1,600, FN 400, FP 80, TN 7,920, 1,680 flags (precision 1,600 / 1,680 = 95.2%).
-- Each SVG carries "fictional" on the figure and a `<desc>` provenance line.
+- Each SVG carries a `<desc>` provenance line marking it fictional (E08). `p3-threshold-toy.svg` also says
+  "fictional" in its visible figure text; the two base-rate SVGs carry it in their descriptions, and the deck
+  captions under them (S50c, S78) visibly label them as fictional fixtures A and B. No unlabeled empirical claim.
 
 ## Display
 
@@ -57,7 +60,7 @@ ca6a5931b38ea3163d1c301fc2adc55e9d58d855ad7e47e8dee6f5e5d0de14b4  p3-base-rate-a
 afeddba946e7b953d63f00494814f1c3396d4da9a3ded2084f7348e7a6e060de  p3-raid-generator-bars.svg
 ```
 
-## Source copy: `p3-liang-fig1a.png` (slide S52b)
+## Source copy: `p3-liang-fig1a.png` (full panel; retained, superseded on the slides by the two row crops)
 
 - Source: Liang, Yuksekgonul, Mao, Wu and Zou, *Patterns* 4(7):100779, 2023; author manuscript
   arXiv:2304.02819v3 (10 Jul 2023), https://arxiv.org/pdf/2304.02819v3 (evidence E06) — PDF fetched 2026-12-27
@@ -67,6 +70,26 @@ afeddba946e7b953d63f00494814f1c3396d4da9a3ded2084f7348e7a6e060de  p3-raid-genera
 - Crop: `pdftoppm -r 200 -f 6 -l 6 -x 100 -y 320 -W 1112 -H 630 -png -singlefile liang-2304.02819v3.pdf
   p3-liang-fig1a` (poppler 22.12.0). Pixels unchanged; data and aspect ratio unchanged.
 - Output: 1112 x 630 PNG, sha256 `26453450de69fb436fb8d9a8affd694ebfd6337424810be181630e9e2a2c38f4`.
+
+## Source copies: `p3-liang-fig1a-top.png` and `p3-liang-fig1a-bottom.png` (slides S52b1, S52b2)
+
+- Source and PDF: as above (same pinned arXiv v3 PDF, sha256
+  `9019ad9a465a7e5a6d13e372a1eccbb51321aa50a046e4510385865234194efb`, re-fetched 2026-12-27 and
+  hash-checked; not committed). Same resolution and x-window as the full-panel crop; the cut is at page-raster
+  row y = 646, in the white gap between the OpenAI and Crossplag rows.
+- Top (S52b1): panel label and the first four detector rows (Originality.ai, Quil.org, Sapling, OpenAI).
+  `pdftoppm -r 200 -f 6 -l 6 -x 100 -y 320 -W 1112 -H 326 -png -singlefile liang-2304.02819v3.pdf
+  p3-liang-fig1a-top` (poppler 22.12.0). Output 1112 x 326 PNG, sha256
+  `cbf8b5d562d137d271e4b4fc790b420008fee895a2aa2c32ec267729acbdedbc`.
+- Bottom (S52b2): the last three rows (Crossplag, GPTZero, ZeroGPT), legend, x-axis ticks and x-axis title.
+  `pdftoppm -r 200 -f 6 -l 6 -x 100 -y 646 -W 1112 -H 304 -png -singlefile liang-2304.02819v3.pdf
+  p3-liang-fig1a-bottom` (poppler 22.12.0). Output 1112 x 304 PNG, sha256
+  `61887672e37c09ca527cd962b0fedb7ca6932f68783dd8886feff06e017425b8`.
+- Check: the decoded pixel rows of top followed by bottom equal those of `p3-liang-fig1a.png` exactly
+  (630 rows, compared 2026-12-27). Pixels unchanged; no row, bar, value or label dropped or repainted.
+- Slide treatment: each crop shown at 900 px wide; a body-size key line restates the x-axis meaning and
+  "lower is better", and a body-size table under each crop repeats every detector name and both cohort values
+  read from the figure (evidence E06 rounded values). The 2023 scope is in the slide citation.
 
 ## Source copy: `p4-c2pa-manifest.svg` (slide S61a)
 

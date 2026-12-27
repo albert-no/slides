@@ -6,9 +6,10 @@ baseline: f781750171f2b76f57b30e35db03f61e558236ec
 id commit: faf7dc790226005ddb99f7be7cdfc95724cf76ae (tech-only;14 stable IDs verified)
 branch: 2026-12-27-trustworthy-ai-lec11-synthetic-media
 pr: none; part of final parent course PR
-state: in-work
-round: 2 of 3
-current gate: Focused R2 revise at85569ceabebcb0ef838950b5989a3701c35526b2; complete review-r2/plan-v3 releases only F13 table rhythm, F14 S15 density and F15 S80 density. Sources/notes/keys/primary weight/ending pass. Next exactreview FINALR3of3; no automatic fourthround. Parentf781750 frozen.
+state: approved
+round: 3 of 3
+current gate: FINALR3 approved atf572872228253490dfbccf68dcb1f0268145c666; review-r3 complete for release. Await exact own-log-only closeout; no teaching edits, childPR or parentintegration.
+review head: f572872228253490dfbccf68dcb1f0268145c666
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.

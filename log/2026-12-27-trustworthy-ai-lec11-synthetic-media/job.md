@@ -7,8 +7,8 @@ id commit: faf7dc790226005ddb99f7be7cdfc95724cf76ae (tech-only;14 stable IDs ver
 branch: 2026-12-27-trustworthy-ai-lec11-synthetic-media
 pr: none; part of final parent course PR
 state: in-work
-round: 1 of 3
-current gate: Round1 revise at2df9b72; review-r1/plan-v2 released pointer97. Await exactwork-r2; next round2of3, parentheld.
+round: 2 of 3
+current gate: Focused R2 revise at85569ceabebcb0ef838950b5989a3701c35526b2; complete review-r2/plan-v3 releases only F13 table rhythm, F14 S15 density and F15 S80 density. Sources/notes/keys/primary weight/ending pass. Next exactreview FINALR3of3; no automatic fourthround. Parentf781750 frozen.
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -47,3 +47,8 @@ Complete evidence.md and unannounced plan-v1.md covering audience/objectives/exc
 
 ## Review release — 2026-12-27 22:56 KST
 - Complete files delivered in MCP pointer97. Parent integration remains separate and frozen.
+
+## Independent round2 — 2026-12-27 23:25KST
+- Exact85569ceabebcb0ef838950b5989a3701c35526b2 (content4607301b0445e477b39d71896074a8b0908ec92b) reviewed. Three bounded design repairs F13–F15; no remaining factual/source/note blocker. E14 records independently verified source names/crops. F16 parent metadata owner-resolved, not a new teaching request.
+-49main/49notes/8tech,80minutes; all maps/tech pointers and complete handoff pass.57settled frames/38complete narrow articles/fourPDFpages inspected; root spotchecks additional. Three lints/9checker groups/fourSVG reproductions/boundaries/frozenrecords pass. Source-data/generator/original assets unchanged.
+- Review-r2 SHA256969200eed7b980e3d0ae48c0cbba421fcc709cc4d98d338cabe4a6ced63d57f4; plan-v3 ccdaed679f14b396490a9b413bc87a65dc623e89a2322ec80a0b2fdb1bc18591. Next exactwork-r3 is final review3of3. Parent/shared/archive surfaces remain frozen.

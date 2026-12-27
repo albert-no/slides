@@ -9,7 +9,7 @@ Branch `2026-12-27-trustworthy-ai-lec08-adversarial`, continuing from reviewed h
 | Commit | Content |
 |---|---|
 | `2909f8a` | F18: Cohen primary link in note S90 Details (one line) |
-| work-r3 commit | This report; `review-r2.md` and `plan-v3.md` copied unchanged; `job.md` and `evidence.md` refreshed from the owner copies (`requests.md`, plan-v1/v2 and review-r1 already identical) |
+| work-r3 commit | This report; `review-r2.md` and `plan-v3.md` copied unchanged; `job.md` refreshed from the owner copy (`requests.md`, `evidence.md`, plan-v1/v2 and review-r1 already identical) |
 
 The exact pushed head is the SHA in the pointer. Content head for every check below: `2909f8a`.
 

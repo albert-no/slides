@@ -139,3 +139,15 @@ keep work on. use more subagent to work on all remaining lectures simultaneously
 - Use all runtime-permitted parallel agent slots; queue ready work automatically when physical concurrency is lower than the number of open lectures. Do not claim nine workers are simultaneously running when they are not. No unauthorized resource/runtime bypass or extra paid provisioning.
 - Continue L03–L05 corrections independently. Lecture ownership, original backups, separate content commits, exact-SHA review, maximum three review rounds, complete notes/source checks and one coordinated course PR remain. An unresolved review ceiling is still escalated; unrelated lectures continue.
 - C24 is not a direct order to merge a named PR. No main push, force push, destructive branch action or merge is authorized. C21/C22 genuine-limit checkpoint/fresh-session automatic continuation remains in effect.
+
+
+# Albert's explicit bounded extra-pass authorization — 2026-12-28 02:32 KST
+
+## C26
+workon L13's bounded extra pass. continue on the remaining lectures.
+
+## C26 interpretation (not an additional user quotation)
+- Direct Albert instruction in #claw-slides-review, message184, explicitly authorizes one bounded additional L13 correction/review pass for the escalated F15 presentation defect. Continue the same job/history and use work-r4/review-r4; three completed reviews are not reset. If a blocker remains after this single extra pass, escalate again rather than assuming unlimited rounds.
+- Preserve the accepted factual, numerical, source and note corrections. Scope is restored canonical typography/rhythm/primary-label weight in tech S13c, with a meaningful split and necessary paired locators/metadata if needed, not a new study or broader redesign.
+- Continue eligible remaining course work without routine approval questions. L01–L12 and L14 are already approved with required closeouts verified; do not rebuild them. Finish L13, then prepare/release the separately specified parent integration order after its approval and closeout verification. Shared edits, final exact-commit review and one final course PR remain required.
+- No named-PR merge order, main push, force push, branch deletion, archive mutation or general review-ceiling waiver is implied. Automatic continuation remains enabled; a genuine usage limit is not a review limit.

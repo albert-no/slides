@@ -6,11 +6,12 @@ baseline: f781750171f2b76f57b30e35db03f61e558236ec
 id commit: d42078790b46a7bcb2b70cf3cbee6c5fc051786f (tech only)
 branch: 2026-12-27-trustworthy-ai-lec13-prompt-injection
 pr: none; part of final parent course PR
-state: escalated
-round: 3 of 3
-current gate: Finalround3 revise at65f9440; review-r3 released pointer97, Albert escalation notified99. F15 only; no newplan/round4/integration without explicit disposition.
+state: in-work
+round: 3 of 4 (one extra round explicitly authorized by Albert C26)
+current gate: C26 authorizes the bounded F15 repair under plan-v4. Await exact work-r4 on the existing branch; next review4of4, no round reset. Prior source/content fixes remain accepted.
 review head: 65f9440d1f446ecb6388b639186cd9c979d578d6
 albert decisions:
+- C26,2026-12-28 02:32KST, message184: explicitly authorizes one bounded additional L13 F15 correction/review pass and continued course completion; no general ceiling waiver or named-PR merge order.
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
 
@@ -57,3 +58,12 @@ Unannounced plan-v1 now covers all four stages: 49 target main/note frames, exac
 
 ## Review release — 2026-12-27 22:56 KST
 - Complete files delivered in MCP pointer97. Escalation sent to Albert in message99; no fourth round authorized.
+
+## Escalation record verified — 2026-12-27 22:57 KST
+- Record head `19b747d6b084785ce14d2b61c6582e486f02396e` verified HTTP200. Sole post-review commit changes only childjob.md/review-r3.md, with frozen copies exact and no teaching change. This is a record checkpoint, **not approval** or closure of F15.
+- Existing Albert notice remains controlling; do not repeat or restart correction work. No fourth review or new plan without explicit disposition. No extra child record commit needed solely for this receipt.
+
+## C26 explicit extra-pass release — 2026-12-27T17:35:47.924795+00:00
+- Albert message184 expressly releases the former ceiling hold for one bounded F15 correction and exact review. Plan-v4 preserves the same branch/history from verified19b747d and unchanged reviewed teaching65f9440. Three reviews consumed; nextwork-r4/review-r4 is the sole authorized extra pass.
+- Canonical type/rhythm/primary labels on techS13c; optional meaningful split and necessary note/map synchronization only. No new source/data/attack work, sibling or shared edit. Parentf781750 and child19b747d refs independently HTTP200 verified.
+- New plan-v4 SHA256 `95755751ca4f82d1fc4cd8502def42584942a589c6621b54f483d6bd0b2b9342`. No unseen implementation approved. Return exact work-r4, then closeout only if approved. Any residual blocker after that pass is escalated again.

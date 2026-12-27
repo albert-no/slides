@@ -4,11 +4,11 @@ deck: courses/trustworthy-ai/lec01-introduction.html through lec14-agentic-threa
 audience / mode / duration: mixed-background graduate working students, including nontechnical students / concept-first engineering overview / Lecture 01 30–40 min (proposed 35); Lectures 02–14 80 min each
 baseline: cb0133b7946147170060e7d581e9c3068ce5b5b5
 id commit: main/note IDs existed; L01 tech IDs added by child in e12836f8783424e99e38d793bef29c4eb47dd5b9
-branch: 2026-12-27-trustworthy-ai-refresh (remote work-r3 head verified at 3e44c20e086d5b758bcf1a5c43951a344190f70a)
+branch: 2026-12-27-trustworthy-ai-refresh (approved exact head 98cbe79143ef68958a54f7fe01979245c58ab082)
 pr: not opened
-state: in-work
-round: 1 of 3 (final-course review; report/review-r3 after two administrative checkpoints)
-current gate: Final-course review-r3 is revise at exact 3e44c20e086d5b758bcf1a5c43951a344190f70a. Plan-v13 releases bounded metadata corrections F01–F03; await exact work-r4 for final-course review2of3. All child teaching remains approved; no PR or merge.
+state: approved
+round: 2 of 3 (final-course review; report/review-r4 after two administrative checkpoints)
+current gate: Final-course review-r4 approves exact 98cbe79143ef68958a54f7fe01979245c58ab082; await own-parent-log-only closeout, then owner opens one course PR against main. No merge authorized.
 albert decisions:
 - C26,2026-12-28 02:32KST, message184: explicitly authorizes one bounded additional L13 F15 correction/review pass and continued course completion; no general ceiling waiver or named-PR merge order.
 - C25,2026-12-27 21:53KST: “resume all” restarts every unfinished authorized workstream without discarding progress or duplicating live workers; no review/backup/merge gate waived.
@@ -232,3 +232,10 @@ Parent plan-v8 drafted for the approved batch's isolated builds; announce only w
 - Review-r3 verdict **revise**, final-course1of3; SHA256 `d218dcbc8e7b46e753ba67d8d548e6c877a72155b75020d5918b58c2cf5db591`. Blocking F01 stale L02 note header57→58, F02 L13 topic locator, F03 per-entry budget metadata. Optional F04 checker description/F05 qualified supplement path; F06 next-report errata only. No new child or teaching-source review.
 - Plan-v13 SHA256 `3742575f9b6665cd61cdb6653f39503916ff5ebcd8b5effaaf24881489f7040c` authorizes only course OUTLINE corrections, the single L02 header replacement and optional root endpoint qualification. Existing L12/L14 headers accepted; linter/scripts, fonts, articles, all main/tech/assets, child logs and historical archives remain unchanged. Copy new owner review/plan/living parent records at this bounded checkpoint; preserve all frozen files.
 - Parent state in-work; next work-r4/review-r4 is final-course2of3. No routine Albert approval question, PR or merge; automatic continuation enabled without a quota claim.
+
+
+## Final-course approval — 2026-12-27T18:44:07.034066+00:00
+- Review-r4 **approved** exact `98cbe79143ef68958a54f7fe01979245c58ab082`, content8c9709943c3721d82938eca39a1e578be1ed85bb; final-course2of3. Frozen review SHA256 `29db12d40cf94977498fb193ba5fb72d97afa35c71e45ad191cfaaa4f6be52a8`. F01–F03 required metadata corrections closed; optionalF04/F05 taken; F06 errata accurately recorded. No open finding or new teaching change.
+- Exact two-commit continuation and three-file non-log boundary verified; L02 header exactly one byte57→58, all articles/other teaching/archives/child records untouched. New owner copies exact; all2599 export blobs match. Counts707/707/186/1075 remain unchanged. Fresh note lint and L11checker9/9 pass; unchanged outline false positives27 and two valid-command warnings transparently retained.
+- Actual1200/430 browser comparison of header/first two complete articles passes. At430 both versions have415px document width; reported1185-at430 not reproduced. No scope expansion for clipped math internals or fonts.
+- State approved. Slides to copy review-r4/current parent living records and push **own-parent-log-only** closeout; owner verifies every post-review commit before creating one course PR. No main push, merge, force push, branch deletion or settings change.

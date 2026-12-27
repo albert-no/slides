@@ -4,11 +4,11 @@ deck: courses/trustworthy-ai/lec01-introduction.html through lec14-agentic-threa
 audience / mode / duration: mixed-background graduate working students, including nontechnical students / concept-first engineering overview / Lecture 01 30–40 min (proposed 35); Lectures 02–14 80 min each
 baseline: cb0133b7946147170060e7d581e9c3068ce5b5b5
 id commit: main/note IDs existed; L01 tech IDs added by child in e12836f8783424e99e38d793bef29c4eb47dd5b9
-branch: 2026-12-27-trustworthy-ai-refresh (remote confirmed at f781750171f2b76f57b30e35db03f61e558236ec after approved L02 integration)
+branch: 2026-12-27-trustworthy-ai-refresh (remote work-r3 head verified at 3e44c20e086d5b758bcf1a5c43951a344190f70a)
 pr: not opened
 state: in-work
-round: 0 of 3
-current gate: Complete plan-v12 authorizes final parent integration fromf781750 of twelve exact verified child tips plus the bounded six-file shared/navigation package. Await parentwork-r3 exact pushed head; final-course review1of3 next. No child rebuild or PR/main merge.
+round: 1 of 3 (final-course review; report/review-r3 after two administrative checkpoints)
+current gate: Final-course review-r3 is revise at exact 3e44c20e086d5b758bcf1a5c43951a344190f70a. Plan-v13 releases bounded metadata corrections F01–F03; await exact work-r4 for final-course review2of3. All child teaching remains approved; no PR or merge.
 albert decisions:
 - C26,2026-12-28 02:32KST, message184: explicitly authorizes one bounded additional L13 F15 correction/review pass and continued course completion; no general ceiling waiver or named-PR merge order.
 - C25,2026-12-27 21:53KST: “resume all” restarts every unfinished authorized workstream without discarding progress or duplicating live workers; no review/backup/merge gate waived.
@@ -225,3 +225,10 @@ Parent plan-v8 drafted for the approved batch's isolated builds; announce only w
 - Independent final-union preflight:217 disjoint non-log paths,142 own-log paths,no foreignlogs;707main/707ENnotes/186tech/1075minutes; L14 current48KO/historical52. Archive clarification E32:283 originalpayloads plus2metadata=285trackedpaths; L07two andL1439 additions unchanged. Finalexpected non-logset220paths afterthreeOUTLINEadditions; three L14note/guide patches are already within217.
 - Owner selects allthree L03/L04/L05 rootlookup additions, historicalbackup-governance unchanged, current L05 explicitlocator discovery (existingprosealreadycorrect), and ENprivacy locator only (no newDPclaim). Three independent plan/decision/union checks completed; fivechecker pathprefixes corrected before release. Existingcheckers unchanged; incompatible child-only gitgroups reported separately from contentchecks and exactparentboundary.
 - Parent statein-work; final-course round0of3 until work-r3 receipt, then review-r3 is final-course round1of3. Priorparent reviews1/2 remain administrative. Copy heldparentplans7–11/new12/review-r2/currentlivingrecords atthischeckpoint; childfrozenrecords importedunchanged. No newchildrecordrefresh, auditcopy, finalPR or merge authorized yet.
+
+
+## Final-course review1 and bounded correction order — 2026-12-27T18:37:32.458525+00:00
+- Exact work-r3 parent `3e44c20e086d5b758bcf1a5c43951a344190f70a` independently reviewed; remote ref matched. P1 exact twelve-tip union/history/child records, six-file patch, archive285+2+39 preservation,707/707/186/1075 counts, full catalogue chains and scoped L14 navigation verified. All applicable content checks pass; three git-context groups and27 outline-parser false positives reported honestly. L02 browser math66/66; inherited font warnings recorded without a false console-clean claim.
+- Review-r3 verdict **revise**, final-course1of3; SHA256 `d218dcbc8e7b46e753ba67d8d548e6c877a72155b75020d5918b58c2cf5db591`. Blocking F01 stale L02 note header57→58, F02 L13 topic locator, F03 per-entry budget metadata. Optional F04 checker description/F05 qualified supplement path; F06 next-report errata only. No new child or teaching-source review.
+- Plan-v13 SHA256 `3742575f9b6665cd61cdb6653f39503916ff5ebcd8b5effaaf24881489f7040c` authorizes only course OUTLINE corrections, the single L02 header replacement and optional root endpoint qualification. Existing L12/L14 headers accepted; linter/scripts, fonts, articles, all main/tech/assets, child logs and historical archives remain unchanged. Copy new owner review/plan/living parent records at this bounded checkpoint; preserve all frozen files.
+- Parent state in-work; next work-r4/review-r4 is final-course2of3. No routine Albert approval question, PR or merge; automatic continuation enabled without a quota claim.

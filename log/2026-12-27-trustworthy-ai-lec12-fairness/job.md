@@ -7,8 +7,8 @@ id commit: existing main/note/tech IDs; preserve all
 branch: 2026-12-27-trustworthy-ai-lec12-fairness
 pr: none; part of final parent course PR
 state: in-work
-round: 1 of 3
-current gate: Full round1 at65bc51d2b7ec8100b5411f680c4d2550eae69659 complete: revise. Complete review-r1/plan-v3 authorize bounded F01–F12 corrections; F13–F15 nonblocking. Await exact pushed work-r2; next review2of3. Parent frozen.
+round: 2 of 3
+current gate: Focused R2 revise at 7735575a01fc143811f3b0af9d0417a9aea173d9. Final bounded pass: F01 note scope, F16 header count, F19 new primary prose weight and F17 report erratum; F18 optional. release review-r2/plan-v4; next exact review final R3of3.
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -54,3 +54,8 @@ Complete evidence.md and unannounced plan-v1.md covering audience/objectives/exc
 - Reviewed exact `65bc51d2b7ec8100b5411f680c4d2550eae69659`: **revise**. All58main/58complete notes/18tech read, all76slide renders and58narrow-note first screens/full widths checked;80minutes,92checks and5SVG reproduction pass. Source/fixture counts verified;2crops byteexact and2font-dependent crops visually faithful.
 -12 blocking finding groups;3 optional. `review-r1.md` SHA256 `9d7cd507e4a09cd508e3431d30098edf1080dbc045484275c6e8d6046039278f`; `plan-v3.md` SHA256 `4d6ae198d7defbbddf2283745a476eb71b0ab24c7f290cd3f4f8140d170e2dfa`. Append-only E15–E17 correct pilot-parity inference/star color and clarify reductions guarantee. No new data or source branch.
 - Plan-v2 S56 ending retained; meaningful tech splits allowed without increasing required80minutes. Await exactwork-r2, then focused changed-slide/neighbour review. No parent integration, PR or merge.
+
+## Owner release checkpoint — 2026-12-27T14:21:33.763568+00:00
+- Focused R2 revise at 7735575a01fc143811f3b0af9d0417a9aea173d9. Final bounded pass: F01 note scope, F16 header count, F19 new primary prose weight and F17 report erratum; F18 optional. release review-r2/plan-v4; next exact review final R3of3.
+- review-r2.md SHA256 `8343cceef761fc9a8e8752074984c6ccce38eb6668ff3ac52cb7e0dd40c61b48`. plan-v4.md SHA256 `3637688098ba5cb9ae0ff2a7f94171a7bb8873c5e0374a9749226b63d535e747`.
+- All required specialist/root checks complete; no shared-file edit, child PR, integration or merge authorized.

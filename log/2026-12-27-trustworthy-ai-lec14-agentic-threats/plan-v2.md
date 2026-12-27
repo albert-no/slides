@@ -1,0 +1,40 @@
+# Lecture 14 — plan v2: first-review corrections
+
+## What changed from v1
+The full v1 argument, audience, dated evidence, scope exclusions and 80-minute budget remain. First review at `70526310efcbb9b3649cc4a9326908b6a0b866fa` requires nine bounded groups: F01–F06 factual/layer precision, F07 readable metric definitions, F08 thirteen specific reading-density sites, and F09 mathematical label treatment. Review-r1 supplies exact locations and fixes. Appendix A resolves the parent handoff without a separate metadata-only correction round. Next review is round 2 of 3; C24 waives no review ceiling or preservation rule.
+
+Keep the completed fictional purchase, intentional recall of the cap-versus-margin failure, source figures, study-specific denominators and limits, full Korean reading experiences, and one canonical ending. No new study, activity, mechanism, attack, crypto analysis, media demo or live transaction.
+
+## Correction packages
+
+| Package | IDs and current surfaces | Required point and acceptance |
+|---|---|---|
+| A — learning meaning | Main/note S61a,S66a,S66b,S67a,S67b,S68,S71,S45; tech S16a; corresponding Korean notes/guide G3 | F01–F03/F05. Parameter updates distinguish training from runtime, not persistence of all consequences. Retained examples are prompt–completion pairs with numeric completions and no teacher animal instruction. Controls measure alternative explanations rather than eliminate baseline preference. Fine-tuned conditions' three seeds support a confidence interval for the estimated mean, not individual-run spread or per-answer probability; the pre-training baseline is separate. Preserve benign animal scope and canonical figure. |
+| B — experiment and plot qualifications | Main S53a; note S37b; Korean counterparts/guide | F04/F06. Benchmark audit detection is perfect only under its defining detectable-failure restriction. Net-worth alt text describes the qualitative trajectory, not new pixel-derived numerical estimates. Preserve dates, axes, interventions and no-causal-isolation caveat. |
+| C — optional metric explanation | Tech S11 and related note destinations | F07. Define raw correctness c_P/c_T/c_U and honest-policy/baseline roles at normal body treatment. Keep whole-run safety separate from rescaled usefulness. Split if two complete explanations do not fit; do not hide meaning in a citation or invent simulation counts. |
+| D — density and math | Exact F08.1–F08.13 consumers; F09 main S58b/S38b/S101/S102, tech S15/S17 and current p5 figure consumers | Recompose actual reading lines to the seven-line ceiling without losing essential qualifiers or shrinking/compacting prose. Thirteen site-specific options are in review-r1. Required calculation labels use the established HTML/KaTeX math layer; redundant arithmetic may become true plain-word descriptions. Keep every number, shared scale, conditional-revenue meaning, margin-before-other-costs and cap check. Re-render all current figure consumers. |
+| E — bilingual integration and records | Five current HTMLs, scoped provenance/checker/figure generator and own work report | Update every affected EN/KO message/explanation/details/key/alt and all current guide maps/destinations. Adopt or explicitly decline optional F11 items. Incorporate complete review-r1 Appendix A and final actual substitutions. Historical bodies and archives stay untouched. |
+
+48 main / 48 EN / 48 current KO / 9 tech are targets, not caps. Prefer meaningful splits over dense pages. Any split gives stable child IDs, complete paired English/Korean articles, literal English subtitle/title parity, current guide mapping and destination updates; redistribute existing block time, keeping 80 minutes. Technical frames remain optional, outside the core.
+
+## Reported plan issues resolved
+- S101's repeat is deliberate recall: the earlier arithmetic now supports a version-bound decision. Keep it.
+- Naming: use **proposal PR-14, version A/B**, bridging to the earlier “request A” on first relevant English note use. Align current counterparts and accessible descriptions; numbers and approval semantics unchanged.
+- Canonical source-label pixels stay intact. Existing body-size reading keys are acceptable in principle; F08's bounded reading-density repairs preserve all necessary axes/roles/series/conditions. No blanket source redraw or unnecessary source enlargement.
+- Active sibling-pointer parity and all historical talk/backup dispositions are fixed in review Appendix A. L13's eligibility is pending a ceiling decision; do not claim that child approved or make its approval a routine L14 build hold. Keep local explanations self-contained.
+- The existing E02 read date is supported. Optional restoration in the guide does not require a new browse or removal elsewhere; retain true publication dates.
+- Historical bodies are preserved, not newly verified. The new annotations do not turn them into current optional tech. No restoration of removed material.
+
+## Allowed edit boundary
+1. Only the five current teaching files: `courses/trustworthy-ai/lec14-agentic-threats.html`, `lec14-agentic-threats-note.html`, `lec14tech.html`, `lec14-agentic-threats-note-ko.html`, `lec14-agentic-threats-guide-ko.html`. Limit Korean changes to current material, its navigation/mapping and necessary notices; no historical substantive edit or historical reference retarget.
+2. Existing `figs/lec14-agentic-threats/p5-build-figures.py`, `p5-cost-a.svg`, `p5-cost-b.svg`, `p5-SOURCES.md` for F08/F09 presentation and provenance only. Preserve all fixture quantities/expected arithmetic, common scale and data-source labels. Figure text can become plain-language labels while required math is rendered in the HTML consumers. No new asset path is presumed; return an unexpected dependency to owner first.
+3. Existing p4 `p4-control-data.json` may change only the optional raw-correctness source-page locator (PDF p5); update `p4-SOURCES.md` fingerprint if needed. No published cells, source versions, plots, source crops or p4 scientific calculations change. Preserve all original canonical assets.
+4. Existing `checks/check-lec14-agentic-threats.py` may update only actual final sequence/title/count/split/time/allowed-presentation expectations. Do not remove or weaken arithmetic, figure reproduction, path, archive, identifier or provenance checks. No reference/ or scripts/ edits.
+5. Own tracked record files are copied unchanged by slides. Shared OUTLINEs, sibling/talk files, original backup and approved additive archive remain frozen. Parent alone integrates Appendix A after eligible approvals under a separate work order.
+
+## Acceptance and work-r2
+- Close F01–F09 consistently across all current languages/layers; record each fix. F10 is resolved by explicit Appendix A incorporation plus final substitutions. F11 is nonblocking.
+- Recheck all changed frames and neighbours after animations settle; affected complete notes and guide segments at 430px; every current consumer of changed p5 figures. No font/rhythm reduction, missing math, overlap, horizontal clipping or lost qualifier. Faithful source figures remain unchanged.
+- Lint all five HTMLs; exact checker invariants; three SVG reproductions; current local links; all ID/title/minute parity and 80-minute clock. Verify protected paths and all 37 archived originals unchanged. If the checker requires a git context, report that context accurately rather than treating a skipped path check as a pass.
+- Work-r2 must give exact pushed SHA, separate content/record commits, per-finding disposition, full actual main/EN/KO/tech/guide mapping or explicit frozen full-array incorporation with deterministic changed rows, actual split/retirement trail, cumulative timing, refreshed tech pointers and entire parent handoff. No vague numeric ranges or current links into historical excluded topics.
+- Do not claim implementation, source access, crop reproduction or visual coverage not actually performed. No PDFs sent unless Albert requests them. No child PR, parent integration or merge authorization.

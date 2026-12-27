@@ -6,8 +6,8 @@ baseline: cb0133b7946147170060e7d581e9c3068ce5b5b5
 id commit: e12836f8783424e99e38d793bef29c4eb47dd5b9 (lec01tech S01–S07); main/note IDs already existed
 branch: 2026-12-27-trustworthy-ai-lec01-overview
 pr: no child PR; approved content integrates into the parent course PR
-state: in-work
-round: 1 of 3
+state: approved
+round: 2 of 3
 albert decisions:
 - 2026-12-27 10:15 KST: original course refresh request, 01 first, sequential lectures, per-lecture commits and Slack updates.
 - 2026-12-27 10:42 KST: approved parent stages 1–3 with amendments: motivational overview, more interesting examples permitted, no beginning contents, minimal duplication, one/two-line closing summary.
@@ -30,7 +30,7 @@ Only reviewer-owned record files are to be copied. audit-plan/ is scratch for so
 3. A content commit is not approval. No PR yet. Log-only closeout follows the review verdict.
 
 ## Current state
-Round 1 reviewed exact head 4aa2b795e67efaf4889255c5e770c4019e00ff5f. Verdict revise: six blocking factual/explanation findings, three nonblocking cleanups. plan-v3.md resolves all nine implementation plan issues; review-r1.md is the bounded round-2 work order. No usage limit observed.
+Approved at 3959857307b407bf4de048a3b6ab345b8de402cd after round 2. F01–F09 closed; 26 main frames / 35.0 minutes unchanged. Await child-log-only closeout SHA, then separate integration verification. No usage limit observed.
 
 ## Backup amendment
 C16 adds a pre-refresh archive at backup/2026-12-27-trustworthy-ai/, sourced from cb0133b7946147170060e7d581e9c3068ce5b5b5. Parent plan-v3.md and child plan-v2.md authorize this additive archival scope. Archive commit f3c987b882b9663eb46df8a16056a358138cc978 is independently verified: 283 exact source copies, including 42 core HTMLs, local dependency closure and smoke checks. Preserve it unchanged.
@@ -48,3 +48,16 @@ Report received with nine plan issues; full round-1 review completed, verdict re
 - State moved in-review → revise → in-work for the bounded correction order. Round remains 1 of 3 until the next work pointer. Await work-r2.md and exact pushed SHA, not a working-tree review.
 - Deferred L14 English/Korean note page references are recorded in the parent job and must close before the course PR. Do not edit L14 now. Orphaned figures retained; no deletion authorized.
 - The requested Slack commit update was sent for 9410d74, e12836f, f3c987b, ddeb5e0 and 4aa2b79. No PR or merge authorization.
+
+
+## Round 2 handoff — 2026-12-27 11:32 KST
+Exact review head: 3959857307b407bf4de048a3b6ab345b8de402cd.
+Content commit: 0db0b1d6daccc09afc0f208b9198446f5ea9e4ea.
+All nine findings independently verified closed. Focused review approved at the exact head; parent integration and Lecture 02 remain unreleased.
+
+
+## Round 2 approval / closeout boundary
+- review-r2.md approves exact head 3959857307b407bf4de048a3b6ab345b8de402cd. GitHub REST confirms it is pushed. No additional content edits authorized.
+- Copy final review and this child's living files into only log/2026-12-27-trustworthy-ai-lec01-overview/, commit/push, then return exact closeout SHA. Parent log refresh must not be included in the child's post-review closeout.
+- Reviewer must verify the post-review path boundary before issuing the parent integration order; no integration or Lecture 02 build yet. No child PR, main push or merge.
+- Requested brief Slack update for 0db0b1d and 3959857 will report the approved L01 checkpoint, not a finished course or open PR.

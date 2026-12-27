@@ -8,6 +8,7 @@ branch: 2026-12-27-trustworthy-ai-lec10-jailbreak (authorized from frozen baseli
 pr: none; part of final parent course PR
 state: in-work
 round: 0 of 3
+current gate: Full plan-v1 released/in-work; await executor work-r1 and exact pushed head. Earlier planning checkpoints below are historical, not an approval hold.
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.

@@ -7,8 +7,8 @@ id commit: 5ea0bcc7463e02c88e1e4f3e4199aedddbd4dc3e (tech only)
 branch: 2026-12-27-trustworthy-ai-lec08-adversarial
 pr: none; part of final parent course PR
 state: in-work
-round: 1 of 3
-current gate: Full round1 review at 979845b17188d1192aa6c06cde90281a4d4fd7d7 complete: revise. Complete review-r1 and plan-v2 released together for bounded F01–F15 corrections; F16/F17 nonblocking. Await exact pushed work-r2. Parent frozen; no PR/integration.
+round: 2 of 3
+current gate: review-r2 revise / plan-v3 final narrow correction pass: F18 primary hyperlink and F19 new-report inequality erratum. Await exact work-r3; final review3of3, no redesign.
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -48,3 +48,12 @@ Complete evidence.md and unannounced plan-v1.md covering audience/objectives/exc
 - Reviewed exact `979845b17188d1192aa6c06cde90281a4d4fd7d7`: **revise**. All50 main,50 complete notes and13tech checked;80minutes, structural checks, boundary and source selections verified.15 blocking correction groups; two optional suggestions.
 - `review-r1.md` SHA256 `fcc44f87f8313c94b586e15ce41be63ba24b5fb285eb7b6daa7513cc0c57c75f`; `plan-v2.md` SHA256 `231bd0aa586ded6be172157749dd62e2eba62ab1afcf567c5d7eeee920140c3d`. E11–E15 appended. No frozen prior record changed.
 - Next review round2of3; recheck changed slides and neighbours, source/fixture effects and complete parent handoff. No additional routine Albert approval needed under C24/C25.
+
+## Exact second work receipt — 2026-12-27 22:34 KST
+- Pushed work-r2 head `136cef7283955ba6bcd040993edf9103a76d8262`; review2of3 starts, not approval.
+
+## Focused round2 and final narrow correction order — 2026-12-27
+- Exact `136cef7283955ba6bcd040993edf9103a76d8262`, finalcontent `efe3211b66aa40d99c3a4c00c8dd537df18185d2`: substantive F01–F15 corrections pass; no new blocking visual regression.50main/50notes/13tech,80minutes and allmaps stable.
+- **revise**, only F18 new Cohen hyperlink in noteS90 and F19 correction to reversed alpha wording in frozenwork-r2 via a new work-r3 erratum. Actual teaching bound is alreadycorrect. F16 and incidentalF20remainnonblocking; F17closed.
+- Exactboundary/remote/frozenrecords,3lints, lecturechecker,22techpointers and unchangedsourceassets pass. Focused36main/10tech/21narrowchangednotes plus fullwidthgeometry checked.
+- Frozenreview-r2 SHA256 `b2fba0a594f520b6887578631c09c40d624f0e96af2a4e90e3cf67f4f19e5f18`; plan-v3 SHA256 `4bc617cc25cb0b8f87027569868a80034c3981683dc59b2a269b1df163d36cf4`. Nextreview3of3 is final; no roundreset or fourthround. Complete acceptedwork-r2AppendixA retained with parentL09wholeleafprecedence clarified. No shared/archive edits, coursePR/integration/merge yet.

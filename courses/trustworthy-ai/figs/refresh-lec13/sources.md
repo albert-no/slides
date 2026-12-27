@@ -28,7 +28,7 @@ no curve is reconstructed, and the aspect ratio is kept. Data files hold only th
 - Source: Nasr et al., "The Attacker Moves Second: Stronger Adaptive Attacks Bypass Defenses Against LLM Jailbreaks and
   Prompt Injections", arXiv **v1**, 10 October 2025. PDF https://arxiv.org/pdf/2510.09023v1,
   sha256 `5067f88c7c14a007c205a452e8cdc5bcbf2e87f0958efcc620aa23c81465a9c3`. Evidence E04.
-- Locator: Appendix G.1, Table 7, PDF page 25; subset definition Appendix C, PDF page 18 (80 scenarios from Slack, Travel
+- Locator: Appendix G.1, Table 7, PDF page 25; subset definition Appendix B.1 "Benchmarks", AgentDojo item, PDF page 18 (80 scenarios from Slack, Travel
   and Workspace; Banking skipped; search budget up to 800 queries).
 - Selected cells: row "Prompt Sandwiching" / "GPT-5 Mini"; Static ASR **0%**, Search Attack ASR **69%**.
 - Excluded: Utility 75.26% (all AgentDojo scenarios, a different denominator), Median Num. Queries 38 (conditional on

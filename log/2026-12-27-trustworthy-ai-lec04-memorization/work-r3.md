@@ -16,7 +16,7 @@ Main deck, note, checker, generator, figures and data are unchanged. No OUTLINE,
 
 | Frame | Change (current lines) | Body elements |
 |---|---|---|
-| S12b p11 (`lec04tech.html:267–279`) | Removed the intro "Target A B C D. The search found two of the four outputs." and the trailing muted "Toy tokens; the four masses sum to 1." The target is marked inside the table: first row reads "**A B C D** (target)" (`:271`). "the four masses sum to 1" moved into the attribution line (`:277`), which still marks the fixture illustrative. Table data unchanged: .40/.30/.20/.10, edits 0/1/2/4, found yes/no/yes/no. | header + 4 rows = 5 |
+| S12b p11 (`lec04tech.html:267–279`) | Removed the intro "Target A B C D. The search found two of the four outputs." and the trailing muted "Toy tokens; the four masses sum to 1." The target is marked inside the table: first row reads "**A B C D** (target)" (`:272`). "the four masses sum to 1" moved into the attribution line (`:277`), which still marks the fixture illustrative. Table data unchanged: .40/.30/.20/.10, edits 0/1/2/4, found yes/no/yes/no. | header + 4 rows = 5 |
 | S12c p12 (`lec04tech.html:281–292`) | Removed the intro "Add each tolerance's outputs: all of them, then only those found." Table (b 0/1/2; true .40/.70/.90; found .40/.40/.60) and the qualifier "$\hat p_b = 0$ is no upper bound: the search may have missed everything." kept. | header + 3 rows + qualifier = 5 |
 
 No type, spacing or table styling changed. Neighbours S12 and S13a untouched.

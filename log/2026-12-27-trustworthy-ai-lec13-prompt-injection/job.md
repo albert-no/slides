@@ -7,9 +7,9 @@ id commit: d42078790b46a7bcb2b70cf3cbee6c5fc051786f (tech only)
 branch: 2026-12-27-trustworthy-ai-lec13-prompt-injection
 pr: none; part of final parent course PR
 state: in-work
-round: 1 of 3
-current gate: Round1 revise; review-r1 and plan-v2 released for bounded corrections. Await exact work-r2. Reviewed head9a31166091e347e1f27cd21255f65944efca7ffd; 80 minutes fixed. Parent integration remains held.
-review head: 9a31166091e347e1f27cd21255f65944efca7ffd
+round: 2 of 3
+current gate: Round2 revise at dbc7af75e50eb40a05d1a2f00b0deb30ffb8fa3b; review-r2/plan-v3 released pointer79. Only F05/F13/F14 block; await exact work-r3, final round3of3. Parent frozen.
+review head: dbc7af75e50eb40a05d1a2f00b0deb30ffb8fa3b
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -45,3 +45,12 @@ Unannounced plan-v1 now covers all four stages: 49 target main/note frames, exac
 - Verdict **revise**, F01–F12 required; bounded source/fixture interpretation, novice context, visual compliance and complete semantic handoff. E10/E11 append corrections/context. Accepted10tech and existing meaningful splits;80minutes unchanged.
 - Frozen review-r1 SHA256 `42fc6ff7b9ea9338a5454d77e89f4b07851f73b0f451b824369568421de84b40`; plan-v2 SHA256 `292b048cdfd7e0967247cf849de6bad1b197ff6e6698f576f04b7b9429945f94`. Next review round2of3, not a reset.
 - No child PR, shared-file edit, parent integration or merge authorized.
+
+## Round 2 receipt — 2026-12-27T13:18:12.144384+00:00
+- Exact pushed head `dbc7af75e50eb40a05d1a2f00b0deb30ffb8fa3b` verified by GitHub REST; pointer66. Reviewing only changes/neighbours against the preceding review. Parent held; no new implementation approval.
+
+## Round2 focused verdict — 2026-12-27
+- Review-r2/plan-v3 complete, pointer pending. F01–F04/F06–F12 closed (F12 via owner-verified appendix); F05 fingerprint residual, F13 exclusive wording and F14 new-tech-step exhibit remain.49main/49notes/11tech/80minutes. All3lanes complete; exactboundaries/fixtures/charts/lints pass. E12 appended. Next finalround3; no parentintegration.
+
+## Complete-file release — 2026-12-27 22:41 KST
+- MCP pointer79 delivered complete review-r2 and final correction order plan-v3. No round reset or shared integration authorized.

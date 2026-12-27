@@ -293,7 +293,7 @@ SEQ = [
     ("S54b", "A simulation changed who was selected", "1.5"), ("S91", "Forty seats require an explicit goal", "1.5"),
     ("S92", "The missed-opportunity gap is measurable here", "1.5"),
     ("S93", "The chosen constraint changes the winner", "2.5"), ("S94", "Pilot parity did not equal completion", "2"),
-    ("S95", "Hold rollout until the evidence fits the goal", "1"), ("S56", "Name the goal and denominator", "0.5"),
+    ("S95", "Hold rollout until the evidence fits the goal", "1"), ("S56", "Choose the goal.", "0.5"),
 ]
 
 

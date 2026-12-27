@@ -130,3 +130,14 @@ Append-only. Survey cutoff **2026-12-27**. Bounded teaching survey, not an exhau
 - Target is four toy tokens `A B C D`. The complete finite output space and fixed probability law are: `A B C D`:0.40; `A X C D`:0.30; `A B X Y`:0.20; `W X Y Z`:0.10. All outputs are distinct, length four; masses are nonnegative and sum to one. Token Levenshtein distances from the target are respectively0,1,2,4.
 - Fixed tested subset A contains only the first and third outcomes. For edit tolerances b=0,1,2 the full event masses are0.40,0.70,0.90; the partial subset sums are0.40,0.40,0.60. Verify the nested-event and subset-bound inequalities numerically against these exact values. A is not a prescribed extraction/search procedure.
 - Store the fixture with other labelled toy inputs in `courses/trustworthy-ai/figs/lec04-memorization/chart-data.json`; validate through the already authorized `courses/trustworthy-ai/checks/check-lec04-memorization.py`. No new teaching asset, mandatory slide, risk curve or timing change is implied. Reviewer calculated these values but did not implement the executor's scripts.
+
+
+## E21 — Context trend is empirical, not a decoder theorem (round1 clarification)
+- **Clarifies E03/E14:** conditional-entropy monotonicity for true distributions is neither a pointwise nor an expected-success theorem for a particular learned model and fixed decoding rule. The lecture must not turn that separate mathematical statement into “in expectation, more context helps” this reproduction test.
+- **Source for the retained claim:** Carlini et al., ICLR2023, [arXiv v3 PDF](https://arxiv.org/pdf/2202.07646v3), Figure1(c) and §4.3: longer prompting context increased aggregate observed reproduction in the investigated settings. Preserve this bounded empirical result and its model/decoder/data scope.
+- **Label:** source-interpretation clarification / elementary distinction; no new theorem, calculation or figure. The fictional narrowing diagram remains intuition only.
+
+## E22 — Canary randomization does not equalize model priors (round1 clarification)
+- **Clarifies E02/E13/E18:** uniform selection of a planted alternative is an auditor's randomization rule. Four same-template word labels need not have equal pre-insertion model probabilities. A single top-ranked member of a four-candidate toy set illustrates the diagnostic, not a causal proof that insertion created the preference.
+- **Source context:** Carlini et al., USENIX Security2019, [paper PDF](https://www.usenix.org/system/files/sec19-carlini.pdf), §4.2/Definition4: the declared candidate/randomness space underlies rank and exposure. The four harmless labels are our invented schematic, not published experiment values.
+- **Label:** published-method interpretation / illustrative-example limitation. No new statistical calibration, model run, secret or extraction procedure is introduced.

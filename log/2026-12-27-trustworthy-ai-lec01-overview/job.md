@@ -30,7 +30,7 @@ Only reviewer-owned record files are to be copied. audit-plan/ is scratch for so
 3. A content commit is not approval. No PR yet. Log-only closeout follows the review verdict.
 
 ## Current state
-Approved at 3959857307b407bf4de048a3b6ab345b8de402cd after round 2. F01–F09 closed; 26 main frames / 35.0 minutes unchanged. Await child-log-only closeout SHA, then separate integration verification. No usage limit observed.
+Approved at 3959857307b407bf4de048a3b6ab345b8de402cd after round 2. F01–F09 closed; 26 main frames / 35.0 minutes unchanged. Child-log-only closeout d9c410d54cbc929f6aab271c6636d6c5da0263c6 verified; parent plan-v4 authorizes integration, still awaiting its exact pushed SHA. No usage limit observed.
 
 ## Backup amendment
 C16 adds a pre-refresh archive at backup/2026-12-27-trustworthy-ai/, sourced from cb0133b7946147170060e7d581e9c3068ce5b5b5. Parent plan-v3.md and child plan-v2.md authorize this additive archival scope. Archive commit f3c987b882b9663eb46df8a16056a358138cc978 is independently verified: 283 exact source copies, including 42 core HTMLs, local dependency closure and smoke checks. Preserve it unchanged.
@@ -61,3 +61,9 @@ All nine findings independently verified closed. Focused review approved at the 
 - Copy final review and this child's living files into only log/2026-12-27-trustworthy-ai-lec01-overview/, commit/push, then return exact closeout SHA. Parent log refresh must not be included in the child's post-review closeout.
 - Reviewer must verify the post-review path boundary before issuing the parent integration order; no integration or Lecture 02 build yet. No child PR, main push or merge.
 - Requested brief Slack update for 0db0b1d and 3959857 will report the approved L01 checkpoint, not a finished course or open PR.
+
+
+## Child closeout verified — 2026-12-27 11:36 KST handoff
+- Exact closeout: d9c410d54cbc929f6aab271c6636d6c5da0263c6; remote child branch verified at that SHA.
+- All commits after reviewed 3959857307b407bf4de048a3b6ab345b8de402cd inspected: one commit, only this child's job.md and review-r2.md. Final review, all announced plans and request/evidence/job copies matched byte-for-byte before this appended status update.
+- Child remains approved; no further child-branch commit requested. Parent plan-v4 authorizes fast-forward integration and copying this current job record on the parent branch only. Integration is not yet verified, and no Lecture 02 implementation is released.

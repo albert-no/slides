@@ -3,8 +3,8 @@ size: large
 deck: courses/trustworthy-ai/lec01-introduction.html through lec14-agentic-threats.html, paired instructor notes, scoped companions and outlines
 audience / mode / duration: mixed-background graduate working students, including nontechnical students / concept-first engineering overview / Lecture 01 30–40 min (proposed 35); Lectures 02–14 80 min each
 baseline: cb0133b7946147170060e7d581e9c3068ce5b5b5
-id commit: main/note IDs exist; child will add IDs to the seven optional tech frames in an ID-only commit
-branch: 2026-12-27-trustworthy-ai-refresh (assigned integration branch; creation delegated to slides)
+id commit: main/note IDs existed; L01 tech IDs added by child in e12836f8783424e99e38d793bef29c4eb47dd5b9
+branch: 2026-12-27-trustworthy-ai-refresh (remote confirmed at cb0133b7946147170060e7d581e9c3068ce5b5b5 before L01 integration)
 pr: not opened
 state: in-work
 round: 0 of 3
@@ -28,10 +28,10 @@ Only reviewed lecture content enters the integration branch. Slides commits each
 No session/usage limit observed. No timer or five-hour resume rule was requested for this job. On an actual limit: checkpoint last exact commit, pending task and state; report briefly and stop the affected work. Do not infer a limit from ordinary tool errors. At the review-round limit, escalate open blockers to Albert rather than starting another round.
 
 ## Current work completed
-Read the contract, planner brief, applicable design sections, exact course/root outline entries, all 46 Lecture 01 main-slide texts and selected instructor notes. Checked the concept-first exemplar and executive-talk reuse outline. Conducted primary-source checks for the proposed introductory evidence spine. This is planning, not a completed content or visual review of Lecture 01 or the remaining lectures. No deck edits, commits, pushes or PR have been made.
+Lecture 01's 26-frame / 35-minute overview, paired notes, scoped optional supplement and pre-refresh course archive are approved at 3959857307b407bf4de048a3b6ab345b8de402cd. Child closeout d9c410d54cbc929f6aab271c6636d6c5da0263c6 is verified child-log-only. No other lecture is revised or released. Slides-review has made no teaching edits, commits, pushes or PR.
 
 ## Next gate
-Child 2026-12-27-trustworthy-ai-lec01-overview/plan-v1.md released to slides → exact-SHA review → log-only closeout verification → approved integration checkpoint → Lecture 02 planning. Lectures 02–14 remain unreleased. Parent plan-v2.md supersedes the unbuilt L01 sequence in plan-v1.
+Parent plan-v4.md authorizes fast-forward integration of the exact L01 child closeout into the parent job branch, plus bounded record refresh. Await parent work-r1.md and exact pushed SHA → verify ancestry/log-only delta/non-log tree → freeze next baseline → size and plan Lecture 02. No main merge or PR is authorized.
 
 ## Approval-stage research closure
 E15–E23 supplement the initial survey: exact Gender Shades cells; Mata closing-page correction; primary discoverer account for EchoLeak; OpenAI sycophancy retrospective; Project Vend phases 1/2; figure inspection; independent threat assumptions; reproducible chart inputs. The complete child plan includes 26 target frames/35 minutes, all retained-note obligations, retirement ledger, seven scoped optional-tech corrections, packages and checks. This is a plan, not a claim that implementation or review is complete.
@@ -49,3 +49,15 @@ C16 adds a pre-refresh archive at backup/2026-12-27-trustworthy-ai/, sourced fro
 ## Deferred continuity ledger
 - **Must close in L14 child / final course audit:** courses/trustworthy-ai/lec14-agentic-threats-note.html:71 and lec14-agentic-threats-note-ko.html:270 at the L01 reviewed head cite old L01 p32 and p38–40. Replace with the revised content locations after the final L01 checkpoint: currently main S32 / p20 for trust questions and optional lec01tech.html for threat-model notation. Scope is pointer-only unless the L14 plan separately authorizes teaching changes. Do not revise L14 during L01.
 - Six orphaned L01 figures remain intentionally; no deletion required for the refresh. Retention is the decision, not an unresolved approval blocker.
+
+
+## Lecture 01 round-2 approval — 2026-12-27
+- Child review-r2.md approves exact head 3959857307b407bf4de048a3b6ab345b8de402cd, content 0db0b1d6daccc09afc0f208b9198446f5ea9e4ea. All F01–F09 closed, 26 frames / 35.0 minutes. GitHub branch head independently verified.
+- Await child-log-only closeout pointer and path-boundary verification; then issue a separate parent integration order. No approved integration SHA or next-child baseline yet. Parent stays in-work.
+- This parent living-file update is to be copied on the parent branch at its next authorized checkpoint, not in the child's post-review closeout. L14 pointer dependency remains open for the scheduled L14 child.
+
+
+## L01 closeout and integration order — 2026-12-27
+- Verified child closeout d9c410d54cbc929f6aab271c6636d6c5da0263c6: one commit after reviewed 3959857, only child job.md/review-r2.md. Exact final record copies verified. Remote child head matches.
+- Remote parent head independently verified at cb0133b7946147170060e7d581e9c3068ce5b5b5. Parent plan-v4.md releases fast-forward integration only, with allowed parent-log/current-child-job refresh and parent work-r1 checkpoint report.
+- Parent remains in-work, round 0 of 3; administrative integration verification is not the final whole-course review round. No new teaching scope, approved integration SHA or L02 baseline yet.

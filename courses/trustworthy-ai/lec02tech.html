@@ -11,276 +11,414 @@
 <script defer src="../../reference/katex/contrib/auto-render.min.js"
   onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});"></script>
 <style>
+.t2-key { font-size: 1.25rem; color: var(--gray-text); margin-top: 6px; }
 .muted { color: var(--gray-text); }
 .def-card { background: var(--light); border-left: 5px solid var(--yonsei-blue); border-radius: 0 12px 12px 0; padding: 20px 26px; }
 .def-card h3 { color: var(--yonsei-blue); margin-bottom: 6px; }
-.demo-card { background: #f0f7f0; border-left: 5px solid var(--success); border-radius: 0 10px 10px 0; padding: 14px 22px; }
-.demo-card h3 { color: var(--success); margin-bottom: 4px; font-size: 1.2rem; text-transform: uppercase; letter-spacing: 0.06em; }
 .ta-algo { background: var(--light); border-left: 3px solid var(--yonsei-blue); border-radius: 0 10px 10px 0; padding: 16px 22px; }
 .ta-algo ol { margin: 0; padding-left: 0; list-style: none; counter-reset: step; }
 .ta-algo ol li { counter-increment: step; padding: 8px 0 8px 56px; position: relative; line-height: 1.45; }
 .ta-algo ol li::before { content: counter(step) "."; position: absolute; left: 12px; top: 8px; font-weight: 700; color: var(--yonsei-blue); width: 36px; text-align: right; }
 .ta-algo ol li + li { border-top: 1px solid var(--slate); }
 .cite-left { max-width: 92% !important; left: 28px !important; transform: none !important; text-align: left !important; bottom: 48px !important; }
+/* Tech supplement (prefix t2-): inline SVG exhibits, viewBox width = rendered width so <text> units are px. */
+.t2-fig { width: 100%; max-width: 1080px; margin: 6px auto 4px; }
+.t2-fig svg { width: 100%; height: auto; display: block; }
+.t2-fig + p { margin-top: 12px; }
 </style>
 </head>
 <body data-brand-logo="../../reference/kor-eng2.png">
 
 <div class="deck" id="deck">
 
-<!-- 1. Title -->
+<!-- S01. Title -->
 <div class="slide title-slide active" data-slide-id="S01">
   <img class="title-logo" src="../../reference/kor-eng2.png" alt="Yonsei University">
   <div class="pill pill-fill" style="margin-bottom:28px;">Lecture 2 · Technical Supplement</div>
-  <h1>Differential Privacy:<br>The Math</h1>
+  <h1>Differential Privacy</h1>
   <div class="divider"></div>
-  <p class="subtitle">Optional. Definitions, mechanisms, and DP-SGD</p>
+  <p class="subtitle">Optional formal detail: definitions, noise calibration, accounting</p>
   <div class="spacer-lg"></div>
   <p style="font-weight:500;font-size:1.8rem;">Albert No &nbsp;·&nbsp; Yonsei University</p>
   <p style="margin-top:6px;">Trustworthy AI · 2026</p>
 </div>
 
-<!-- 2. When to Use This -->
+<!-- S02. When to Use This -->
 <div class="slide" data-slide-id="S02">
   <h2>When to Use This</h2>
   <div class="divider"></div>
-  <p>The main lecture keeps the pictures. Here are the equations.</p>
-  <ul class="arrow">
-    <li>The exact $(\varepsilon,\delta)$ inequality and its parts</li>
-    <li>Sensitivity, Laplace, and Gaussian noise</li>
-    <li>DP-SGD: clip, add noise, and the accountant</li>
-  </ul>
-  <div class="highlight"><p>Skip this in the core session; return for the formal version.</p></div>
+  <p>Optional reading outside the 80-minute session; not homework.</p>
+  <div class="t2-fig">
+    <svg viewBox="0 0 1080 200" role="img" aria-label="Bridge from the main lecture to this supplement. Main lecture: two coins; observed 70 percent gives an estimate of 90 percent. This supplement: the exact inequality, noise calibration and accounting behind such claims.">
+      <rect x="20" y="20" width="440" height="160" rx="14" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/>
+      <text x="240" y="62" font-size="20" font-weight="700" fill="#003876" text-anchor="middle" letter-spacing="1.5">MAIN LECTURE: INTUITION</text>
+      <text x="240" y="110" font-size="25" fill="#1a1a1a" text-anchor="middle">Two coins: observed 70%</text>
+      <text x="240" y="146" font-size="25" fill="#1a1a1a" text-anchor="middle">gives estimate 90%</text>
+      <line x1="470" y1="100" x2="592" y2="100" stroke="#8a8f98" stroke-width="3"/>
+      <polygon points="590,92 606,100 590,108" fill="#8a8f98"/>
+      <rect x="620" y="20" width="440" height="160" rx="14" fill="#eef3f9" stroke="#003876" stroke-width="3"/>
+      <text x="840" y="62" font-size="20" font-weight="700" fill="#003876" text-anchor="middle" letter-spacing="1.5">HERE: FORMAL DETAIL</text>
+      <text x="840" y="110" font-size="25" fill="#1a1a1a" text-anchor="middle">Exact inequality, noise</text>
+      <text x="840" y="146" font-size="25" fill="#1a1a1a" text-anchor="middle">calibration, accounting</text>
+    </svg>
+  </div>
+  <p class="muted">Each frame states a result with its conditions.</p>
 </div>
 
-<!-- ============ SECTION 01 ============ -->
-<!-- 3. Divider 01 -->
-<div class="slide section-slide left" data-slide-id="S03">
-  <div class="section-num">01</div>
-  <h1>The Definition</h1>
-  <div class="divider"></div>
-  <p class="subtitle">Two worlds, one inequality</p>
-</div>
-
-<!-- 4. Neighboring Datasets -->
+<!-- S04. Neighboring Datasets: Two Relations -->
 <div class="slide" data-slide-id="S04">
-  <h2>Neighboring Datasets</h2>
+  <h2>Neighboring Datasets: Two Relations</h2>
   <div class="divider"></div>
-  <p>$D$ and $D'$ are <strong>neighbors</strong> if they differ in one person's record.</p>
-  <div class="math-block">$$D \sim D' \iff |D \,\triangle\, D'| = 1.$$</div>
-  <p class="muted">$\triangle$ = symmetric difference: add, remove, or replace one row.</p>
+  <p>$D$: a multiset of rows; a row is the declared unit, not a person.</p>
+  <div class="t2-fig">
+    <svg viewBox="0 0 1080 175" role="img" aria-label="Two-world exhibit. Dataset D has rows a, b, c. Add/remove neighbor: row c removed, leaving rows a and b. Replace neighbor: row c replaced by a different row c-prime.">
+      <text x="180" y="26" font-size="22" font-weight="700" fill="#003876" text-anchor="middle">D</text>
+      <rect x="80" y="40" width="200" height="38" rx="6" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="180" y="67" font-size="22" fill="#1a1a1a" text-anchor="middle">row a</text>
+      <rect x="80" y="84" width="200" height="38" rx="6" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="180" y="111" font-size="22" fill="#1a1a1a" text-anchor="middle">row b</text>
+      <rect x="80" y="128" width="200" height="38" rx="6" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="180" y="155" font-size="22" fill="#1a1a1a" text-anchor="middle">row c</text>
+      <text x="540" y="26" font-size="22" font-weight="700" fill="#003876" text-anchor="middle">add/remove neighbor</text>
+      <rect x="440" y="40" width="200" height="38" rx="6" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="540" y="67" font-size="22" fill="#1a1a1a" text-anchor="middle">row a</text>
+      <rect x="440" y="84" width="200" height="38" rx="6" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="540" y="111" font-size="22" fill="#1a1a1a" text-anchor="middle">row b</text>
+      <rect x="440" y="128" width="200" height="38" rx="6" fill="#ffffff" stroke="#8a8f98" stroke-width="2" stroke-dasharray="6 5"/><text x="540" y="155" font-size="22" fill="#6b7280" text-anchor="middle">row c removed</text>
+      <text x="900" y="26" font-size="22" font-weight="700" fill="#003876" text-anchor="middle">replace neighbor</text>
+      <rect x="800" y="40" width="200" height="38" rx="6" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="900" y="67" font-size="22" fill="#1a1a1a" text-anchor="middle">row a</text>
+      <rect x="800" y="84" width="200" height="38" rx="6" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="900" y="111" font-size="22" fill="#1a1a1a" text-anchor="middle">row b</text>
+      <rect x="800" y="128" width="200" height="38" rx="6" fill="#eef3f9" stroke="#003876" stroke-width="2.5"/><text x="900" y="155" font-size="22" font-weight="700" fill="#003876" text-anchor="middle">row c′ instead</text>
+    </svg>
+  </div>
+  <div class="math-block" style="margin: 8px 0;">$$\begin{aligned} \text{add/remove:}\quad &amp; D' = D \cup \{x\} \ \text{ or } \ D' = D \setminus \{x\} \\ \text{replace:}\quad &amp; D' = (D \setminus \{x\}) \cup \{x'\} \end{aligned}$$</div>
+  <p class="muted">Replace is not add/remove at distance 1: label which relation a result uses.</p>
 </div>
 
-<!-- 4b. What a reported epsilon depends on -->
+<!-- S05. What a Reported Epsilon Depends On -->
 <div class="slide" data-slide-id="S05">
   <h2>What a Reported $\varepsilon$ Depends On</h2>
   <div class="divider"></div>
-  <p>The same number means different things until four choices are fixed.</p>
-  <div class="def-card">
-    <h3>Unit and adjacency</h3>
-    <p><strong>Unit</strong> $u$: record, user, sequence, device-day. <strong>Add/remove</strong>: $D' = D \pm \{u\}$. <strong>Replace</strong>: $D' = D \setminus \{u\} \cup \{u'\}$. Replacing one unit is two add/remove steps, so a replace-$\varepsilon$ is at most $2\varepsilon$. Group privacy: a user with $k$ records under record-level pure DP is covered only at $k\varepsilon$.</p>
-  </div>
-  <div class="def-card">
-    <h3>Composition period and trust model</h3>
-    <p><strong>Period</strong>: over which releases the budget sums (once, per day, per feature). <strong>Central</strong>: curator holds $D$, noise added once, error $O(1/\varepsilon)$. <strong>Local</strong>: each $u$ randomizes its own report, no trusted party; a count's error grows like $\sqrt n$ (randomized-response slide), against $O(1/\varepsilon)$ centrally.</p>
-  </div>
-  <p class="muted">Apple: local, per-donation-per-day-per-feature. Census 2020: central, per-person, once. Not comparable.</p>
-  <div class="cite cite-left">Group privacy: Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em>, Thm. 2.2 (pure DP). Local error: the Randomized Response slides in this deck.</div>
+  <p>Read a reported $(\varepsilon,\delta)$ together with its scope record.</p>
+  <table>
+    <tr><th>Field</th><th>Declares</th></tr>
+    <tr><td>Protected unit</td><td>one row, one user, one sequence…</td></tr>
+    <tr><td>Adjacency</td><td>add/remove or replace one unit</td></tr>
+    <tr><td>Release / trust model</td><td>who sees raw data: central or local</td></tr>
+    <tr><td>Accounting scope</td><td>which releases, over what period</td></tr>
+  </table>
+  <p class="muted" style="margin-top: 10px;">Same $\varepsilon$, different record: a different claim.</p>
+  <div class="cite cite-left">Near, Darais, Lefkovitz and Howarth, NIST SP 800-226 (2025): evaluating a DP guarantee; §2.4 “The Unit of Privacy”.</div>
 </div>
 
-<!-- 5. (eps,delta)-DP -->
+<!-- S06. (epsilon, delta)-Differential Privacy -->
 <div class="slide" data-slide-id="S06">
   <h2>$(\varepsilon,\delta)$-Differential Privacy</h2>
   <div class="divider"></div>
+  <p>Declared symmetric neighbor relation: $D \sim D'$.</p>
+  <p>Parameters: $\varepsilon \ge 0$ and $0 \le \delta \lt 1$.</p>
   <div class="def-card">
     <h3>Definition</h3>
-    <p>A randomized $M$ is $(\varepsilon,\delta)$-DP if for all neighbors $D \sim D'$ and every measurable $S \subseteq \mathrm{range}(M)$:</p>
-    <div class="math-block">$$\Pr[M(D) \in S] \;\le\; e^{\varepsilon}\,\Pr[M(D') \in S] \;+\; \delta.$$</div>
+    <p>Randomized $M$ is $(\varepsilon,\delta)$-DP if, for all $D \sim D'$ and all measurable events $A$:</p>
+    <div class="math-block" style="margin: 8px 0;">$$\Pr[M(D) \in A] \;\le\; e^{\varepsilon}\,\Pr[M(D') \in A] \;+\; \delta.$$</div>
   </div>
-  <p class="muted">$\delta = 0$ gives <strong>pure</strong> $\varepsilon$-DP.</p>
-  <div class="cite cite-left">$\varepsilon$-DP: Dwork, McSherry, Nissim, and Smith, TCC 2006. $(\varepsilon,\delta)$ relaxation: Dwork, Kenthapadi, McSherry, Mironov, and Naor, EUROCRYPT 2006.</div>
+  <p class="muted">Probability over $M$'s randomness only; datasets held fixed.</p>
+  <p>$\delta = 0$ gives <strong>pure</strong> $\varepsilon$-DP.</p>
+  <div class="cite cite-left">Dwork and Roth, <em>The Algorithmic Foundations of Differential Privacy</em> (2014), §2.3, Definition 2.4.</div>
 </div>
 
-<!-- 6. Reading eps and e^eps -->
+<!-- S07. The Budget epsilon and Multiplier e^epsilon -->
 <div class="slide" data-slide-id="S07">
   <h2>The Budget $\varepsilon$ and Multiplier $e^{\varepsilon}$</h2>
   <div class="divider"></div>
-  <p>Rearranged, the definition bounds a <strong>log-odds ratio</strong>.</p>
-  <div class="math-block">$$\left|\log \frac{\Pr[M(D) \in S]}{\Pr[M(D') \in S]}\right| \;\le\; \varepsilon \quad (\delta = 0).$$</div>
-  <p>$\varepsilon = 1 \Rightarrow e^{\varepsilon} \approx 2.7$: any outcome's odds shift by at most $2.7\times$.</p>
+  <p>Pure DP, one event $A$ held fixed in both worlds (relation symmetric):</p>
+  <div class="math-block">$$\begin{gathered} e^{-\varepsilon}\Pr[M(D') \in A] \;\le\; \Pr[M(D) \in A] \;\le\; e^{\varepsilon}\Pr[M(D') \in A] \\ \text{both positive:}\quad \left|\ln \frac{\Pr[M(D) \in A]}{\Pr[M(D') \in A]}\right| \le \varepsilon \end{gathered}$$</div>
+  <p>A <strong>log probability ratio</strong>, not log-odds.</p>
+  <p>$\varepsilon = 1$: the event's probability changes by at most $e \approx 2.72\times$.</p>
+  <p class="muted">Not a probability of identifying a person.</p>
+  <div class="cite cite-left">Dwork and Roth (2014), §2.3, Definition 2.4 with $\delta = 0$.</div>
 </div>
 
-<!-- 7. The role of delta -->
+<!-- S08. What delta Buys: Additive Slack -->
 <div class="slide" data-slide-id="S08">
-  <h2>What $\delta$ Buys</h2>
+  <h2>What $\delta$ Buys: Additive Slack</h2>
   <div class="divider"></div>
-  <p>$\delta$ is an additive slack: a small probability the $e^{\varepsilon}$ bound fails.</p>
-  <ul class="arrow">
-    <li>Lets an $\varepsilon$-bound break on a rare outcome set</li>
-    <li>Needed to use Gaussian noise (unbounded tails)</li>
-    <li>Rule of thumb: $\delta \ll 1/n$ for $n$ people</li>
-  </ul>
-  <p class="muted">A useful $\delta$ is cryptographically small, not merely "small".</p>
+  <p>Same inequality: $\delta$ adds a fixed amount to every event's bound.</p>
+  <div class="math-block">$$\Pr[M(D) \in A] \;\le\; e^{\varepsilon}\,\Pr[M(D') \in A] \;+\; \delta$$<p class="t2-key">$e^{\varepsilon}$: multiplier · $\delta$: additive slack</p></div>
+  <p>Not, in general, the chance that the $e^{\varepsilon}$ cap fails.</p>
+  <p class="muted">Unbounded noise alone does not force $\delta \gt 0$: Laplace noise is unbounded and gives pure DP.</p>
+  <div class="cite cite-left">Dwork and Roth (2014), Definition 2.4 (§2.3) and Theorem 3.6 (§3.3).</div>
 </div>
 
-<!-- 8. Post-processing (proof sketch) -->
+<!-- S09. Post-Processing -->
 <div class="slide" data-slide-id="S09">
   <h2>Post-Processing</h2>
   <div class="divider"></div>
-  <p>Any $f$ applied to a DP output <strong>stays</strong> DP.</p>
-  <div class="def-card">
-    <h3>Claim + one-line proof</h3>
-    <p>If $M$ is $(\varepsilon,\delta)$-DP, so is $f \circ M$. For any $T$, let $S = f^{-1}(T)$; then</p>
-    <div class="math-block">$$\Pr[f(M(D)) \in T] = \Pr[M(D) \in S] \le e^{\varepsilon}\Pr[M(D') \in S] + \delta.$$</div>
+  <p>Any $f$ that sees only the protected output stays $(\varepsilon,\delta)$-DP.</p>
+  <div class="t2-fig">
+    <svg viewBox="0 0 1080 190" role="img" aria-label="Release diagram: data D goes into mechanism M, which releases output Y; f takes Y and fixed public context and returns f of Y. A crossed dashed path marks that f has no new access to D.">
+      <text x="740" y="22" font-size="21" fill="#6b7280" text-anchor="middle">public, fixed context</text>
+      <line x1="740" y1="30" x2="740" y2="54" stroke="#8a8f98" stroke-width="2.5"/><polygon points="733,50 740,62 747,50" fill="#8a8f98"/>
+      <rect x="10" y="64" width="160" height="60" rx="10" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="90" y="102" font-size="24" fill="#1a1a1a" text-anchor="middle">data D</text>
+      <line x1="172" y1="94" x2="220" y2="94" stroke="#8a8f98" stroke-width="3"/><polygon points="218,86 232,94 218,102" fill="#8a8f98"/>
+      <rect x="234" y="64" width="180" height="60" rx="10" fill="#eef3f9" stroke="#003876" stroke-width="2.5"/><text x="324" y="102" font-size="24" font-weight="700" fill="#003876" text-anchor="middle">M (DP)</text>
+      <line x1="416" y1="94" x2="464" y2="94" stroke="#8a8f98" stroke-width="3"/><polygon points="462,86 476,94 462,102" fill="#8a8f98"/>
+      <rect x="478" y="64" width="180" height="60" rx="10" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="568" y="102" font-size="24" fill="#1a1a1a" text-anchor="middle">output Y</text>
+      <line x1="660" y1="94" x2="664" y2="94" stroke="#8a8f98" stroke-width="3"/>
+      <rect x="670" y="64" width="140" height="60" rx="10" fill="#ffffff" stroke="#003876" stroke-width="2.5"/><text x="740" y="102" font-size="24" font-weight="700" fill="#003876" text-anchor="middle">f</text>
+      <line x1="812" y1="94" x2="860" y2="94" stroke="#8a8f98" stroke-width="3"/><polygon points="858,86 872,94 858,102" fill="#8a8f98"/>
+      <rect x="874" y="64" width="196" height="60" rx="10" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="972" y="102" font-size="24" fill="#1a1a1a" text-anchor="middle">release f(Y)</text>
+      <path d="M90,126 Q420,190 740,126" fill="none" stroke="#b03a2e" stroke-width="2.5" stroke-dasharray="8 6"/>
+      <text x="415" y="164" font-size="30" font-weight="700" fill="#b03a2e" text-anchor="middle">×</text>
+      <text x="440" y="186" font-size="21" fill="#b03a2e" text-anchor="start">no new private query of D</text>
+    </svg>
   </div>
-  <p class="muted">The preimage $S$ inherits the guarantee. No extra budget spent.</p>
+  <p>Proof, deterministic $f$: for any event $T$ take $S = f^{-1}(T)$.</p>
+  <div class="math-block" style="margin: 6px 0; padding: 12px 28px;">$$\Pr[f(M(D)) \in T] = \Pr[M(D) \in S] \le e^{\varepsilon}\Pr[M(D') \in S] + \delta$$</div>
+  <p class="muted">Randomized $f$ also allowed, if its randomness is independent of the data.</p>
+  <div class="cite cite-left">Dwork and Roth (2014), §2.3, Proposition 2.1.</div>
 </div>
 
-<!-- ============ SECTION 02 ============ -->
-<!-- 9. Divider 02 -->
-<div class="slide section-slide left" data-slide-id="S10">
-  <div class="section-num">02</div>
-  <h1>Mechanisms</h1>
-  <div class="divider"></div>
-  <p class="subtitle">Calibrating noise to sensitivity</p>
-</div>
-
-<!-- 10. Sensitivity -->
+<!-- S11. Sensitivity Under a Declared Relation -->
 <div class="slide" data-slide-id="S11">
-  <h2>Sensitivity $\Delta q$</h2>
+  <h2>Sensitivity Under a Declared Relation</h2>
   <div class="divider"></div>
-  <p>How much can one person move a query $q$? Take the worst case over neighbors.</p>
-  <div class="math-block">$$\Delta q \;=\; \max_{D \sim D'} \; \lVert q(D) - q(D') \rVert.$$</div>
-  <p>A count has $\Delta q = 1$; $\ell_1$ norm gives Laplace, $\ell_2$ gives Gaussian.</p>
+  <p>Worst change of query $f$ over neighbors, in a named norm:</p>
+  <div class="math-block" style="margin: 8px 0;">$$\Delta_k f = \max_{D \sim D'} \lVert f(D) - f(D') \rVert_k, \qquad k = 1 \text{ (Laplace)}, \;\; k = 2 \text{ (Gaussian)}$$</div>
+  <p>Example: count rows with a fixed property; add/remove one row.</p>
+  <div class="math-block" style="margin: 8px 0;">$$f(D) = \#\{x \in D : x \text{ has the property}\} \quad\Rightarrow\quad |f(D) - f(D')| \le 1$$</div>
+  <p class="muted">So $\Delta_1 f = \Delta_2 f \le 1$ for add/remove rows; the unit is a row, not a person.</p>
+  <div class="cite cite-left">Dwork and Roth (2014), §3.3, Definition 3.1 ($\ell_1$); Appendix A ($\ell_2$, Gaussian).</div>
 </div>
 
-<!-- 11. Laplace mechanism -->
+<!-- S12. The Laplace Mechanism -->
 <div class="slide" data-slide-id="S12">
   <h2>The Laplace Mechanism</h2>
   <div class="divider"></div>
-  <p>Add $\ell_1$-calibrated Laplace noise; this gives <strong>pure</strong> $\varepsilon$-DP.</p>
-  <div class="math-block">$$M(D) = q(D) + \mathrm{Lap}\!\left(\frac{\Delta q}{\varepsilon}\right), \qquad p(z) \propto e^{-\varepsilon|z|/\Delta q}.$$</div>
-  <p class="muted">Scale $b = \Delta q / \varepsilon$: smaller $\varepsilon$ or bigger $\Delta q$ ⇒ wider noise.</p>
-  <div class="cite cite-left">Dwork, McSherry, Nissim, and Smith, "Calibrating Noise to Sensitivity", TCC 2006.</div>
+  <p>Scalar $f$ with $\Delta = \Delta_1 f \gt 0$ and $\varepsilon \gt 0$: pure $\varepsilon$-DP for the declared relation.</p>
+  <div class="math-block" style="margin: 8px 0;">$$M(D) = f(D) + Z, \qquad Z \sim \mathrm{Lap}(b), \qquad b = \frac{\Delta}{\varepsilon}, \qquad p_Z(z) = \frac{1}{2b}e^{-|z|/b}$$</div>
+  <div class="t2-fig">
+    <svg viewBox="0 0 1080 235" role="img" aria-label="Schematic Laplace densities centred at f of D: a narrow peaked curve for a small scale b and a wider, lower curve for a larger scale b, which comes from a smaller epsilon or a larger sensitivity.">
+      <path d="M140.0,196.0 L148.3,195.8 L156.7,195.5 L165.0,195.2 L173.3,194.9 L181.7,194.6 L190.0,194.2 L198.3,193.8 L206.7,193.4 L215.0,193.0 L223.3,192.6 L231.7,192.1 L240.0,191.6 L248.3,191.0 L256.7,190.4 L265.0,189.8 L273.3,189.2 L281.7,188.5 L290.0,187.7 L298.3,186.9 L306.7,186.1 L315.0,185.2 L323.3,184.2 L331.7,183.2 L340.0,182.1 L348.3,181.0 L356.7,179.8 L365.0,178.5 L373.3,177.1 L381.7,175.6 L390.0,174.0 L398.3,172.4 L406.7,170.6 L415.0,168.7 L423.3,166.7 L431.7,164.5 L440.0,162.2 L448.3,159.8 L456.7,157.2 L465.0,154.4 L473.3,151.5 L481.7,148.3 L490.0,145.0 L498.3,141.5 L506.7,137.7 L515.0,133.7 L523.3,129.4 L531.7,124.8 L540.0,120.0 L548.3,124.8 L556.7,129.4 L565.0,133.7 L573.3,137.7 L581.7,141.5 L590.0,145.0 L598.3,148.3 L606.7,151.5 L615.0,154.4 L623.3,157.2 L631.7,159.8 L640.0,162.2 L648.3,164.5 L656.7,166.7 L665.0,168.7 L673.3,170.6 L681.7,172.4 L690.0,174.0 L698.3,175.6 L706.7,177.1 L715.0,178.5 L723.3,179.8 L731.7,181.0 L740.0,182.1 L748.3,183.2 L756.7,184.2 L765.0,185.2 L773.3,186.1 L781.7,186.9 L790.0,187.7 L798.3,188.5 L806.7,189.2 L815.0,189.8 L823.3,190.4 L831.7,191.0 L840.0,191.6 L848.3,192.1 L856.7,192.6 L865.0,193.0 L873.3,193.4 L881.7,193.8 L890.0,194.2 L898.3,194.6 L906.7,194.9 L915.0,195.2 L923.3,195.5 L931.7,195.8 L940.0,196.0" fill="none" stroke="#8a8f98" stroke-width="3.5"/>
+      <path d="M140.0,199.6 L148.3,199.6 L156.7,199.5 L165.0,199.4 L173.3,199.3 L181.7,199.3 L190.0,199.2 L198.3,199.0 L206.7,198.9 L215.0,198.8 L223.3,198.6 L231.7,198.4 L240.0,198.2 L248.3,198.0 L256.7,197.7 L265.0,197.4 L273.3,197.1 L281.7,196.7 L290.0,196.2 L298.3,195.7 L306.7,195.2 L315.0,194.5 L323.3,193.8 L331.7,193.0 L340.0,192.0 L348.3,191.0 L356.7,189.8 L365.0,188.4 L373.3,186.9 L381.7,185.1 L390.0,183.1 L398.3,180.9 L406.7,178.3 L415.0,175.5 L423.3,172.2 L431.7,168.5 L440.0,164.3 L448.3,159.5 L456.7,154.2 L465.0,148.1 L473.3,141.1 L481.7,133.3 L490.0,124.4 L498.3,114.4 L506.7,103.0 L515.0,90.0 L523.3,75.4 L531.7,58.8 L540.0,40.0 L548.3,58.8 L556.7,75.4 L565.0,90.0 L573.3,103.0 L581.7,114.4 L590.0,124.4 L598.3,133.3 L606.7,141.1 L615.0,148.1 L623.3,154.2 L631.7,159.5 L640.0,164.3 L648.3,168.5 L656.7,172.2 L665.0,175.5 L673.3,178.3 L681.7,180.9 L690.0,183.1 L698.3,185.1 L706.7,186.9 L715.0,188.4 L723.3,189.8 L731.7,191.0 L740.0,192.0 L748.3,193.0 L756.7,193.8 L765.0,194.5 L773.3,195.2 L781.7,195.7 L790.0,196.2 L798.3,196.7 L806.7,197.1 L815.0,197.4 L823.3,197.7 L831.7,198.0 L840.0,198.2 L848.3,198.4 L856.7,198.6 L865.0,198.8 L873.3,198.9 L881.7,199.0 L890.0,199.2 L898.3,199.3 L906.7,199.3 L915.0,199.4 L923.3,199.5 L931.7,199.6 L940.0,199.6" fill="none" stroke="#003876" stroke-width="3.5"/>
+      <line x1="120" y1="200" x2="960" y2="200" stroke="#1a1a1a" stroke-width="2"/>
+      <line x1="540" y1="200" x2="540" y2="210" stroke="#1a1a1a" stroke-width="2"/>
+      <text x="540" y="232" font-size="22" fill="#1a1a1a" text-anchor="middle">f(D)</text>
+      <text x="580" y="50" font-size="22" font-weight="700" fill="#003876" text-anchor="start">small b</text>
+      <text x="720" y="128" font-size="22" font-weight="700" fill="#6b7280" text-anchor="start">larger b:</text>
+      <text x="720" y="156" font-size="22" fill="#6b7280" text-anchor="start">smaller ε or larger Δ</text>
+    </svg>
+  </div>
+  <div class="cite cite-left">Dwork and Roth (2014), §3.3, Definition 3.3 and Theorem 3.6. Curves schematic (illustrative scales).</div>
 </div>
 
-<!-- 12. Why Laplace is eps-DP -->
+<!-- S13. Why Laplace Works -->
 <div class="slide" data-slide-id="S13">
   <h2>Why Laplace Works</h2>
   <div class="divider"></div>
-  <p>The density ratio at any output is bounded by the triangle inequality.</p>
-  <div class="math-block">$$\frac{p_D(z)}{p_{D'}(z)} = e^{-\frac{\varepsilon}{\Delta q}\left(|z - q(D)| - |z - q(D')|\right)} \;\le\; e^{\varepsilon}.$$</div>
-  <p class="muted">Since $\lVert q(D) - q(D')\rVert_1 \le \Delta q$, the exponent never exceeds $\varepsilon$.</p>
+  <p>Recall: $|f(D) - f(D')| \le \Delta$ for every $D \sim D'$. Fix an output $z$.</p>
+  <div class="math-block" style="margin: 8px 0;">$$\begin{aligned} \frac{p_{M(D)}(z)}{p_{M(D')}(z)} &amp;= \exp\!\Big(\tfrac{\varepsilon}{\Delta}\big(|z - f(D')| - |z - f(D)|\big)\Big) \\ &amp;\le \exp\!\Big(\tfrac{\varepsilon}{\Delta}\,|f(D) - f(D')|\Big) &amp;&amp; \text{(triangle inequality)} \\ &amp;\le e^{\varepsilon} \end{aligned}$$</div>
+  <p>Integrate over any event $A$: &nbsp;$\Pr[M(D) \in A] \le e^{\varepsilon}\Pr[M(D') \in A]$.</p>
+  <div class="cite cite-left">Dwork and Roth (2014), §3.3, proof of Theorem 3.6.</div>
 </div>
 
-<!-- 13. Gaussian mechanism -->
+<!-- S14. The Gaussian Mechanism: A Sufficient Condition -->
 <div class="slide" data-slide-id="S14">
-  <h2>The Gaussian Mechanism</h2>
+  <h2>The Gaussian Mechanism: A Sufficient Condition</h2>
   <div class="divider"></div>
-  <p>Add $\ell_2$-calibrated Gaussian noise; this gives $(\varepsilon,\delta)$-DP.</p>
-  <div class="math-block">$$M(D) = q(D) + \mathcal{N}\!\left(0,\; \sigma^2 I\right), \qquad \sigma \;\ge\; \frac{\Delta_2 q \,\sqrt{2\ln(1.25/\delta)}}{\varepsilon}.$$</div>
-  <p class="muted">Unbounded tails force $\delta &gt; 0$; the workhorse inside private deep learning.</p>
-  <div class="cite cite-left">Dwork and Roth, "The Algorithmic Foundations of Differential Privacy", 2014.</div>
+  <div class="def-card">
+    <h3>Theorem A.1 (Dwork and Roth, 2014)</h3>
+    <p>Assume $0 \lt \varepsilon \lt 1$ and $0 \lt \delta \lt 1$.</p>
+    <p>Choose a constant $c$ with $c^2 \gt 2\ln(1.25/\delta)$.</p>
+    <div class="math-block" style="margin: 8px 0;">$$M(D) = f(D) + Z, \quad Z \sim \mathcal{N}(0, \sigma^2 I), \quad \sigma \ge \frac{c\,\Delta_2 f}{\varepsilon} \;\Rightarrow\; (\varepsilon,\delta)\text{-DP}$$</div>
+  </div>
+  <p>Isotropic noise: independent coordinates, each with standard deviation $\sigma$.</p>
+  <p class="muted">Classical sufficient bound: not optimal, not stated for $\varepsilon \ge 1$.</p>
+  <div class="cite cite-left">Dwork and Roth (2014), Appendix A, Theorem A.1.</div>
 </div>
 
-<!-- 14. Randomized response recovery -->
-<div class="slide" data-slide-id="S15">
-  <h2>Randomized Response, Formally</h2>
+<!-- S15a. Randomized Response: Pure Epsilon = ln 3 -->
+<div class="slide" data-slide-id="S15a">
+  <h2>Randomized Response: Pure $\varepsilon = \ln 3$</h2>
   <div class="divider"></div>
-  <p>Answer truthfully w.p. $\tfrac12$; else flip a fair coin. Privacy and de-biasing:</p>
-  <div class="math-block">$$\varepsilon = \ln\frac{\Pr[\text{yes}\mid\text{true yes}]}{\Pr[\text{yes}\mid\text{true no}]} = \ln 3, \qquad \Pr[\text{yes}] = \tfrac12 p + \tfrac14.$$</div>
-  <p>Observe $70\%$ yes ⇒ solve $0.70 = \tfrac12 p + \tfrac14$ ⇒ true rate $p = 0.90$.</p>
-  <div class="cite cite-left">Warner, "Randomized Response", JASA 1965.</div>
+  <p>Coin 1 heads: tell the truth. Tails: coin 2 picks yes or no.</p>
+  <div class="t2-fig">
+    <svg viewBox="0 0 1080 190" role="img" aria-label="Channel diagram. True yes is reported yes with probability three quarters and no with probability one quarter. True no is reported yes with probability one quarter and no with probability three quarters.">
+      <rect x="150" y="20" width="200" height="52" rx="10" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="250" y="54" font-size="24" fill="#1a1a1a" text-anchor="middle">true yes</text>
+      <rect x="150" y="118" width="200" height="52" rx="10" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="250" y="152" font-size="24" fill="#1a1a1a" text-anchor="middle">true no</text>
+      <rect x="730" y="20" width="200" height="52" rx="10" fill="#eef3f9" stroke="#003876" stroke-width="2.5"/><text x="830" y="54" font-size="24" fill="#003876" font-weight="700" text-anchor="middle">report yes</text>
+      <rect x="730" y="118" width="200" height="52" rx="10" fill="#eef3f9" stroke="#003876" stroke-width="2.5"/><text x="830" y="152" font-size="24" fill="#003876" font-weight="700" text-anchor="middle">report no</text>
+      <line x1="352" y1="46" x2="728" y2="46" stroke="#003876" stroke-width="5"/>
+      <line x1="352" y1="144" x2="728" y2="144" stroke="#003876" stroke-width="5"/>
+      <line x1="352" y1="56" x2="728" y2="134" stroke="#8a8f98" stroke-width="2.5"/>
+      <line x1="352" y1="134" x2="728" y2="56" stroke="#8a8f98" stroke-width="2.5"/>
+      <text x="540" y="34" font-size="24" font-weight="700" fill="#003876" text-anchor="middle">3/4</text>
+      <text x="540" y="174" font-size="24" font-weight="700" fill="#003876" text-anchor="middle">3/4</text>
+      <text x="385" y="90" font-size="22" fill="#6b7280" text-anchor="middle">1/4</text>
+      <text x="385" y="114" font-size="22" fill="#6b7280" text-anchor="middle">1/4</text>
+    </svg>
+  </div>
+  <div class="math-block" style="margin: 6px 0; padding: 12px 28px;">$$\frac{\Pr[\text{yes} \mid \text{true yes}]}{\Pr[\text{yes} \mid \text{true no}]} = \frac{3/4}{1/4} = 3 \quad\Rightarrow\quad \varepsilon = \ln 3$$</div>
+  <p class="muted">Local: one respondent's two inputs compared; same ratio for “no” reports.</p>
+  <div class="cite cite-left">Dwork and Roth (2014), §3.2, Claim 3.5.</div>
 </div>
 
-<!-- 14b. Randomized response: privacy vs accuracy -->
-<div class="slide" data-slide-id="S16">
-  <h2>Randomized Response: Privacy vs Accuracy</h2>
+<!-- S15b. Observed .70 Gives Estimate .90 -->
+<div class="slide" data-slide-id="S15b">
+  <h2>Observed .70 Gives an Estimate of .90</h2>
   <div class="divider"></div>
-  <p>General coin: truth w.p. $q$, else a fair coin. With $n$ respondents and true rate $p$:</p>
-  <div class="math-block">$$\varepsilon(q) = \ln\frac{1+q}{1-q}, \qquad r := \Pr[\text{yes}] = qp + \tfrac{1-q}{2}, \qquad \hat p = \frac{\bar y - (1-q)/2}{q}.$$</div>
-  <div class="math-block" style="margin: 8px 0;">$$\mathrm{SE}(\hat p) = \frac{1}{q}\sqrt{\frac{r(1-r)}{n}} \;\le\; \frac{1}{2q\sqrt n}, \qquad q = \tanh(\varepsilon/2).$$</div>
-  <p class="muted">$\hat p$ is unbiased. Small $\varepsilon$ ⇒ small $q$ ⇒ error grows like $1/\varepsilon$; sample size buys it back like $1/\sqrt n$.</p>
+  <div class="math-block" style="margin: 8px 0;">$$\begin{aligned} r &amp;= \tfrac12 p + \tfrac14 &amp;&amp; \text{expected share of yes reports} \\ \hat p &amp;= 2(\hat r - 0.25) &amp;&amp; \text{estimate from observed share } \hat r \end{aligned}$$</div>
+  <div class="t2-fig">
+    <svg viewBox="0 0 1080 140" role="img" aria-label="Worked steps: observed share 0.70; subtract the 0.25 baseline to get 0.45; double to get the estimate 0.90.">
+      <rect x="20" y="30" width="270" height="96" rx="12" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/>
+      <text x="155" y="66" font-size="21" font-weight="700" fill="#6b7280" text-anchor="middle" letter-spacing="1">OBSERVED SHARE</text>
+      <text x="155" y="106" font-size="30" fill="#1a1a1a" text-anchor="middle">.70</text>
+      <text x="345" y="22" font-size="22" fill="#6b7280" text-anchor="middle">− .25</text>
+      <line x1="294" y1="78" x2="384" y2="78" stroke="#8a8f98" stroke-width="3"/><polygon points="382,70 396,78 382,86" fill="#8a8f98"/>
+      <rect x="400" y="30" width="270" height="96" rx="12" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/>
+      <text x="535" y="66" font-size="21" font-weight="700" fill="#6b7280" text-anchor="middle" letter-spacing="1">BASELINE REMOVED</text>
+      <text x="535" y="106" font-size="30" fill="#1a1a1a" text-anchor="middle">.45</text>
+      <text x="725" y="22" font-size="22" fill="#6b7280" text-anchor="middle">× 2</text>
+      <line x1="674" y1="78" x2="764" y2="78" stroke="#8a8f98" stroke-width="3"/><polygon points="762,70 776,78 762,86" fill="#8a8f98"/>
+      <rect x="780" y="30" width="280" height="96" rx="12" fill="#eef3f9" stroke="#003876" stroke-width="3"/>
+      <text x="920" y="66" font-size="21" font-weight="700" fill="#003876" text-anchor="middle" letter-spacing="1">ESTIMATE</text>
+      <text x="920" y="106" font-size="30" font-weight="700" fill="#003876" text-anchor="middle">.90</text>
+    </svg>
+  </div>
+  <p>Observed $\hat r = .70$ gives estimate $\hat p = .90$, not the true $p$.</p>
+  <p class="muted">$\hat r$ varies from survey to survey; so does $\hat p$.</p>
+  <div class="cite cite-left">Elementary calculation for the two-fair-coin protocol of Dwork and Roth (2014), §3.2. Illustrative numbers.</div>
 </div>
 
-<!-- ============ SECTION 03 ============ -->
-<!-- 15. Divider 03 -->
-<div class="slide section-slide left" data-slide-id="S17">
-  <div class="section-num">03</div>
-  <h1>Private Learning</h1>
+<!-- S16a. General Truthful-Branch Chance q -->
+<div class="slide" data-slide-id="S16a">
+  <h2>General Truthful-Branch Chance $q$</h2>
   <div class="divider"></div>
-  <p class="subtitle">DP-SGD and composition</p>
+  <p>Truthful branch with chance $q$, where $0 \lt q \lt 1$; otherwise a fair coin.</p>
+  <div class="math-block" style="margin: 8px 0;">$$\begin{aligned} r &amp;= q\,p + \tfrac{1-q}{2} &amp;&amp; \text{expected yes share} \\ \hat p &amp;= \frac{\hat r - (1-q)/2}{q} &amp;&amp; \text{estimate from observed } \hat r \\ \varepsilon &amp;= \ln\frac{1+q}{1-q} &amp;&amp; \text{pure DP} \end{aligned}$$</div>
+  <p>Setting $q = .5$ gives $r = \tfrac12 p + \tfrac14$ and $\varepsilon = \ln 3$.</p>
+  <p class="muted">$q = 0$: no information about $p$. $q = 1$: no finite pure-DP bound.</p>
 </div>
 
-<!-- 16. DP-SGD algorithm -->
-<div class="slide" data-slide-id="S18">
-  <h2>DP-SGD</h2>
+<!-- S16b. Sampling Uncertainty in the Estimate -->
+<div class="slide" data-slide-id="S16b">
+  <h2>Sampling Uncertainty in the Estimate</h2>
   <div class="divider"></div>
-  <p>Bound each example's influence, then hide it under noise.</p>
-  <div class="ta-algo" style="max-width:940px; margin:16px auto;">
+  <p>Model: $n \ge 1$ fresh, independent respondents (not a fixed cohort), each true yes with chance $p$.</p>
+  <div class="math-block" style="margin: 6px 0; padding: 12px 28px;">$$\mathrm{SE}(\hat p) = \frac{1}{q}\sqrt{\frac{r(1-r)}{n}} \;\le\; \frac{1}{2q\sqrt{n}}$$</div>
+  <table>
+    <tr><th>Respondents</th><th>Standard error</th></tr>
+    <tr><td>$n = 100$</td><td>$\approx 0.092$</td></tr>
+    <tr><td>$n = 1{,}000$</td><td>$\approx 0.029$</td></tr>
+  </table>
+  <p class="muted" style="margin-top: 10px;">Table: $p = .9$, $q = .5$, so $r = .7$. Bound uses $r(1-r) \le \tfrac14$.</p>
+  <div class="cite cite-left">Elementary calculation under the stated model (independent Bernoulli respondents, independent coins). Illustrative numbers.</div>
+</div>
+
+<!-- S18a. DP-SGD: Setup Before Any Total Epsilon -->
+<div class="slide" data-slide-id="S18a">
+  <h2>DP-SGD: Setup Before Any Total $\varepsilon$</h2>
+  <div class="divider"></div>
+  <table>
+    <tr><td>$C$</td><td>clip bound on each example's gradient norm</td></tr>
+    <tr><td>$\sigma$</td><td>noise multiplier: noise std $\sigma C$ on the sum</td></tr>
+    <tr><td>$\eta_t$</td><td>learning rate at step $t$</td></tr>
+    <tr><td>$L/N$</td><td>chance each example joins a lot; $L$ = expected lot size</td></tr>
+    <tr><td>$T$</td><td>number of steps</td></tr>
+  </table>
+  <p>Unit: one training example, not automatically one user.</p>
+  <p class="muted">Accounting assumes this sampling; other batching needs its own analysis.</p>
+  <div class="cite cite-left">Abadi et al., “Deep Learning with Differential Privacy”, ACM CCS 2016, §3.1, Algorithm 1 and “Lots”.</div>
+</div>
+
+<!-- S18b. DP-SGD: One Step (Algorithm 1) -->
+<div class="slide" data-slide-id="S18b">
+  <h2>DP-SGD: One Step (Algorithm 1)</h2>
+  <div class="divider"></div>
+  <div class="ta-algo" style="max-width:1000px; margin:8px auto;">
     <ol>
-      <li>Per-example gradient $g_i = \nabla_\theta \ell(\theta, x_i)$.</li>
-      <li>Clip: $\bar g_i = g_i / \max\!\left(1, \lVert g_i \rVert_2 / C\right)$.</li>
-      <li>Add noise: $\tilde g = \tfrac{1}{B}\big(\sum_i \bar g_i + \mathcal{N}(0,\, \sigma^2 C^2 I)\big)$.</li>
-      <li>Step $\theta \leftarrow \theta - \eta\,\tilde g$; the accountant updates $\varepsilon$.</li>
+      <li>Sample lot $L_t$: each example with probability $L/N$.</li>
+      <li>Gradient: $g_t(x_i) = \nabla_\theta \mathcal{L}(\theta_t, x_i)$ for each $i \in L_t$.</li>
+      <li>Clip: $\bar g_t(x_i) = g_t(x_i) \big/ \max\!\big(1, \lVert g_t(x_i)\rVert_2 / C\big)$.</li>
+      <li>Noise the sum, divide by expected $L$: $\tilde g_t = \tfrac{1}{L}\big(\textstyle\sum_i \bar g_t(x_i) + \mathcal{N}(0, \sigma^2 C^2 I)\big)$.</li>
+      <li>Step: $\theta_{t+1} = \theta_t - \eta_t\,\tilde g_t$.</li>
     </ol>
   </div>
-  <div class="cite cite-left">Abadi, Chu, Goodfellow, McMahan, Mironov, Talwar, and Zhang, "Deep Learning with Differential Privacy", ACM CCS 2016.</div>
+  <p class="muted">Noise std $\sigma C$ on the sum, $\sigma C / L$ after dividing; a total $\varepsilon$ needs an accountant.</p>
+  <div class="cite cite-left">Abadi et al., ACM CCS 2016, §3.1, Algorithm 1.</div>
 </div>
 
-<!-- 17. Why clip, why noise -->
+<!-- S19. Clipping Bounds the Sum's Sensitivity -->
 <div class="slide" data-slide-id="S19">
-  <h2>Clip Sets the Sensitivity</h2>
+  <h2>Clipping Bounds the Sum's Sensitivity</h2>
   <div class="divider"></div>
-  <p>Clipping to $C$ makes the batch-sum sensitivity exactly $C$.</p>
-  <div class="math-block">$$\Delta_2\Big(\textstyle\sum_i \bar g_i\Big) \le C \quad\Rightarrow\quad \sigma C = \text{Gaussian scale}.$$</div>
-  <p class="muted">Noise multiplier $\sigma$ is unitless: it scales with $C$, so tuning $C$ is free of privacy cost.</p>
+  <p>Sum of clipped vectors, each with $\lVert \bar g(x) \rVert_2 \le C$:</p>
+  <div class="math-block" style="margin: 8px 0;">$$\begin{aligned} S(D) &amp;= \textstyle\sum_{x \in D} \bar g(x) \\ \text{add/remove } x: \quad \lVert S(D) - S(D') \rVert_2 &amp;= \lVert \bar g(x) \rVert_2 \le C \\ \text{replace } x \to x': \quad \lVert S(D) - S(D') \rVert_2 &amp;= \lVert \bar g(x) - \bar g(x') \rVert_2 \le 2C \end{aligned}$$</div>
+  <p>At most, not exactly; before normalization and sampling.</p>
+  <p class="muted">Choosing $C$ by looking at private data needs its own privacy treatment.</p>
+  <div class="cite cite-left">Triangle inequality; Abadi et al., ACM CCS 2016, §3.1 (norm clipping).</div>
 </div>
 
-<!-- 18. Composition -->
+<!-- S20. Composition: Budgets Add Across Releases -->
 <div class="slide" data-slide-id="S20">
-  <h2>Composition</h2>
+  <h2>Composition: Budgets Add Across Releases</h2>
   <div class="divider"></div>
-  <p>Budgets add up over many releases; training is thousands of steps.</p>
-  <div class="math-block">$$\text{basic: } \left(\textstyle\sum_k \varepsilon_k,\; \sum_k \delta_k\right), \qquad \text{advanced: } \varepsilon' \approx \sqrt{2k\ln(1/\delta')}\,\varepsilon.$$</div>
-  <p class="muted">Advanced composition turns the linear sum into a $\sqrt{k}$ growth.</p>
-  <div class="cite cite-left">Dwork, Rothblum, and Vadhan, "Boosting and Differential Privacy", FOCS 2010.</div>
+  <p>Each $M_i$ is $(\varepsilon_i,\delta_i)$-DP on the same data, for $i = 1,\dots,k$.</p>
+  <div class="t2-fig">
+    <svg viewBox="0 0 1080 150" role="img" aria-label="Data D feeds k mechanisms M1, M2 through Mk; their outputs together form one joint release.">
+      <rect x="20" y="45" width="170" height="60" rx="10" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="105" y="83" font-size="24" fill="#1a1a1a" text-anchor="middle">data D</text>
+      <line x1="192" y1="68" x2="328" y2="25" stroke="#8a8f98" stroke-width="2.5"/>
+      <line x1="192" y1="75" x2="328" y2="75" stroke="#8a8f98" stroke-width="2.5"/>
+      <line x1="192" y1="82" x2="328" y2="125" stroke="#8a8f98" stroke-width="2.5"/>
+      <rect x="330" y="5" width="170" height="40" rx="8" fill="#eef3f9" stroke="#003876" stroke-width="2"/><text x="415" y="33" font-size="22" fill="#003876" text-anchor="middle">M₁</text>
+      <rect x="330" y="55" width="170" height="40" rx="8" fill="#eef3f9" stroke="#003876" stroke-width="2"/><text x="415" y="83" font-size="22" fill="#003876" text-anchor="middle">M₂</text>
+      <text x="560" y="83" font-size="26" fill="#6b7280" text-anchor="middle">⋯</text>
+      <rect x="330" y="105" width="170" height="40" rx="8" fill="#eef3f9" stroke="#003876" stroke-width="2"/><text x="415" y="133" font-size="22" fill="#003876" text-anchor="middle">Mₖ</text>
+      <line x1="502" y1="25" x2="660" y2="68" stroke="#8a8f98" stroke-width="2.5"/>
+      <line x1="502" y1="125" x2="660" y2="82" stroke="#8a8f98" stroke-width="2.5"/>
+      <line x1="600" y1="75" x2="660" y2="75" stroke="#8a8f98" stroke-width="2.5"/>
+      <rect x="662" y="35" width="400" height="80" rx="12" fill="#ffffff" stroke="#003876" stroke-width="3"/>
+      <text x="862" y="70" font-size="22" font-weight="700" fill="#003876" text-anchor="middle" letter-spacing="1">ONE JOINT RELEASE</text>
+      <text x="862" y="100" font-size="22" fill="#1a1a1a" text-anchor="middle">all k outputs together</text>
+    </svg>
+  </div>
+  <div class="math-block" style="margin: 8px 0;">$$\big(M_1(D), \dots, M_k(D)\big) \ \text{is}\ \Big(\textstyle\sum_{i=1}^{k} \varepsilon_i,\ \sum_{i=1}^{k} \delta_i\Big)\text{-DP}$$</div>
+  <p>Adaptive choice: each $M_i$ must be $(\varepsilon_i,\delta_i)$-DP given every earlier history.</p>
+  <p class="muted">One step's $\varepsilon$ is not the full run's $\varepsilon$.</p>
+  <div class="cite cite-left">Dwork and Roth (2014), §3.5, Theorem 3.16 (basic composition); Appendix B (adaptive).</div>
 </div>
 
-<!-- 19. Renyi DP / accountant -->
+<!-- S21. An Accountant Matches the Mechanism -->
 <div class="slide" data-slide-id="S21">
-  <h2>Rényi DP and the Accountant</h2>
+  <h2>An Accountant Matches the Mechanism</h2>
   <div class="divider"></div>
-  <p>The tight accountant tracks a Rényi divergence, then converts to $(\varepsilon,\delta)$.</p>
-  <div class="def-card">
-    <h3>$(\alpha,\varepsilon)$-Rényi DP</h3>
-    <p>$D_\alpha(M(D)\,\Vert\,M(D')) \le \varepsilon$ for order $\alpha &gt; 1$. Gaussian steps compose by <strong>adding</strong> per-step Rényi costs, then a final conversion gives the reported $\varepsilon$.</p>
+  <div class="t2-fig">
+    <svg viewBox="0 0 1080 260" role="img" aria-label="Accountant diagram: four inputs (sampling rate L over N, noise multiplier sigma, protected unit and adjacency, number of steps T) feed one stated accounting method, which returns a total epsilon, delta bound for the full run.">
+      <rect x="10" y="8" width="330" height="52" rx="8" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="175" y="42" font-size="23" fill="#1a1a1a" text-anchor="middle">sampling rate L/N</text>
+      <rect x="10" y="72" width="330" height="52" rx="8" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="175" y="106" font-size="23" fill="#1a1a1a" text-anchor="middle">noise multiplier σ</text>
+      <rect x="10" y="136" width="330" height="52" rx="8" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="175" y="170" font-size="23" fill="#1a1a1a" text-anchor="middle">unit and adjacency</text>
+      <rect x="10" y="200" width="330" height="52" rx="8" fill="#f4f6f9" stroke="#d8dee6" stroke-width="2"/><text x="175" y="234" font-size="23" fill="#1a1a1a" text-anchor="middle">number of steps T</text>
+      <line x1="342" y1="34" x2="436" y2="112" stroke="#8a8f98" stroke-width="2.5"/>
+      <line x1="342" y1="98" x2="436" y2="122" stroke="#8a8f98" stroke-width="2.5"/>
+      <line x1="342" y1="162" x2="436" y2="138" stroke="#8a8f98" stroke-width="2.5"/>
+      <line x1="342" y1="226" x2="436" y2="148" stroke="#8a8f98" stroke-width="2.5"/>
+      <rect x="438" y="75" width="260" height="110" rx="14" fill="#eef3f9" stroke="#003876" stroke-width="3"/>
+      <text x="568" y="120" font-size="22" font-weight="700" fill="#003876" text-anchor="middle" letter-spacing="1.5">ACCOUNTANT</text>
+      <text x="568" y="154" font-size="22" fill="#1a1a1a" text-anchor="middle">one stated method</text>
+      <line x1="700" y1="130" x2="766" y2="130" stroke="#8a8f98" stroke-width="3"/><polygon points="764,122 778,130 764,138" fill="#8a8f98"/>
+      <rect x="780" y="75" width="290" height="110" rx="14" fill="#ffffff" stroke="#003876" stroke-width="3"/>
+      <text x="925" y="120" font-size="24" font-weight="700" fill="#003876" text-anchor="middle">total (ε, δ)</text>
+      <text x="925" y="154" font-size="22" fill="#1a1a1a" text-anchor="middle">for the full run</text>
+    </svg>
   </div>
-  <p class="muted">This is what "moments accountant" computes at training scale.</p>
-  <div class="cite cite-left">Mironov, "Rényi Differential Privacy", IEEE CSF 2017.</div>
+  <p>The total holds only for the inputs it was given.</p>
+  <p class="muted">Methods differ: moments accountant (Abadi et al.); PLD accountant (VaultGemma).</p>
+  <div class="cite cite-left">Abadi et al., ACM CCS 2016, §3.2 (moments accountant). VaultGemma Team, arXiv 2510.15001v1 (2025), §5.3 (PLD accountant, “zeroing-out” adjacency).</div>
 </div>
 
-<!-- ============ WRAP ============ -->
-<!-- 20. Where to go deeper -->
-<div class="slide" data-slide-id="S22">
-  <h2>Where to Go Deeper</h2>
-  <div class="divider"></div>
-  <p>A full graduate course develops each of these with complete proofs.</p>
-  <div class="def-card">
-    <h3>The rigorous version</h3>
-    <p>Reconstruction attacks, pure vs approximate DP, group privacy, the composition theorems, Rényi DP, and the complete DP-SGD analysis.</p>
-  </div>
-  <p class="muted">See the dedicated differential-privacy lecture series.</p>
-</div>
-
-<!-- 21. Closer -->
+<!-- S23. Closer -->
 <div class="slide end-slide no-footer" data-slide-id="S23">
-  <div class="big-word">clip + noise</div>
-  <p class="big-word-sub">Bound one person, then hide them.</p>
+  <div class="big-word">bound + account</div>
+  <p class="big-word-sub">Bound the declared contribution. Account for the released result.</p>
 </div>
 
 <div class="progress-bar" id="progressBar" style="width:0%"></div>
-<div class="slide-num" id="slideNum">1 / 23</div>
+<div class="slide-num" id="slideNum">1 / 22</div>
 
 </div><!-- .deck -->
 <script defer src="../../reference/deck.js"></script>

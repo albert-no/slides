@@ -4,8 +4,10 @@ Graduate course for mixed-background **working students**, including nontechnica
 (14 taught lectures). **Mode:** concept-first engineering — what can go wrong, why the
 mechanism matters, what the evidence tests and what remains uncertain. No prerequisite
 coding, no proofs, no compulsory activity; optional Colab demos and `lecNNtech.html`
-supplements stay outside the core session. **Pacing (refresh 2026-12-27):** Lecture 01 is a
-35-minute motivational overview (revised); Lectures 02–14 target 80 minutes each but are
+supplements stay outside the core session (exception: Lecture 02 runs three short browser demos,
+3 min each, inside its 80 minutes). **Pacing (refresh 2026-12-27):** Lecture 01 is a
+35-minute motivational overview (revised); Lecture 02 is an 80-minute concept-first rebuild
+(revised); Lectures 03–14 target 80 minutes each but are
 still the **unrevised baseline** described below until each is revised. Each lecture opens
 with motivation and ends once, with a single short summary frame — no contents slide,
 recurring checklist or course-map ending.
@@ -36,7 +38,7 @@ cited) live in `figs/`; `bundle.py` inlines them. Concept diagrams are inline SV
 | Wk | File | Topic | Status |
 |---|---|---|---|
 | 1 | `lec01-introduction.html` | Can We Trust It? Motivational overview: selected real stories, then why they differ (training vs use, answers vs actions, data/goals/deployment, permissions) | **rebuilt 2026-12-27** (26 sl, 35 min, concept-first; note 26 entries; tech 7 sl; pre-refresh version archived in `backup/2026-12-27-trustworthy-ai/`) |
-| 2 | `lec02-privacy-dp.html` | Privacy & differential privacy | **case-brief pass 2026-09-13** (69 sl, ~75 min, 11 figs, `demos/rr-simulator.html`; note 69 entries — 16 case briefs with setup/verification/limits/status; tech 23 sl) |
+| 2 | `lec02-privacy-dp.html` | Privacy & differential privacy: useful aggregates vs individual records, randomized response worked through, then ε as a bound, deployment choices, DP-SGD and what tests show | **rebuilt 2026-12-27** (57 sl, 80 min, concept-first; note 57 entries; 3 core demos `demos/rr-recovery/`; tech 22 sl; old `demos/rr-simulator.html` kept, unlinked, optional) |
 | 3 | `lec03-mia.html` | Membership inference attacks | **case-brief pass 2026-09-13** (70 sl, 16 real figs, Homer 2008 block + NIH 2008→2018 chronology, TPR/FPR/ROC/AUC + base-rate block, LiRA-on-LLMs, boardroom questions) |
 | 4 | `lec04-memorization.html` | Memorization & training-data extraction | **revised 2026-08, figure pass 2026-09, Cooper 2026 frontier 2026-09-11, case-brief + core-path pass 2026-09-14** (65 sl, 27 real figs) |
 | 5 | `lec05-unlearning.html` | Machine unlearning | **figures 2026-09, case-brief + core-path pass 2026-09-14, page edits 2026-09-30** (68 sl, ~97 min; 90-min core path in the note only; taxonomy + category badges; note 68 entries, 13 uniform briefs + legal brief; tech 12 sl) |
@@ -52,7 +54,7 @@ cited) live in `figs/`; `bundle.py` inlines them. Concept diagrams are inline SV
 
 Every deck has a companion **instructor note** `lecNN-…-note.html` (one `<article>` per slide,
 keyed by the same `data-slide-id`), following the DESIGN_SYSTEM §9 instructor-note contract.
-Since the 2026-11-15 notes revision, lec02–lec14 use the same structure (lec01, rebuilt 2026-12-27, uses Message / Explanation / Details and sources — see its section). Each
+Since the 2026-11-15 notes revision, lec02–lec14 use the same structure (lec01 and lec02, rebuilt 2026-12-27, use Message / Explanation / Details and sources — see their sections; lec02 IDs keep baseline numbers with lettered splits, not S01…SNN). Each
 entry opens with a short **Message** (`p.msg`, the slide's point with its qualifiers), then
 **Reading the slide** (what the slide, plot or diagram shows), then the details under
 **Script** (script, figure, sources, minor points). Decks and notes lec01–lec14 carry stable slide IDs in
@@ -71,7 +73,7 @@ Built in the **2026-07-15 tech-supplement pass**; all lint-clean, KaTeX-verified
 | File | Parent | Holds | Status |
 |---|---|---|---|
 | `lec01tech.html` | Wk 1 (intro) | threat-model notation: goal, knowledge, actions; test-access assumption; three separate assumption questions (NIST AI 100-2e2025); the ε-ball as one common image-input model | **repaired 2026-12-27** (7 sl, IDs S01–S07; Kerckhoffs claims and the exclusive 2×2 removed) |
-| `lec02tech.html` | Wk 2 (privacy/DP) | (ε,δ)-DP def; **what a reported ε depends on** (unit, add/remove vs replace, group privacy kε, composition period, central vs local — added 2026-09-13); ε/e^ε log-odds; sensitivity Δq; Laplace/Gaussian mechanisms; randomized-response algebra + privacy-vs-accuracy SE bound $1/(2q\sqrt n)$, $q=\tanh(\varepsilon/2)$; DP-SGD (clip C + N(0,σ²C²) + accountant); composition/Rényi. Points to `courses/privacy/lectures/backup/01-dp/` | **drafted, RR accuracy slide added 2026-09-08** (23 sl) |
+| `lec02tech.html` | Wk 2 (privacy/DP) | when to use the supplement; neighbor relations (add/remove vs replace); what a reported ε depends on (unit, adjacency, trust model, accounting scope); (ε,δ)-DP def; reading $e^\varepsilon$; reading δ; post-processing; sensitivity; Laplace mechanism + proof; Gaussian mechanism (NIST A.1); randomized response ε = ln 3; .70 → .90 recovery; general truthful-branch chance $q$; sampling SE $\le 1/(2q\sqrt n)$; DP-SGD setup and step; clipping sensitivity; composition; accountant | **rebuilt 2026-12-27** (22 sl; IDs S01, S02, S04–S09, S11–S14, S15a/b, S16a/b, S18a/b, S19–S21, S23; S03, S10, S17, S22 retired) |
 | `lec03tech.html` | Wk 3 (MIA) | Homer statistic $D_j=(M_j-\mathrm{Pop}_j)(2Y_j-1)$, per-SNP moments, aggregate $T$ + power ($m\approx 28{,}000$ / $39{,}000$ at $\alpha=10^{-6}$); score+threshold; optimal LR test Λ(x); LiRA (shadows on random halves, logit score $\phi(p)$, Gaussian fit, log-LR closed form, equal-variance linear rule + worked example $\log\Lambda\approx1.78$, offline variant); TPR(τ)/FPR(τ)/ROC set; AUC = Pr[S₁>S₀] with proof; base-rate precision table (π=1/100, one convention across deck/note/tech since 2026-09-14); TPR@α + Hayes scale check (AUC 0.55–0.70; 15% coin-flip TPs at α=10⁻³); DP bound TPR ≤ e^ε·FPR + δ; auditing; one plain-language "Intuition" line before each formal block | **updated 2026-09-13** (20 sl) |
 | `lec04tech.html` | Wk 4 (memorization) | k-extractability def (+ Intuition line); discoverable vs extractable (Nasr Defs. 1–2; two games, no containment); memorization-fraction metric; log-linear scaling law; greedy argmax condition + $H(S\mid P_{1:k+1})\le H(S\mid P_{1:k})$; near-verbatim ball $B_\varepsilon$ and $p_\varepsilon$; $k$-CBS deterministic lower bound; control-group excess rate + conformal threshold + OLMo 2 32B table | **updated 2026-09-12** (15 sl) |
 | `lec05tech.html` | Wk 5 (unlearning) | **Formal Goals, Separated (data removal has a retrained reference; suppression/filtering/revocation do not — added 2026-09-14)**; exact vs approx; (ε,δ) unlearning inequality (Guo Eq. 1/§2, two-sided); influence function θ₋ₓ ≈ θ̂ + (1/n)H⁻¹∇ℓ + Hessian infeasibility; gradient ascent; SISA cost E[cost] = n(R+1)(2R+1)/(6SR), full/E = 3R/(2R+1) ↗ 3/2 (S shards, R slices, matching the note); every slide carries the main deck's category badge | **updated 2026-09-14** (12 sl) |
@@ -176,7 +178,7 @@ assessment of Anthropic, 22 Dec 2026 · METR, "Measuring AI Ability to Complete 
 **Note:** `lec01-introduction-note.html`, 26 articles keyed by `data-slide-id`, h2 = slide title. Each opens with
 **Message** (with minutes; total 35.0), then **Explanation** (enough to teach the slide), then **Details and sources**
 (exact links with section/page/figure locators). Cross-lecture pointers live in the note only. This is the
-2026-12-27 note structure; lec02–lec14 notes still use the 2026-11-15 Message / Reading the slide / Script structure.
+2026-12-27 note structure, shared with lec02; lec03–lec14 notes still use the 2026-11-15 Message / Reading the slide / Script structure.
 
 **History:** the pre-refresh deck (46 slides, ~40 min, five numbered sections, boardroom-questions practice slide)
 and its 46-article note are frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README); their
@@ -184,6 +186,56 @@ outline entry is this section at commit `cb0133b`. Retired IDs: S02, S03, S07, S
 S22, S24–S27, S29–S31, S33, S37, S39–S45. New IDs: S28a/b, S09a/b, S21a/b, S47–S50. Figures used only by the old
 deck remain in `figs/` unreferenced by live decks: `canaries-22-25.png`, `eykholt-stopsign.png`,
 `metr-task-length.png`, `panda-gibbon.png`, `uber-tempe-ntsb.jpg`, `wei-jailbroken.png`.
+
+## lec02-privacy-dp.html
+
+**Topic:** Privacy and differential privacy, **80 minutes** (rebuilt 2026-12-27, job
+`2026-12-27-trustworthy-ai-lec02-privacy`). Graduate working students, concept-first, no proofs.
+Opens with useful aggregates built from private records and two real exposures (GPT-2 training-text
+extraction, Netflix linkage), then works one fictional yes/no survey through randomized response
+with three in-session browser demos (3 min each): mixing, recovery of 70% observed → 90% estimate,
+and survey-to-survey uncertainty. Only then defines the protected unit, ε as a probability-ratio
+bound (not a leak percentage), δ, composition and post-processing; central vs local deployment;
+DP-SGD (clip, noise, account); VaultGemma's scoped guarantee, memorization test and BoolQ utility;
+Apple's aggregate trends; audits. Ends once. Notation: $p$ true share, $r=p/2+1/4$ expected
+reported share, $\hat r$ observed, $\hat p=2(\hat r-0.25)$ estimate; $q$ only in tech/notes.
+
+### Sections (57 slides, 80 min: motivation 8 · randomized response 24 · what DP promises 16 · deployment and training 15 · evidence 16 · close 1)
+
+| Section | Slides (IDs) | Lines | Slides and notable visuals |
+|---|---|---|---|
+| Motivation | 1–8 (S01 S05a S05b S07a S07b S12 S14 S21) | `:106`–`:367` | title `:106` · useful trends, private records `:117` · output is a release `:162` · GPT-2 extraction setup `:197`, training text reappeared `:228` · names are not the identity `:265` · Netflix linkage `:300` · a guarantee needs a mechanism `:336` |
+| Randomized response | 9–24 (S44a S44b S45a S45b S45c S73 S74 S46a S46b S46c S46d S75 S47a S76 S47b S41) | `:368`–`:863` | unknown fraction `:368` · coin protocol `:427`–`:487` · two sources of yes `:523` · p → reported yes + **Demo 1** `:548` · observe 70% `:597` · subtract baseline `:618` · undo half strength `:643` · estimate ≠ certainty `:666` · recover p + **Demo 2** `:695` · another survey `:736` · larger samples (generated histogram) + **Demo 3** `:773` · privacy costs precision `:783` · patterns stay visible `:808` |
+| What DP promises | 25–36 (S25 S26a S26b S38a S38b S33a S33b S36 S70 S71 S37 S40) | `:864`–`:1258` | limit one contribution `:864` · protected unit `:900` · neighboring datasets `:933` · output distributions `:968`, `:1005` · ε bound `:1047`, `:1069` · (ε,δ) with key line `:1084` · not a leak percentage `:1108` · record ≠ person `:1146` · combined budget `:1189` · post-processing `:1228` |
+| Deployment and training | 37–46 (S22 S72a S72b S49 S43 S52 S54a S54b S54c S59) | `:1259`–`:1608` | different controls `:1259` · central vs local `:1290`, `:1327` · bound then match noise `:1366`, `:1399` · DP-SGD: aggregates, clip, noise, accounting `:1433`–`:1542` · private fine-tuning boundary `:1579` |
+| Evidence | 47–56 (S60a S60b S60c S60d S56a S56b S61a S61b S62a S62b) | `:1609`–`:1883` | VaultGemma DP pretraining `:1609` · sequence ≠ person `:1640` · memorization test `:1680`, Figure 1 crop `:1716` · utility task `:1733`, BoolQ bars `:1764` · Apple aggregate trends (Figure 1 crop) `:1776` · synthetic data still needs protection `:1807` · audits `:1819`, `:1857` |
+| Close | 57 (S69) | `:1884` | "Useful patterns, limited individual influence." |
+
+**Demos (`demos/rr-recovery/`):** `01-mixing.html`, `02-recovery.html`, `03-uncertainty.html` (shared `rr-math.js`,
+`rr-plot.js`, `rr-pages.css`; each returns to its slide 15 / 20 / 22). Check with `node verify-math.js`;
+regenerate `generated/uncertainty-comparison.svg` and its data with `node generate-figures.js` (deterministic;
+inputs and outputs listed in its README). The old `demos/rr-simulator.html` is kept but no longer linked.
+
+**Figures (`figs/lec02-privacy/`, provenance in `SOURCES.md`):** `vaultgemma-figure1.png` (VaultGemma arXiv
+2510.15001v1 §8 Figure 1, p. 6, cropped) · `apple-aggregate-crop.png` (crop of `apple-figure1.jpg`, Apple ML
+Research Figure 1) · `boolq-comparison.svg` (VaultGemma Table 2 values; regenerate with
+`cd figs/lec02-privacy && python3 generate-utility.py`, check with `--check`). All other visuals are inline SVG
+schematics, labelled illustrative where invented.
+
+**Key citations:** NIST SP 800-226 (Near et al., 2025) · Dwork & Roth, *The Algorithmic Foundations of
+Differential Privacy* (2014) · Carlini et al., USENIX Security 2021 · Narayanan & Shmatikov, IEEE S&P 2008 ·
+Abadi et al., CCS 2016 · VaultGemma Team, arXiv 2510.15001v1 (2025) · Clark et al., BoolQ, NAACL 2019 · Apple ML
+Research, "Understanding Aggregate Trends for Apple Intelligence Using Differential Privacy" (2025, updated 2026).
+
+**Note:** `lec02-privacy-dp-note.html`, 57 articles keyed by `data-slide-id`, h2 = slide title, Message (minutes,
+total 80.0) / Explanation / Details and sources, as in lec01.
+
+**Tech:** `lec02tech.html`, 22 slides; see the Technical supplements table.
+
+**History:** the pre-rebuild deck (69 slides, IDs S01–S69) is this section's predecessor at commit `8312224`.
+Retired IDs: S02–S04, S06, S08–S11, S13, S15–S20, S23, S24, S27–S32, S34, S35, S39, S42, S48, S50, S51, S53,
+S55, S57, S58, S63–S68. Kept or split: S01, S05, S07, S12, S14, S21, S22, S25, S26, S33, S36–S38, S40, S41,
+S43–S47, S49, S52, S54, S56, S59–S62, S69. New IDs: S70–S76.
 
 ## lec08-adversarial.html
 

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo 2 · Recover p from the Reports — Trustworthy AI Lecture 2</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="rr-pages.css">
+<script src="rr-math.js"></script>
+</head>
+<body>
+<div class="rr-wrap">
+  <nav class="rr-nav" aria-label="Return to lecture">
+    <a href="../../lec02-privacy-dp.html">&larr; Lecture 2 deck</a>
+    <p>Return to slide 20, &ldquo;Recover p from the Reports&rdquo;. Opened from the deck in a new tab? Close this tab: the deck stays on its slide.</p>
+  </nav>
+  <h1>Demo 2 · Recover p from the reports</h1>
+  <p class="rr-lede">The collector sees only the observed share of yes reports. Undo the coins in two steps: remove the 25-point coin baseline, then double.</p>
+
+  <div class="rr-grid">
+    <section class="rr-panel rr-soft" aria-labelledby="c-h">
+      <h2 id="c-h">Observed reports</h2>
+      <div class="rr-field">
+        <label for="obs">Observed share of yes reports (%)</label>
+        <div class="rr-row">
+          <input id="obs" type="text" inputmode="decimal" autocomplete="off" value="70" aria-describedby="obsHint obsErr">
+          <span aria-hidden="true">%</span>
+        </div>
+        <span class="rr-hint" id="obsHint">A number from 0 to 100, e.g. 70 or 72.5.</span>
+        <p class="rr-status rr-error" id="obsErr" role="alert"></p>
+      </div>
+      <div class="rr-field">
+        <span class="rr-label" id="exLbl">Examples</span>
+        <div class="rr-row" role="group" aria-labelledby="exLbl">
+          <button type="button" data-obs="70">70%</button>
+          <button type="button" data-obs="50">50%</button>
+          <button type="button" data-obs="90">90%</button>
+          <button type="button" data-obs="20">20%</button>
+        </div>
+      </div>
+      <div class="rr-field">
+        <span class="rr-label" id="stepLbl">Reveal</span>
+        <div class="rr-row" role="group" aria-labelledby="stepLbl">
+          <button type="button" id="next" class="rr-primary">Next step</button>
+          <button type="button" id="reset">Reset (70%)</button>
+        </div>
+        <p class="rr-status" id="stepText" aria-live="polite">Step 0 of 2: nothing undone yet.</p>
+      </div>
+    </section>
+
+    <section class="rr-panel" aria-labelledby="v-h">
+      <h2 id="v-h">Two steps back to an estimate of p</h2>
+      <div class="rr-flow">
+        <div class="rr-box"><span class="rr-num" id="bObs">70%</span><span class="rr-cap">observed yes</span></div>
+        <div class="rr-op">&minus;25<br>points</div>
+        <div class="rr-box rr-unrevealed" id="boxSub"><span class="rr-num" id="bSub">?</span><span class="rr-cap">truthful-yes part</span></div>
+        <div class="rr-op">&times;2</div>
+        <div class="rr-box rr-unrevealed" id="boxEst"><span class="rr-num" id="bEst">?</span><span class="rr-cap">raw estimate of p</span></div>
+      </div>
+      <p class="rr-status" id="sentence" aria-live="polite"></p>
+      <div class="rr-callout rr-warn" id="outNote" hidden>
+        <p><strong>Outside 0&ndash;100%? Still a valid result.</strong> The true share always lies in 0&ndash;100%, but one survey's observed share can drift by chance below 25% or above 75%. Then the raw estimate falls outside 0&ndash;100%.</p>
+        <p>This page shows the raw estimate unchanged: it is not clipped.</p>
+      </div>
+      <div class="rr-callout">
+        <p><strong>Why these steps?</strong> Expected reported yes = half of p + 25%. Subtracting 25 points leaves half of p; doubling gives p.</p>
+        <p>Observed share is one survey's count; the expected share is the long-run value. So the result is an <strong>estimate</strong>, not the true p.</p>
+      </div>
+    </section>
+  </div>
+
+  <p class="rr-foot">Fictional teaching model, not a production survey. Runs entirely in this page: nothing is sent or stored. Formula: estimate = 2 &times; (observed &minus; 25%).</p>
+</div>
+<script>
+(function () {
+  'use strict';
+  var M = window.RRMath;
+  var DEFAULT_OBS = '70';
+  var state = { step: 0, parsed: null };
+  var $ = function (id) { return document.getElementById(id); };
+  var input = $('obs');
+
+  function render() {
+    var r = M.parsePercent(input.value);
+    state.parsed = r;
+    var err = $('obsErr');
+    if (!r.ok) {
+      input.setAttribute('aria-invalid', 'true');
+      err.textContent = r.error;
+      $('bObs').textContent = '?';
+      ['boxSub', 'boxEst'].forEach(function (id) { $(id).className = 'rr-box rr-unrevealed'; });
+      $('bSub').textContent = '?'; $('bEst').textContent = '?';
+      $('next').disabled = true;
+      $('stepText').textContent = 'Steps paused until the input is a number from 0 to 100.';
+      $('sentence').textContent = '';
+      $('outNote').hidden = true;
+      markExamples(null);
+      return;
+    }
+    input.removeAttribute('aria-invalid');
+    err.textContent = '';
+    var s = M.recoverySteps(r.fraction);
+    var subPts = M.pct(s.afterSubtract, 1).replace('.0%', '%');
+    var est = M.pct(s.estimate, 1).replace('.0%', '%');
+    var obs = M.pct(s.observed, 1).replace('.0%', '%');
+    $('bObs').textContent = obs;
+    $('boxSub').className = 'rr-box' + (state.step >= 1 ? '' : ' rr-unrevealed');
+    $('bSub').textContent = state.step >= 1 ? subPts : '?';
+    $('boxEst').className = 'rr-box' + (state.step >= 2 ? (s.outsideRange ? ' rr-out' : '') : ' rr-unrevealed');
+    $('bEst').textContent = state.step >= 2 ? est : '?';
+    $('next').disabled = state.step >= 2;
+    $('stepText').textContent = ['Step 0 of 2: nothing undone yet.',
+      'Step 1 of 2: coin baseline removed.',
+      'Step 2 of 2: doubled to a raw estimate.'][state.step];
+    $('sentence').textContent = state.step >= 2
+      ? 'Observed ' + obs + ' → ' + obs + ' − 25 points = ' + subPts + ' → × 2 = ' + est + ' raw estimate of p.'
+      : (state.step === 1 ? 'Observed ' + obs + ' − 25 points = ' + subPts + '.' : '');
+    $('outNote').hidden = !(state.step >= 2 && s.outsideRange);
+    markExamples(r.percent);
+  }
+  function markExamples(v) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-obs]'), function (b) {
+      b.setAttribute('aria-pressed', String(v !== null && Number(b.getAttribute('data-obs')) === v));
+    });
+  }
+  input.addEventListener('input', render);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-obs]'), function (b) {
+    b.addEventListener('click', function () { input.value = b.getAttribute('data-obs'); render(); });
+  });
+  $('next').addEventListener('click', function () { if (state.step < 2) { state.step++; } render(); });
+  $('reset').addEventListener('click', function () { input.value = DEFAULT_OBS; state.step = 0; render(); });
+  render();
+}());
+</script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo 3 · Larger Samples Usually Look Steadier — Trustworthy AI Lecture 2</title>
+<link rel="stylesheet" href="../../../../reference/colors_and_type.css">
+<link rel="stylesheet" href="rr-pages.css">
+<script src="rr-math.js"></script>
+<script src="rr-plot.js"></script>
+</head>
+<body>
+<div class="rr-wrap">
+  <nav class="rr-nav" aria-label="Return to lecture">
+    <a href="../../lec02-privacy-dp.html">&larr; Lecture 2 deck</a>
+    <p>Return to slide 22, &ldquo;Larger Samples Usually Look Steadier&rdquo;. Opened from the deck in a new tab? Close this tab: the deck stays on its slide.</p>
+  </nav>
+  <h1>Demo 3 · Larger samples usually look steadier</h1>
+  <p class="rr-lede">Each run simulates one survey of fresh fictional respondents with the two-coin rule, then computes the raw estimate of p. Repeat it and watch how far the estimates spread.</p>
+
+  <div class="rr-grid">
+    <section class="rr-panel rr-soft" aria-labelledby="c-h">
+      <h2 id="c-h">Simulation inputs</h2>
+      <div class="rr-field">
+        <label for="p">True share of yes, p: <span id="pOut">90%</span></label>
+        <input id="p" type="range" min="0" max="100" step="1" value="90" aria-describedby="pHint">
+        <span class="rr-hint" id="pHint">Known only because this is a simulation.</span>
+      </div>
+      <div class="rr-field">
+        <label for="n">Respondents per survey, n</label>
+        <input id="n" type="text" inputmode="numeric" autocomplete="off" value="100" aria-describedby="nHint nErr">
+        <span class="rr-hint" id="nHint">Whole number, 1 to 10000.</span>
+        <p class="rr-status rr-error" id="nErr" role="alert"></p>
+      </div>
+      <div class="rr-field">
+        <label for="seed">Seed</label>
+        <input id="seed" type="text" inputmode="numeric" autocomplete="off" value="20261227" aria-describedby="seedHint seedErr">
+        <span class="rr-hint" id="seedHint">Same seed and inputs give the same runs.</span>
+        <p class="rr-status rr-error" id="seedErr" role="alert"></p>
+      </div>
+      <div class="rr-field">
+        <span class="rr-label" id="runLbl">Run</span>
+        <div class="rr-row" role="group" aria-labelledby="runLbl">
+          <button type="button" id="one" class="rr-primary">Run 1 survey</button>
+          <button type="button" id="more">Run 100 more</button>
+          <button type="button" id="replay">Replay seed</button>
+          <button type="button" id="reset">Reset</button>
+        </div>
+      </div>
+      <div class="rr-field">
+        <span class="rr-label" id="cmpLbl">Compare</span>
+        <button type="button" id="compare">Compare n = 100 vs n = 1000</button>
+        <span class="rr-hint">1000 surveys each, at the current p and seed. Defaults reproduce the slide figure.</span>
+      </div>
+      <p class="rr-status" id="status" aria-live="polite">Ready: no surveys run yet.</p>
+    </section>
+
+    <section class="rr-panel" aria-labelledby="v-h">
+      <h2 id="v-h">Latest survey</h2>
+      <dl class="rr-facts" id="facts">
+        <div class="rr-sim"><dt>True yes (simulation only)</dt><dd id="fTrue">&ndash;</dd></div>
+        <div><dt>Reported yes</dt><dd id="fRep">&ndash;</dd></div>
+        <div><dt>Observed share</dt><dd id="fObs">&ndash;</dd></div>
+        <div><dt>Raw estimate of p</dt><dd id="fEst">&ndash;</dd></div>
+        <div><dt>Expected reported yes, r</dt><dd id="fR">70%</dd></div>
+      </dl>
+      <h2 id="h-h" style="margin-top:16px">All estimates so far</h2>
+      <div class="rr-fig" id="hist" tabindex="0" aria-labelledby="h-h"><p class="rr-muted">Run a survey to start the histogram.</p></div>
+      <p class="rr-scrollhint">Narrow screen: scroll the chart sideways; the text below gives the same numbers.</p>
+      <p id="histText" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <section class="rr-panel" aria-labelledby="cmp-h" id="cmpPanel" hidden style="margin-top:18px">
+    <h2 id="cmp-h">Same p, two sample sizes</h2>
+    <div class="rr-fig" id="cmpFig" tabindex="0" aria-labelledby="cmp-h"></div>
+    <p class="rr-scrollhint">Narrow screen: scroll the chart sideways; the text below gives the same numbers.</p>
+    <p id="cmpText"></p>
+    <p class="rr-muted">Bars: share of surveys per 2-point bin. Red hatching: estimates outside 0&ndash;100%, shown unclipped. Dashed green line: true p.</p>
+  </section>
+
+  <div class="rr-callout rr-warn" style="margin-top:18px">
+    <p><strong>Limits.</strong> Every run uses fresh fictional respondents. Repeating a query on the <strong>same</strong> real people is a different situation: each extra answer spends privacy.</p>
+    <p>Larger samples <strong>usually</strong> give estimates closer together; any single survey can still miss. Up to 5000 surveys are kept; seeded numbers are for teaching only, not secure randomness.</p>
+  </div>
+  <p class="rr-foot">Fictional teaching model, not a production survey. Exact simulation of each respondent (no approximation). Runs entirely in this page: nothing is sent or stored.</p>
+</div>
+<script>
+(function () {
+  'use strict';
+  var M = window.RRMath, P = window.RRPlot;
+  var DEF = { p: 90, n: '100', seed: '20261227' };
+  var $ = function (id) { return document.getElementById(id); };
+  var st = { rng: null, counts: [], last: null, n: null, p: null };
+
+  function inputs() {
+    var n = M.parseSampleSize($('n').value), s = M.parseSeed($('seed').value);
+    setErr('n', n); setErr('seed', s);
+    return { p: Number($('p').value) / 100, n: n, seed: s, ok: n.ok && s.ok };
+  }
+  function setErr(id, r) {
+    var el = $(id);
+    if (r.ok) { el.removeAttribute('aria-invalid'); $(id + 'Err').textContent = ''; }
+    else { el.setAttribute('aria-invalid', 'true'); $(id + 'Err').textContent = r.error; }
+  }
+  function setStatus(t) { $('status').textContent = t; }
+  function clearRuns(msg) {
+    st.rng = null; st.counts = []; st.last = null;
+    renderFacts(); renderHist();
+    $('cmpPanel').hidden = true;
+    if (msg) { setStatus(msg); }
+  }
+  function canRun() {
+    var i = inputs();
+    ['one', 'more', 'replay', 'compare'].forEach(function (b) { $(b).disabled = !i.ok; });
+    return i;
+  }
+  function run(k) {
+    var i = canRun();
+    if (!i.ok) { return; }
+    if (!st.rng) { st.rng = M.mulberry32(i.seed.value); st.p = i.p; st.n = i.n.value; }
+    var room = M.MAX_RUNS - st.counts.length;
+    if (room <= 0) { setStatus('Limit reached: 5000 surveys kept. Press Reset or Replay seed to start again.'); return; }
+    var todo = Math.min(k, room);
+    for (var j = 0; j < todo; j++) {
+      st.last = M.simulateSurvey(st.p, st.n, st.rng);
+      st.counts.push(st.last.reportedYes);
+    }
+    renderFacts(); renderHist();
+    setStatus('Ran ' + todo + (todo === 1 ? ' survey' : ' surveys') + '; ' + st.counts.length + ' stored' +
+      (todo < k ? ' (stopped at the 5000 limit).' : '.'));
+  }
+  function renderFacts() {
+    var pIn = Number($('p').value) / 100;
+    $('fR').textContent = M.pct(M.expectedReportRate(pIn));
+    var s = st.last;
+    $('fTrue').textContent = s ? s.trueYes + ' of ' + s.n : '–';
+    $('fRep').textContent = s ? s.reportedYes + ' of ' + s.n : '–';
+    $('fObs').textContent = s ? M.pct(s.observed, 1) : '–';
+    $('fEst').textContent = s ? M.pct(s.estimate, 1) : '–';
+  }
+  function renderHist() {
+    if (!st.counts.length) {
+      $('hist').innerHTML = '<p class="rr-muted">Run a survey to start the histogram.</p>';
+      $('histText').textContent = '';
+      return;
+    }
+    var sm = M.summarize(st.counts, st.n, st.p);
+    var text = st.counts.length + (st.counts.length === 1 ? ' survey' : ' surveys') + ' of n = ' + st.n +
+      ' at true p = ' + M.pct(st.p) + '. Average estimate ' + M.pct(sm.mean, 1) +
+      '; lowest ' + M.pct(sm.min) + ', highest ' + M.pct(sm.max) +
+      (st.counts.length >= 20 ? '; middle 90% ' + M.pct(sm.q05) + ' to ' + M.pct(sm.q95) : '') +
+      '; outside 0–100%: ' + M.pct(sm.shareOutside, 1) + '.';
+    $('hist').innerHTML = P.histogramSVG({ series: [{ n: st.n, counts: st.counts }], p: st.p,
+      idPrefix: 'live', annotate: false, desc: text });
+    $('histText').textContent = text;
+  }
+  function compare() {
+    var i = canRun();
+    if (!i.ok) { return; }
+    var res = M.compareSampleSizes(i.p, [100, 1000], 1000, i.seed.value);
+    var lines = res.map(function (r) {
+      var sm = M.summarize(r.reportedYes, r.n, i.p);
+      return 'n = ' + r.n + ': middle 90% of estimates ' + M.pct(sm.q05) + ' to ' + M.pct(sm.q95) +
+        '; ' + M.pct(sm.shareOutside, 1) + ' outside 0–100%.';
+    });
+    var text = 'Same true p = ' + M.pct(i.p) + ', 1000 simulated surveys per sample size, seed ' + i.seed.value + '. ' +
+      lines.join(' ') + ' Larger samples usually give estimates closer together; any single survey can still miss.';
+    $('cmpFig').innerHTML = P.histogramSVG({ series: res.map(function (r) { return { n: r.n, counts: r.reportedYes }; }),
+      p: i.p, idPrefix: 'cmp', annotate: true, desc: text });
+    $('cmpText').textContent = text;
+    $('cmpPanel').hidden = false;
+    setStatus('Comparison drawn below: n = 100 and n = 1000, 1000 surveys each.');
+  }
+  $('p').addEventListener('input', function () {
+    $('pOut').textContent = $('p').value + '%';
+    clearRuns(st.counts.length ? 'p changed: earlier results cleared.' : null);
+    renderFacts();
+  });
+  ['n', 'seed'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      var had = st.counts.length || !$('cmpPanel').hidden;
+      clearRuns(had ? (id === 'n' ? 'n' : 'Seed') + ' changed: earlier results cleared.' : null);
+      canRun();
+    });
+  });
+  $('one').addEventListener('click', function () { run(1); });
+  $('more').addEventListener('click', function () { run(M.BATCH); });
+  $('replay').addEventListener('click', function () { clearRuns(null); run(1); setStatus('Replayed from seed ' + $('seed').value.trim() + ': first survey shown again.'); });
+  $('reset').addEventListener('click', function () {
+    $('p').value = DEF.p; $('pOut').textContent = DEF.p + '%'; $('n').value = DEF.n; $('seed').value = DEF.seed;
+    clearRuns('Reset to p = 90%, n = 100, seed 20261227.'); canRun();
+  });
+  $('compare').addEventListener('click', compare);
+  canRun(); renderFacts();
+}());
+</script>
+</body>
+</html>

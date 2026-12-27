@@ -6,10 +6,10 @@ baseline: f781750171f2b76f57b30e35db03f61e558236ec
 id commit: d42078790b46a7bcb2b70cf3cbee6c5fc051786f (tech only)
 branch: 2026-12-27-trustworthy-ai-lec13-prompt-injection
 pr: none; part of final parent course PR
-state: in-work
-round: 3 of 4 (one extra round explicitly authorized by Albert C26)
-current gate: C26 authorizes the bounded F15 repair under plan-v4. Await exact work-r4 on the existing branch; next review4of4, no round reset. Prior source/content fixes remain accepted.
-review head: 65f9440d1f446ecb6388b639186cd9c979d578d6
+state: approved
+round: 4 of 4 (one extra round explicitly authorized by Albert C26)
+current gate: Review-r4 approved exact6adfaa12; F15 closed. Await exact own-child-log-only closeout and owner verification; parent integration remains separately specified.
+review head: 6adfaa12bdcae5b70d9fd38215d2b38ecf6ffa28
 albert decisions:
 - C26,2026-12-28 02:32KST, message184: explicitly authorizes one bounded additional L13 F15 correction/review pass and continued course completion; no general ceiling waiver or named-PR merge order.
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
@@ -67,3 +67,8 @@ Unannounced plan-v1 now covers all four stages: 49 target main/note frames, exac
 - Albert message184 expressly releases the former ceiling hold for one bounded F15 correction and exact review. Plan-v4 preserves the same branch/history from verified19b747d and unchanged reviewed teaching65f9440. Three reviews consumed; nextwork-r4/review-r4 is the sole authorized extra pass.
 - Canonical type/rhythm/primary labels on techS13c; optional meaningful split and necessary note/map synchronization only. No new source/data/attack work, sibling or shared edit. Parentf781750 and child19b747d refs independently HTTP200 verified.
 - New plan-v4 SHA256 `95755751ca4f82d1fc4cd8502def42584942a589c6621b54f483d6bd0b2b9342`. No unseen implementation approved. Return exact work-r4, then closeout only if approved. Any residual blocker after that pass is escalated again.
+
+## Authorized extra review approved — 2026-12-27T17:55:48.696143+00:00
+- Exact6adfaa12 (contentc618bbfc), round4of4 under C26: **approved**, F15 closed; earlier closures preserved.49main/49notes/12optionaltech,80.0minutes. Meaningful split S13ca/S13cb restores normal body/rhythm and primary labels; changed-note sentence and complete inherited handoff verified.
+- Three lints,48fixturechecks,twoSVGchecks; scoped HTML/PDF and complete430px notes; exact boundaries, frozen records and preservation pass. No new source/fact or broader review claimed.
+- Complete review-r4 SHA256 `a136b7e8265a6c95076ec5c7644b14249f0bd0ea955d8975b7d6c81116846435` ready for release. Copy unchanged with living child records and return own-log-only closeout. Parent/shared files held pending separate integration order; no childPR or merge.

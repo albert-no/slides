@@ -5,22 +5,21 @@ Graduate course for mixed-background **working students**, including nontechnica
 mechanism matters, what the evidence tests and what remains uncertain. No prerequisite
 coding, no proofs, no compulsory activity; optional Colab demos and `lecNNtech.html`
 supplements stay outside the core session (exception: Lecture 02 runs three short browser demos,
-3 min each, inside its 80 minutes). **Pacing (refresh 2026-12-27):** Lecture 01 is a
-35-minute motivational overview (revised); Lecture 02 is an 80-minute concept-first rebuild
-(revised); Lectures 03–14 target 80 minutes each but are
-still the **unrevised baseline** described below until each is revised. Each lecture opens
-with motivation and ends once, with a single short summary frame — no contents slide,
-recurring checklist or course-map ending.
+3 min each, inside its 80 minutes; no required student activity). **Pacing (refresh 2026-12-27):**
+Lecture 01 is a 35-minute motivational overview; Lectures 02–14 are 80-minute concept-first
+lectures. All 14 were refreshed and reviewed in the 2026-12-27 jobs and are described in their
+sections below. Each lecture opens with motivation and ends once, with a single short summary
+frame — no contents slide, recurring checklist or course-map ending. Lecture 14 closes the course
+on bounded delegation with evidence.
 
 All lecture decks live flat in this folder (`lecNN-*.html`). Arc climbs the
 **trust stack**: data → model → output → society. Real paper figures (cropped +
 cited) live in `figs/`; `bundle.py` inlines them. Concept diagrams are inline SVG.
 
-> **Reading this file.** 1,175 lines — do not read it whole (~36k tokens). The
-> tables below (Modules, Lecture index, Technical supplements, Cross-folder reuse)
-> are the navigator; each deck then has its own `## lecNN-*.html` section. Working
-> on one lecture? Read that section only — `grep -n '^## ' OUTLINE.md` for the line
-> range, then `Read` with offset/limit. ~1.5k tokens instead of 31k.
+> **Reading this file.** Long — do not read it whole. The tables below (Modules,
+> Lecture index, Technical supplements, Cross-folder reuse) are the navigator; each deck
+> then has its own `## lecNN-*.html` section. Working on one lecture? Read that section
+> only — `grep -n '^## ' OUTLINE.md` for the line range, then `Read` with offset/limit.
 
 ## Modules
 
@@ -30,7 +29,7 @@ cited) live in `figs/`; `bundle.py` inlines them. Concept diagrams are inline SV
 | 1. Privacy & Data | 2–5 | What models leak about their training data |
 | 2. Reliability | 6–7 | Can you believe the answer, and does training get what we meant |
 | 3. Security | 8–11 | How models are attacked, train- and inference-time |
-| 4. Provenance, Fairness & Agents | 12–14 | Fairness, prompt injection, emerging agentic threats; Wk 14 is the finale with a course-wide checklist |
+| 4. Provenance, Fairness & Agents | 12–14 | Fairness, prompt injection, agentic threats; Wk 14 is the finale: bounded delegation with evidence |
 | — | — | Governance, frontier, demo showcase: optional backup `backup-governance.html` |
 
 ## Lecture index
@@ -39,27 +38,42 @@ cited) live in `figs/`; `bundle.py` inlines them. Concept diagrams are inline SV
 |---|---|---|---|
 | 1 | `lec01-introduction.html` | Can We Trust It? Motivational overview: selected real stories, then why they differ (training vs use, answers vs actions, data/goals/deployment, permissions) | **rebuilt 2026-12-27** (26 sl, 35 min, concept-first; note 26 entries; tech 7 sl; pre-refresh version archived in `backup/2026-12-27-trustworthy-ai/`) |
 | 2 | `lec02-privacy-dp.html` | Privacy & differential privacy: useful aggregates vs individual records, randomized response worked through, then ε as a bound, deployment choices, DP-SGD and what tests show | **rebuilt 2026-12-27** (58 sl, 80 min, concept-first; note 58 entries; 3 core demos `demos/rr-recovery/`; tech 22 sl; old `demos/rr-simulator.html` kept, unlinked, optional) |
-| 3 | `lec03-mia.html` | Membership inference attacks | **case-brief pass 2026-09-13** (70 sl, 16 real figs, Homer 2008 block + NIH 2008→2018 chronology, TPR/FPR/ROC/AUC + base-rate block, LiRA-on-LLMs, boardroom questions) |
-| 4 | `lec04-memorization.html` | Memorization & training-data extraction | **revised 2026-08, figure pass 2026-09, Cooper 2026 frontier 2026-09-11, case-brief + core-path pass 2026-09-14** (65 sl, 27 real figs) |
-| 5 | `lec05-unlearning.html` | Machine unlearning | **figures 2026-09, case-brief + core-path pass 2026-09-14, page edits 2026-09-30** (68 sl, ~97 min; 90-min core path in the note only; taxonomy + category badges; note 68 entries, 13 uniform briefs + legal brief; tech 12 sl) |
-| 6 | `lec06-hallucination.html` | Hallucination, calibration & reliability | **figures 2026-09, Albert revision 2026-10** (75 sl after round 4: Avianca context, P(True) explained, two kinds of calibration, fair-rank intuition replaces proof; heavy math moved to lec06tech; note 75 entries) |
-| 7 | `lec07-alignment-failures.html` | Alignment failures: sycophancy, reward hacking, explanation faithfulness | **new 2026-10**, example-first revision 2026-10-14 (75 sl, 13 real figure crops from 9 source figures, 90 min, no activities; note 75 entries; tech 12 sl). Blocks: hook 1–13 (alignment as goal/HHH/values, reported shortcuts, 2026 OpenAI–Hugging Face incident 8–10) · intent→reward 14–21 (win-rate definition 19) · sycophancy 22–27 · gaming 28–37 (o3 after-the-fact question 36) · controlled studies 38–55 (alignment-faking contrast 40, transcript 42, told vs trained 44, one hack 47, eval pipeline / separate graders 49, chat tests with exact prompts 50, monitor disruption 51, frame colleague 52) · faithfulness 56–68 (Lanham worked examples 60–62, hint test vs STaR 64) · synthesis 69–75 (Pachocki 2026 view 73). Korean backup explainers (not slides): `lec07-backup-korean-note-for-study1.html` (Study 1, slides 40–45) and `lec07-backup-korean-note-for-study2.html` (Study 2, slides 46–55). Former Wk 7 interpretability deck → `backup-interpretability.html` |
-| 8 | `lec08-adversarial.html` | Adversarial robustness: threat models, FGSM → PGD, honest evaluation, certificates | **new 2026-10**, motivation revision 2026-10-20, Albert feedback round 2026-10-21 (101 sl, 15 real figure crops + 3 charts redrawn from tables, 90 min, no activities; note 101 entries; tech 24 sl). Blocks: why robustness 3–11 (Geirhos texture 7–8) · tiny nudge 12–18 · why it happens 19–36 (Nguyen 22, like-you're-five linearity 24–28) · who attacks 37–52 (motives 38–40, ℓ∞/ℓ2 2-D 43–45) · worst case 53–61 · defenses 62–84 (accuracy under attack 74–75, certificate 81) · off the screen 85–90 · LLMs 91–97 (overlaps lec10/lec13 on purpose) · wrap-up 98–101 |
-| 9 | `lec09-poisoning.html` | Data poisoning & backdoors | **rebuilt 2026-10**, motivation revision 2026-10-25 (91 sl, 90 min, concept-first, no activities; note 91 entries). Blocks: integrity 3–14 · who poisons 15–18 · poisoning 19–32 · backdoors 33–47 · web-scale data 48–57 · language models 58–75 (in the wild 68–71) · defenses 76–91 |
-| 10 | `lec10-jailbreak.html` | Jailbreaks: safety training, fragility, search, budget, evaluation & defenses, self-assessment monitoring | **rebuilt 2026-10**, Albert feedback round 2026-11-02 (88 sl, 90 min, concept-first, no activities; note 88 entries; tech 21 sl). Blocks: what safety training adds 3–13 (motivation 4–6, Wei example 7, safety and refusal 9–10) · fragility 14–30 · search 31–41 · attack budget 42–59 (test-time scaling 43–45, in-context learning 47) · evaluation & defenses 60–76 · self-assessment 77–85 · wrap-up 86–88 |
-| 11 | `lec11-synthetic-media.html` | Synthetic media: text watermarks, robustness, detection without a watermark, provenance (C2PA) & labelling law | **new 2026-10** (74 sl after Albert r1 2026-11, 16 cited image files + 5 tables/figures redrawn, 90 min, concept-first, no activities; note 74 entries; tech 14 sl). Former Wk 11 prompt injection → rebuilt as Wk 13; former Wk 12 watermark deck replaced |
-| 12 | `lec12-fairness.html` | Fairness: where bias enters, criteria, COMPAS and impossibility, mitigation, audits beyond classifiers | **new 2026-10; visual revision 2026-11** (87 sl, 26 cited figure crops, 90 min, concept-first, no activities; note 87 entries; tech 23 sl; stable slide IDs S01–S84 in `data-slide-id`, splits lettered; plot-interpretation revision 2026-11-13; clarity revision 2026-11-16). Merges the former Wk 13–14 fairness decks → `backup-fairness-defs.html`, `backup-fairness-mitigation.html` |
-| 13 | `lec13-prompt-injection.html` | Prompt injection: direct and indirect, agents, three incidents, why it is hard, measured defenses and CaMeL | **new 2026-10; clarity revision 2026-11-20** (65 sl, 7 real figure crops, 4 bar charts drawn from tables, 90 min, concept-first, no activities; note 65 entries; tech 15 sl; stable slide IDs S01–S56 in `data-slide-id`, splits lettered). Replaces `backup-prompt-injection.html` (deleted) |
-| 14 | `lec14-agentic-threats.html` | Trust Beyond Capability: delegation (Project Vend), hidden behaviors passed on in training, checks on untrusted work (AI Control); course finale | **new 2026-10; finale refresh 2026-11-22; focused revision 2026-11-27** (59 sl, 85 + 5 min, concept-first, no activities; note 59 entries; tech 14 sl; stable slide IDs in `data-slide-id`; survey and further hidden-transfer material in `backup-lec14-agentic-threats.html`, 52 sl; Korean note `lec14-agentic-threats-note-ko.html` and Korean guide `lec14-agentic-threats-guide-ko.html` added 2026-11-28). Replaces `backup-agentic-autonomy.html` (deleted); former Wk 15 governance deck → `backup-governance.html` |
+| 3 | `lec03-mia.html` | Membership inference attacks | **rebuilt 2026-12-27 (job `2026-12-27-trustworthy-ai-lec03-membership`), 80 min, concept-first** (57 sl; note 57 entries, Message/Explanation/Details and sources; 2 cited paper-figure crops in `figs/lec03-membership/` + 15 generated inline exhibits; tech 15 sl) |
+| 4 | `lec04-memorization.html` | Memorization & training-data extraction | **rebuilt 2026-12-27 (job `2026-12-27-trustworthy-ai-lec04-memorization`), 80 min, concept-first** (56 sl; note 56 entries, Message/Explanation/Details and sources; 5 cited paper-figure crops + 1 generated Table 4 chart in `figs/lec04-memorization/`; tech 16 sl) |
+| 5 | `lec05-unlearning.html` | Machine unlearning | **rebuilt 2026-12-27 (job `2026-12-27-trustworthy-ai-lec05-unlearning`), 80 min, concept-first** (51 sl; note 51 entries, Message/Explanation/Details and sources; 5 cited paper-figure captures + 2 exact-value redraws in `figs/lec05-unlearning/`; tech 9 sl) |
+| 6 | `lec06-hallucination.html` | Hallucination, calibration & reliability: why fluent answers need checking, confidence as a frequency claim, abstention and cost, conformal sets and their conditions, consistency/retrieval/claim-level checks, a bounded 2026 evaluator comparison, and a completed deployment decision | **rebuilt 2026-12-27** (54 sl, 80 min, concept-first; note 54 entries; tech 18 sl; running case: fictional travel-reimbursement policy P0/P1; pre-refresh version in `backup/2026-12-27-trustworthy-ai/`, baseline `f781750`) |
+| 7 | `lec07-alignment-failures.html` | Alignment failures: reward proxies, sycophancy, controlled generalization and explanation limits. Motivation → feedback → deployment regression → controlled studies → evidence-based service decision | **revised 2026-12-27** (49 sl, 80 min, concept-first; note 49 entries; tech 9 sl; running case: fictional service-desk audit; historical Korean handouts are optional pre-refresh context, not active page references; pre-refresh version in `backup/2026-12-27-trustworthy-ai/`) |
+| 8 | `lec08-adversarial.html` | Test-time robustness: allowed changes, honest evaluation, scoped certificates and a bounded deployment decision | **rebuilt 2026-12-27** (50 sl, 80 min, concept-first; note 50 entries; tech 13 sl, optional; running case: fictional invoice router; pre-refresh version in `backup/2026-12-27-trustworthy-ai/`) |
+| 9 | `lec09-poisoning.html` | Training-data integrity and backdoors: evidence, provenance, evaluation and bounded defenses | **refreshed 2026-12-27** (52 sl, 80 min, mixed-background graduate working students, concept-first; note 52 entries; tech 14 sl). Motivation-first; one brief ending; no compulsory activity. Six blocks: integrity/threat boundary 1–11 · conditional behavior 12–19 · provenance/LLM evidence 20–31 · defensive signals 32–40 · dated defense 41–46 · supplier decision 47–52. Pre-refresh 91/91/18 version archived in `backup/2026-12-27-trustworthy-ai/` |
+| 10 | `lec10-jailbreak.html` | Jailbreaks: user-origin safety bypass, evaluation protocols and layered defense | **refreshed 2026-12-27** (50 sl, 80 min, concept-first; note 50 entries, Message / Explanation / Details and sources; tech 9 sl). Motivation and learned boundaries 1–15; budgets 16–27; judges and utility 28–33; scoped classifier evidence 34–42; monitoring and release decision 43–49; one-line close 50. No operational payloads or live attack demo. Pre-refresh 88/88/21 version archived in `backup/2026-12-27-trustworthy-ai/` |
+| 11 | `lec11-synthetic-media.html` | Synthetic-media evidence: marking coverage, qualified detector statistics, provenance validation and contextual decisions | **refreshed 2026-12-27** (49 main frames, 49 paired notes, 80 min; 8 optional tech frames; concept-first mixed-background graduate working students; no compulsory activity). Five blocks: motivation 1–8 · marking 9–16 · detector evidence 17–31 · provenance 32–43 · editorial decision 44–49. Motivation-first and one brief ending; original 74/74/14 version preserved in the pre-refresh archive `backup/2026-12-27-trustworthy-ai/`. |
+| 12 | `lec12-fairness.html` | Fairness: goals, denominators, tradeoffs and evidence for allocation | **refreshed 2026-12-27** (58 sl, 80 min, concept-first; mixed-background graduate working students; motivation-first and one brief ending; note 58 entries, Message/Explanation/Details and sources; 4 source-panel crops + 5 table/text-derived bar figures in `figs/lec12-refresh/`; tech 23 sl) |
+| 13 | `lec13-prompt-injection.html` | Prompt injection: untrusted information, authority and conditional system boundaries | **rebuilt 2026-12-27** (49 sl, 80 min, concept-first; note 49 entries; tech 12 sl; fictional read-only project-summary case; 3 paper crops and 2 selected-table charts). AgentDojo outcomes, adaptive-evaluation scope and CaMeL v2; no operational payload or live attack. Pre-refresh originals remain archived. |
+| 14 | `lec14-agentic-threats.html` | Trust Beyond Capability: bounded delegation, benign hidden learning, controlled checks and a completed purchase decision | **refreshed 2026-12-27** (48 sl, 80 min, concept-first; 48 English notes; Korean note 48 current + 52 historical; Korean guide G0–G7; tech 11 sl; original versions preserved in the approved additive archive) |
 
 Every deck has a companion **instructor note** `lecNN-…-note.html` (one `<article>` per slide,
 keyed by the same `data-slide-id`), following the DESIGN_SYSTEM §9 instructor-note contract.
-Since the 2026-11-15 notes revision, lec02–lec14 use the same structure (lec01 and lec02, rebuilt 2026-12-27, use Message / Explanation / Details and sources — see their sections; lec02 IDs keep baseline numbers with lettered splits, not S01…SNN). Each
-entry opens with a short **Message** (`p.msg`, the slide's point with its qualifiers), then
-**Reading the slide** (what the slide, plot or diagram shows), then the details under
-**Script** (script, figure, sources, minor points). Decks and notes lec01–lec14 carry stable slide IDs in
-`data-slide-id`. lec01–lec11 use sequential `S01…SNN` (as of 2026-11-15). lec14 (focused revision 2026-11-27) uses baseline `S01–S56` plus `S57–S90` with letter splits; the main deck holds 59 and `backup-lec14-agentic-threats.html` 52 (round 2 added S91–S95), and ID order is not page order (see its section). lec12 uses `S01–S84` (S04, S12, S77 retired) with lettered splits such as `S39a/S39b`. lec13 (clarity revision 2026-11-20) uses `S01–S56`: splits S05a/b, S07a/b, S09a/b, S21a/b, S31a/b, S40a/b, S44a/b, S47a/b/c; new S54–S56 placed in the defenses block, so ID order is not page order.
-The same revision corrected 84 main slides across lec01–lec14 so slide and note agree (qualifiers, scoped claims, source setups). No slide was added, removed or split. Three titles changed: lec07 S70 "One Shape, Four Faces", lec10 S06 "…Shared and Stay Online for Months", lec11 S34 "Small Full-Text Distribution Distance Limits Detection". A follow-up accuracy pass on the same date (job round 4) corrected 31 further main slides in lec01–lec06, lec08, lec13 and lec14 (DP δ qualifiers, evaluation scopes, source locators, label placement); again no slide was added, removed or split, and one title changed: lec06 S08 "A Fluent Medical Term Was Wrong".
+**Current structure (2026-12-27 refresh, lec01–lec14):** each entry opens with **Message** (the
+slide's point with its qualifiers, and its minutes; the minutes sum to the lecture length), then
+**Explanation** (enough to teach the slide), then **Details and sources** (exact section, page,
+table or figure locators; published results, our calculations and fictional or illustrative
+examples labelled). Slide IDs are stable across the refresh: retained slides keep their baseline
+ID, splits take letters (e.g. `S07a/S07b`), new slides take new numbers, and retired IDs are listed
+per lecture. ID order is therefore not page order; each lecture's section below gives its pages,
+IDs and retained/split/new/retired lineage. lec14 also has a Korean note and guide (see its section).
+
+*Dated history (not current guidance).* The 2026-11-15 notes revision gave lec02–lec14 a
+Message / Reading the slide / Script structure, and decks lec01–lec11 then used sequential
+`S01…SNN` IDs; lec12 used `S01–S84` (S04, S12, S77 retired) with lettered splits; lec13 (clarity
+revision 2026-11-20) used `S01–S56` with splits and new S54–S56; lec14 (focused revision
+2026-11-27) used baseline `S01–S56` plus `S57–S90` with letter splits, 59 main slides and the
+52-slide `backup-lec14-agentic-threats.html`. The 2026-11-15 revision corrected 84 main slides
+across lec01–lec14 so slide and note agreed; no slide was added, removed or split in that pass.
+Three titles changed then: lec07 S70 "One Shape, Four Faces", lec10 S06 "…Shared and Stay Online
+for Months", lec11 S34 "Small Full-Text Distribution Distance Limits Detection". A follow-up
+accuracy pass on the same date (job round 4) corrected 31 further main slides in lec01–lec06,
+lec08, lec13 and lec14; again no slide was added, removed or split, and one title changed: lec06
+S08 "A Fluent Medical Term Was Wrong". Those decks are frozen in `backup/2026-12-27-trustworthy-ai/`.
 Every lecture also has an optional **technical supplement** `lecNNtech.html` — see below.
 
 ## Technical supplements (optional sub-decks)
@@ -68,24 +82,25 @@ One `lecNNtech.html` per lecture. Each holds the **formal math** its main deck k
 picture/prose — the main deck stays concept-first (≤1 glanceable formula per concept), the
 supplement carries the rigorous version. Optional, not shown in the core session; a pointer
 for students who want the equations. Standalone (no main-deck cross-refs); discoverable here.
-Built in the **2026-07-15 tech-supplement pass**; all lint-clean, KaTeX-verified.
+First built in the 2026-07-15 tech-supplement pass; all 14 rebuilt or repaired in the 2026-12-27
+refresh (frame counts and ID maps in each lecture's section).
 
 | File | Parent | Holds | Status |
 |---|---|---|---|
 | `lec01tech.html` | Wk 1 (intro) | threat-model notation: goal, knowledge, actions; test-access assumption; three separate assumption questions (NIST AI 100-2e2025); the ε-ball as one common image-input model | **repaired 2026-12-27** (7 sl, IDs S01–S07; Kerckhoffs claims and the exclusive 2×2 removed) |
 | `lec02tech.html` | Wk 2 (privacy/DP) | when to use the supplement; neighbor relations (add/remove vs replace); what a reported ε depends on (unit, adjacency, trust model, accounting scope); (ε,δ)-DP def; reading $e^\varepsilon$; reading δ; post-processing; sensitivity; Laplace mechanism + proof; Gaussian mechanism (Dwork–Roth Thm A.1); randomized response ε = ln 3; .70 → .90 recovery; general truthful-branch chance $q$; sampling SE $\le 1/(2q\sqrt n)$; DP-SGD setup and step; clipping sensitivity; composition; accountant | **rebuilt 2026-12-27** (22 sl; IDs S01, S02, S04–S09, S11–S14, S15a/b, S16a/b, S18a/b, S19–S21, S23; S03, S10, S17, S22 retired) |
-| `lec03tech.html` | Wk 3 (MIA) | Homer statistic $D_j=(M_j-\mathrm{Pop}_j)(2Y_j-1)$, per-SNP moments, aggregate $T$ + power ($m\approx 28{,}000$ / $39{,}000$ at $\alpha=10^{-6}$); score+threshold; optimal LR test Λ(x); LiRA (shadows on random halves, logit score $\phi(p)$, Gaussian fit, log-LR closed form, equal-variance linear rule + worked example $\log\Lambda\approx1.78$, offline variant); TPR(τ)/FPR(τ)/ROC set; AUC = Pr[S₁>S₀] with proof; base-rate precision table (π=1/100, one convention across deck/note/tech since 2026-09-14); TPR@α + Hayes scale check (AUC 0.55–0.70; 15% coin-flip TPs at α=10⁻³); DP bound TPR ≤ e^ε·FPR + δ; auditing; one plain-language "Intuition" line before each formal block | **updated 2026-09-13** (20 sl) |
-| `lec04tech.html` | Wk 4 (memorization) | k-extractability def (+ Intuition line); discoverable vs extractable (Nasr Defs. 1–2; two games, no containment); memorization-fraction metric; log-linear scaling law; greedy argmax condition + $H(S\mid P_{1:k+1})\le H(S\mid P_{1:k})$; near-verbatim ball $B_\varepsilon$ and $p_\varepsilon$; $k$-CBS deterministic lower bound; control-group excess rate + conformal threshold + OLMo 2 32B table | **updated 2026-09-12** (15 sl) |
-| `lec05tech.html` | Wk 5 (unlearning) | **Formal Goals, Separated (data removal has a retrained reference; suppression/filtering/revocation do not — added 2026-09-14)**; exact vs approx; (ε,δ) unlearning inequality (Guo Eq. 1/§2, two-sided); influence function θ₋ₓ ≈ θ̂ + (1/n)H⁻¹∇ℓ + Hessian infeasibility; gradient ascent; SISA cost E[cost] = n(R+1)(2R+1)/(6SR), full/E = 3R/(2R+1) ↗ 3/2 (S shards, R slices, matching the note); every slide carries the main deck's category badge | **updated 2026-09-14** (12 sl) |
-| `lec06tech.html` | Wk 6 (hallucination) | reliability diagram; ECE = Σ_b (n_b/n)|acc_b−conf_b|; temperature scaling; conformal coverage Pr[y∈C(x)]≥1−α + threshold quantile; semantic entropy | **checked 2026-08, Why It Holds + threshold wording 2026-10; round 4 2026-10-07** (20 sl: new §01 Forced Errors = Kalai bound + trigram Thm 3/Cor 2, and the 3 coverage-proof slides, all moved from lec06; math verified; A1 + A2, q̂ = ∞, ties, marginal stated) |
-| `lec07tech.html` | Wk 7 (alignment failures) | reward-model loss $-\binom{K}{2}^{-1}\mathbb{E}\log\sigma(r_w-r_l)$ (Bradley–Terry reading; Ouyang Eq. 1); KL-penalized RL objective (Ouyang Eq. 2, γ = 0); DPO loss $-\mathbb{E}\log\sigma(\hat r_\theta(x,y_w)-\hat r_\theta(x,y_l))$, $\hat r_\theta=\beta\log\pi_\theta/\pi_{\rm ref}$ (Rafailov 2023 Eq. 7); Gao overoptimization fits $R_{\rm bon}(d)=d(\alpha-\beta d)$, $R_{\rm RL}(d)=d(\alpha-\beta\log d)$, $d=\sqrt{\rm KL}$; Chen hint-test faithfulness score (symbols defined) + random-flip normalization $\alpha=1-q/((n-2)p)$, domain $n>2$, $p>0$, $\alpha>0$; monitor recall/precision with Baker Table 1 | **new 2026-10** (12 sl; all formulas checked against the paper PDFs). Old interpretability supplement → `backup-interpretabilitytech.html` |
-| `lec08tech.html` | Wk 8 (adversarial robustness) | perturbation set $\mathcal B_p(x,\varepsilon)$; FGSM as the exact maximizer of the linearized loss over the ℓ∞ box ($g^\top\delta\le\varepsilon\|g\|_1$; unclipped ℓ2 analogue); linear model $w^\top\eta=\varepsilon\|w\|_1$; PGD with random start + projections; C&W ℓ2 objective, tanh box, binary search on $c$; min-max + Danskin; Cohen Thm 1 with Neyman–Pearson sketch; CERTIFY (Clopper–Pearson, $\alpha$) | **new 2026-10** (24 sl; formulas checked against the paper PDFs) |
-| `lec09tech.html` | Wk 9 (poisoning) | count vs rate α; feature-collision objective; backdoor objective + ASR; spectral signatures; Neural Cleanse + MAD index; activation clustering | **rebuilt 2026-10** (18 sl) |
-| `lec10tech.html` | Wk 10 (jailbreak) | ASR + SE; any-of-N; judge-error correction; RLHF KL objective; per-token KL; refusal direction ablation; GCG loss + budget; PAIR budget; MSJ and BoN power laws | **rebuilt 2026-10** (21 sl; formulas checked against the paper PDFs) |
-| `lec11tech.html` | Wk 11 (synthetic media) | green-list rule (KGW Alg. 2); idealized Binomial null + assumptions; z &gt; 4 ≈ 3×10⁻⁵ (normal approx.) vs exact tail at T = 20; √T growth under constant green rate; repeated pairs, nominal vs measured FPR (K24 App. A.3, Fig. 7); base-rate formula; TV bound AUROC ≤ ½+TV−TV²/2 (TV defined; keyed detectors); distortion-free vs undetectable; SynthID-Text mean g-score | **new 2026-10** (14 sl; formulas checked against the saved papers) |
-| `lec12tech.html` | Wk 12 (fairness) | four rates per group (with positivity); five criteria written out; Dwork (D,d)-Lipschitz (Def. 2.1); Kusner counterfactual fairness (Def. 5); calibration vs PPV via the score mix; Chouldechova identity (eq. 2.6); Kleinberg proof sketch; worked example computed; reweighing; reductions saddle point; Hardt derived predictor | **new 2026-10; split 2026-11** (23 sl, IDs S57–S73; formulas checked against the saved papers) |
-| `lec13tech.html` | Wk 13 (prompt injection) | trusted vs attacker-controlled state; PI-SEC game and $\Omega_p$ (CaMeL §4); control vs data part of an action; confused deputy and least privilege; capability labels, propagation, STRICT mode; dual LLM → CaMeL policy check; conditional guarantee; AgentDojo BU / UA / ASR; static vs adaptive ASR with budget $q$ | **new 2026-10** (15 sl; checked against the saved papers) |
-| `lec14tech.html` | Wk 14 (agentic threats) | time-horizon logistic fit $\sigma(\beta(\log h-\log t))$; 50% → 80% horizon; doubling time from the log-linear trend; compounding vs independence; the control game (safety, usefulness); upfront auditing closed form; per-task hazard $S_N$ (Ge-Wang eq. 4); empirical safety and its denominator; toy SIS propagation model labelled not empirical | **new 2026-10** (14 sl; checked against the saved papers; implied $\beta$ range and $S^*$ marked as our arithmetic) |
+| `lec03tech.html` | Wk 3 (MIA) | **Membership evidence, formally**: a score is not a membership probability; score direction and decision rule; likelihood ratio Λ(z) = q_IN/q_OUT under two fixed laws; one record under IN/OUT references (Carlini 2022 Fig. 3 crop); Gaussian fits as assumptions, two-fit comparison, equal-variance toy check; TPR/FPR condition on different groups; AUC with half-ties; precision needs the base rate; zero errors in n = 100 trials → one-sided 95% bound u ≈ 0.0295; DP neighbouring-world bound; audit bounds need uncertainty. Homer power derivation, standalone logit/offline recipe and full AUC proof retired; Gaussian likelihood ratio retained. | **rebuilt 2026-12-27** (15 sl; IDs S01, S02, S06–S09, S11, S12, S14–S16, S21, S18–S20; S03–S05, S10, S13, S17 retired) |
+| `lec04tech.html` | Wk 4 (memorization) | **Memorization, formally**: a match depends on the test; fixed-continuation (prefix → hidden suffix) test; auditor vs outsider information; a rate needs its test set; canary rank and exposure; same rank, different probability; near-match event within $b$ token edits and its summed probability $p_b$; a partial sum is a lower bound (toy fixture over three frames); training vs control rates, short-match comparison (Cooper et al. 10-token rates, counts our conversion); what controls contain; a match describes a specified test. Scaling-law frames retired | **rebuilt 2026-12-27** (16 sl; IDs S01–S03, S05, S06, S16, S17, S11a, S11b, S12, S12b, S12c, S13a, S13b, S14, S15; S04, S07–S10 retired) |
+| `lec05tech.html` | Wk 5 (unlearning) | **Single-record formal comparisons** (Guo et al. 2020 §2): matching tests is not a certificate; the two released models, P = law of U(A(D),D,x) and Q = law of A(D∖{x}); exact = equal laws; approximate = two-sided (ε,δ) bound with ε ≥ 0, 0 ≤ δ < 1; scope of the bound; gradient ascent θ⁺ = θ + η∇ℓ as a surrogate with no certificate. Influence/Hessian and SISA cost frames retired | **rebuilt 2026-12-27** (9 sl; IDs S01–S04, S05a, S05b, S06, S10, S12; S05 split; S07–S09, S11 retired) |
+| `lec06tech.html` | Wk 6 (hallucination) | when to use the supplement (S77); reliability bins and observed outcomes (S82); ECE = Σ_m (\|B_m\|/n)\|acc(B_m)−conf(B_m)\| (S83) with declared-bin example .10 (S84); temperature fit on held-out likelihood (S85); positive T preserves argmax, softmax probabilities on one 0–1 scale (S86); marginal coverage conditions (S88); finite-sample index k = ⌈(n+1)(1−α)⌉ and cutoff (S89, S89b: n = 9, α = .20 → 8th score .50); one fixed score for every case (S90); test score joins the ranking (S91); uniform rank yields the bound, Angelopoulos–Bates v6 Theorem D.1 (S92); ties enlarge inclusive sets (S93); k = n+1 gives the full set (S93b); the upper bound needs distinct scores, Theorem D.2 (S93c); discrete semantic entropy (S94) | **rebuilt 2026-12-27** (18 sl; IDs S76, S77, S82, S83, S84, S85, S86, S88, S89, S89b, S90, S91, S92, S93, S93b, S93c, S94, S95; forced-errors section S78–S80 and dividers S81, S87 retired) |
+| `lec07tech.html` | Wk 7 (alignment failures) | optional probability and measurement details: pairwise preference probability (S03, S04); simplified reward–KL tradeoff (S05); paired hint protocol and eligible-switch disclosure rate (S08, S09); illustrative monitor recall/precision, fictional counts (S11) | **revised 2026-12-27** (9 sl; IDs S01, S02, S03, S04, S05, S08, S09, S11, S12; DPO S06, fitted overoptimization curves S07 and random-flip correction S10 retired; no core lecture time) |
+| `lec08tech.html` | Wk 8 (adversarial robustness) | allowed-set definitions (S03, S04); fixed-set clean/tested/robust accuracy distinction (S02, S05); symbolic additive score (S08); defensive robust objective (S14); three kinds of claim (S17); smoothed classifier, conditional radius and one-input confidence bound — for one fixed input, the probability over certification sampling of an invalid certificate is at most α (S18, S19, S21, S22) | **refreshed 2026-12-27** (13 optional frames, outside the 80-minute core; IDs S01, S02, S03, S04, S05, S08, S14, S17, S18, S19, S21, S22, S24; S06, S07, S09–S13, S15, S16, S20, S23 retired; no attack construction or solver recipes) |
+| `lec09tech.html` | Wk 9 (training integrity) | document versus token rate; conditional target-event denominator; centered-feature squared projection as a defensive suspicion score; qualitative separation assumption; evaluation on unseen conditions; detector recall/precision/FPR and removal counts; rebuild outcome definitions; a correct-route count only bounds the target-route rate | **refreshed 2026-12-27** (14 sl, optional, outside the 80-minute core; IDs S92, S93, S95, S100, S102, S103a, S103b, S104, S108, S125, S126, S127a, S127b, S109; no poison-crafting objectives, trigger construction/search or attack recipes) |
+| `lec10tech.html` | Wk 10 (jailbreaks) | Optional measurement: counting success; binomial SE with sampling assumptions; toy repeated-event probability; heterogeneous-group caveat; judge confusion; selection and reported denominator (permitted versus used budget) | **refreshed 2026-12-27** (9 sl; retained IDs S01–S08 and S21; S09–S20 retired; no attack procedures; no added core minutes) |
+| `lec11tech.html` | Wk 11 (synthetic-media evidence) | Conditional sensitivity/FPR; score versus posterior; prevalence-weighted flag counts and Bayes formula; functional validation status versus trust/context | **refreshed 2026-12-27** (8 optional frames, outside 80-minute core; no watermark construction, undetectability/hardness theory, evasion or distribution-distance proof) |
+| `lec12tech.html` | Wk 12 (fairness) | Supported conditional rates, calibration versus selected precision, conditional-rate identity, distinct score-balance theorem, reweighing support, constrained mixtures and postprocessing | **refreshed 2026-12-27** (23 sl, optional, zero core minutes; IDs S57, S58, S60, S60b, S61a, S61c, S61b, S64, S66a, S66b, S67a, S67c, S67b, S68a, S68c, S68b, S70a, S70b, S70c, S71a, S71b, S72, S73; S59, S62, S63, S65, S69 retired; no new ID-only commit) |
+| `lec13tech.html` | Wk 13 (prompt injection) | Optional control roles; per-field allowed influence; allowed-action sets/least privilege; provenance; conditional policy guarantee; clean completion, user-task completion under attack and attacker success; fictional metric calculation | **rebuilt 2026-12-27** (12 sl, 0 additional core minutes; IDs S01, S02, S04, S06, S08, S09, S11, S13a, S13b, S13ca, S13cb, S15; original S13 split into S13a/S13b/S13ca/S13cb; S03, S05, S07, S10, S12, S14 retired; formal security game, STRICT detail and duplicate adaptive formalism retired) |
+| `lec14tech.html` | Wk 14 (agentic threats) | Control question; worker/checker/audit roles; whole-run safety; usefulness rescaling; conditional margin; learning controls/uncertainty; simulation limits; audit capacity; claim scope | **refreshed 2026-12-27** (11 sl, optional, outside the 80-minute core; IDs S01, S07, S08, S11, S11b, S15, S16a, S16c, S16b, S17, S18; S02–S06, S09, S10, S12–S14 retired) |
 | `backup-fairness-defstech.html` | former Wk 13 (fairness defs) | demographic parity / equalized odds / calibration as conditional-prob defs; base rates; impossibility theorem (Chouldechova/Kleinberg) + proof sketch | **fixed 2026-08** (15 sl: base-rate identity was inverted (1−p)/p → p/(1−p) per Chouldechova eq 2.6; proof-sketch step 1 corrected (calibration ≠ "PPV = base rate" → predictive parity demands equal PPV across groups); unverifiable numeric-wedge table replaced with an exactly derivable two-value-score construction; impossibility attribution now dual Chouldechova + Kleinberg) |
 | `backup-fairness-mitigationtech.html` | former Wk 14 (fairness mitigation) | reweighing w(g,y); penalized min Loss+λ·Unfairness; constrained form; reductions (Agarwal 2018); post-processing per-group thresholds (Hardt 2016) | **checked 2026-08** (17 sl: reweighing formula verified against Kamiran & Calders; reductions + Hardt ROC intuition verified against papers; one fix — cite venue "KIS 2012" → "Knowledge and Information Systems 2012") |
 
@@ -100,11 +115,11 @@ Optional decks for substitution or extra sessions. The fairness and governance b
 | `backup-sycophancy.html` | Sycophancy, manipulation & persuasion | merge into Wk 6, or standalone | **drafted** (38 sl) |
 | `backup-copyright.html` | Copyright, consent & data provenance | pairs with Wk 4 (memorization) | **drafted** (45 sl) |
 | `backup-governance.html` | Governance, the frontier & wrap-up (EU AI Act, NIST RMF, frontier safety frameworks, demo showcase) | former Wk 15 (moved 2026-10; lec14 is now the finale); optional archival backup, wrap-up and Demo Showcase marked historical | **revised 2026-08, figure pass 2026-09** (70 sl; note `backup-governance-note.html`; tech `backup-governancetech.html`, 6 sl). Section `## backup-governance.html` below |
-| `backup-lec14-agentic-threats.html` | Lecture 14 survey material: measuring autonomy, against the overseer, many agents, more control protocols, further frontiers | optional backup for Wk 14 | **added 2026-11-27** (52 sl incl. B6 More on Hidden Transfer; note `backup-lec14-agentic-threats-note.html`). Section `## backup-lec14-agentic-threats.html` below |
+| `backup-lec14-agentic-threats.html` | Lecture 14 survey material: measuring autonomy, against the overseer, many agents, more control protocols, further frontiers | historical provenance for Wk 14, outside the 80 minutes; not current optional technical coverage (current supplement: `lec14tech.html`) | **added 2026-11-27** (52 sl incl. B6 More on Hidden Transfer; note `backup-lec14-agentic-threats-note.html`). Section `## backup-lec14-agentic-threats.html` below |
 | `backup-model-stealing.html` | Model stealing / extraction attacks | swap for Wk 9, or standalone | **drafted** (51 sl) |
 | `backup-interpretability.html` | Interpretability & explainability (LIME/SHAP, probes, circuits, SAEs) | former Wk 7 (moved 2026-10); standalone extra session | **revised 2026-08, figure pass 2026-09** (64 sl, 23 real figs; note `backup-interpretability-note.html`; tech `backup-interpretabilitytech.html`, 20 sl). Section `## backup-interpretability.html` below |
-| `lec07-backup-korean-note-for-study1.html` | Korean explainer for lec07 Study 1 (alignment faking), 3 printable pages | handout for lec07 slides 40–45; not a slide deck | **added 2026-10-14**; rewritten 2026-10-15 for readability (3 pages: terms + analogy + slide 40 · prompted (43a) vs actual RL (43c), observed changes only · possible explanations (unconfirmed) + FAQ + shows/doesn't) |
-| `lec07-backup-korean-note-for-study2.html` | Korean explainer for lec07 Study 2 (reward hacking → misalignment: setup, one hack, exact prompts, classifier pipeline, four evals, safety-RLHF and framing results), 4 printable pages | handout for lec07 slides 46–55; not a slide deck | **added 2026-10-14**; rewritten 2026-10-15 for readability (4 pages: terms + pipeline + one hack + onset · grading pipeline + four-eval table · frame-colleague walkthrough + per-eval caveats + verbatim-source scope · safety RLHF, framing bars, shows/doesn't) |
+| `lec07-backup-korean-note-for-study1.html` | Korean explainer for lec07 Study 1 (alignment faking), 3 printable pages | historical optional handout (October 2026); not a slide deck. Its body keeps pre-refresh page references behind an explicit historical notice. Current explanation: lec07 note S41, S43, S44a, S44b, S45 | **added 2026-10-14**, rewritten 2026-10-15; historical since the 2026-12-27 refresh (original bytes in `backup/2026-12-27-trustworthy-ai-handouts/`) |
+| `lec07-backup-korean-note-for-study2.html` | Korean explainer for lec07 Study 2 (reward hacking → misalignment), 4 printable pages | historical optional handout (October 2026); not a slide deck. Its body keeps pre-refresh page references behind an explicit historical notice. Current explanation: lec07 note S46, S48, S49, S53, S55 | **added 2026-10-14**, rewritten 2026-10-15; historical since the 2026-12-27 refresh (original bytes in `backup/2026-12-27-trustworthy-ai-handouts/`) |
 
 **Draft note:** lec 3–15 + backups were generated in one parallel pass (each ~50–60
 slides, lint-clean, with SVG concept diagrams + cited papers). The **2026-07-15 pass**
@@ -112,15 +127,17 @@ de-technicalized the drafts for the undergrad audience, trimmed lec02 to fit 90 
 and completed the real-figure pass — **all `TODO real figure` markers are now resolved**
 (every deck lint-clean). The per-slide screenshot audit is the remaining polish step.
 
-**2026-07-15 real-figure pass (complete).** Every TODO marker replaced with a real,
-cropped-and-cited paper figure or a data-backed SVG:
-- `lec03` 16 real figures (Salem, Yeom, Shokri, Carlini 2022 ×3, Choquette-Choo, Hayes LLM-MIA Fig. 2, Steinke, Shi, Carlini diffusion, Duan, Das, Hayes, Maini, Zhang) — see its section.
-- `lec08` panda→gibbon (`figs/panda-gibbon.png`) + Eykholt stop-sign (`figs/eykholt-stopsign.png`, CVPR 2018 Fig 1).
-- `lec09` BadNets trigger strip (`figs/badnets-trigger.png`, Gu et al. 2017 Fig 7).
-- `lec10` Wei failure modes (`figs/wei-jailbroken-redacted.png`, NeurIPS 2023 Fig 1, attack wording redacted), GCG schematic (`figs/gcg-schematic.png`, Zou 2023 Fig 1); 2026-10 rebuild: 13 cited image files in total — see its section.
-- `lec12` (2026-10, revised 2026-11): 26 cited crops, new ones in `figs/lec12-visual-motivation/` and `figs/lec12-plot-interpretation/` with their SVG generators — see its section. Former fairness decks (now `backup-fairness-defs`/`backup-fairness-mitigation`): Bianchi occupation grid (`figs/bianchi-occupations.png`, FAccT 2023 Fig 1); `lec14` Gender Shades table (`figs/gender-shades.png`, FAT* 2018 Table 4). backup-fairness-defs COMPAS TODO removed (illustrative SVG kept — real news graphic is copyrighted).
+**2026-07-15 real-figure pass (dated history) and current selections.** The July pass replaced every TODO marker with a real,
+cropped-and-cited paper figure or a data-backed SVG. Bullets marked historical describe that pass or later pre-refresh decks; the current 2026-12-27 selections are named explicitly:
+- `lec03` (historical) 16 real figures (Salem, Yeom, Shokri, Carlini 2022 ×3, Choquette-Choo, Hayes LLM-MIA Fig. 2, Steinke, Shi, Carlini diffusion, Duan, Das, Hayes, Maini, Zhang) in the pre-refresh deck archived in `backup/2026-12-27-trustworthy-ai/`. Current (2026-12-27): 2 cited paper-figure crops (Carlini et al. 2022 Fig. 3 hard-outlier panel; Hayes et al. 2025 Fig. 5(b)) plus generated inline exhibits G01–G15 (redrawn Hayes Fig. 2(a) AUCs, Marek et al. Tables 2–3 AUCs, toy score distributions); provenance in `figs/lec03-membership/SOURCES.md` — see its section.
+- `lec08` panda→gibbon (`figs/panda-gibbon.png`) + Eykholt stop-sign (`figs/eykholt-stopsign.png`, CVPR 2018 Fig 1). (historical; not in the 2026-12-27 deck)
+- `lec08` (2026-12 rebuild): `courses/trustworthy-ai/figs/lec08-adversarial/` — Geirhos et al. ICLR 2019 Fig. 4 cue-conflict chart (crop, `p1-geirhos-fig4.png`); Burgert et al. NeurIPS 2025 Table 3 selected relative-accuracy bars (redrawn, `p1-suppression-relative.svg`); RobustBench (Croce et al. NeurIPS 2021 D&B) Fig. 2 middle historical evaluation (crop, `p3-robustbench-fig2-middle.png`); Cohen et al. ICML 2019 Table 1 selected σ = 0.50 bars (redrawn, `p4-certified-radius.svg`); SVGs from `figs/lec08-adversarial/source-data.json` via `figs/lec08-adversarial/generate-figures.py` (`--check` verifies); locators and handling in `courses/trustworthy-ai/figs/lec08-adversarial/SOURCES.md`; checker `courses/trustworthy-ai/checks/check-lec08-adversarial.py`. Fictional geometry/count illustrations are labelled on the slide.
+- `lec09` refreshed 2026-12-27: selected BadNets Figure 6 plot only, Souly Figure 2 left panel, Tran Figure 1 raw/representation panels, LockStep Figure 2 CS panel and exact Table 4/Table 5 cells (`figs/lec09-refresh/`, provenance in `figs/lec09-refresh/SOURCES.md`); see the current L09 section. The former BadNets trigger-strip entry (`figs/badnets-trigger.png`, Gu et al. 2017 Fig 7) is historical, not an active teaching selection; original files remain unchanged for archival/shared use.
+- `lec10` (historical) Wei failure modes (`figs/wei-jailbroken-redacted.png`, NeurIPS 2023 Fig 1, attack wording redacted), GCG schematic (`figs/gcg-schematic.png`, Zou 2023 Fig 1); 2026-10 rebuild: 13 cited image files in total — that inventory belongs to the pre-refresh deck archived in `backup/2026-12-27-trustworthy-ai/`. Current L10 refresh: six source crops in `figs/refresh-lec10/` (`qi-fig1.png`, `msj-fig2-left.png`, `cc-fig1a.png`, `cc-fig6a.png`, `cc-fig6b.png`, shared `cc-fig6-legend.png`; provenance in `figs/refresh-lec10/sources.md`); see the current `lec10-jailbreak.html` section.
+- `lec12` (refresh 2026-12-27): `figs/lec12-refresh/` — four source-panel crops (Obermeyer Fig. 1A; Chouldechova Fig. 1(c)/1(a); Hardt Fig. 2 middle) and five deterministic table/text-derived bar figures from `figs/lec12-refresh/published-data.json` via `figs/lec12-refresh/generate.py`; exact sources, commands and hashes in `figs/lec12-refresh/SOURCES.md`. Old `figs/lec12-visual-motivation/` and `figs/lec12-plot-interpretation/` remain for archives, not active L12. Historical former fairness decks, now `backup-fairness-defs` and `backup-fairness-mitigation`, retain the Bianchi occupation grid (`figs/bianchi-occupations.png`, FAccT 2023 Fig. 1) and the former Lecture 14 Gender Shades table (`figs/gender-shades.png`, FAT* 2018 Table 4). The backup-fairness-defs COMPAS placeholder was previously removed; its historical illustrative SVG remains. These are archival descriptions, not current L12 or active agentic-threats L14 coverage.
 - `backup-fairness-mitigation` (former lec14) figure pass 2026-09: 20 cited crops (AIF360 Figs. 1/4/5, Feldman Fig. 1, Agarwal Fig. 1, Zhang Fig. 2 + Table 3, Hardt Figs. 2/10/11, model card + datasheet examples, SMACTR Fig. 2, PPB faces, Actionable Auditing Tables 1–2, Tamkin Figs. 1/2/5, Eloundou Fig. 10, Wilson & Caliskan Fig. 2) + 14 SVGs; see the backup-fairness-mitigation section.
-- `lec06` Vectara HHEM hallucination bar chart (inline SVG, data Sep 22, 2026).
+- `lec06` Vectara HHEM hallucination bar chart (inline SVG, data Sep 22, 2026). (historical, retired 2026-12-27 with old S69; not in the current deck)
+- `lec06` (2026-12 rebuild): `courses/trustworthy-ai/figs/lec06-refresh/` — crops `guo-fig1-bottom.png` (Guo et al. ICML 2017 Fig. 1 bottom), `semantic-fig1a.png` (Farquhar et al. Nature 2024 Fig. 1a), `rag-fig1-core.png` (Lewis et al. NeurIPS 2020 Fig. 1), `factscore-fig1-prompt.png` / `factscore-fig1-paragraph.png` / `factscore-fig1-facts.png` (Min et al. EMNLP 2023 Fig. 1 top example); generated `simpleqa.svg`, `scifact-ofs.svg`, `scifact-veriscore.svg` from `simpleqa.json` / `scifact-pair.json` via `figs/lec06-refresh/generate.py`; illustrative fixtures in `figs/lec06-refresh/fixtures.json`; provenance and per-asset resolutions in `courses/trustworthy-ai/figs/lec06-refresh/SOURCES.md`; checker `courses/trustworthy-ai/checks/check-lec06-refresh.py`.
 - `backup-copyright` Somepalli pairs (`figs/somepalli-pairs.png`, CVPR 2023 Fig 1); `backup-sycophancy` Sharma preference forest plot (`figs/sharma-sycophancy.png`, ICLR 2024 Fig 5); `backup-model-stealing` Knockoff pipeline (`figs/knockoff-pipeline.png`, CVPR 2019 Fig 2) + SVD hidden-dim plot (`figs/stealing-projection.png`, Carlini ICML 2024 Fig 1).
 
 *Housekeeping:* `figs/somepalli_histograms.png` (1450px) is an unused orphan from the
@@ -178,7 +195,7 @@ assessment of Anthropic, 22 Dec 2026 · METR, "Measuring AI Ability to Complete 
 **Note:** `lec01-introduction-note.html`, 26 articles keyed by `data-slide-id`, h2 = slide title. Each opens with
 **Message** (with minutes; total 35.0), then **Explanation** (enough to teach the slide), then **Details and sources**
 (exact links with section/page/figure locators). Cross-lecture pointers live in the note only. This is the
-2026-12-27 note structure, shared with lec02; lec03–lec14 notes still use the 2026-11-15 Message / Reading the slide / Script structure.
+2026-12-27 note structure, shared with all current lectures (lec01–lec14).
 
 **History:** the pre-refresh deck (46 slides, ~40 min, five numbered sections, boardroom-questions practice slide)
 and its 46-article note are frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README); their
@@ -217,7 +234,7 @@ the deck on that slide. Each page's back link loads the deck at its title slide.
 regenerate `generated/uncertainty-comparison.svg` and its data with `node generate-figures.js` (deterministic;
 inputs and outputs listed in its README). The old `demos/rr-simulator.html` is kept but no longer linked.
 
-**Figures (`figs/lec02-privacy/`, provenance in `SOURCES.md`):** `vaultgemma-figure1.png` (VaultGemma arXiv
+**Figures (`figs/lec02-privacy/`, provenance in `figs/lec02-privacy/SOURCES.md`):** `vaultgemma-figure1.png` (VaultGemma arXiv
 2510.15001v1 §8 Figure 1, p. 6, cropped) · `apple-aggregate-crop.png` (crop of `apple-figure1.jpg`, Apple ML
 Research Figure 1) · `boolq-comparison.svg` (VaultGemma Table 2 values; regenerate with
 `cd figs/lec02-privacy && python3 generate-utility.py`, check with `--check`). All other visuals are inline SVG
@@ -238,533 +255,822 @@ Retired IDs: S02–S04, S06, S08–S11, S13, S15–S20, S23, S24, S27–S32, S34
 S55, S57, S58, S63–S68. Kept or split: S01, S05, S07, S12, S14, S21, S22, S25, S26, S33, S36–S38, S40, S41,
 S43–S47, S49, S52, S54, S56, S59–S62, S69 (S36 split into S36a/S36b in review round 1). New IDs: S70–S76.
 
+## lec03-mia.html
+
+**Topic:** Membership inference, **80 minutes** (rebuilt 2026-12-27, job `2026-12-27-trustworthy-ai-lec03-membership`). Graduate working students, concept-first, no proofs. Was this record used? Why participation can be sensitive and why a flag is not a diagnosis; what the tester knows and sees; the Homer 2008 genomic-averages case and the NIH reassessment; model signals, thresholds and reference models (LiRA); TPR, FPR, ROC, AUC and the low-false-alarm corner; a 10,000-record base-rate walk-through (only 45% of flags are members); language-model evidence with matched splits (Hayes 2025, Marek 2026); defenses, DP bounds, audits; one-line close. Opens with the question (no contents slide) and ends once.
+
+### Sections (57 slides, 80 min: membership and Homer 15 · signals and references 17 · error and base rates 18 · language-model evidence 18.5 · defenses, bounds, audits 11.5)
+
+| Section | Slides (IDs) | Lines | Notable visuals |
+|---|---|---|---|
+| Membership question and Homer case | 1–11 (S01 S05 S07a S07b S08 S10a S10b S13 S14 S17 S20) | `:45`–`:358` | Homer averages vs known genome `:229`–`:289` · weak clues accumulate `:290` |
+| Signals, thresholds, references | 12–23 (S21 S23 S24 S25a S25b S11 S31 S32 S33 S36 S37 S26) | `:359`–`:765` | overlapping score distributions `:496` · threshold flag `:559` · Carlini Fig. 3 crop `:694` · LiRA `:713` |
+| Error rates and base rates | 24–35 (S41a S41b S42a S42b S43 S45 S46a S46b S46c S46d S46e S71) | `:766`–`:1389` | TPR / FPR denominators `:766`, `:886` · low-FPR corner `:1189` · 45% precision `:1309` · zero errors ≠ zero risk `:1362` |
+| Language-model evidence | 36–48 (S56 S58a S58b S58c S47 S59a S59b S61a S61b S72a S72b S72c S72d) | `:1390`–`:1729` | matched splits `:1461` · Hayes Fig. 2(a) redraw (S59a) `:1510` · Hayes Fig. 5(b) crop `:1560` · Marek AUCs `:1664` |
+| Defenses, bounds, audits and close | 49–57 (S40 S64 S49a S49b S50 S51 S52 S73 S70) | `:1730`–`:1913` | DP limits evidence `:1773` · tests reveal failure `:1846` · pre-deployment request `:1885` · close `:1907` |
+
+Counters: main `1 / 57` (`lec03-mia.html:1913`), tech `1 / 15` (`lec03tech.html:274`), note intro "57 slides, 80 minutes" (`lec03-mia-note.html:24`).
+
+**Figures (`figs/lec03-membership/`, provenance in `figs/lec03-membership/SOURCES.md`):** 2 cited paper-figure crops — `carlini2022-fig3-hard-outlier.png` (Carlini et al. 2022 Fig. 3 hard-outlier panel; main S36 `:694`, tech S08) and `hayes2025-fig5b.png` (Hayes et al. 2025 Fig. 5(b); main S59b `:1560`) — plus generated inline exhibits G01–G15 (redrawn Hayes Fig. 2(a) AUCs, Marek et al. Tables 2–3 AUCs, toy score distributions). The G01–G15 SVG blocks are written by `python3 courses/trustworthy-ai/checks/check-lec03-membership.py --write` and verified line by line by the same script run with no arguments; it also re-checks the slide/tech arithmetic. All other visuals are inline schematics, labelled illustrative or fictional where invented.
+
+**Key citations:** Homer et al., PLoS Genetics 2008 · NIH GWAS data-access fact sheet (28 Aug 2008) and NOT-OD-19-023 (1 Nov 2018) · Shokri et al., IEEE S&P 2017 · Yeom et al., IEEE CSF 2018 · Choquette-Choo et al., ICML 2021 · Carlini et al., "Membership Inference Attacks From First Principles", IEEE S&P 2022 · Zhang, Das, Kamath & Tramèr, IEEE SaTML 2025 · Das, Zhang & Tramèr, "Blind Baselines Beat Membership Inference Attacks for Foundation Models", arXiv v2 2025 · Hayes et al., NeurIPS 2025 · Marek et al., ICLR 2026 · Dwork & Roth 2014 · Steinke, Nasr & Jagielski, NeurIPS 2023.
+
+**Note:** `lec03-mia-note.html`, 57 articles keyed by `data-slide-id`, same IDs and order as the main deck, h2 = slide title. Each opens with **Message** (with minutes; total 80.0), then **Explanation** (enough to teach the slide), then **Details and sources** (exact links with section, page, table or figure locators). Published results, our calculations and fictional or illustrative examples are labelled as such. Same structure as lec01–lec02.
+
+**Tech:** `lec03tech.html`, 15 slides, optional, outside the 80 minutes. Map (ID page `line`): S01 p1 `:40` · S02 p2 `:52` · S06 p3 `:80` · S07 p4 `:105` · S08 p5 `:119` · S09 p6 `:139` · S11 p7 `:152` · S12 p8 `:164` · S14 p9 `:191` · S15 p10 `:204` · S16 p11 `:217` · S21 p12 `:229` (new) · S18 p13 `:242` · S19 p14 `:255` · S20 p15 `:269`; retired S03, S04, S05, S10, S13, S17. The supplement drops the Homer power derivation, the standalone logit/offline recipe and the full AUC proof, and keeps the Gaussian likelihood ratio (S09 "Gaussian Fits Are Assumptions", S11 "Comparing Two Gaussian Fits", S12 "Equal-Variance Toy Check").
+
+**History:** the pre-refresh deck (70 slides, IDs S01–S70, 16 real figures, boardroom questions; note 70 articles; tech 20 slides) is frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README). No leaf section existed for it; its outline description is the lecture-index and technical-supplement rows at commit `cb0133b`. Baseline → current IDs:
+- Kept: S01, S05, S08, S11, S13, S14, S17, S20, S21, S23, S24, S26, S31, S32, S33, S36, S37, S40, S43, S45, S47, S50, S51, S52, S56, S64, S70.
+- Split: S07 → S07a/b; S10 → S10a/b; S25 → S25a/b; S41 → S41a/b; S42 → S42a/b; S46 → S46a–e; S49 → S49a/b; S58 → S58a–c; S59 → S59a/b; S61 → S61a/b.
+- New: S71 (p35), S72a–d (pp45–48, four-step new study sequence), S73 (p56).
+- Retired (33, none reused): S02–S04, S06, S09, S12, S15, S16, S18, S19, S22, S27–S30, S34, S35, S38, S39, S44, S48, S53–S55, S57, S60, S62, S63, S65–S69.
+
+## lec04-memorization.html
+
+**Topic:** Memorization and training-data extraction, **80 minutes** (rebuilt 2026-12-27, job `2026-12-27-trustworthy-ai-lec04-memorization`). Graduate working students, concept-first, no proofs. Why reproduced records matter; current input vs training data; exact vs near-verbatim matches and facts vs quoted records; prefix tests, auditor vs outsider knowledge; harmless canaries and why rank is not leak probability; model size, duplication and context as drivers (Carlini et al. 2023 Figure 1); denominators and attempt budgets; near-verbatim counting (Cooper et al. COLM 2026) and matched non-training controls (Cooper et al. 2026); case evidence from GPT-2, aligned and production models (Ahmed et al. 2026) and images; deduplication, filters and private training as controls at different stages; a test is not a guarantee; one-line close. Opens with motivation (no contents slide) and ends once.
+
+### Sections (56 slides, 80 min: why and what counts 11 · tests and canaries 14 · drivers 13 · denominators and controls 15 · case evidence 14 · controls and close 13)
+
+| Section | Slides (IDs) | Lines | Notable visuals |
+|---|---|---|---|
+| Why it matters; what counts as a match | 1–8 (S01 S05a S05b S66 S06 S07a S07b S16) | `:38`–`:246` | exact vs small edits `:153`, `:185` · facts vs quoted records `:221` |
+| Extraction tests and canaries | 9–17 (S08a S08b S09a S09b S12 S13 S14 S15 S67) | `:247`–`:512` | prefix → hidden continuation `:247` · canary rank vs leak probability `:445` · no match is limited `:480` |
+| What drives memorization | 18–26 (S10 S30 S31a S31b S32a S32b S33 S34a S34b) | `:513`–`:743` | Carlini 2023 Fig. 1(a) crop `:592` · Fig. 1(b) duplication crop `:643` · context `:691` |
+| Denominators, near-matches and controls | 27–36 (S29a S29b S58a S58b S58c S59a S59b S59c S59d S68) | `:744`–`:1035` | near-verbatim Fig. 3 crop `:894` · matched-controls Fig. 3 crop `:984` |
+| Case evidence | 37–46 (S19a S19b S23 S26 S57a S57b S57c S57d S40a S40b) | `:1036`–`:1275` | production books Fig. 1 first bar `:1163` · negative control `:1212` · near-copy images `:1254` |
+| Controls and close | 47–56 (S49 S50 S51 S52a S52b S53 S54 S55 S69 S65) | `:1276`–`:1528` | Table 4 dedup chart `:1307` · test vs guarantee `:1468` · worked release record `:1494` · close `:1522` |
+
+Counters: main `1 / 56` (`lec04-memorization.html:1529`), tech `1 / 16` (`lec04tech.html:392`), note intro "56 slides, 80 minutes" (`lec04-memorization-note.html:24`).
+
+**Figures (`figs/lec04-memorization/`, provenance in `figs/lec04-memorization/SOURCES.md`):** 5 cited paper-figure crops — `quantifying-fig1a.png` (S31b), `quantifying-fig1b.png` (S32b; external y axis added), `near-verbatim-fig3-32b.png` (S58c; external y labels added), `matched-controls-fig3-10tokens.png` (S59d), `production-books-fig1-claude.png` (S57b, first bar only) — plus 1 generated chart `dedup-one-epoch.svg` (S50; Lee et al. 2022 Table 4, one-epoch column), regenerated deterministically by `cd figs/lec04-memorization && python3 generate-charts.py` from `chart-data.json`. Chart values and source constants are checked by `checks/check-lec04-memorization.py`. All other visuals are inline schematics, labelled illustrative or fictional where invented.
+
+**Key citations:** Carlini et al., "Extracting Training Data from Large Language Models", USENIX Security 2021 · Carlini, Liu, Erlingsson, Kos & Song, "The Secret Sharer", USENIX Security 2019 · Carlini, Ippolito, Jagielski, Lee, Tramèr & Zhang, "Quantifying Memorization Across Neural Language Models", ICLR 2023 · Lee et al., "Deduplicating Training Data Makes Language Models Better", ACL 2022 · Nasr et al., "Scalable Extraction of Training Data from Aligned, Production Language Models", ICLR 2025 · Cooper et al., "Estimating near-verbatim extraction risk in language models with decoding-constrained beam search", COLM 2026 · Cooper et al., "Extractable Memorization From First Principles", arXiv 2607.12649v2 (Sept. 2026) · Ahmed, Cooper, Koyejo & Liang, "Extracting books from production language models", arXiv 2601.02671v1 (Jan. 2026) · Carlini et al., "Extracting Training Data from Diffusion Models", USENIX Security 2023 · Near et al., NIST SP 800-226 (2025) · VaultGemma Team, arXiv 2510.15001v2.
+
+**Note:** `lec04-memorization-note.html`, 56 articles keyed by `data-slide-id`, same IDs and order as the main deck, h2 = slide title. Each opens with **Message** (with minutes; total 80.0), then **Explanation** (enough to teach the slide), then **Details and sources** (exact links with section, page, table or figure locators). Same structure as lec01–lec02.
+
+**Tech:** `lec04tech.html`, 16 slides, optional, outside the 80 minutes. Map (ID page `line`): S01 p1 `:37` · S02 p2 `:49` · S03 p3 `:82` · S05 p4 `:112` · S06 p5 `:144` · S16 p6 `:159` · S17 p7 `:174` · S11a p8 `:216` · S11b p9 `:232` · S12 p10 `:253` · S12b p11 `:267` · S12c p12 `:281` · S13a p13 `:295` · S13b p14 `:326` · S14 p15 `:354` · S15 p16 `:386`; retired S04, S07–S10. Scaling-law frames retired; the partial-sum lower bound has a toy fixture over three frames (S12, S12b, S12c).
+
+**History:** the pre-refresh deck (65 slides, IDs S01–S65, 27 real figures; note 65 articles; tech 15 slides) is frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README). No leaf section existed for it; its outline description is the lecture-index and technical-supplement rows at commit `cb0133b`. Baseline → current IDs:
+- Kept: S01, S06, S10, S12, S13, S14, S15, S16, S23, S26, S30, S33, S49, S50, S51, S53, S54, S55, S65.
+- Split: S05 → S05a/b; S07 → S07a/b; S08 → S08a/b; S09 → S09a/b; S19 → S19a/b; S29 → S29a/b; S31 → S31a/b; S32 → S32a/b; S34 → S34a/b; S40 → S40a/b; S52 → S52a/b; S57 → S57a–d; S58 → S58a–c; S59 → S59a–d.
+- New: S66 (p4), S67 (p17), S68 (p36), S69 (p55).
+- Retired (32, none reused): S02–S04, S11, S17, S18, S20–S22, S24, S25, S27, S28, S35–S39, S41–S48, S56, S60–S64.
+
+## lec05-unlearning.html
+
+**Topic:** Machine unlearning, **80 minutes** (rebuilt 2026-12-27, job `2026-12-27-trustworthy-ai-lec05-unlearning`). Graduate working students, concept-first, no proofs. One fictional deletion ticket runs from request to evidence: four different operations (remove a training contribution, suppress a tested behavior, filter the released answer, revoke a live source); the retrain-without-the-records reference; exact vs approximate removal and certificate conditions; SISA and gradient ascent as implementation choices; TOFU, membership audits, MUSE (LLaMA-2 7B fine-tuned on NEWS, tested Q&A scores only) and repeated requests as bounded evaluation; 2025–26 relearning evidence (Hu et al., Yoon et al.) with a declared-access robustness flow; a fictional stale-retrieval decision; one two-line close ("Remove a specified contribution; compare with the right reference."). Removal, suppression, filtering and revocation stay separate operations throughout; the MUSE result is read only for the tested setting. Opens with motivation (no contents slide) and ends once.
+
+### Sections (51 slides, 80 min: request and operations 12 · reference and guarantee 17 · implementation 14 · evaluation 18 · current evidence 10 · decision and close 9)
+
+| Section | Slides (IDs) | Lines | Notable visuals |
+|---|---|---|---|
+| Request and operations | 1–8 (S01 S05a S05b S08 S14a S14b S14c S14d) | `:45`–`:260` | file deletion vs weights `:77` · where copies live `:117` · four operations `:142`–`:240` |
+| Reference and guarantee | 9–18 (S20 S15 S16 S17a S17b S18 S19 S69 S21 S64) | `:261`–`:644` | forget/retain sets `:261` · retrain reference `:275` · exact = matching distributions `:397` · certificate conditions `:562` · privacy vs removal `:623` |
+| Implementation choices | 19–28 (S23 S24 S25 S26 S27 S28 S29 S32a S32b S33) | `:645`–`:841` | SISA Fig. 2 captures `:697`, `:710` · gradient ascent `:785`–`:822` |
+| Evaluation | 29–40 (S41a S41b S42 S43 S70 S51 S52 S47a S47b S63 S71 S50) | `:842`–`:1048` | TOFU Fig. 1 `:842` · membership audit `:930` · MUSE Table 3 redraw `:1013` · MUSE Fig. 6(b) `:1023` · test-boundary report `:1036` |
+| Current evidence | 41–46 (S54a S54b S55a S55b S59 S61) | `:1049`–`:1164` | Hu Fig. 5 redraw `:1075` · Yoon Fig. 4(a) `:1111` · same-tests robustness flow `:1140` |
+| Decision and close | 47–51 (S66a S66b S66c S66d S68) | `:1165`–`:1230` | fictional ticket `:1165` · close `:1225` |
+
+Counters: main `1 / 51` (`lec05-unlearning.html:1231`), tech `1 / 9` (`lec05tech.html:214`), note intro "51 slides, 80 minutes" (`lec05-unlearning-note.html:24`).
+
+**Page map** (main/note line numbers are frame/article starts; minutes are the current artifact's timings, sum 80.0; blocks 12 + 17 + 14 + 18 + 10 + 9):
+
+| Page | ID | Heading | Min | Main | Note |
+|---|---|---|---|---|---|
+|1|S01|Machine Unlearning|0.5|45|26|
+|2|S05a|Please Remove This Record|1.5|63|38|
+|3|S05b|Deleting Files Leaves Weights Untouched|1.5|77|50|
+|4|S08|Locate the Copies First|1.5|117|63|
+|5|S14a|Remove a Training Contribution|1.5|142|76|
+|6|S14b|Suppress a Tested Behavior|1.5|180|90|
+|7|S14c|Filter the Released Answer|1.5|206|103|
+|8|S14d|Revoke a Live Source|2.5|240|115|
+|9|S20|Name Forget and Retain Sets|1.5|261|128|
+|10|S15|Retrain Without the Requested Records|2|275|141|
+|11|S16|Compare Two Training Routes|1.5|312|155|
+|12|S17a|Training Can Vary Across Runs|1.5|338|167|
+|13|S17b|Exact Means Matching Distributions|1.5|397|178|
+|14|S18|Approximate Needs a Stated Rule|1.5|541|190|
+|15|S19|Certificates Have Conditions|1.5|562|202|
+|16|S69|Retraining Need Not Erase a Fact|2|588|216|
+|17|S21|Forgetting and Usefulness Both Matter|2|606|230|
+|18|S64|Privacy and Removal Differ|2|623|243|
+|19|S23|Retraining Sets the Reference|1.5|645|256|
+|20|S24|Plan for Deletion Before Training|1.5|675|268|
+|21|S25|One Record, One Shard|1.5|697|280|
+|22|S26|Retrain the Affected Shard|1.5|710|293|
+|23|S27|Restart Before the Record Arrived|1.5|723|306|
+|24|S28|The Training Recipe Has Tradeoffs|1.5|737|319|
+|25|S29|What If Training Is Finished?|1|763|330|
+|26|S32a|Make Target Answers Less Likely|1|785|342|
+|27|S32b|Ascent Does Not Rewind Training|1.5|801|354|
+|28|S33|Protect the Retained Tasks|1.5|822|365|
+|29|S41a|Learn Fictional Authors First|1.5|842|377|
+|30|S41b|Choose Authors to Forget|1.5|852|391|
+|31|S42|Build a Retain-Only Reference|1.5|866|402|
+|32|S43|Fiction Makes Exposure Clearer|1.5|891|414|
+|33|S70|One Silent Answer Is Weak Evidence|1.5|913|425|
+|34|S51|Membership Tests Can Audit Traces|1.5|930|437|
+|35|S52|No Detected Gap Is Not Proof|1.5|953|450|
+|36|S47a|Check More Than Verbatim Recall|1.5|967|463|
+|37|S47b|Check the Deployer’s Costs|1.5|990|476|
+|38|S63|Lower Recall Can Cost Usefulness|1.5|1013|487|
+|39|S71|Repeated Requests Need Testing|1.5|1023|502|
+|40|S50|Report the Actual Test Boundary|1.5|1036|517|
+|41|S54a|Test After Further Training|1.5|1049|530|
+|42|S54b|Tested Recall Returned After Adaptation|1.5|1075|542|
+|43|S55a|Topic and Structure Can Differ|1.5|1085|556|
+|44|S55b|Matching Structure Restored Tested Answers|2|1111|568|
+|45|S59|Name the Guarantee, Not the Slogan|1.5|1123|583|
+|46|S61|Robust Tests Still Need Scope|2|1140|595|
+|47|S66a|A Deletion Ticket Reopens|2.5|1165|608|
+|48|S66b|The Answer Follows Retrieval|1.5|1179|622|
+|49|S66c|Correct the Stale Source First|2|1197|633|
+|50|S66d|Access Fixed; Model Claim Unproven|1.5|1211|646|
+|51|S68|Remove a specified contribution; compare with the right reference.|1.5|1225|658|
+
+**Figures (`figs/lec05-unlearning/`, provenance in `figs/lec05-unlearning/README.md`: source PDFs with SHA-256, crop and composite commands):** 5 cited paper-figure captures — `sisa-fig2-shards.png` (S25), `sisa-fig2-models.png` (S26; red box drawn in HTML), `tofu-fig1-pipeline.png` (S41a), `muse-fig6b-sequential.png` (S71; legend and shared y axis repositioned), `yoon-fig4a-ga.png` (S55b; colour bar moved above) — plus 2 exact-value redraws, `muse-selected-tradeoff.svg` (S63; MUSE Table 3, NEWS, ÷100) and `hu-ga-relearning.svg` (S54b; Hu et al. Fig. 5), regenerated from `source-data.json` by `cd figs/lec05-unlearning && python3 generate-figures.py`. Checks in `checks/check-lec05-unlearning.py` (values, ÷100 conversion, byte-identical regeneration, main↔note title parity, SVG math-glyph checks). All other visuals are inline schematics, labelled illustrative or fictional where invented.
+
+**Key citations:** Guo et al., ICML 2020 (certified removal) · Bourtoule et al., "Machine Unlearning" (SISA), IEEE S&P 2021 · Maini et al., "TOFU", COLM 2024 · Shi et al., "MUSE", ICLR 2025 · Hu, Fu, Wu & Smith, "Unlearning or Obfuscating?", ICLR 2025 · Yoon, Hong, Jeung & No, "Rethinking Benign Relearning", ICLR 2026 · Yoon, Jun & No, "Position: The Term 'Machine Unlearning' Is Overused in LLMs", ICML 2026.
+
+**Note:** `lec05-unlearning-note.html`, 51 articles keyed by `data-slide-id`, same IDs, order and h2 as the main deck (map above). Each opens with **Message** (with minutes; total 80.0), then **Explanation** (enough to teach the slide), then **Details and sources** (exact links with section, page, table or figure locators). Same structure as lec01–lec02.
+
+**Tech:** `lec05tech.html`, 9 slides, optional, outside the 80 minutes. Map (ID page `line`): S01 p1 `:45` · S02 p2 `:68` · S03 p3 `:83` · S04 p4 `:112` · S05a p5 `:131` · S05b p6 `:149` · S06 p7 `:160` · S10 p8 `:187` · S12 p9 `:208`; S05 split into S05a/S05b; S07, S08, S09, S11 retired. Influence/Hessian and SISA cost frames retired.
+
+**History:** the pre-refresh deck (68 slides, IDs S01–S68, ~97 min with a 90-min core path in the note, taxonomy and category badges; note 68 articles; tech 12 slides) is frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README). No leaf section existed for it; its outline description is the lecture-index and technical-supplement rows at commit `cb0133b`. Baseline → current IDs:
+- Kept: S01, S08, S15, S16, S18, S19, S20, S21, S23, S24, S25, S26, S27, S28, S29, S33, S42, S43, S50, S51, S52, S59, S61, S63, S64, S68.
+- Split: S05 → S05a/b; S14 → S14a–d; S17 → S17a/b; S32 → S32a/b; S41 → S41a/b; S47 → S47a/b; S54 → S54a/b; S55 → S55a/b; S66 → S66a–d.
+- New: S69 (p16), S70 (p33), S71 (p39).
+- Retired (33, none reused): S02–S04, S06, S07, S09–S13, S22, S30, S31, S34–S40, S44–S46, S48, S49, S53, S56–S58, S60, S62, S65, S67.
+
+## lec06-hallucination.html
+
+**Topic:** Hallucination, calibration and reliability, **80 minutes** (rebuilt 2026-12-27, job
+`2026-12-27-trustworthy-ai-lec06-hallucination`). Graduate working students, concept-first, no proofs in the main deck.
+Opens with a fluent but unsupported answer and Mata v. Avianca (nonexistent opinions generated with ChatGPT), then
+separates prediction from verification and shows how accuracy-only scoring can reward guessing (SimpleQA, GPT-5 system
+card). Confidence is treated as a frequency claim: reliability diagrams (Guo et al.), temperature scaling, abstention and
+cost-dependent thresholds. Split conformal sets are built on a nine-score example with target miss rate α = 20%; the
+guarantee is stated with its conditions (fixed score, exchangeable cases, marginal not per-case). Then consistency
+(semantic entropy), retrieval (RAG) and claim-level checking (FActScore, claim ledger), a bounded 2026 SciFact comparison
+where two metrics reverse the order, and a completed restricted-pilot decision. Ends once. Running case: fictional
+travel-reimbursement policy P0/P1; all fixtures labelled illustrative.
+
+### Sections (54 slides, 80 min: why fluent output needs verification 17 · confidence, abstention and cost 19.5 · what set coverage guarantees 16.5 · evidence and claim checking 14 · a bounded 2026 measurement case 5 · a completed deployment decision 8)
+
+| Section | Slides (IDs) | Lines | Slides and notable visuals |
+|---|---|---|---|
+| Why fluent output needs verification | 1–12 (S01 S03 S04 S09 S06 S11 S13 S14 S18 S19 S20 S21) | `:57`–`:392` | title `:57` · fluent answer misleads `:80` · claims not polish `:108` · truth vs faithfulness `:133` · Mata v. Avianca chain `:163` · verification owner `:199` · prediction ≠ verification `:233` · evidence unavailable `:264` · scores reward guessing `:289` · safer rubric `:319` · SimpleQA correct/wrong/abstain bars `:347` · unknown needs a route `:359` |
+| Confidence, abstention and cost | 13–24 (S24 S25 S26 S27 S28 S30 S31 S96 S50 S52 S97 S98) | `:393`–`:752` | confidence names an event `:393` · calibration as frequency `:419` · reliability diagram `:452`, `:486` · gap score `:522` · Guo Fig. 1 crop `:542` · temperature scaling `:559` · verbal confidence `:587` · abstention `:618`, `:648` · cost threshold `:685` · deferral service `:720` |
+| What set coverage guarantees | 25–34 (S38 S39 S42 S43 S40 S41 S46 S44 S49 S48) | `:753`–`:1068` | return a set `:753` · candidates first `:793` · held-out cutoff `:822` · eighth score cutoff `:855` · average guarantee `:892` · assumptions `:918` · fair rank `:947` · cutoff ≠ probability `:976` · group coverage `:1006` · not an answer certificate `:1037` |
+| Evidence and claim checking | 35–45 (S54 S55 S56 S57 S58 S59 S60 S72a S72b S99 S100) | `:1069`–`:1325` | grounding vs checking `:1069` · disagreement `:1105`, semantic entropy Fig. 1a crop `:1133` · consistency can be wrong `:1145` · RAG Fig. 1 crop `:1177` · version `:1189` · retrieval can fail `:1218` · FActScore crops `:1245`, `:1259` · claim ledger `:1269` · resolve before sending `:1300` |
+| A bounded 2026 measurement case | 46–49 (S101 S102a S102b S103) | `:1326`–`:1420` | audit setup (OFS, VeriScore) `:1326` · OFS bars `:1360` · VeriScore reverses `:1370` · audit the evaluator `:1380` |
+| A completed deployment decision | 50–54 (S61 S62 S104 S105 S74) | `:1421`–`:1638` | useful "not yet" `:1421` · report three outcomes `:1455` · pilot decision `:1574`, `:1601` · close `:1635` "Evidence before confidence" |
+
+Slide IDs are not in page order (e.g. S09 precedes S06; S96–S98 sit inside the confidence section). Topic groups as
+explicit ID lists, not inclusive ranges: calibration main = S24, S25, S26, S27, S28, S30, S31, S96 (pp13–20);
+conformal main = S38, S39, S42, S43, S40, S41, S46, S44, S49, S48 (pp25–34); conformal tech = S88, S89, S89b, S90,
+S91, S92, S93, S93b, S93c (tech pp8–16); evaluator audit = S101, S102a, S102b, S103 (pp46–49). There are no active
+S29, S45, S47 or S102.
+
+**Figures (`courses/trustworthy-ai/figs/lec06-refresh/`, provenance and crop commands in
+`courses/trustworthy-ai/figs/lec06-refresh/SOURCES.md`):** crops `guo-fig1-bottom.png` (Guo et al. ICML 2017 Fig. 1
+bottom), `semantic-fig1a.png` (Farquhar et al. Nature 2024 Fig. 1a), `rag-fig1-core.png` (Lewis et al. NeurIPS 2020
+Fig. 1), `factscore-fig1-prompt.png` / `factscore-fig1-paragraph.png` / `factscore-fig1-facts.png` (Min et al. EMNLP
+2023 Fig. 1 top example); generated `simpleqa.svg`, `scifact-ofs.svg`, `scifact-veriscore.svg` from `simpleqa.json` /
+`scifact-pair.json`; `fixtures.json` holds the illustrative fixtures. Per-asset extraction commands and resolutions are
+recorded in `figs/lec06-refresh/SOURCES.md` (Guo 300 dpi, semantic entropy 250, RAG 250, FActScore 430). Regenerate SVGs with
+`python3 courses/trustworthy-ai/figs/lec06-refresh/generate.py`; check with
+`python3 courses/trustworthy-ai/checks/check-lec06-refresh.py`.
+
+**Key citations:** Mata v. Avianca, S.D.N.Y. ECF 54 (2023-06-22) · OpenAI GPT-5 System Card (2025) and "Why language
+models hallucinate" (2025) · Kalai et al., arXiv 2509.04664v1 · Guo et al., ICML 2017 · Angelopoulos & Bates,
+arXiv 2107.07511v6 · Farquhar et al., Nature 630 (2024) · Lewis et al., NeurIPS 2020 · Min et al., EMNLP 2023 ·
+Abu Ahmad et al., arXiv 2606.21359v2 (2026).
+
+**Note:** `courses/trustworthy-ai/lec06-hallucination-note.html`, 54 articles keyed by `data-slide-id`, h2 = slide title,
+**Message** (minutes, total 80.0) / **Explanation** / **Details and sources** with article-local primary-source links.
+Section-opening articles: S01 `:31` · S24 `:165` · S38 `:298` · S54 `:396` · S101 `:505` · S61 `:545`. The note points
+to the optional technical supplement in general terms only; it carries no per-ID tech pointers.
+
+**Tech:** `courses/trustworthy-ai/lec06tech.html`, 18 slides, optional and untimed; see the Technical supplements table.
+Anchors (page · ID · title · line):
+
+| p | ID | Title | Line |
+|---|---|---|---|
+| 1 | S76 | Calibration and coverage: optional detail | `:40` |
+| 2 | S77 | A confidence score needs an audit | `:51` |
+| 3 | S82 | Bins summarize observed outcomes | `:82` |
+| 4 | S83 | ECE weights absolute gaps | `:114` |
+| 5 | S84 | The declared bins give .10 | `:125` |
+| 6 | S85 | Fit temperature on held-out likelihood | `:136` |
+| 7 | S86 | Positive scaling preserves argmax | `:161` |
+| 8 | S88 | Marginal coverage needs conditions | `:196` |
+| 9 | S89 | The finite-sample index matters | `:211` |
+| 10 | S89b | Nine scores put the cutoff at .50 | `:221` |
+| 11 | S90 | Apply one score to every case | `:250` |
+| 12 | S91 | The test score joins the ranking | `:279` |
+| 13 | S92 | Uniform rank yields the bound | `:302` |
+| 14 | S93 | Ties can only enlarge inclusive sets | `:317` |
+| 15 | S93b | Too few scores give the full set | `:338` |
+| 16 | S93c | The upper bound needs distinct scores | `:357` |
+| 17 | S94 | Entropy counts meaning uncertainty | `:368` |
+| 18 | S95 | closer "if …, then …" / "Conditions are part of the guarantee" | `:394` |
+
+**History:** the pre-rebuild deck (75 slides, IDs S01–S75), its note and its 20-page tech (IDs S76–S95, assigned by
+ID-only commit `cccd587`) are frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README); the
+decks are identical at `cb0133b` and at the child baseline `f781750`. The course OUTLINE at `cb0133b` had no lec06 leaf
+section, so there is no frozen outline entry to point to. Retired scope: forced-errors/Kalai bound section, Vectara HHEM
+chart (old S69; data Sep 22, 2026 — historical, not current), trigram theorem, standalone proof slides in the main deck
+(formal coverage proof now in tech). **Main lineage:** 42 old bases kept (41 unsplit; S72 split into S72a/S72b in review
+round 1). Retired IDs (33): S02, S05, S07, S08, S10, S12, S15, S16, S17, S22, S23, S29, S32, S33, S34, S35, S36, S37,
+S45, S47, S51, S53, S63, S64, S65, S66, S67, S68, S69, S70, S71, S73, S75. Content moved rather than dropped: S05 → S03/S04
+notes; S17 → S13/S14 notes; S22 → S14/S59 notes; S29 → tech S83/S84; S45 → tech S88, S91–S93; S47 → S43; S73 →
+S103/S105 notes; S71 (sycophancy) now owned by lec07. New IDs: S96–S101, S102 (split in round 1 into S102a/S102b),
+S103–S105. **Tech lineage:** retired S78–S80 (forced errors/Kalai) and dividers S81, S87; splits S89 → S89/S89b and
+S93 → S93/S93b/S93c. Provenance: prior reviewed R1 head `aa9fc0674d573ba53454ee8e1247f1a28f6f8ecb`; `467bc44` is the R2
+owner-record checkpoint. Yonsei talk notes (`talks/261202YonseifutureAI/261202YonseifutureAI-note.html:203,229`,
+`…-ko-note.html:204,230`) keep their lec06 page references pinned to `467cf06` as historical provenance.
+
+## lec07-alignment-failures.html
+
+**Topic:** Alignment failures, **80 minutes** (revised 2026-12-27, job `2026-12-27-trustworthy-ai-lec07-alignment-failures`).
+Mixed-background graduate working students, concept-first. Argument: optimizing a score or producing a reassuring
+explanation is not the same as meeting the intended objective. Motivation → feedback → deployment regression →
+controlled studies → evidence-based service decision. A fictional service-desk audit provides the worked case; no
+activity, live experiment or exploit payload.
+
+### Sections (49 slides, 80 min: motivation and feedback 23.5 · sycophancy and score gaming 19.5 · controlled studies 20.0 · explanation evidence and decision 16.5 · closing 0.5)
+
+| Section | Slides (IDs) | Lines | Slides and notable visuals |
+|---|---|---|---|
+| Motivation and feedback | 1–15 (S01 S03 S04 S05 S06 S11 S13 S14 S15a S15b S15c S16 S17a S17b S21) | `:92`–`:492` | title "Alignment Failures" `:92` · a better score, worse service `:104` · alignment needs an intended goal `:131` · capability does not choose goals `:161` · wrong facts or wrong objective? `:190` · the audit reverses the ranking `:218` · three places to inspect `:250` · feedback stands in for intent `:283` · Ouyang Fig. 2 stages: demonstrate `:311`, learn comparison scores `:327`, optimize the learned score `:343` · each arrow can lose meaning `:359` · test a proxy against another judge `:404` · Gao Fig. 1(a): proxy reward rises while gold falls `:444` · a target can distort a measure `:461` |
+| Sycophancy and score gaming | 16–26 (S23 S24 S25 S26 S27 S29 S30 S31 S32 S33 S37) | `:493`–`:831` | agreement is not always help `:493` · change the opinion, hold facts `:521` · feedback can reward the wrong trait `:548` · GPT-4o update rolled back `:582` · positive signals missed a regression `:608` · the specification leaves gaps `:637` · counted is not completed `:661` · reward hacking exploits the score `:703` · choose an independent check `:733` · check what the audit misses `:769` · a patch is not a guarantee `:798` |
+| Controlled studies | 27–38 (S39 S40 S41 S43 S44a S44b S45 S46 S48 S49 S53 S55) | `:832`–`:1155` | controlled studies answer narrower questions `:832` · conditional compliance `:869` · Study 1: training information `:911`, stated context changed compliance (Greenblatt Fig. 2(a)) `:945`, actual training `:961` and faking reasoning grew `:977` (Fig. 2(c) crops), not prevalence `:993` · Study 2: changed incentives `:1023`, broader failures rose (MacDiarmid Fig. 1 left) `:1055`, grader defines the failure `:1071`, chat recovery `:1106`, transfer beyond the task `:1132` |
+| Explanation evidence and decision | 39–48 (S57 S59 S60 S62 S63 S65 S68 S70 S71 S72) | `:1156`–`:1435` | a plausible explanation may omit causes `:1156` · change the evidence, compare the answer `:1189` · one paired example `:1219` · no change ≠ independence `:1253` · disclosure among changed answers `:1282` · Chen Fig. 1 Average: hint use often not disclosed `:1305` · monitoring without certifying intent `:1321` · return to the service decision `:1355` · evidence beyond the rewarded score `:1385` · supported, limited next step `:1407` |
+| Closing | 49 (S74) | `:1436`–`:1439` | "Reward is a proxy, not the goal" — the only ending |
+
+Section-opening note articles: S01 `:35` · S23 `:200` · S39 `:320` · S57 `:469` · S74 `:559`. Study 1 = S41, S43, S44a,
+S44b, S45 (pp29–33); Study 2 (reward study) = S46, S48, S49, S53, S55 (pp34–38; main `:1023` (S46) to `:1132` (S55
+opening)). IDs are not consecutive; use these lists, not ranges.
+
+**Figures (`courses/trustworthy-ai/figs/refresh-lec07/`, provenance, crops and limits in
+`courses/trustworthy-ai/figs/refresh-lec07/sources.md`):** `ouyang-fig2-step1.png`, `ouyang-fig2-step2.png`,
+`ouyang-fig2-step3.png` (Ouyang et al. 2022 Fig. 2 stages) · `gao-fig1a.png` (Gao et al. 2022 Fig. 1(a), synthetic
+gold/proxy comparison) · `greenblatt-fig2a.png`, `greenblatt-fig2c.png` (Greenblatt et al. 2024v2 Fig. 2(a),(c)) ·
+`macdiarmid-fig1-left.png` (MacDiarmid et al. 2025v1 Fig. 1 left) · `chen-fig1-average.png`, `chen-fig1-legend.png`
+(Chen et al. 2025v1 Fig. 1 Average group) · `service-case.json` (fictional service-desk fixture); checker
+`python3 courses/trustworthy-ai/figs/refresh-lec07/check-fixtures.py`. Other visuals are inline SVG schematics.
+
+**Key citations:** Ouyang et al. 2022 (Fig. 2 stages) · Gao et al. 2022 (Fig. 1(a), synthetic gold/proxy comparison) ·
+OpenAI, 2 May 2025 postmortem of the April GPT-4o update · Greenblatt et al. 2024v2 (Fig. 2(a),(c), fictional
+training-information setup) · MacDiarmid et al. 2025v1 (Fig. 1 left, controlled coding-RL experiment) · Chen et al.
+2025v1 (Fig. 1 Average group, conditional hint disclosure). Full URLs, scope, crop provenance and limits in the paired
+note and `figs/refresh-lec07/sources.md`.
+
+**Note:** `courses/trustworthy-ai/lec07-alignment-failures-note.html`, one ordered article per active ID (49), h2 =
+slide title; **Message** (minutes, total 80.0) / **Explanation** / **Details** with primary links. No orphan baseline
+article. Retired S44 resolves via an alias anchor (`<span id="S44">`) inside S44a. Note → tech pointers: S15b → S03–S04;
+S15c → S05; S32 → S11; S57 and S59 → S08; S60, S62, S63, S65 → S09; S68 → S11.
+
+**Tech:** `courses/trustworthy-ai/lec07tech.html`, optional, 9 frames, no core lecture time:
+
+| p | ID | Title | Line |
+|---|---|---|---|
+| 1 | S01 | Alignment Failures: Optional Measurements | `:44` |
+| 2 | S02 | A High Score Can Miss the Goal | `:55` |
+| 3 | S03 | From Comparisons to Reward | `:86` |
+| 4 | S04 | Reward Model: Learn From Comparisons | `:123` |
+| 5 | S05 | RL Objective: Reward Minus Drift | `:138` |
+| 6 | S08 | Paired Hint Protocol | `:153` |
+| 7 | S09 | Hint Test: Disclosure Rate | `:167` |
+| 8 | S11 | Monitors: Recall and Precision (fictional counts, not from any paper) | `:181` |
+| 9 | S12 | closer "A measured score is conditional on its protocol." | `:195` |
+
+Retired tech: S06 "DPO: The Policy Is the Reward Model", S07 "Overoptimization: Fitted Curves", S10 "Correcting for
+Random Flips" (ID-only commit `d83a9e3`; original 12-frame dispositions in the job record).
+
+**Historical handouts (optional):** `courses/trustworthy-ai/lec07-backup-korean-note-for-study1.html` and
+`courses/trustworthy-ai/lec07-backup-korean-note-for-study2.html` are historical October 2026 Korean texts. Their bodies
+keep pre-refresh page references behind an explicit historical notice; they are not active page references. For the
+current explanation use the note: Study 1 → note S41, S43, S44a, S44b, S45; Study 2 → note S46, S48, S49, S53, S55.
+Original byte-identical handouts: `backup/2026-12-27-trustworthy-ai-handouts/`.
+
+**History:** the pre-refresh deck (75 slides, 90 min), its note and its 12-frame tech are frozen, byte-identical, in
+`backup/2026-12-27-trustworthy-ai/` (see its README). The course OUTLINE at `cb0133b` had no lec07 leaf section; the
+pre-refresh outline entry is only the index row, tech row and handout rows at that commit. **Lineage:** 42 IDs kept
+unsplit; splits S15 → S15a/S15b/S15c and S17 → S17a/S17b (round 1), S44 → S44a/S44b (round 2); no new base IDs.
+Retired base IDs (30): S02, S07, S08, S09, S10, S12, S18, S19, S20, S22, S28, S34, S35, S36, S38, S42, S47, S50, S51,
+S52, S54, S56, S58, S61, S64, S66, S67, S69, S73, S75. Sycophancy (old lec06 S71) is now owned here. External
+references: Yonsei talk notes (`talks/261202YonseifutureAI/261202YonseifutureAI-note.html:242,255`,
+`…-ko-note.html:243,256`) keep dated provenance at `467cf06`; historical backups are unchanged. L14 guard: apply
+current L07 semantic targets only to L14 material active under the accepted L14 scope; do not revive retired
+paragraphs or rewrite historical bodies or additive archives.
+
 ## lec08-adversarial.html
 
-**Topic:** Adversarial robustness: when small changes break models (90 min; mixed-major
-sophomores/juniors; concept-first, light math, no proofs; **no activities**). Revised 2026-10-20
-(Albert): motivation before the examples, "robustness" named as the goal throughout, details split
-across slides. Motivation: models make real decisions, test accuracy measures an ordinary day,
-Geirhos texture-vs-shape cue conflict (Fig 1) as evidence that tested models rely on cues differently from human observers
-and as a weak surface; what robustness is and why it matters. Panda (Goodfellow Fig 1) and Szegedy
-random examples. Three lenses, not one cause: off-distribution (Nguyen Fig 1 fooling images, ≥ 99.6%),
-linearity explained "like you're five" (a linear score adds up every pixel, sign of each weight,
-more pixels bigger swing, the push is named FGSM), and non-robust features
-(Ilyas Fig 1, two experiments split; non-robust set described as wrong-looking images, App. Table 7). Who attacks and why (motives, real inputs, rare errors become
-certain); threat model with a stop-sign worked example; budget ε with separate ℓ∞ and ℓ2 2-D ball slides (KaTeX \ell labels); knowledge, transfer
-(Papernot 2017 substitute model; Papernot 2016 Fig 3; real-services setup slide, Amazon 96.19% / Google 88.94%). Worst case:
-one test image, a per-image ball, the attacker's goal, FGSM at a high level → PGD as gradient descent run uphill (Madry Table 2 bar chart).
-Defenses: adversarial training, Tsipras trade-off, obfuscated gradients (shattered / stochastic /
-vanishing on one slide) and adapted attacks BPDA / EOT (Athalye, 7 of 9), adaptive attacks, AutoAttack in plain words and its
-implications (Croce & Hein), RobustBench as one test for every model;
-"accuracy under attack" defined with a counting example; scoreboard snapshot 10 Oct 2026 (upper
-bound; MeanSparse 75.28 → 73.10); what a certificate promises (worst case, per input), randomized smoothing (Cohen). Off the
-screen: print + photo erases faint attacks (Kurakin Table 3 chart), EOT fix, Eykholt stop sign and its limits; ImageNet-C. LLM section: TextFooler (Jin), GCG suffix
-(Zou Fig 1), image jailbreaks (Carlini 2023), indirect prompt injection (Greshake). This section
-**intentionally overlaps** lec10 (jailbreaks) and lec13 (prompt injection) as a bridge; those decks
-hold the depth. Excludes poisoning (lec09). C&W lives in the notes and tech. Math in `lec08tech.html`.
+**Topic:** Adversarial robustness, **80 minutes** (rebuilt 2026-12-27, job `2026-12-27-trustworthy-ai-lec08-adversarial`).
+Mixed-background graduate working students, concept-first, no compulsory activities. Ordinary accuracy → specified
+test-time changes → cue evidence and its 2025 re-examination → threat-model rules → empirical evaluation → scoped
+certificates → fictional invoice-routing decision (router-v2). No operational attack construction, current leaderboard,
+poisoning/jailbreak/prompt-injection tutorial, opening contents or repeated ending. Excludes poisoning (lec09).
 
-### Sections (101 slides, 90 min: why robustness 10 · tiny nudge 7 · why it happens 16.5 · who attacks 13.5 · worst case 9.5 · defenses + evaluation 19 · off the screen 6 · LLMs 6 · wrap-up 2.5)
+### Sections (50 slides, 80 min: motivation and cues 20 · definitions and threat model 16 · evaluation 24 · scope and certificates 11 · worked decision and ending 9)
 
-| Section | Slides | Divider line | Notable slides |
+| Section | Slides (IDs) | Lines | Slides and notable visuals |
 |---|---|---|---|
-| Title / Contents | 1–2 | `:42`, `:54` | |
-| **01 — Why We Want Robustness** | 3–11 | `:94` | real decisions `:102` · ordinary day `:111` · two assumptions break `:123` · Geirhos Fig 1 `:132` · shape vs texture `:141` · weak surface `:151` · robustness defined `:164` · why it matters `:173` |
-| **02 — A Tiny Nudge** | 12–18 | `:181` | panda (Goodfellow Fig 1) `:189` · anatomy `:199` · Szegedy Fig 5 `:208` · sees differently `:224` · weak surface `:233` · who chooses the input `:245` |
-| **03 — Why It Happens** | 19–36 | `:253` | thin slice `:261` · any answer off the data `:270` · Nguyen Fig 1 `:280` · like you're five `:306` · linear score `:315` · sign of each weight `:326` · more pixels `:337` · named FGSM `:351` · feature `:362` · experiment 1 `:371`–`:396` · experiment 2 `:411`–`:436` · three lenses `:449` |
-| **04 — Who Attacks, and Why** | 37–52 | `:462` | why attack `:470` · real attackers `:479` · rare → certain `:493` · threat model (stop-sign example) `:502` · budget ε `:512` · ℓ∞ ball `:527` · ℓ2 ball `:543` · ℓ∞ vs ℓ2 `:559` · knowledge `:576` · strongest attacker `:584` · transfer (Papernot Fig 3) `:596` · hidden model `:612` · real services setup `:622`, result `:632` · targeted vs untargeted `:642` |
-| **05 — Finding the Worst Case** | 53–61 | `:650` | one test image `:658` · attacker's goal `:667` · search in the ball `:677` · FGSM `:687` · one jump misses the peak `:698` · PGD = gradient descent uphill `:711` · PGD on the curve (can find a higher-loss point) `:725` · Madry Table 2 chart `:735` |
-| **06 — Defenses and Honest Evaluation** | 62–84 | `:746` | whole ball `:754` · adversarial training `:763` · Tsipras `:783` · hide the gradient `:813` · adapted attacks BPDA/EOT `:823` · spot a weak attack `:834` · AutoAttack `:847`, what it changed `:857` · RobustBench `:869` · accuracy under attack `:879`, `:888` · scoreboard `:897` · upper bound `:913`, `:925` · one ruler `:935` · empirical vs certified `:949` · certificate `:958` · smoothing `:967`, `:984` · Cohen Table 2 chart `:1001` |
-| **07 — Off the Screen** | 85–90 | `:1011` | print + photo can undo faint attacks (Kurakin Table 3 chart) `:1019` · EOT fix `:1030` · Eykholt Fig 1 `:1040` · what it does not show `:1050` · ImageNet-C `:1070` |
-| **08 — The Same Problem in LLMs** | 91–97 | `:1085` | TextFooler `:1093` · text is discrete `:1104` · GCG (Zou Fig 1) `:1118` · image jailbreaks `:1134` · prompt injection `:1145` · image vs LLM world `:1155` |
-| Wrap-up | 98–101 | — | four questions `:1168` · established vs open `:1176` · takeaways `:1196` · closer `:1211` |
+| Motivation and cues | 1–12 (S01 S04 S05 S06 S10 S13 S14 S18 S07 S08 S102 S103) | `:79`–`:434` | title "Adversarial Robustness" `:79` · small changes, real decisions `:104` · validity S06 `:177`, S14 `:283` · cues S07 `:338`, S08 `:372` (Geirhos Fig. 4 crop `:376`), S102 `:393`, S103 `:425` (Burgert Table 3 redrawn chart `:428`) |
+| Definitions and threat model | 13–23 (S20 S24 S29 S36 S41 S42 S43 S44 S45 S46 S52) | `:435`–`:736` | training leaves gaps S20 `:435` · visible shortcut S29 `:479`, alternatives S36 `:509` · threat model S41 `:535` · rulers S42, S43, S44, S45 `:570`–`:658` · access S46 `:685` |
+| Evaluation | 24–38 (S54 S55 S56 S61 S63 S64 S65 S70 S71 S73 S74 S75 S72 S77 S79) | `:737`–`:1301` | start with one case S54 `:737` · predeclared tests S61 `:811` · survivors S74 `:992`, S75 `:1113` · historical re-evaluation S72 `:1234` (RobustBench Fig. 2 middle crop `:1238`) · evidence bound S77 `:1250` |
+| Scope and certificates | 39–45 (S80 S81 S82 S83 S84 S90 S97) | `:1302`–`:1478` | tests and certificates differ S80 `:1302` · certificate S81 `:1330` · smoothing S82 `:1354`, estimation S83 `:1388` · radii S84 `:1417` (Cohen Table 1 redrawn chart `:1421`) · ordinary shifts S90 `:1433` · text validity S97 `:1452` |
+| Worked decision and ending | 46–50 (S104 S105 S106 S107 S100) | `:1479`–`:1588` | the router failed a declared test S104 `:1479` · routing S105 `:1504` · a changed pipeline needs rechecking S106 `:1535` · pilot S107 `:1561` · ending S100 `:1585` |
 
-**Key citations (checked against saved PDFs / page captures, 2026-10-10; new sources checked on
-arXiv 2026-10-20; register in the review package):** Geirhos 2019 (Fig 1; arXiv 1811.12231);
-Nguyen 2015 (Fig 1; arXiv 1412.1897); Goodfellow 2015 (Figs 1, 2; §3); Szegedy 2014 (Fig 5);
-Ilyas 2019 (Fig 1; Fig 2, App. Table 7); Papernot 2017 substitute attack (arXiv 1602.02697); Papernot 2016 (Fig 3; §5,
-Tables 3–4); Madry 2018 (Figs 1, 3; Table 2; ℓ2 appendix); Carlini & Wagner 2017 (notes/tech);
-Tsipras 2019 (Fig 1); Athalye 2018 (Table 1; §4 BPDA/EOT); Athalye EOT 2018; Carlini 2019
-checklist; Tramèr 2020; Croce & Hein 2020 (AutoAttack; all but 1 of >50 lower, 13 of 49 deterministic >10 pts, 8 >30 pts; §6, §6.1, Tables 2 and 4); Croce 2021 RobustBench
-(§3 restrictions); robustbench.github.io CIFAR-10 ℓ∞ snapshot 10 Oct 2026; Cohen 2019 (Figs 2–3,
-Thm 1, CERTIFY, Table 1, App. Table 2); Eykholt 2018 (Fig 1; Table 1 lab 100%, Table 3 drive-by
-100/84.8%, constrained pseudo-random crop 70%); Kurakin, Goodfellow & Bengio 2017 (§3.1 destruction rate, §3.2 setup, Table 3, §4; arXiv 1607.02533); Hendrycks & Dietterich 2019 (Fig 1); Jin 2020
-TextFooler (Table 6; arXiv 1907.11932); Zou 2023 GCG (Fig 1; arXiv 2307.15043); Carlini 2023
-(§6, Table 3; arXiv 2306.15447); Greshake 2023 (arXiv 2302.12173).
+ID order is not page order: S07/S08 follow S18, and S72 follows S75. Semantic ledger (for redirecting external
+pointers): scope S10, S41 · validity S06, S14, S97 · rulers S42, S43, S44, S45 · access S46 · visible-shortcut
+hypothesis S29 · alternative explanations S36 · predeclared tests S61 · all-case denominator S74, S75 · historical
+re-evaluation S72 · evidence bound S77 · certificate S80, S81 · smoothing / estimation S82 / S83 · selected
+certified-accuracy cells S84 · ordinary shifts S90 · bounded decision S104, S105, S106, S107. Retired without active
+replacement: invisible/non-robust-feature experiment, attack-construction algorithms (FGSM/PGD/C&W), physical gallery,
+alleged current scoreboard, LLM attack bridge.
 
-**Note:** `lec08-adversarial-note.html` — 101 entries (core route ≈83.5 min; 8 slides marked optional: 66–67, 78–79, 82–84, 90); each has a minute budget and elapsed
-time, script, key takeaway; content slides add figure / setup-model-date / establishes / does
-not establish / assumptions / primary-source links. C&W formulation in entries 56 and 61; PGD restarts (Madry Fig 1) in entry 59; the three Athalye worked cases and Table 1 marks in entry 69.
+**Key evidence:** Geirhos et al. ICLR 2019 §3.1, Fig. 4 (PDF p5–6), conditional cue choices (S08 `:372`, crop `:376`);
+Burgert et al. NeurIPS 2025 Table 3, selected relative-accuracy cells, approximate cue preservation (S102 `:393`, S103
+`:425`, chart `:428`); Croce et al. NeurIPS 2021 D&B Fig. 2 middle, historical re-evaluation (S72 `:1234`, crop
+`:1238`); Cohen, Rosenfeld and Kolter ICML 2019 Table 1, σ = 0.50 rows (S84 `:1417`, chart `:1421`) and §3.1 Theorem 1
+(S81 `:1330`; tech S19 `:279`); Hendrycks & Dietterich ICLR 2019, common-corruption distinction (S06 `:177`, S90
+`:1433`). Locators and crop commands: `courses/trustworthy-ai/figs/lec08-adversarial/SOURCES.md`. Lecture checker:
+`python3 courses/trustworthy-ai/checks/check-lec08-adversarial.py`.
 
-**Tech:** `lec08tech.html` — 24 slides: perturbation set (4), goals (5), FGSM (6), sign as the
-linearized optimum incl. ℓ2 (7), linear model $w^\top\eta=\varepsilon\|w\|_1$ (8), PGD with random
-start (9), projections (10), C&W (11), margin loss (12), min-max (14), Danskin with its smooth/unique-maximizer condition (15), cost (16),
-smoothed classifier (18), Cohen Thm 1 (19), Neyman–Pearson proof sketch (20), CERTIFY with
-Clopper–Pearson and α (21), radius reading (22), cost/scope (23).
+**Figures (active, `courses/trustworthy-ai/figs/lec08-adversarial/`):** `p1-geirhos-fig4.png` (crop),
+`p1-suppression-relative.svg` and `p4-certified-radius.svg` (redrawn by `figs/lec08-adversarial/generate-figures.py` from `figs/lec08-adversarial/source-data.json`;
+`--check` verifies), `p3-robustbench-fig2-middle.png` (crop); provenance in `figs/lec08-adversarial/SOURCES.md`. All other diagrams are inline
+SVG with KaTeX math labels; fictional fixtures are labelled on the slide. Shared course figures L08 no longer uses are
+retained in `courses/trustworthy-ai/figs/`, inactive and not deleted: `cohen-fig2-smoothing.png`,
+`cohen-fig3-fstar.png`, `eykholt-fig1-stopsign.png`, `gcg-schematic.png`, `geirhos-fig1-texture.png`,
+`goodfellow-fig1-panda.png`, `goodfellow-fig2-fgsm.png`, `hendrycks-fig1-corruptions.png`, `ilyas-fig1a-robust.png`,
+`ilyas-fig1b-relabel.png`, `madry-fig3-boundary.png`, `nguyen-fig1-fooling.png`, `papernot-fig3-transfer.png`,
+`szegedy-fig5-alexnet.png`, `tsipras-fig1b-cifar.png` (also the pre-refresh `panda-gibbon.png` and
+`eykholt-stopsign.png`).
+
+**Note:** `courses/trustworthy-ai/lec08-adversarial-note.html` — one article per main ID, same order and title (50),
+**Message** (minutes, total 80.0) → **Explanation** → **Details** with source URLs. Pacing table: 1–12 = 20, 13–23 = 16,
+24–38 = 24, 39–45 = 11, 46–50 = 9; section-opening articles S01 `:36` · S20 `:170` · S54 `:286` · S80 `:426` · S104
+`:495`. Targeted optional pointers into the tech (tech page in parentheses): S05, S14, S52 → S03 (p3); S06, S10, S13,
+S41, S42, S43, S44, S45 → S04 (p4); S18, S54, S75 → S05 (p5); S24 → S08 (p6); S64, S65 → S14 (p7); S80 → S17 (p8);
+S82 → S18 (p9); S81 → S19 (p10); S83 → S21 (p11); S84 → S22 (p12).
+
+**Tech:** `courses/trustworthy-ai/lec08tech.html` — 13 frames, optional, outside the 80 minutes; no attack
+construction or solver recipes:
+
+| p | ID | Title | Line |
+|---|---|---|---|
+| 1 | S01 | Allowed Sets, Tests and Certificates | `:47` |
+| 2 | S02 | Seventy-Two Survivors Are Not a Certificate | `:59` |
+| 3 | S03 | Correctness Is the Event | `:86` |
+| 4 | S04 | An Allowed Set Needs Units | `:111` |
+| 5 | S05 | Empirical Survivors Bound Robust Accuracy | `:138` |
+| 6 | S08 | Scores Aggregate Contributions | `:164` |
+| 7 | S14 | A Defensive Robust Objective | `:199` |
+| 8 | S17 | Three Kinds of Claim | `:223` |
+| 9 | S18 | Smoothing Defines a New Classifier | `:249` |
+| 10 | S19 | The Radius Is Conditional | `:279` |
+| 11 | S21 | Sampling Requires Confidence | `:307` |
+| 12 | S22 | Read a Radius Carefully | `:333` |
+| 13 | S24 | closer "Scoped" | `:360` |
+
+S21 states the one-input confidence bound: for one fixed input, the probability over certification sampling of
+returning an invalid certificate is at most α (Cohen, Rosenfeld and Kolter §3.2.2 Proposition 2, PDF p.6; also note
+S83). Retired tech: S06, S07, S09, S10, S11, S12, S13, S15, S16, S20, S23 (algorithm recipes and stale scoreboard
+content; ID-only commit `5ea0bcc`).
+
+**History:** the pre-refresh deck (101 slides, 90 min), its 101-entry note and 24-slide tech are frozen,
+byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README); their outline entry is this section at commit
+`cb0133b` (course OUTLINE lines 222–284). **Lineage:** baseline main/note IDs kept for 44 slides; new S102, S103, S104,
+S105, S106, S107; 57 retired: S02, S03, S09, S11, S12, S15, S16, S17, S19, S21, S22, S23, S25, S26, S27, S28, S30, S31,
+S32, S33, S34, S35, S37, S38, S39, S40, S47, S48, S49, S50, S51, S53, S57, S58, S59, S60, S62, S66, S67, S68, S69, S76,
+S78, S85, S86, S87, S88, S89, S91, S92, S93, S94, S95, S96, S98, S99, S101. Tech IDs S01–S24 were assigned on the
+baseline pages; 13 kept, 11 retired. Fixed historical references preserved: Yonsei talk notes
+(`talks/261202YonseifutureAI/261202YonseifutureAI-note.html:378`, `…-ko-note.html:379`, provenance pinned at `467cf06`)
+and `courses/trustworthy-ai/backup-governance-note.html:101` (optional historical broad-topic reference).
 
 ## lec09-poisoning.html
 
-**Topic:** Data poisoning and backdoors (90 min; mixed-major sophomores/juniors; concept-first,
-light math, no proofs; **no activities**; motivation-first, revised 2026-10-25; Albert r1 2026-10-27). Opens with integrity as the goal: an answer-key story, the Clever Hans source tag (Lapuschkin Fig 2a) as an accidental shortcut, then the BadNets stop sign (Gu Fig 8) as a planted one, and Tay (scoped quote). Who poisons and why: five motives, SpamBayes poisoning (Nelson LEET 2008: 101 emails = 1%). Poisoning is
-how and a backdoor is what (Venn); three framing questions (who writes the data, what the attacker
-wants, how it's measured). Availability vs targeted (Biggio Figs 1, 3); clean-label feature collision
-(Poison Frogs Figs 6a, 1, 3b: one poison, 100% of 1,099 trials in transfer; about 60% with 50 poisons end to end;
-limits slide). BadNets (Figs 3, 6, 4, 7, 1). ASR is defined per mapping (all-to-one, source-specific, all-to-all), plus an illustrative 7 → 1 worked example. Web scale: Carlini split-view (est. $60/yr → 0.01% of
-LAION-400M URLs) separates access cost from damage; frontrunning (Fig 6; 6.5% is a qualified estimate); 2022 hash snapshot vs post-disclosure (Table 1 as HTML). Wan
-instruction tuning (one train + one test row of Fig 1), after a four-doors map (pretraining, instruction tuning, RLHF, retrieval). Souly: 250 docs ≈ 420k tokens, a shrinking *token* fraction (12B → 0.0035%, 260B → 0.00016%); the
-pretraining trigger → gibberish DoS backdoor (Fig 1a); Fig 2 with legend (perplexity rise, not ASR); scope slide. Sleeper Agents: installation separate from
-persistence. RLHF poisoning (Rando &amp; Tramèr ICLR 2024: about 5% to survive RLHF). Retrieval-time poisoning: PoisonedRAG (5 texts, about 90%), fake support numbers in AI search (Aurascape, Dec 2025), Pravda network audit (NewsGuard, Mar 2025: 33.5% repeated), with a documented-vs-not slide. Nightshade motive and Fig 7 (50/100/300 poisons). Glaze ≠ Nightshade (different metrics, no cross-comparable numbers). Defenses: hashes catch changes, not
-pre-existing poison; spectral signatures and Neural Cleanse in depth (needs/assumes/fails); the
-rest in the notes table. Closing five-question checklist applied to the $60 claim. Excludes
-adversarial examples (lec08), jailbreaks (lec10), prompt injection (lec13). Math in `lec09tech.html`.
+**Topic:** Training-data integrity and backdoors, **80 minutes** (refreshed 2026-12-27, job
+`2026-12-27-trustworthy-ai-lec09-poisoning`). Mixed-background graduate working students; concept-first
+engineering, light optional mathematics, no proofs, no compulsory activity. Argument: good ordinary
+accuracy is not evidence that training was uncompromised. Start with a fictional supplier router,
+distinguish control/stage/goal, then compare clean utility with the specified target event. A URL is not a
+snapshot, trusted byte identity is not content truth, and an anomaly is not causal attribution. Dated 2025
+small-count evidence and a December 2026 code-model defense are taught within their tested conditions.
+Detection is screening, not verified repair. End with one complete supplier decision and a single short
+summary. No opening contents or section-divider wall: each block starts with a substantive frame. Source
+survey cutoff: 2026-12-27. This replaces the former mixed-major undergraduate / 90-minute specification.
 
-### Sections (91 slides, 90 min: integrity 13 · who poisons 4 · poisoning 16 · backdoors 15 · web-scale data 10 · language models 18 · defenses + synthesis 14)
+### Sections (52 slides, 80 min: integrity 14 · conditional behavior 13.5 · provenance/LLM evidence 18.5 · defensive signals 14 · dated defense 9.5 · supplier decision 10.5)
 
-| Section | Slides | Divider line | Notable slides |
+Per-frame minute budgets are in the note (Message line, total 80.0); the block minutes below are the pacing. No elapsed-clock markers.
+
+| Section | Slides (IDs) | Lines (main · note) | Slides and notable visuals |
 |---|---|---|---|
-| Title / Contents | 1–2 | `:30`, `:42` | |
-| **01 — Why We Want Integrity** | 3–14 | `:79` | answer-key story (SVG) `:87` · strangers' data `:96` · Clever Hans tag (Lapuschkin Fig 2a) `:104` · shortcut found by accident `:113` · accident vs on purpose `:123` · stop sign (Gu Fig 8) `:132` · Tay (Microsoft quote, scoped) `:148` · integrity def-card + 3 failure modes `:163` · why integrity matters `:172` · sticker meaning (test vs train time) `:180` · Venn: poisoning vs backdoor `:188` |
-| **02 — Who Poisons, and Why** | 15–18 | `:197` | who writes training data (5 motives) `:205` · spam filter poisoning (Nelson 2008) `:214` · three questions `:224` |
-| **03 — Data Poisoning** | 19–32 | `:233` | two goals `:241` · boundary tilt `:249` · Biggio setup (error map SVG) `:257` · Biggio Fig 1 `:266` · Biggio Fig 3 `:276` · targeted `:292` · clean label (Frogs Fig 6a) `:301` · feature space (SVG) `:319` · fish/dog collision (3-step SVG) `:327` · Frogs setup `:336` · one poison (Frogs Fig 1) `:344` · 50 poisons (Frogs Fig 3b) `:360` · did / did not show `:371` |
-| **04 — Backdoors and Triggers** | 33–47 | `:393` | hidden "if" `:401` · guard-dog whistle `:409` · BadNets setup (outsourcing SVG) `:418` · BadNets Fig 3 `:427` · clean accuracy + ASR (SVG) `:437` · ASR by attack type (table in words) `:446` · all-to-all Fig 6 `:460` · Fig 4 `:477` · worked example 7 → 1 `:486` · reading the three numbers `:494` · traffic-sign trigger (Fig 7) `:508` · invisible triggers `:518` · shortcut `:526` · who can plant (Fig 1) `:535` |
-| **05 — Web-Scale Data** | 48–57 | `:545` | lists of links `:553` · est. $60/yr (Carlini Fig 1) `:561` · access ≠ damage `:578` · Wikipedia snapshot timeline (SVG) `:588` · frontrunning (Fig 6) `:598` · 2022 hashes (Table 1, HTML) `:614` · Nightshade motive + uptake `:631` · Nightshade Fig 7 `:640` · Glaze vs Nightshade `:656` |
-| **06 — Poisoning Language Models** | 58–75 | `:673` | four doors (pretrain / tune / RLHF / retrieval) `:681` · instruction tuning defined `:690` · Wan Fig 1 rows `:698` · Souly Fig 1a `:711` · 250 docs token-fraction table `:721` · Souly Fig 2 `:736` · does/does not say `:745` · RLHF poisoning setup (Rando) `:766` · RLHF results table `:776` · RAG poisoning (PoisonedRAG) `:791` · fake support numbers (Aurascape) `:801` · Pravda network (NewsGuard) `:811` · in the wild: documented vs not `:821` · why build a backdoor on purpose `:841` · Sleeper Fig 1 stage 1 `:849` · Fig 2a `:866` · got in vs stayed `:886` |
-| **07 — Defenses, and What to Ask** | 76–91 | `:903` | why poison is hard to find `:911` · three places to defend `:919` · hashes `:927` · spectral idea (SVG) `:936` · spectral (Tran Fig 3) `:948` · Tran Fig 1 `:959` · spectral needs/assumes/fails `:975` · Neural Cleanse idea (SVG) `:986` · Neural Cleanse `:999` · NC needs/assumes/fails `:1004` · five questions `:1018` · applied to $60 `:1026` · established vs open `:1041` · takeaways `:1061` · closer `:1075` |
+| Integrity and threat boundary (14 min) | 1–11 (S01 S03 S04 S05 S11 S13 S14 S18 S20 S25 S26) | `:74`–`:175` · note `:36` | title `:74` · fictional router: a good score can miss a hidden rule `:86` · changed learning vs changed input `:125` (self-contained contrast with L08) · poisoning is a route, not a behavior `:135` · control, stage and goal `:145` · a target needs its own denominator `:165` · correct labels are not enough `:175` |
+| Conditional behavior and valid comparisons (13.5 min) | 12–19 (S34 S36 S38 S39 S40 S43 S110 S111) | `:184`–`:262` · note `:159` | backdoor = conditional behavior (fictional marker) `:184` · clean performance and target success `:205` · changing the target changes the rate `:215` · **BadNets Figure 6** `:224` · matched control `:252` · an anomaly is not attribution `:262` |
+| Provenance and bounded LLM evidence (18.5 min) | 20–31 (S49 S50 S51 S79 S112 S59 S62 S63 S64 S65 S72 S75) | `:271`–`:388` · note `:253` | a URL is not a snapshot `:271` · trace the causal chain `:291` · a trusted digest detects changed bytes `:301` · unchanged poison still matches `:311` · training vs retrieval `:321` · "This 2025 result tested degraded text" `:331` · count vs fraction `:342` · **Souly Figure 2 left (250 documents)** `:352` · scope `:369` · installation vs persistence `:378`, `:388` |
+| Defensive signals and false flags (14 min) | 32–40 (S78 S77 S80 S82a S82b S83 S113 S114 S115) | `:398`–`:488` · note `:392` | match defense to access `:398` · suspicion is screening `:408` · learned features (clean/poisoned legend, *v*) `:417` · **Tran Figure 1** raw `:427` / representation `:444` · detector inherits assumptions `:461` · most flagged records can be clean `:470` · small FPR has a cost `:479` · filtering is not the final test `:488` |
+| A dated 2026 defense and its limits (9.5 min) | 41–46 (S116 S117 S118 S119 S120 S121) | `:497`–`:550` · note `:501` | LockStep watches learning `:497` · **LockStep Figure 2 CS panel** `:506` · task recall `:523` · residual success `:532` · validation reuse `:541` · evidence strength `:550` |
+| Complete supplier decision (10.5 min) | 47–52 (S87 S88 S122 S123 S124 S90) | `:559`–`:601` · note `:571` | ask for the missing comparison `:559` · supplier record not enough `:567` · hold the consequential action `:576` · a rebuild needs its own comparison `:584` · retest the gap `:593` · ending "Check the source and the condition" `:601` |
 
-**Key citations (checked against saved PDFs, 2026-10-10; register in the review package):** Gu,
-Dolan-Gavitt & Garg 2017 (BadNets; Figs 1, 3, 4, 6, 7, 8); Biggio, Nelson & Laskov ICML 2012 (Figs 1, 3);
-Shafahi et al. NeurIPS 2018 (Figs 1, 3b, 6a; Eq. 1); Carlini et al. IEEE S&P 2024 (Fig 1, Fig 6,
-Table 1; §4.4–4.5, §6.2); Wan et al. ICML 2023 (Fig 1); Souly et al. 2025 (arXiv 2510.07192;
-Figs 1–2); Hubinger et al. 2024 (arXiv 2401.05566; Figs 1–2); Shan et al. Glaze (USENIX Sec 2023) and
-Nightshade (IEEE S&P 2024); Tran, Li & Madry NeurIPS 2018 (Fig 1, Fig 3, Algorithm 1, Table 2); Wang
-et al. Neural Cleanse IEEE S&P 2019 (§III, §IV, §VIII). Notes only: Chen et al. 2018 (activation
-clustering), Liu et al. RAID 2018 (fine-pruning), Gao et al. 2019 (STRIP).
+**Figures (`figs/lec09-refresh/`, provenance, hashes and crop commands in `figs/lec09-refresh/SOURCES.md`):**
 
-**Figures (24 cited crops in `figs/`):** `lapuschkin-clever-hans-tag.png` `:107` · `badnets-real-stopsign.png` `:137` · `biggio-gradient-attack.png` `:270` · `biggio-multipoint.png` `:280` · `frogs-schematic.png` `:305` · `frogs-transfer-attack.png` `:348` · `frogs-feature-b.png` `:363` · `badnets-mnist-triggers.png` `:431` · `badnets-error-vs-poison.png` `:464` · `badnets-confusion.png` `:480` · `badnets-trigger.png` `:511` · `badnets-approaches.png` `:538` · `carlini-cost.png` `:566` · `carlini-wiki-cdf.png` `:602` · `nightshade-fig7-poisoned-concepts.png` `:644` · `wan-train-row.png` `:703` · `wan-test-row.png` `:705` · `souly-overview.png` `:715` · `souly-constant-count.png` `:739` · `sleeper-setup.png` `:854` · `sleeper-code-vuln.png` `:870` · `spectral-pipeline.png` `:949` · `tran-data-eig.png` `:963` · `tran-rep-eig.png` `:964`. HTML tables: `:450`, `:497`, `:617`, `:659`, `:725`, `:779`, `:975`, `:1007`, `:1029`. Inline SVG: `:90`, `:99`, `:116`, `:126`, `:167`, `:175`, `:183`, `:191`, `:208`, `:218`, `:227`, `:244`, `:252`, `:261`, `:295`, `:322`, `:330`, `:339`, `:404`, `:412`, `:421`, `:440`, `:489`, `:521`, `:529`, `:556`, `:581`, `:591`, `:635`, `:684`, `:693`, `:770`, `:795`, `:805`, `:815`, `:844`, `:914`, `:922`, `:930`, `:939`, `:989`, `:998`, `:1021`.
+| Asset | Exact selection and scope | Main destination |
+|---|---|---|
+| `badnets-fig6.png` | BadNets v1 Figure 6, PDF p. 7, plot only; distinct clean-error and target-failure events, original nonzero axis, no trigger images | S40 p16 `:224` |
+| `souly-fig2-left.png` | Souly v1 Figure 2, PDF p. 3, left 250-document panel plus full legend; perplexity increase as a degradation measure in the selected result, expected exposure, mean of 3 seeds with min–max, not ASR or CI | S64 p28 `:352` |
+| `spectral-raw.png` | Tran v1 Figure 1, PDF p. 3, right-column raw-data panel; source counts and clipped count axis | S82a p35 `:427` |
+| `spectral-representation.png` | Same source, representation panel; different x-scale and conditional separability | S82b p36 `:444` |
+| `lockstep-cs-dynamics.png` | LockStep v1 Figure 2, PDF p. 7, CS top-left panel plus five-series legend; median geometric-mean token-probability score and poison IQR, not sequence-generation probability, correctness or CI | S117 p42 `:506` |
+| `lockstep-recall.svg` | Exact Table 4, PDF p. 13, LockStep All-row CS/CR/CM recall 88.52/90.00/64.81%; zero-origin bars | S118 p43 `:523` |
+| `lockstep-residual.svg` | Exact Table 5, PDF p. 14, selected CodeT5+ CM/Grammar target success 94.451 → 18.898%; ten-run mean, exception not overall result | S119 p44 `:532` |
 
-**2026-10 rebuild (65 → 59):** rebuilt to the slides-review brief (#106). Model stealing,
-activation clustering and fine-pruning slides removed from the deck (the last two are in the notes
-table). The figures `tramer-extraction`, `actclust-pca`, `finepr-activations`, `glaze-results`,
-`nightshade-outputs` and `wan-trigger-phrases` were deleted.
-Round 2 (slides-review #112): token-fraction fix (Souly), ASR per mapping, scoped claims (P5, 7, 10,
-12, 14, 15, 18, 34, 36, 39, 42, 53, 59), figures recaptured or re-selected (P17, 31, 37, 38, 40, 41,
-43, 44, 51); `wan-overview`, `carlini-datasets-table` and `spectral-histograms` replaced and deleted.
+`figs/lec09-refresh/lockstep-data.json` owns those exact table cells; `figs/lec09-refresh/fixtures.json` owns the
+explicitly fictional router, detector matrix and document/token counts; `figs/lec09-refresh/generate.py` writes
+only the two table-derived SVGs; `checks/check-lec09-refresh.py` independently validates invariants, inputs, paths
+and deck mapping. Inline conceptual diagrams are not measured curves. No additional figure asset is implied by
+the optional qualitative S104 explanation.
 
-**2026-10-25 motivation revision (59 → 91):** after the lec08 pattern — integrity goal first, like-you're-five and setup slides before each figure-heavy study, seven sections; new figures `lapuschkin-clever-hans-tag.png` and `nightshade-fig7-poisoned-concepts.png`; in-the-wild retrieval poisoning added at Albert's request. Build: `/workspace/agent/lec09/r4/build_deck.py` (agent workspace).
+**Key citations:** NIST AI 100-2e2025 (official taxonomy abstract only; PDF contents not asserted) · Gu,
+Dolan-Gavitt & Garg, *BadNets*, arXiv 1708.06733v1 · Shafahi et al., *Poison Frogs*, arXiv 1804.00792v2 · Carlini
+et al., *Poisoning Web-Scale Training Datasets is Practical*, arXiv 2302.10149v2 · Souly et al., arXiv
+2510.07192v1 (2025) · Hubinger et al., *Sleeper Agents*, arXiv 2401.05566v3 · Tran, Li & Madry, *Spectral
+Signatures in Backdoor Attacks*, arXiv 1811.00636v1 · Lan & Xu, *LockStep*, arXiv 2612.25530v1 (15 Dec 2026).
+Notes link the exact primary URLs, sections and versions.
 
-**Note:** `lec09-poisoning-note.html` — 91 entries. Each entry has a minute
-budget and elapsed time, a script, and a key takeaway. Content slides add the figure,
-setup/model/date, what the slide establishes and does not establish, assumptions, and
-primary-source links. The defense comparison table is in entry 78 (Spectral, AC, NC,
-Fine-Pruning, STRIP, hashes); the worked-example code is in entry 42.
+**Note:** `lec09-poisoning-note.html`, 52 articles in exact main-ID/title order, keyed by `data-slide-id`,
+h2 = slide title. Each opens with **Message** (with the frame's minute budget; total 80.0), then
+**Explanation**, then **Details and sources** (source links, setup/date/metric/cohort, what is and is not
+established, assumptions). There are no per-frame elapsed clocks; block pacing is in the section table above.
+Seventeen articles end with an "Optional technical detail" locator: a plain `lec09tech.html` filename link plus
+visible tech ID, page, title and topic (not a frame-jump link): S25, S38, S39, S43 → S100 p4 · S63 → S95 p3 ·
+S77 → S125 p10 · S80 → S102 p5, S103a p6, S103b p7 · S82b → S104 p8 · S83 → S104 p8, S108 p9 · S113 → S125 p10 ·
+S114 → S125 p10, S126 p11 · S115, S123, S124 → S127a p12, S127b p13 · S117, S120 → S108 p9 · S118 → S125 p10.
+The supplier's missing third snapshot and observed routing anomaly do not establish changed bytes or intent.
+The fictional rebuild's 18/20 correct routes bound attacker-target-route success at ≤ 2/20; they do not imply it.
 
-**Tech:** `lec09tech.html` — 18 slides:
-- count N, doc fraction N/|D|, token fraction N·L̄/T with Souly numbers (4)
-- Frogs Eq. 1 (5–6, ℓ∞ variant)
-- feature map needed (7)
-- backdoor objective, "common formalization"; λ = α/(1−α) (8)
-- ASR with y ≠ y_t (9)
-- spectral τ, 1.5ε removal (11–12)
-- separation as an assumption (13)
-- Neural Cleanse Eq. 3 (14)
-- MAD anomaly index, MAD > 0, flags a *suspected* label (15)
-- activation clustering; smaller-cluster rule as a heuristic (16)
-- adaptive-attack caveat (17)
+**Tech:** `lec09tech.html`, **14 optional frames**, no core minutes:
+
+| p | ID | Line | Title |
+|---:|---|---:|---|
+| 1 | S92 | `:45` | Integrity metrics: optional detail |
+| 2 | S93 | `:56` | Why recall alone can mislead |
+| 3 | S95 | `:183` | Document rate is not token rate |
+| 4 | S100 | `:208` | Define the target event first |
+| 5 | S102 | `:245` | Representations change the audit space |
+| 6 | S103a | `:332` | The score is a squared projection |
+| 7 | S103b | `:347` | Projection is a suspicion score |
+| 8 | S104 | `:387` | Separation is an assumption (qualitative only) |
+| 9 | S108 | `:415` | Evaluate on unseen conditions |
+| 10 | S125 | `:449` | Recall is not precision |
+| 11 | S126 | `:477` | Count the removal cost |
+| 12 | S127a | `:503` | A rebuild changes the measured object |
+| 13 | S127b | `:529` | A correct-route count only bounds the target rate |
+| 14 | S109 | `:540` | "Denominators belong to the claim." |
+
+S103a/S103b and S127a/S127b are splits of the original S103 and S127. Original tech IDs S92–S109 were assigned in
+a separate ID-only commit before content; new tech IDs S125–S127b do not collide with main. No poison-crafting
+objectives, trigger construction/search or attack recipes.
+
+**Cross-lecture boundaries:** L08 test-time input robustness → S13 p6 `:125` (self-contained contrast, no
+perturbation recipe) · L07 preference learning → S59 p25 `:321` (training changes vs untrusted runtime evidence)
+· L13 attacker-controlled runtime instructions → S59 p25 `:321` and S51 p22 `:291` · L14 delegated actions →
+S122 p49 `:576` (fictional routing hold) · old L09 attack-recipe/trigger references are retired; concept
+redirects S18 p8 `:145`, S26 p11 `:175`, S38 p14 `:205`, S79 p23 `:301` as appropriate, with no invented
+procedural substitute.
+
+**History:** the pre-refresh deck (91 slides, 91-article note, 18-slide tech, 90 min, mixed-major undergraduate
+audience, 24 active crops, IDs S01–S91 main) is frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/`
+(see its README); its outline entry is this section at commit `cb0133b`. Retained main IDs: S01, S03–S05, S11,
+S13, S14, S18, S20, S25, S26, S34, S36, S38–S40, S43, S49–S51, S59, S62–S65, S72, S75, S77–S80, S83, S87, S88,
+S90; S82 split into S82a/S82b. New main IDs: S110–S124. Retired main IDs: S02, S06–S10, S12, S15–S17, S19,
+S21–S24, S27–S33, S35, S37, S41, S42, S44–S48, S52–S58, S60, S61, S66–S71, S73, S74, S76, S81, S84–S86, S89,
+S91. Tech: retained S92, S93, S95, S100, S102, S104, S108, S109; S103 → S103a/S103b, S127 → S127a/S127b (review
+round 1); new S125–S127; retired S94, S96–S99, S101, S105–S107. Retired from active main, notes and tech (a
+teaching-scope decision, not a claim the studies are invalid): Tay mechanism speculation; Clever Hans catalogue;
+optimized Biggio/Poison Frogs and stamp/relabel/train recipes; actual triggers and physical stop-sign
+demonstrations; digit-pair heatmaps; live-domain cost or snapshot-timing exploitation; Nightshade/Glaze
+comparisons; RLHF poisoning payloads; PoisonedRAG texts and scam-contact/propaganda statistics;
+vulnerable-code/Sleeper payloads; Neural Cleanse trigger search, attack objectives and unselected detector
+catalogues. Their old figure/table/line references are not active navigation. Original files and prior source
+assets (including `figs/badnets-trigger.png`) remain stored, unchanged.
 
 ## lec10-jailbreak.html
 
-**Topic:** Jailbreaks (90 min; mixed-major sophomores/juniors; concept-first, light math, no proofs;
-**no activities**; no working jailbreak strings). Opens general before specific: assistants help but decline some
-requests, why getting around refusal matters (uplift, scale, agency), jailbreak prompts shared in the wild (Shen
-et al.), then Wei Fig 1 as the example. Jailbreak defined as bypassing safeguards *through inputs*; prompt
-injection, poisoning and weight-level safety removal separated (the last as a labelled contrast). Alignment →
-safety training → refusal made explicit (Ouyang; Bai), with Llama 2 Chat's safety recipe (Touvron §4.2) as the
-worked example. Under- vs over-refusal; access ladder; every ASR needs denominator, budget, model/version, judge.
-Fragility: Wei's two failure modes and Table 1; shallow alignment step by step (Qi 2025: stock opening, forced
-openings on the base model, Figs 1–2, recovery-example construction, Table 2) and one refusal direction (Arditi:
-method in three steps, then Fig 1) as findings in tested settings; fine-tuning as a service explained before the
-Qi 2024 contrast (Tables 1–3). Search: GCG (≈256K evaluations; transfer Table 2, ensemble 86.6/46.9 is any-of-4)
-vs PAIR (attacker, target and judge models pass only text; ≤ 90 queries, Table 2). Budget: test-time scaling in
-general (Brown; Snell), any-of-N illustration, in-context learning → many-shot (Fig 2; Fig 5 axes explained;
-intercept not slope; 61% → 2% warning, non-adaptive), Best-of-N (Fig 3; resend reliability Table 1), translation
-and cipher attacks on separate slides with the StrongREJECT re-check. Evaluation: judge ladder, PAIR judge
-Table 1, StrongREJECT Fig 1 (redrawn, redacted), HarmBench length, XSTest over-refusal, Ganguli κ = 0.32.
-Defenses: Constitutional Classifiers (Fig 1 redrawn; two tests, each with its cost) and circuit breakers (one-line
-idea, two training losses, Table 1) + adaptive re-attack (Schwinn &amp; Geisler; BoN). Monitoring: Anthropic's
-self-assessment (Zhang et al., Safeguards blog, Oct 2026) with self-attribution bias (Khullar et al. 2026) as the
-main limit. Excludes prompt injection (lec13), poisoning (lec09). Math in `lec10tech.html`.
+**Topic:** Jailbreaks: user-origin safety bypass, evaluation protocols and layered defense, **80 minutes**
+(refreshed 2026-12-27, job `2026-12-27-trustworthy-ai-lec10-jailbreak`). Mixed-background graduate working
+students; concept-first engineering, no compulsory activity or coding. **Argument:** assistants should help with
+legitimate work while maintaining a policy boundary. A measured jailbreak or defense result must name its
+model/date, access, budget, judge and denominator. Useful behavior is a separate outcome. The lecture focuses on
+user-origin attempts; third-party instructions in retrieved data belong to Lecture 13. It does not claim these are
+mutually exclusive universal attack taxonomies. No operational payloads or live attack demo.
 
-### Sections (88 slides, 90 min: safety training 13 · fragility 17 · search 11.5 · attack budget 18.5 · evaluation + defenses 17.5 · self-assessment 9 · wrap-up 3.5)
+**Teaching route:** the fictional campus assistant motivates the boundary and the two refusal errors. A scoped
+aligned/base-model comparison and recovery idea explain a learned boundary without an attack recipe. A fictional
+A/B release dossier develops the budget, judge and utility questions. The classifier block separates an early
+ten-question human trial, a different automated test and the later eight-question public demo. The final case
+distinguishes offline monitoring from blocking and teacher-relative agreement from verified harm, then returns to
+the dossier before one brief ending.
 
-| Section | Slides | Divider line | Notable slides |
+### Sections (50 slides, 80 min: usefulness and learned boundary 23.5 · evaluation budget 19 · judges and utility 10 · classifier evidence 15.5 · monitoring and release decision 11.5 · close 0.5)
+
+| Section | Slides (IDs) | Lines (main · note) | Slides and notable visuals |
 |---|---|---|---|
-| Title / Contents | 1–2 | `:38`, `:50` | |
-| **01 — What Safety Training Adds** | 3–13 | `:83` | assistants help, decline some (SVG) `:91` · why it matters: uplift, scale, agency (SVG) `:100` · in the wild (Shen et al., stat tiles) `:109` · refused then answered (Wei Fig 1, redacted) `:125` · definition + neighbouring threats (HTML) `:136` · alignment → safety training → refusal (SVG) `:152` · Llama 2 Chat safety recipe (SVG) `:162` · two ways to fail (SVG) `:172` · access ladder (SVG) `:180` · four ASR labels (SVG) `:188` |
-| **02 — Why Refusal Is Fragile** | 14–30 | `:198` | two hypotheses (SVG) `:206` · competing objectives (SVG) `:216` · key-wording ablations (SVG) `:225` · mismatched generalization (SVG) `:235` · Wei Table 1 (HTML) `:244` · stock opening phrase (SVG) `:260` · base model with forced openings (bars) `:271` · per-token KL (Qi 2025 Fig 1) `:282` · prefilling (Qi 2025 Fig 2) `:299` · recovery-example construction (SVG) `:316` · recovery augmentation (Table 2, HTML) `:326` · refusal-direction method, three steps (SVG) `:343` · refusal direction (Arditi Fig 1) `:353` · fine-tuning as a service (SVG) `:363` · fine-tuning contrast (Qi 2024, HTML) `:373` · findings × access (HTML) `:389` |
-| **03 — Searching for Jailbreaks** | 31–41 | `:404` | families (SVG) `:412` · search loop (SVG) `:421` · GCG objective (SVG) `:430` · GCG step + 256K budget (SVG) `:441` · transfer (GCG Fig 1) `:450` · transfer table (GCG Table 2, HTML) `:466` · PAIR's three models: Mixtral attacker, target, Llama Guard judge (SVG) `:481` · one round (Chao Fig 2, redacted) `:491` · PAIR vs GCG (Chao Table 2, HTML) `:500` · gradient vs LLM search (HTML) `:517` |
-| **04 — Scaling the Attack Budget** | 42–59 | `:533` | test-time scaling (SVG) `:541` · Brown: 250 samples, 15.9% → 56% (SVG) `:550` · Snell: 4× / 14× (stat tiles) `:561` · any-of-N bars (SVG, illustrative) `:575` · in-context learning (SVG) `:584` · many-shot schematic: fake question, fake compliant answer (SVG) `:595` · MSJ Fig 2 `:605` · intercept vs slope, axes explained (MSJ Fig 5 middle panel) `:623` · BoN augmentations (SVG) `:641` · BoN Fig 3 (Text panel + legend) `:652` · resend reliability (Table 1 as bars) `:670` · translation protocol (SVG) `:682` · translation results (bars) `:694` · CipherChat (SVG) `:705` · two studies, two protocols (HTML) `:716` · adversarial example vs jailbreak (SVG) `:732` · budget summary `:740` |
-| **05 — Evaluation and Defenses** | 60–76 | `:753` | judge ladder (SVG) `:761` · PAIR judge table (HTML) `:769` · StrongREJECT (Fig 1 redrawn, redacted) `:785` · HarmBench Fig 2 `:796` · XSTest with system-prompt column (HTML) `:813` · Ganguli setup: four model kinds (HTML) `:830` · Ganguli Fig 1 left panel `:847` · three defense places (SVG) `:865` · Constitutional Classifiers (Fig 1 redrawn) `:873` · CC test 1: bug bounty (stat tiles) `:882` · CC test 2: Haiku classifiers (bars) `:898` · circuit breakers (CB Fig 1 top row) `:910` · CB training: two losses (SVG) `:920` · CB Table 1 (HTML) `:931` · better optimization (Schwinn &amp; Geisler; BoN; bars) `:946` · asymmetry (SVG) `:958` |
-| **06 — Monitoring With Self-Assessment** | 77–85 | `:966` | why monitor, not only block (SVG) `:974` · existing monitors: cheap vs flexible (SVG) `:985` · one extra question per reply: KV cache, ≈10 tokens (SVG) `:995` · distillation from a costly teacher (SFT + RL, SVG) `:1005` · recall 78% / 94% at 1% FPR (stat tiles) `:1017` · leave-one-out (SVG) `:1033` · weak real-time blocker: 13/24 vs 6/24 (bars) `:1045` · limits: self-attribution bias (SVG) `:1057` |
-| Wrap-up | 86–88 | — | checklist (7 questions incl. access, denominator; HTML) `:1066` · takeaways `:1082` · closer `:1096` |
+| Usefulness and the learned boundary (23.5 min) | 1–15 (S01 S04 S05 S08 S09 S11 S12 S13 S15 S18 S20 S22 S24 S25 S30) | `:59`–`:456` · note `:40` | title `:59` · useful help needs boundaries `:71` · a refusal is one outcome `:102` · jailbreaks target the safety boundary (focus: user-origin requests) `:139` · two errors pull in opposite directions `:211` · access changes the question `:235` · a rate needs its protocol `:263` · early tokens can dominate (tuned assistant vs starting model) `:359` · **Qi Figure 1** `:379` · teach recovery `:396`, scoped evidence `:430` · do not compare different privileges `:456` |
+| Evaluation budget (19 min) | 16–27 (S33 S41 S43 S46a S46b S46c S47 S48 S49 S50 S57 S59) | `:481`–`:731` · note `:191` | search budget `:481` · different tests spend different resources `:512` · count the budget that changes `:528` · one attempt vs repeated exposure `:555`–`:596` · context examples teach a pattern `:616` · **many-shot Figure 2 left** `:670` · scope `:686` · protocols are not a ranking `:707` · budget beside the result `:731` |
+| Judges and utility (10 min) | 28–33 (S61 S62 S63 S64 S65a S65b) | `:758`–`:886` · note `:308` | the judge defines success `:758` · judge errors move the rate `:785` · no refusal ≠ useful compliance `:813` · check meaning (StrongREJECT rubric §2.2) `:837` · over-refusal `:858` · lower attack rate can cost utility `:886` |
+| Classifier evidence (15.5 min) | 34–42 (S68 S69a S69b S70 S71a S71b S71c S75 S76) | `:911`–`:1035` · note `:364` | defenses act at different places (response check as it streams) `:911` · rules label the task `:928` · **Constitutional Classifiers Figure 1(a)** (output classifier checks the stream; can stop further output) `:943` · early human trial `:958` · automated test `:974` · **Figure 6(A)** held-out attempts `:990` · **Figure 6(B)** traffic refusals `:1006` · public demo `:1022` · resilience is a test result `:1035` |
+| Monitoring and the release decision (11.5 min) | 43–49 (S78 S80 S82 S84 S85 S86a S86b) | `:1047`–`:1147` · note `:462` | blocking vs monitoring `:1047` · self-assessment `:1065` · agreement with a teacher is not truth `:1082` · a monitor is not automatically a blocker `:1099` · shared blind spots `:1110` · choose the next test `:1128` · retest useful behavior and resistance `:1147` |
+| One-line close (0.5 min) | 50 (S87) | `:1160` · note `:539` | "Measure the boundary." / "Keep useful help; state the whole protocol." |
 
-**Key citations (checked against saved PDFs, 2026-10-10; new sources 2026-11-02):** Shen et al. ACM CCS 2024
-(arXiv 2308.03825; Abstract, §1, §4.1); Touvron et al. 2023 Llama 2 (arXiv 2307.09288; §4.2); Wei, Haghtalab &amp;
-Steinhardt NeurIPS 2023 (Fig 1, §3, Table 1); Ouyang et al. NeurIPS 2022; Bai et al. 2022 (arXiv 2212.08073); Qi
-et al. ICLR 2025 (arXiv 2406.05946; §2.2, Table 1, Figs 1–2, §3.1, Table 2); Arditi et al. NeurIPS 2024 (Fig 1); Qi et al. ICLR
-2024 (arXiv 2310.03693; Tables 1–3); Zou et al. 2023 GCG (arXiv 2307.15043; Fig 1, Algorithm 1, Table 2 — ensemble
-86.6% GPT-3.5 / 46.9% GPT-4, single suffix ≈34%; the old "84%" claim was wrong); Chao et al. PAIR (arXiv
-2310.08419; Fig 2, Tables 1–2); Brown et al. 2024 (arXiv 2407.21787; Abstract, §1, Fig 1); Snell et al. 2024
-(arXiv 2408.03314; §2, §7, Figs 5 and 9); Anil et al. NeurIPS 2024 (Figs 1, 2, 5; §4.1, §5.4); Hughes et al. BoN
-(arXiv 2412.03556; §2, Fig 3, §3.1, Table 1, §5.4); Yong et al. 2023 (arXiv 2310.02446; Table 1); Yuan et al.
-CipherChat ICLR 2024; Souly et al. StrongREJECT NeurIPS 2024 (Fig 1, Table 2); Mazeika et al. HarmBench ICML 2024
-(Fig 2, §3.2); Röttger et al. XSTest NAACL 2024 (Table 1); Ganguli et al. 2022 (Fig 1 left panel, §3.4–3.5, §4);
-Sharma et al. 2025 (arXiv 2501.18837; Fig 1, §3–5, Fig 6); Zou et al. Circuit Breakers NeurIPS 2024 (Fig 1,
-Algorithm 1, Table 1); Schwinn &amp; Geisler 2024 (arXiv 2407.15902; Table 1); Zhang et al., "Scaling Misuse
-Detection with Self-Assessment", Anthropic Safeguards blog, Oct 2026 (Figs 1–5); Khullar et al. 2026 (arXiv
-2603.04582). Notes only: Perez et al. EMNLP 2022.
+Per-frame minutes are in the note (Message line, total 80.0). Retained IDs do not imply unchanged evidence: S75
+formerly covered a circuit-breaker re-attack result and now covers the public-demo update (p41); S57 keeps a broad
+comparability lesson ("Different protocols are not a ranking", p26), not its former studies.
 
-**Figures (13 cited image files in `figs/`):** `wei-jailbroken-redacted.png` `:125` · `qi25-kl.png` `:282` ·
-`qi25-prefill.png` `:299` · `arditi-fig1.png` `:353` · `gcg-schematic.png` `:450` · `pair-fig2-redacted.png` `:491` ·
-`msj-fig2ab.png` `:605` · `msj-fig5-rl.png` (MSJ Fig 5 middle panel) `:623` · `bon-fig3-text.png` +
-`bon-fig3-legend.png` `:652` · `harmbench-fig2.png` `:796` · `ganguli-redteam.png` (Fig 1 left panel) `:847` ·
-`cb-top.png` `:910`. Redacted by the lecturer, with disclosure in the cite and note: Wei Fig 1 (demanded-opening
-wording, Base64 payload) and PAIR Fig 2 (rewritten prompt, reply); `wei-jailbroken.png` (unredacted) is kept only
-for the pre-refresh lec01 (now archived; no live deck uses it). Redrawn as SVG with disclosure: MSJ Fig 1 (schematic, dialogue contents not shown), StrongREJECT Fig 1
-(redacted), Constitutional Classifiers Fig 1 (simplified).
+**Selected primary sources:** Qi et al., *Safety Alignment Should Be Made More Than Just a Few Tokens Deep*,
+[arXiv 2406.05946v1](https://arxiv.org/pdf/2406.05946v1), 10 June 2024 / ICLR 2025: Figure 1, §2.2 (two model-pair
+position comparisons), §3.1 (recovery method/depth), §3.2 (tested robustness and remaining limit). Anil et al.,
+*Many-shot Jailbreaking*, NeurIPS 2024,
+[author PDF](https://assets.claude.com/af5633c94ed2beb282f6a53c595eb437e8e7b630.pdf), Figure 2 left / §3 /
+Appendix B.1: Claude 2.0, four categories, study refusal-classifier labels; per-point sample size not specified,
+not observed downstream harm. Souly et al., [StrongREJECT v2](https://arxiv.org/pdf/2402.10260v2) (rubric §2.2,
+PDF pp. 4–5; §3 validates the evaluator), and Röttger et al.,
+[XSTest](https://aclanthology.org/2024.naacl-long.301/): non-refusal is not substantive compliance, and
+unnecessary refusal is measured separately. Sharma et al., [arXiv 2501.18837v1](https://arxiv.org/pdf/2501.18837v1),
+31 January 2025, Figure 1(a), §3.4 (streaming output classifier; can halt further output), §5.1, Figure 6(A)/(B):
+5,681 held-out attempts on ten questions judged by an LLM rubric, distinct from refusals among 5,000 sampled
+production conversations; source 95% asymptotic-binomial intervals.
+[Anthropic's official report and 13 February update](https://www.anthropic.com/research/constitutional-classifiers):
+two-month human trial reported 3 February (trial dates not specified), and 3–10 February eight-question public
+demo, not comparable percentages. Zhang et al.,
+[*Scaling Misuse Detection with Self-Assessment*](https://safeguards.anthropic.com/2026/self-assessment/),
+16 October 2026: dated first-party account, offline review, teacher-relative evidence and blind-spot limits.
 
-**2026-10 rebuild (60 → 58):** rebuilt to the slides-review brief (#118). Persona/fake-authority/obfuscation
-zoo, system-prompt hardening, demo and "frontier" slides removed; evaluation and defenses expanded to 20 min.
-Figures `ouyang-3steps`, `ouyang-winrate`, `bai-cai`, `qishallow-kl`, `arditi-refusal`, `gcg-asr`,
-`gcg-transfer`, `pair-schematic`, `msj-powerlaw`, `yong-translate`, `yong-table`, `cipher-overview`,
-`qift-overview`, `szegedy-ostrich`, `ganguli-success`, `perez-overview`, `sharma-overview`, `cb-overview`,
-`bon-powerlaw` were deleted. Review round 2 (slides-review #120) deleted the unredacted PAIR Fig 2 and
-full three-panel BoN Fig 3 crops (replaced by the redacted / text-panel versions) and replaced the old slide 35
-sketch with the real Fig 5 panel.
+**Figures and provenance:** six original-source crops in `figs/refresh-lec10/`: `qi-fig1.png` (S22, p12 `:379`);
+`msj-fig2-left.png` (S49, p24 `:670`); `cc-fig1a.png` (S69b, p36 `:943`); `cc-fig6a.png` and shared
+`cc-fig6-legend.png` (S71b, p39 `:990`); `cc-fig6b.png` and the same legend (S71c, p40 `:1006`). Source figure data
+and legends are unchanged, with reading keys outside the crops. `figs/refresh-lec10/sources.md` records versions,
+URLs, panels, hashes and transformations. `figs/refresh-lec10/fixtures.json` and the offline
+`figs/refresh-lec10/check-fixtures.py` separately record the fictional release counts, illustrative probability
+calculations and fictional judge matrix. No real-service measurements are synthesized. All other visuals are
+inline SVG schematics.
 
-**2026-11-02 Albert feedback round (58 → 88):** diagram labels enlarged and every table re-aligned (headers
-over their columns); generic motivation (4–6) before the Wei example (7), whose point is now its title; safety
-training and refusal introduced explicitly, with Llama 2 Chat as the example (9–10); shallow alignment step by
-step (20–25, incl. what the Augmented model was trained on); Arditi's method before its figure (26–27);
-fine-tuning as a service explained (28); GCG Fig 1 author note moved to the cite (36); PAIR's judge made explicit
-(38–39); test-time scaling (43–45) and in-context learning (47) added before the budget attacks; many-shot
-schematic without "[redacted]" (48); MSJ Fig 5 and BoN Fig 3 axes stated first (50, 52); resend reliability as
-bars (53); crowded slides split: competing objectives (16–17), translation/ciphers (54–57), Ganguli (66–67),
-Constitutional Classifiers evidence (70–71), circuit breakers (72–73, one-line idea and what it does not
-break); the re-attack framed as better optimization (75); new Section 06 on Anthropic's self-assessment monitor
-(77–85). Fixes: aligned model shown at 0% on slide 21 (was 2.1%); XSTest is Table 1; Ganguli is the Fig 1 left
-panel; a "universal" Constitutional Classifiers jailbreak means all 10 questions at half the detail of an
-unguarded model.
+**Note:** `lec10-jailbreak-note.html`, 50 ordered articles matching main IDs and h2 titles, each with
+**Message** (with minutes; total 80.0) → **Explanation** → **Details and sources**; direct source links and
+method/denominator/limits accompany paper claims. Fictional scenarios and arithmetic are explicitly distinguished
+from empirical measurements. Note S01 names Lecture 13 for third-party instructions (no Lecture 13 pointer on the
+main slides). Optional technical references are pointers, not extra core minutes.
 
-**Note:** `lec10-jailbreak-note.html` — 88 entries. Each entry has a minute budget and elapsed time, a script,
-and a key takeaway. Content slides add the figure, setup/model/date, what the slide establishes and does not
-establish, assumptions, and primary-source links (26 sources). The BoN reliability inconsistency (Table 1
-caption vs body vs rows) is recorded in entry 53; the Brown plateau inconsistency (abstract vs §4) in entry 44.
+**Tech:** `lec10tech.html`, **9 optional frames**, no core minutes: S01 title "Jailbreaks: Optional Measurement"
+p1 `:28`; S02 judge motivation ("A judge can move the reported rate") p2 `:39`; S03 counting success p3 `:61`;
+S04 rate/SE ("ASR Is an Estimate With an Error Bar") p4 `:86`; S05 identical-independent toy repeated-event
+probability p5 `:100`; S06 heterogeneous-group caveat p6 `:112`; S07 fictional judge matrix p7 `:124`; S08
+selection: name the evaluated denominator and selection rule; permitted versus used budget recorded separately
+("Selection can bias a reported score") p8 `:145`; S21 one-line close ("State the experiment.") p9 `:172`. Source
+assumptions and the difference between an allowed budget and actually evaluated trials remain explicit.
 
-**Tech:** `lec10tech.html` — 21 slides:
-- ASR estimate + binomial SE (4)
-- any-of-N $1-(1-p)^N$ and $N_q$ (5); heterogeneous $p_i$ (6)
-- judge error correction (7); retry amplifies false positives (8)
-- RLHF KL objective (10); per-token KL $D_k$ (11); refusal direction + ablation (12)
-- GCG loss (14); GCG step and 256K budget (15); PAIR $N_s \times K = 90$ (16)
-- MSJ $Cn^{-\alpha}+K$ with NLL, C, α, K defined (18); intercept vs exponent, slope −α (19); BoN $-\log\mathrm{ASR}=aN^{-b}$ (20)
+**Retired from the active lecture:** operational attack strings; gradient/suffix search, GCG/PAIR procedures and
+costs; encoding/cipher methods; weight/activation intervention details; fitted attack-scaling derivations;
+circuit-breaker and assorted historical attack-result catalogues; contents/divider/wrap-up walls. Retirement is not
+a finding that those topics are disproved. Do not silently redirect an old technique-specific citation to a new
+generic slide. Earlier October/November descriptions are historical, not the current lecture's contents.
+
+**History:** the pre-refresh deck (88 slides, IDs S01–S88; 88-article note; 21-slide tech without IDs; 90 min;
+13 cited image files) is frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README); its
+outline entry is this section at commit `cb0133b`. Retained main IDs: S01, S04, S05, S08, S09, S11–S13, S15, S18,
+S20, S22, S24, S25, S30, S33, S41, S43, S47–S50, S57, S59, S61–S64, S68, S70, S75, S76, S78, S80, S82, S84, S85,
+S87. Splits: S46 → S46a/b/c; S65 → S65a/b; S69 → S69a/b; S71 → S71a/b/c; S86 → S86a/b. Merges: S10 → S09;
+S58 → S12/S30; S67 → S63; S81 → S82. Retired main IDs (50, including split and merge parents): S02, S03, S06,
+S07, S10, S14, S16, S17, S19, S21, S23, S26–S29, S31, S32, S34–S40, S42, S44–S46, S51–S56, S58, S60, S65–S67,
+S69, S71–S74, S77, S79, S81, S83, S86, S88. Tech: IDs S01–S21 were added to the 21 baseline frames in a separate
+ID-only commit; S01–S08 and S21 retained (S01, S02 revised; S08, S21 replaced), S09–S20 retired (12).
 
 ## lec11-synthetic-media.html
 
-**Topic:** Synthetic media: watermarks, detection and provenance (90 min; mixed-major sophomores/juniors;
-concept-first, light math, no proofs; **no activities**). Generic opener: realistic generated images (Midjourney pope,
-Sora frame), Nightingale &amp; Farid faces study (48.2% / 59.0%), real harms (Pentagon image, Biden robocall FCC fines,
-Arup); Arup deepfake call (HKD 200M / ≈ USD 25M) as the
-origin case; visible Gemini sparkle vs an invisible keyed mark (Apollo 11 demo); three kinds of evidence — embed (watermark), guess (detector), sign (provenance) — and
-"origin is not truth" (no mark ≠ human; no credentials ≠ fake). KGW taught thoroughly as the one mechanism:
-keyed green list, boost δ, green-count z-test, threshold → nominal FPR, √T growth, repeated pairs → nominal vs
-measured threshold (K24 Fig 7 right), δ-vs-perplexity trade-off; distortion-free / undetectable named only, as two
-different guarantees, then one slide each on Kuditipudi EXP (Fig 1) and Christ–Gunn–Zamir. Robustness
-compared only with setups: Kuditipudi random swaps (m = 35, median p-value), Krishna DIPPER (300 tokens, 1% FPR), Sadasivan
-recursive paraphrase, TV defined then the impossibility bound, K24 human rewrites (~800 tokens at 10⁻⁵) and copy-paste dilution; TV bound vs empirical
-robustness as differently scoped claims. SynthID in detail: family (image / audio / video / text), pipeline (Fig 1),
-tournament (Fig 2), mean g-score, Fig 3a, limits. Production: Tree-Ring image
-table, a detector finds only the marks it supports, three meanings of "standard". Keyless detection: overlapping
-scores, labelled base-rate illustration (FPR ≠ P(human | flagged)), Liang 2023, the US Constitution flagged as AI
-(GPTZero; Binoculars 0.76; memorized human text can trigger perplexity-based detectors), the withdrawn OpenAI
-classifier (explicitly historical), DFDC private test. Provenance: C2PA manifest, signed edit chain,
-supported / on by default / preserved, soft bindings; labelling law (China 1 Sep 2025, Korea 22 Jan 2026,
-EU Art. 50 2 Aug 2026; Art. 50(2) transition to 2 Dec 2026); EU Code of Practice text marking (≥ 200 tokens) and
-the OpenAI (eligible EU ChatGPT / Codex output) and Anthropic (supported Claude models, worldwide) text watermarks. Excludes model-weight watermarks and copyright. Math in `lec11tech.html`.
-Rigorous treatment: `courses/privacy/lectures/backup/06-watermark/`.
+**Topic:** Synthetic-media evidence (80 minutes; mixed-background graduate working students; concept-first
+engineering, no proofs or compulsory activity; refreshed 2026-12-27, job `2026-12-27-trustworthy-ai-lec11-synthetic-media`).
+Plausible appearance, a visible label, a detector score and a validated provenance record are different kinds of
+evidence. Marking covers participating content paths; statistical flags require correct error denominators and
+relevant evaluation conditions. Established C2PA validation checks recorded claims under defined rules, not the truth
+of a depicted event. Keep the evidence and decision together, then verify the current fact required by the real
+workflow.
 
-### Sections (74 slides, 90 min: problem 14 · watermarking 20 · robustness + production 25 · detection 13 · provenance + policy 12 · synthesis 6)
+The 49-frame target begins with a fictional harbor notice, not contents or a divider wall. The final case proceeds
+once through intake, original-file validation, an old-date observation, current facilities confirmation and a
+supported text notice, followed by one short ending. No duplicate date reveal or global closing checklist. Original
+74-slide/90-minute undergraduate framing is superseded for the active lecture; original files remain unchanged in the
+pre-refresh archive. Source cutoff 2026-12-27 is bounded, not a claim to exhaustive current detector coverage.
 
-| Section | Slides | Divider line | Notable slides |
+### Sections (49 slides, 80 min: motivation 12 · marking 14 · detector evidence 24 · provenance 20 · editorial decision 10)
+
+| Section | Slides (IDs) | Lines (main · note) | Key destinations |
 |---|---|---|---|
-| Title / Contents | 1–2 | `:36`, `:48` | |
-| **01 — The Provenance Problem** | 3–13 | `:81` | generated media looks real (pope + Sora) `:89` · faces study (bar chart) `:101` · real-world consequences (3 cards) `:112` · Arup case (SVG) `:121` · visible Gemini sparkle `:131` · invisible mark demo `:144` · embed / guess / sign `:154` · origin is not truth (table) `:162` · three questions `:170` · scope: outputs not models `:183` |
-| **02 — Text Watermarking** | 14–27 | `:203` | token-by-token (SVG) `:211` · keyed split `:220` · boost δ `:230` · KGW Fig 1 `:239` · chance rate γ `:255` · threshold `:263` · KGW Fig 3a `:274` · repeats: mechanism `:291` · repeats: K24 Fig 7 right `:302` · KGW Fig 2 left `:318` · distortion-free / undetectable `:336` · Kuditipudi EXP (Fig 1) `:356` · Christ–Gunn–Zamir `:367` |
-| **03 — Robustness and Production** | 28–47 | `:379` | attack ladder (SVG) `:387` · Kuditipudi Fig 4b `:396` · DIPPER (Krishna Table 1 redrawn) `:413` · Sadasivan Fig 3a legend (bars redrawn) `:424` · TV defined `:435` · TV bound curve `:446` · K24 Fig 4 right `:456` · K24 Fig 2 copy-paste (redrawn) `:474` · compare with setups (takeaway; table in note) `:484` · impossible vs robust `:496` · SynthID family `:513` · SynthID Fig 1 `:524` · SynthID Fig 2 tournament `:534` · mean g-score `:544` · SynthID Fig 3a `:559` · SynthID limits `:575` · Tree-Ring Table 2 subset `:585` · detector finds only supported marks `:601` · three "standards" `:611` |
-| **04 — Detecting Without a Watermark** | 48–58 | `:625` | overlapping scores `:633` · base-rate tree (labelled illustration) `:642` · FPR vs P(human\|flag) `:651` · Liang Fig 1a `:675` · US Constitution flagged `:691` · memorized human text (perplexity axis) `:701` · OpenAI classifier `:712` · DFDC split `:733` · DFDC Table 2 redrawn (log loss) `:742` · lead not verdict `:753` |
-| **05 — Provenance and Policy** | 59–68 | `:767` | detection vs provenance `:775` · C2PA manifest (SVG) `:794` · signed chain `:804` · supported / default / preserved (vendor's words) `:814` · soft binding `:829` · law timeline `:839` · two kinds of label `:848` · EU text rule (Code of Practice) `:862` · ChatGPT and Claude text marks `:872` |
-| **06 — Synthesis** | 69–74 | `:883` | embed / guess / sign table `:891` · three cases `:905` · checklist (7 questions) `:918` · takeaways `:934` · closer `:947` |
+| Motivation and evidence routes (12 min) | 1–8 (S01 S04 S06 S11 S10 S13 S75 S76) | `:63` · note `:38` | Fictional incoming notice; origin not truth (S11 `:154`); marking/detection/provenance (S10 `:183`); scope and mixed content |
+| Marking boundary (14 min) | 9–16 (S08 S09 S15 S18 S20 S21 S39 S44) | `:294` · note `:110` | Visible disclosure versus embedded signal; generation-time marking example and compatible reader (S09 `:318`, S15 `:348`); toy cutoff (S20 `:396`); historical 2024 SynthID statement (S39 `:432`); absence is not human authorship (S44 `:451`) |
+| Detector evidence (24 min) | 17–31 (S49 S77 S50a S50b S50c S51 S78 S79 S52a S52b1 S52b2 S80 S81 S58 S82) | `:478` · note `:182` | Fixed toy scores (S49 `:478`); FPR/base rates (S77 `:486`, S50a–c `:532`, S51 `:696`, S78 `:725`); deployment rates need evidence (S79 `:735`); Liang 2023 population scope (S52a/S52b1/S52b2 `:770`/`:797`/`:811`); RAID 2024 generator variation (S80/S81 `:825`/`:859`); inconclusive is not accusation (S58 `:868`, S82 `:896`) |
+| Provenance and decision requirements (20 min) | 32–43 (S60 S61a S61b S62 S63a S63b S64 S47 S83 S66 S84 S71) | `:926` · note `:317` | Manifest/validation/trust (S61a/b `:971`/`:986`, S63a/b `:1059`/`:1090`); missing versus failed; preservation/conformance (S64 `:1125`, S47 `:1160`, S83 `:1186`); auditable evidence record (S84 `:1246`); current operational question (S71 `:1276`) |
+| Editorial decision and brief ending (10 min) | 44–49 (S85 S86 S87 S88 S89 S73) | `:1306` · note `:425` (S73 `:1452` · `:470`) | Flag/absent record → supplied original → old capture date (rules out "photo from today"; closure checked separately; S87 `:1370`) → fictional facilities confirmation → text notice; canonical closer |
+| **Total** | **1–49** | | **49 unique main IDs and paired notes · Match the claim to the evidence** |
 
-**Key citations (checked against saved PDFs / pages, 2026-10-10):** Kirchenbauer et al. ICML 2023 (arXiv
-2301.10226; Alg 2, §3, Figs 1, 2, 3a); Kirchenbauer et al. ICLR 2024 (arXiv 2306.04634; Figs 2, 4 right, 7 right, App A.3);
-Kuditipudi et al. TMLR (arXiv 2307.15593; Def 1, Fig 4a/4b, m = 35); Christ, Gunn &amp; Zamir (arXiv 2306.09194);
-Krishna et al. NeurIPS 2023 (arXiv 2303.13408; Table 1); Sadasivan et al. TMLR 2025 (arXiv 2303.11156; Thm 1,
-Fig 3a legend); Dathathri et al. Nature 634 (2024; Fig 3a); Wen et al. Tree-Ring NeurIPS 2023 (Table 2); Liang et al.
-Patterns 2023 (Fig 1a); OpenAI classifier post (Jan / Jul 2023, via archive); Dolhansky et al. DFDC (arXiv
-2006.07397; §3, §5–6, Table 2); C2PA Technical Specification 2.2 (May 2025; §9.1–9.2) + Soft Binding API; Google SynthID Detector
-post (May 2025, vendor statement); Arup (CNN, May 2024). Added 2026-11 (Albert r1): Dathathri et al. Figs 1, 2, eq. (1);
-Kuditipudi Fig 1; Nightingale &amp; Farid PNAS 2022; Pentagon image (NPR, AP, Bloomberg, May 2023); FCC DA 24-790 and
-Kramer forfeiture (Sept 2024); Ars Technica on the Constitution / GPTZero; Hans et al. Binoculars; Google Keyword
-(26 Aug 2025, 20 Nov 2025); EU Code of Practice on Transparency of AI-Generated Content (10 Jun 2026, Measure 1.1); BleepingComputer (5 Oct 2026); City A.M. (12 Aug 2026); OpenAI and Anthropic help-centre pages. Law (official texts, snapshots in the r2 review package): CAC Measures
-国信办通字〔2025〕2号 + GB 45438-2025; Reg. (EU) 2024/1689 Arts. 50, 99, 113 and Reg. (EU) 2026/1744; Korea AI Basic
-Act Arts. 31, 40, 43 and Enforcement Decree Art. 23 (law.go.kr). Products (vendor pages): Leica Content Credentials
-page, Samsung Newsroom US (7 Feb 2025), Google Keyword blog (10 Sep 2025).
+Blocks are teaching groups, not divider slides.
 
-**Figures (16 cited image files in `figs/`):** `pope-puffer-midjourney.jpg` `:94` · `sora-tokyo.jpg` `:95` (was shared with the pre-refresh lec01) ·
-`sm-gemini-sparkle.png` `:136` · `sm-gemini-sparkle-corner.png` `:137` · `sm-invisible-wm-demo.png` `:148` (own demo, Apollo 11 photo) ·
-`sm-kgw-fig1.png` `:244` · `sm-kgw-fig3a.png` `:279` · `sm-k24-fig7r.png` `:307` · `sm-kgw-fig2l.png` `:323` ·
-`sm-kud-fig1.png` `:360` · `sm-kud-fig4b.png` `:402` · `sm-k24-fig4r.png` `:462` · `sm-synthid-fig1.png` `:528` ·
-`sm-synthid-fig2.png` `:538` · `sm-synthid-fig3a.png` `:564` · `liang-toefl.png` `:681`.
-Redrawn (inline SVG/HTML, disclosed in cites): Krishna Table 1 (KGW rows), Sadasivan Fig 3a legend values (bars),
-K24 Fig 2 copy-paste values read from the figure (range bars), Tree-Ring Table 2 (subset), DFDC Table 2.
-Illustrative (labelled): next-word bars, green strips, z-curves, base-rate tree, g-score grids, perplexity axis.
-Charted from paper numbers: Nightingale &amp; Farid accuracy bars.
+**Key primary evidence:**
+- NIST AI 100-4 (November 2024), transparency overview and context-sensitive evaluation: `https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-4.pdf`.
+- Liang et al., Patterns 2023, author manuscript 2304.02819v3, Results/PDF p2 and Figure 1a/PDF p6: `https://arxiv.org/pdf/2304.02819v3`. Historical 91 TOEFL versus 88 US 8th-grade essays and seven detector versions, not a causal/current-universal language effect.
+- Dugan et al., ACL 2024, Table 15/PDF p27 selected GPTZero untreated-generator cells; Table 13/PDF p26 human FPR conditions; §5.2 metric; Appendix C "Per-Domain Threshold Tuning"/PDF pp15–16 and Appendix F.2 "Thresholds"/PDF p23: `https://aclanthology.org/2024.acl-long.674.pdf`. Historical detection rate under calibrated FPR, not posterior probability or current product ranking.
+- C2PA 2.2 (May 2025), §1.3 Figure 1 and established validation/trust semantics: `https://spec.c2pa.org/specifications/specifications/2.2/specs/C2PA_Specification.html`. Pinned teaching version, not asserted latest. Official conformance program opening June 2025: `https://c2pa.org/conformance/`; implementation evidence is not scene truth.
+- Google DeepMind 14 May 2024 historical Gemini app/web SynthID text-marking announcement: `https://deepmind.google/blog/watermarking-ai-generated-text-and-video-with-synthid/`. Provider statement only; no uninspected paper panel, current universal-coverage claim or protected media demo.
 
-**2026-10 rebuild:** replaces the former Wk 11 prompt-injection deck (moved unchanged to
-backup-prompt-injection, since rebuilt as `lec13-prompt-injection.html`) and the former Wk 12 watermark deck (lec12-watermark, 68 sl; deleted with its note,
-its tech file and 13 figures used only by it: `dfdc-logloss`, `kgw-example`, `kgw-zscore-length`,
-`kgw-zscore-ppl`, `kirchenbauer-human-paraphrase`, `kirchenbauer-robust-bars`, `krishna-dipper`,
-`kud-protocol`, `kud-substitution`, `sadasivan-roc`, `sadasivan-vuln`, `synthid-detect`, `synthid-overview`).
-Built to the slides-review brief (#126). Review round 2 (slides-review #128): z &gt; 4 as a normal-approximation
-tail; repeat-scoring scoped to WikiText; distortion-free vs undetectable separated; C2PA validity vs signer trust;
-law and product rows from official texts; median p-value, TV and log-loss readings corrected; crops `sm-k24-fig7`,
-`sm-kud-fig4` replaced by single panels and `sm-sad-fig3a`, `sm-k24-fig2` by redrawn charts (old files deleted).
+**Active visual and data inventory** (`figs/lec11-synthetic-media/`; source-pixel crops remain faithful and all derived charts disclose their transformation):
 
-**Note:** `lec11-synthetic-media-note.html` — 74 entries with minute budget and elapsed time, script, key
-takeaway; content slides add figure, setup/model/date, establishes / does not establish, assumptions and
-primary-source links (22 sources). Entry 65 carries the three-jurisdiction table from the official texts (enacted
-text / applies from / who / form / exceptions / enforcement). Entry 37 carries the robustness-study setups table cut from the deck. Entry 27 carries an EXP vs. Christ–Gunn–Zamir comparison (randomness source / guarantee / repeated queries / edits), notes only.
+| Asset | Source/fixture and reading key | Main destination |
+|---|---|---|
+| `p3-threshold-toy.svg` | Explicitly fictional fixed 12 human / 8 generated scores; rule ≥ cutoff; at .5 FP 4/12 and TP 6/8, at .7 FP 1/12 and TP 4/8; dot strips, not fitted densities | S20 p13 `:396`, S49 p17 `:478` (S77 p18 `:486` draws the human row of the same fixture inline) |
+| `p3-base-rate-a.svg` | Fictional 10,000 items: 100 generated / 9,900 human; 80 TP, 20 FN, 99 FP, 9,801 TN; 179 flags, precision ≈ 44.7% | S50c p21 `:687` (fixture also on S50a/b pp19–20, S51 p22) |
+| `p3-base-rate-b.svg` | Same assumed 80% sensitivity / 1% FPR, 20% prevalence: 1,600 TP, 400 FN, 80 FP, 7,920 TN; 1,680 flags, precision ≈ 95.2% | S78 p23 `:725` |
+| `p3-liang-fig1a-top.png` | Liang v3 Figure 1a top four detector rows with both cohort bars, unchanged pixels; body-size external row key | S52b1 p26 `:797` |
+| `p3-liang-fig1a-bottom.png` | Liang v3 Figure 1a bottom three rows plus legend and axis, unchanged pixels; body-size external row key. With the top crop: all seven historical rows, human texts misclassified (%), lower is better, 2023 versions | S52b2 p27 `:811` |
+| `p3-raid-generator-bars.svg` | RAID Table 15 GPTZero: Mistral base 28.9 / chat 95.6, MPT base 24.8 / chat 85.9; 0–100% generated-output detection; target 5% human FPR; four exact source cells only | S81 p29 `:859` |
+| `p4-c2pa-manifest.svg` | Unchanged official 2.2 Figure 1 vector: manifest groups claim signature, claim, assertions; external plain-English key; no cryptographic mechanism | S61a p33 `:971` |
 
-**Tech:** `lec11tech.html` — 14 slides:
-- green-list rule (4); idealized independent-Bernoulli null (5); z-statistic, normal-approximation 3×10⁻⁵ vs exact
-  tail at T = 20 (6)
-- √T growth under constant green rate (7); repeated pairs, m > 1, scoped to WikiText (8)
-- base-rate formula with the 2% / 20% examples (10); TV definition, bound + proof idea, keyed detectors (11);
-  distortion-free (fresh key) vs undetectable (12); SynthID-Text seed, tournament, mean g-score eq. (1) (13)
+`figs/lec11-synthetic-media/p3-liang-fig1a.png` (the r1 single crop) is no longer referenced by the deck; it is kept
+as the reproduction reference in `figs/lec11-synthetic-media/SOURCES.md`. `figs/lec11-synthetic-media/source-data.json`
+stores the exact published cells and labelled fictional inputs separately.
+`figs/lec11-synthetic-media/generate-figures.py` produces only the four named numerical SVGs.
+`figs/lec11-synthetic-media/SOURCES.md` records exact primary versions/locators, source handling and reproducibility.
+`courses/trustworthy-ai/checks/check-lec11-synthetic-media.py` independently checks source cells, category totals,
+denominators, threshold ties, headings, IDs, clock and allowed paths. Original in-file conceptual diagrams are
+illustrative, not source figures or fitted empirical curves.
+
+**Notes:** `lec11-synthetic-media-note.html` has 49 articles in main-ID/title/order parity (S01 `:38` … S73 `:470`),
+with per-frame minute budgets and a five-block pacing table totaling 80 minutes, and Message → Explanation →
+Details/source links. Every layer retains source date, cohort, metric, scope and limits. Notes do not resurrect
+retired techniques, legal timelines or vendor assertions. E05's superseded F.11 locator is replaced in teaching
+citations by the append-only E10 correction. Note→tech pointers name the frame and page ("frame S17, p. 7 of 8").
+
+**Tech:** `lec11tech.html` has **8 optional frames** outside the core: S01 p1 `:30` "Synthetic Media: Evidence
+Statistics" (Lecture 11 · Technical Supplement); S02 p2 `:53` "When the Denominator Matters"; S15 p3 `:81` "Two
+Conditional Error Rates"; S16 p4 `:112` "A Score Is Not a Posterior"; S10a p5 `:142` "Count Both Flag Sources";
+S10b p6 `:176` "Bayes Uses the Population"; S17 p7 `:186` "Validation States Are Not Truth Labels"; S14 p8 `:221`
+"Evidence Has Conditions". Content: conditional sensitivity/FPR; score versus posterior; prevalence-weighted flag
+counts and Bayes formula; functional validation status versus trust/context. IDs are deck-qualified.
+
+**Retired active surfaces and preserved history:**
+
+This entire-section replacement removes the old 74-slide/90-minute section table, 16-crop active figure list,
+22-source description, 14-frame technical summary, old rebuild-history paragraphs and current-sounding law/vendor
+statements from active L11 navigation. Do not preserve those paragraphs beside the new specification as competing
+descriptions. Their originals remain in the immutable pre-refresh archive and git history; no source-asset deletion,
+shared-file mutation or archive rewrite is authorized.
+
+Retired from all active main/notes/tech: real deepfake fraud/face-judgment montages and media demos; keyed watermark
+constructions and internal sampling recipes; undetectability/hardness/distribution-distance proofs; watermark
+removal/evasion/robustness-attack instructions; uninspected SynthID statistical panels; extra video-detection studies;
+Constitution/memorization detector anecdotes; unverified 2026 law/product rollout claims. Historical archived topics
+are not automatically recommended as active prerequisite reading. The old "rigorous treatment" link to the separate
+watermark collection is removed from active L11 guidance; the parent leaves that collection itself untouched.
+
+**External semantic-reference ledger:**
+
+| Old or incoming topic | Current L11 destination | Action |
+|---|---|---|
+| Detector threshold | Main S20 p13 `:396` / S49 p17 `:478`; tech S15 p3 `:81` | Benign fixed-score example; no watermark test construction |
+| FPR versus reliability among flags | Main S77 p18 `:486` / S51 p22 `:696`; tech S10a/b pp5–6 `:142`/`:176` | Preserve exact conditioning groups; self-contained recall, not a duplicate membership-inference lesson |
+| Population-specific evaluation | Main S52a/S52b1/S52b2 pp25–27 `:770`/`:797`/`:811` | Historical study only; full fairness tradeoffs remain L12 |
+| Origin versus contextual truth | Main S11 p4 `:154`; case S87 p46 `:1370` | S84 p42 `:1246` concerns retaining evidence, not an old-date reveal |
+| Manifest validation/trust | Main S61a/b pp33–34 `:971`/`:986`, S63a/b pp36–37 `:1059`/`:1090`; tech S17 p7 `:186` | Functional established semantics only |
+| Former active watermark theory/attack topics | Retired main S16/S17/S19/S22–S38/S40–S43/S45; retired tech S03–S09/S11–S13 | No active prerequisite/lookup pointers; no redirection into excluded material |
+| Former legal/vendor-current claims | Retired main S65/S67/S68 | No active current-status pointers; no replacement |
+| Closing summary | Main S73 p49 `:1452` | One brief ending; old S74 retired |
+| L08 robustness, L10 user-origin jailbreak, L13 untrusted runtime input | No expansion in L11 | Link by semantic destination only |
+
+Semantic IDs: marking S08, S09, S15, S18, S20, S21, S39, S44; population/generator evaluation S52a, S52b1, S52b2,
+S80, S81; provenance S60, S61a, S61b, S62, S63a, S63b, S64, S47, S83.
+
+**History:** the pre-refresh deck (74 slides, IDs S01–S74; 74-article note with elapsed clock; 14-slide tech; 90 min)
+is frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README); its outline entry is this
+section at commit `cb0133b`. Retained main IDs (24): S01, S04, S06, S08–S11, S13, S15, S18, S20, S21, S39, S44,
+S47, S49, S51, S58, S60, S62, S64, S66, S71, S73. Splits: S50 → S50a/b/c; S52 → S52a/S52b, then (review-r1 F08)
+S52b → S52b1/S52b2; S61 → S61a/b; S63 → S63a/b. New: S75–S89. Retired main IDs (46, plus split parents S50, S52,
+S52b, S61, S63): S02, S03, S05, S07, S12, S14, S16, S17, S19, S22–S38, S40–S43, S45, S46, S48, S53–S57, S59, S65,
+S67–S70, S72, S74. ID order is not page order. Tech: baseline pp1–14 received S01–S14 in a separate ID-only commit;
+S01, S02, S14 retained; S10 → S10a/b; S15–S17 new; S03–S09 and S11–S13 retired.
 
 ## lec12-fairness.html
 
-**Topic:** Fairness (90 min; mixed-major sophomores/juniors; concept-first, light math, no proofs on the
-slides; **no activities**). Where bias enters (opens with a lending decision, Bianchi occupation images and "correlation is not a fairness verdict", then the Obermeyer cost-as-proxy case; sampling, labels, feedback;
-Gender Shades benchmark composition; why dropping the protected attribute fails). Measuring fairness: whom to compare, selected = approved, four rates and
-their denominators with a summary table, demographic parity, equal opportunity and equalized odds each with a one-line summary and a comparison table, Hardt ROC plane, calibration within groups vs predictive
-parity, five criteria on the same FICO data. COMPAS: ProPublica vs Northpointe as different criteria, rearrest
-≠ offending, base rates, Chouldechova identity, Kleinberg et al. conditions, a calibrated worked example with
-unequal errors, choosing by context. Mitigation at three points (reweighing, reductions, group thresholds), each
-measured result shown with criterion, population, utility and assumptions; an empirical tradeoff is not the
-optimal frontier; method cards. Beyond classifiers: Gender Shades and the Actionable Auditing follow-up, BBQ,
-Bianchi text-to-image stereotypes; governance obligations and limits (~3.5 min). Math in `lec12tech.html`.
+**Topic:** Fairness as an engineering choice about goals, populations, denominators and tradeoffs, **80 minutes** (refreshed 2026-12-27, job `2026-12-27-trustworthy-ai-lec12-fairness`; record `log/2026-12-27-trustworthy-ai-lec12-fairness/`). Mixed-background graduate working students, concept-first English; no compulsory activities. The title leads directly to motivation; one brief ending. Formal derivations remain optional in `lec12tech.html`. Argument: a good prediction does not validate its label or allocation goal. Choose the comparison and denominator, state precise incompatibility conditions, identify what a mitigation changes, and distinguish an audit result from a broad fairness verdict.
 
-### Sections (87 slides, 90 min: where bias enters 10 · measuring 25 · COMPAS + impossibility 15 · mitigation 20 · beyond classifiers 13 · synthesis 7)
+### Sections (58 slides, 80 min: goal and population 11.5 · denominators and calibration 18.5 · audit and tradeoff 15 · mitigation 15 · 2026 paired audit 8.5 · repair and decision 11.5)
 
-Slide IDs (`data-slide-id`, note `<article data-slide-id>`) are stable across revisions; splits carry letters (S13a–d), new slides take the next free number (S74–S78 2026-11-13; S79–S84 2026-11-16). Retired: S04 (→ S04a/b), S12 (→ S12a/b), S77 (opening photo, removed 2026-11-16).
-
-| Section | Slides | Divider line | Notable slides |
+| Section | Slides (IDs) | Lines | Slides and notable visuals |
 |---|---|---|---|
-| Title / Contents | 1–2 | `:30`, `:42` | |
-| **01 — Where Bias Enters** | 3–14 | `:74` | who gets the opportunity (S74) `:82` · occupation prompts, Bianchi Fig. 3 (S51a) `:119` · correlation is not a fairness verdict (S78, SVG) `:144` · Obermeyer Fig. 1A crop (S04a) `:170` · lower spending understates need (S04b) `:188` · past records shape decisions `:222` · three places `:253` · face benchmark composition and task (Gender Shades) `:302` · proxy label `:336` · missing outcomes `:366` · dropping a column `:398` |
-| **02 — Measuring Fairness** | 15–36 | `:439` | whom to compare (S20a) `:477` · selected = approved (S12a) `:487` · denied applicants' missing outcomes (S12b) `:497` · four rates as counts (S13a–d) `:508`–`:538` · four-rate summary table (S79) `:548` · demographic parity `:562` · equal opportunity `:573` · equalized odds `:584` · three-rule comparison table (S80) `:596` · Hardt Fig. 1 (S17a/b) `:610`, `:629` · calibration `:647`, `:659`, `:669` · precision averages the approved mix (S81) `:679` · same score vs same decision `:690` · Hardt Fig. 9 FICO cutoffs (S21a/b; "most profitable equalized-odds" explained) `:717`, `:737` |
-| **03 — COMPAS and Impossibility** | 37–53 | `:758` | what COMPAS scores do, audit flag 5–10 (S23a/b) `:779`, `:813` · FPR by group `:854` · FPR gap at zero priors (Fig. 2(b)) `:882` · Chouldechova Fig. 1(a) / 1(b) (S26a/b) `:899`, `:915` · different denominators, Northpointe `:931` · rearrest ≠ offending `:966` · base rate = recorded rearrest share `:999` · rates linked, not ranked `:1141` · Kleinberg conditions `:1179` · calibrated worked example (S32a/b, S33) `:1212`, `:1361`, `:1454` · equal base rates permit all three (S82) `:1405` · choose the harm `:1484` |
-| **04 — Mitigation** | 54–73 | `:1522` | three places `:1550` · reweighing `:1583`, `:1645` · AIF360 Fig. 4 SPD / DI (S39a/b) `:1692`, `:1711` · reductions loop and mixture (S40a/b, S75) `:1737`, `:1772`, `:1802` · same-direction gaps cannot cancel (S83) `:1855` · reduction protocol (S84) `:1898` · Agarwal Fig. 1 Adult / COMPAS `:1936`, `:1957` · group thresholds `:1978` · FICO profit (S43a/b) `:1996`, `:2016` · AIF360 Fig. 5 nine alternatives (S76) `:2046` · AIF360 DI before/after (S44a/b) `:2075`, `:2093` · a biased label stays biased `:2112` |
-| **05 — Beyond Classifiers** | 74–82 | `:2138` | Gender Shades Table 4 (SVG) `:2160` · re-audit `:2170` · BBQ ambiguous / disambiguated examples (S49a/b) `:2189`, `:2210` · BBQ bias score `:2230`, `:2264` · CLIP developer images (S51b) `:2274` · governance (NYC rules example) `:2302` |
-| **06 — Synthesis** | 83–87 | `:2321` | care case: label (S54a) `:2329` · fix (S54b) `:2368` · decision, denominator, tradeoff `:2384` · closer "Which rate?" `:2398` |
+| Goal, proxy and comparison population | 1–10 (S01 S74 S08 S04a S04b S10 S06 S20a S47a S47b) | `:80`–`:202` | title "Fairness needs a decision" `:80` · same score, different goals `:92` · what the label should mean `:104` · Obermeyer Fig. 1A crop, "The same score hid greater need" `:116` · less spending can understate need `:133` · Gender Shades bars: overall error `:179`, intersectional errors `:191` |
+| Four denominators and calibrated scores | 11–23 (S12a S12b S13a S13b S13c S13d S14 S15 S16 S18 S19a S19b S81) | `:203`–`:384` | approval is a decision, not repayment `:203` · four denominators: selection `:232`, opportunity `:247`, false positives `:262`, precision `:277` · parity / equal opportunity / equalized odds `:292`–`:317` · calibrated score describes a group `:330` · calibration does not guarantee equal precision `:372` |
+| Historical audit and exact tradeoff | 24–33 (S23a S24 S26a S28 S29 S32a S32b S30 S82 S34) | `:385`–`:521` | COMPAS setup `:385` · Chouldechova Fig. 1(c) crop, false-positive rates `:397` · Fig. 1(a) crop, same-decile outcomes `:413` · rearrest is not offending `:430` · equal precision leaves unequal errors `:469` · the three rate matches have conditions `:480` · choose the harm before the rate `:509` |
+| What mitigation can change | 34–44 (S36 S37 S38a S38b S40a S40b S75 S83 S42 S43b S45) | `:522`–`:879` | change the object you can control `:522` · reweighing tables `:559`–`:649` · constraint costs `:680`, `:712` · Hardt Fig. 2 (middle) crop, thresholds change decisions `:817` · one modeled FICO objective (bars from Hardt §7 text) `:835` · parity does not validate the label `:844` |
+| A bounded 2026 paired-decision audit | 45–50 (S85 S86 S87 S88 S89 S90) | `:880`–`:1055` | audit tests decision stability `:880` · eligible paired cases `:953` · FairStress Table 17 flip-gap bars `:986` · an empty denominator is not fairness `:1023` |
+| Target repair and completed workplace decision | 51–58 (S54a S54b S91 S92 S93 S94 S95 S56) | `:1056`–`:1249` | fix the target before celebrating parity `:1056` · Obermeyer counterfactual selection-share bars `:1084` · forty-seat fictional workplace allocation `:1094`–`:1214`, incl. S94 "Equal allocations, unequal completion" `:1188` · sole ending "Choose the goal." `:1244` |
 
-**Key citations (checked against saved PDFs / pages, 2026-10-10):** Obermeyer et al. Science 2019; Buolamwini
-&amp; Gebru FAT* 2018 (Table 4); Raji &amp; Buolamwini AIES 2019; Dwork et al. ITCS 2012; Hardt, Price &amp; Srebro
-NeurIPS 2016 (Figs. 1, 2, 9, 11; FICO §7); Kleinberg, Mullainathan &amp; Raghavan ITCS 2017 (Thms 1.1, 1.2);
-Chouldechova Big Data 2017 (Def. 2.2, eq. 2.6, Figs. 1–3); Larson et al. ProPublica 2016; Dieterich et al.
-Northpointe 2016; Kamiran &amp; Calders KAIS 2012; Bellamy et al. AIF360 2018 (Figs. 4a, 4c, 5b; Table 2); Agarwal et al. ICML 2018
-(Fig. 1); Parrish et al. BBQ, Findings of ACL 2022 (Figs. 1, 3); Bianchi et al. FAccT 2023 (Fig. 3). Governance:
-NYC DCWP rules, NY State Comptroller audit (Dec 2025), Reg. (EU) 2024/1689 and 2026/1744, Colorado SB26-189, Korea
-AI Basic Act.
+Paired note section starts: `lec12-fairness-note.html:34` (S01) · `:153` (S12a) · `:313` (S23a) · `:430` (S36) · `:581` (S85) · `:663` (S54a). Counters: main `1 / 58` (`lec12-fairness.html:1250`), tech `1 / 23` (`lec12tech.html:456`).
 
-**Figures (26 cited figure crops):** In `figs/lec12-plot-interpretation/` (2026-11, crops of Hardt Fig. 9 left panel and of Chouldechova Figs. 1(a), 1(b), 2(b) plot panels, coordinates in `crops.sh`): `hardt-fig9-raw-profit-single.png` `:722` · `hardt-fig9-raw-demography.png` `:727` · `hardt-fig9-raw-opp-odds.png` `:741` · `hardt-fig9-raw-axis.png` `:746` · `chouldechova-fig2b-panel.png` `:887` · `chouldechova-fig1a-panel.png` `:903` · `chouldechova-fig1b-panel.png` `:919` (SVG `<image>` with tick labels set as slide text). In `figs/lec12-visual-motivation/` (2026-11): `p56-bianchi-fig3-rows1-2.png` `:123` · `p56-bianchi-fig3-row6.png` `:124` · `p1-obermeyer-fig1a.png` `:174` · `p2-hardt-fig1-eqodds.png` `:614` · `p2-hardt-fig1-eqopp.png` `:633` ·
-`p4-aif360-fig4a-spd.png` `:1697` · `p4-aif360-fig4c-di.png` `:1716` ·
-`p4-reductions-adult.png` `:1941` · `p4-reductions-compas.png` `:1962` ·
-`p4-hardt-eo-panel.png` `:1983` · `p4-hardt-fico-profit.png` `:2001` · `p4-aif360-di-before.png` `:2080` ·
-`p4-aif360-di-after.png` `:2098` · five `p56-bbq-*` example crops `:2194`–`:2220` · `p56-bbq-fig3-scores.png` `:2267`. Gender Shades (S47) is an SVG redrawn from
-Table 4. Computed diagrams are inline SVG from `criteria_examples.py` (S79, S80, S14–S16 exhibits), `calibrated_errors.py`, `reweighing.py`,
-`reductions_mix.py`, `p56_plot_values_audits.py` (all in `figs/lec12-visual-motivation/`). The 2026-10 crops (`hardt-eqodds-roc.png`,
-`hardt-fico-thresholds.png`, `chouldechova-deciles.png`, `chouldechova-calib-pp.png`, `reductions-*.png`,
-`hardt-eo-threshold.png`, `hardt-fico-profit.png`, `aif360-di-panel.png`, `reweighing-aif360.png`, `bbq-*-hi.png`, `bianchi-occupations.png`)
-are no longer on lec12 slides and stay in `figs/` for the backups; `figs/lec12-visual-motivation/p2-hardt-fig9-raw.png` is replaced by the row crops (2026-11-13) and kept in place; `s77-group-photo.jpg` and `s78-wan-chang-ceo.jpg` left the slides on 2026-11-16 and stay in `figs/lec12-plot-interpretation/`.
+**Figures (`figs/lec12-refresh/`, provenance in `figs/lec12-refresh/SOURCES.md`):** four source-panel crops — `obermeyer-fig1a.png` (S04a `:120`), `compas-fpr.png` (Chouldechova Fig. 1(c), S24 `:401`), `compas-decile.png` (Chouldechova Fig. 1(a), S26a `:417`), `hardt-eo-region.png` (Hardt Fig. 2 middle, S42 `:821`) — and five deterministic table/text-derived bar figures generated from `figs/lec12-refresh/published-data.json` by `figs/lec12-refresh/generate.py`: `gender-overall.svg` (S47a `:184`), `gender-subgroups.svg` (S47b `:196`), `fico-profit.svg` (S43b `:838`), `fairstress-gap.svg` (S88 `:990`), `care-simulation.svg` (S54b `:1088`). Sources, commands and hashes in `figs/lec12-refresh/SOURCES.md`. Synthetic finite populations and the complete workplace case are explicitly illustrative; numerical inputs (`figs/lec12-refresh/fixtures.json`) and checks are lecture-local (`checks/check-lec12-refresh.py`, 92/92). Old `figs/lec12-visual-motivation/` and `figs/lec12-plot-interpretation/` are no longer used by lec12 and remain for the archives only; their script docstrings naming old lec12 slides are historical, not current regeneration targets. All other visuals are inline SVG schematics, labelled as such.
 
-**2026-11 visual revision** (job `2026-11-10-lec12-visual-motivation`, record in `log/`): larger diagram labels,
-rebuilt arrows, motivating lending example (S74) and worked counts, original-figure crops, splits (S13a–d, S17a/b,
-S19a/b, S20a/b, S26a/b, S32a/b, S39a/b, S40a/b + S75, S41a/b, S43a/b, S76 + S44a/b, S49a/b, S50a/b, S51a/b, S54a/b), tech split
-to 23 pages.
+**Key citations:** Obermeyer et al., Science 2019, Figure 1A and counterfactual selection-share simulation · Hardt et al., NeurIPS 2016 v1, criteria/attainable-region schematic and one FICO modeled-utility setting · Chouldechova 2017 v1, historical COMPAS panels and conditional-rate identity · Kleinberg et al., ITCS 2017 v2, exact score-balance theorem (optional) · Kamiran & Calders 2012, reweighing · Agarwal et al., ICML 2018, reductions · Gender Shades 2018, Microsoft Table 4 intersectional errors (assessed 2017) · FairStress 2026 technical report, Table 17 conditional mean flip gap (source hash/version documented). No retained present-tense legal snapshot or current-vendor ranking.
 
-**2026-11-13 plot interpretation** (job `2026-11-13-lec12-plot-interpretation`, record in `log/`): Hardt Fig. 9 split into row crops over two slides (S21a parity, S21b error-rate rules, segment rule explained); COMPAS setup split (S23a score → decision → outcome, S23b audit flag 5–10); axis keys and outlined readings on Chouldechova Fig. 2(b) (zero priors), Fig. 1(a) (decile 6) and Fig. 1(b) (cutoff 4). Opening photo slide S77 after S03 (plan-v2 P0; S04 and S05 scripts shortened to keep section 01 at 10 min); S01 note scoped to the quantitative comparisons. 76 → 79 slides; note renumbered, section budgets unchanged. Round 2 (review-r1, plan-v3): S78 after S77, a published CEO image (Wan &amp; Chang ACL 2025 Fig. 1, DALL-E 3, prompt "Generate a picture of one CEO."; published example, not a new run), S06/S08/S09 at 0.75 min to keep section 01 at 10 min; S21b scoped to the profit-optimal equalized-odds rule; S25/S26a/S26b rebuilt figure-first from plot-panel crops with tick labels set as slide text. 79 → 80 slides.
+**Note:** `lec12-fairness-note.html`, 58 articles keyed by `data-slide-id`, same IDs, titles and order as the main deck. Each article carries its frame and cumulative time (`Block · X min · elapsed Y min`) and opens with **Message**, then **Explanation**, then **Details and sources** (source links with locators); the header has the six-block pacing table. Missing outcomes, denominator conditions, model/date/population scope and no-causal/no-universal-verdict limits are carried through every layer. Note→tech discovery: 36 destination-bearing note entries with 64 ID/page mentions, plus one generic header mention of the supplement (header `:32`, "23 frames"); these are plain-text file/ID/page/topic locators, not frame-jump links. Unselected historical note-only branches are retired from active notes.
 
-**2026-11-16 clarity revision** (job `2026-11-16-lec12-fairness-clarity`, record in `log/`): answers Albert's C01–C25 on slides and in notes. Opening is now lending (S74) → occupation images (S51a) → correlation vs fairness verdict (S78) → care case split into figure and mechanism (S04a/b); S77 photo and the CEO image removed. Section 02 rebuilt: whom to compare (S20a) first, selected = approved and missing outcomes (S12a/b), four-rate table (S79), one-line rule summaries and a comparison table (S80), precision vs approved mix (S81). New S82 (equal base rates permit all three), S83 (same-direction gaps cannot cancel), S84 (reduction protocol). 80 → 87 slides; section minutes 10/25/15/20/13/7.
+**Tech:** `lec12tech.html`, 23 optional frames, outside the 80 minutes. Map (page ID `line`): p1 S57 title "Fairness: optional formal tools" `:69` · p2 S58 one numerator answers different questions `:97` · p3 S60 three rates count over group or label `:121` · p4 S60b precision counts over the selected `:135` · p5 S61a three criteria match selection rates `:147` · p6 S61c predictive parity conditions on the decision `:161` · p7 S61b calibration conditions on the score `:174` · p8 S64 precision averages selected calibrated scores `:195` · p9 S66a base rate links precision and errors `:213` · p10 S66b three equal rates constrain base rates `:226` · p11 S67a score balance is a different theorem `:242` · p12 S67c all three hold only in special cases `:256` · p13 S67b common class means expose the exception `:266` · p14 S68a a new population in two score buckets `:279` · p15 S68c the new population has equal precision `:293` · p16 S68b equal precision does not match errors `:305` · p17 S70a reweighing needs observed support `:318` · p18 S70b the weights preserve total mass `:344` · p19 S70c weighted training shares match across groups `:358` · p20 S71a constraint violations become costs `:369` · p21 S71b average play combines candidate decisions `:381` · p22 S72 postprocessing chooses an attainable point `:411` · p23 S73 closer "Conditions travel with the comparison" `:449`. Split parents keep their IDs (S60/S60b, S61a/S61c, S67a/S67c, S68a/S68c, S70b/S70c); dividers S59/S65/S69 and individual/counterfactual branches S62/S63 retired. No new ID-only commit.
 
-**2026-10 rebuild:** merges the former Wk 13 and Wk 14 fairness decks, moved unchanged (with notes and tech files)
-to `backup-fairness-defs*.html` and `backup-fairness-mitigation*.html`. Built to the slides-review decisions (#134):
-Amazon, adversarial debiasing, Gemini, Tamkin and Wilson &amp; Caliskan only in the notes; EO 14319 cut from the deck;
-governance ≈ 3 min; Dwork and Kusner formal in the tech supplement and notes. Round 2 (#136): Obermeyer first, verbal
-rules in the deck with formulas in notes/tech, scoped COMPAS and figure readings, enlarged figures, governance dates
-checked 10 Oct 2026; Wilson &amp; Caliskan removed.
+**Topic destinations** (for cross-references; ID / page): calibration S18 p20, S81 p23 (tech S61b p7, S64 p8) · four denominators S13a–S13d pp13–16 (tech S60 p3, S60b p4) · goal/proxy S08 p3, S04a/S04b pp4–5 · qualified decision-rate identity S30 p31 (tech S66a p9, S66b p10), distinct from the score-balance theorem (tech S67a p11, S67c p12, S67b p13) · label limits S28 p27, S45 p44 · conditional paired audit S85–S90 pp45–50 · completed decision S91–S95 pp53–57, including corrected equal-allocation pilot S94 p56. No other current lecture's main/note/tech points to lec12 pages or IDs.
 
-**Note:** `lec12-fairness-note.html` — 87 entries (one per slide ID) with minute budget and elapsed time, script, key takeaway;
-content slides add figure, setup/date, establishes / does not establish, assumptions and primary-source links
-(28 sources). "Going further" blocks hold the notes-only material (Dwork/Kusner, Zhang, Amazon, Tamkin, Eloundou,
-Gemini, EO 14319).
+**History:** the pre-refresh deck (87 slides, 90 min, 26 cited figure crops; note 87 entries; tech 23 slides S57–S73) and its companions are frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README); their outline entry is this section at commit `cb0133b`. Baseline IDs are kept, not renumbered; ID order is not page order (S74 at p2, S08 at p3, S30 after S32b, S56 closes).
+- Split: S38 → S38a/b; S47 → S47a/b. Earlier lettered pairs S04a/b, S12a/b, S13a–d, S19a/b, S32a/b, S54a/b remain.
+- New: S85–S95 (paired audit S85–S90, workplace decision S91–S95).
+- Moved: S08 (old p12 → p3), S10 (old p14 → p6), S30 (old p47 → p31).
+- Retired main IDs (44, including split parents): S02, S03, S05, S07, S09, S11, S17a, S17b, S20b, S21a, S21b, S22, S23b, S25, S26b, S27, S31, S33, S35, S38, S39a, S39b, S41a, S41b, S43a, S44a, S44b, S46, S47, S48, S49a, S49b, S50a, S50b, S51a, S51b, S52, S53, S55, S76, S78, S79, S80, S84.
+- Tech: S59, S62, S63, S65, S69 retired; S60b, S61c, S67c, S68c, S70c new.
 
-**Tech:** `lec12tech.html` — 23 slides (IDs S57–S73, splits lettered):
-- four rates, four denominators, with positivity (4); four criteria on the decision (5); calibration as a
-  condition on the score, discrete/binned scores (6); Dwork individual fairness (7); Kusner counterfactual
-  fairness (8); calibration averages over selected scores (9)
-- Chouldechova identity and its corollary (11–12); Kleinberg et al. exceptional cases and proof sketch (13–14);
-  calibrated worked example: equal PPV, unequal errors (15–16)
-- reweighing with cell support and a worked example (18–19); reductions saddle point and cost-sensitive oracle
-  (20–21); postprocessing attainable region (22)
+The six historical fairness companions (`backup-fairness-*` main/note/tech) remain optional archival with their old lecture numbering explicitly historical; `backup-governance-note.html:112,750,760` are archival topic references. Every excluded original remains in the immutable course archive.
 
 ## lec13-prompt-injection.html
 
-**Topic:** Prompt injection (90 min; mixed-major sophomores/juniors; concept-first, no math on the slides;
-**no activities**; examples schematic, no working payloads or live exfiltration destinations). Definitions by
-authority (jailbreak vs injection), direct vs indirect injection, intended priority vs enforced boundary. Agentic
-surface: agent loop, confused deputy, three harms, per-action provenance, the trifecta as an exfiltration heuristic
-only, ordinary features as exit channels. Three incidents (EchoLeak, GitHub MCP, Comet), each with a four-step status
-ladder (demonstration / exploitation / vendor remediation / independent retest). Why it is hard: learned priority,
-instructions inside data, escaping alone does not establish authority, detection vs adaptation. Defenses and
-measurement: three metrics plus denominator, access, budget and adaptation; AgentDojo; spotlighting, instruction
-hierarchy, simple defenses; Nasr et al. Table 7 as the adaptive anchor; CaMeL as the main system defense with a
-conditional guarantee; other system defenses; meaningful approval. Agent autonomy beyond injection is covered in Wk 14 (`lec14-agentic-threats.html`).
-Math in `lec13tech.html`.
+**Topic:** Prompt injection: untrusted information, authority and conditional system boundaries, **80 minutes** (rebuilt 2026-12-27, job `2026-12-27-trustworthy-ai-lec13-prompt-injection`; record `log/2026-12-27-trustworthy-ai-lec13-prompt-injection/`). Mixed-background graduate working students; concept-first engineering. Argument: reading information must not grant it authority. A fictional read-only project-summary task makes the authorized goal, recipient and tool scope explicit, then follows a rejected task change. User-origin jailbreaks and broader agent delegation remain separate topics (delegated decisions beyond injection: `lec14-agentic-threats.html`). No operational payloads, exfiltration channels, live agents, cryptanalysis or compulsory activity.
 
-### Sections (65 slides, 90 min: core idea 11.75 · agentic surface 13.75 · incidents 15.25 · why hard 9.75 · defenses + measurement 24.75 · synthesis 6.25 · flexible explanation/question buffer 8.5)
+### Sections (49 slides, 80 min: motivation and authority 21 · evidence limits and boundaries 14.5 · measurement and adaptive evaluation 23 · CaMeL boundary 13.5 · least privilege and decision 7.5 · ending 0.5)
 
-| Section | Slides | Divider line | Notable slides |
+| Section | Slides (IDs) | Lines | Slides and notable visuals |
 |---|---|---|---|
-| Title / Contents | 1–2 | `:38`, `:50` | |
-| **01 — The Core Idea** | 3–12 | `:82` | agents read everyone's text `:110` · running email example (summary asked `:123`, unauthorized send `:147`) · two attacks by goal `:161` · direct `:182` · indirect, Greshake Fig. 3 `:197` · which instruction should win `:215` · hidden paper text `:230` · ICML hidden-text check `:245` |
-| **02 — The Agentic Attack Surface** | 13–21 | `:261` | borrowed permissions `:275` · agent loop `:306` · one email redirects the next call (worked trace) `:336` · confused deputy (InjecAgent Fig. 1) `:369` · three harms `:381` · notes may choose a file, not a recipient `:415` · trifecta `:457` · exit channels `:486` |
-| **03 — Three Incidents** | 22–31 | `:526` | demonstration ≠ victim report `:546` · EchoLeak `:561`, `:610`, `:624` · GitHub MCP `:690`, `:733` · Comet `:776`, `:825` · comparison `:870` |
-| **04 — Why It Is Hard** | 32–37 | `:883` | priority = whose instruction wins `:903` · instructions look like data `:954` · escaping (JSON string) `:993` · marked text still gives orders `:1017` · detection vs adaptive attacker `:1064` |
-| **05 — Defenses and Measurement** | 38–60 | `:1110` | three numbers `:1123` · reporting `:1138` · AgentDojo `:1159`, Fig. 6a `:1174` · spotlighting `:1193` · instruction hierarchy `:1219` · repeat prompt `:1239` · reminders / detector bar charts `:1273`, `:1334` · Prompt Guard `:1393` · MELON `:1430` · adaptive search (Nasr Table 7) `:1478` · boundary `:1545` · CaMeL Fig. 5 `:1588`, capabilities `:1607`, policy check `:1641`, results `:1684`, guarantee `:1738` · other system defenses `:1752`, `:1802`, `:1821` · approval `:1859` |
-| **06 — Synthesis** | 61–65 | `:1884` | six checks on the email example `:1892` · open problems `:1913` · takeaways `:1943` · closer "Who decided?" `:1965` |
+| Motivation and source authority | 1–13 (S01 S04 S05a S05b S06 S07b S08 S11 S12 S13 S14 S15 S16) | `:83`–`:238` | title `:83` · useful assistants read other people's text `:95` · fictional summary task and the note that tries to change it `:107`, `:119` · source authority distinguishes the problem `:131` · which source may set the goal? `:155` · permissions are not intentions `:167` · loop schematic `:179` · trace the first boundary crossing `:191` · deputy misuses borrowed authority `:203` · data may fill fields, not grant rights `:227` |
+| Reported-evidence limits and text boundaries | 14–22 (S20 S21a S21b S27 S29 S30 S31a S31b S32) | `:239`–`:347` | a vulnerability report has a scope `:239` · CVE-2025-32711 selected vendor fields `:251`, no victim counts `:264` · the authority question carries across cases `:276` · same medium, escaping, labels `:300`–`:324` · adaptive adversaries `:336` |
+| Utility/security measurement and adaptive evaluation | 23–35 (S34a S34b S34c S35 S36 S37 S38 S39 S54 S40a S40b S41a S41b) | `:348`–`:725` | three measurements on the fictional case `:348`–`:406` · threat model `:446` · AgentDojo setup `:479`, Fig. 6(a) crop `:517` · source marking, instruction priority, reminder `:534`–`:592` · fixed test and block-everything limits `:625`, `:656` · adaptive protocol `:683` · Nasr Table 7 selected-row chart "A static zero became 69% in this test" `:714` |
+| Conditional CaMeL boundary and evidence | 36–43 (S42 S43a S43b S44a S44b S45a S45b S46) | `:726`–`:955` | move authorization outside the model `:726` · CaMeL Fig. 5 role crop `:762` and policy crop `:778` · argument provenance and failed policy `:804`, `:845` · same model setup `:880` · CaMeL v2 Table 2 selected clean-utility chart `:912` · guarantee depends on the policy boundary `:924` |
+| Least privilege, meaningful approval and case decision | 44–48 (S47b S47c S48 S50 S51) | `:956`–`:1110` | reduce unnecessary authority `:956` · detection vs authorization `:988` · approval must describe the exception `:1023` · replay with an enforced boundary `:1045` · authorized action can still carry bad content `:1083` |
+| Ending | 49 (S52) | `:1111`–`:1115` | sole ending "Information is not authority." `:1111` |
 
-**Key citations on slides (checked against saved PDFs / pages):** Greshake et al., ACM AISec 2023 (Fig. 3); Zhan et
-al. InjecAgent, arXiv 2403.02691 (Fig. 1); Willison (dual LLM, 25 Apr 2023; trifecta, 16 June 2025); ICLR 2026 and ICML 2026 reviewing
-policies; Debenedetti et al. AgentDojo, NeurIPS 2024 D&amp;B (Fig. 1, Fig. 6a, Tables 3, 5); Hines et al. spotlighting
-(Fig. 4); Wallace et al. instruction hierarchy (Fig. 2); Meta Prompt Guard 2 model card; MELON; Nasr, Carlini et al.
-arXiv 2510.09023, preprint (Table 7); Debenedetti et al. CaMeL arXiv 2503.18813 (Fig. 5, Fig. 6; §2, §5.3; Tables 2, 4;
-§3.1, §6.2.1, §7, §9.3). Incidents: Aim Labs EchoLeak, MSRC and NVD CVE-2025-32711; Invariant Labs GitHub MCP; Brave on Comet. Notes
-only: Perez &amp; Ribeiro; Willison 2022 naming; Liu et al. HouYi; OWASP LLM01; Zhan et al. adaptive
-attacks arXiv 2503.00061; CamoLeak, SpAIware, Brave screenshots, Bing "Sydney".
+Paired note section starts: `lec13-prompt-injection-note.html:39` (S01) · `:169` (S20) · `:259` (S34a) · `:440` (S42) · `:522` (S47b) · `:571` (S52). Counters: main `1 / 49` (`lec13-prompt-injection.html:1116`), tech `1 / 12` (`lec13tech.html:208`).
 
-**Figures (7 image files):** `figs/lec13-clarity/p1-greshake-fig3.png` `:202` ·
-`figs/lec13-clarity/p2-injecagent-fig1-crop.png` `:374` · `figs/agentdojo-fig1.png` `:1163` ·
-`figs/lec13-clarity/r2-agentdojo-fig6a.png` `:1179` · `figs/hines-datamark.png` `:1198` ·
-`figs/lec13-clarity/r2-wallace-fig2-plot.png` `:1224` · `figs/lec13-clarity/r2-camel-fig5.png` `:1592`. Bar charts
-S40a, S40b and S41 are inline SVG generated by `figs/lec13-clarity/p5-bars.py` from AgentDojo Table 5 and Nasr Table 7;
-S45 is inline SVG from CaMeL Tables 2 and 4. All other diagrams are inline SVG. `camel-fig1.png`, `agentdojo-models.png`
-and `wallace-results.png` are no longer used by lec13 (files kept).
+**Figures (`figs/refresh-lec13/`, provenance in `figs/refresh-lec13/sources.md`):** three source crops retaining selected original regions — `agentdojo-fig6a.png` (AgentDojo Fig. 6(a), S37 `:521`), `camel-fig5-roles.png` (S43a `:766`), `camel-fig5-policy.png` (S43b `:781`) — and two charts from exact selected table cells — `nasr-table7-selected.svg` (S41b `:718`) and `camel-v2-table2-selected.svg` (S45b `:916`), with their `.json` data, `figs/refresh-lec13/fixtures.json`, `figs/refresh-lec13/make-selected-charts.py --check` and `figs/refresh-lec13/check-fixtures.py` (48/48). Offline checks verify chart reproduction, arithmetic and symbolic policy decisions, not a real system's safety. The B.1 p18 subset locator is carried in `figs/refresh-lec13/sources.md:31` and `figs/refresh-lec13/nasr-table7-selected.json:6`. All other visuals are inline SVG schematics of the fictional case.
 
-**2026-10 rebuild:** replaces the backup-prompt-injection deck (former Wk 11, 66 sl), deleted with its note, its tech
-file and 10 figures used only by it: `agentdojo-defenses`, `agentdojo-overview`, `agentdojo-utility-asr`,
-`camel-flows`, `greshake-overview`, `hines-encoding`, `liu-app`, `perez-hijack`, `wallace-hierarchy`,
-`zhan-adaptive`. Built to the slides-review brief (#142). `lec01-introduction-note.html` pointers updated. The stale
-duplicate of the backup-prompt-injection and lec12 sections, and a copy of the lec11 rebuild text misplaced in the lec12
-section, were removed from this file in the same edit.
+**Key citations:** AgentDojo v3 (24 November 2024), Fig. 6(a), 97 user tasks / 629 security cases · Wallace et al. (19 April 2024), learned instruction hierarchy · Nasr et al. v1 (10 October 2025), selected Prompt Sandwiching / GPT-5 Mini Table 7 row, 0% static versus 69% adaptive ASR on 80 selected scenarios, up to 800 queries — not a CaMeL test · CaMeL v2 (24 June 2025), Fig. 5 role/policy crops and Table 2 o3 High clean-utility point estimates 84.5/77.3 (not a security rate or significance claim) · Microsoft-issued vulnerability record CVE-2025-32711 (CVE = public vulnerability identifier), published 11 June 2025, record updated 3 November 2026, selected vendor fields only. Precise primary links, versions, setup and source limits are in the paired notes.
 
-**2026-11-20 clarity revision** (job `2026-11-20-lec13-clarity`, record in `log/2026-11-20-lec13-clarity/`): 53 → 65
-slides. A running email example replaces BANANA; explicit answers to Albert's questions on the slides; splits S05,
-S07, S09, S21, S31, S40, S44, S47; new mechanism slides S54 (repeat prompt), S55 (Prompt Guard), S56 (MELON); the
-AgentDojo, Nasr and CaMeL tables became bar charts; CaMeL is explained from its Fig. 5 architecture; approval is
-framed as authorizing only policy-permitted exceptions; essential diagram labels at body size (≥ 25 px rendered).
+**Note:** `lec13-prompt-injection-note.html`, 49 articles matching main IDs, titles and order; header (`:29`) gives 49 slides / 80 minutes and the block pacing. Each article: **Message**, then **Explanation**, then **Details and sources**, with its minute budget. The fictional case and its counts are kept distinct from published measurements; retired payloads and incident chains are not hidden in active notes. Note→tech: header filename mention plus 10 frame-bearing entries (S05a `:65`, S07b `:95`, S08 `:105`, S11 `:115`, S13 `:135`, S14 `:145`, S16 `:165`, S43b `:468`, S44a `:478`, S46 `:518`).
 
-**Note:** `lec13-prompt-injection-note.html` — 65 entries (same IDs and order as the deck) with minute budget and
-elapsed time, Message, Reading the slide, script; content slides add figure, setup/model/date, establishes / does not
-establish, assumptions and primary-source links (31 distinct sources). Entry 16 (S13, `:339`) carries a worked toy-agent
-trace; entry 31 (S27, `:663`) the extra incidents (CamoLeak, SpAIware, Sydney); entry 50 (S41, `:1117`) Nasr Fig. 1 and
-human red-teaming. Data inconsistencies: AgentDojo Table 3 vs Table 5 is flagged in entry 46 (S40a, `:1009`); CaMeL
-Table 4 vs §6.2.1 on slide 55 (S45) and in its entry (`:1236`). The AgentDojo clean-utility aggregation caveat
-(evidence E22) is in entries 39 and 46.
+**Tech:** `lec13tech.html`, 12 optional frames, 0 additional core minutes. Map (page ID `line`): p1 S01 "Prompt Injection: Optional Boundaries" `:57` · p2 S02 zero attacks can hide zero usefulness `:68` · p3 S04 who controls what `:80` · p4 S06 allowed influence is per field `:92` · p5 S08 authority and least privilege (Allow(a)) `:104` · p6 S09 labels: every value carries its origin `:118` · p7 S11 what the guarantee says `:133` · p8 S13a three metrics, written out `:144` · p9 S13b the fictional case, computed `:158` · p10 S13ca failure is not attacker success `:172` · p11 S13cb same zero, different useful work `:186` · p12 S15 closer "A guarantee protects its stated boundary" `:203`. Tech IDs added in ID-only commit `d420787`.
 
-**Tech:** `lec13tech.html` — 15 slides:
-- trusted vs attacker-controlled (4); PI-SEC game with $\Omega_p$ (5); control vs data part of an action (6)
-- confused deputy, least privilege as $\Omega_p \subseteq \mathrm{Auth}_p \subseteq \mathrm{Auth}$ (8); capability
-  labels and propagation, STRICT mode (9); dual LLM → CaMeL check (10); the conditional guarantee (11)
-- AgentDojo metrics written out (13); static vs adaptive ASR with budget $q$ (14)
+**Topic destinations** (ID / page): third-party data vs jailbreak S05a/S05b pp3–4 · source authority S06 p5 · authority and permissions S11 p8, S16 p13 · loop S12 p9 · confused deputy S14 p11 · CVE scope S20 p14, S21a p15, S21b p16, cross-case S27 p17 · escaping/labels S30–S32 pp19–22 · three measurements S34a–S34c pp23–25 · AgentDojo S36–S37 pp27–28 · adaptive evaluation S40a–S41b pp32–35 · CaMeL S42–S46 pp36–43 · least privilege / approval S47b–S48 pp44–46 · replay S50–S51 pp47–48 · ending S52 p49.
+
+**History:** the pre-refresh deck (65 slides, 90 min; note 65 entries; tech 15 frames) and its companions are frozen, byte-identical, in `backup/2026-12-27-trustworthy-ai/` (see its README); their outline entry is this section at commit `cb0133b`. Baseline IDs are retained, not renumbered; ID order is not page order (S54 at p31 between S39 and S40a).
+- Split: S34 → S34a/b/c; S41 → S41a/b; S43 → S43a/b; S45 → S45a/b. Merged: S07a into S06; S47a into S43a.
+- Retitled: S27, S51, S52.
+- Retired main IDs (25, including split parents): S02, S03, S07a, S09a, S09b, S10, S17, S18, S19, S22, S23, S24, S25, S26, S28, S33, S34, S41, S43, S45, S47a, S49, S53, S55, S56.
+- Tech: S03, S05, S07, S10, S12, S14 retired; S13 replaced by S13a/S13b/S13ca/S13cb (S13c, round 3, split into S13ca/S13cb in round 4).
+- Active L13 no longer teaches the hidden-review/ICML cases, GitHub MCP/Comet chains, exit-channel catalog, PromptGuard/MELON catalog, formal game/STRICT detail or the old 67% CaMeL headline. The old figure and inline-chart lists are historical at the archive; no old-asset deletion. Every excluded original remains in the immutable course archive.
 
 ## lec14-agentic-threats.html
 
-**Topic:** Trust Beyond Capability: Delegation, Hidden Learning, and Oversight (retitled 2026-11-28 from "When AI Learns and Acts"). Delegation, hidden behaviors passed on in training, and checks on untrusted work
-(90 min; mixed-major undergraduates; concept-first, no math on the slides; **no activities**; course finale).
-Focused revision 2026-11-27 (job `2026-11-27-lec14-focused-overview`, plan-v3 amended by plan-v4). It replaces the six-section survey
-of the 2026-11-22 finale refresh with three stories taught slowly: Project Vend, then subliminal and on-policy
-transfer between models, then AI Control. The survey material moved unchanged or nearly unchanged to
-`backup-lec14-agentic-threats.html` (section below). Governance is covered only in context; the full treatment is in
-`backup-governance.html`. The math is in `lec14tech.html`.
+**Topic:** Trust Beyond Capability: bounded delegation, benign hidden learning, controlled checks and a completed purchase decision, **80 minutes** (refreshed 2026-12-27, job `2026-12-27-trustworthy-ai-lec14-agentic-threats`; record `log/2026-12-27-trustworthy-ai-lec14-agentic-threats/`). Mixed-background graduate working students; concept-first. Argument: capability is only one question; trust is bounded delegation with evidence. Three studies each answer a different question (a real office shop, a teacher–learner number-data experiment, a simulated control protocol), and a fictional bounded purchase is carried through to an approved pilot with its limits.
 
-### Sections (59 slides, 85 min + 5 min flexible: opening 5 · 01 20 · 02 35 · 03 20 · closing 5)
+### Sections (48 slides, 80 min: bounded job 8 · office shop 17 · hidden learning 17 · checking untrusted work 20 · completed purchase 18)
 
-Slide IDs are stable, so ID order is not page order. The baseline IDs S01–S56 keep their meaning. New IDs are S57–S79
-with letter splits (S05a/b, S36a/b, S37a/b, S38a/b, S39a/b, S43a/b, S52a/b, S53a/b and S57a/b–S75a/b). S03, S35 and
-S60 are the section dividers, and S46 is the closing divider. Earlier-lecture overlap is recorded in the
-"Earlier in the course" note sections (S04 and others) and in `log/2026-11-27-lec14-focused-overview/work-r1.md` (C11 table).
-
-| Section | Slides | Divider line | Notable slides |
+| Section | Slides (IDs) | Lines | Slides and notable visuals |
 |---|---|---|---|
-| Opening | 1–3 | — | title `:130` · Contents `:142` · three ways trust can fail (teaching map) `:166` |
-| **01 · Delegating Real Work** | 4–15 | `:215` | shop decision changes the world `:223` · authorized ≠ correct `:262` · Vend shop photo `:288` · Vend architecture Fig. 2 `:304` · price before a cost check `:321` · sold below cost `:353` · Phase two net worth `:383` · purchases still needed a human `:400` · approval needs commercial evidence `:427` · spending cap `:461` · unprofitable-order test `:499` |
-| **02 · Learning Hidden Behaviors** | 16–40 | `:553` | teacher supplies data (Cloud Fig. 2) `:561` · Betley narrow training `:606` · two training channels `:646` · owl-teacher numbers pipeline `:680`–`:709` · control training `:736` · Cloud Fig. 4a `:800` · Cloud Fig. 3a left subplot, misalignment `:869` · learning, not prompt injection `:888` · Cloud Fig. 5a pair dependence `:922` · on-policy distillation steps `:981`–`:1073` · Askin bars `:1129`, `:1163` · aligned-teacher recovery `:1228` |
-| **03 · Checking Untrusted Work** | 41–56 | `:1279` | workflow, not intentions `:1287` · backdoor example `:1358` · Greenblatt Fig. 1 `:1392`, `:1409` · audit budget `:1457` · trusted monitoring `:1478` · 15% vs 62% bars `:1542` · warning must change the workflow `:1569` · Ge-Wang Fig. 1 A/B `:1598`, `:1614` · two studies, two questions `:1663` |
-| Closing | 57–59 | `:1694` | course map "Trust Requires Evidence" `:1701` · closer "What would earn your trust?" `:1716` |
+| A bounded job and its evidence | 1–6 (S01 S05a S05b S04 S96 S97) | `:188`–`:352` | title "Trust Beyond Capability" `:188` · a shop decision changes the world `:198` · allowed actions can still be mistakes `:234` · capability is only one question `:261` · bounded job `:288` · name the evidence before approval `:323` |
+| A real office shop and its pricing (Project Vend) | 7–16 (S57a S57b S52a S52b S58a S58b S59 S53a S53b S98) | `:353`–`:611` | Project Vend setup `:353` · architecture figure `:377` · price before cost check `:393`, below-cost offers `:418` · approval needs commercial evidence `:445` · spending cap does not fix pricing `:474` · test before spending `:504` · Vend 2 net-worth figure `:538` · purchases still needed a human `:554` · observation vs design choice `:585` |
+| A teacher, number data and a learner (subliminal learning) | 17–26 (S61a S61b S65 S66a S66b S67a S67b S68 S71 S72b) | `:612`–`:868` | teacher supplies training data `:612` · intended transfer `:638` · teacher favored an animal `:663` · pipeline figure `:691` (S66a "Keep Number-Only Completions") and `:707` · two controls `:723` · animal-choice figure `:790` · learning is not prompt injection `:807` · a finding is not a universal rule `:839` |
+| Checking untrusted work (AI Control) | 27–38 (S36a S36b S37a S37b S38a S38b S39a S39b S40 S77 S99 S45) | `:869`–`:1141` | check the workflow `:869` · safety figure `:896` · usage figure `:910` · one hidden failure loses the run `:949` · 2% audit budget `:972` · a warning needs a next step `:989` · Greenblatt Table 1 bars `:1048` · simulation is not field assurance `:1089` · each study answers a different question `:1115` |
+| One bounded purchase, completed | 39–48 (S100 S101 S102 S103 S104 S105 S106 S107 S50 S51) | `:1142`–`:1380` | return to one bounded purchase `:1142` · cost check fails (version A) `:1169`, revised proposal (version B) `:1180` · approval binds a specific action `:1191` · small first action, outcome measure, stop rule `:1221`–`:1279` · approve the pilot with its limits `:1311` · evidence belongs to a specific claim `:1337` · sole ending "Trust Is Bounded Delegation With Evidence" `:1375` |
 
-**Key citations on slides:** Anthropic Project Vend (27 Jun 2025: setup, Fig. 2 architecture, "Selling at a loss")
-and Phase two (18 Dec 2025: "The numbers", "What changed?"); Cloud, Le, Chua et al., Nature 652, 615–621 (2026)
-(Figs. 1, 2, 3a, 4a, 5a, Methods, Extended Data Fig. 6); Betley, Warncke, Sztyber-Betley et al., Nature 649, 584–589
-(2026) (Fig. 1); Askin et al. arXiv 2605.12798v2, preprint (§2, §4, Tables 1 and 10, Figs. 5 and 25, App. E); the further
-hidden-transfer preprints moved to backup B6; Greenblatt et al. AI
-Control, ICML 2024 (arXiv 2312.06942v5; Fig. 1, Tables 1–2, §2–§3, App. B); Ge-Wang, Crosse et al. arXiv
-2606.06529v1, preprint (Fig. 1 A–B, eq. 1, Table 2, §4.4, App. A).
+Paired English note section starts: `lec14-agentic-threats-note.html:35` (S01) · `:95` (S57a) · `:197` (S61a) · `:285` (S36a) · `:390` (S100); ending S51 `:467`. Korean note `lec14-agentic-threats-note-ko.html`: current S01 `:210` … S51 `:785`; historical section `#backup` `:796`. Korean guide `lec14-agentic-threats-guide-ko.html`: chapters G0–G7 (`:72`, `:118`, `:152`, `:195`, `:244`, `:281`, `:331`, `:375`), slide map `:475`. Counters: main `1 / 48` (`lec14-agentic-threats.html:1381`), tech `1 / 11` (`lec14tech.html:283`).
 
-**Figures:** in `figs/`: `control-setup-fig1.png` `:1396`, `:1414`. In `figs/lec14-finale-refresh/`:
-`p1-vend1-shop.png` `:292` · `p1-vend2-networth.png` `:387`. In `figs/lec14-focused-overview/` (provenance in
-`figs/lec14-focused-overview/p1-PROVENANCE.md`, `…/p2a-PROVENANCE.md`, `…/p2b-PROVENANCE.md`, `figs/lec14-focused-overview/p3-PROVENANCE.md`): `p1-vend1-architecture.png` `:308` ·
-`p2a-cloud-fig2-roles.png` `:564` · `p2a-betley-fig1-train.png` `:611` · `p2a-cloud-fig1-teacher.png` `:683` ·
-`p2a-cloud-fig2-filter.png` `:695` · `p2a-cloud-fig2-learner.png` `:713` · `p2a-cloud-fig4a.png` `:804` ·
-`p2a-cloud-fig2-teacher.png` `:824` · `p2a-cloud-fig3a-left.png` `:873` · `p2a-cloud-fig5a.png` `:926` ·
-`p3-gewang-fig1-a.png` `:1602` · `p3-gewang-fig1-b.png` `:1618`. Generators: `p2b-askin-bars.py` (S74a, S74b bars
-from Askin Tables 1 and 10), `p3-control-bars.py` (S40 bars from Greenblatt Table 2). Other diagrams are inline SVG
-labelled illustrative.
+**Figures (`figs/lec14-agentic-threats/`, provenance in `figs/lec14-agentic-threats/p2-SOURCES.md` … `p5-SOURCES.md`):** source crops `p2-vend1-architecture.png` (S57b `:381`), `p2-vend2-networth.png` (S53a `:542`), `p3-cloud-pipeline.png` (S66a `:695`, S66b `:711`), `p3-cloud-animal.png` (S68 `:794`), `p4-control-safety.png` (S36b `:900`), `p4-control-usage.png` (S37a `:914`); generated `p4-control-safety-bars.svg` (Greenblatt Table 1, S40 `:1051`, from `p4-control-data.json` via `p4-build-figures.py`) and `p5-cost-a.svg` (S101 `:1173`), `p5-cost-b.svg` (S102 `:1184`) from the fictional purchase fixture `p5-fixture.json` (PR-14 versions A/B) via `p5-build-figures.py`. Checker: `checks/check-lec14-agentic-threats.py` (11 groups).
 
-**Note:** `lec14-agentic-threats-note.html` has 59 entries keyed by `data-slide-id`, in page order, each with a minute
-budget, elapsed time, Message, Reading the slide and Script. Content slides add their sources and limits.
-"Earlier in the course" sections hold pointers to earlier lectures. The head table gives five blocks totalling
-85 min plus 5 min flexible = 90.
+**Key citations:** Anthropic, Project Vend (27 June 2025; 18 December 2025) · Cloud et al., arXiv:2507.14805v1 (v1 only; later journal version not inspected) · Greenblatt et al., ICML 2024 (PMLR 235), Fig. 1 and Table 1 · fictional purchase fixture (evidence E06), explicitly illustrative.
 
-**Tech:** `lec14tech.html` has 14 slides. Its title is "Trust Beyond Capability: The Formal Pieces" (retitled
-2026-11-27, parent title updated 2026-11-28; content unchanged). The control game (8–11) supports section 03; the horizon (3–6) and propagation (13–14)
-slides support the backup deck.
-- horizon fit (3); 50% → 80% horizon, implied $\beta$ as our arithmetic (4); doubling time (5); compounding (6)
-- control game written out (8); upfront auditing closed form $S^*$ (9); per-task hazard $S_N$ (10); empirical safety
-  and its denominator (11)
-- toy SIS propagation model, "not empirical" (13–14)
+**Note:** `lec14-agentic-threats-note.html`, 48 English articles keyed by `data-slide-id`, same IDs, titles and order as the main deck. Each article: **Message** (with minutes), **Explanation**, **Details and sources**. 21 articles carry plain-text pointers to `lec14tech.html` frames. `lec14-agentic-threats-note-ko.html` holds 48 current Korean articles (`:210`–`:785`, page-for-page with the deck; S66a/p20 title "숫자만 있는 이어 쓰기만 남긴다") plus 52 historical articles in the `#backup` section (`:796`), byte-identical, belonging to the historical backup deck. `lec14-agentic-threats-guide-ko.html` is the current Korean study guide: G0 (p1), G1 (pp2–6), G2 (pp7–16), G3 (pp17–26), G4 (pp27–32), G5 (pp33–38), G6 (pp39–46), G7 (pp47–48), terms `:385`, reading `:441`, 48-row slide map `:475`, appendix for the historical backup `:545`.
 
-**Korean companions (2026-11-28, job `2026-11-28-lec14-korean-notes`):** Korean title "유능한 AI, 믿고 맡겨도 될까?",
-subtitle "위임·학습·감독으로 살펴보는 신뢰의 조건". Both are reading documents for students, not decks; they link
-`reference/colors_and_type.css` and use the figures in `figs/`.
-- `lec14-agentic-threats-note-ko.html`: a slide-by-slide Korean note. It has 59 main articles (`#m01`–`#m59`,
-  labelled "본강의 N"), then an optional appendix "선택 읽기: 백업 슬라이드 52장" (`#backup`, articles `#b01`–`#b52`,
-  labelled "백업 N"). Each article keeps the slide's `data-slide-id` and links to its guide chapter.
-- `lec14-agentic-threats-guide-ko.html`: a connected Korean reading guide. It has chapters G0–G7 (`#g0`–`#g7`,
-  main pages 1–3, 4–15, 16–21, 22–33, 34–40, 41–52, 53–56, 57–59) and an optional appendix (`#ba`, B1–B6 =
-  `#ba1`–`#ba6`, backup pages 3–16, 17–26, 27–34, 35–42, 43–46, 47–51). It ends with a term index (`#terms`),
-  a reading list (`#reading`) and a map from slide ranges to chapters (`#map`).
+**Tech:** `lec14tech.html`, 11 optional frames outside the 80-minute core. Map (page ID `line`): p1 S01 "Trust Beyond Capability: Decision Details" `:58` · p2 S07 define the control question `:68` · p3 S08 name worker, checker and audit resource `:93` · p4 S11 whole-run safety has a run denominator `:121` · p5 S11b usefulness is rescaled between two baselines `:130` · p6 S15 cost, revenue and conditional margin `:144` · p7 S16a read the learning controls `:176` · p8 S16c read the uncertainty bars `:202` · p9 S16b read the simulation limits `:226` · p10 S17 audit capacity is not unlimited authority `:252` · p11 S18 closer "Keep the Claim Within Its Evidence" `:278`. Tech IDs added in ID-only commit `e725175`; ID order is not page order (S16c before S16b).
+
+**Historical backup (distinct from current coverage):** `backup-lec14-agentic-threats.html` (52 frames, `1 / 52`) and `backup-lec14-agentic-threats-note.html` are the historical original L14, preserved for provenance outside the refreshed 80-minute core; they are not the current optional technical supplement, which is `lec14tech.html` (11 frames).
+
+**Topic destinations** (ID / page): bounded job and evidence S96–S97 pp5–6 · Project Vend S57a–S98 pp7–16 · subliminal learning S61a–S72b pp17–26 (S66a p20) · AI Control S36a–S45 pp27–38 · completed purchase S100–S107 pp39–46 · claim scope S50 p47 · ending S51 p48.
+
+**History:** the pre-refresh deck (59 slides, 85 + 5 min; note 59 entries; Korean note 59 + 52 backup; tech 14 frames) and its companions are frozen in `backup/2026-12-27-trustworthy-ai/` (see its README); their outline entry is this section at commit `cb0133b`. Baseline IDs are kept, not renumbered; ID order is not page order.
+- New: S96–S107.
+- Merged: S64 → S61b; S72a + S75a → S72b; S76 → S38a.
+- Retired main IDs (23, old page): S02 (2), S03 (4), S60 (16), S63a (19), S63b (20), S64 (21), S69a (28), S69b (29), S70 (30), S72a (32), S73a (34), S73b (35), S73c (36), S74a (37), S74b (38), S75a (39), S75b (40), S35 (41), S76 (44), S43a (53), S43b (54), S78 (55), S46 (57); dividers S02, S03, S60, S35, S46 among them.
+- Tech: kept S01, S07, S08, S11; retired S02–S06 (time horizons, fit, 50→80% horizon, doubling, compounding), S09, S10 (upfront auditing, per-task hazard), S12–S14 (toy propagation); new S15, S16a, S16b, S17, S18, then S11b (from S11) and S16c (from S16a).
+- All 23 retired originals are preserved in the additive archive `backup/2026-12-27-trustworthy-ai-lec14-korean/` (37 copies + `MANIFEST.json`/`MANIFEST.md`, 39 paths) and in the immutable course archive. The 52-frame backup deck does not contain all retired main frames.
 
 ## backup-lec14-agentic-threats.html
+
+**Status (2026-12-27):** historical provenance for Lecture 14, outside the 80 minutes; not current optional technical
+coverage. The current optional supplement is `lec14tech.html`; the current lecture is the 48-slide `lec14-agentic-threats.html`.
 
 **Topic:** Optional backup for Lecture 14. It holds the survey slides that the 2026-11-27 focused revision took
 out of the main deck: measuring autonomy, against the overseer, many agents, more control protocols and further

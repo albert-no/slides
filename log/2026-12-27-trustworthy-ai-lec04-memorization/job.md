@@ -4,10 +4,10 @@ deck: courses/trustworthy-ai/lec04-memorization.html; courses/trustworthy-ai/lec
 audience / mode / duration: mixed-background graduate working students / concept-first engineering / 80 minutes
 baseline: f781750171f2b76f57b30e35db03f61e558236ec
 id commit: 946e52c0d4539b5785a28148dc8a20dc59fe62d5 (separate tech ID-only commit, verified)
-branch: 2026-12-27-trustworthy-ai-lec04-memorization (work-r2 head 174334b13a13c3fb927ece477c14c7c132bb93ad)
+branch: 2026-12-27-trustworthy-ai-lec04-memorization (reviewed work-r3 head ad3df397e3eb8b5caae4d7515114f80ba9ff8cba)
 pr: none; part of final parent course PR
-state: in-work
-round: 2 of 3
+state: approved
+round: 3 of 3
 albert decisions:
 - C24,2026-12-27 16:32KST: all remaining lecture workstreams may proceed without additional outline approval; use available runtime parallelism, preserve independent review and named-PR merge gate.
 - C23,2026-12-27 14:22KST: “go ahead” approves the L03/L04/L05 stages1–3 proposals together; complete full stage4 work orders without a duplicate approval question.
@@ -21,7 +21,7 @@ Large: substantial audience/pacing restructure and bounded literature refresh. S
 Reviewer/subagent writes only this reviewer working folder. Slides owns all teaching sources, notes, assets, scripts, tracked records and git operations. Parent owns shared outlines and integration. Read only the exact frozen baseline.
 
 ## Current gate
-Round2 verdict **revise** at exact `174334b13a13c3fb927ece477c14c7c132bb93ad`. All prior F01–F07 pass; only F08, the two newly split optional-tech table frames’ explicit element budget, remains. Owner releases review-r2/plan-v4 for a bounded final correction. Next exact work-r3 receives round3of3 changed-tech/neighbour review. Main56/note56/80minutes accepted and unchanged; no integration/PR.
+**Approved** exact `ad3df397e3eb8b5caae4d7515114f80ba9ff8cba`, finalround3of3. AllF01–F08 closed;56main/56notes/80minutes/16optionaltech. Authorized child-log-only closeout copies review-r3 unchanged and refreshes child living files. Await exact closeout head for owner protected-path verification; no teaching change, parent integration or PR yet.
 
 ## Planning decisions
 - Correct filename confirmed at frozen baseline.
@@ -75,3 +75,10 @@ C23 authorizes the presented L03/L04/L05 scopes; source/figure/tech specificatio
 - Copy new review/plan and latest child-only living records at correction push; parent/siblings/shared surfaces and backup remain untouched. Next round3of3, no fourth round.
 - `review-r2.md` SHA256 `5caf9b441ee739b5a3b884ff09464db6eda4a7a533667495ca46732c7ad47cab`.
 - `plan-v4.md` SHA256 `f747af1890ab4e530ce06665feae83fb12c5ba3797d6c53a988c4470d77f4422`.
+
+## Round3 work received — 2026-12-27
+- Exact head `ad3df397e3eb8b5caae4d7515114f80ba9ff8cba`. State in-review, finalround3of3; bounded F08 recheck only plus neighbours, records and protected paths.
+
+## Final child approval — 2026-12-27
+- Exact reviewed head `ad3df397e3eb8b5caae4d7515114f80ba9ff8cba`, content `3a6e3b80a61e7044998a0e172e87a40eadae56e5`. F08 closed by bounded tech-only changes; independent final render/fixture/record checks pass. State approved, round3of3.
+- Review-r3 SHA256 `d0d5c92d0a7d9b915d6f4f3523330c0559f623f3b4e22b2359600da0e1a16576`. Child-log-only closeout authorized; no parent/sibling logs, teaching changes, integration, PR or merge. Original archive preserved.

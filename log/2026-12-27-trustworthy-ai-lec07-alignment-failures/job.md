@@ -8,12 +8,13 @@ branch: 2026-12-27-trustworthy-ai-lec07-alignment-failures (executor creation/ID
 pr: none; part of final parent course PR
 state: in-work
 round: 0 of 3
+current gate: Full plan-v1 released/in-work; await executor work-r1 and exact pushed head. Earlier planning checkpoints below are historical, not an approval hold.
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
 
 ## Size and current gate
-Large: concept-first restructure and bounded source refresh. Record stages1–4; no awaiting-Albert state for routine scope/outline approval under C24. Full owner-checked plan-v1 pointer required before slides builds. No implementation or teaching result approved yet.
+Large: concept-first restructure and bounded source refresh. Record stages1–4; no awaiting-Albert state for routine scope/outline approval under C24. Full owner-checked plan-v1 released for implementation; await the exact work-r1 commit. No implementation or teaching result approved yet.
 
 ## Baseline inventory
 Owner exact-git inventory: 75 main frames / 75 paired note articles / 12 optional tech frames. Main/note IDs exist; tech frames have no IDs. Planner must verify the complete stable-ID/title/page/retirement trail and all active companion references, not infer IDs from page numbers.
@@ -25,7 +26,7 @@ Planner lane B, one of nine opened lecture workstreams. Reviewer edits only revi
 Preserve the immutable original archive backup/2026-12-27-trustworthy-ai/, accepted L01/L02 and every sibling scope. Do not alter historical optional backups merely to resemble new teaching. Identify stale companion/cross-lecture pointers and propose explicit ownership/handling. No new interactive app is inferred from L02's specific demo request.
 
 ## Next record
-Complete evidence.md and unannounced plan-v1.md covering audience/objectives/exclusions/cutoff, exact evidence map, argument/title/time sequence, and full per-slide notes/tech/figure/package acceptance. Root verifies before release. No quota limit observed.
+Await executor branch/ID-only/content commit SHAs and work-r1. Plan-v1 is frozen after its pointer; evidence remains append-only. No quota limit observed.
 
 ## Lane-B factual checkpoint — 2026-12-27
 Exact baseline inventory read through git: 75 main / 75 note / 12 tech. All three lane-B scopes are open; this child remains planning. Baseline scratch inventory is reviewer-only and must not enter the tracked record. No content implementation or review is claimed.

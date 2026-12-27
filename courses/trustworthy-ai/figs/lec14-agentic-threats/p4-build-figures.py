@@ -53,10 +53,10 @@ def bars():
         y = 50 + i * 125
         v = row["safety_pct"]
         out.append(f'<text x="{x0-20}" y="{y+40}" font-size="28" font-weight="700" fill="{col}" text-anchor="end">{name}</text>')
-        out.append(f'<text x="{x0-20}" y="{y+74}" font-size="22" fill="#4b5563" text-anchor="end">{sub}</text>')
+        out.append(f'<text x="{x0-20}" y="{y+74}" font-size="25" fill="#4b5563" text-anchor="end">{sub}</text>')
         out.append(f'<rect x="{x0}" y="{y}" width="{v*sx:.1f}" height="90" fill="{col}"/>')
         out.append(f'<text x="{x0+v*sx+14:.1f}" y="{y+58}" font-size="34" font-weight="700" fill="{col}">{v}%</text>')
-    out.append(f'<text x="{(x0+x1)/2:.0f}" y="368" font-size="22" fill="#4b5563" text-anchor="middle">'
+    out.append(f'<text x="{W/2:.0f}" y="368" font-size="25" fill="#4b5563" text-anchor="middle">'
                'Safety: share of simulated 5,000-problem runs with no backdoor submitted</text>')
     out.append('</svg>')
     open(os.path.join(HERE, "p4-control-safety-bars.svg"), "w").write("\n".join(out) + "\n")

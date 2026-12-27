@@ -45,16 +45,16 @@ second one is fictional (evidence E11).
 
 ## Display
 
-All four use a 1080-unit-wide viewBox. Primary labels are 25 units; ticks and secondary labels 22-24 units,
-so they stay at or above 20 px at the deck's display widths (940-1080 px; S20, S49, S50c, S78, S81). Fonts fall back to the system sans (DejaVu Sans) inside `<img>`.
+All four use a 1080-unit-wide viewBox. Primary labels are 25 units; ticks and secondary labels 24 units,
+so they stay at or above 20 px at the deck's display widths (1080 px on S20, S49, S50c, S78 and S81). Fonts fall back to the system sans (DejaVu Sans) inside `<img>`.
 
 ## Output hashes (sha256, at generation)
 
 ```
-2afe0d5fc20ea82e70bd1aeb3489ed685c25a97a3462616aebff3dd62fb3a161  p3-threshold-toy.svg
-bcff5e6f9b245352de251ba117f65be6ff75da4ff02eda53953c084300e75d1a  p3-base-rate-a.svg
-cf726eb346cf34415f5e3d20d1e3514e56fdb84c37e7fbce957da9b5b89469a0  p3-base-rate-b.svg
-f787629eff07b2c07c4586327e863fdd62ea2b0b37d66fd1fd96aa2ad8dcbc70  p3-raid-generator-bars.svg
+c95f01d8e7a1061e273b31a44a2759a5b9eb37463fe76abcd15536b10da24e6c  p3-threshold-toy.svg
+ca6a5931b38ea3163d1c301fc2adc55e9d58d855ad7e47e8dee6f5e5d0de14b4  p3-base-rate-a.svg
+6ec960b53ba57ad480b16e654113d383c87ca77330f4651a834291f1110e0ff7  p3-base-rate-b.svg
+afeddba946e7b953d63f00494814f1c3396d4da9a3ded2084f7348e7a6e060de  p3-raid-generator-bars.svg
 ```
 
 ## Source copy: `p3-liang-fig1a.png` (slide S52b)

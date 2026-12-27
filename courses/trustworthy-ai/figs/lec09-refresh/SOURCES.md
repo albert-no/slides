@@ -78,7 +78,8 @@ Toolchain: pdftoppm (poppler) 22.12.0, Python 3 stdlib. Box = `x0,y0,x1,y1` in P
   `pdftotext -f 13 -l 14` output of the PDF above.
 - `generate.py` (stdlib) writes only the two SVGs from the JSON; `python3 generate.py --check` exits 1 if either
   stored SVG is stale. Bars are zero-origin on a 0–100% axis; values print with the table's own decimals.
-- lockstep-recall.svg sha256 `50a1e29d19e91b660509a286bc02de7c5419ab99588adae6c2a611d51e4c8c60`; lockstep-residual.svg sha256 `db8a68694b16c212539b619a64a66c96c7d9333c292fec1b710138db0d96542d`.
+  Text sizes: axis title and category labels 32 units, value labels 34 (≥ 24.8 px at the 760-px slide width); ticks and the abbreviation line 26.
+- lockstep-recall.svg sha256 `a745a01748f7fc95894a6978ca3499e0b5d77afbd66b21d5599b1b154398b7bc`; lockstep-residual.svg sha256 `30cf0c4163a949d6d5b9c6134a6973e72c95e9250e671b49076bbb8e848b3694`.
 
 ## fixtures.json
 

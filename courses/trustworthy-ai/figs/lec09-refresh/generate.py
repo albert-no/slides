@@ -20,7 +20,9 @@ OUTPUTS = ("lockstep-recall.svg", "lockstep-residual.svg")
 BLUE, GRAY, INK, GRID, MUTED = "#003876", "#8a96a3", "#1a1a1a", "#dde3ea", "#4a5a6a"
 FONT = "'Noto Sans', 'Helvetica Neue', Arial, sans-serif"
 
-# Shared plot geometry (viewBox units; the slide shows the SVG at roughly 1:1 on a 1280x720 frame).
+# Shared plot geometry (viewBox units). The slide shows the SVG at 760 px wide (scale 0.79), so essential
+# text (axis title, category labels, value labels) uses >= 32 units = >= 24.8 px rendered; numeric ticks
+# and the redundant abbreviation line stay at 26 units (20.6 px, above the 20 px label floor).
 W, H = 960, 520
 LEFT, RIGHT, TOP, BOTTOM = 120, 30, 30, 120
 PW, PH = W - LEFT - RIGHT, H - TOP - BOTTOM
@@ -44,7 +46,7 @@ def axis(label):
         out.append(f'<text x="{LEFT - 14}" y="{y}" font-size="26" text-anchor="end" dominant-baseline="middle">{t}</text>')
     out.append(f'<line x1="{LEFT}" y1="{fmt(y_of(0))}" x2="{W - RIGHT}" y2="{fmt(y_of(0))}" stroke="{INK}" stroke-width="2.5"/>')
     cy = fmt(TOP + PH / 2)
-    out.append(f'<text x="30" y="{cy}" font-size="26" text-anchor="middle" dominant-baseline="middle" '
+    out.append(f'<text x="30" y="{cy}" font-size="32" text-anchor="middle" dominant-baseline="middle" '
                f'transform="rotate(-90 30 {cy})">{label}</text>')
     out.append("</g>")
     return out
@@ -60,10 +62,10 @@ def bars(items, bar_w, nd):
         x, y = cx - bar_w / 2, y_of(v)
         out.append(f'<rect id="{bid}" data-value="{v:.{nd}f}" x="{fmt(x)}" y="{fmt(y)}" width="{fmt(bar_w)}" '
                    f'height="{fmt(y_of(0) - y)}" fill="{color}"/>')
-        out.append(f'<text x="{fmt(cx)}" y="{fmt(y - 12)}" font-size="30" font-weight="700" fill="{INK}" '
+        out.append(f'<text x="{fmt(cx)}" y="{fmt(y - 12)}" font-size="34" font-weight="700" fill="{INK}" '
                    f'text-anchor="middle">{v:.{nd}f}%</text>')
-        out.append(f'<text x="{fmt(cx)}" y="{fmt(y_of(0) + 40)}" font-size="26" fill="{INK}" text-anchor="middle">{l1}</text>')
-        out.append(f'<text x="{fmt(cx)}" y="{fmt(y_of(0) + 74)}" font-size="26" fill="{MUTED}" text-anchor="middle">{l2}</text>')
+        out.append(f'<text x="{fmt(cx)}" y="{fmt(y_of(0) + 42)}" font-size="32" fill="{INK}" text-anchor="middle">{l1}</text>')
+        out.append(f'<text x="{fmt(cx)}" y="{fmt(y_of(0) + 82)}" font-size="26" fill="{MUTED}" text-anchor="middle">{l2}</text>')
     out.append("</g>")
     return out
 

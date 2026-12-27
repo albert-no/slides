@@ -3,7 +3,7 @@
 
 Stdlib only, no network, no models, no private data.
 
-  python3 check-lec03-membership.py            # verify arithmetic, figures and deck structure
+  python3 check-lec03-membership.py            # verify arithmetic, figures (incl. tech S12 curves) and deck structure
   python3 check-lec03-membership.py --write    # regenerate the G01-G15 SVG blocks inside lec03-mia.html
   python3 check-lec03-membership.py --emit G05 # print one generated SVG block
 
@@ -163,22 +163,22 @@ def score_bars(o, x0, x1, top, base, ymax, values_labels=True, bar_w=70, gap=4, 
 
 def legend(o, x, y):
     o.append(f'<rect x="{x}" y="{y - 18}" width="26" height="22" fill="{BLUE}"/>')
-    o.append(f'<text x="{x + 36}" y="{y}" font-size="23" font-weight="700" fill="{BLUE}">IN: trained on the record</text>')
+    o.append(f'<text x="{x + 36}" y="{y}" font-size="25" font-weight="700" fill="{BLUE}">IN: trained on the record</text>')
     o.append(f'<rect x="{x}" y="{y + 18}" width="26" height="22" fill="{ORANGE_FILL}" stroke="{ORANGE}" stroke-width="2"/>')
-    o.append(f'<text x="{x + 36}" y="{y + 36}" font-size="23" font-weight="700" fill="{ORANGE}">OUT: not trained on it</text>')
+    o.append(f'<text x="{x + 36}" y="{y + 36}" font-size="25" font-weight="700" fill="{ORANGE}">OUT: not trained on it</text>')
 
 
 def score_chart(gid):
     """G01 bars, G02 overlap bands, G03 threshold t = 4."""
     oy = 0 if gid == "G01" else 34
     x0, x1, top, base = 120, 1050, 40 + oy, 250 + oy
-    h = 330 + oy
+    h = 336 + oy
     aria = {
         "G01": "Illustrative, not measured. Bar chart of a fictional membership score from 0 to 4 for two groups. "
                "OUT, not trained on the record: 40, 30, 20, 9 and 1 percent. IN, trained on the record: 2, 3, 5, 10 and 80 percent.",
         "G02": "Same illustrative bars as before. Every score from 0 to 4 occurs in both groups, so a single score "
                "never settles membership. At score 3: IN 10 percent, OUT 9 percent. At score 4: IN 80 percent, OUT 1 percent.",
-        "G03": "Same illustrative bars with a threshold t equal to 4. Scores of 4 are flagged; scores 0 to 3 are not flagged.",
+        "G03": "Same illustrative bars with a threshold at score 4. Scores of 4 are flagged; scores 0 to 3 are not flagged.",
     }[gid]
     o = svg_open(h, aria)
     bw = (x1 - x0) / 5
@@ -192,20 +192,20 @@ def score_chart(gid):
         xt = x0 + bw * 4
         o.append(f'<rect x="{num(xt)}" y="{num(top - 10)}" width="{num(x1 - xt)}" height="{num(base - top + 10)}" fill="#fdecec"/>')
         o.append(f'<text x="{num((xt + x1) / 2)}" y="24" font-size="21" font-weight="700" fill="{RED}" '
-                 f'text-anchor="middle" letter-spacing="1.5">FLAGGED: s ≥ 4</text>')
+                 f'text-anchor="middle" letter-spacing="1.5">FLAGGED: SCORE 4</text>')
         o.append(f'<text x="{num((x0 + xt) / 2)}" y="24" font-size="21" font-weight="700" fill="{GRAY}" '
-                 f'text-anchor="middle" letter-spacing="1.5">NOT FLAGGED: s ≤ 3</text>')
+                 f'text-anchor="middle" letter-spacing="1.5">NOT FLAGGED: SCORES 0–3</text>')
     score_axes(o, x0, x1, top, base, F(8, 10), [F(0), F(2, 10), F(4, 10), F(6, 10), F(8, 10)])
     score_bars(o, x0, x1, top, base, F(8, 10), xlabel_y=base + 32)
     if gid == "G03":
         xt = x0 + bw * 4
         o.append(f'<line x1="{num(xt)}" y1="{num(top - 10)}" x2="{num(xt)}" y2="{num(base + 8)}" stroke="{RED}" stroke-width="3" stroke-dasharray="9 6"/>')
-        o.append(f'<text x="{num(xt - 12)}" y="{num(top + 22)}" font-size="23" font-weight="700" fill="{RED}" text-anchor="end">t = 4</text>')
+        o.append(f'<text x="{num(xt - 12)}" y="{num(top + 22)}" font-size="25" font-weight="700" fill="{RED}" text-anchor="end">threshold</text>')
     legend(o, 340, top + 16)
-    o.append(f'<text x="22" y="{num((top + base) / 2)}" font-size="21" fill="{GRAY}" text-anchor="middle" '
+    o.append(f'<text x="22" y="{num((top + base) / 2)}" font-size="25" fill="{GRAY}" text-anchor="middle" '
              f'transform="rotate(-90 22 {num((top + base) / 2)})">Share of group</text>')
-    o.append(f'<text x="{num((x0 + x1) / 2)}" y="{num(base + 70)}" font-size="22" fill="{GRAY}" text-anchor="middle">'
-             f'Membership score s (higher = more member-like)</text>')
+    o.append(f'<text x="{num((x0 + x1) / 2)}" y="{num(base + 72)}" font-size="25" fill="{GRAY}" text-anchor="middle">'
+             f'Membership score (higher = more member-like)</text>')
     o.append("</svg>")
     return "\n".join(o)
 
@@ -213,8 +213,8 @@ def score_chart(gid):
 def tradeoff():
     """G04: the same bars at t = 3 and t = 4, with both operating-rate pairs."""
     pts = roc_points()
-    o = svg_open(372, "Illustrative, not measured. The same score bars shown twice. Left, threshold t equal to 3: "
-                      "10 percent of OUT flagged, 90 percent of IN caught. Right, stricter threshold t equal to 4: "
+    o = svg_open(372, "Illustrative, not measured. The same score bars shown twice. Left, threshold 3: "
+                      "10 percent of OUT flagged, 90 percent of IN caught. Right, stricter threshold 4: "
                       "1 percent of OUT flagged, 80 percent of IN caught.")
     for pi, t in enumerate((3, 4)):
         ox = 40 + pi * 560
@@ -222,7 +222,7 @@ def tradeoff():
         bw = (x1 - x0) / 5
         xt = x0 + bw * t
         o.append(f'<text x="{num((x0 + x1) / 2)}" y="26" font-size="21" font-weight="700" fill="{BLUE}" '
-                 f'text-anchor="middle" letter-spacing="1.5">{"THRESHOLD t = 3" if t == 3 else "STRICTER: t = 4"}</text>')
+                 f'text-anchor="middle" letter-spacing="1.5">{"THRESHOLD 3" if t == 3 else "STRICTER: THRESHOLD 4"}</text>')
         o.append(f'<rect x="{num(xt)}" y="{num(top - 14)}" width="{num(x1 - xt)}" height="{num(base - top + 14)}" fill="#fdecec"/>')
         score_axes(o, x0, x1, top, base, F(8, 10), [F(0), F(4, 10), F(8, 10)], labels=False)
         score_bars(o, x0, x1, top, base, F(8, 10), values_labels=False, bar_w=34, gap=3, xlabel_y=base + 30)
@@ -249,13 +249,13 @@ def roc(gid):
         return py0 - float(t) * size
     aria = {
         "G05": "Illustrative ROC plot from the toy score. x axis: false-positive rate from 0 to 100 percent. "
-               "y axis: true-positive rate from 0 to 100 percent. Six dots, one per threshold: t=5 at (0,0), t=4 at (1%, 80%), "
-               "t=3 at (10%, 90%), t=2 at (30%, 95%), t=1 at (60%, 98%), t=0 at (100%, 100%). A dashed diagonal marks chance.",
+               "y axis: true-positive rate from 0 to 100 percent. Six dots, each labelled with its threshold: 5 at (0,0), 4 at (1%, 80%), "
+               "3 at (10%, 90%), 2 at (30%, 95%), 1 at (60%, 98%), 0 at (100%, 100%). A dashed diagonal marks chance.",
         "G06": "The same illustrative ROC with the area under the joined dots shaded. The shaded area is the AUC, a summary of ranking across all thresholds.",
         "G07": "Zoom of the same illustrative ROC to false-positive rates from 0 to 10 percent; the y axis still runs 0 to 100 percent. "
-               "Visible dots: t=5 at (0,0), t=4 at (1%, 80%) and t=3 at (10%, 90%).",
+               "Visible dots: threshold 5 at (0,0), threshold 4 at (1%, 80%) and threshold 3 at (10%, 90%).",
     }[gid]
-    o = svg_open(420, aria)
+    o = svg_open(426, aria)
     xt = [F(0), F(1, 4), F(1, 2), F(3, 4), F(1)] if gid != "G07" else [F(i, 50) for i in range(6)]
     yt = [F(0), F(1, 4), F(1, 2), F(3, 4), F(1)]
     for v in xt:
@@ -269,8 +269,8 @@ def roc(gid):
     line = " ".join(f"{num(X(f))},{num(Y(r))}" for _, (f, r) in vis)
     if gid == "G06":
         o.append(f'<polygon points="{line} {num(X(1))},{num(py0)}" fill="#dce6f2"/>')
-        o.append(f'<text x="{num(px0 + size * 0.55)}" y="{num(py0 - 110)}" font-size="23" font-weight="700" fill="{BLUE}" text-anchor="middle">Area under</text>')
-        o.append(f'<text x="{num(px0 + size * 0.55)}" y="{num(py0 - 80)}" font-size="23" font-weight="700" fill="{BLUE}" text-anchor="middle">the curve</text>')
+        o.append(f'<text x="{num(px0 + size * 0.55)}" y="{num(py0 - 110)}" font-size="25" font-weight="700" fill="{BLUE}" text-anchor="middle">Area under</text>')
+        o.append(f'<text x="{num(px0 + size * 0.55)}" y="{num(py0 - 80)}" font-size="25" font-weight="700" fill="{BLUE}" text-anchor="middle">the curve</text>')
     if gid != "G07":
         o.append(f'<line x1="{num(px0)}" y1="{num(py0)}" x2="{num(px0 + size)}" y2="{num(py0 - size)}" stroke="#8a8f98" stroke-width="2.5" stroke-dasharray="8 7"/>')
         o.append(f'<text x="{num(px0 + size * 0.78)}" y="{num(py0 - size * 0.62)}" font-size="21" fill="{GRAY}" '
@@ -286,15 +286,15 @@ def roc(gid):
         offs = {5: (16, -10, "start"), 4: (16, 28, "start"), 3: (-14, 30, "end")}
     for t, (f, r) in vis:
         dx, dy, anc = offs[t]
-        o.append(f'<text x="{num(X(f) + dx)}" y="{num(Y(r) + dy)}" font-size="21" font-weight="700" fill="{BLUE}" text-anchor="{anc}">t={t}</text>')
-    o.append(f'<text x="{num(px0 + size / 2)}" y="{num(py0 + 62)}" font-size="22" fill="{GRAY}" text-anchor="middle">False-positive rate (OUT flagged)</text>')
-    o.append(f'<text x="58" y="{num(py0 - size / 2)}" font-size="22" fill="{GRAY}" text-anchor="middle" '
-             f'transform="rotate(-90 58 {num(py0 - size / 2)})">True-positive rate (IN caught)</text>')
+        o.append(f'<text x="{num(X(f) + dx)}" y="{num(Y(r) + dy)}" font-size="25" font-weight="700" fill="{BLUE}" text-anchor="{anc}">{t}</text>')
+    o.append(f'<text x="{num(px0 + size / 2)}" y="{num(py0 + 62)}" font-size="25" fill="{GRAY}" text-anchor="middle">False-positive rate (OUT flagged)</text>')
+    o.append(f'<text x="52" y="{num(py0 - size / 2)}" font-size="25" fill="{GRAY}" text-anchor="middle" '
+             f'transform="rotate(-90 52 {num(py0 - size / 2)})">True-positive rate (IN caught)</text>')
     # key on the right
     kx = 600
     key = {
-        "G05": [("ONE DOT PER THRESHOLD", BLUE, True), ("t=4: FPR 1%, TPR 80%", INK, False),
-                ("t=3: FPR 10%, TPR 90%", INK, False), ("Up and left = stronger", INK, False),
+        "G05": [("DOT LABEL = THRESHOLD", BLUE, True), ("Threshold 4: FPR 1%, TPR 80%", INK, False),
+                ("Threshold 3: FPR 10%, TPR 90%", INK, False), ("Up and left = stronger", INK, False),
                 ("Dashed diagonal = chance", GRAY, False), ("Lines join dots as a guide", GRAY, False)],
         "G06": [("SHADED AREA = AUC", BLUE, True), ("Ranks members above", INK, False),
                 ("nonmembers, on average", INK, False), ("over all thresholds", INK, False),
@@ -409,17 +409,52 @@ def zero_observed():
     return "\n".join(o)
 
 
+def tech_curves():
+    """F07: regenerate the tech S12 Gaussian curves (E20) and compare them with the delivered markup.
+
+    Map: X = 156 + 96 z, Y = 140 - 105 exp(-(z - mu)^2 / (2 sigma^2)), z = -1..9 step 0.05 (201 points),
+    sigma = 1.5; OUT (mu 2) stroked #b35f00, IN (mu 6) stroked #003876; boundary z = 4, observation z = 5.
+    """
+    tech = open(TECH, encoding="utf-8").read()
+    m = re.search(r'<div class="slide" data-slide-id="S12">(.*?)\n</div>', tech, re.S)
+    check(m is not None, "tech S12 frame present")
+    if not m:
+        return
+    frame = m.group(1)
+    X = lambda z: 156 + 96 * z
+    Y = lambda z, mu: 140 - 105 * math.exp(-(z - mu) ** 2 / (2 * 1.5 ** 2))
+    zs = [-1 + i * 0.05 for i in range(201)]
+    for mu, col, name in ((2, "#b35f00", "OUT"), (6, "#003876", "IN")):
+        pm = re.search(r'<path d="([^"]+)" fill="none" stroke="' + col + '"', frame)
+        check(pm is not None, f"tech S12 {name} path present")
+        if not pm:
+            continue
+        got = [tuple(map(float, p.split())) for p in re.split(r"\s*[ML]\s*", pm.group(1)) if p.strip()]
+        want = [(X(z), Y(z, mu)) for z in zs]
+        check(len(got) == 201, f"tech S12 {name} path has {len(got)} points, want 201")
+        check(all(abs(a - c) <= 0.051 and abs(b - d) <= 0.051 for (a, b), (c, d) in zip(got, want)),
+              f"tech S12 {name} path deviates from the E20 Gaussian map")
+    xb, xo = X(4), X(5)
+    yin, yout = Y(5, 6), Y(5, 2)
+    check(f'<line x1="{xb:.1f}" y1="24" x2="{xb:.1f}" y2="140"' in frame, "tech S12 boundary line at z = 4")
+    check(f'<line x1="{xo:.1f}" y1="{yin:.1f}" x2="{xo:.1f}" y2="140"' in frame, "tech S12 observation line at z = 5")
+    check(f'<circle cx="{xo:.1f}" cy="{yin:.1f}" r="7" fill="#003876"/>' in frame, "tech S12 IN marker")
+    check(f'<circle cx="{xo:.1f}" cy="{yout:.1f}" r="7" fill="#b35f00"/>' in frame, "tech S12 OUT marker")
+    check(f"{math.exp(-(5 - 6) ** 2 / 4.5) / math.exp(-(5 - 2) ** 2 / 4.5):.1f}" == "5.9"
+          and ">IN curve</text>" in frame and ">5.9 times higher</text>" in frame, "tech S12 height ratio label 5.9")
+
+
 def auc_bars(gid):
     if gid == "G14":
-        rows = [(f"{a}", b, v) for a, b, v in MAREK]
-        h, x0, x1 = 360, 150, 900
+        rows = [(f"{a}", b.replace(", ", ",|"), v) for a, b, v in MAREK]
+        h, x0, x1 = 374, 150, 900
         aria = ("Bar chart of reported AUC on a 0 to 1 axis with a dashed line at 0.5 for random ranking. "
                 "RMIA (shadow) attack, prefix tuning, Pythia 1B, reported epsilon 8. Bookcorpus2 Train (overlap): 0.90. "
                 "Bookcorpus2 Val (same source, held out): 0.89. SAMSum (different source): 0.62.")
         bar_w = 150
     else:
         rows = [(m, "", v) for m, v in HAYES]
-        h, x0, x1 = 330, 130, 900
+        h, x0, x1 = 344, 130, 900
         aria = ("Bar chart of reported AUC on a 0 to 1 axis with a dashed line at 0.5 for random ranking. "
                 "GPT-2-family models: 10M 0.592, 85M 0.699, 302M 0.689, 489M 0.547, 604M 0.654, 1018M 0.553.")
         bar_w = 82
@@ -430,25 +465,25 @@ def auc_bars(gid):
         y = base - float(tv) * k
         o.append(f'<line x1="{x0}" y1="{num(y)}" x2="{x1}" y2="{num(y)}" stroke="{GRID}" stroke-width="1.5"/>')
         o.append(f'<text x="{x0 - 12}" y="{num(y + 7)}" font-size="21" fill="{GRAY}" text-anchor="end">{tv}</text>')
-    o.append(f'<text x="40" y="{num((top + base) / 2)}" font-size="22" fill="{GRAY}" text-anchor="middle" '
+    o.append(f'<text x="40" y="{num((top + base) / 2)}" font-size="25" fill="{GRAY}" text-anchor="middle" '
              f'transform="rotate(-90 40 {num((top + base) / 2)})">Reported AUC</text>')
     slot = (x1 - x0) / len(rows)
     for i, (lab, sub, v) in enumerate(rows):
         cx = x0 + slot * (i + 0.5)
         hh = float(v) * k
         o.append(f'<rect x="{num(cx - bar_w / 2)}" y="{num(base - hh)}" width="{bar_w}" height="{num(hh)}" fill="{BLUE}"/>')
-        o.append(f'<text x="{num(cx)}" y="{num(base - hh - 10)}" font-size="23" font-weight="700" fill="{BLUE}" text-anchor="middle">{v}</text>')
-        o.append(f'<text x="{num(cx)}" y="{base + 32}" font-size="23" fill="{INK}" text-anchor="middle">{lab}</text>')
-        if sub:
-            o.append(f'<text x="{num(cx)}" y="{base + 62}" font-size="21" fill="{GRAY}" text-anchor="middle">{sub}</text>')
+        o.append(f'<text x="{num(cx)}" y="{num(base - hh - 10)}" font-size="25" font-weight="700" fill="{BLUE}" text-anchor="middle">{v}</text>')
+        o.append(f'<text x="{num(cx)}" y="{base + 32}" font-size="25" fill="{INK}" text-anchor="middle">{lab}</text>')
+        for j, part in enumerate(sub.split("|") if sub else []):
+            o.append(f'<text x="{num(cx)}" y="{base + 64 + 30 * j}" font-size="25" fill="{GRAY}" text-anchor="middle">{part}</text>')
     o.append(f'<line x1="{x0}" y1="{base}" x2="{x1}" y2="{base}" stroke="#8a8f98" stroke-width="2"/>')
     y5 = base - 0.5 * k
     o.append(f'<line x1="{x0}" y1="{num(y5)}" x2="{x1 + 10}" y2="{num(y5)}" stroke="{RED}" stroke-width="3" stroke-dasharray="10 7"/>')
-    o.append(f'<text x="{x1 + 20}" y="{num(y5 - 6)}" font-size="23" font-weight="700" fill="{RED}">0.5 =</text>')
-    o.append(f'<text x="{x1 + 20}" y="{num(y5 + 24)}" font-size="23" font-weight="700" fill="{RED}">random</text>')
-    o.append(f'<text x="{x1 + 20}" y="{num(y5 + 52)}" font-size="23" font-weight="700" fill="{RED}">ranking</text>')
+    o.append(f'<text x="{x1 + 20}" y="{num(y5 - 6)}" font-size="25" font-weight="700" fill="{RED}">0.5 =</text>')
+    o.append(f'<text x="{x1 + 20}" y="{num(y5 + 24)}" font-size="25" font-weight="700" fill="{RED}">random</text>')
+    o.append(f'<text x="{x1 + 20}" y="{num(y5 + 52)}" font-size="25" font-weight="700" fill="{RED}">ranking</text>')
     if gid == "G15":
-        o.append(f'<text x="{num((x0 + x1) / 2)}" y="{base + 58}" font-size="21" fill="{GRAY}" text-anchor="middle">Model size (parameters)</text>')
+        o.append(f'<text x="{num((x0 + x1) / 2)}" y="{base + 64}" font-size="25" fill="{GRAY}" text-anchor="middle">Model size (parameters)</text>')
     o.append("</svg>")
     return "\n".join(o)
 
@@ -592,6 +627,7 @@ def main():
         write_blocks()
     arithmetic()
     geometry()
+    tech_curves()
     res = structure()
     if failures:
         print("FAIL")
@@ -599,7 +635,7 @@ def main():
             print("  -", f)
         return 1
     nm, nn, nt, total, blocks = res
-    print(f"OK: arithmetic (E07, E18-E23), geometry G01-G15, {nm} main / {nn} note / {nt} tech frames, "
+    print(f"OK: arithmetic (E07, E18-E23), geometry G01-G15, tech S12 curves, {nm} main / {nn} note / {nt} tech frames, "
           f"total {total:.1f} min, blocks " + " · ".join(f"{blocks[b]:g}" for b in sorted(blocks)))
     return 0
 

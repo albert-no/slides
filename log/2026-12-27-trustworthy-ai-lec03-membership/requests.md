@@ -127,3 +127,15 @@ go ahead
 - Approves the presented L03/L04/L05 stages1–3 proposals together: approximately57/56/51 incremental frames respectively,80minutes each, with their recorded scope/argument/evidence and one short ending.
 - Do not request those approvals again. Complete stage4 specs and issue each child's full plan-v2 work order, then slides may implement the three lectures concurrently with isolated branches/worktrees.
 - Common baseline f781750171f2b76f57b30e35db03f61e558236ec, immutable backup, separate content commits/exact-SHA reviews and parent-only shared surfaces remain. No PR/main merge or later-lecture outline approval is implied.
+
+
+# Albert's remaining-course autonomy amendment — 2026-12-27,16:32 KST
+
+## C24
+keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.
+
+## C24 interpretation (not an additional user quotation)
+- Open all remaining L06–L14 workstreams without waiting for the L03–L05 batch or additional Albert outline approvals. C24 supersedes the former three-lecture in-flight cap and per-lecture stages1–3 human-approval stop for this course refresh. Record all stages, research and complete slide-level plans; owner verification/full-file pointers still precede builds.
+- Use all runtime-permitted parallel agent slots; queue ready work automatically when physical concurrency is lower than the number of open lectures. Do not claim nine workers are simultaneously running when they are not. No unauthorized resource/runtime bypass or extra paid provisioning.
+- Continue L03–L05 corrections independently. Lecture ownership, original backups, separate content commits, exact-SHA review, maximum three review rounds, complete notes/source checks and one coordinated course PR remain. An unresolved review ceiling is still escalated; unrelated lectures continue.
+- C24 is not a direct order to merge a named PR. No main push, force push, destructive branch action or merge is authorized. C21/C22 genuine-limit checkpoint/fresh-session automatic continuation remains in effect.

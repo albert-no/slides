@@ -3,12 +3,13 @@ size: large
 deck: courses/trustworthy-ai/lec03-mia.html, paired instructor notes and scoped optional tech
 audience / mode / duration: mixed-background graduate working students / concept-first engineering / 80 minutes
 baseline: f781750171f2b76f57b30e35db03f61e558236ec
-id commit: main/note S01–S70 already present; tech20 frames need S01–S20 in a separate ID-only implementation commit
-branch: 2026-12-27-trustworthy-ai-lec03-membership (creation authorized from the frozen baseline; exact head pending)
+id commit: 344cbd47fb3d3dc7ca57152fff41e5d721c94126 (separate tech ID-only commit, verified)
+branch: 2026-12-27-trustworthy-ai-lec03-membership (work-r1 head aa9537401736860ea358c23f4038d91a5444f6b3)
 pr: none; part of final parent course PR
 state: in-work
-round: 0 of 3
+round: 1 of 3
 albert decisions:
+- C24,2026-12-27 16:32KST: all remaining lecture workstreams may proceed without additional outline approval; use available runtime parallelism, preserve independent review and named-PR merge gate.
 - C23,2026-12-27 14:22KST: “go ahead” approves the L03/L04/L05 stages1–3 proposals together; complete full stage4 work orders without a duplicate approval question.
 - C01–C20: course brief as recorded in requests.md; C18/C19/C20 are L02-specific.
 - C21/C22, 2026-12-27 13:59 KST: up to three concurrent lectures and automatic post-limit continuation. This does not approve this lecture's unseen outline.
@@ -20,7 +21,7 @@ Large: substantial audience/pacing restructure and bounded literature refresh. S
 Reviewer/subagent writes only this reviewer working folder. Slides owns all teaching sources, notes, assets, scripts, tracked records and git operations. Parent owns shared outlines and integration. Read only the exact frozen baseline.
 
 ## Current gate
-Albert approved plan-v1 stages1–3 through C23. Owner-verified **plan-v2.md** is released for an isolated concurrent build at 2026-12-27 14:42 KST. Target 57 main/note frames /80 minutes plus 15 optional tech frames. Await slides’ exact work-r1 head, including the separate tech ID-only SHA; no implementation approval is implied. Parent/shared surfaces remain untouched and require a later integration order. Plan-v1 and announced plan-v2 are frozen.
+Round-1 verdict **revise** at exact `aa9537401736860ea358c23f4038d91a5444f6b3`. Owner-finalized `review-r1.md` and bounded `plan-v3.md` release correction work on the existing child branch when their pointers are delivered. Required findings: **F01–F06**; F07 optional; F08 shared-handoff correction. Keep80.0minutes and the approved argument. Next gate is exact-head **work-r2.md**, reviewed as round2of3 on changed slides/neighbours and affected local-style instances. No parent integration/PR.
 
 ## Draft proposal checkpoint — 2026-12-27
 - Exact baseline inventory verified:70 main frames,70 paired note articles,20 un-IDed tech frames.
@@ -53,3 +54,16 @@ C23 authorizes the presented L03/L04/L05 scopes; source/figure/tech specificatio
 - Owner checked all per-ID specs, complete original main/tech migration, C01–C23 coverage, source qualification, exact figure selections, authorized paths, packages and shared-surface handoff. Independent checks confirm 57 unique ordered main IDs, sequential planned pages and80.0 minutes; optional tech target15. Evidence register E01–E25.
 - Source-panel/table spot checks and illustrative arithmetic verified; frozen plan-v1 hash unchanged. Tech starts with motivation, not a contents map; one brief core closing. No teaching build/render approval is claimed.
 - Final announced plan-v2 SHA256: `c387874f839f0f779206f11b8c9dba446624923e187e8dcc122dafe9f9a5057b`. Branch/ID-only/content SHA pending the executor report. Round remains0of3; no actual usage limit observed.
+
+## Round-1 work received — 2026-12-27 15:25 KST
+- Pinned review head `aa9537401736860ea358c23f4038d91a5444f6b3`, content `f77a913346809aad39bec7be6b091571fdb2ac25`, tech ID-only `344cbd47fb3d3dc7ca57152fff41e5d721c94126`. Work-r1 reports completion; all claims remain subject to independent review. State in-review, round1of3. Parent integration/PR still held.
+
+## Round-1 repository audit — 2026-12-27
+- Owner independently verified the exact reported head through GitHub REST (HTTP200), unchanged parent head f781750171f2b76f57b30e35db03f61e558236ec, baseline ancestry and four-commit child sequence. ID-only commit adds only the tech data-slide-id attributes; record-copy, lecture content and work-report commits stay within child scope. Frozen plan-v1/v2 and then-current requests/evidence copies match reviewer originals byte-for-byte.
+- No backup, L01/L02, sibling teaching, shared OUTLINE, shared scripts/reference or parent-log changes. Work report is the only post-content change. Child closeout/integration remain held until review approval.
+
+## Round-1 correction release — 2026-12-27 15:44 KST
+- Full main/tech visual and all-note review completed; owner checked the consolidated findings, source anchors, scope and key rendered examples. Review remains **revise**, round1of3; next report uses work-r2.
+- Required: F01–F06; F07 optional; F08 shared-handoff correction. Source clarifications appended as E26/E27; original evidence and frozen v1/v2 unchanged. Bounded v3 inherits all unaffected scope, slide specifications, original-ID migration and80-minute timing. Counts remain targets; meaningful readability splits may divide existing time.
+- Copy review-r1/plan-v3 unchanged and refresh only this child's living records at the authorized correction push. All parent/sibling records and shared surfaces stay held; original archive unchanged. No new outline approval, integration, PR, merge or quota-limit claim.
+- Released-file hashes: review-r1 `16e7aee2208587b743d5201d3803dea82eb0c0b210b6668cd35681d2558edf37`; plan-v3 `0f72f440393b6ab737433ff47098ec70244448f930563f3b11e5a9db9c9f5458`.

@@ -150,3 +150,49 @@ Append-only. Initial research cutoff/access date: 2026-12-27 KST. Entries suppor
 - Observation: root backup/ already exists. The 14 active English main decks, paired notes and lec01tech.html through lec14tech.html exist at this baseline (42 core HTML files). Their relative shared-reference paths use ../../reference/; backup/2026-12-27-trustworthy-ai/ has the same directory depth as courses/trustworthy-ai/.
 - Setup/limits: filename and HTML src/href inspection, not a complete recursive asset or render validation. Slides must verify dependency closure and report any pre-existing broken links. Shared reference/ is reused, not duplicated. Archiving historical material does not reverify its claims.
 - Label: repository inventory.
+
+
+## E25 — S04 time-horizon definition (round-1 source addition)
+- Source: METR, “Measuring AI Ability to Complete Long Software Tasks”, dated 19 March 2025, Summary, paragraphs introducing human task length and fitted success curves: https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/ . Inspected 2026-12-27. The current page title includes “Software”; the URL and older citation omit that word.
+- Claim/setup: METR relates success probability on its multi-step software/reasoning tasks to human completion time using a fitted logistic curve. At the 50% threshold, the corresponding human task length is the estimated horizon. Task selection and human baselines affect the estimate.
+- Figure status: S04's curve is an illustrative explanation of this definition, not METR data, a fitted model result, or a quantitative forecast. No time ticks, model rankings or growth-rate claim are approved. Inline diagram in courses/trustworthy-ai/lec01-introduction.html, S04; no empirical input data or regeneration calculation.
+- Limits: historical methodology explanation, not a guarantee on arbitrary work or a current ranking. Do not import the source's forecasts. The page inspected has a notice that TH1.1 measurements are no longer updated with new models; do not attribute an unverified “text and figures out of date” notice to this inspected version.
+- Label: published result (method definition) / illustrative example (slide curve).
+
+## E26 — extensions to E05/E16 and E11 checked in round 1
+- Court source: Mata v. Avianca, ECF 54, 22 June 2023, printed pp. 1–2: https://storage.courtlistener.com/recap/gov.uscourts.nysd.575368/gov.uscourts.nysd.575368.54.0.pdf . The order describes nonexistent judicial opinions/citations in a submission, not the filing of nonexistent lawsuits. Page 2 explicitly finds bad faith by the individual respondents based on conscious avoidance and false/misleading statements. This note detail is approved, attributed to the court; not a general AI-use prohibition or legal advice.
+- Benchmark source: METR, “Time Horizon 1.1”, 29 January 2026, opening numbered changes and the paragraphs immediately below the task-distribution figure: https://metr.org/blog/2026-01-29-time-horizon-1-1/ . Suite 170→228; tasks estimated at 8+ human hours 14→31; measured human baselines for only 5 of those 31, others estimated. Infrastructure changed from Vivaria to Inspect. The source attributes estimate changes mainly to task-suite changes and run noise and stresses remaining uncertainty.
+- Locator correction: the two changes are opening numbered items, not sections titled “Moving from Vivaria to Inspect”. Cite the opening numbered changes and the task-distribution discussion, or reproduce the actual heading exactly.
+- Limits: counts describe that historical benchmark update, not real-world job lengths or the current suite. No new outcome estimate is calculated.
+- Label: published results (court account / methodology report).
+
+## E27 — correction/extension to E18: exact headings and rollout chronology
+- Source: OpenAI, “Expanding on what we missed with sycophancy”, 2 May 2025: https://openai.com/index/expanding-on-sycophancy/ . Inspected 2026-12-27.
+- Correction: E18's “What went wrong in training and evaluation?” is not a section heading. Correct locator: “What went wrong in training the April 25th model update”; evaluation discussion is “Why did we not catch this in our review process?”.
+- Extension: “What we did to address the issue” says rollout began April 24 and completed April 25, monitoring continued over the weekend, and a rollback started Monday April 28. S17's April 24–25 label is supported; do not narrow it to April 25 merely from the opening paragraph.
+- Setup/limits: provider retrospective; positive evaluations/A-B signals did not capture the behavior sufficiently. Multiple changes may have interacted. Neither causal isolation nor a current-service quality claim.
+- Label: published result (provider account).
+
+## E28 — retained note detail verified against papers
+- Gender Shades: https://proceedings.mlr.press/v81/buolamwini18a/buolamwini18a.pdf , 2018, §§3.3–3.4 (printed pp. 5–6), Tables 2–4 (pp. 7–9). PPB has 1,270 people from three African and three European parliaments; constrained official portraits; dermatologist supplied definitive Fitzpatrick labels; gender labels are binary/perceived labels with stated limits. E15's four IBM error cells agree. Historical audit only, not an inference about current products or training-data composition.
+- Carlini et al.: https://www.usenix.org/system/files/sec21-carlini-extracting.pdf , USENIX Security 2021, §1 Contributions and §6.2, proceedings p. 2640. Of 1,800 selected candidates, 604 unique memorized examples were confirmed; 67% is the best configuration's candidate precision, not 604/1,800 or the proportion of all generations. No extracted personal strings are reused in the slide.
+- Label: published results. These entries extend E03/E04/E15 without adding new main-slide numbers.
+
+## E29 — archive and figure integrity at reviewed head
+- Source: git cb0133b7946147170060e7d581e9c3068ce5b5b5 versus 4aa2b795e67efaf4889255c5e770c4019e00ff5f; backup/2026-12-27-trustworthy-ai/INVENTORY.tsv; E23 generator.
+- Checks: all 283 archived source files are byte-identical to baseline and match their SHA-256 inventory; includes 42 core English HTML files. 527 local HTML/CSS references checked with zero unresolved paths in the extracted tree. All 14 main decks opened with no broken images and expected baseline counts; representative figure pages rendered. L01 title, figure page, ending, note and tech opened. Historical claims were not re-endorsed.
+- Figure: rerunning courses/trustworthy-ai/figs/lec01-overview/generate-figures.py unchanged in review scratch reproduced gender-shades-ibm.svg byte-for-byte. Inputs and units remain those in E23/E15.
+- Limits: local dependency/integrity checks, not a revalidation of historical external links, old claims or every archived frame's layout. Shared reference/ remains reused.
+- Label: our calculation / repository verification.
+
+## E30 — source boundaries for counterfactuals and controls
+- E10 source, Hong Kong Government reply (1), January case: https://www.info.gov.hk/gia/general/202406/26/P2024062600192.htm . It neither names the company nor establishes that no independent verification step ever happened. Proposed call-back/approval checks are teaching illustrations; “did not happen” cannot be asserted from this account's silence.
+- E08 source, OpenAI's incident account, “What happened during this incident”: https://openai.com/index/hugging-face-model-evaluation-security-incident/ . Production classifiers for high-risk cyber activity were not used in this evaluation; environmental isolation/network restrictions still existed. “All safeguards off” would misdescribe the setup. Intended restrictions and effective containment are different claims. This is an attributed case, not a claim that permissions never work.
+- E17's EchoLeak account supports a demonstrated failure of a trust boundary in the specified system, not a universal impossibility of software enforcing boundaries. Read-content authority and tool authorization must not be conflated.
+- Label: published reports with explicit limits / illustrative controls. No attack procedure is added.
+
+## E31 — training examples and held-out evaluation are distinct
+- Source: Google Machine Learning Crash Course, “Datasets: Dividing the original dataset”, updated 3 December 2025; section “Training, validation, and test sets”: https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets . Inspected 2026-12-27.
+- Claim: train on training examples; evaluate using different examples. Repeatedly using test results to guide changes can fit that test set. For L01, the necessary concept is simply that a held-out check is not another training objective.
+- Limits: introductory engineering explanation, not a guarantee that a test set covers deployment conditions. No split percentages, validation-loop tutorial or new formula is required on the main slide.
+- Label: published educational guidance; used to clarify the existing S34 concept, not expand the curriculum.

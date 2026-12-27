@@ -38,3 +38,14 @@ E15–E23 supplement the initial survey: exact Gender Shades cells; Mata closing
 
 ## Backup amendment
 C16 adds a pre-refresh archive at backup/2026-12-27-trustworthy-ai/, sourced from cb0133b7946147170060e7d581e9c3068ce5b5b5. Parent plan-v3.md and child plan-v2.md authorize this additive archival scope. State remains in-work; round remains 0. No backup completion or archival commit is claimed until slides reports it.
+
+
+## Lecture 01 round-1 checkpoint — 2026-12-27
+- Child branch confirmed: 2026-12-27-trustworthy-ai-lec01-overview. Reviewed head 4aa2b795e67efaf4889255c5e770c4019e00ff5f; content ddeb5e02c6b6234b86497540529af3d117d153a8; archive f3c987b882b9663eb46df8a16056a358138cc978; tech ID-only e12836f8783424e99e38d793bef29c4eb47dd5b9.
+- Verdict revise, round 1 of 3 in child. Child plan-v3 and review-r1 release bounded factual/explanation fixes; no narrative/time expansion. Parent remains in-work; no approved integration checkpoint exists yet.
+- Backup verified: 283 exact baseline files, including all 42 core HTMLs, working local dependencies and smoke renders. C16 satisfied; never overwrite archive with refreshed material.
+- Evidence E25–E31 appended. Requested per-commit Slack update sent. No usage limit detected, no PR opened.
+
+## Deferred continuity ledger
+- **Must close in L14 child / final course audit:** courses/trustworthy-ai/lec14-agentic-threats-note.html:71 and lec14-agentic-threats-note-ko.html:270 at the L01 reviewed head cite old L01 p32 and p38–40. Replace with the revised content locations after the final L01 checkpoint: currently main S32 / p20 for trust questions and optional lec01tech.html for threat-model notation. Scope is pointer-only unless the L14 plan separately authorizes teaching changes. Do not revise L14 during L01.
+- Six orphaned L01 figures remain intentionally; no deletion required for the refresh. Retention is the decision, not an unresolved approval blocker.

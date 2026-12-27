@@ -3,11 +3,11 @@ size: large
 deck: courses/trustworthy-ai/lec01-introduction.html; lec01-introduction-note.html; scoped lec01tech.html corrections; scoped outlines and new assets
 audience / mode / duration: mixed-background graduate working students, including nontechnical / motivational concept-first overview / 35 minutes, target within 30–40
 baseline: cb0133b7946147170060e7d581e9c3068ce5b5b5
-id commit: main/note S01–S46 already exist; pending ID-only commit for seven lec01tech.html slides
-branch: 2026-12-27-trustworthy-ai-lec01-overview (assigned; creation delegated to slides)
+id commit: e12836f8783424e99e38d793bef29c4eb47dd5b9 (lec01tech S01–S07); main/note IDs already existed
+branch: 2026-12-27-trustworthy-ai-lec01-overview
 pr: no child PR; approved content integrates into the parent course PR
 state: in-work
-round: 0 of 3
+round: 1 of 3
 albert decisions:
 - 2026-12-27 10:15 KST: original course refresh request, 01 first, sequential lectures, per-lecture commits and Slack updates.
 - 2026-12-27 10:42 KST: approved parent stages 1–3 with amendments: motivational overview, more interesting examples permitted, no beginning contents, minimal duplication, one/two-line closing summary.
@@ -30,7 +30,21 @@ Only reviewer-owned record files are to be copied. audit-plan/ is scratch for so
 3. A content commit is not approval. No PR yet. Log-only closeout follows the review verdict.
 
 ## Current state
-Plan complete and work pointer released to slides on 2026-12-27. Awaiting ID-only/content commit pointers. No child commit reviewed. No usage limit observed.
+Round 1 reviewed exact head 4aa2b795e67efaf4889255c5e770c4019e00ff5f. Verdict revise: six blocking factual/explanation findings, three nonblocking cleanups. plan-v3.md resolves all nine implementation plan issues; review-r1.md is the bounded round-2 work order. No usage limit observed.
 
 ## Backup amendment
-C16 adds a pre-refresh archive at backup/2026-12-27-trustworthy-ai/, sourced from cb0133b7946147170060e7d581e9c3068ce5b5b5. Parent plan-v3.md and child plan-v2.md authorize this additive archival scope. State remains in-work; round remains 0. No backup completion or archival commit is claimed until slides reports it.
+C16 adds a pre-refresh archive at backup/2026-12-27-trustworthy-ai/, sourced from cb0133b7946147170060e7d581e9c3068ce5b5b5. Parent plan-v3.md and child plan-v2.md authorize this additive archival scope. Archive commit f3c987b882b9663eb46df8a16056a358138cc978 is independently verified: 283 exact source copies, including 42 core HTMLs, local dependency closure and smoke checks. Preserve it unchanged.
+
+## Round 1 handoff — 2026-12-27 11:13 KST
+Exact review head: 4aa2b795e67efaf4889255c5e770c4019e00ff5f.
+Content commit: ddeb5e02c6b6234b86497540529af3d117d153a8.
+Archive commit: f3c987b882b9663eb46df8a16056a358138cc978.
+Report received with nine plan issues; full round-1 review completed, verdict revise. Backup verification passed. Parent integration and Lecture 02 remain unreleased.
+
+
+## Round 1 decisions and round 2 release
+- plan-v3.md accepts the implementation's source corrections, illustrative privacy/control comparisons, METR definition schematic, fairness row, and scoped archive-induced outline path qualifications. Evidence E25–E31 appended to both jobs.
+- review-r1.md: F01–F06 block approval; F07–F09 are nonblocking and do not independently trigger another round. Keep the 26-frame / 35-minute argument, single ending and accepted archive; no redesign requested.
+- State moved in-review → revise → in-work for the bounded correction order. Round remains 1 of 3 until the next work pointer. Await work-r2.md and exact pushed SHA, not a working-tree review.
+- Deferred L14 English/Korean note page references are recorded in the parent job and must close before the course PR. Do not edit L14 now. Orphaned figures retained; no deletion authorized.
+- The requested Slack commit update was sent for 9410d74, e12836f, f3c987b, ddeb5e0 and 4aa2b79. No PR or merge authorization.

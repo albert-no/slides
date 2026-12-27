@@ -155,7 +155,7 @@ Thesis: trust needs evidence for a specific use; data, goals and permissions sha
 
 | Section | Slides (IDs) | Lines | Slides and notable visuals |
 |---|---|---|---|
-| Opening | 1–5 (S01 S05 S28a S28b S06) | `:73`–`:219` | title "Can We Trust It?" `:73` · useful AI, human decision point SVG `:85` · Arup/Hong Kong deepfake call: flow `:116`, missing-check counterfactual `:149` · **Capability Is Not Assurance** (answers the title) `:184` |
+| Opening | 1–5 (S01 S05 S28a S28b S06) | `:73`–`:219` | title "Can We Trust It?" `:73` · useful AI, human decision point SVG `:85` · Hong Kong deepfake call: flow `:116`, proposed verification check `:149` · **Capability Is Not Assurance** (answers the title) `:184` |
 | Stories: reliability, fairness, privacy, robustness | 6–12 (S14 S17 S09a S09b S11 S13 S18) | `:220`–`:417` | Mata v. Avianca filing-and-verification flow `:220` · GPT-4o sycophancy rollback timeline `:251` · Gender Shades setup `:282`, IBM 34.7% vs 0.3% bar chart `:317` · GPT-2 extraction schematic `:329` · prompts as data (fictional scenario, four questions) `:363` · panda→gibbon (Goodfellow Fig. 1 images) `:395` |
 | Stories: assistants and agents | 13–19 (S21a S21b S48 S49 S50 S23 S47) | `:418`–`:611` | retrieval trust boundary `:418` · EchoLeak (research demonstration) `:454` · Project Vend shop photo `:491`, selling below cost `:513`, phase-two net-worth chart `:544` · OpenAI/Hugging Face July 2026 evaluation boundary `:556` · METR Dec 2026 control assessment: tested vs not established `:591` |
 | Why the stories differ | 20–25 (S32 S34 S35 S36 S38 S04) | `:612`–`:836` | one assistant, three trust questions `:612` · training vs use `:652` · answers vs actions `:689` · data, goals, deployment `:736` · same model, different permissions `:768` · benchmark ≠ work guarantee (schematic 50% horizon curve, no METR data) `:809` |
@@ -167,11 +167,11 @@ Thesis: trust needs evidence for a specific use; data, goals and permissions sha
 read-only from lec14: `figs/lec14-finale-refresh/p1-vend1-shop.png`, `p1-vend2-networth.png` (CSS crop only).
 All other visuals are inline SVG schematics, labelled as such.
 
-**Key citations:** Hong Kong Government LegCo reply (Arup case, Jan 2024) · Mata v. Avianca, S.D.N.Y. 2023 · OpenAI
+**Key citations:** Hong Kong Government LegCo reply (Hong Kong deepfake case, Jan 2024) · Mata v. Avianca, S.D.N.Y. 2023 · OpenAI
 sycophancy posts, Apr–May 2025 · Buolamwini & Gebru, FAT* 2018 · Carlini et al., USENIX Security 2021 · NIST
 AI 100-2e2025 · Goodfellow et al., ICLR 2015 · EchoLeak (Aim Security / Cato Networks, 2025) · Anthropic Project
 Vend (27 Jun 2025) and Phase two (18 Dec 2025) · Hugging Face 16 Jul 2026 / OpenAI 21 Jul 2026 · METR independent
-assessment of Anthropic, 22 Dec 2026 · METR, "Measuring AI Ability to Complete Long Tasks", 19 Mar 2025.
+assessment of Anthropic, 22 Dec 2026 · METR, "Measuring AI Ability to Complete Long Software Tasks", 19 Mar 2025.
 
 **Note:** `lec01-introduction-note.html`, 26 articles keyed by `data-slide-id`, h2 = slide title. Each opens with
 **Message** (with minutes; total 35.0), then **Explanation** (enough to teach the slide), then **Details and sources**

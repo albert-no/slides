@@ -2,7 +2,8 @@
 """Lecture 5 (machine unlearning) consistency checks. Stdlib only.
 
 Run from anywhere:  python3 courses/trustworthy-ai/checks/check-lec05-unlearning.py
-Checks: main/note/tech counts and ID order, main/note title parity, note minutes
+Checks: main/note/tech counts and ID order, actual main/note title parity (no exemptions),
+no math glyphs in SVG text, note minutes
 (80.0 total; block sums 12/17/14/18/10/9), slide-number totals, E13 source values and
 the /100 conversion, both approximate-removal inequalities in the tech deck, local
 asset existence, and byte-identical regeneration of the two SVG redraws.
@@ -46,9 +47,6 @@ def slides(src):
         out.append((m.group(1) if m else None, text(h.group(1)) if h else ""))
     return out
 
-def comment_titles(src):
-    return re.findall(r"<!-- (S\w+)\. (.*?) -->", src)
-
 main_src = MAIN.read_text(encoding="utf-8")
 note_src = NOTE.read_text(encoding="utf-8")
 tech_src = TECH.read_text(encoding="utf-8")
@@ -66,20 +64,43 @@ arts = re.findall(r'<article[^>]*data-slide-id="([^"]+)"[^>]*>(.*?)</article>', 
 check(len(arts) == 51, f"note has 51 articles (found {len(arts)})")
 check([a for a, _ in arts] == MAIN_IDS, "note ID order matches main")
 
-# title parity: note h2 == main slide title, taken from the <!-- Sxx. Title --> comment (written from the
-# same string as the h2; the title slide's h1 carries a <br> and the end slide S68 shows its close line)
-main_titles = dict(comment_titles(main_src))
+# title parity: the ACTUAL visible main title (h2, or h1 on the title slide) must equal the ACTUAL note h2
+# for every matched ID. Only whitespace and <br> line breaks are normalized; comments are not consulted
+# and no ID is exempt.
+def norm_title(s):
+    s = re.sub(r"<br\s*/?>", " ", s)
+    return re.sub(r"\s+", " ", text(s)).strip()
+
+def main_title_map(src):
+    out = {}
+    parts = re.split(r'(?=<div class="slide[ "])', src)
+    for p in parts[1:]:
+        m = re.search(r'data-slide-id="([^"]+)"', p)
+        h = re.search(r"<h2[^>]*>(.*?)</h2>", p, re.S) or re.search(r"<h1[^>]*>(.*?)</h1>", p, re.S)
+        if m:
+            out[m.group(1)] = norm_title(h.group(1)) if h else ""
+    return out
+
+main_titles = main_title_map(main_src)
+mismatch = []
 for sid, body in arts:
-    h2 = re.search(r"<h2>(.*?)</h2>", body, re.S)
-    nt = text(h2.group(1)) if h2 else ""
-    mt = html.unescape(main_titles.get(sid, ""))
-    if nt != mt:
-        check(False, f"title parity {sid}: note '{nt}' vs main '{mt}'")
-check(all(text(re.search(r"<h2>(.*?)</h2>", b, re.S).group(1)) == html.unescape(main_titles.get(s, ""))
-          for s, b in arts), "note h2 titles equal main slide titles")
-for sid, title in ms:
-    if sid not in ("S01", "S68") and title and html.unescape(main_titles.get(sid, "")) != title:
-        check(False, f"main h2 vs comment title {sid}")
+    h2 = re.search(r"<h2[^>]*>(.*?)</h2>", body, re.S)
+    nt = norm_title(h2.group(1)) if h2 else ""
+    mt = main_titles.get(sid)
+    if not mt or nt != mt:
+        mismatch.append(sid)
+        print(f"      title mismatch {sid}: main '{mt}' vs note '{nt}'")
+check(len(arts) == 51 and not mismatch,
+      f"actual main h1/h2 == actual note h2 for all {len(arts)} pairs" + (f" (mismatch: {mismatch})" if mismatch else ""))
+
+# math in SVG <text> (must be KaTeX overlays or plain words): no Greek/set-difference glyphs inside <text>
+svg_math = []
+for name, src in (("main", main_src), ("tech", tech_src)):
+    for tx in re.findall(r"<text[^>]*>(.*?)</text>", src, re.S):
+        if re.search("[\u0370-\u03ff\u2200-\u22ff\u2113]", html.unescape(tx)):
+            svg_math.append(f"{name}: {tx}")
+check(not svg_math, "no math glyphs (Greek, set/relation operators, script l) inside SVG <text>"
+      + (f" (found: {svg_math})" if svg_math else ""))
 
 # note article structure
 bad = [s for s, b in arts if not (re.search(r'<p class="msg"><span class="kt">Message:</span>', b)

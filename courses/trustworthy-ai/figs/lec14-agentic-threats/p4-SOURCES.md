@@ -12,7 +12,7 @@ ICML 2024, PMLR 235.
 |---|---|---|---|
 | p4-control-usage.png | Fig. 1, PDF p. 2, left panel (setting: U, T, H) | cropped, not redrawn | 561736bdc689c95663664adb9ffd5cbce6a7f3f209c63565d5303ea44288f81f |
 | p4-control-safety.png | Fig. 1, PDF p. 2, right panel (safety question) | cropped, not redrawn | c3d715b4b3df318e237ae4fe5c83703081b59d4ace04d50ebfb1d645cd509fc6 |
-| p4-control-safety-bars.svg | Table 1, PDF p. 4: safety of upfront auditing (15%) and trusted monitoring (62%) | redrawn from the two table cells | e238e410a3c2648e6cd57b2c8b833e03f005d0da7cc833dbf06bd9cf71c449fa |
+| p4-control-safety-bars.svg | Table 1, PDF p. 4: safety of upfront auditing (15%) and trusted monitoring (62%) | redrawn from the two table cells | 3f520d3dbfe5bb959dc969201fcc8fbd4640ba8b3545e46a54f1e0d84748dc18 |
 | p4-control-data.json | the numbers used, with locators | transcribed | — |
 
 Crop commands (poppler pdftoppm, no other image editing):

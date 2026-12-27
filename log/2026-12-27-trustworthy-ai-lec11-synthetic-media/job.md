@@ -3,12 +3,12 @@ size: large
 deck: courses/trustworthy-ai/lec11-synthetic-media.html, courses/trustworthy-ai/lec11-synthetic-media-note.html, courses/trustworthy-ai/lec11tech.html
 audience / mode / duration: mixed-background graduate working students, including nontechnical students / concept-first engineering / 80 minutes
 baseline: f781750171f2b76f57b30e35db03f61e558236ec
-id commit: main/note IDs exist; tech ID-only commit required before content, SHA pending
-branch: 2026-12-27-trustworthy-ai-lec11-synthetic-media (authorized; executor creation/head pending)
+id commit: faf7dc790226005ddb99f7be7cdfc95724cf76ae (tech-only;14 stable IDs verified)
+branch: 2026-12-27-trustworthy-ai-lec11-synthetic-media
 pr: none; part of final parent course PR
 state: in-work
-round: 0 of 3
-current gate: Full plan-v1 released/in-work; await executor work-r1 and exact pushed head. Earlier planning checkpoints below are historical, not an approval hold.
+round: 1 of 3
+current gate: Round1 revise at2df9b72; review-r1/plan-v2 released pointer97. Await exactwork-r2; next round2of3, parentheld.
 albert decisions:
 - C24,2026-12-27 16:32KST: “keep work on. use more subagent to work on all remaining lectures simultaneously. proceed without my approval.” This waives the per-lecture stages1–3 human approval stop, not the owner planning/review gates or named-PR merge order.
 - C01–C23: inherited course audience, sparse/incremental design,80minutes, layered notes, current bounded examples, backups and concurrency/continuation. C10 and C18–C20 remain their original L01/L02-specific requests.
@@ -41,3 +41,9 @@ Complete evidence.md and unannounced plan-v1.md covering audience/objectives/exc
 ## Owner release — 2026-12-27
 - Full stages1–4 plan-v1 owner-verified and released under C24:48main/pairednotes,80minutes,8optionaltech. Separate tech ID-only commit required before content. E10/E11 and complete shared handoff/case chronology fixes verified.
 - Plan SHA256 `001a585caf2e473ce15a2d2e3a18ecea7c9747a96739f8640f7071f7da035c43`. Await exact pushed work-r1/head. Original archive/sibling/shared files unchanged; no parent integration or merge authorization.
+
+## Exact first work receipt — 2026-12-27 22:11 KST
+- Pushed work-r1 head `2df9b72b3008ce31df3d651258119232ee2e6b2b` received; full review queued behind active exact-SHA audits. No approval implied.
+
+## Review release — 2026-12-27 22:56 KST
+- Complete files delivered in MCP pointer97. Parent integration remains separate and frozen.

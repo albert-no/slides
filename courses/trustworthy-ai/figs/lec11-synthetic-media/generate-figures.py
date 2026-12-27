@@ -13,9 +13,10 @@ Inputs come from source-data.json, which keeps two provenance classes apart:
       -> p3-base-rate-b.svg           (fixture B, 20 % prevalence, same assumed rates)
 
 Every SVG uses a 1080-unit-wide viewBox, so shown at 1080 px wide one unit is one
-pixel: primary labels 25 units (about 1.55rem), secondary labels and ticks 22-24 units, so
-they stay at or above the 20 px (1.25rem) floor at the deck's display widths (940-1080 px).
-Shown narrower, labels shrink in proportion; keep the figure near full width.
+pixel: every word label, key and axis title is 25 units (at least the 24.8 px body size,
+1.55rem); only numeric tick labels are 24 units. The deck shows all four figures at
+1080 px wide, so labels render at their unit size. Shown narrower, labels shrink in
+proportion; keep the figure at full width.
 
   python3 generate-figures.py          # write the four SVGs
   python3 generate-figures.py --check  # exit 1 if any SVG on disk differs from a fresh build
@@ -108,9 +109,9 @@ def threshold_toy(fx):
         x = sx(v)
         out.append(f'<line x1="{x:.1f}" y1="{ya}" x2="{x:.1f}" y2="{ya+8}" stroke="{INK}" stroke-width="2"/>')
         out.append(f'<text x="{x:.1f}" y="{ya+32}" font-size="24" fill="{INK}" text-anchor="middle">{v:.1f}</text>')
-    out.append(f'<text x="{(X0+X1)/2:.0f}" y="{ya+64}" font-size="22" fill="{GRAY}" text-anchor="middle">'
+    out.append(f'<text x="{(X0+X1)/2:.0f}" y="{ya+64}" font-size="25" fill="{GRAY}" text-anchor="middle">'
                f'Toy score (higher = more generated-like; not a probability)</text>')
-    out.append(f'<text x="{W/2:.0f}" y="{ya+98}" font-size="23" fill="{GRAY}" text-anchor="middle">'
+    out.append(f'<text x="{W/2:.0f}" y="{ya+98}" font-size="25" fill="{GRAY}" text-anchor="middle">'
                f'Filled = flagged &#183; hollow = not flagged &#183; fictional fixed scores, not measured</text>')
     return tail(out)
 
@@ -133,7 +134,7 @@ def base_rate(fx, key):
         out.append(f'<text x="{x0}" y="30" font-size="25" font-weight="700" fill="{BLUE}">{title}</text>')
         for j, (lab, val, col) in enumerate(rows):
             yl = 76 + j * 92
-            out.append(f'<text x="{x0}" y="{yl}" font-size="22" font-weight="700" fill="{col}">{lab}</text>')
+            out.append(f'<text x="{x0}" y="{yl}" font-size="25" font-weight="700" fill="{col}">{lab}</text>')
             yb = yl + 12
             wbar = max(sx(val) - x0, 2.0)
             out.append(f'<rect x="{x0}" y="{yb}" width="{wbar:.1f}" height="38" fill="{col}"/>')
@@ -188,7 +189,7 @@ def raid_bars(pm):
             out.append(f'<text x="{sx(v)-14:.1f}" y="{y+38}" font-size="25" font-weight="700" fill="#ffffff" text-anchor="end">{v:.1f}%</text>')
         else:
             out.append(f'<text x="{sx(v)+14:.1f}" y="{y+38}" font-size="25" font-weight="700" fill="{INK}">{v:.1f}%</text>')
-    out.append(f'<text x="{(X0+X1)/2:.0f}" y="402" font-size="24" fill="{GRAY}" text-anchor="middle">'
+    out.append(f'<text x="{(X0+X1)/2:.0f}" y="402" font-size="25" fill="{GRAY}" text-anchor="middle">'
                f'Generated texts detected (%), higher = more detected</text>')
     return tail(out)
 

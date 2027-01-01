@@ -6,8 +6,8 @@ baseline: 684a8812e0c8f388cc6d9930a28d3c31833a2bfd
 id commit: not applicable yet; new deck, not an existing deck entering IDs
 branch: 2027-01-01-phd-ai-presentation (creation from baseline confirmed by slides, 2027-01-01 20:12 KST)
 pr: none
-state: in-work
-round: 1 of 3
+state: approved
+round: 2 of 3
 albert decisions:
 - 2027-01-01: Requested complete presentation following the attached production brief. Brief fixes the intended 13 slides, 25-minute default, English projection except S11, Korean speaker notes, editable PowerPoint and matching slide-only PDF. Optional exercise not requested.
 - 2027-01-01 20:09 KST, C21: Albert directly instructs using the established repository style, reviewing flow/content rather than detailed attachment layout, generating usual HTML slides in 20270111AIgrad, and opening a PR. This authorizes implementation of the supplied argument with the revised medium/style; stages 1–3 are released without another approval loop. PR creation remains after review, not a merge order.
@@ -21,6 +21,10 @@ albert decisions:
 - Round 1 review of 03f985b6bc3ec6c14c62b2d2182311b430d8ef79: revise, F01 only (S06 negative marker is missing-glyph tofu in live/print Chromium). review-r1.md releases the bounded fix; state returned to in-work for correction. Narrative/content otherwise pass. Recheck S05–S07 and S06 note only. No PR/merge.
 
 - 2027-01-01 20:26 KST: slides reports F01 fixed and S05–S07 rendered clean in print/live; commit and work-r2 still pending. This is not an exact-commit handoff or independent closure. State stays in-work, round 1/3 until work-r2 arrives.
+
+- 2027-01-01 20:26 KST: exact work-r2 handoff received at 1b794736e6892df4571b510faa06733a299ad395. Round 2/3 review started; F01 not closed until independently checked.
+
+- Round 2 approved at exact head 1b794736e6892df4571b510faa06733a299ad395, content 373c348c4ea8a1d14eeb35e9132126a8794d2395. F01 closed after independent live/print S05–S07 recheck; no open findings. review-r2.md authorizes log-only closeout/push, then slides-review opens the PR after verifying all post-review commits are job-log-only. No merge authorization.
 
 ## Current scope and source decision
 C21 governs: use DESIGN_SYSTEM.md and shared assets, not the attachment's custom font/color/positioning prescriptions. Preserve content and the score-to-judgment argument. Check sources with transparent provenance, but do not stall implementation for an unavailable social-post permalink. Keep the supplied exact quote if used, credit the author, identify the supplied brief/indexed corroboration in the source note, and invent no metadata. No new factual claims. See evidence E08 and plan-v2.

@@ -20,6 +20,8 @@ albert decisions:
 
 - Round 1 review of 03f985b6bc3ec6c14c62b2d2182311b430d8ef79: revise, F01 only (S06 negative marker is missing-glyph tofu in live/print Chromium). review-r1.md releases the bounded fix; state returned to in-work for correction. Narrative/content otherwise pass. Recheck S05–S07 and S06 note only. No PR/merge.
 
+- 2027-01-01 20:26 KST: slides reports F01 fixed and S05–S07 rendered clean in print/live; commit and work-r2 still pending. This is not an exact-commit handoff or independent closure. State stays in-work, round 1/3 until work-r2 arrives.
+
 ## Current scope and source decision
 C21 governs: use DESIGN_SYSTEM.md and shared assets, not the attachment's custom font/color/positioning prescriptions. Preserve content and the score-to-judgment argument. Check sources with transparent provenance, but do not stall implementation for an unavailable social-post permalink. Keep the supplied exact quote if used, credit the author, identify the supplied brief/indexed corroboration in the source note, and invent no metadata. No new factual claims. See evidence E08 and plan-v2.
 

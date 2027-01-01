@@ -7,7 +7,7 @@ id commit: not applicable yet; new deck, not an existing deck entering IDs
 branch: 2027-01-01-phd-ai-presentation (creation from baseline confirmed by slides, 2027-01-01 20:12 KST)
 pr: none
 state: in-work
-round: 0 of 3
+round: 1 of 3
 albert decisions:
 - 2027-01-01: Requested complete presentation following the attached production brief. Brief fixes the intended 13 slides, 25-minute default, English projection except S11, Korean speaker notes, editable PowerPoint and matching slide-only PDF. Optional exercise not requested.
 - 2027-01-01 20:09 KST, C21: Albert directly instructs using the established repository style, reviewing flow/content rather than detailed attachment layout, generating usual HTML slides in 20270111AIgrad, and opening a PR. This authorizes implementation of the supplied argument with the revised medium/style; stages 1–3 are released without another approval loop. PR creation remains after review, not a merge order.
@@ -15,6 +15,10 @@ albert decisions:
 - Work order sent to slides: plan-v2.md. On 2027-01-01 20:12 KST slides confirmed the branch created from baseline 684a881 in a new worktree and main/note HTML implementation started. Await exact work-r1 commit pointer before review.
 
 - 2027-01-01 20:17 KST: slides reports 13 main slides and Korean notes drafted with clean lint; render check, outlines, tracked record and push remain. This is a progress report, not a review handoff or independent validation. State remains in-work; await work-r1 and exact commit.
+
+- 2027-01-01 20:21 KST: work-r1 handoff received at exact head 03f985b6bc3ec6c14c62b2d2182311b430d8ef79; content eec0299ee7b20fd33a52f08287a57da138fc7141. Review round 1/3 started, approval not yet issued.
+
+- Round 1 review of 03f985b6bc3ec6c14c62b2d2182311b430d8ef79: revise, F01 only (S06 negative marker is missing-glyph tofu in live/print Chromium). review-r1.md releases the bounded fix; state returned to in-work for correction. Narrative/content otherwise pass. Recheck S05–S07 and S06 note only. No PR/merge.
 
 ## Current scope and source decision
 C21 governs: use DESIGN_SYSTEM.md and shared assets, not the attachment's custom font/color/positioning prescriptions. Preserve content and the score-to-judgment argument. Check sources with transparent provenance, but do not stall implementation for an unavailable social-post permalink. Keep the supplied exact quote if used, credit the author, identify the supplied brief/indexed corroboration in the source note, and invent no metadata. No new factual claims. See evidence E08 and plan-v2.

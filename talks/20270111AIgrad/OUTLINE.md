@@ -21,29 +21,29 @@ the empty week from S08. The optional 30-minute CALIF exercise (requests C19) is
 
 | # | Arc | Slides | IDs | Lines | Time |
 |---|---|---|---|---|---|
-| 1 | My research problem could disappear | 1–2 | S01–S02 | `20270111AIgrad.html:80-103` | 0:00–3:00 |
-| 2 | Everyone has outstanding help: what is still mine? | 3–5 | S03–S05 | `20270111AIgrad.html:105-156` | 3:00–8:30 |
-| 3 | Time and practice to question the measure | 6–8 | S06–S08 | `20270111AIgrad.html:158-208` | 8:30–15:00 |
-| 4 | Delegating until you cannot check | 9–10 | S09–S10 | `20270111AIgrad.html:210-232` | 15:00–19:00 |
-| 5 | Proposing a better question | 11–13 | S11–S13 | `20270111AIgrad.html:234-274` | 19:00–25:00 |
+| 1 | My research problem could disappear | 1–2 | S01–S02 | `20270111AIgrad.html:79-102` | 0:00–3:00 |
+| 2 | Everyone has outstanding help: what is still mine? | 3–5 | S03–S05 | `20270111AIgrad.html:104-155` | 3:00–8:30 |
+| 3 | Time and practice to question the measure | 6–8 | S06–S08 | `20270111AIgrad.html:157-207` | 8:30–15:00 |
+| 4 | Delegating until you cannot check | 9–10 | S09–S10 | `20270111AIgrad.html:209-231` | 15:00–19:00 |
+| 5 | Proposing a better question | 11–13 | S11–S13 | `20270111AIgrad.html:233-273` | 19:00–25:00 |
 
 ## Slide pointers
 
 | ID | Title | Lines | Sources (evidence) |
 |---|---|---|---|
-| S01 | Is a PhD Still Worth It in the Age of AI? (title) | `:80-89` | E01 |
-| S02 | A Five-Year PhD, a Changing Field | `:92-103` | E05 (rhetorical contrast) |
-| S03 | 1,000 Agents for Everyone | `:105-118` | E05 (thought experiment) |
-| S04 | You’re the CEO. What Comes First? (SVG: ten researchers → empty assignment) | `:120-145` | E05 |
-| S05 | An Agent Reports a Better Score (80 → 90) | `:147-156` | E05 |
-| S06 | A Higher Score, or Better Answers? | `:158-172` | E02 LeCun X post, 30 Dec 2026; invented proof example |
-| S07 | Time to Think, Room to Question (quote + horizon SVG) | `:174-194` | E03 LeCun follow-up reply (permalink and date unresolved); E02 |
-| S08 | Who Gets the Time AI Saves? (weekday row) | `:196-208` | E03 conditions in the note; E05 |
-| S09 | Delegate Tasks, Keep Ownership | `:210-222` | E04 Osmani, X, 3 Nov 2026 |
-| S10 | How Do You Learn What to Check? (`.bg-accent` interlude) | `:224-232` | E05 (speaker's concern) |
-| S11 | A Definition of a PhD (Korean definition) | `:234-244` | E01 |
-| S12 | Tuesday: Test What the Score Means (four-step check) | `:246-264` | E04 (adapted), E06, E08 |
-| S13 | Next Meeting: Your Advisor Asks for 95 (90 → 95?) | `:266-274` | E01, E05 |
+| S01 | Is a PhD Still Worth It in the Age of AI? (title) | `:79-88` | E01 |
+| S02 | A Five-Year PhD, a Changing Field | `:91-102` | E05 (rhetorical contrast) |
+| S03 | 1,000 Agents for Everyone | `:104-117` | E05 (thought experiment) |
+| S04 | You’re the CEO. What Comes First? (SVG: ten researchers → empty assignment) | `:119-144` | E05 |
+| S05 | An Agent Reports a Better Score (80 → 90) | `:146-155` | E05 |
+| S06 | A Higher Score, or Better Answers? | `:157-171` | E02 LeCun X post, 30 Dec 2026; invented proof example |
+| S07 | Time to Think, Room to Question (quote + horizon SVG) | `:173-193` | E03 LeCun follow-up reply (permalink and date unresolved); E02 |
+| S08 | Who Gets the Time AI Saves? (weekday row) | `:195-207` | E03 conditions in the note; E05 |
+| S09 | Delegate Tasks, Keep Ownership | `:209-221` | E04 Osmani, X, 3 Nov 2026 |
+| S10 | How Do You Learn What to Check? (`.bg-accent` interlude) | `:223-231` | E05 (speaker's concern) |
+| S11 | A Definition of a PhD (Korean definition) | `:233-243` | E01 |
+| S12 | Tuesday: Test What the Score Means (four-step check) | `:245-263` | E04 (adapted), E06, E08 |
+| S13 | Next Meeting: Your Advisor Asks for 95 (90 → 95?) | `:265-273` | E01, E05 |
 
 ## Notes
 
